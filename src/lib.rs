@@ -7,6 +7,7 @@
 //! - **schema**: Block/transaction/log/trace field enums.
 
 pub mod classifier;
+pub mod core;
 pub mod dag;
 pub mod delta;
 pub mod ingest;
@@ -19,5 +20,5 @@ pub use dag::{build_dag, parse_block_timestamp, Asset, DAG, Edge, EdgeSource, No
 pub use delta::compute_delta;
 pub use ingest::{bundle_from_response, HypersyncTxBundle, TxContextBuilder};
 pub use query::{transaction_by_hash_query, traces_for_block_range_query, wallet_enrichment_query};
-pub use metadata::{AddressRole, AssetKind, Metadata};
-pub use model::{BalanceStep, TxContext, compute_deltas};
+pub use metadata::{AddressRole, Metadata};
+pub use model::{AssetKind, BalanceStep, TxContext, compute_deltas};

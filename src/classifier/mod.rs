@@ -27,7 +27,8 @@
 
 use std::collections::HashSet;
 
-use crate::metadata::{AddressRole, AssetKind, Metadata};
+use crate::metadata::{AddressRole, Metadata};
+use crate::model::AssetKind;
 use crate::model::{Asset, Edge, Node, TxContext};
 
 /// Canonical behavior classes. Each has exactly one immutable predicate algorithm.
@@ -174,7 +175,7 @@ fn is_single_asset_transfer(tx: &TxContext, meta: &Metadata) -> Option<Classific
     let asset = &out_edge.asset;
 
     // Require explicit knowledge that this is a standard fungible asset.
-    if meta.asset_kind(asset) != Some(AssetKind::FungibleStandard) {
+    if meta.asset_kind(asset) != AssetKind::FungibleStandard {
         return None;
     }
 
@@ -237,10 +238,7 @@ fn is_incomming_single_asset_transfer(
         return None;
     }
     let edge = in_edges[0];
-    let kind = meta
-        .asset_kind(&edge.asset)
-        .unwrap_or(AssetKind::FungibleStandard);
-
+    let kind = meta.asset_kind(&edge.asset);
     if kind != AssetKind::FungibleStandard {
         return None;
     }
@@ -273,11 +271,7 @@ fn is_outgoing_single_asset_transfer(
         return None;
     }
     let edge = out_edges[0];
-    dbg!("_1", meta.asset_kind(&edge.asset));
-    let kind = meta
-        .asset_kind(&edge.asset)
-        .unwrap_or(AssetKind::FungibleStandard);
-
+    let kind = meta.asset_kind(&edge.asset);
     if kind != AssetKind::FungibleStandard {
         return None;
     }
@@ -335,7 +329,7 @@ fn is_multi_asset_exchange(tx: &TxContext, meta: &Metadata) -> Option<Classifica
     let mut evidence = Vec::new();
 
     for asset in &asset_set {
-        if meta.asset_kind(asset) != Some(AssetKind::FungibleStandard) {
+        if meta.asset_kind(asset) != AssetKind::FungibleStandard {
             return None;
         }
         evidence.push(EvidenceRef::AssetKind {
@@ -394,7 +388,7 @@ fn is_asset_basket_deposit(tx: &TxContext, meta: &Metadata) -> Option<Classifica
         if meta.role_for(&edge.to) != Some(AddressRole::Vault) {
             continue;
         }
-        if meta.asset_kind(&edge.asset) != Some(AssetKind::FungibleStandard) {
+        if meta.asset_kind(&edge.asset) != AssetKind::FungibleStandard {
             continue;
         }
         vault_node = Some(&edge.to);
@@ -410,7 +404,7 @@ fn is_asset_basket_deposit(tx: &TxContext, meta: &Metadata) -> Option<Classifica
         if &edge.to != subject || &edge.from != vault {
             continue;
         }
-        if meta.asset_kind(&edge.asset) != Some(AssetKind::ReceiptToken) {
+        if meta.asset_kind(&edge.asset) != AssetKind::ReceiptToken {
             continue;
         }
         if in_receipt.is_some() {
@@ -488,7 +482,7 @@ fn is_asset_basket_withdrawal(tx: &TxContext, meta: &Metadata) -> Option<Classif
             continue;
         }
         let kind = meta.asset_kind(&edge.asset);
-        if kind != Some(AssetKind::ReceiptToken) && kind != Some(AssetKind::DebtToken) {
+        if kind != AssetKind::ReceiptToken && kind != AssetKind::DebtToken {
             continue;
         }
         if meta.role_for(&edge.to) != Some(AddressRole::Vault) {
@@ -508,7 +502,7 @@ fn is_asset_basket_withdrawal(tx: &TxContext, meta: &Metadata) -> Option<Classif
         if &edge.to != subject || &edge.from != vault {
             continue;
         }
-        if meta.asset_kind(&edge.asset) != Some(AssetKind::FungibleStandard) {
+        if meta.asset_kind(&edge.asset) != AssetKind::FungibleStandard {
             continue;
         }
         in_fungible.push(edge);
@@ -525,8 +519,7 @@ fn is_asset_basket_withdrawal(tx: &TxContext, meta: &Metadata) -> Option<Classif
     evidence.push(EvidenceRef::AssetKind {
         asset: receipt_edge.asset.clone(),
         kind: meta
-            .asset_kind(&receipt_edge.asset)
-            .unwrap_or(AssetKind::ReceiptToken),
+            .asset_kind(&receipt_edge.asset),
     });
     evidence.push(EvidenceRef::AddressRole {
         address: vault.clone(),
@@ -577,7 +570,7 @@ fn is_lending_repay_or_liquidation(
     let mut protocol_candidates: HashSet<&Node> = HashSet::new();
     for edge in &tx.edges {
         if &edge.from == subject
-            && meta.asset_kind(&edge.asset) == Some(AssetKind::FungibleStandard)
+            && meta.asset_kind(&edge.asset) == AssetKind::FungibleStandard
         {
             if meta.role_for(&edge.to) == Some(AddressRole::LendingProtocol) {
                 protocol_candidates.insert(&edge.to);
@@ -594,7 +587,7 @@ fn is_lending_repay_or_liquidation(
             if &edge.to != *protocol {
                 continue;
             }
-            if meta.asset_kind(&edge.asset) != Some(AssetKind::DebtToken) {
+            if meta.asset_kind(&edge.asset) != AssetKind::DebtToken {
                 continue;
             }
             if &edge.from == subject {
@@ -606,7 +599,7 @@ fn is_lending_repay_or_liquidation(
         for edge in &tx.edges {
             if &edge.from == subject
                 && &edge.to == *protocol
-                && meta.asset_kind(&edge.asset) == Some(AssetKind::FungibleStandard)
+                && meta.asset_kind(&edge.asset) == AssetKind::FungibleStandard
             {
                 subject_asset_out += 1;
             }
@@ -624,12 +617,11 @@ fn is_lending_repay_or_liquidation(
                 evidence.push(EvidenceRef::Edge {
                     edge_index: edge.index,
                 });
-                if let Some(k) = meta.asset_kind(&edge.asset) {
-                    evidence.push(EvidenceRef::AssetKind {
-                        asset: edge.asset.clone(),
-                        kind: k,
-                    });
-                }
+                let k = meta.asset_kind(&edge.asset);
+                evidence.push(EvidenceRef::AssetKind {
+                    asset: edge.asset.clone(),
+                    kind: k,
+                });
             }
             evidence.push(EvidenceRef::AddressRole {
                 address: (*protocol).clone(),
@@ -650,12 +642,11 @@ fn is_lending_repay_or_liquidation(
                 evidence.push(EvidenceRef::Edge {
                     edge_index: edge.index,
                 });
-                if let Some(k) = meta.asset_kind(&edge.asset) {
-                    evidence.push(EvidenceRef::AssetKind {
-                        asset: edge.asset.clone(),
-                        kind: k,
-                    });
-                }
+                let k = meta.asset_kind(&edge.asset);
+                evidence.push(EvidenceRef::AssetKind {
+                    asset: edge.asset.clone(),
+                    kind: k,
+                });
             }
             evidence.push(EvidenceRef::AddressRole {
                 address: (*protocol).clone(),
@@ -748,8 +739,7 @@ fn is_flash_loan(tx: &TxContext, meta: &Metadata) -> Option<ClassificationResult
         evidence.push(EvidenceRef::AssetKind {
             asset: asset.clone(),
             kind: meta
-                .asset_kind(asset)
-                .unwrap_or(AssetKind::FungibleStandard),
+                .asset_kind(asset),
         });
 
         let notes = vec![format!(
@@ -790,7 +780,7 @@ fn is_nft_mint_paid(tx: &TxContext, meta: &Metadata) -> Option<ClassificationRes
             && &edge.from == &meta.zero_address
             && matches!(
                 meta.asset_kind(&edge.asset),
-                Some(AssetKind::Nft721 | AssetKind::Nft1155)
+                AssetKind::Nft721 | AssetKind::Nft1155
             )
         {
             mint_edges.push(edge);
@@ -813,12 +803,11 @@ fn is_nft_mint_paid(tx: &TxContext, meta: &Metadata) -> Option<ClassificationRes
         evidence.push(EvidenceRef::Edge {
             edge_index: e.index,
         });
-        if let Some(kind) = meta.asset_kind(&e.asset) {
-            evidence.push(EvidenceRef::AssetKind {
-                asset: e.asset.clone(),
-                kind,
-            });
-        }
+        let kind = meta.asset_kind(&e.asset);
+        evidence.push(EvidenceRef::AssetKind {
+            asset: e.asset.clone(),
+            kind,
+        });
     }
 
     let notes = vec![
@@ -853,7 +842,7 @@ fn is_nft_transfer_safe(tx: &TxContext, meta: &Metadata) -> Option<Classificatio
         if &edge.from == subject {
             if matches!(
                 meta.asset_kind(&edge.asset),
-                Some(AssetKind::Nft721 | AssetKind::Nft1155)
+                AssetKind::Nft721 | AssetKind::Nft1155
             ) {
                 // Exclude mints/burns.
                 if &edge.to == &meta.zero_address || &edge.from == &meta.zero_address {
@@ -885,12 +874,11 @@ fn is_nft_transfer_safe(tx: &TxContext, meta: &Metadata) -> Option<Classificatio
         evidence.push(EvidenceRef::Edge {
             edge_index: e.index,
         });
-        if let Some(kind) = meta.asset_kind(&e.asset) {
-            evidence.push(EvidenceRef::AssetKind {
-                asset: e.asset.clone(),
-                kind,
-            });
-        }
+        let kind = meta.asset_kind(&e.asset);
+        evidence.push(EvidenceRef::AssetKind {
+            asset: e.asset.clone(),
+            kind,
+        });
     }
 
     let notes = vec![format!(
@@ -940,12 +928,11 @@ fn is_asset_mint_burn(tx: &TxContext, meta: &Metadata) -> Option<ClassificationR
         evidence.push(EvidenceRef::Edge {
             edge_index: e.index,
         });
-        if let Some(kind) = meta.asset_kind(&e.asset) {
-            evidence.push(EvidenceRef::AssetKind {
-                asset: e.asset.clone(),
-                kind,
-            });
-        }
+        let kind = meta.asset_kind(&e.asset);
+        evidence.push(EvidenceRef::AssetKind {
+            asset: e.asset.clone(),
+            kind,
+        });
     }
 
     let notes = vec![format!(
@@ -965,7 +952,8 @@ fn is_asset_mint_burn(tx: &TxContext, meta: &Metadata) -> Option<ClassificationR
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::metadata::{AssetKind, Metadata};
+    use crate::model::AssetKind;
+    use crate::metadata::Metadata;
     use crate::model::{Asset, Edge, EdgeSource, Node, TxContext};
     #[allow(unused_imports)]
     use hypersync_client::simple_types::{Log, Trace};
@@ -997,6 +985,7 @@ mod tests {
                     contract_address: Some("0xTokenA".to_string()),
                     symbol: "TKNA".to_string(),
                     decimals: 18,
+                    detected_standard: AssetKind::FungibleStandard,
                 },
                 kind: AssetKind::FungibleStandard,
             },
@@ -1008,6 +997,7 @@ mod tests {
                     contract_address: Some("0xTokenB".to_string()),
                     symbol: "TKNB".to_string(),
                     decimals: 6,
+                    detected_standard: AssetKind::FungibleStandard,
                 },
                 kind: AssetKind::FungibleStandard,
             },
@@ -1024,6 +1014,7 @@ mod tests {
                     contract_address: Some("0xNft".to_string()),
                     symbol: "NFT".to_string(),
                     decimals: 0,
+                    detected_standard: AssetKind::Nft721,
                 },
                 kind: AssetKind::Nft721,
             },
@@ -1039,6 +1030,7 @@ mod tests {
             contract_address: Some("0xTokenA".to_string()),
             symbol: "TKNA".to_string(),
             decimals: 18,
+            detected_standard: AssetKind::FungibleStandard,
         };
 
         let edges = vec![
@@ -1095,11 +1087,13 @@ mod tests {
             contract_address: Some("0xTokenA".to_string()),
             symbol: "TKNA".to_string(),
             decimals: 18,
+            detected_standard: AssetKind::FungibleStandard,
         };
         let asset_b = Asset {
             contract_address: Some("0xTokenB".to_string()),
             symbol: "TKNB".to_string(),
             decimals: 6,
+            detected_standard: AssetKind::FungibleStandard,
         };
 
         let edges = vec![
@@ -1150,6 +1144,7 @@ mod tests {
             contract_address: Some("0xTokenA".to_string()),
             symbol: "TKNA".to_string(),
             decimals: 18,
+            detected_standard: AssetKind::FungibleStandard,
         };
 
         let edges = vec![Edge {
@@ -1184,11 +1179,13 @@ mod tests {
             contract_address: None,
             symbol: "ETH".to_string(),
             decimals: 18,
+            detected_standard: AssetKind::FungibleStandard,
         };
         let nft = Asset {
             contract_address: Some("0xNft".to_string()),
             symbol: "NFT".to_string(),
             decimals: 0,
+            detected_standard: AssetKind::Nft721,
         };
 
         let edges = vec![
@@ -1242,6 +1239,7 @@ mod tests {
             contract_address: Some("0xNft".to_string()),
             symbol: "NFT".to_string(),
             decimals: 0,
+            detected_standard: AssetKind::Nft721,
         };
 
         let edges = vec![Edge {

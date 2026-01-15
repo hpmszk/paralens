@@ -2293,6 +2293,7 @@ dependencies = [
 name = "paralens"
 version = "0.1.0"
 dependencies = [
+ "ahash",
  "anyhow",
  "env_logger",
  "hex",
@@ -2301,6 +2302,8 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
+ "thiserror 1.0.69",
+ "tiny-keccak",
  "tokio",
  "toml",
 ]
