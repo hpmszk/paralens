@@ -1,9 +1,22 @@
 //! Enriched types for classification: string addresses, symbol/decimals, TxContext.
+//! AssetKind is structural (from chain) or semantic (metadata override); see metadata::asset_kind.
 
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 
 use hypersync_client::simple_types::{Log, Trace};
+use serde::Deserialize;
+
+/// Kind of asset: structural (ERC20/721/1155 from logs) or semantic (ReceiptToken, DebtToken from metadata).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
+pub enum AssetKind {
+    FungibleStandard,
+    Nft721,
+    Nft1155,
+    ReceiptToken,
+    DebtToken,
+    Other,
+}
 
 #[derive(Debug, Clone, Eq)]
 pub struct Node {
@@ -27,6 +40,8 @@ pub struct Asset {
     pub contract_address: Option<String>,
     pub symbol: String,
     pub decimals: u8,
+    /// Structural kind from edge construction (ERC20/721/1155); metadata may override for semantic kind.
+    pub detected_standard: AssetKind,
 }
 
 impl PartialEq for Asset {
@@ -34,6 +49,7 @@ impl PartialEq for Asset {
         self.contract_address == other.contract_address
             && self.symbol == other.symbol
             && self.decimals == other.decimals
+            && self.detected_standard == other.detected_standard
     }
 }
 
@@ -42,6 +58,7 @@ impl Hash for Asset {
         self.contract_address.hash(state);
         self.symbol.hash(state);
         self.decimals.hash(state);
+        self.detected_standard.hash(state);
     }
 }
 

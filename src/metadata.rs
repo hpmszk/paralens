@@ -1,20 +1,11 @@
 //! Address/asset metadata for classification (roles, kinds, config).
+//! Structural kind lives on Asset (detected_standard); metadata provides overrides only.
 
 use std::collections::{HashMap, HashSet};
 
 use serde::Deserialize;
 
-use crate::model::{Asset, Node};
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-pub enum AssetKind {
-    FungibleStandard,
-    Nft721,
-    Nft1155,
-    ReceiptToken,
-    DebtToken,
-    Other,
-}
+use crate::model::{Asset, AssetKind, Node};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 pub enum AddressRole {
@@ -111,6 +102,7 @@ impl Metadata {
                 contract_address: Some(addr.clone()),
                 symbol: ac.symbol,
                 decimals: ac.decimals,
+                detected_standard: ac.kind,
             };
             assets_by_address.insert(
                 addr,
@@ -141,13 +133,16 @@ impl Metadata {
                 contract_address: Some(contract_address.to_string()),
                 symbol: "UNKNOWN".to_string(),
                 decimals: 18,
+                detected_standard: AssetKind::Other,
             })
     }
 
-    pub fn asset_kind(&self, asset: &Asset) -> Option<AssetKind> {
+    /// Resolve kind: metadata override if present, else structural (asset.detected_standard).
+    pub fn asset_kind(&self, asset: &Asset) -> AssetKind {
         asset
             .contract_address
             .as_ref()
             .and_then(|addr| self.assets_by_address.get(addr).map(|m| m.kind))
+            .unwrap_or(asset.detected_standard)
     }
 }

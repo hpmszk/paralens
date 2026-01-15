@@ -5,7 +5,7 @@ use hypersync_client::QueryResponse;
 
 use crate::dag::{self, Asset as DagAsset, EdgeSource as DagEdgeSource};
 use crate::metadata::Metadata;
-use crate::model::{Asset, Edge, EdgeSource, Node, TxContext};
+use crate::model::{Asset, AssetKind, Edge, EdgeSource, Node, TxContext};
 
 /// Normalize tx hash for comparison: lowercase, 0x prefix.
 fn normalize_hash(s: &str) -> String {
@@ -81,10 +81,25 @@ fn to_asset(a: DagAsset, meta: &Metadata) -> Asset {
             contract_address: None,
             symbol: "ETH".to_string(),
             decimals: 18,
+            detected_standard: AssetKind::FungibleStandard,
         },
-        DagAsset::ERC20(addr) | DagAsset::ERC721(addr, _) | DagAsset::ERC1155(addr, _) => {
+        DagAsset::ERC20(addr) => {
             let hex_addr = format!("0x{}", hex::encode(addr));
-            meta.asset_for_contract(&hex_addr)
+            let mut asset = meta.asset_for_contract(&hex_addr);
+            asset.detected_standard = AssetKind::FungibleStandard;
+            asset
+        }
+        DagAsset::ERC721(addr, _) => {
+            let hex_addr = format!("0x{}", hex::encode(addr));
+            let mut asset = meta.asset_for_contract(&hex_addr);
+            asset.detected_standard = AssetKind::Nft721;
+            asset
+        }
+        DagAsset::ERC1155(addr, _) => {
+            let hex_addr = format!("0x{}", hex::encode(addr));
+            let mut asset = meta.asset_for_contract(&hex_addr);
+            asset.detected_standard = AssetKind::Nft1155;
+            asset
         }
     }
 }
