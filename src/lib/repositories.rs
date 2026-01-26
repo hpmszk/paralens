@@ -7,7 +7,7 @@ use rust_decimal::Decimal;
 pub struct ChainRepository;
 
 impl ChainRepository {
-    pub async fn get_or_create(pool: &PgPool, chain_id: i64, name: &str) -> Result<Chain> {
+    pub async fn get_or_create(pool: &PgPool, chain_id: i32, name: &str) -> Result<Chain> {
         let chain = sqlx::query_as::<_, Chain>(
             "INSERT INTO chains (chain_id, name) VALUES ($1, $2)
              ON CONFLICT (chain_id) DO UPDATE SET name = EXCLUDED.name
@@ -21,7 +21,7 @@ impl ChainRepository {
         Ok(chain)
     }
     
-    pub async fn get_by_chain_id(pool: &PgPool, chain_id: i64) -> Result<Option<Chain>> {
+    pub async fn get_by_chain_id(pool: &PgPool, chain_id: i32) -> Result<Option<Chain>> {
         let chain = sqlx::query_as::<_, Chain>(
             "SELECT * FROM chains WHERE chain_id = $1"
         )

@@ -14,3 +14,4 @@ tokio = { version = "1.49.0", features = ["full"] }
 chrono = { version = "0.4", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
 rust_decimal = { version = "1.36", features = ["serde-with-str"] }
+hex = "0.4"

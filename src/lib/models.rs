@@ -5,7 +5,7 @@ use sqlx::FromRow;
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct Chain {
     pub id: i32,
-    pub chain_id: i64,
+    pub chain_id: i32,
     pub name: String,
 }
 
