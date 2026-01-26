@@ -1,5 +1,5 @@
 use anyhow::Result;
-use sqlx::PgPool;
+use crate::db::PgPool;
 use crate::models::{Chain, Block, Token, TokenEvent};
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
