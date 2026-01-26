@@ -12,11 +12,8 @@ use hypersync_client::{
     Client, ColumnMapping, DataType, SerializationFormat, StreamConfig,
 };
 
-mod db;
-mod models;
-mod repositories;
-
-use db::{create_pool, run_migrations, health_check};
+// Import the library modules
+use envio_rs::db::Database;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -25,22 +22,14 @@ async fn main() -> anyhow::Result<()> {
     
     env_logger::init().unwrap();
     
-    // Initialize database connection pool
-    let pool = create_pool(None).await?;
+    // Initialize database connection using the library
+    let db = Database::new(None).await?;
     println!("Database connection pool created");
     
-    // Run migrations
-    run_migrations(&pool).await?;
-    println!("Database migrations completed");
-    
-    // Health check
-    health_check(&pool).await?;
-    println!("Database health check passed");
-    
-    // Database pool is now available for use throughout the application
-    // Example: sqlx::query("SELECT * FROM chains").fetch_all(&pool).await?;
 
-    // create default client, uses eth mainnet
+    // Get the pool for use throughout the application
+    let _pool = db.pool();
+
     let client = Client::builder()
         .chain_id(10)
         .api_token(std::env::var("ENVIO_API_TOKEN")?)
