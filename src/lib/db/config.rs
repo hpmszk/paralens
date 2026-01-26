@@ -1,18 +1,5 @@
 use std::time::Duration;
 
-/// Database connection pool configuration
-/// 
-/// # Example
-/// ```no_run
-/// use envio_rs::db::DbConfig;
-/// use std::time::Duration;
-/// 
-/// let config = DbConfig::builder()
-///     .url("postgresql://user:pass@localhost/db")
-///     .max_connections(20)
-///     .min_connections(5)
-///     .build();
-/// ```
 #[derive(Debug, Clone)]
 pub struct DbConfig {
     pub url: String,
@@ -24,7 +11,6 @@ pub struct DbConfig {
 }
 
 impl DbConfig {
-    /// Create a new builder for database configuration
     pub fn builder() -> DbConfigBuilder {
         DbConfigBuilder::new()
     }
@@ -34,7 +20,6 @@ impl Default for DbConfig {
     fn default() -> Self {
         Self {
             url: std::env::var("DATABASE_URL").unwrap_or_else(|_| {
-                // Fallback to constructing from individual env vars
                 let user = std::env::var("DB_USER").unwrap_or_else(|_| "postgres".to_string());
                 let password = std::env::var("DB_PASSWORD").unwrap_or_else(|_| "postgres".to_string());
                 let host = std::env::var("DB_HOST").unwrap_or_else(|_| "localhost".to_string());
@@ -57,7 +42,6 @@ impl Default for DbConfig {
     }
 }
 
-/// Builder for `DbConfig`
 pub struct DbConfigBuilder {
     url: Option<String>,
     max_connections: Option<u32>,

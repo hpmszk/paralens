@@ -12,7 +12,6 @@ use hypersync_client::{
     Client, ColumnMapping, DataType, SerializationFormat, StreamConfig,
 };
 
-// Import the library modules
 use envio_rs::db::Database;
 
 #[tokio::main]
