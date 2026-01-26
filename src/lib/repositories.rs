@@ -1,15 +1,13 @@
 use anyhow::Result;
-use sqlx::PgPool;
+use crate::db::PgPool;
 use crate::models::{Chain, Block, Token, TokenEvent};
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 
-/// Chain repository for database operations
 pub struct ChainRepository;
 
 impl ChainRepository {
-    /// Get or create a chain by chain_id
-    pub async fn get_or_create(pool: &PgPool, chain_id: i64, name: &str) -> Result<Chain> {
+    pub async fn get_or_create(pool: &PgPool, chain_id: i32, name: &str) -> Result<Chain> {
         let chain = sqlx::query_as::<_, Chain>(
             "INSERT INTO chains (chain_id, name) VALUES ($1, $2)
              ON CONFLICT (chain_id) DO UPDATE SET name = EXCLUDED.name
@@ -23,8 +21,7 @@ impl ChainRepository {
         Ok(chain)
     }
     
-    /// Get chain by chain_id
-    pub async fn get_by_chain_id(pool: &PgPool, chain_id: i64) -> Result<Option<Chain>> {
+    pub async fn get_by_chain_id(pool: &PgPool, chain_id: i32) -> Result<Option<Chain>> {
         let chain = sqlx::query_as::<_, Chain>(
             "SELECT * FROM chains WHERE chain_id = $1"
         )
@@ -36,11 +33,9 @@ impl ChainRepository {
     }
 }
 
-/// Block repository for database operations
 pub struct BlockRepository;
 
 impl BlockRepository {
-    /// Insert or get a block
     pub async fn insert_or_get(
         pool: &PgPool,
         chain_id: i32,
@@ -65,11 +60,9 @@ impl BlockRepository {
     }
 }
 
-/// Token repository for database operations
 pub struct TokenRepository;
 
 impl TokenRepository {
-    /// Get or create a token
     pub async fn get_or_create(
         pool: &PgPool,
         chain_id: i32,
@@ -99,11 +92,9 @@ impl TokenRepository {
     }
 }
 
-/// Token event repository for database operations
 pub struct TokenEventRepository;
 
 impl TokenEventRepository {
-    /// Insert a token event
     pub async fn insert(
         pool: &PgPool,
         block_id: i32,
@@ -135,7 +126,6 @@ impl TokenEventRepository {
         .fetch_optional(pool)
         .await?;
         
-        // If conflict occurred, fetch the existing record
         if event.is_none() {
             let existing = sqlx::query_as::<_, TokenEvent>(
                 "SELECT * FROM token_events 
@@ -153,7 +143,6 @@ impl TokenEventRepository {
         }
     }
     
-    /// Get events by token_id
     pub async fn get_by_token_id(pool: &PgPool, token_id: i32) -> Result<Vec<TokenEvent>> {
         let events = sqlx::query_as::<_, TokenEvent>(
             "SELECT * FROM token_events WHERE token_id = $1 ORDER BY timestamp DESC"

@@ -1311,6 +1311,7 @@ dependencies = [
  "chrono",
  "dotenv",
  "env_logger",
+ "hex",
  "hypersync-client",
  "rust_decimal",
  "serde",
