@@ -1,0 +1,167 @@
+use anyhow::Result;
+use sqlx::PgPool;
+use crate::models::{Chain, Block, Token, TokenEvent};
+use chrono::{DateTime, Utc};
+use rust_decimal::Decimal;
+
+/// Chain repository for database operations
+pub struct ChainRepository;
+
+impl ChainRepository {
+    /// Get or create a chain by chain_id
+    pub async fn get_or_create(pool: &PgPool, chain_id: i64, name: &str) -> Result<Chain> {
+        let chain = sqlx::query_as::<_, Chain>(
+            "INSERT INTO chains (chain_id, name) VALUES ($1, $2)
+             ON CONFLICT (chain_id) DO UPDATE SET name = EXCLUDED.name
+             RETURNING *"
+        )
+        .bind(chain_id)
+        .bind(name)
+        .fetch_one(pool)
+        .await?;
+        
+        Ok(chain)
+    }
+    
+    /// Get chain by chain_id
+    pub async fn get_by_chain_id(pool: &PgPool, chain_id: i64) -> Result<Option<Chain>> {
+        let chain = sqlx::query_as::<_, Chain>(
+            "SELECT * FROM chains WHERE chain_id = $1"
+        )
+        .bind(chain_id)
+        .fetch_optional(pool)
+        .await?;
+        
+        Ok(chain)
+    }
+}
+
+/// Block repository for database operations
+pub struct BlockRepository;
+
+impl BlockRepository {
+    /// Insert or get a block
+    pub async fn insert_or_get(
+        pool: &PgPool,
+        chain_id: i32,
+        block_number: i64,
+        block_hash: &str,
+        timestamp: DateTime<Utc>,
+    ) -> Result<Block> {
+        let block = sqlx::query_as::<_, Block>(
+            "INSERT INTO blocks (chain_id, block_number, block_hash, timestamp)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (chain_id, block_number) DO UPDATE SET block_hash = EXCLUDED.block_hash
+             RETURNING *"
+        )
+        .bind(chain_id)
+        .bind(block_number)
+        .bind(block_hash)
+        .bind(timestamp)
+        .fetch_one(pool)
+        .await?;
+        
+        Ok(block)
+    }
+}
+
+/// Token repository for database operations
+pub struct TokenRepository;
+
+impl TokenRepository {
+    /// Get or create a token
+    pub async fn get_or_create(
+        pool: &PgPool,
+        chain_id: i32,
+        token_address: &str,
+        symbol: Option<&str>,
+        decimals: Option<i32>,
+        name: Option<&str>,
+    ) -> Result<Token> {
+        let token = sqlx::query_as::<_, Token>(
+            "INSERT INTO tokens (chain_id, token_address, symbol, decimals, name)
+             VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (chain_id, token_address) DO UPDATE
+             SET symbol = COALESCE(EXCLUDED.symbol, tokens.symbol),
+                 decimals = COALESCE(EXCLUDED.decimals, tokens.decimals),
+                 name = COALESCE(EXCLUDED.name, tokens.name)
+             RETURNING *"
+        )
+        .bind(chain_id)
+        .bind(token_address)
+        .bind(symbol)
+        .bind(decimals)
+        .bind(name)
+        .fetch_one(pool)
+        .await?;
+        
+        Ok(token)
+    }
+}
+
+/// Token event repository for database operations
+pub struct TokenEventRepository;
+
+impl TokenEventRepository {
+    /// Insert a token event
+    pub async fn insert(
+        pool: &PgPool,
+        block_id: i32,
+        token_id: i32,
+        transaction_hash: &str,
+        log_index: i32,
+        from_address: Option<&str>,
+        to_address: Option<&str>,
+        amount: Decimal,
+        timestamp: DateTime<Utc>,
+        event_type: &str,
+    ) -> Result<TokenEvent> {
+        let event = sqlx::query_as::<_, TokenEvent>(
+            "INSERT INTO token_events 
+             (block_id, token_id, transaction_hash, log_index, from_address, to_address, amount, timestamp, event_type)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+             ON CONFLICT (block_id, transaction_hash, log_index) DO NOTHING
+             RETURNING *"
+        )
+        .bind(block_id)
+        .bind(token_id)
+        .bind(transaction_hash)
+        .bind(log_index)
+        .bind(from_address)
+        .bind(to_address)
+        .bind(amount)
+        .bind(timestamp)
+        .bind(event_type)
+        .fetch_optional(pool)
+        .await?;
+        
+        // If conflict occurred, fetch the existing record
+        if event.is_none() {
+            let existing = sqlx::query_as::<_, TokenEvent>(
+                "SELECT * FROM token_events 
+                 WHERE block_id = $1 AND transaction_hash = $2 AND log_index = $3"
+            )
+            .bind(block_id)
+            .bind(transaction_hash)
+            .bind(log_index)
+            .fetch_one(pool)
+            .await?;
+            
+            Ok(existing)
+        } else {
+            Ok(event.unwrap())
+        }
+    }
+    
+    /// Get events by token_id
+    pub async fn get_by_token_id(pool: &PgPool, token_id: i32) -> Result<Vec<TokenEvent>> {
+        let events = sqlx::query_as::<_, TokenEvent>(
+            "SELECT * FROM token_events WHERE token_id = $1 ORDER BY timestamp DESC"
+        )
+        .bind(token_id)
+        .fetch_all(pool)
+        .await?;
+        
+        Ok(events)
+    }
+}
