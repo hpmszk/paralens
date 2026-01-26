@@ -1,0 +1,16 @@
+[package]
+name = "envio-rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.100"
+arrow = "57.2.0"
+dotenv = "0.15"
+env_logger = "0.4"
+hypersync-client = "0.23.0"
+sqlx = { version = "0.8.6", features = ["runtime-tokio-rustls", "postgres", "migrate", "chrono", "uuid", "rust_decimal"] }
+tokio = { version = "1.49.0", features = ["full"] }
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+rust_decimal = { version = "1.36", features = ["serde-with-str"] }

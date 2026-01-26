@@ -15,15 +15,7 @@ pub struct DbConfig {
 impl Default for DbConfig {
     fn default() -> Self {
         Self {
-            url: std::env::var("DATABASE_URL").unwrap_or_else(|_| {
-                // Fallback to constructing from individual env vars
-                let user = std::env::var("DB_USER").unwrap_or_else(|_| "postgres".to_string());
-                let password = std::env::var("DB_PASSWORD").unwrap_or_else(|_| "postgres".to_string());
-                let host = std::env::var("DB_HOST").unwrap_or_else(|_| "localhost".to_string());
-                let port = std::env::var("DB_PORT").unwrap_or_else(|_| "5432".to_string());
-                let db_name = std::env::var("DB_NAME").unwrap_or_else(|_| "envio_rs".to_string());
-                format!("postgresql://{}:{}@{}:{}/{}", user, password, host, port, db_name)
-            }),
+            url: std::env::var("DATABASE_URL").unwrap(),
             max_connections: std::env::var("DB_MAX_CONNECTIONS")
                 .ok()
                 .and_then(|v| v.parse().ok())
