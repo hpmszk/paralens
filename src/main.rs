@@ -12,11 +12,8 @@ use hypersync_client::{
     Client, ColumnMapping, DataType, SerializationFormat, StreamConfig,
 };
 
-mod db;
-mod models;
-mod repositories;
-
-use db::{create_pool, run_migrations, health_check};
+use envio_rs::db::Database;
+use envio_rs::repositories::{ChainRepository, TokenRepository};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -25,22 +22,19 @@ async fn main() -> anyhow::Result<()> {
     
     env_logger::init().unwrap();
     
-    // Initialize database connection pool
-    let pool = create_pool(None).await?;
+    // Initialize database connection using the library
+    let db = Database::new(None).await?;
     println!("Database connection pool created");
     
-    // Run migrations
-    run_migrations(&pool).await?;
-    println!("Database migrations completed");
-    
-    // Health check
-    health_check(&pool).await?;
-    println!("Database health check passed");
-    
-    // Database pool is now available for use throughout the application
-    // Example: sqlx::query("SELECT * FROM chains").fetch_all(&pool).await?;
 
-    // create default client, uses eth mainnet
+    // Get the pool for use throughout the application
+    let pool = db.pool();
+    
+    let _chain = ChainRepository::get_or_create(pool, 10i32, "Optimism").await?;
+
+    let token = TokenRepository::get_or_create(pool, _chain.id, "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58", Some("USDT"), Some(6i32), Some("Tether USD")).await?;
+    dbg!(token);
+
     let client = Client::builder()
         .chain_id(10)
         .api_token(std::env::var("ENVIO_API_TOKEN")?)
@@ -49,6 +43,13 @@ async fn main() -> anyhow::Result<()> {
         })
         .build()
         .unwrap();
+
+        /* 
+           what should be need to do ?
+           1. Get all usdt transfers on OP from 1.26.2026
+           2. Add them according to the transfers, mints, and burn tables (src/repositories.rs)
+           3. Handle Reorgs confidentialy
+         */
 
     let query = Query::new()
         // start from block 10123123 and go to the end of the chain (we don't specify a toBlock).
