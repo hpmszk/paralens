@@ -1,7 +1,7 @@
 // Index USDT transfers on Optimism from Jan 26, 2026
 // Handles reorgs by tracking block hashes and marking blocks as canonical/non-canonical
 
-use std::time::Instant;
+use std::time::{self, Instant};
 use std::collections::HashMap;
 
 use arrow::{
@@ -169,31 +169,40 @@ async fn main() -> anyhow::Result<()> {
             if let (Some(numbers), Some(hash_col), Some(timestamps)) = (numbers, hash_col, timestamps) {
                 let hash_str = hash_col.as_any().downcast_ref::<StringArray>();
                 let hash_bin = hash_col.as_any().downcast_ref::<BinaryArray>();
-                
-                // for i in 0..numbers.len() {
-                //     if !numbers.is_null(i) && !timestamps.is_null(i) {
-                //         let block_num = numbers.value(i);
-                //         let ts = timestamps.value(i) as i64;
-                        
-                //         let hash = if let Some(h_arr) = hash_str {
-                //             if !h_arr.is_null(i) {
-                //                 h_arr.value(i).to_string()
-                //             } else {
-                //                 continue;
-                //             }
-                //         } else if let Some(h_arr) = hash_bin {
-                //             if !h_arr.is_null(i) {
-                //                 format!("0x{}", hex::encode(h_arr.value(i)))
-                //             } else {
-                //                 continue;
-                //             }
-                //         } else {
-                //             continue;
-                //         };
-                        
-                //         block_map.insert(block_num, (hash, ts));
-                //     }
-                // }
+
+                for i in 0..numbers.len(){
+                    if numbers.is_null(i) || timestamps.is_null(i){
+                        continue;
+                    }
+                    let block_num = numbers.value(i);
+                    // decode Binary → u64 timestamp (big‑endian Quantity)
+                    // @optimize -> Should come to this later this algo is wrong, not sure
+                    // fully AI written decoding
+                    let ts_bytes = timestamps.value(i);
+                    let mut secs:u64 = 0;
+                    for b in ts_bytes {
+                        secs = (secs << 8) | (*b as u64);
+                    }
+                    let ts = DateTime::<Utc>::from_timestamp(secs as i64, 0)
+                        .unwrap_or_else(|| Utc::now());
+            
+                    let hash = if let Some(h_arr) = hash_str {
+                        if h_arr.is_null(i) {
+                            continue;
+                        }
+                        h_arr.value(i).to_string()
+                    } else if let Some(h_arr) = hash_bin {
+                        if h_arr.is_null(i) {
+                            continue;
+                        }
+                        format!("0x{}", hex::encode(h_arr.value(i)))
+                    } else {
+                        continue;
+                    };
+            
+                    block_map.insert(block_num, (hash, ts.timestamp()));
+
+                }
          
             }
         }
