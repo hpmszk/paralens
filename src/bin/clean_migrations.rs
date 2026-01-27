@@ -1,6 +1,6 @@
 // Script to clean/drop all sqlx migrations and reset database to clean state
 // Usage: cargo run --bin clean_migrations [--delete-files]
-
+// AI Generated
 use anyhow::Result;
 use dotenv::dotenv;
 use envio_rs::db::Database;
@@ -10,22 +10,14 @@ use std::path::Path;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    // Load environment variables
     dotenv().ok();
-    
-    // Check if we should delete migration files
-    let delete_files = env::args().any(|arg| arg == "--delete-files" || arg == "-d");
-    
+    let delete_files = env::args().any(|arg| arg == "-d");    
     println!("Starting migration cleanup...");
-    
-    // Connect to database
     let db = Database::new(None).await?;
     let pool = db.pool();
     
     println!("Connected to database");
-    
-    // Drop all tables in correct order (respecting foreign key constraints)
-    println!("Dropping tables...");
+        println!("Dropping tables...");
     
     // Drop tables in reverse dependency order
     sqlx::query("DROP TABLE IF EXISTS token_events CASCADE")
