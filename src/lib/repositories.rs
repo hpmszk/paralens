@@ -58,6 +58,16 @@ impl BlockRepository {
         
         Ok(block)
     }
+    pub async fn get_by_block_number(pool: &PgPool, chain_id: i32, block_number: i64) -> Result<Option<Block>> {
+        let block = sqlx::query_as::<_, Block>(
+            "SELECT * FROM blocks WHERE chain_id = $1 AND block_number = $2"
+        )
+        .bind(chain_id)
+        .bind(block_number)
+        .fetch_optional(pool)
+        .await?;
+        Ok(block)
+    }
 }
 
 pub struct TokenRepository;
