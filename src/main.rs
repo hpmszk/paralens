@@ -1,7 +1,5 @@
 // Index USDT transfers on Optimism from Jan 26, 2026
-// Handles reorgs by tracking block hashes and marking blocks as canonical/non-canonical
-
-use std::time::{self, Instant};
+use std::time::{Instant};
 use std::collections::HashMap;
 
 use arrow::{
@@ -23,16 +21,10 @@ use envio_rs::repositories::{
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    // Load environment variables from .env file
     dotenv::dotenv().ok();
-    
     env_logger::init().unwrap();
-    
-    // Initialize database connection using the library
-    let db = Database::new(None).await?;
+        let db = Database::new(None).await?;
     // println!("Database connection pool created");
-    
-
     // Get the pool for use throughout the application
     let pool = db.pool();
     
@@ -59,9 +51,7 @@ async fn main() -> anyhow::Result<()> {
         .build() 
         .unwrap();
 
-    // Starting block for Jan 26, 2026 on Optimism
-    // This should be set to the correct block number for that date
-    let start_block = 10123123;
+    let start_block = 146917878;
 
     // println!("Starting indexing from block {} (Jan 26, 2026)", start_block);
 
@@ -100,7 +90,6 @@ async fn main() -> anyhow::Result<()> {
 
     println!("Starting the stream");
 
-    // Stream arrow data with proper decoding
     let mut receiver = client
         .stream_arrow(
             query,
@@ -136,13 +125,6 @@ async fn main() -> anyhow::Result<()> {
     while let Some(res) = receiver.recv().await {
         // dbg!("response",&res);
         let res = res.unwrap();
-        // Debug: Check what data structures are available
-        // eprintln!("Response data - decoded_logs: {}, logs: {}, blocks: {}, transactions: {}", 
-        //     res.data.decoded_logs.len(),
-        //     res.data.logs.len(),
-        //     res.data.blocks.len(),
-        //     res.data.transactions.len()
-        // );
         
         // Build lookup maps from block and transaction batches
         let mut block_map: HashMap<u64, (String, i64)> = HashMap::new();
@@ -154,19 +136,6 @@ async fn main() -> anyhow::Result<()> {
             let hash_col = block_batch.column_by_name("hash");
             
             let timestamps = block_batch.column_by_name("timestamp").and_then(|col| col.as_any().downcast_ref::<BinaryArray>());
-            // let schema = block_batch.schema();
-            // let timestamps_col_opt = schema.column_with_name("timestamp");
-            // dbg!(timestamp_bin,"timestamp_bin");
-            // if timestamps_col_opt.is_none() {
-            //     dbg!("No column named 'timestamp' in block batch", schema.fields().iter().map(|f| f.name()).collect::<Vec<_>>());
-            // }
-            // let timestamps = timestamps_col_opt
-            //     .and_then(|(idx, _)| block_batch.column(idx).as_any().downcast_ref::<PrimitiveArray<UInt64Type>>());
-
-            // dbg!("block 'number' col", &numbers);
-            // dbg!("block 'hash' col", &hash_col);
-            // dbg!("block 'timestamp' col", &timestamps);
-            // dbg!("try here",Some(numbers).iter().len(),Some(hash_col).iter().len(),Some(timestamps).iter().len());
             if let (Some(numbers), Some(hash_col), Some(timestamps)) = (numbers, hash_col, timestamps) {
                 let hash_str = hash_col.as_any().downcast_ref::<StringArray>();
                 let hash_bin = hash_col.as_any().downcast_ref::<BinaryArray>();
@@ -284,15 +253,7 @@ async fn main() -> anyhow::Result<()> {
         let logs_batches: Vec<_> = res.data.logs.into_iter().collect();
         
         // Process each pair of batches (decoded_logs and logs should have same length)
-        for (batch_idx, (decoded_batch, log_batch)) in decoded_logs_batches.iter().zip(logs_batches.iter()).enumerate() {
-            // if batch_idx == 0 {
-            //     let log_schema = log_batch.schema();
-            //     let _log_column_names: Vec<String> = log_schema.fields().iter().map(|f| f.name().clone()).collect();
-            //     // eprintln!("Log batch columns: {:?}", log_column_names);
-            //     // eprintln!("Block numbers vec length: {}", block_numbers_vec.len());
-            //     // eprintln!("Transaction index to hash length: {}", tx_index_to_hash.len());
-            // }
-            
+        for (_batch_idx, (decoded_batch, log_batch)) in decoded_logs_batches.iter().zip(logs_batches.iter()).enumerate() {
             // (Optional) Check for transaction index in logs batch (currently unused)
             let _tx_index_col = log_batch
                 .column_by_name("log_index");
