@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS blocks (
     chain_id INT NOT NULL REFERENCES chains(id),
     block_number BIGINT NOT NULL,   -- Rust i64
     block_hash VARCHAR(255) NOT NULL,
-    timestamp TIMESTAMP NOT NULL,
+    timestamp TIMESTAMPTZ NOT NULL,
     canonical BOOLEAN DEFAULT TRUE,
     UNIQUE(chain_id, block_number)
 );
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS token_events (
     from_address VARCHAR(255),
     to_address VARCHAR(255),
     amount NUMERIC(38,0) NOT NULL,      -- Rust Decimal
-    timestamp TIMESTAMP NOT NULL,
+    timestamp TIMESTAMPTZ NOT NULL,
     event_type VARCHAR(20) NOT NULL,    -- 'transfer', 'mint', 'burn'
     UNIQUE(block_id, transaction_hash, log_index)
 );
