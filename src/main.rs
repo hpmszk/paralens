@@ -14,8 +14,8 @@ use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 use hex;
 
-use envio_rs::db::Database;
-use envio_rs::repositories::{
+use paralens::db::Database;
+use paralens::repositories::{
     ChainRepository, TokenRepository, BlockRepository, TokenEventRepository,
 };
 
