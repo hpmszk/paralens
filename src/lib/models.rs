@@ -9,6 +9,12 @@ pub struct Chain {
     pub name: String,
 }
 
+#[derive(Debug,Clone,Serialize,Deserialize,FromRow)]
+pub struct LastProcessedBlock{
+    pub id :i32,
+    pub chain_id:i32,
+    pub block_number:i64,
+}
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct Block {
     pub id: i32,

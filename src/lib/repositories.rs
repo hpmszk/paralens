@@ -1,6 +1,7 @@
-use anyhow::Result;
+use anyhow::{Ok, Result};
+use sqlx::pool;
 use crate::db::PgPool;
-use crate::models::{Chain, Block, Token, TokenEvent};
+use crate::models::{Chain, Block, Token, TokenEvent,LastProcessedBlock};
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 
@@ -30,6 +31,30 @@ impl ChainRepository {
         .await?;
         
         Ok(chain)
+    }
+}
+pub struct LastProcessedBlockRepository;
+
+impl LastProcessedBlockRepository {
+    pub async fn get_last_processed_block(pool:&PgPool,chain_id:i32) ->Result<Option<LastProcessedBlock>>{
+        let last_processed_block = sqlx::query_as::<_,LastProcessedBlock>(
+            "SELECT * FROM last_processed_blocks WHERE chain_id = $1")
+        .bind(chain_id).fetch_optional(pool).await?;
+       Ok(last_processed_block)
+    }
+    pub async fn create_last_processed_block(pool:&PgPool,chain_id:i32,block_number:i64,timestamp: DateTime<Utc>) -> Result<LastProcessedBlock>{
+        let last_processed_block = sqlx::query_as::<_,LastProcessedBlock>(
+            "INSERT INTO last_processed_blocks (chain_id,block_number,timestamp)
+            VALUES ($1,$2,$3)
+            ON CONFLICT DO NOTHING
+            RETURNING *
+            ")
+            .bind(chain_id)
+            .bind(block_number)
+            .bind(timestamp)
+            .fetch_one(pool)
+            .await?;
+        Ok(last_processed_block)
     }
 }
 
