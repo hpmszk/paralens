@@ -36,24 +36,55 @@ impl ChainRepository {
 pub struct LastProcessedBlockRepository;
 
 impl LastProcessedBlockRepository {
-    pub async fn get_last_processed_block(pool:&PgPool,chain_id:i32) ->Result<Option<LastProcessedBlock>>{
-        let last_processed_block = sqlx::query_as::<_,LastProcessedBlock>(
-            "SELECT * FROM last_processed_blocks WHERE chain_id = $1")
-        .bind(chain_id).fetch_optional(pool).await?;
-       Ok(last_processed_block)
+    /// Get the last processed block for a specific (chain, token) pair.
+    pub async fn get_last_processed_block(
+        pool: &PgPool,
+        chain_id: i32,
+        token_id: i32,
+    ) -> Result<Option<LastProcessedBlock>> {
+        let last_processed_block = sqlx::query_as::<_, LastProcessedBlock>(
+            r#"
+            SELECT *
+            FROM last_processed_blocks
+            WHERE chain_id = $1 AND token_id = $2
+            ORDER BY block_number DESC
+            LIMIT 1
+            "#,
+        )
+        .bind(chain_id)
+        .bind(token_id)
+        .fetch_optional(pool)
+        .await?;
+
+        Ok(last_processed_block)
     }
-    pub async fn create_last_processed_block(pool:&PgPool,chain_id:i32,block_number:i64,timestamp: DateTime<Utc>) -> Result<LastProcessedBlock>{
-        let last_processed_block = sqlx::query_as::<_,LastProcessedBlock>(
-            "INSERT INTO last_processed_blocks (chain_id,block_number,timestamp)
-            VALUES ($1,$2,$3)
-            ON CONFLICT DO NOTHING
+
+    /// Upsert the last processed block for a specific (chain, token) pair.
+    /// This guarantees we always keep the highest processed block and its timestamp.
+    pub async fn upsert_last_processed_block(
+        pool: &PgPool,
+        chain_id: i32,
+        token_id: i32,
+        block_number: i64,
+        timestamp: DateTime<Utc>,
+    ) -> Result<LastProcessedBlock> {
+        let last_processed_block = sqlx::query_as::<_, LastProcessedBlock>(
+            r#"
+            INSERT INTO last_processed_blocks (chain_id, token_id, block_number, timestamp)
+            VALUES ($1, $2, $3, $4)
+            ON CONFLICT (chain_id, token_id) DO UPDATE
+            SET block_number = EXCLUDED.block_number,
+                timestamp    = EXCLUDED.timestamp
             RETURNING *
-            ")
-            .bind(chain_id)
-            .bind(block_number)
-            .bind(timestamp)
-            .fetch_one(pool)
-            .await?;
+            "#,
+        )
+        .bind(chain_id)
+        .bind(token_id)
+        .bind(block_number)
+        .bind(timestamp)
+        .fetch_one(pool)
+        .await?;
+
         Ok(last_processed_block)
     }
 }
