@@ -52,9 +52,9 @@ async fn main() -> anyhow::Result<()> {
         .build()
         .unwrap();
 
-    //get last processed block from the database
+    // Get last processed block for this (chain, token) pair from the database
     let last_processed_block =
-        LastProcessedBlockRepository::get_last_processed_block(pool, chain.id).await?;
+        LastProcessedBlockRepository::get_last_processed_block(pool, chain.id, token.id).await?;
 
     let start_block = last_processed_block
         .map(|info| info.block_number as u64)
@@ -485,11 +485,12 @@ async fn main() -> anyhow::Result<()> {
             "Scanned up to block: {}, Total events: {} (transfers: {}, mints: {}, burns: {}), Events/sec: {}",
             res.next_block, num_events, num_transfers, num_mints, num_burns, events_per_sec
         );
-        //set last processed block in pg
+        // Persist last processed block for this (chain, token) pair in Postgres
         // dbg!(block_map);
-        LastProcessedBlockRepository::create_last_processed_block(
+        LastProcessedBlockRepository::upsert_last_processed_block(
             pool,
             chain.id,
+            token.id,
             res.next_block as i64,
             last_processed_block_ts,
         )

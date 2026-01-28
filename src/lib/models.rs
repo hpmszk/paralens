@@ -11,9 +11,15 @@ pub struct Chain {
 
 #[derive(Debug,Clone,Serialize,Deserialize,FromRow)]
 pub struct LastProcessedBlock{
-    pub id :i32,
-    pub chain_id:i32,
-    pub block_number:i64,
+    pub id: i32,
+    // References chains.id (row id for the chain)
+    pub chain_id: i32,
+    // References tokens.id (row id for the token we are indexing)
+    pub token_id: i32,
+    // Last fully processed block number for this (chain, token)
+    pub block_number: i64,
+    // Timestamp of the last processed block (UTC)
+    pub timestamp: DateTime<Utc>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct Block {
