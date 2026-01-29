@@ -1303,23 +1303,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "envio-rs"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "arrow",
- "chrono",
- "dotenv",
- "env_logger",
- "hex",
- "hypersync-client",
- "rust_decimal",
- "serde",
- "sqlx",
- "tokio",
-]
-
-[[package]]
 name = "equivalent"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2509,6 +2492,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68f19d67e5a2795c94e73e0bb1cc1a7edeb2e28efd39e2e1c9b7a40c1108b11c"
 dependencies = [
  "num-traits",
+]
+
+[[package]]
+name = "paralens"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "arrow",
+ "chrono",
+ "dotenv",
+ "env_logger",
+ "hex",
+ "hypersync-client",
+ "rust_decimal",
+ "serde",
+ "sqlx",
+ "tokio",
 ]
 
 [[package]]
