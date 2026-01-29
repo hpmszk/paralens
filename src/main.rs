@@ -1,33 +1,34 @@
 // Index USDT transfers on Optimism from Jan 26, 2026
-use std::time::{Instant};
 use std::collections::HashMap;
+use std::time::Instant;
 
 use arrow::{
-    array::{Array, StringArray, PrimitiveArray, BinaryArray},
-    datatypes::{UInt64Type},
-};
-use hypersync_client::{
-    net_types::{BlockField, LogField, LogFilter, Query, TransactionField},
-    Client, ColumnMapping, DataType, SerializationFormat, StreamConfig,
+    array::{Array, BinaryArray, PrimitiveArray, StringArray},
+    datatypes::UInt64Type,
 };
 use chrono::{DateTime, Utc};
-use rust_decimal::Decimal;
 use hex;
+use hypersync_client::{
+    Client, ColumnMapping, DataType, SerializationFormat, StreamConfig,
+    net_types::{BlockField, LogField, LogFilter, Query, TransactionField},
+};
+use rust_decimal::Decimal;
 
-use envio_rs::db::Database;
-use envio_rs::repositories::{
-    ChainRepository, TokenRepository, BlockRepository, TokenEventRepository,
+use paralens::db::Database;
+use paralens::repositories::{
+    BlockRepository, ChainRepository, LastProcessedBlockRepository, TokenEventRepository,
+    TokenRepository,
 };
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     dotenv::dotenv().ok();
     env_logger::init().unwrap();
-        let db = Database::new(None).await?;
+    let db = Database::new(None).await?;
     // println!("Database connection pool created");
     // Get the pool for use throughout the application
     let pool = db.pool();
-    
+
     let chain = ChainRepository::get_or_create(pool, 10i32, "Optimism").await?;
 
     let token = TokenRepository::get_or_create(
@@ -41,19 +42,26 @@ async fn main() -> anyhow::Result<()> {
     .await?;
 
     // println!("Token: {:?}", token);
- 
+
     let client = Client::builder()
         .chain_id(10)
         .api_token(std::env::var("ENVIO_API_TOKEN")?)
         .serialization_format(SerializationFormat::CapnProto {
             should_cache_queries: true,
         })
-        .build() 
+        .build()
         .unwrap();
 
-    let start_block = 146917878;
+    // Get last processed block for this (chain, token) pair from the database
+    let last_processed_block =
+        LastProcessedBlockRepository::get_last_processed_block(pool, chain.id, token.id).await?;
 
-    // println!("Starting indexing from block {} (Jan 26, 2026)", start_block);
+    let start_block = last_processed_block
+        .map(|info| info.block_number as u64)
+        .unwrap_or(147001027);
+    //   146917878;
+
+    println!("Starting indexing from block {}", start_block);
 
     let query = Query::new()
         .from_block(start_block)
@@ -66,16 +74,9 @@ async fn main() -> anyhow::Result<()> {
                 ])?,
         )
         // Select block fields for reorg detection
-        .select_block_fields([
-            BlockField::Number,
-            BlockField::Hash,
-            BlockField::Timestamp,
-        ])
+        .select_block_fields([BlockField::Number, BlockField::Hash, BlockField::Timestamp])
         // Select transaction fields
-        .select_transaction_fields([
-            TransactionField::Hash,
-            TransactionField::BlockNumber
-        ])
+        .select_transaction_fields([TransactionField::Hash, TransactionField::BlockNumber])
         // Select log fields
         .select_log_fields([
             LogField::Data,
@@ -85,7 +86,7 @@ async fn main() -> anyhow::Result<()> {
             LogField::Topic3,
             LogField::LogIndex,
             LogField::TransactionHash, // Required to join logs with transactions
-            LogField::BlockNumber,      // Required to join logs with blocks
+            LogField::BlockNumber,     // Required to join logs with blocks
         ]);
 
     println!("Starting the stream");
@@ -99,11 +100,9 @@ async fn main() -> anyhow::Result<()> {
                     "Transfer(address indexed from, address indexed to, uint256 amount)".to_owned(),
                 ),
                 column_mapping: Some(ColumnMapping {
-                    decoded_log: [
-                        ("amount".to_owned(), DataType::UInt64),
-                    ]
-                    .into_iter()
-                    .collect(),
+                    decoded_log: [("amount".to_owned(), DataType::UInt64)]
+                        .into_iter()
+                        .collect(),
                     ..Default::default()
                 }),
                 ..Default::default()
@@ -120,28 +119,34 @@ async fn main() -> anyhow::Result<()> {
 
     // Track the last processed block for reorg detection
     let mut block_hash_cache: HashMap<u64, String> = HashMap::new();
+    let mut last_processed_block_ts: DateTime<Utc> = DateTime::<Utc>::from_timestamp(0, 0).unwrap();
     // dbg!("its here 0");
     // Receive the data in a loop
     while let Some(res) = receiver.recv().await {
         // dbg!("response",&res);
         let res = res.unwrap();
-        
+
         // Build lookup maps from block and transaction batches
         let mut block_map: HashMap<u64, (String, i64)> = HashMap::new();
         for block_batch in &res.data.blocks {
             // dbg!(block_batch.columns());
-            let numbers = block_batch.column_by_name("number")
+            let numbers = block_batch
+                .column_by_name("number")
                 .and_then(|col| col.as_any().downcast_ref::<PrimitiveArray<UInt64Type>>());
-            
+
             let hash_col = block_batch.column_by_name("hash");
-            
-            let timestamps = block_batch.column_by_name("timestamp").and_then(|col| col.as_any().downcast_ref::<BinaryArray>());
-            if let (Some(numbers), Some(hash_col), Some(timestamps)) = (numbers, hash_col, timestamps) {
+
+            let timestamps = block_batch
+                .column_by_name("timestamp")
+                .and_then(|col| col.as_any().downcast_ref::<BinaryArray>());
+            if let (Some(numbers), Some(hash_col), Some(timestamps)) =
+                (numbers, hash_col, timestamps)
+            {
                 let hash_str = hash_col.as_any().downcast_ref::<StringArray>();
                 let hash_bin = hash_col.as_any().downcast_ref::<BinaryArray>();
 
-                for i in 0..numbers.len(){
-                    if numbers.is_null(i) || timestamps.is_null(i){
+                for i in 0..numbers.len() {
+                    if numbers.is_null(i) || timestamps.is_null(i) {
                         continue;
                     }
                     let block_num = numbers.value(i);
@@ -149,13 +154,13 @@ async fn main() -> anyhow::Result<()> {
                     // @optimize -> Should come to this later this algo is wrong, not sure
                     // fully AI written decoding
                     let ts_bytes = timestamps.value(i);
-                    let mut secs:u64 = 0;
+                    let mut secs: u64 = 0;
                     for b in ts_bytes {
                         secs = (secs << 8) | (*b as u64);
                     }
                     let ts = DateTime::<Utc>::from_timestamp(secs as i64, 0)
                         .unwrap_or_else(|| Utc::now());
-            
+
                     let hash = if let Some(h_arr) = hash_str {
                         if h_arr.is_null(i) {
                             continue;
@@ -169,11 +174,9 @@ async fn main() -> anyhow::Result<()> {
                     } else {
                         continue;
                     };
-            
-                    block_map.insert(block_num, (hash, ts.timestamp()));
 
+                    block_map.insert(block_num, (hash, ts.timestamp()));
                 }
-         
             }
         }
 
@@ -182,24 +185,25 @@ async fn main() -> anyhow::Result<()> {
         let mut tx_to_block: HashMap<String, u64> = HashMap::new();
         let mut tx_index_to_hash: Vec<String> = Vec::new();
         let mut tx_index_to_block: Vec<u64> = Vec::new();
-        
+
         for tx_batch in &res.data.transactions {
             let _schema = tx_batch.schema();
             // dbg!(schema.fields().iter().map(|f| f.name().clone()).collect::<Vec<String>>());
             let tx_hash_col = tx_batch.column_by_name("hash");
-            
-            let tx_hashes_str = tx_hash_col
-                .and_then(|col| col.as_any().downcast_ref::<StringArray>());
-            let tx_hashes_bin = tx_hash_col
-                .and_then(|col| col.as_any().downcast_ref::<BinaryArray>());
-            
-            let block_nums = tx_batch.column_by_name("block_number")
+
+            let tx_hashes_str =
+                tx_hash_col.and_then(|col| col.as_any().downcast_ref::<StringArray>());
+            let tx_hashes_bin =
+                tx_hash_col.and_then(|col| col.as_any().downcast_ref::<BinaryArray>());
+
+            let block_nums = tx_batch
+                .column_by_name("block_number")
                 .and_then(|col| col.as_any().downcast_ref::<PrimitiveArray<UInt64Type>>());
-            
+
             if let (Some(block_nums), _) = (block_nums, tx_hash_col) {
                 let hashes_str = tx_hashes_str;
                 let hashes_bin = tx_hashes_bin;
-                
+
                 for i in 0..block_nums.len() {
                     if !block_nums.is_null(i) {
                         let block_num = block_nums.value(i);
@@ -234,9 +238,10 @@ async fn main() -> anyhow::Result<()> {
         // Build a vector of block numbers from blocks batch (aligned by index)
         let mut block_numbers_vec: Vec<u64> = Vec::new();
         for block_batch in &res.data.blocks {
-            let numbers = block_batch.column_by_name("block_number")
+            let numbers = block_batch
+                .column_by_name("block_number")
                 .and_then(|col| col.as_any().downcast_ref::<PrimitiveArray<UInt64Type>>());
-            
+
             if let Some(nums) = numbers {
                 for i in 0..nums.len() {
                     if !nums.is_null(i) {
@@ -245,33 +250,29 @@ async fn main() -> anyhow::Result<()> {
                 }
             }
         }
-        
+
         // Process decoded logs - they should align with logs batch by index
         // decoded_logs contains: from, to, amount
         // logs contains: log_index, transaction_hash (but NOT block_number - need to join with blocks)
         let decoded_logs_batches: Vec<_> = res.data.decoded_logs.into_iter().collect();
         let logs_batches: Vec<_> = res.data.logs.into_iter().collect();
-        
+
         // Process each pair of batches (decoded_logs and logs should have same length)
-        for (_batch_idx, (decoded_batch, log_batch)) in decoded_logs_batches.iter().zip(logs_batches.iter()).enumerate() {
+        for (_batch_idx, (decoded_batch, log_batch)) in decoded_logs_batches
+            .iter()
+            .zip(logs_batches.iter())
+            .enumerate()
+        {
             // (Optional) Check for transaction index in logs batch (currently unused)
-            let _tx_index_col = log_batch
-                .column_by_name("log_index");
-            // Get arrays from decoded_logs batch - try both StringArray and BinaryArray for addresses
-            let from_array_str = decoded_batch
-                .column_by_name("from")
-                .and_then(|col| col.as_any().downcast_ref::<StringArray>());
+            let _tx_index_col = log_batch.column_by_name("log_index");
+            // Get arrays from decoded_logs batch
             let from_array_bin = decoded_batch
                 .column_by_name("from")
                 .and_then(|col| col.as_any().downcast_ref::<BinaryArray>());
-            
-            let to_array_str = decoded_batch
-                .column_by_name("to")
-                .and_then(|col| col.as_any().downcast_ref::<StringArray>());
             let to_array_bin = decoded_batch
                 .column_by_name("to")
                 .and_then(|col| col.as_any().downcast_ref::<BinaryArray>());
-            
+
             let amount_array = decoded_batch
                 .column_by_name("amount")
                 .and_then(|col| col.as_any().downcast_ref::<PrimitiveArray<UInt64Type>>());
@@ -286,24 +287,27 @@ async fn main() -> anyhow::Result<()> {
                 .column_by_name("block_number")
                 .and_then(|col| col.as_any().downcast_ref::<PrimitiveArray<UInt64Type>>());
 
-            let tx_hash_col = log_batch
-                .column_by_name("transaction_hash");
-            
-            let tx_hashes_str = tx_hash_col
-                .and_then(|col| col.as_any().downcast_ref::<StringArray>());
-            let tx_hashes_bin = tx_hash_col
-                .and_then(|col| col.as_any().downcast_ref::<BinaryArray>());
-         
+            let tx_hash_col = log_batch.column_by_name("transaction_hash");
+
+            let tx_hashes_str =
+                tx_hash_col.and_then(|col| col.as_any().downcast_ref::<StringArray>());
+            let tx_hashes_bin =
+                tx_hash_col.and_then(|col| col.as_any().downcast_ref::<BinaryArray>());
+
             if amount_array.is_none() || log_indices.is_none() || block_numbers.is_none() {
-                eprintln!("Warning: Missing required columns in batch. amount: {:?}, log_index: {:?}, block_number: {:?}", 
-                    amount_array.is_some(), log_indices.is_some(), block_numbers.is_some());
+                eprintln!(
+                    "Warning: Missing required columns in batch. amount: {:?}, log_index: {:?}, block_number: {:?}",
+                    amount_array.is_some(),
+                    log_indices.is_some(),
+                    block_numbers.is_some()
+                );
                 continue;
             }
 
             let amount_array = amount_array.unwrap();
             let log_indices = log_indices.unwrap();
             let block_numbers = block_numbers.unwrap();
-            
+
             // Process each event
             for i in 0..amount_array.len() {
                 if amount_array.is_null(i) || log_indices.is_null(i) || block_numbers.is_null(i) {
@@ -313,29 +317,40 @@ async fn main() -> anyhow::Result<()> {
                 let log_index = log_indices.value(i) as i32;
                 let amount_raw = amount_array.value(i);
                 let block_number = block_numbers.value(i) as i64;
-                
-                // Get transaction hash from logs batch (now available because we selected LogField::TransactionHash)
+
+                // Get transaction hash from logs batch (LogField::TransactionHash)
                 let tx_hash = if let Some(tx_arr) = &tx_hashes_str {
                     if !tx_arr.is_null(i) {
                         tx_arr.value(i).to_string()
                     } else {
-                        eprintln!("Warning: Transaction hash is null for log index {}, skipping", i);
+                        eprintln!(
+                            "Warning: Transaction hash is null for log index {}, skipping",
+                            i
+                        );
                         continue;
                     }
                 } else if let Some(tx_arr) = &tx_hashes_bin {
                     if !tx_arr.is_null(i) {
                         format!("0x{}", hex::encode(tx_arr.value(i)))
                     } else {
-                        eprintln!("Warning: Transaction hash is null for log index {}, skipping", i);
+                        eprintln!(
+                            "Warning: Transaction hash is null for log index {}, skipping",
+                            i
+                        );
                         continue;
                     }
                 } else {
-                    eprintln!("Warning: Could not extract transaction hash for log index {}, skipping", i);
+                    eprintln!(
+                        "Warning: Could not extract transaction hash for log index {}, skipping",
+                        i
+                    );
                     continue;
                 };
                 // dbg!("block_map====> ",&block_map);
                 // Get block data from block_map or database
-                let (block_hash, timestamp) = if let Some((hash, ts)) = block_map.get(&(block_number as u64)) {
+                let (block_hash, timestamp) = if let Some((hash, ts)) =
+                    block_map.get(&(block_number as u64))
+                {
                     let ts = DateTime::<Utc>::from_timestamp(*ts, 0).unwrap_or_else(|| Utc::now());
                     println!(
                         "BLOCK_CACHE block_number={} hash={} timestamp_utc={}",
@@ -344,7 +359,9 @@ async fn main() -> anyhow::Result<()> {
                     (hash.clone(), ts)
                 } else {
                     // Fallback: try to get block from database (note: blocks table `chain_id` references `chains.id`)
-                    match BlockRepository::get_by_block_number(pool, chain.id, block_number).await? {
+                    // this will never happen if hypersync is working correctly
+                    match BlockRepository::get_by_block_number(pool, chain.id, block_number).await?
+                    {
                         Some(b) => {
                             println!(
                                 "BLOCK_DB block_number={} hash={} timestamp_utc={}",
@@ -362,7 +379,7 @@ async fn main() -> anyhow::Result<()> {
                     }
                 };
 
-                // Insert or update block (this handles reorg detection internally)
+                // Insert or update block
                 let block = BlockRepository::insert_or_get(
                     pool,
                     chain.id,
@@ -373,27 +390,15 @@ async fn main() -> anyhow::Result<()> {
                 .await?;
 
                 // Only process events from canonical blocks
+                // for future usage
                 if !block.canonical {
                     continue;
                 }
 
                 block_hash_cache.insert(block_number as u64, block_hash.clone());
-                
+
                 // Extract addresses from "from" and "to" columns - try StringArray first, then BinaryArray
-                let from_addr = if let Some(from_arr) = &from_array_str {
-                    if !from_arr.is_null(i) {
-                        let from_hex = from_arr.value(i);
-                        let hex_clean = from_hex.strip_prefix("0x").unwrap_or(from_hex);
-                        let addr_hex = if hex_clean.len() >= 40 {
-                            &hex_clean[hex_clean.len() - 40..]
-                        } else {
-                            hex_clean
-                        };
-                        Some(format!("0x{}", addr_hex.to_lowercase()))
-                    } else {
-                        None
-                    }
-                } else if let Some(from_arr) = &from_array_bin {
+                let from_addr = if let Some(from_arr) = &from_array_bin {
                     if !from_arr.is_null(i) {
                         let from_bytes = from_arr.value(i);
                         // Take last 20 bytes (address length)
@@ -402,6 +407,7 @@ async fn main() -> anyhow::Result<()> {
                         } else {
                             from_bytes
                         };
+                        dbg!("address is binary array");
                         Some(format!("0x{}", hex::encode(addr_bytes)))
                     } else {
                         None
@@ -410,20 +416,7 @@ async fn main() -> anyhow::Result<()> {
                     None
                 };
 
-                let to_addr = if let Some(to_arr) = &to_array_str {
-                    if !to_arr.is_null(i) {
-                        let to_hex = to_arr.value(i);
-                        let hex_clean = to_hex.strip_prefix("0x").unwrap_or(to_hex);
-                        let addr_hex = if hex_clean.len() >= 40 {
-                            &hex_clean[hex_clean.len() - 40..]
-                        } else {
-                            hex_clean
-                        };
-                        Some(format!("0x{}", addr_hex.to_lowercase()))
-                    } else {
-                        None
-                    }
-                } else if let Some(to_arr) = &to_array_bin {
+                let to_addr = if let Some(to_arr) = &to_array_bin {
                     if !to_arr.is_null(i) {
                         let to_bytes = to_arr.value(i);
                         // Take last 20 bytes (address length)
@@ -460,13 +453,7 @@ async fn main() -> anyhow::Result<()> {
                 // Insert token event
                 println!(
                     "EVENT_PREP block_number={} tx_hash={} log_index={} from={:?} to={:?} amount_raw={} event_type={}",
-                    block_number,
-                    tx_hash,
-                    log_index,
-                    from_addr,
-                    to_addr,
-                    amount_raw,
-                    event_type
+                    block_number, tx_hash, log_index, from_addr, to_addr, amount_raw, event_type
                 );
                 TokenEventRepository::insert(
                     pool,
@@ -483,35 +470,31 @@ async fn main() -> anyhow::Result<()> {
                 .await?;
                 println!(
                     "EVENT_DB_INSERTED block_id={} token_id={} tx_hash={} log_index={} timestamp_utc={}",
-                    block.id,
-                    token.id,
-                    tx_hash,
-                    log_index,
-                    block.timestamp
+                    block.id, token.id, tx_hash, log_index, block.timestamp
                 );
 
                 num_events += 1;
+                last_processed_block_ts = block.timestamp;
             }
-       
         }
 
         let elapsed = start.elapsed().as_secs();
-        let events_per_sec = if elapsed > 0 {
-            num_events / elapsed
-        } else {
-            0
-        };
+        let events_per_sec = if elapsed > 0 { num_events / elapsed } else { 0 };
 
         println!(
             "Scanned up to block: {}, Total events: {} (transfers: {}, mints: {}, burns: {}), Events/sec: {}",
-            res.next_block,
-            num_events,
-            num_transfers,
-            num_mints,
-            num_burns,
-            events_per_sec
+            res.next_block, num_events, num_transfers, num_mints, num_burns, events_per_sec
         );
+        // Persist last processed block for this (chain, token) pair in Postgres
         // dbg!(block_map);
+        LastProcessedBlockRepository::upsert_last_processed_block(
+            pool,
+            chain.id,
+            token.id,
+            res.next_block as i64,
+            last_processed_block_ts,
+        )
+        .await?;
     }
 
     println!(
