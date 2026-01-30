@@ -1,6 +1,6 @@
 // Index USDT transfers on Optimism from Jan 26, 2026
 use std::collections::HashMap;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use arrow::{
     array::{Array, BinaryArray, PrimitiveArray, StringArray},
@@ -13,6 +13,7 @@ use hypersync_client::{
     net_types::{BlockField, LogField, LogFilter, Query, TransactionField},
 };
 use rust_decimal::Decimal;
+use tokio::time::sleep;
 
 use paralens::db::Database;
 use paralens::repositories::{
@@ -56,60 +57,12 @@ async fn main() -> anyhow::Result<()> {
     let last_processed_block =
         LastProcessedBlockRepository::get_last_processed_block(pool, chain.id, token.id).await?;
 
-    let start_block = last_processed_block
+    let mut current_block = last_processed_block
         .map(|info| info.block_number as u64)
-        .unwrap_or(147001027);
+        .unwrap();
     //   146917878;
 
-    println!("Starting indexing from block {}", start_block);
-
-    let query = Query::new()
-        .from_block(start_block)
-        // Filter for USDT Transfer events
-        .where_logs(
-            LogFilter::all()
-                .and_address(["0x94b008aa00579c1307b0ef2c499ad98a8ce58e58"])?
-                .and_topic0([
-                    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", // Transfer event
-                ])?,
-        )
-        // Select block fields for reorg detection
-        .select_block_fields([BlockField::Number, BlockField::Hash, BlockField::Timestamp])
-        // Select transaction fields
-        .select_transaction_fields([TransactionField::Hash, TransactionField::BlockNumber])
-        // Select log fields
-        .select_log_fields([
-            LogField::Data,
-            LogField::Topic0,
-            LogField::Topic1, // from address
-            LogField::Topic2, // to address
-            LogField::Topic3,
-            LogField::LogIndex,
-            LogField::TransactionHash, // Required to join logs with transactions
-            LogField::BlockNumber,     // Required to join logs with blocks
-        ]);
-
-    println!("Starting the stream");
-
-    let mut receiver = client
-        .stream_arrow(
-            query,
-            StreamConfig {
-                // Pass the event signature for decoding
-                event_signature: Some(
-                    "Transfer(address indexed from, address indexed to, uint256 amount)".to_owned(),
-                ),
-                column_mapping: Some(ColumnMapping {
-                    decoded_log: [("amount".to_owned(), DataType::UInt64)]
-                        .into_iter()
-                        .collect(),
-                    ..Default::default()
-                }),
-                ..Default::default()
-            },
-        )
-        .await
-        .unwrap();
+    println!("Starting indexing from block {}", current_block);
 
     let mut num_events = 0;
     let mut num_transfers = 0;
@@ -120,9 +73,59 @@ async fn main() -> anyhow::Result<()> {
     // Track the last processed block for reorg detection
     let mut block_hash_cache: HashMap<u64, String> = HashMap::new();
     let mut last_processed_block_ts: DateTime<Utc> = DateTime::<Utc>::from_timestamp(0, 0).unwrap();
-    // dbg!("its here 0");
-    // Receive the data in a loop
-    while let Some(res) = receiver.recv().await {
+
+    // Continuous loop to handle live sync at the chain tip
+    loop {
+        println!("Querying from block {}", current_block);
+
+        let query = Query::new()
+            .from_block(current_block)
+            // Filter for USDT Transfer events
+            .where_logs(
+                LogFilter::all()
+                    .and_address(["0x94b008aa00579c1307b0ef2c499ad98a8ce58e58"])?
+                    .and_topic0([
+                        "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", // Transfer event
+                    ])?,
+            )
+            // Select block fields for reorg detection
+            .select_block_fields([BlockField::Number, BlockField::Hash, BlockField::Timestamp])
+            // Select transaction fields
+            .select_transaction_fields([TransactionField::Hash, TransactionField::BlockNumber])
+            // Select log fields
+            .select_log_fields([
+                LogField::Data,
+                LogField::Topic0,
+                LogField::Topic1, // from address
+                LogField::Topic2, // to address
+                LogField::Topic3,
+                LogField::LogIndex,
+                LogField::TransactionHash, // Required to join logs with transactions
+                LogField::BlockNumber,     // Required to join logs with blocks
+            ]);
+
+        let mut receiver = client
+            .stream_arrow(
+                query,
+                StreamConfig {
+                    // Pass the event signature for decoding
+                    event_signature: Some(
+                        "Transfer(address indexed from, address indexed to, uint256 amount)".to_owned(),
+                    ),
+                    column_mapping: Some(ColumnMapping {
+                        decoded_log: [("amount".to_owned(), DataType::UInt64)]
+                            .into_iter()
+                            .collect(),
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                },
+            )
+            .await
+            .unwrap();
+
+        // Receive the data in a loop until stream ends at the tip
+        while let Some(res) = receiver.recv().await {
         // dbg!("response",&res);
         let res = res.unwrap();
 
@@ -478,30 +481,33 @@ async fn main() -> anyhow::Result<()> {
             }
         }
 
-        let elapsed = start.elapsed().as_secs();
-        let events_per_sec = if elapsed > 0 { num_events / elapsed } else { 0 };
+            let elapsed = start.elapsed().as_secs();
+            let events_per_sec = if elapsed > 0 { num_events / elapsed } else { 0 };
 
+            println!(
+                "Scanned up to block: {}, Total events: {} (transfers: {}, mints: {}, burns: {}), Events/sec: {}",
+                res.next_block, num_events, num_transfers, num_mints, num_burns, events_per_sec
+            );
+            // Persist last processed block for this (chain, token) pair in Postgres
+            // dbg!(block_map);
+            LastProcessedBlockRepository::upsert_last_processed_block(
+                pool,
+                chain.id,
+                token.id,
+                res.next_block as i64,
+                last_processed_block_ts,
+            )
+            .await?;
+
+            // Update current_block for next iteration
+            current_block = res.next_block;
+        }
+
+        // Stream ended at the tip - sleep briefly before re-querying
         println!(
-            "Scanned up to block: {}, Total events: {} (transfers: {}, mints: {}, burns: {}), Events/sec: {}",
-            res.next_block, num_events, num_transfers, num_mints, num_burns, events_per_sec
+            "Stream ended at block {}. Sleeping 3 seconds before re-querying for new blocks...",
+            current_block
         );
-        // Persist last processed block for this (chain, token) pair in Postgres
-        // dbg!(block_map);
-        LastProcessedBlockRepository::upsert_last_processed_block(
-            pool,
-            chain.id,
-            token.id,
-            res.next_block as i64,
-            last_processed_block_ts,
-        )
-        .await?;
+        sleep(Duration::from_secs(3)).await;
     }
-
-    println!(
-        "Indexing complete! Processed {} events in {:.2} seconds",
-        num_events,
-        start.elapsed().as_secs_f64()
-    );
-
-    Ok(())
 }
