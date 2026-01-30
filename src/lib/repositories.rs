@@ -1,5 +1,4 @@
 use anyhow::{Ok, Result};
-use sqlx::pool;
 use crate::db::PgPool;
 use crate::models::{Chain, Block, Token, TokenEvent,LastProcessedBlock};
 use chrono::{DateTime, Utc};
