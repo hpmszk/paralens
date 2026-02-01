@@ -16,8 +16,8 @@ COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 COPY migrations ./migrations
 
-# Build the application
-RUN cargo build --release
+# Build the application (main + bins)
+RUN cargo build --release --bins
 
 # Runtime stage
 FROM debian:bookworm-slim
@@ -30,8 +30,11 @@ RUN apt-get update && apt-get install -y \
     libssl3 \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy the binary from builder
-COPY --from=builder /app/target/release/envio-rs /app/envio-rs
+# Copy binaries from builder
+COPY --from=builder /app/target/release/paralens /app/paralens
+COPY --from=builder /app/target/release/normalize_consumer /app/normalize_consumer
+COPY --from=builder /app/target/release/behavior_engine /app/behavior_engine
+COPY --from=builder /app/target/release/api_server /app/api_server
 
 # Copy migrations for runtime execution
 COPY migrations ./migrations
@@ -43,5 +46,5 @@ USER appuser
 # Expose port (if needed for future HTTP server)
 EXPOSE 8080
 
-# Run the application
-CMD ["./envio-rs"]
+# Run the application (default: ingest)
+CMD ["./paralens"]
