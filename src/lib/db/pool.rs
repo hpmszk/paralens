@@ -1,6 +1,6 @@
+use super::DbConfig;
 use anyhow::Result;
 use sqlx::{PgPool, postgres::PgPoolOptions};
-use super::DbConfig;
 
 pub struct Database {
     pool: PgPool,
@@ -30,6 +30,6 @@ pub(super) async fn create_pool_internal(config: DbConfig) -> Result<PgPool> {
         .max_lifetime(Some(config.max_lifetime))
         .connect(&config.url)
         .await?;
-    
+
     Ok(pool)
 }
