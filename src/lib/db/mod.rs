@@ -6,8 +6,8 @@ pub use pool::Database;
 pub use sqlx::PgPool;
 
 pub mod prelude {
-    pub use super::{Database, DbConfig, PgPool};
     pub use super::create_pool;
+    pub use super::{Database, DbConfig, PgPool};
 }
 
 use anyhow::Result;

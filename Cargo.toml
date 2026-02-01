@@ -13,5 +13,12 @@ sqlx = { version = "0.8.6", features = ["runtime-tokio-rustls", "postgres", "mig
 tokio = { version = "1.49.0", features = ["full"] }
 chrono = { version = "0.4", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
 rust_decimal = { version = "1.36", features = ["serde-with-str"] }
 hex = "0.4"
+rdkafka = "0.36"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+redis = { version = "0.27", features = ["tokio-comp"] }
+axum = { version = "0.7", features = ["json"] }
+tower = "0.4"
+tower-http = { version = "0.5", features = ["cors"] }
