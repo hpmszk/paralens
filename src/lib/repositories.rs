@@ -1,6 +1,8 @@
-use anyhow::{Ok, Result};
 use crate::db::PgPool;
-use crate::models::{Chain, Block, Token, TokenEvent,LastProcessedBlock};
+use crate::models::{
+    Block, Chain, KnownAddress, LastProcessedBlock, RuleMetadata, Token, TokenEvent,
+};
+use anyhow::{Ok, Result};
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 
@@ -11,24 +13,22 @@ impl ChainRepository {
         let chain = sqlx::query_as::<_, Chain>(
             "INSERT INTO chains (chain_id, name) VALUES ($1, $2)
              ON CONFLICT (chain_id) DO UPDATE SET name = EXCLUDED.name
-             RETURNING *"
+             RETURNING *",
         )
         .bind(chain_id)
         .bind(name)
         .fetch_one(pool)
         .await?;
-        
+
         Ok(chain)
     }
-    
+
     pub async fn get_by_chain_id(pool: &PgPool, chain_id: i32) -> Result<Option<Chain>> {
-        let chain = sqlx::query_as::<_, Chain>(
-            "SELECT * FROM chains WHERE chain_id = $1"
-        )
-        .bind(chain_id)
-        .fetch_optional(pool)
-        .await?;
-        
+        let chain = sqlx::query_as::<_, Chain>("SELECT * FROM chains WHERE chain_id = $1")
+            .bind(chain_id)
+            .fetch_optional(pool)
+            .await?;
+
         Ok(chain)
     }
 }
@@ -102,7 +102,7 @@ impl BlockRepository {
             "INSERT INTO blocks (chain_id, block_number, block_hash, timestamp)
              VALUES ($1, $2, $3, $4)
              ON CONFLICT (chain_id, block_number) DO UPDATE SET block_hash = EXCLUDED.block_hash
-             RETURNING *"
+             RETURNING *",
         )
         .bind(chain_id)
         .bind(block_number)
@@ -110,12 +110,16 @@ impl BlockRepository {
         .bind(timestamp)
         .fetch_one(pool)
         .await?;
-        
+
         Ok(block)
     }
-    pub async fn get_by_block_number(pool: &PgPool, chain_id: i32, block_number: i64) -> Result<Option<Block>> {
+    pub async fn get_by_block_number(
+        pool: &PgPool,
+        chain_id: i32,
+        block_number: i64,
+    ) -> Result<Option<Block>> {
         let block = sqlx::query_as::<_, Block>(
-            "SELECT * FROM blocks WHERE chain_id = $1 AND block_number = $2"
+            "SELECT * FROM blocks WHERE chain_id = $1 AND block_number = $2",
         )
         .bind(chain_id)
         .bind(block_number)
@@ -143,7 +147,7 @@ impl TokenRepository {
              SET symbol = COALESCE(EXCLUDED.symbol, tokens.symbol),
                  decimals = COALESCE(EXCLUDED.decimals, tokens.decimals),
                  name = COALESCE(EXCLUDED.name, tokens.name)
-             RETURNING *"
+             RETURNING *",
         )
         .bind(chain_id)
         .bind(token_address)
@@ -152,7 +156,7 @@ impl TokenRepository {
         .bind(name)
         .fetch_one(pool)
         .await?;
-        
+
         Ok(token)
     }
 }
@@ -190,32 +194,88 @@ impl TokenEventRepository {
         .bind(event_type)
         .fetch_optional(pool)
         .await?;
-        
+
         if event.is_none() {
             let existing = sqlx::query_as::<_, TokenEvent>(
                 "SELECT * FROM token_events 
-                 WHERE block_id = $1 AND transaction_hash = $2 AND log_index = $3"
+                 WHERE block_id = $1 AND transaction_hash = $2 AND log_index = $3",
             )
             .bind(block_id)
             .bind(transaction_hash)
             .bind(log_index)
             .fetch_one(pool)
             .await?;
-            
+
             Ok(existing)
         } else {
             Ok(event.unwrap())
         }
     }
-    
+
     pub async fn get_by_token_id(pool: &PgPool, token_id: i32) -> Result<Vec<TokenEvent>> {
         let events = sqlx::query_as::<_, TokenEvent>(
-            "SELECT * FROM token_events WHERE token_id = $1 ORDER BY timestamp DESC"
+            "SELECT * FROM token_events WHERE token_id = $1 ORDER BY timestamp DESC",
         )
         .bind(token_id)
         .fetch_all(pool)
         .await?;
-        
+
         Ok(events)
+    }
+}
+
+pub struct KnownAddressRepository;
+
+impl KnownAddressRepository {
+    pub async fn get_by_chain_and_address(
+        pool: &PgPool,
+        chain_id: i32,
+        address: &str,
+    ) -> Result<Option<KnownAddress>> {
+        let addr_lower = address.to_lowercase();
+        let row = sqlx::query_as::<_, KnownAddress>(
+            "SELECT * FROM known_addresses WHERE chain_id = $1 AND LOWER(address) = $2",
+        )
+        .bind(chain_id)
+        .bind(&addr_lower)
+        .fetch_optional(pool)
+        .await?;
+        Ok(row)
+    }
+
+    pub async fn insert(
+        pool: &PgPool,
+        chain_id: i32,
+        address: &str,
+        label: Option<&str>,
+        category: &str,
+    ) -> Result<KnownAddress> {
+        let addr_lower = address.to_lowercase();
+        let row = sqlx::query_as::<_, KnownAddress>(
+            "INSERT INTO known_addresses (chain_id, address, label, category)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (chain_id, address) DO UPDATE SET label = COALESCE(EXCLUDED.label, known_addresses.label), category = EXCLUDED.category
+             RETURNING *",
+        )
+        .bind(chain_id)
+        .bind(&addr_lower)
+        .bind(label)
+        .bind(category)
+        .fetch_one(pool)
+        .await?;
+        Ok(row)
+    }
+}
+
+pub struct RuleMetadataRepository;
+
+impl RuleMetadataRepository {
+    pub async fn list_enabled(pool: &PgPool) -> Result<Vec<RuleMetadata>> {
+        let rows = sqlx::query_as::<_, RuleMetadata>(
+            "SELECT * FROM rule_metadata WHERE enabled = true ORDER BY rule_id, version",
+        )
+        .fetch_all(pool)
+        .await?;
+        Ok(rows)
     }
 }

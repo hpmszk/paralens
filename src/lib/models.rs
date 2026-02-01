@@ -9,8 +9,8 @@ pub struct Chain {
     pub name: String,
 }
 
-#[derive(Debug,Clone,Serialize,Deserialize,FromRow)]
-pub struct LastProcessedBlock{
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+pub struct LastProcessedBlock {
     pub id: i32,
     // References chains.id (row id for the chain)
     pub chain_id: i32,
@@ -39,6 +39,29 @@ pub struct Token {
     pub symbol: Option<String>,
     pub decimals: Option<i32>,
     pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+pub struct KnownAddress {
+    pub id: i32,
+    pub chain_id: i32,
+    pub address: String,
+    pub label: Option<String>,
+    pub category: String,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+pub struct RuleMetadata {
+    pub id: i32,
+    pub rule_id: String,
+    pub version: String,
+    pub description: Option<String>,
+    pub window: String,
+    pub severity_min: rust_decimal::Decimal,
+    pub severity_max: rust_decimal::Decimal,
+    pub enabled: bool,
+    pub created_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
