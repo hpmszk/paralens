@@ -62,5 +62,9 @@ fn print_enriched(e: &EnrichedTx) {
         .unwrap_or_else(|| "?".to_string());
     let classes = serde_json::to_value(&e.classes).unwrap_or(serde_json::Value::Array(vec![]));
     let json = serde_json::json!({ "hash": hash, "classes": classes });
-    println!("{}", serde_json::to_string(&json).unwrap());
+    if let Ok(s) = paralens::pretty_json(&json) {
+        print!("{s}");
+    } else {
+        println!("{}", serde_json::to_string(&json).unwrap());
+    }
 }

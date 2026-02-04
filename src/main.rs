@@ -1,55 +1,32 @@
 //! Enriches wallet transactions with canonical behavior classes (CBCs).
 //!
-//! Usage: set `WALLET_ADDRESSES` (comma-separated) and optionally `FROM_BLOCK` (default 0).
-//! Requires `ENVIO_API_TOKEN` for HyperSync.
+//! Usage: uncomment one of the two calls below and run. Requires `ENVIO_API_TOKEN` for HyperSync.
+//!
+//! - check_by_wallet: stream all txs for a wallet from a block.
+//! - check_by_txn: fetch and enrich a single transaction by hash.
 
-use hypersync_client::format::Hex;
-use hypersync_client::{Client, StreamConfig};
-use paralens::enrich::{enrich_batch, group_logs_by_tx, group_traces_by_tx, EnrichedTx};
-use paralens::wallet_query::wallet_enrichment_query;
+use hypersync_client::Client;
+#[allow(unused_imports)]
+use paralens::run::{check_by_txn, check_by_wallet};
 use std::env;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     env_logger::init();
 
-    let addresses: Vec<String> = vec!["0xD1a923D70510814EaE7695A76326201cA06d080F".to_string()];
-
-    let from_block: u64 = 18773270;
-
-    let query = wallet_enrichment_query(addresses.clone(), from_block)?;
     let client = Client::builder()
         .url("https://eth.hypersync.xyz")
         .api_token(env::var("ENVIO_API_TOKEN")?)
         .build()?;
 
-    let mut receiver = client.stream(query, StreamConfig::default()).await?;
-    let mut total = 0usize;
+    let traces_client = Client::builder()
+        .url(paralens::wallet_query::TRACES_ENDPOINT_URL)
+        .api_token(env::var("ENVIO_API_TOKEN")?)
+        .build()?;
 
-    while let Some(res) = receiver.recv().await {
-        let res = res?;
-        let log_by_tx = group_logs_by_tx(&res.data.logs);
-        let trace_by_tx = group_traces_by_tx(&res.data.traces);
-        let enriched = enrich_batch(&res.data.transactions, &log_by_tx, &trace_by_tx);
-        for e in enriched {
-            print_enriched(&e);
-            total += 1;
-        }
-        eprintln!("scanned up to block {} (enriched {} txs so far)", res.next_block, total);
-    }
+    // Uncomment one of these to run the corresponding check:
+    // check_by_wallet(&client, Some(&traces_client), "0xD1a923D70510814EaE7695A76326201cA06d080F", 18_773_270).await?;
+    check_by_txn(&client, Some(&traces_client), "0x7d51c899064c61cb3dbe13b68fea28f515c0528295ab22df7885bd6f9e5442c2").await?;
 
-    eprintln!("Done. Total enriched transactions: {}", total);
     Ok(())
-}
-
-fn print_enriched(e: &EnrichedTx) {
-    let hash = e
-        .tx
-        .hash
-        .as_ref()
-        .map(|h| h.encode_hex())
-        .unwrap_or_else(|| "?".to_string());
-    let classes = serde_json::to_value(&e.classes).unwrap_or(serde_json::Value::Array(vec![]));
-    let json = serde_json::json!({ "hash": hash, "classes": classes });
-    println!("{}", serde_json::to_string(&json).unwrap());
 }
