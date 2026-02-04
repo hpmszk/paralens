@@ -1,9 +1,11 @@
 //! Per-transaction derived state for CBC classification.
 //!
 //! Computes A(tx), Δ(address, asset), SupplyΔ(asset), and trace flags from
-//! raw transaction, logs, and traces.
+//! raw transaction, logs, and traces. ETH movement includes both tx.value and
+//! trace-level value (internal calls, refunds, etc.). Only ERC20 Transfer logs
+//! are parsed; ERC721/ERC1155 are excluded to avoid conflating with fungible logic.
 
-use hypersync_client::format::Address;
+use hypersync_client::format::{Address, Quantity};
 use hypersync_client::simple_types::{Log, Trace, Transaction};
 use std::collections::{HashMap, HashSet};
 
@@ -19,10 +21,13 @@ fn eth_asset_key() -> [u8; 20] {
     [0u8; 20]
 }
 
-/// Asset identifier: native ETH or token contract address.
+/// Asset identifier: native ETH or ERC20 token contract address.
+/// ERC721/ERC1155 are excluded from parsing (see compute_derived) to avoid
+/// conflating NFT transfers with fungible amounts.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Asset {
     Native,
+    /// ERC20 token by contract address.
     Token(Address),
 }
 
@@ -60,6 +65,27 @@ pub struct TxDerived {
     pub log_count: usize,
     /// Number of traces (for NO_OP check; top-level only vs any).
     pub trace_count: usize,
+    /// True if any trace has value > 0 (internal ETH movement). Used for BalancedAssetRotation.
+    pub internal_value_traces: bool,
+}
+
+/// Parses Quantity to i128 (for ETH values). Caps at i128::MAX if larger.
+fn quantity_to_i128(q: &Option<Quantity>) -> i128 {
+    let b = match q.as_ref() {
+        Some(q) => q.as_ref(),
+        None => return 0,
+    };
+    if b.is_empty() {
+        return 0;
+    }
+    if b.len() <= 16 {
+        let mut arr = [0u8; 16];
+        arr[16 - b.len()..].copy_from_slice(b);
+        i128::from_be_bytes(arr)
+    } else {
+        // Cap to avoid overflow; > i128::MAX treated as i128::MAX
+        i128::MAX
+    }
 }
 
 /// Returns the 20-byte address from an Option<Address>, or zero if None.
@@ -111,22 +137,8 @@ pub fn compute_derived(
     let mut deltas: HashMap<([u8; 20], [u8; 20]), i128> = HashMap::new();
     let mut supply_deltas: HashMap<[u8; 20], i128> = HashMap::new();
 
-    // Native ETH from tx.value
-    let value = tx
-        .value
-        .as_ref()
-        .map(|q| {
-            let b = q.as_ref();
-            if b.len() <= 16 {
-                let mut arr = [0u8; 16];
-                arr[16 - b.len()..].copy_from_slice(b);
-                i128::from_be_bytes(arr)
-            } else {
-                i128::MAX // cap for overflow
-            }
-        })
-        .unwrap_or(0);
-
+    // Native ETH from tx.value (EOA -> tx.to)
+    let value = quantity_to_i128(&tx.value);
     if value != 0 {
         assets.insert(Asset::Native);
         *deltas
@@ -137,13 +149,39 @@ pub fn compute_derived(
         }
     }
 
-    // ERC20 Transfer logs: topic0 = Transfer, topic1 = from, topic2 = to, data = amount
+    // ETH from traces (internal calls, refunds, contract->user, MEV, etc.)
+    let mut internal_value_traces = false;
+    for trace in traces {
+        let val = quantity_to_i128(&trace.value);
+        if val <= 0 || trace.from.is_none() || trace.to.is_none() {
+            continue;
+        }
+        let from_k = address_to_key(&trace.from);
+        let to_k = address_to_key(&trace.to);
+        internal_value_traces = true;
+        assets.insert(Asset::Native);
+        *deltas
+            .entry((from_k, eth_asset_key()))
+            .or_insert(0) -= val;
+        *deltas
+            .entry((to_k, eth_asset_key()))
+            .or_insert(0) += val;
+    }
+
+    // ERC20 Transfer logs only. ERC721/ERC1155 use the same topic0 but have topic3 (tokenId);
+    // we exclude those so we don't conflate NFT transfers with fungible amounts.
     for log in logs {
         let topics = &log.topics;
         let topic0 = topics.get(0).and_then(|t| t.as_ref());
         let topic0_bytes: &[u8] = topic0.map(|t| t.as_ref()).unwrap_or(&[]);
         if topic0_bytes != ERC20_TRANSFER_TOPIC0 {
             continue;
+        }
+        // ERC721 Transfer(address,address,uint256) has tokenId in topic3; exclude to avoid misclassification.
+        if let Some(Some(t3)) = topics.get(3) {
+            if t3.as_ref().iter().any(|&b| b != 0) {
+                continue; // NFT Transfer, skip
+            }
         }
         let token_key = address_to_key(&log.address);
         let from_log = topics
@@ -207,6 +245,7 @@ pub fn compute_derived(
         contract_creation,
         log_count: logs.len(),
         trace_count: traces.len(),
+        internal_value_traces,
     }
 }
 
