@@ -22,3 +22,4 @@ redis = { version = "0.27", features = ["tokio-comp"] }
 axum = { version = "0.7", features = ["json"] }
 tower = "0.4"
 tower-http = { version = "0.5", features = ["cors"] }
+reqwest = { version = "0.13.1", features = ["json"] }
