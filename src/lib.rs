@@ -7,6 +7,10 @@
 pub mod cbc;
 pub mod derived;
 pub mod enrich;
+pub mod format;
+pub mod infura;
+pub mod run;
 pub mod wallet_query;
 
 pub use cbc::{CanonicalBehaviorClass, CbcProof, ClassifiedCbc};
+pub use format::pretty_json;
