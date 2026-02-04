@@ -187,11 +187,17 @@ pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorC
             out.push(CanonicalBehaviorClass::MultiAssetExchange);
         }
     }
+    // BalancedAssetRotation: net zero for user, internal calls, and actual internal value movement.
+    // Avoids firing on reentrancy guards, approvals, failed swaps, etc.
     let user_net_zero_all = derived
         .assets
         .iter()
         .all(|a| user_delta(derived, from_key, a) == 0);
-    if user_net_zero_all && derived.internal_calls_present {
+    if user_net_zero_all
+        && derived.internal_calls_present
+        && !derived.assets.is_empty()
+        && derived.internal_value_traces
+    {
         out.push(CanonicalBehaviorClass::BalancedAssetRotation);
     }
 
@@ -254,22 +260,17 @@ pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorC
             }
         }
     }
+    // Tier 6 — Position (Layer 1 partial). PositionClose removed: requires prior supply (undecidable at L1).
     if out.contains(&CanonicalBehaviorClass::AssetBasketWithdrawal) {
         if let Some(ref r) = receipt_out {
             let sd = supply_delta(derived, r.as_key());
             if sd < 0 {
                 out.push(CanonicalBehaviorClass::PositionDecrease);
             }
-            out.push(CanonicalBehaviorClass::PositionClose);
         }
     }
 
-    // Tier 7 — Protocol (best-effort)
-    let user_eth_delta = user_delta(derived, from_key, &Asset::Native);
-    if user_eth_delta < 0 && is_success {
-        out.push(CanonicalBehaviorClass::ProtocolFeeExtraction);
-    }
-    // PROTOCOL_ISSUANCE / PROTOCOL_PENALTY need block/validator context; skip for v1
+    // Tier 7 — Protocol/validator CBCs are block-level, not tx-level; omitted at Layer 1.
 
     out
 }
