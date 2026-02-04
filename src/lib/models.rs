@@ -41,13 +41,36 @@ pub struct Token {
     pub name: Option<String>,
 }
 
+/// API response from eth-labels (e.g. Etherscan).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EthLabelAccount {
+    pub address: String,
+    pub chain_id: i64,
+    pub label: String,
+    #[serde(default)]
+    pub name_tag: Option<String>,
+}
+
+/// Row from address_labels table (BYTEA address).
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+pub struct AddressLabel {
+    pub chain_id: i64,
+    pub address: Vec<u8>,
+    pub label: String,
+    pub name_tag: Option<String>,
+    pub source: String,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct KnownAddress {
     pub id: i32,
     pub chain_id: i32,
     pub address: String,
     pub label: Option<String>,
-    pub category: String,
+    pub category: Option<String>,
     pub created_at: DateTime<Utc>,
 }
 

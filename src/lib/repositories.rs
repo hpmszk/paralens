@@ -1,6 +1,6 @@
 use crate::db::PgPool;
 use crate::models::{
-    Block, Chain, KnownAddress, LastProcessedBlock, RuleMetadata, Token, TokenEvent,
+    AddressLabel, Block, Chain, EthLabelAccount, KnownAddress, LastProcessedBlock, RuleMetadata, Token, TokenEvent
 };
 use anyhow::{Ok, Result};
 use chrono::{DateTime, Utc};
@@ -227,17 +227,73 @@ impl TokenEventRepository {
 pub struct KnownAddressRepository;
 
 impl KnownAddressRepository {
+    fn parse_address(addr: &str) -> anyhow::Result<[u8; 20]> {
+        let addr = addr.trim_start_matches("0x");
+        let bytes = hex::decode(addr)?;
+        if bytes.len() != 20 {
+            anyhow::bail!("invalid address length");
+        }
+        let mut out = [0u8; 20];
+        out.copy_from_slice(&bytes);
+        Ok(out)
+    }
+    
+    pub async fn ingest(pool: &PgPool, chain_id: u64) -> anyhow::Result<()> {
+        let url = format!(
+            "https://eth-labels-production.up.railway.app/accounts?chainId={}",
+            chain_id
+        );
+        let rows: Vec<EthLabelAccount> = reqwest::get(&url).await?.json().await?;
+
+        let mut tx = pool.begin().await?;
+
+        for row in rows {
+            let address_bytes = Self::parse_address(&row.address)?;
+            sqlx::query(
+                r#"
+                INSERT INTO address_labels (chain_id, address, label, name_tag, source)
+                VALUES ($1, $2, $3, $4, 'railway')
+                ON CONFLICT (chain_id, address)
+                DO UPDATE SET
+                  label = EXCLUDED.label,
+                  name_tag = EXCLUDED.name_tag,
+                  updated_at = now()
+                "#,
+            )
+            .bind(row.chain_id)
+            .bind(&address_bytes[..])
+            .bind(&row.label)
+            .bind(row.name_tag.as_deref())
+            .execute(&mut *tx)
+            .await?;
+            println!(
+                "Saved label {:?} | address {} | name_tag {:?}",
+                row.label,
+                row.address,
+                row.name_tag.as_deref()
+            );
+        }
+
+        tx.commit().await?;
+        Ok(())
+    }
+
     pub async fn get_by_chain_and_address(
         pool: &PgPool,
         chain_id: i32,
         address: &str,
-    ) -> Result<Option<KnownAddress>> {
-        let addr_lower = address.to_lowercase();
-        let row = sqlx::query_as::<_, KnownAddress>(
-            "SELECT * FROM known_addresses WHERE chain_id = $1 AND LOWER(address) = $2",
+    ) -> Result<Option<AddressLabel>> {
+        let normalized = address.trim_start_matches("0x").to_lowercase();
+        let address_bytes = Self::parse_address(normalized.as_str())?;
+        let row = sqlx::query_as::<_, AddressLabel>(
+            r#"
+            SELECT chain_id, address, label, name_tag, source, created_at, updated_at
+            FROM address_labels
+            WHERE chain_id = $1 AND address = $2
+            "#,
         )
-        .bind(chain_id)
-        .bind(&addr_lower)
+        .bind(chain_id as i64)
+        .bind(&address_bytes[..])
         .fetch_optional(pool)
         .await?;
         Ok(row)
@@ -247,20 +303,24 @@ impl KnownAddressRepository {
         pool: &PgPool,
         chain_id: i32,
         address: &str,
-        label: Option<&str>,
-        category: &str,
-    ) -> Result<KnownAddress> {
-        let addr_lower = address.to_lowercase();
-        let row = sqlx::query_as::<_, KnownAddress>(
-            "INSERT INTO known_addresses (chain_id, address, label, category)
-             VALUES ($1, $2, $3, $4)
-             ON CONFLICT (chain_id, address) DO UPDATE SET label = COALESCE(EXCLUDED.label, known_addresses.label), category = EXCLUDED.category
-             RETURNING *",
+        label: &str,
+        name_tag: Option<&str>,
+    ) -> Result<AddressLabel> {
+        let normalized = address.trim_start_matches("0x").to_lowercase();
+        let address_bytes = Self::parse_address(normalized.as_str())?;
+        let row = sqlx::query_as::<_, AddressLabel>(
+            r#"
+            INSERT INTO address_labels (chain_id, address, label, name_tag, source)
+            VALUES ($1, $2, $3, $4, 'manual')
+            ON CONFLICT (chain_id, address)
+            DO UPDATE SET label = EXCLUDED.label, name_tag = EXCLUDED.name_tag, updated_at = now()
+            RETURNING chain_id, address, label, name_tag, source, created_at, updated_at
+            "#,
         )
-        .bind(chain_id)
-        .bind(&addr_lower)
+        .bind(chain_id as i64)
+        .bind(&address_bytes[..])
         .bind(label)
-        .bind(category)
+        .bind(name_tag)
         .fetch_one(pool)
         .await?;
         Ok(row)
