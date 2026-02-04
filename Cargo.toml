@@ -1,6 +1,12 @@
 [package]
 name = "paralens"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
 
 [dependencies]
+anyhow = "1.0"
+env_logger = "0.11"
+hypersync-client = "1.0.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1", features = ["full"] }
