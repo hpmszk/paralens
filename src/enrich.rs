@@ -1,15 +1,15 @@
 //! Pipeline: stream → group by tx → derive → classify → EnrichedTx.
 
-use crate::cbc::{classify, ClassifiedCbc};
+use crate::cbc::{classify, CanonicalBehaviorClass};
 use crate::derived::compute_derived;
 use hypersync_client::simple_types::{Log, Trace, Transaction};
 use std::collections::HashMap;
 
-/// A transaction plus its matching canonical behavior classes, each with a proof.
+/// A transaction plus its matching canonical behavior classes.
 #[derive(Debug, Clone)]
 pub struct EnrichedTx {
     pub tx: Transaction,
-    pub classes: Vec<ClassifiedCbc>,
+    pub classes: Vec<CanonicalBehaviorClass>,
 }
 
 /// Groups logs by transaction hash. Returns map from tx hash (as bytes) to list of logs.
