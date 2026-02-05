@@ -79,6 +79,7 @@ pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorC
         .as_ref()
         .map(|q| q.as_ref().iter().all(|&b| b == 0))
         .unwrap_or(true);
+    dbg!(tx);
 
     // Tier 0
     if is_failed {
@@ -87,6 +88,7 @@ pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorC
     if is_success {
         out.push(CanonicalBehaviorClass::SuccessfulExecution);
     }
+    dbg!(&is_success,&input_empty,&value_zero,&derived.log_count,&derived.trace_count);
     if is_success && input_empty && value_zero && derived.log_count == 0 && derived.trace_count <= 1
     {
         out.push(CanonicalBehaviorClass::NoOpTransaction);
@@ -118,7 +120,12 @@ pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorC
         out.push(CanonicalBehaviorClass::StateMutationWithoutValue);
     }
 
-    let asset_count = derived.assets.len();
+    // Only assets the user economically touched (net non-zero delta) count.
+    let asset_count = derived
+        .assets
+        .iter()
+        .filter(|a| user_delta(derived, from_key, a) != 0)
+        .count();
 
     // Tier 3 — Single-Asset
     if asset_count == 1 {

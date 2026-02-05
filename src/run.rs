@@ -89,8 +89,8 @@ pub async fn check_by_wallet(
     while let Some(res) = receiver.recv().await {
         let res = res?;
         let log_by_tx = group_logs_by_tx(&res.data.logs);
-        let mut trace_by_tx = group_traces_by_tx(&res.data.traces);
-        fill_traces_from_traces_client_or_infura(traces_client, &res.data.transactions, &mut trace_by_tx).await?;
+        let trace_by_tx = group_traces_by_tx(&res.data.traces);
+        // fill_traces_from_traces_client_or_infura(traces_client, &res.data.transactions, &mut trace_by_tx).await?;
         let enriched = enrich_batch(&res.data.transactions, &log_by_tx, &trace_by_tx);
         for e in enriched {
             print_enriched(&e);
@@ -111,16 +111,16 @@ pub async fn check_by_wallet(
 /// `INFURA_API_KEY` is set and traces are still missing.
 pub async fn check_by_txn(
     client: &Client,
-    traces_client: Option<&Client>,
     tx_hash: &str,
 ) -> anyhow::Result<()> {
     let query = transaction_by_hash_query(tx_hash)?;
     let res = client.get(&query).await?;
 
     let log_by_tx = group_logs_by_tx(&res.data.logs);
-    let mut trace_by_tx = group_traces_by_tx(&res.data.traces);
-    fill_traces_from_traces_client_or_infura(traces_client, &res.data.transactions, &mut trace_by_tx).await?;
+    let trace_by_tx = group_traces_by_tx(&res.data.traces);
+    // fill_traces_from_traces_client_or_infura(traces_client, &res.data.transactions, &mut trace_by_tx).await?;
     let enriched = enrich_batch(&res.data.transactions, &log_by_tx, &trace_by_tx);
+    dbg!(&res.data.transactions, &log_by_tx, &trace_by_tx);
     if let Some(e) = enriched.into_iter().next() {
         print_enriched(&e);
         Ok(())
