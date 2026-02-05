@@ -149,23 +149,20 @@ pub fn compute_derived(
         }
     }
 
-    // ETH from traces (internal calls, refunds, contract->user, MEV, etc.)
-    let mut internal_value_traces = false;
+    // ETH from traces: only count refunds to sender. All other trace ETH is routing
+    // noise (same ETH forwarded EOA→Router→Adapter→…); counting it would double-count.
     for trace in traces {
         let val = quantity_to_i128(&trace.value);
         if val <= 0 || trace.from.is_none() || trace.to.is_none() {
             continue;
         }
-        let from_k = address_to_key(&trace.from);
         let to_k = address_to_key(&trace.to);
-        internal_value_traces = true;
-        assets.insert(Asset::Native);
-        *deltas
-            .entry((from_k, eth_asset_key()))
-            .or_insert(0) -= val;
-        *deltas
-            .entry((to_k, eth_asset_key()))
-            .or_insert(0) += val;
+        if to_k == from_key {
+            assets.insert(Asset::Native);
+            *deltas
+                .entry((from_key, eth_asset_key()))
+                .or_insert(0) += val;
+        }
     }
 
     // ERC20 Transfer logs only. ERC721/ERC1155 use the same topic0 but have topic3 (tokenId);
@@ -235,6 +232,10 @@ pub fn compute_derived(
     let contract_creation = tx.to.is_none()
         || trace_types.contains("create")
         || trace_types.contains("create2");
+
+    // Internal value movement = ETH moved internally without changing user balance.
+    let user_eth = deltas.get(&(from_key, eth_asset_key())).copied().unwrap_or(0);
+    let internal_value_traces = user_eth == 0 && traces.len() > 1;
 
     TxDerived {
         assets,

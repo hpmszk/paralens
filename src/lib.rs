@@ -10,9 +10,6 @@ pub mod format;
 pub mod infura;
 pub mod run;
 pub mod wallet_query;
-<<<<<<< HEAD
 
-pub use cbc::{CanonicalBehaviorClass, CbcProof, ClassifiedCbc};
+pub use cbc::{CanonicalBehaviorClass};
 pub use format::pretty_json;
-=======
->>>>>>> parent of 3e88602 (parse)
