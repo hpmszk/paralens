@@ -15,6 +15,7 @@ use hypersync_client::{Client, StreamConfig};
 use std::collections::HashMap;
 
 /// Fills `trace_by_tx` from the traces endpoint when possible, then Infura fallback.
+#[allow(dead_code)]
 async fn fill_traces_from_traces_client_or_infura(
     traces_client: Option<&Client>,
     transactions: &[Vec<Transaction>],
@@ -77,7 +78,7 @@ fn print_enriched(e: &EnrichedTx) {
 /// `INFURA_API_KEY` is set and traces are still missing.
 pub async fn check_by_wallet(
     client: &Client,
-    traces_client: Option<&Client>,
+    _traces_client: Option<&Client>,
     wallet_address: &str,
     from_block: u64,
 ) -> anyhow::Result<()> {
@@ -120,7 +121,7 @@ pub async fn check_by_txn(
     let trace_by_tx = group_traces_by_tx(&res.data.traces);
     // fill_traces_from_traces_client_or_infura(traces_client, &res.data.transactions, &mut trace_by_tx).await?;
     let enriched = enrich_batch(&res.data.transactions, &log_by_tx, &trace_by_tx);
-    dbg!(&res.data.transactions, &log_by_tx, &trace_by_tx);
+    dbg!(&trace_by_tx);
     if let Some(e) = enriched.into_iter().next() {
         print_enriched(&e);
         Ok(())

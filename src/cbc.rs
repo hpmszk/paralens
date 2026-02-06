@@ -65,49 +65,48 @@ fn address_to_key(opt: &Option<hypersync_client::format::Address>) -> [u8; 20] {
 pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorClass> {
     let mut out = Vec::new();
     let from_key = address_to_key(&tx.from);
-
     let is_success = tx.status == Some(TransactionStatus::Success);
-    let is_failed = tx.status == Some(TransactionStatus::Failure);
 
-    let input_empty = tx
-        .input
-        .as_ref()
-        .map(|d| d.is_empty() || d.as_ref() == [0x00] || (d.as_ref().len() == 1 && d.as_ref()[0] == 0))
-        .unwrap_or(true);
-    let value_zero = tx
-        .value
-        .as_ref()
-        .map(|q| q.as_ref().iter().all(|&b| b == 0))
-        .unwrap_or(true);
-    // dbg!(tx);
-
-    // Tier 0
-    if is_failed {
+    // Tier 0 — Failed: early exit (no other classes apply).
+    if tx.status == Some(TransactionStatus::Failure) {
         out.push(CanonicalBehaviorClass::FailedExecution);
+        return out;
     }
     if is_success {
         out.push(CanonicalBehaviorClass::SuccessfulExecution);
     }
-    // dbg!(&is_success,&input_empty,&value_zero,&derived.log_count,&derived.trace_count);
-    if is_success && input_empty && value_zero && derived.log_count == 0 && derived.trace_count <= 1
-    {
+
+    // User-visible assets only (net non-zero delta).
+    let has_any_flow = derived
+        .assets
+        .iter()
+        .any(|a| user_delta(derived, from_key, a) != 0);
+    let input_empty = tx.input.as_ref().map_or(true, |d| {
+        let b = d.as_ref();
+        b.is_empty() || b == [0x00] || (b.len() == 1 && b[0] == 0)
+    });
+
+    // Tier 0 — NoOp: strict (no internal calls, top-level only).
+    let no_op = is_success
+        && input_empty
+        && !has_any_flow
+        && derived.log_count == 0
+        && !derived.internal_calls_present
+        && derived.trace_count <= 1;
+    if no_op {
         out.push(CanonicalBehaviorClass::NoOpTransaction);
+        return out;
     }
 
     // Tier 1
     if derived.contract_creation {
         out.push(CanonicalBehaviorClass::ContractCreation);
     }
-    if derived
-        .trace_types
-        .iter()
-        .any(|t| t == "suicide" || t == "selfdestruct")
-    {
+    if derived.has_self_destruct {
         out.push(CanonicalBehaviorClass::SelfDestructExecution);
     }
 
-    // User has no net asset flow (all deltas zero for tx.from)
-    let user_has_no_flow = derived.assets.iter().all(|a| user_delta(derived, from_key, a) == 0);
+    let user_has_no_flow = !has_any_flow;
 
     // Tier 2
     if !input_empty && user_has_no_flow {
@@ -116,36 +115,27 @@ pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorC
     if derived.internal_calls_present {
         out.push(CanonicalBehaviorClass::InternalExecutionChain);
     }
+    // Best-effort: StateMutationWithoutValue (storage writes not available at L1).
     if !input_empty && user_has_no_flow && derived.internal_calls_present {
         out.push(CanonicalBehaviorClass::StateMutationWithoutValue);
     }
 
-    // Only assets the user economically touched (net non-zero delta) count.
-    let asset_count = derived
-        .assets
-        .iter()
-        .filter(|a| user_delta(derived, from_key, a) != 0)
-        .count();
+    // Single-asset: only assets the user economically touched (non-zero delta).
+    let user_deltas: Vec<(Asset, i128)> = user_deltas_for_assets(derived, from_key)
+        .filter(|(_, d)| *d != 0)
+        .collect();
+    let asset_count = user_deltas.len();
 
-    // Tier 3 — Single-Asset
-    if asset_count == 1 {
-        let asset = derived.assets.iter().next().unwrap();
-        let user_d = user_delta(derived, from_key, asset);
-        let any_other_positive = derived.deltas.iter().any(|((addr, _), &d)| {
-            d > 0 && *addr != from_key
-        });
-        let any_other_negative = derived.deltas.iter().any(|((addr, _), &d)| {
-            d < 0 && *addr != from_key
-        });
+    // Tier 3 — Single-Asset (exclusive: mint/burn first, then lock|transfer, then unlock|receive).
+    if user_deltas.len() == 1 {
+        let (ref asset, user_d) = user_deltas[0];
+        let supply_d = supply_delta(derived, asset.as_key());
 
-        if user_d < 0 && any_other_positive {
-            out.push(CanonicalBehaviorClass::SingleAssetTransfer);
-        }
-        if user_d > 0 {
-            out.push(CanonicalBehaviorClass::SingleAssetReceive);
-        }
-        // Lock: user sends to one contract, no other address loses this asset
-        if user_d < 0 {
+        if supply_d > 0 && user_d > 0 {
+            out.push(CanonicalBehaviorClass::SingleAssetMint);
+        } else if supply_d < 0 && user_d < 0 {
+            out.push(CanonicalBehaviorClass::SingleAssetBurn);
+        } else if user_d < 0 {
             let token_key = asset.as_key();
             let only_user_loses = derived
                 .deltas
@@ -155,28 +145,25 @@ pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorC
                 == 1;
             if only_user_loses {
                 out.push(CanonicalBehaviorClass::SingleAssetLock);
+            } else {
+                out.push(CanonicalBehaviorClass::SingleAssetTransfer);
             }
-        }
-        // Unlock: user receives from a contract (contract loses)
-        if user_d > 0 && any_other_negative {
-            out.push(CanonicalBehaviorClass::SingleAssetUnlock);
-        }
-        let supply_d = supply_delta(derived, asset.as_key());
-        if supply_d > 0 && user_d > 0 {
-            out.push(CanonicalBehaviorClass::SingleAssetMint);
-        }
-        if supply_d < 0 && user_d < 0 {
-            out.push(CanonicalBehaviorClass::SingleAssetBurn);
+        } else if user_d > 0 {
+            let any_other_negative = derived.deltas.iter().any(
+                |((addr, a), d)| *a == asset.as_key() && *d < 0 && *addr != from_key,
+            );
+            if any_other_negative {
+                out.push(CanonicalBehaviorClass::SingleAssetUnlock);
+            } else {
+                out.push(CanonicalBehaviorClass::SingleAssetReceive);
+            }
         }
     }
 
     // Tier 4
     if is_success && asset_count == 2 {
-        let mut it = derived.assets.iter();
-        let a = it.next().unwrap();
-        let b = it.next().unwrap();
-        let da = user_delta(derived, from_key, a);
-        let db = user_delta(derived, from_key, b);
+        let da = user_deltas[0].1;
+        let db = user_deltas[1].1;
         if da < 0 && db > 0 {
             out.push(CanonicalBehaviorClass::AtomicMultiAssetExchange);
         }
@@ -293,11 +280,13 @@ mod tests {
         tx.status = Some(TransactionStatus::Failure);
         let derived = TxDerived::default();
         let classes = classify(&tx, &derived);
+        assert_eq!(classes.len(), 1);
         assert!(classes.contains(&CanonicalBehaviorClass::FailedExecution));
     }
 
     #[test]
-    fn test_classify_success_single_asset_transfer() {
+    fn test_classify_success_single_asset_lock() {
+        // User sends ETH to one address; only user loses → Lock.
         let mut tx = Transaction::default();
         tx.status = Some(TransactionStatus::Success);
         tx.from = Some(hypersync_client::format::Address::from([1u8; 20]));
@@ -308,6 +297,41 @@ mod tests {
         derived.deltas.insert(([2u8; 20], [0u8; 20]), 100);
         let classes = classify(&tx, &derived);
         assert!(classes.contains(&CanonicalBehaviorClass::SuccessfulExecution));
+        assert!(classes.contains(&CanonicalBehaviorClass::SingleAssetLock));
+    }
+
+    #[test]
+    fn test_classify_success_single_asset_transfer() {
+        // User and another address both send (two losers) → Transfer.
+        let mut tx = Transaction::default();
+        tx.status = Some(TransactionStatus::Success);
+        tx.from = Some(hypersync_client::format::Address::from([1u8; 20]));
+        tx.to = Some(hypersync_client::format::Address::from([2u8; 20]));
+        let mut derived = TxDerived::default();
+        derived.assets.insert(Asset::Native);
+        derived.deltas.insert(([1u8; 20], [0u8; 20]), -100);
+        derived.deltas.insert(([2u8; 20], [0u8; 20]), -50);
+        derived.deltas.insert(([3u8; 20], [0u8; 20]), 150);
+        let classes = classify(&tx, &derived);
+        assert!(classes.contains(&CanonicalBehaviorClass::SuccessfulExecution));
         assert!(classes.contains(&CanonicalBehaviorClass::SingleAssetTransfer));
+    }
+
+    #[test]
+    fn test_classify_weth_deposit_multi_asset_exchange() {
+        // User sends ETH and receives WETH (Deposit): ETH -100, WETH +100 → MultiAssetExchange.
+        let mut tx = Transaction::default();
+        tx.status = Some(TransactionStatus::Success);
+        tx.from = Some(hypersync_client::format::Address::from([1u8; 20]));
+        tx.to = Some(hypersync_client::format::Address::from([2u8; 20]));
+        let mut derived = TxDerived::default();
+        derived.assets.insert(Asset::Native);
+        derived.assets.insert(Asset::Token(hypersync_client::format::Address::from([2u8; 20])));
+        derived.deltas.insert(([1u8; 20], [0u8; 20]), -100);
+        derived.deltas.insert(([1u8; 20], [2u8; 20]), 100);
+        derived.supply_deltas.insert([2u8; 20], 100);
+        let classes = classify(&tx, &derived);
+        assert!(classes.contains(&CanonicalBehaviorClass::SuccessfulExecution));
+        assert!(classes.contains(&CanonicalBehaviorClass::MultiAssetExchange));
     }
 }

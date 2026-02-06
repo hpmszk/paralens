@@ -20,7 +20,7 @@ async fn main() -> anyhow::Result<()> {
         .build()?;
     // Uncomment one of these to run the corresponding check:
     // check_by_wallet(&client, Some(&traces_client), "0xD1a923D70510814EaE7695A76326201cA06d080F", 18_773_270).await?;
-    check_by_txn(&client, "0x7d51c899064c61cb3dbe13b68fea28f515c0528295ab22df7885bd6f9e5442c2").await?;
+    check_by_txn(&client, "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742").await?;
 
     Ok(())
 }

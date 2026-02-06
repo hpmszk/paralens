@@ -6,7 +6,7 @@
 //! For traces, a separate HyperSync traces endpoint can be used via `traces_for_block_range_query`.
 
 use hypersync_client::net_types::{
-    BlockField, BlockFilter, FieldSelection, JoinMode, LogField, Query, TraceField, TraceFilter, TransactionField, TransactionFilter
+    BlockField, JoinMode, LogField, Query, TraceField, TraceFilter, TransactionField, TransactionFilter,
 };
 
 /// Builds a HyperSync query that returns only wallet transactions and their logs/traces.
@@ -112,7 +112,8 @@ pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
             TraceField::Gas,
             TraceField::GasUsed,
             TraceField::Subtraces,
-            TraceField::Address
+            TraceField::Address,
+            TraceField::Sighash
         ]);
     Ok(query)
 }
