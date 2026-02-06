@@ -79,7 +79,7 @@ pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorC
         .as_ref()
         .map(|q| q.as_ref().iter().all(|&b| b == 0))
         .unwrap_or(true);
-    dbg!(tx);
+    // dbg!(tx);
 
     // Tier 0
     if is_failed {
@@ -88,7 +88,7 @@ pub fn classify(tx: &Transaction, derived: &TxDerived) -> Vec<CanonicalBehaviorC
     if is_success {
         out.push(CanonicalBehaviorClass::SuccessfulExecution);
     }
-    dbg!(&is_success,&input_empty,&value_zero,&derived.log_count,&derived.trace_count);
+    // dbg!(&is_success,&input_empty,&value_zero,&derived.log_count,&derived.trace_count);
     if is_success && input_empty && value_zero && derived.log_count == 0 && derived.trace_count <= 1
     {
         out.push(CanonicalBehaviorClass::NoOpTransaction);

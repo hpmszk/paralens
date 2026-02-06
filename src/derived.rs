@@ -1,9 +1,9 @@
 //! Per-transaction derived state for CBC classification.
 //!
 //! Computes A(tx), Δ(address, asset), SupplyΔ(asset), and trace flags from
-//! raw transaction, logs, and traces. ETH movement includes both tx.value and
-//! trace-level value (internal calls, refunds, etc.). Only ERC20 Transfer logs
-//! are parsed; ERC721/ERC1155 are excluded to avoid conflating with fungible logic.
+//! raw transaction, logs, and traces. ETH uses full per-address flow aggregation:
+//! tx.value plus every trace's value (router→adapter→bridge, WETH, refunds, etc.).
+//! Only ERC20 Transfer logs are parsed; ERC721/ERC1155 are excluded.
 
 use hypersync_client::format::{Address, Quantity};
 use hypersync_client::simple_types::{Log, Trace, Transaction};
@@ -69,23 +69,38 @@ pub struct TxDerived {
     pub internal_value_traces: bool,
 }
 
-/// Parses Quantity to i128 (for ETH values). Caps at i128::MAX if larger.
+/// Max value that fits in i128 (2^127 - 1). Used for safe U256→i128 conversion.
+const I128_MAX_U: u128 = i128::MAX as u128;
+
+/// Parses big-endian bytes (up to 32 bytes) to i128. Caps at i128::MAX on overflow.
+fn bytes_be_to_i128(b: &[u8]) -> i128 {
+    if b.is_empty() {
+        return 0;
+    }
+    let b = if b.len() > 32 { &b[b.len() - 32..] } else { b };
+    // High bytes (all but last 16) must be zero for value to fit in u128
+    let high_len = b.len().saturating_sub(16);
+    if high_len > 0 && b[..high_len].iter().any(|&x| x != 0) {
+        return i128::MAX;
+    }
+    let low = &b[b.len().saturating_sub(16)..];
+    let mut arr = [0u8; 16];
+    arr[16 - low.len()..].copy_from_slice(low);
+    let u = u128::from_be_bytes(arr);
+    if u > I128_MAX_U {
+        i128::MAX
+    } else {
+        u as i128
+    }
+}
+
+/// Parses Quantity to i128 (for ETH values). Uses full width; caps at i128::MAX if larger.
 fn quantity_to_i128(q: &Option<Quantity>) -> i128 {
     let b = match q.as_ref() {
         Some(q) => q.as_ref(),
         None => return 0,
     };
-    if b.is_empty() {
-        return 0;
-    }
-    if b.len() <= 16 {
-        let mut arr = [0u8; 16];
-        arr[16 - b.len()..].copy_from_slice(b);
-        i128::from_be_bytes(arr)
-    } else {
-        // Cap to avoid overflow; > i128::MAX treated as i128::MAX
-        i128::MAX
-    }
+    bytes_be_to_i128(b)
 }
 
 /// Returns the 20-byte address from an Option<Address>, or zero if None.
@@ -99,7 +114,17 @@ fn address_to_key(opt: &Option<Address>) -> [u8; 20] {
         .unwrap_or([0u8; 20])
 }
 
-/// Parses U256 amount from log data (first 32 bytes big-endian). Returns 0 if invalid.
+/// Returns Some(20-byte key) if address is present, None otherwise.
+fn opt_address_to_key(opt: &Option<Address>) -> Option<[u8; 20]> {
+    opt.as_ref().map(|a| {
+        let mut key = [0u8; 20];
+        key.copy_from_slice(a.as_ref());
+        key
+    })
+}
+
+/// Parses U256 amount from log data: first 32 bytes big-endian. Returns 0 if invalid.
+/// Uses full 32 bytes and safe conversion to i128 (caps at i128::MAX).
 fn parse_amount(data: &Option<hypersync_client::format::Data>) -> i128 {
     let data = match data {
         Some(d) => d.as_ref(),
@@ -108,10 +133,7 @@ fn parse_amount(data: &Option<hypersync_client::format::Data>) -> i128 {
     if data.len() < 32 {
         return 0;
     }
-    let mut bytes = [0u8; 16];
-    let start = data.len().saturating_sub(16);
-    bytes.copy_from_slice(&data[start..]);
-    i128::from_be_bytes(bytes)
+    bytes_be_to_i128(&data[0..32])
 }
 
 /// Extracts topic as 20-byte address (last 20 bytes of 32-byte topic).
@@ -131,13 +153,13 @@ pub fn compute_derived(
     traces: &[Trace],
 ) -> TxDerived {
     let from_key = address_to_key(&tx.from);
-    let to_key_opt = tx.to.as_ref().map(|t| address_to_key(&Some(t.clone())));
+    let to_key_opt = opt_address_to_key(&tx.to);
 
     let mut assets = HashSet::new();
     let mut deltas: HashMap<([u8; 20], [u8; 20]), i128> = HashMap::new();
     let mut supply_deltas: HashMap<[u8; 20], i128> = HashMap::new();
 
-    // Native ETH from tx.value (EOA -> tx.to)
+    // Native ETH from tx.value (EOA -> tx.to). Skip when zero.
     let value = quantity_to_i128(&tx.value);
     if value != 0 {
         assets.insert(Asset::Native);
@@ -149,20 +171,23 @@ pub fn compute_derived(
         }
     }
 
-    // ETH from traces: only count refunds to sender. All other trace ETH is routing
-    // noise (same ETH forwarded EOA→Router→Adapter→…); counting it would double-count.
+    // Full per-address ETH flow from all traces (router→adapter→bridge, WETH, etc.).
+    let mut any_trace_with_value = false;
     for trace in traces {
         let val = quantity_to_i128(&trace.value);
         if val <= 0 || trace.from.is_none() || trace.to.is_none() {
             continue;
         }
+        any_trace_with_value = true;
+        let from_k = address_to_key(&trace.from);
         let to_k = address_to_key(&trace.to);
-        if to_k == from_key {
-            assets.insert(Asset::Native);
-            *deltas
-                .entry((from_key, eth_asset_key()))
-                .or_insert(0) += val;
-        }
+        assets.insert(Asset::Native);
+        *deltas
+            .entry((from_k, eth_asset_key()))
+            .or_insert(0) -= val;
+        *deltas
+            .entry((to_k, eth_asset_key()))
+            .or_insert(0) += val;
     }
 
     // ERC20 Transfer logs only. ERC721/ERC1155 use the same topic0 but have topic3 (tokenId);
@@ -233,10 +258,12 @@ pub fn compute_derived(
         || trace_types.contains("create")
         || trace_types.contains("create2");
 
-    // Internal value movement = ETH moved internally without changing user balance.
+    // Internal value movement = ETH moved in traces without changing user net balance.
+    // Requires actual trace value (avoids false positives on governance/approvals).
     let user_eth = deltas.get(&(from_key, eth_asset_key())).copied().unwrap_or(0);
-    let internal_value_traces = user_eth == 0 && traces.len() > 1;
-
+    let internal_value_traces =
+        any_trace_with_value && user_eth == 0 && traces.len() > 1;
+    
     TxDerived {
         assets,
         deltas,
@@ -284,9 +311,23 @@ pub fn supply_delta(derived: &TxDerived, token_key: [u8; 20]) -> i128 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use hypersync_client::format::Data;
 
     #[test]
     fn test_eth_asset_key() {
         assert_eq!(eth_asset_key(), [0u8; 20]);
+    }
+
+    #[test]
+    fn test_parse_amount_full_32_bytes() {
+        // U256 value 1 in first 32 bytes (big-endian): high 31 bytes zero, last byte 1.
+        let mut data = vec![0u8; 32];
+        data[31] = 1;
+        assert_eq!(parse_amount(&Some(Data::from(data))), 1);
+
+        // Value in high word (bytes 0..16) must not be ignored; > i128::MAX caps.
+        let mut big = vec![0u8; 32];
+        big[0] = 0x80; // would be 2^255 as u256
+        assert_eq!(parse_amount(&Some(Data::from(big))), i128::MAX);
     }
 }

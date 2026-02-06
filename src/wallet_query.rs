@@ -6,7 +6,7 @@
 //! For traces, a separate HyperSync traces endpoint can be used via `traces_for_block_range_query`.
 
 use hypersync_client::net_types::{
-    JoinMode, LogField, Query, TraceFilter, TraceField, TransactionField, TransactionFilter,
+    BlockField, BlockFilter, FieldSelection, JoinMode, LogField, Query, TraceField, TraceFilter, TransactionField, TransactionFilter
 };
 
 /// Builds a HyperSync query that returns only wallet transactions and their logs/traces.
@@ -66,7 +66,16 @@ pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
         .from_block(0)
         .where_transactions(TransactionFilter::all().and_hash([tx_hash])?)
         .join_mode(JoinMode::JoinAll)
+        .select_block_fields([
+            BlockField::Number,
+            BlockField::Timestamp,
+            BlockField::Hash,
+        ])
         .select_transaction_fields([
+            TransactionField::Gas,
+            TransactionField::GasPrice,
+            TransactionField::Nonce,
+            TransactionField::BlockHash,
             TransactionField::Hash,
             TransactionField::From,
             TransactionField::To,
@@ -75,6 +84,9 @@ pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
             TransactionField::Status,
             TransactionField::GasUsed,
             TransactionField::BlockNumber,
+            TransactionField::ContractAddress,
+            TransactionField::Type,
+            TransactionField::EffectiveGasPrice
         ])
         .select_log_fields([
             LogField::TransactionHash,
@@ -83,14 +95,24 @@ pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
             LogField::Topic1,
             LogField::Topic2,
             LogField::Data,
+            LogField::LogIndex,
+            LogField::Removed
         ])
         .select_trace_fields([
             TraceField::TransactionHash,
             TraceField::Type,
+            TraceField::CallType,
             TraceField::From,
             TraceField::To,
             TraceField::Value,
             TraceField::TraceAddress,
+            TraceField::Input,
+            TraceField::Output,
+            TraceField::Error,
+            TraceField::Gas,
+            TraceField::GasUsed,
+            TraceField::Subtraces,
+            TraceField::Address
         ]);
     Ok(query)
 }

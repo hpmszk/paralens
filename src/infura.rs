@@ -83,17 +83,17 @@ pub async fn fetch_traces_for_tx(
         .json(&body)
         .send()
         .await?;
-    dbg!(&res);
+    // dbg!(&res);
     let status = res.status();
     let text = res.text().await?;
-    dbg!(&text);
+    // dbg!(&text);
     if !status.is_success() {
         anyhow::bail!("Infura HTTP {}: {}", status, text);
     }
 
     let rpc: InfuraRpcResponse = serde_json::from_str(&text)
         .map_err(|e| anyhow::anyhow!("Infura response parse error: {}: {}", e, text))?;
-    dbg!("rpc",&rpc);
+    // dbg!("rpc",&rpc);
     if let Some(err) = rpc.error {
         anyhow::bail!("Infura RPC error: {}", err.message);
     }
