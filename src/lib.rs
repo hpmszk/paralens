@@ -10,6 +10,6 @@ pub mod format;
 pub mod infura;
 pub mod run;
 pub mod wallet_query;
-
+pub mod dag;
 pub use cbc::{CanonicalBehaviorClass};
 pub use format::pretty_json;
