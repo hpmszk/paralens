@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>DAG: 0xfcb61443661d0e51089680cd68cb4c4e0bf225d3bf26e0b5c0a823068fe76c5d</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, flowchart: { useMaxWidth: true, htmlLabels: true } });
+  </script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1rem; background: #0d1117; color: #e6edf3; }
+    h1 { font-size: 1.2rem; }
+    .mermaid { margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <h1>DAG: 0xfcb61443661d0e51089680cd68cb4c4e0bf225d3bf26e0b5c0a823068fe76c5d</h1>
+  <p>Nodes: 5 · Edges: 7</p>
+  <div class="mermaid">
+flowchart LR
+  n0[&quot;0x000000...7e1c&quot;]
+  n1[&quot;0x234e2c...d545&quot;]
+  n2[&quot;0x5e3765...ae65&quot;]
+  n3[&quot;0x66a989...a8af&quot;]
+  n4[&quot;0xc02aaa...6cc2&quot;]
+  n2 -- &quot;ETH 100000000M&quot; --&gt; n3
+  n2 -- &quot;ETH 100000000M&quot; --&gt; n3
+  n3 -- &quot;ETH 100000000M&quot; --&gt; n4
+  n3 -- &quot;ERC20:0xc02aaa...6cc2 100000000M&quot; --&gt; n1
+  n1 -- &quot;ERC20:0x5f0366...f23c 2355.69e18&quot; --&gt; n3
+  n3 -- &quot;ERC20:0x5f0366...f23c 5.89e18&quot; --&gt; n0
+  n3 -- &quot;ERC20:0x5f0366...f23c 2349.80e18&quot; --&gt; n2
+
+  </div>
+</body>
+</html>
