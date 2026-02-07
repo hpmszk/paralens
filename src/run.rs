@@ -3,6 +3,7 @@
 //! Use from the binary: call either `check_by_wallet` or `check_by_txn` to fetch,
 //! enrich, and pretty-print results.
 
+use crate::dag::{build_dag, is_flash_loan_heuristic, Node};
 use crate::enrich::{enrich_batch, group_logs_by_tx, group_traces_by_tx, EnrichedTx};
 use crate::format::pretty_json;
 use crate::infura;
@@ -128,4 +129,68 @@ pub async fn check_by_txn(
     } else {
         anyhow::bail!("no transaction found for hash {}", tx_hash)
     }
+}
+
+/// Fetches a single transaction by hash, builds its flow DAG, and checks flash-loan heuristic
+/// for every node (and highlights tx.from). Prints edge count, node count, and per-node results.
+pub async fn check_dag_and_flash_loan(client: &Client, tx_hash: &str) -> anyhow::Result<()> {
+    let query = transaction_by_hash_query(tx_hash)?;
+    let res = client.get(&query).await?;
+
+    let log_by_tx = group_logs_by_tx(&res.data.logs);
+    let trace_by_tx = group_traces_by_tx(&res.data.traces);
+
+    let tx = res
+        .data
+        .transactions
+        .into_iter()
+        .next()
+        .and_then(|batch| batch.into_iter().next())
+        .ok_or_else(|| anyhow::anyhow!("no transaction found for hash {}", tx_hash))?;
+
+    let key = tx.hash.as_ref().map(|h| h.as_ref().to_vec()).unwrap_or_default();
+    let logs = log_by_tx.get(&key).map(|v| v.as_slice()).unwrap_or(&[]);
+    let traces = trace_by_tx.get(&key).map(|v| v.as_slice()).unwrap_or(&[]);
+
+    let dag = build_dag(&tx, logs, traces);
+
+    // Write visualization files (DOT for Graphviz, HTML for browser)
+    let dot_path = "dag.dot";
+    let html_path = "dag.html";
+    if let Err(e) = std::fs::write(dot_path, dag.to_dot()) {
+        eprintln!("  warning: could not write {}: {}", dot_path, e);
+    } else {
+        println!("  wrote {} (e.g. dot -Tpng -o dag.png {})", dot_path, dot_path);
+    }
+    if let Err(e) = std::fs::write(html_path, dag.to_html(&format!("DAG: {}", tx_hash))) {
+        eprintln!("  warning: could not write {}: {}", html_path, e);
+    } else {
+        println!("  wrote {} (open in browser to view)", html_path);
+    }
+
+    println!();
+    println!("DAG for tx {}", tx_hash);
+    println!("  edges: {}", dag.edges.len());
+    println!("  nodes: {}", dag.nodes().len());
+    println!();
+
+    let tx_from = tx.from.as_ref().map(|a| {
+        let mut buf = [0u8; 20];
+        buf.copy_from_slice(a.as_ref());
+        Node(buf)
+    });
+
+    for node in dag.nodes() {
+        let addr_hex = format!("0x{}", hex::encode(node.0));
+        let is_origin = tx_from == Some(node);
+        let flash = is_flash_loan_heuristic(&dag, node);
+        println!(
+            "  {} {} (flash_loan_heuristic={})",
+            addr_hex,
+            if is_origin { "<-- tx.from" } else { "" },
+            flash
+        );
+    }
+
+    Ok(())
 }
