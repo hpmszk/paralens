@@ -27,13 +27,8 @@ impl Node {
         if h.len() <= 10 {
             format!("0x{h}")
         } else {
-            format!("0x{}…{}", &h[..6], &h[h.len() - 4..])
+            format!("0x{}…{}",&h[..6],&h[h.len() - 4..])
         }
-    }
-
-    /// DOT-safe node id (alphanumeric + underscore).
-    pub fn dot_id(&self) -> String {
-        format!("n_{}", hex::encode(self.0))
     }
 }
 
@@ -61,63 +56,12 @@ pub struct Edge {
     /// Where this edge came from: "Transaction.value", "Trace [0,1]", "Log 5", etc.
     pub provenance: String,
 }
-
-/// Short edge label for visualization: asset name + amount.
-fn edge_label(asset: &Asset, amount: u128) -> String {
-    let name = match asset {
-        Asset::ETH => "ETH".to_string(),
-        Asset::ERC20(addr) => {
-            let h = hex::encode(addr);
-            format!("ERC20:0x{}…{}", &h[..6.min(h.len())], &h[h.len().saturating_sub(4)..])
-        }
-        Asset::ERC721(addr, _) => {
-            let h = hex::encode(addr);
-            format!("NFT:0x{}…{}", &h[..6.min(h.len())], &h[h.len().saturating_sub(4)..])
-        }
-        Asset::ERC1155(addr, _) => {
-            let h = hex::encode(addr);
-            format!("1155:0x{}…{}", &h[..6.min(h.len())], &h[h.len().saturating_sub(4)..])
-        }
-    };
-    let amt_str = if amount >= 1_000_000_000_000_000_000 {
-        format!("{:.2}e18", amount as f64 / 1e18)
-    } else if amount >= 1_000_000 {
-        format!("{}M", amount / 1_000_000)
-    } else if amount >= 1_000 {
-        format!("{}k", amount / 1_000)
-    } else {
-        amount.to_string()
-    };
-    format!("{} {}", name, amt_str)
-}
-
-/// Escape a label for use inside DOT double-quoted string (escape backslash and quote).
-fn dot_escape(s: &str) -> String {
-    s.replace('\\', "\\\\").replace('"', "\\\"")
-}
-
-/// Escape for Mermaid: avoid characters that break flowchart parsing.
-/// Use ASCII ellipsis; remove/escape quotes, brackets, pipes, and double-dash in labels.
-fn mermaid_escape(s: &str) -> String {
-    s.replace('…', "...")
-        .replace('"', "'")
-        .replace('[', "(")
-        .replace(']', ")")
-        .replace('|', ",")
-        .replace("-->", "->")
-        .replace("--", "-")
-}
-
 /// Directed acyclic graph of all asset flows in a transaction.
 #[derive(Default, Debug)]
 pub struct DAG {
     /// All edges. Nodes are the set of all `from` and `to` in these edges.
     pub edges: Vec<Edge>,
 }
-
-// -----------------------------------------------------------------------------
-// Topic0 constants (keccak256 of event signatures)
-// -----------------------------------------------------------------------------
 
 /// ERC20 / ERC721 Transfer(address,address,uint256)
 pub const ERC20_TRANSFER_TOPIC0: [u8; 32] = [
@@ -132,10 +76,6 @@ const ERC1155_TRANSFER_SINGLE_TOPIC0: [u8; 32] = [
     0xb1, 0x89, 0x90, 0x6a, 0x11, 0xeb, 0x43, 0x1b, 0x8b, 0x9b, 0x9f, 0xb2, 0x61, 0xcd, 0x05,
     0x2d, 0x43,
 ];
-
-// -----------------------------------------------------------------------------
-// Helpers: address and quantity parsing
-// -----------------------------------------------------------------------------
 
 fn address_to_key(opt: &Option<hypersync_client::format::Address>) -> [u8; 20] {
     opt.as_ref()
@@ -216,9 +156,6 @@ fn log_data_second_u128(data: &Option<hypersync_client::format::Data>) -> u128 {
     u128::from_be_bytes(arr)
 }
 
-// -----------------------------------------------------------------------------
-// Edge extraction: transaction, traces, logs
-// -----------------------------------------------------------------------------
 
 /// Top-level ETH sent in the transaction. One edge if value > 0.
 fn tx_to_edge(tx: &Transaction) -> Option<Edge> {
@@ -351,12 +288,11 @@ fn log_to_edges(log: &Log) -> Vec<Edge> {
     edges
 }
 
-// -----------------------------------------------------------------------------
-// Build DAG from transaction + logs + traces
-// -----------------------------------------------------------------------------
-
 /// Builds the full DAG from one transaction and its logs and traces.
-/// Combine: (1) Transaction.value, (2) all trace value transfers, (3) all Transfer/TransferSingle logs.
+/// Combine: 
+/// (1) Transaction.value, 
+/// (2) all trace value transfers, 
+/// (3) all Transfer/TransferSingle logs.
 pub fn build_dag(tx: &Transaction, logs: &[Log], traces: &[Trace]) -> DAG {
     let mut edges = Vec::new();
 
@@ -405,89 +341,7 @@ impl DAG {
         }
         map
     }
-
-    /// Export as Graphviz DOT. Save to `.dot` and run `dot -Tpng -o dag.png dag.dot` or open in a DOT viewer.
-    pub fn to_dot(&self) -> String {
-        let mut out = String::from("digraph DAG {\n  rankdir=LR;\n  node [shape=box, fontname=\"mono\"];\n");
-        for node in self.nodes() {
-            let label = dot_escape(&node.addr_short());
-            out.push_str(&format!("  {} [label=\"{}\"];\n", node.dot_id(), label));
-        }
-        for e in &self.edges {
-            let label = dot_escape(&edge_label(&e.asset, e.amount));
-            out.push_str(&format!("  {} -> {} [label=\"{}\"];\n", e.from.dot_id(), e.to.dot_id(), label));
-        }
-        out.push_str("}\n");
-        out
-    }
-
-    /// Export as Mermaid flowchart. Use in Mermaid Live Editor or embed in HTML.
-    /// Uses short numeric node IDs (n0, n1, ...) and `-- label -->` edge syntax for Mermaid 10 compatibility.
-    pub fn to_mermaid(&self) -> String {
-        let mut nodes_vec: Vec<Node> = self.nodes().into_iter().collect();
-        nodes_vec.sort_by_key(|n| n.0);
-        let node_id: std::collections::HashMap<Node, String> = nodes_vec
-            .iter()
-            .enumerate()
-            .map(|(i, n)| (*n, format!("n{i}")))
-            .collect();
-
-        let mut out = String::from("flowchart LR\n");
-        for (id, node) in nodes_vec.iter().enumerate() {
-            let label = mermaid_escape(&node.addr_short());
-            out.push_str(&format!("  n{id}[\"{label}\"]\n"));
-        }
-        for e in &self.edges {
-            let from_id = node_id.get(&e.from).map(|s| s.as_str()).unwrap_or("?");
-            let to_id = node_id.get(&e.to).map(|s| s.as_str()).unwrap_or("?");
-            let label = mermaid_escape(&edge_label(&e.asset, e.amount));
-            out.push_str(&format!("  {from_id} -- \"{label}\" --> {to_id}\n"));
-        }
-        out
-    }
-
-    /// Single HTML file with embedded Mermaid that renders the DAG. Open in a browser to view.
-    pub fn to_html(&self, title: &str) -> String {
-        let mermaid = self.to_mermaid();
-        let mermaid_escaped = mermaid
-            .replace('&', "&amp;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;")
-            .replace('"', "&quot;");
-        format!(
-            r#"<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>{title}</title>
-  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({{ startOnLoad: true, flowchart: {{ useMaxWidth: true, htmlLabels: true }} }});
-  </script>
-  <style>
-    body {{ font-family: system-ui, sans-serif; margin: 1rem; background: #0d1117; color: #e6edf3; }}
-    h1 {{ font-size: 1.2rem; }}
-    .mermaid {{ margin: 1rem 0; }}
-  </style>
-</head>
-<body>
-  <h1>{title}</h1>
-  <p>Nodes: {} · Edges: {}</p>
-  <div class="mermaid">
-{mermaid_escaped}
-  </div>
-</body>
-</html>
-"#,
-            self.nodes().len(),
-            self.edges.len()
-        )
-    }
 }
-
-// -----------------------------------------------------------------------------
-// Example predicate: flash loan detection
-// -----------------------------------------------------------------------------
 
 /// Heuristic: for a given node, same-asset inflow ≈ outflow within 1% (round-trip).
 pub fn is_flash_loan_heuristic(dag: &DAG, subject: Node) -> bool {
