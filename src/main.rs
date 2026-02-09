@@ -7,7 +7,7 @@
 
 use hypersync_client::Client;
 #[allow(unused_imports)]
-use paralens::run::{check_by_txn, check_by_wallet, check_dag_and_flash_loan};
+use paralens::run::{test_function};
 use std::env;
 
 #[tokio::main]
@@ -20,9 +20,9 @@ async fn main() -> anyhow::Result<()> {
         .build()?;
 
     // Build DAG and check flash-loan heuristic for this tx
-    check_dag_and_flash_loan(
+    test_function(
         &client,
-        "0xfcb61443661d0e51089680cd68cb4c4e0bf225d3bf26e0b5c0a823068fe76c5d",
+        "0xf24416e08ae55ec41bd336e5fd2fa379ef896d8d8dabb7ce133773f274401d6c",
     )
     .await?;
 
