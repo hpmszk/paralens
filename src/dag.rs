@@ -369,6 +369,7 @@ pub fn is_flash_loan_heuristic(dag: &DAG, subject: Node) -> bool {
     false
 }
 
+
 #[cfg(test)]
 mod tests {
     use super::*;
