@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 
 use crate::dag::{build_dag, is_flash_loan_heuristic, Node};
+use crate::dag_ts::{compute_delta, example_dag};
 use crate::wallet_query::{ transaction_by_hash_query};
 use hypersync_client::simple_types::{Log, Trace};
 use hypersync_client::{Client};
@@ -60,4 +61,16 @@ pub async fn test_function(client:&Client,tx_hash:&str)->anyhow::Result<()>{
    }
    Ok(())
 
+}
+
+pub fn cp() {
+    let edges = example_dag();
+    let history = compute_delta(&edges);
+
+    for (node, steps) in history {
+        println!("History for {}:", node.address);
+        for step in steps {
+            println!("  t={} delta={:.2} balance={:.2}", step.timestamp, step.delta, step.balance_after);
+        }
+    }
 }
