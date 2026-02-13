@@ -1,5 +1,23 @@
 //! Production DAG engine: asset-flow graph from transaction, logs, and traces.
 //! Field enums for block/tx/log/trace come from `hypersync_client::net_types`.
+//!
+//! ## Counting rules (no double-counting)
+//!
+//! 1. **Native ETH (value)**  
+//!    - **Transaction**: Add exactly one edge for `tx.value` (tx.from → tx.to).  
+//!    - **Traces**: Add an edge for `trace.value` only when the trace is a **sub-call**
+//!      (non-empty `trace_address`). The root call (empty or missing `trace_address`) is the
+//!      same as the transaction value — we do not add it again.
+//!
+//! 2. **Token transfers (ERC20 / ERC721 / ERC1155)**  
+//!    - Counted **only from logs** (Transfer / TransferSingle / TransferBatch).  
+//!    - Traces do not carry token balance changes; no overlap with logs.
+//!
+//! 3. **Order of application**  
+//!    - First: one tx-value edge (if tx.value > 0).  
+//!    - Then: trace-value edges for sub-calls only.  
+//!    - Then: log-derived token edges.  
+//!    - No other source is used for the same asset flow.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -196,7 +214,19 @@ fn tx_to_edge(tx: &Transaction, block_timestamp: u64, index: &mut usize) -> Opti
     })
 }
 
+/// Root call: trace_address is None or empty. Its value is already counted as tx.value.
+fn is_root_trace(trace: &Trace) -> bool {
+    trace
+        .trace_address
+        .as_ref()
+        .map(|v| v.is_empty())
+        .unwrap_or(true)
+}
+
 fn trace_to_edges(trace: &Trace, block_timestamp: u64, index: &mut usize) -> Vec<Edge> {
+    if is_root_trace(trace) {
+        return vec![];
+    }
     let value = quantity_to_u128(&trace.value);
     if value == 0 || trace.from.is_none() || trace.to.is_none() {
         return vec![];
