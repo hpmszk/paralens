@@ -1,0 +1,135 @@
+//! HyperSync query builders for wallet and transaction enrichment.
+
+use hypersync_client::net_types::{
+    block::BlockField,
+    log::LogField,
+    query::{JoinMode, Query},
+    trace::TraceField,
+    transaction::TransactionField,
+    TransactionFilter,
+    TraceFilter,
+};
+
+/// Builds a query that returns only wallet transactions and their logs/traces.
+///
+/// Filter: transactions where `from` or `to` is in `addresses`.
+/// Use `JoinMode::JoinAll` so the response includes blocks, logs, and traces joined to those txs.
+pub fn wallet_enrichment_query(
+    addresses: Vec<String>,
+    from_block: u64,
+) -> anyhow::Result<Query> {
+    let from_filter = TransactionFilter::all().and_from(addresses.clone())?;
+    let to_filter = TransactionFilter::all().and_to(addresses)?;
+    let query = Query::new()
+        .from_block(from_block)
+        .where_transactions(from_filter.or(to_filter))
+        .join_mode(JoinMode::JoinAll)
+        .select_block_fields([BlockField::Number, BlockField::Timestamp, BlockField::Hash])
+        .select_transaction_fields([
+            TransactionField::Hash,
+            TransactionField::From,
+            TransactionField::To,
+            TransactionField::Value,
+            TransactionField::Input,
+            TransactionField::Status,
+            TransactionField::GasUsed,
+            TransactionField::BlockNumber,
+        ])
+        .select_log_fields([
+            LogField::TransactionHash,
+            LogField::Address,
+            LogField::Topic0,
+            LogField::Topic1,
+            LogField::Topic2,
+            LogField::Topic3,
+            LogField::Data,
+            LogField::LogIndex,
+        ])
+        .select_trace_fields([
+            TraceField::TransactionHash,
+            TraceField::Type,
+            TraceField::From,
+            TraceField::To,
+            TraceField::Value,
+            TraceField::TraceAddress,
+        ]);
+    Ok(query)
+}
+
+/// Builds a query for a single transaction by hash, with block, logs, and traces.
+///
+/// Use with `Client::get()` for a one-shot fetch. Response can be parsed with
+/// `paralens::ingest::bundle_from_response`.
+pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
+    let query = Query::new()
+        .from_block(0)
+        .where_transactions(TransactionFilter::all().and_hash([tx_hash])?)
+        .join_mode(JoinMode::JoinAll)
+        .select_block_fields([BlockField::Number, BlockField::Timestamp, BlockField::Hash])
+        .select_transaction_fields([
+            TransactionField::Hash,
+            TransactionField::From,
+            TransactionField::To,
+            TransactionField::Value,
+            TransactionField::Input,
+            TransactionField::BlockNumber,
+            TransactionField::BlockHash,
+            TransactionField::Gas,
+            TransactionField::GasPrice,
+            TransactionField::GasUsed,
+            TransactionField::Nonce,
+            TransactionField::Status,
+            TransactionField::ContractAddress,
+            TransactionField::Type,
+            TransactionField::EffectiveGasPrice,
+        ])
+        .select_log_fields([
+            LogField::TransactionHash,
+            LogField::Address,
+            LogField::Topic0,
+            LogField::Topic1,
+            LogField::Topic2,
+            LogField::Topic3,
+            LogField::Data,
+            LogField::LogIndex,
+            LogField::Removed,
+        ])
+        .select_trace_fields([
+            TraceField::TransactionHash,
+            TraceField::Type,
+            TraceField::CallType,
+            TraceField::From,
+            TraceField::To,
+            TraceField::Value,
+            TraceField::TraceAddress,
+            TraceField::Input,
+            TraceField::Output,
+            TraceField::Error,
+            TraceField::Gas,
+            TraceField::GasUsed,
+            TraceField::Subtraces,
+            TraceField::Address,
+            TraceField::Sighash,
+        ]);
+    Ok(query)
+}
+
+/// Builds a traces-only query for a block range.
+/// Use with a traces-capable endpoint when the main response has no traces.
+pub fn traces_for_block_range_query(
+    from_block: u64,
+    to_block_excl: u64,
+) -> Query {
+    Query::new()
+        .from_block(from_block)
+        .to_block_excl(to_block_excl)
+        .where_traces(TraceFilter::all())
+        .select_trace_fields([
+            TraceField::TransactionHash,
+            TraceField::Type,
+            TraceField::From,
+            TraceField::To,
+            TraceField::Value,
+            TraceField::TraceAddress,
+        ])
+}
