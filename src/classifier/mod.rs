@@ -44,6 +44,8 @@ pub enum CanonicalClass {
     NftTransferSafe,
     AssetApproval,
     AssetMintBurn,
+    IncomingSingleAssetTransfer,
+    OutGoingSingleAssetTransfer,
 }
 
 /// Reference to specific evidence that justified a classification.
@@ -54,7 +56,10 @@ pub enum EvidenceRef {
     /// Reference to a specific log by transaction hash and log index.
     Log { tx_hash: String, log_index: u32 },
     /// Reference to a specific trace by transaction hash and trace address.
-    Trace { tx_hash: String, trace_address: Vec<u32> },
+    Trace {
+        tx_hash: String,
+        trace_address: Vec<u32>,
+    },
     /// Use of a particular address role from metadata.
     AddressRole { address: Node, role: AddressRole },
     /// Use of a particular asset kind from metadata.
@@ -100,8 +105,11 @@ impl ClassificationResult {
 /// behaviors checked before more general ones. The first successful match
 /// is returned; if none match, the result is `Unknown`.
 pub fn classify_tx(tx: &TxContext, meta: &Metadata) -> ClassificationResult {
+    dbg!("called classify tx");
     // Order matters: more specific predicates must come first.
     let predicates: &[fn(&TxContext, &Metadata) -> Option<ClassificationResult>] = &[
+        is_outgoing_single_asset_transfer,
+        is_incomming_single_asset_transfer,
         is_flash_loan,
         is_lending_repay_or_liquidation,
         is_nft_mint_paid,
@@ -116,6 +124,7 @@ pub fn classify_tx(tx: &TxContext, meta: &Metadata) -> ClassificationResult {
 
     for predicate in predicates {
         if let Some(result) = predicate(tx, meta) {
+            // dbg!(&result);
             return result;
         }
     }
@@ -153,7 +162,7 @@ fn is_single_asset_transfer(tx: &TxContext, meta: &Metadata) -> Option<Classific
     if out_edges.len() != 1 || in_edges.len() != 1 {
         return None;
     }
-    
+
     let out_edge = out_edges[0];
     let in_edge = in_edges[0];
 
@@ -215,7 +224,79 @@ fn is_single_asset_transfer(tx: &TxContext, meta: &Metadata) -> Option<Classific
         notes,
     ))
 }
+fn is_incomming_single_asset_transfer(
+    tx: &TxContext,
+    meta: &Metadata,
+) -> Option<ClassificationResult> {
+    dbg!("is_outgoing_single_asset_transfer");
+    let subject = &tx.subject;
+    let in_edges: Vec<&Edge> = tx.edges.iter().filter(|e| &e.to == subject).collect();
+    let out_edges: Vec<&Edge> = tx.edges.iter().filter(|e| &e.from == subject).collect();
 
+    if in_edges.len() != 1 || !out_edges.is_empty() {
+        return None;
+    }
+    let edge = in_edges[0];
+    let kind = meta
+        .asset_kind(&edge.asset)
+        .unwrap_or(AssetKind::FungibleStandard);
+
+    if kind != AssetKind::FungibleStandard {
+        return None;
+    }
+
+    if &edge.from == &meta.zero_address || &edge.to == &meta.zero_address {
+        return None;
+    }
+    // Return classification
+    Some(ClassificationResult::from_match(
+        CanonicalClass::IncomingSingleAssetTransfer,
+        vec![EvidenceRef::Edge {
+            edge_index: edge.index,
+        }],
+        vec![format!(
+            "Wallet {} received {} {}",
+            subject.address, edge.raw_amount, edge.asset.symbol
+        )],
+    ))
+}
+fn is_outgoing_single_asset_transfer(
+    tx: &TxContext,
+    meta: &Metadata,
+) -> Option<ClassificationResult> {
+    dbg!("is_outgoing_single_asset_transfer");
+    let subject = &tx.subject;
+    let in_edges: Vec<&Edge> = tx.edges.iter().filter(|e| &e.to == subject).collect();
+    let out_edges: Vec<&Edge> = tx.edges.iter().filter(|e| &e.from == subject).collect();
+
+    if out_edges.len() != 1 || !in_edges.is_empty() {
+        return None;
+    }
+    let edge = out_edges[0];
+    dbg!("_1", meta.asset_kind(&edge.asset));
+    let kind = meta
+        .asset_kind(&edge.asset)
+        .unwrap_or(AssetKind::FungibleStandard);
+
+    if kind != AssetKind::FungibleStandard {
+        return None;
+    }
+
+    if &edge.from == &meta.zero_address || &edge.to == &meta.zero_address {
+        return None;
+    }
+    // Return classification
+    Some(ClassificationResult::from_match(
+        CanonicalClass::OutGoingSingleAssetTransfer,
+        vec![EvidenceRef::Edge {
+            edge_index: edge.index,
+        }],
+        vec![format!(
+            "Wallet {} received {} {}",
+            subject.address, edge.raw_amount, edge.asset.symbol
+        )],
+    ))
+}
 /// **Algorithm (MultiAssetExchange):**
 /// 1. Subject has at least one incoming and one outgoing edge.
 /// 2. The set of distinct assets (in ∪ out) has size ≥ 2.
@@ -355,7 +436,9 @@ fn is_asset_basket_deposit(tx: &TxContext, meta: &Metadata) -> Option<Classifica
 
     let mut evidence = Vec::new();
     for e in &out_to_vault {
-        evidence.push(EvidenceRef::Edge { edge_index: e.index });
+        evidence.push(EvidenceRef::Edge {
+            edge_index: e.index,
+        });
         evidence.push(EvidenceRef::AssetKind {
             asset: e.asset.clone(),
             kind: AssetKind::FungibleStandard,
@@ -373,14 +456,12 @@ fn is_asset_basket_deposit(tx: &TxContext, meta: &Metadata) -> Option<Classifica
         role: AddressRole::Vault,
     });
 
-    let notes = vec![
-        format!(
-            "Subject {} deposits {} fungible asset edge(s) to Vault {} and receives ReceiptToken",
-            subject.address,
-            out_to_vault.len(),
-            vault.address
-        ),
-    ];
+    let notes = vec![format!(
+        "Subject {} deposits {} fungible asset edge(s) to Vault {} and receives ReceiptToken",
+        subject.address,
+        out_to_vault.len(),
+        vault.address
+    )];
 
     Some(ClassificationResult::from_match(
         CanonicalClass::AssetBasketDeposit,
@@ -443,14 +524,18 @@ fn is_asset_basket_withdrawal(tx: &TxContext, meta: &Metadata) -> Option<Classif
     });
     evidence.push(EvidenceRef::AssetKind {
         asset: receipt_edge.asset.clone(),
-        kind: meta.asset_kind(&receipt_edge.asset).unwrap_or(AssetKind::ReceiptToken),
+        kind: meta
+            .asset_kind(&receipt_edge.asset)
+            .unwrap_or(AssetKind::ReceiptToken),
     });
     evidence.push(EvidenceRef::AddressRole {
         address: vault.clone(),
         role: AddressRole::Vault,
     });
     for e in &in_fungible {
-        evidence.push(EvidenceRef::Edge { edge_index: e.index });
+        evidence.push(EvidenceRef::Edge {
+            edge_index: e.index,
+        });
         evidence.push(EvidenceRef::AssetKind {
             asset: e.asset.clone(),
             kind: AssetKind::FungibleStandard,
@@ -491,7 +576,8 @@ fn is_lending_repay_or_liquidation(
 
     let mut protocol_candidates: HashSet<&Node> = HashSet::new();
     for edge in &tx.edges {
-        if &edge.from == subject && meta.asset_kind(&edge.asset) == Some(AssetKind::FungibleStandard)
+        if &edge.from == subject
+            && meta.asset_kind(&edge.asset) == Some(AssetKind::FungibleStandard)
         {
             if meta.role_for(&edge.to) == Some(AddressRole::LendingProtocol) {
                 protocol_candidates.insert(&edge.to);
@@ -518,7 +604,8 @@ fn is_lending_repay_or_liquidation(
             }
         }
         for edge in &tx.edges {
-            if &edge.from == subject && &edge.to == *protocol
+            if &edge.from == subject
+                && &edge.to == *protocol
                 && meta.asset_kind(&edge.asset) == Some(AssetKind::FungibleStandard)
             {
                 subject_asset_out += 1;
@@ -593,6 +680,7 @@ fn is_lending_repay_or_liquidation(
 /// 5. Gross volume is non-trivial (e.g. raw_amount ≥ 1e15 for that asset).
 /// If any step fails or metadata missing → abstain.
 fn is_flash_loan(tx: &TxContext, meta: &Metadata) -> Option<ClassificationResult> {
+    dbg!("is_flash_loan");
     let subject = &tx.subject;
 
     const MAX_FEE_RATIO: f64 = 0.001;
@@ -644,7 +732,9 @@ fn is_flash_loan(tx: &TxContext, meta: &Metadata) -> Option<ClassificationResult
         let mut evidence = Vec::new();
         for e in &tx.edges {
             if &e.asset == asset && (&e.from == subject || &e.to == subject) {
-                evidence.push(EvidenceRef::Edge { edge_index: e.index });
+                evidence.push(EvidenceRef::Edge {
+                    edge_index: e.index,
+                });
                 if meta.role_for(if &e.from == subject { &e.to } else { &e.from })
                     == Some(AddressRole::LendingProtocol)
                 {
@@ -657,15 +747,15 @@ fn is_flash_loan(tx: &TxContext, meta: &Metadata) -> Option<ClassificationResult
         }
         evidence.push(EvidenceRef::AssetKind {
             asset: asset.clone(),
-            kind: meta.asset_kind(asset).unwrap_or(AssetKind::FungibleStandard),
+            kind: meta
+                .asset_kind(asset)
+                .unwrap_or(AssetKind::FungibleStandard),
         });
 
-        let notes = vec![
-            format!(
-                "Subject flash-borrows asset {} from LendingProtocol; net flow {}/{} (fee only)",
-                asset.symbol, net, gross
-            ),
-        ];
+        let notes = vec![format!(
+            "Subject flash-borrows asset {} from LendingProtocol; net flow {}/{} (fee only)",
+            asset.symbol, net, gross
+        )];
 
         return Some(ClassificationResult::from_match(
             CanonicalClass::FlashLoan,
@@ -682,6 +772,8 @@ fn is_flash_loan(tx: &TxContext, meta: &Metadata) -> Option<ClassificationResult
 /// 2. Subject has ≥1 incoming edge of NFT (Nft721 or Nft1155 from metadata) from zero_address.
 /// If any step fails or metadata missing for NFT → abstain.
 fn is_nft_mint_paid(tx: &TxContext, meta: &Metadata) -> Option<ClassificationResult> {
+    dbg!("is_nft_mint_paid");
+
     let subject = &tx.subject;
 
     let mut payment_edges: Vec<&Edge> = Vec::new();
@@ -750,6 +842,8 @@ fn is_nft_mint_paid(tx: &TxContext, meta: &Metadata) -> Option<ClassificationRes
 /// 3. For each such NFT asset, no other edge in the tx involves that asset with 0x0 (no mint/burn elsewhere).
 /// If any step fails or no NFT edges → abstain.
 fn is_nft_transfer_safe(tx: &TxContext, meta: &Metadata) -> Option<ClassificationResult> {
+    dbg!("is_nft_transfer_safe");
+
     let subject = &tx.subject;
 
     let mut transfer_edges: Vec<&Edge> = Vec::new();
@@ -816,6 +910,7 @@ fn is_nft_transfer_safe(tx: &TxContext, meta: &Metadata) -> Option<Classificatio
 /// no balance-changing edge for that token in this tx. Not inferable from edges alone.
 /// Until approval events are wired from logs/traces, this predicate always abstains.
 fn is_asset_approval(_tx: &TxContext, _meta: &Metadata) -> Option<ClassificationResult> {
+    dbg!("is_asset_approval");
     None
 }
 
@@ -824,6 +919,8 @@ fn is_asset_approval(_tx: &TxContext, _meta: &Metadata) -> Option<Classification
 /// 2. Optionally record AssetKind from metadata for evidence.
 /// No other conditions; presence of 0x0 as endpoint is definitive.
 fn is_asset_mint_burn(tx: &TxContext, meta: &Metadata) -> Option<ClassificationResult> {
+    dbg!("is_asset_mint_burn");
+
     let mut mint_or_burn_edges: Vec<&Edge> = Vec::new();
 
     for edge in &tx.edges {
@@ -873,8 +970,11 @@ mod tests {
     #[allow(unused_imports)]
     use hypersync_client::simple_types::{Log, Trace};
 
-    fn empty_tx_context(edges: Vec<Edge>, subject: &str, zero_address: &str) -> (TxContext, Metadata)
-    {
+    fn empty_tx_context(
+        edges: Vec<Edge>,
+        subject: &str,
+        zero_address: &str,
+    ) -> (TxContext, Metadata) {
         let tx = TxContext {
             tx_hash: "0xtest".to_string(),
             subject: Node {
@@ -970,7 +1070,8 @@ mod tests {
             },
         ];
 
-        let (tx, mut meta) = empty_tx_context(edges, subject, "0x0000000000000000000000000000000000000000");
+        let (tx, mut meta) =
+            empty_tx_context(edges, subject, "0x0000000000000000000000000000000000000000");
 
         // Ensure asset kind is set for TKNA.
         if let Some(m) = meta.assets_by_address.get_mut("0xTokenA") {
@@ -1031,7 +1132,8 @@ mod tests {
             },
         ];
 
-        let (tx, meta) = empty_tx_context(edges, subject, "0x0000000000000000000000000000000000000000");
+        let (tx, meta) =
+            empty_tx_context(edges, subject, "0x0000000000000000000000000000000000000000");
         let result = is_multi_asset_exchange(&tx, &meta);
         assert!(matches!(
             result.map(|r| r.class),
@@ -1166,5 +1268,3 @@ mod tests {
         ));
     }
 }
-
-
