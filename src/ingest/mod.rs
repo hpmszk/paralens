@@ -61,7 +61,6 @@ pub fn bundle_from_response(
                 .map(|h| normalize_hash(&h.to_string())) == Some(want.clone())
         })
         .collect();
-
     Some(HypersyncTxBundle {
         block,
         transaction: tx,
