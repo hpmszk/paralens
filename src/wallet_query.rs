@@ -1,14 +1,10 @@
-//! Wallet query binary: fetch a transaction by hash from HyperSync, build DAG, and classify.
+//! Wallet query binary: fetch a transaction by hash from HyperSync, run the L1–L3 engine, and print transfers/flow.
 //!
 //! Requires `ENVIO_API_TOKEN`. Optional: `HYPERSYNC_URL` (default https://eth.hypersync.xyz).
 //! For traces-heavy use, try https://eth-traces.hypersync.xyz.
 
 use hypersync_client::Client;
-use paralens::{
-    classifier, dag, ingest,
-    metadata::Metadata,
-    query::transaction_by_hash_query,
-};
+use paralens::{ingest, query::transaction_by_hash_query, run};
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
@@ -43,66 +39,32 @@ async fn main() -> anyhow::Result<()> {
             );
         }
     };
-    
-    let block_ts = dag::parse_block_timestamp(&bundle.block.timestamp);
-    let dag = dag::build_dag(
-        &bundle.transaction,
-        &bundle.logs,
-        &bundle.traces,
-        block_ts,
-    );
-    
+
+    let raw = ingest::raw_transaction_from_bundle(&bundle)?;
+    let (_movements, transfers, flow) = run(raw);
+
     println!("Tx: {}", tx_hash);
-    println!("Block: {:?}", bundle.block.number.as_ref().map(|n| u64::from(*n)));
-    println!("Edges: {}", dag.edges.len());
-    for e in &dag.edges {
+    println!(
+        "Block: {:?}",
+        bundle.block.number.as_ref().copied()
+    );
+    println!("\nTransfers (L2): {}", transfers.len());
+    for t in &transfers {
         println!(
-            "  {} -> {}  {:?}  amount={}  {:?}",
-            e.from.hex(),
-            e.to.hex(),
-            e.asset,
-            e.amount,
-            e.source
+            "  from={:?} to={:?} asset={:?} amount={}",
+            t.from, t.to, t.asset, t.amount
         );
     }
 
-    let subject = bundle
-        .transaction
-        .from
-        .as_ref()
-        .map(|a| format!("0x{}", hex::encode(a.as_ref())))
-        .unwrap_or_else(|| "0x0".to_string());
-
-    let meta = Metadata::empty_with_zero("0x0000000000000000000000000000000000000000");
-    let builder = ingest::TxContextBuilder::new(&meta);
-    let tx_ctx = builder.from_hypersync(
-        ingest::HypersyncTxBundle {
-            block: bundle.block.clone(),
-            transaction: bundle.transaction.clone(),
-            logs: bundle.logs.clone(),
-            traces: bundle.traces.clone(),
-        },
-        subject.clone(),
-    )?;
-    // dbg!(&tx_ctx, &meta);
-    let result = classifier::classify_tx(&tx_ctx, &meta);
-    println!(
-        "\nClassification: {:?}",
-        result.class.map(|c| format!("{:?}", c)).unwrap_or_else(|| "Unknown".to_string())
-    );
-    for note in &result.notes {
-        println!("  {}", note);
+    println!("\nFlow state (L3):");
+    println!("  flow_hash: 0x{}", hex::encode(flow.flow_hash));
+    if !flow.conservation_warnings.is_empty() {
+        println!("  conservation warnings:");
+        for w in &flow.conservation_warnings {
+            println!("    - {}", w);
+        }
     }
-
-    let deltas = paralens::delta::compute_delta(&dag.edges);
-    let subject_node = dag::Node::from_slice(
-        &hex::decode(subject.trim_start_matches("0x")).unwrap_or_default()[..],
-    );
-    let net_eth = deltas
-        .get(&(subject_node, dag::Asset::ETH))
-        .copied()
-        .unwrap_or(0);
-    println!("\nSubject {} net ETH (wei): {}", subject, net_eth);
+    println!("  per_address_asset entries: {}", flow.per_address_asset.len());
 
     Ok(())
 }
