@@ -2343,6 +2343,7 @@ dependencies = [
  "hypersync-client",
  "hypersync-format",
  "log",
+ "proptest",
  "reqwest",
  "serde",
  "serde_json",

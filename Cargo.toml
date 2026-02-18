@@ -28,3 +28,6 @@ tiny-keccak = { version = "2", features = ["keccak"] }
 ahash = "0.8"
 alloy-primitives = "0.8"
 hypersync-format = "0.7"
+
+[dev-dependencies]
+proptest = "1.5"
