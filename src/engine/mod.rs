@@ -6,6 +6,9 @@ mod hash;
 mod reconstruction;
 mod transfers;
 
+#[cfg(test)]
+mod engine_tests;
+
 pub use boundary::{
     RawLog, RawTrace, RawTransaction, BoundaryError, raw_transaction_from_hypersync,
     sort_logs_by_index, sort_traces_depth_first,
