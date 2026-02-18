@@ -2,7 +2,7 @@
 name = "paralens"
 version = "0.1.0"
 edition = "2021"
-default-run = "paralens"
+default-run = "wallet_query"
 
 [lib]
 name = "paralens"
@@ -23,3 +23,8 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml = "0.8"
 tokio = { version = "1", features = ["full"] }
+thiserror = "1.0"
+tiny-keccak = { version = "2", features = ["keccak"] }
+ahash = "0.8"
+alloy-primitives = "0.8"
+hypersync-format = "0.7"
