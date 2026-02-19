@@ -2344,6 +2344,7 @@ dependencies = [
  "hypersync-format",
  "log",
  "proptest",
+ "rand 0.8.5",
  "reqwest",
  "serde",
  "serde_json",
