@@ -1,0 +1,70 @@
+//! Layer 4 — Primitive detection types.
+//! Atomic economic signals only; no semantic naming.
+
+use std::collections::HashSet;
+
+use alloy_primitives::Address;
+
+use crate::engine::reconstruction::AssetId;
+
+/// Reference to a transfer in the tx's transfer list (index).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct TransferRef(pub usize);
+
+/// Kind of atomic economic primitive.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum PrimitiveKind {
+    Mint,
+    Burn,
+    Exchange,
+    TemporaryBorrow,
+    Repayment,
+    LiquidityAdd,
+    LiquidityRemove,
+    Loop,
+    CollateralSeizure,
+}
+
+fn asset_sort_key(a: &AssetId) -> (u8, Vec<u8>) {
+    match a {
+        AssetId::NativeEth => (0, vec![]),
+        AssetId::Erc20(addr) => (1, addr.0.to_vec()),
+    }
+}
+
+/// One detected primitive: kind, involved addresses/assets, and contributing transfers.
+#[derive(Clone, Debug)]
+pub struct Primitive {
+    pub kind: PrimitiveKind,
+    pub involved_addresses: Vec<Address>,
+    pub involved_assets: Vec<AssetId>,
+    pub transfer_refs: Vec<TransferRef>,
+}
+
+impl Primitive {
+    pub fn new(
+        kind: PrimitiveKind,
+        involved_addresses: Vec<Address>,
+        involved_assets: Vec<AssetId>,
+        transfer_refs: Vec<TransferRef>,
+    ) -> Self {
+        let involved_addresses: Vec<Address> = {
+            let set: HashSet<Address> = involved_addresses.into_iter().collect();
+            let mut v: Vec<Address> = set.into_iter().collect();
+            v.sort_by_key(|a| a.0);
+            v
+        };
+        let involved_assets: Vec<AssetId> = {
+            let set: HashSet<AssetId> = involved_assets.into_iter().collect();
+            let mut v: Vec<AssetId> = set.into_iter().collect();
+            v.sort_by_key(asset_sort_key);
+            v
+        };
+        Self {
+            kind,
+            involved_addresses,
+            involved_assets,
+            transfer_refs,
+        }
+    }
+}
