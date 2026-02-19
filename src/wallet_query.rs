@@ -4,6 +4,7 @@
 //! For traces-heavy use, try https://eth-traces.hypersync.xyz.
 
 use hypersync_client::Client;
+use paralens::engine::AssetId;
 use paralens::{ingest, query::transaction_by_hash_query, run};
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
@@ -64,7 +65,39 @@ async fn main() -> anyhow::Result<()> {
             println!("    - {}", w);
         }
     }
-    println!("  per_address_asset entries: {}", flow.per_address_asset.len());
+
+    let mut entries: Vec<_> = flow.per_address_asset.iter().collect();
+    fn sort_key(addr: &[u8; 20], asset: &AssetId) -> (Vec<u8>, u8, Vec<u8>) {
+        let a = match asset {
+            AssetId::NativeEth => (0u8, vec![]),
+            AssetId::Erc20(c) => (1, c.0.to_vec()),
+        };
+        ((*addr).to_vec(), a.0, a.1)
+    }
+    entries.sort_by_cached_key(|((addr, asset), _)| sort_key(&addr.0, asset));
+
+    fn asset_display(asset: &AssetId) -> String {
+        match asset {
+            AssetId::NativeEth => "ETH".to_string(),
+            AssetId::Erc20(a) => format!("ERC20:0x{}", hex::encode(a.as_slice())),
+        }
+    }
+    fn addr_display(addr: &alloy_primitives::Address) -> String {
+        format!("0x{}", hex::encode(addr.as_slice()))
+    }
+
+    println!("\n  ADDRESS | ASSET | INFLOW | OUTFLOW | NET");
+    println!("  {}", "-".repeat(80));
+    for ((addr, asset), e) in &entries {
+        println!(
+            "  {} | {} | {} | {} | {}",
+            addr_display(addr),
+            asset_display(asset),
+            e.gross_in,
+            e.gross_out,
+            e.net
+        );
+    }
 
     Ok(())
 }
