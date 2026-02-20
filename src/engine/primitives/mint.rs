@@ -1,17 +1,25 @@
-//! Mint primitive: asset flow from zero address to non-zero.
+//! Mint primitive: t.from == ZERO, t.to != ZERO, t.amount > 0. One primitive per transfer.
 
-use crate::engine::flow::FlowState;
-use crate::engine::transfers::Transfer;
-use crate::engine::primitives::types::{Primitive, PrimitiveKind, TransferRef};
+use std::collections::HashSet;
 
 use alloy_primitives::Address;
 
-/// Detects mints: transfers where from == ZERO (or flow shows ZERO as source).
-pub fn detect(_ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
+use crate::engine::flow::FlowState;
+use crate::engine::primitives::types::{Primitive, PrimitiveKind, TransferRef};
+use crate::engine::transfers::Transfer;
+
+/// Detects mints: each transfer independently forms one Mint primitive. Ignores already-claimed.
+pub fn detect(
+    _ctx: &FlowState,
+    transfers: &[Transfer],
+    claimed: &HashSet<usize>,
+) -> Vec<Primitive> {
     let zero = Address::ZERO;
     let mut out = Vec::new();
     for (ix, t) in transfers.iter().enumerate() {
-        dbg!(t.from,t.to,t.amount);
+        if claimed.contains(&ix) {
+            continue;
+        }
         if t.from == zero && t.to != zero && t.amount > alloy_primitives::U256::ZERO {
             out.push(Primitive::new(
                 PrimitiveKind::Mint,

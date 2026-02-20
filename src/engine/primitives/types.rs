@@ -12,17 +12,17 @@ use crate::engine::reconstruction::AssetId;
 pub struct TransferRef(pub usize);
 
 /// Kind of atomic economic primitive.
+/// Minimal, mutually-exclusive, transfer-partitioning set of atomic economic invariants.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PrimitiveKind {
     Mint,
     Burn,
+    MultiAssetInflow,
+    MultiAssetOutflow,
     Exchange,
-    TemporaryBorrow,
-    Repayment,
-    LiquidityAdd,
-    LiquidityRemove,
-    Loop,
-    CollateralSeizure,
+    RoundTripSameAsset,
+    /// Optional: transfers that could not be classified into any strict invariant.
+    Unclassified,
 }
 
 fn asset_sort_key(a: &AssetId) -> (u8, Vec<u8>) {
