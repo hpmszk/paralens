@@ -1,106 +1,144 @@
 //! Layer 4 — Primitive detection engine.
-//! Detects atomic economic behaviors from FlowState and transfers.
+//! Emits a minimal, mutually-exclusive, transfer-partitioning set of atomic economic invariants.
+//! Deterministic from FlowState + transfers only; no protocol assumptions.
 
-mod collateral_seizure;
-mod exchange;
-mod liquidity_add;
-mod liquidity_remove;
-mod loop_detector;
 mod burn;
+mod exchange;
 mod mint;
-mod repayment;
-mod temporary_borrow;
+mod multi_asset_inflow;
+mod multi_asset_outflow;
+mod round_trip_same_asset;
 mod types;
 
 pub use types::{Primitive, PrimitiveKind, TransferRef};
 
+use std::collections::HashSet;
+
 use crate::engine::flow::FlowState;
 use crate::engine::transfers::Transfer;
 
-/// Detector trait: one implementation per primitive (or group).
+/// Detector trait: one implementation per primitive. Each detector ignores already-claimed
+/// transfers and returns primitives whose transfer_refs are then merged into the claimed set.
 pub trait PrimitiveDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive>;
+    fn detect(
+        &self,
+        ctx: &FlowState,
+        transfers: &[Transfer],
+        claimed: &HashSet<usize>,
+    ) -> Vec<Primitive>;
 }
 
 struct MintDetector;
 impl PrimitiveDetector for MintDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
-        mint::detect(ctx, transfers)
+    fn detect(
+        &self,
+        ctx: &FlowState,
+        transfers: &[Transfer],
+        claimed: &HashSet<usize>,
+    ) -> Vec<Primitive> {
+        mint::detect(ctx, transfers, claimed)
     }
 }
 
 struct BurnDetector;
 impl PrimitiveDetector for BurnDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
-        burn::detect(ctx, transfers)
+    fn detect(
+        &self,
+        ctx: &FlowState,
+        transfers: &[Transfer],
+        claimed: &HashSet<usize>,
+    ) -> Vec<Primitive> {
+        burn::detect(ctx, transfers, claimed)
+    }
+}
+
+struct MultiAssetInflowDetector;
+impl PrimitiveDetector for MultiAssetInflowDetector {
+    fn detect(
+        &self,
+        ctx: &FlowState,
+        transfers: &[Transfer],
+        claimed: &HashSet<usize>,
+    ) -> Vec<Primitive> {
+        multi_asset_inflow::detect(ctx, transfers, claimed)
+    }
+}
+
+struct MultiAssetOutflowDetector;
+impl PrimitiveDetector for MultiAssetOutflowDetector {
+    fn detect(
+        &self,
+        ctx: &FlowState,
+        transfers: &[Transfer],
+        claimed: &HashSet<usize>,
+    ) -> Vec<Primitive> {
+        multi_asset_outflow::detect(ctx, transfers, claimed)
     }
 }
 
 struct ExchangeDetector;
 impl PrimitiveDetector for ExchangeDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
-        exchange::detect(ctx, transfers)
+    fn detect(
+        &self,
+        ctx: &FlowState,
+        transfers: &[Transfer],
+        claimed: &HashSet<usize>,
+    ) -> Vec<Primitive> {
+        exchange::detect(ctx, transfers, claimed)
     }
 }
 
-struct TemporaryBorrowDetector;
-impl PrimitiveDetector for TemporaryBorrowDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
-        temporary_borrow::detect(ctx, transfers)
+struct RoundTripSameAssetDetector;
+impl PrimitiveDetector for RoundTripSameAssetDetector {
+    fn detect(
+        &self,
+        ctx: &FlowState,
+        transfers: &[Transfer],
+        claimed: &HashSet<usize>,
+    ) -> Vec<Primitive> {
+        round_trip_same_asset::detect(ctx, transfers, claimed)
     }
 }
 
-struct RepaymentDetector;
-impl PrimitiveDetector for RepaymentDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
-        repayment::detect(ctx, transfers)
-    }
-}
-
-struct LiquidityAddDetector;
-impl PrimitiveDetector for LiquidityAddDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
-        liquidity_add::detect(ctx, transfers)
-    }
-}
-
-struct LiquidityRemoveDetector;
-impl PrimitiveDetector for LiquidityRemoveDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
-        liquidity_remove::detect(ctx, transfers)
-    }
-}
-
-struct LoopDetector;
-impl PrimitiveDetector for LoopDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
-        loop_detector::detect(ctx, transfers)
-    }
-}
-
-struct CollateralSeizureDetector;
-impl PrimitiveDetector for CollateralSeizureDetector {
-    fn detect(&self, ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
-        collateral_seizure::detect(ctx, transfers)
-    }
-}
-
-/// Run all registered detectors and return combined primitives.
+/// Run all detectors in fixed order; each detector only claims unclaimed transfers.
+/// Invariant: no transfer index appears in more than one primitive.
+/// Optional: unclaimed transfers are emitted as a single Unclassified primitive.
 pub fn detect_all(ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
+    let mut claimed = HashSet::new();
     let detectors: Vec<&dyn PrimitiveDetector> = vec![
         &MintDetector,
         &BurnDetector,
+        &MultiAssetInflowDetector,
+        &MultiAssetOutflowDetector,
         &ExchangeDetector,
-        &TemporaryBorrowDetector,
-        &RepaymentDetector,
-        &LiquidityAddDetector,
-        &LiquidityRemoveDetector,
-        &LoopDetector,
-        &CollateralSeizureDetector,
+        &RoundTripSameAssetDetector,
     ];
     let mut out = Vec::new();
     for d in detectors {
-        out.extend(d.detect(ctx, transfers));
+        let primitives = d.detect(ctx, transfers, &claimed);
+        for p in &primitives {
+            for r in &p.transfer_refs {
+                claimed.insert(r.0);
+            }
+        }
+        out.extend(primitives);
+    }
+    let all_indices: HashSet<usize> = (0..transfers.len()).collect();
+    assert!(
+        claimed.is_subset(&all_indices),
+        "claimed must be a subset of transfer indices"
+    );
+    let unclaimed: Vec<TransferRef> = (0..transfers.len())
+        .filter(|ix| !claimed.contains(ix))
+        .map(TransferRef)
+        .collect();
+    if !unclaimed.is_empty() {
+        out.push(Primitive::new(
+            PrimitiveKind::Unclassified,
+            vec![],
+            vec![],
+            unclaimed,
+        ));
     }
     out
 }
@@ -110,9 +148,9 @@ mod tests {
     use alloy_primitives::{Address, B256, U256};
 
     use crate::engine::flow::compute_flow_state;
+    use crate::engine::hash::movement_id;
     use crate::engine::reconstruction::AssetId;
     use crate::engine::transfers::Transfer;
-    use crate::engine::hash::movement_id;
 
     use super::{detect_all, PrimitiveKind};
 
@@ -140,12 +178,13 @@ mod tests {
         let zero = Address::ZERO;
         let token = addr(0xaa);
         let user = addr(1);
-        let transfers = vec![
-            transfer(0, zero, user, AssetId::Erc20(token), 1000),
-        ];
+        let transfers = vec![transfer(0, zero, user, AssetId::Erc20(token), 1000)];
         let flow = compute_flow_state(&transfers);
         let primitives = detect_all(&flow, &transfers);
-        let mints: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::Mint).collect();
+        let mints: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::Mint)
+            .collect();
         assert_eq!(mints.len(), 1);
         assert_eq!(mints[0].involved_assets.len(), 1);
         assert_eq!(mints[0].transfer_refs.len(), 1);
@@ -156,12 +195,13 @@ mod tests {
         let zero = Address::ZERO;
         let token = addr(0xaa);
         let user = addr(1);
-        let transfers = vec![
-            transfer(0, user, zero, AssetId::Erc20(token), 500),
-        ];
+        let transfers = vec![transfer(0, user, zero, AssetId::Erc20(token), 500)];
         let flow = compute_flow_state(&transfers);
         let primitives = detect_all(&flow, &transfers);
-        let burns: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::Burn).collect();
+        let burns: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::Burn)
+            .collect();
         assert_eq!(burns.len(), 1);
         assert_eq!(burns[0].transfer_refs.len(), 1);
     }
@@ -177,12 +217,15 @@ mod tests {
         ];
         let flow = compute_flow_state(&transfers);
         let primitives = detect_all(&flow, &transfers);
-        let exchanges: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).collect();
+        let exchanges: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::Exchange)
+            .collect();
         assert!(!exchanges.is_empty());
     }
 
     #[test]
-    fn temporary_borrow_or_repayment_detected() {
+    fn round_trip_same_asset_detected() {
         let a = addr(1);
         let pool = addr(10);
         let token = addr(0xaa);
@@ -192,9 +235,11 @@ mod tests {
         ];
         let flow = compute_flow_state(&transfers);
         let primitives = detect_all(&flow, &transfers);
-        let borrows: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::TemporaryBorrow).collect();
-        let repayments: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::Repayment).collect();
-        let loops: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::Loop).collect();
-        assert!(borrows.len() >= 1 || repayments.len() >= 1 || loops.len() >= 1);
+        let round_trips: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset)
+            .collect();
+        assert_eq!(round_trips.len(), 1);
+        assert_eq!(round_trips[0].transfer_refs.len(), 2);
     }
 }
