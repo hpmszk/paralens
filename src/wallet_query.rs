@@ -5,7 +5,7 @@
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
-use paralens::{ingest, query::transaction_by_hash_query, run};
+use paralens::{ingest, query::transaction_by_hash_query, run_with_primitives};
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
@@ -42,7 +42,7 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
-    let (_movements, transfers, flow) = run(raw);
+    let (_movements, transfers, flow, primitives) = run_with_primitives(raw);
 
     println!("Tx: {}", tx_hash);
     println!(
@@ -96,6 +96,17 @@ async fn main() -> anyhow::Result<()> {
             e.gross_in,
             e.gross_out,
             e.net
+        );
+    }
+
+    println!("\nPrimitives (L4): {}", primitives.len());
+    for p in &primitives {
+        println!(
+            "  {:?} | addresses={} | assets={} | transfer_refs={:?}",
+            p.kind,
+            p.involved_addresses.len(),
+            p.involved_assets.len(),
+            p.transfer_refs.iter().map(|r| r.0).collect::<Vec<_>>()
         );
     }
 
