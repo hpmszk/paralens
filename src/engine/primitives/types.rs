@@ -19,6 +19,8 @@ pub enum PrimitiveKind {
     Burn,
     MultiAssetInflow,
     MultiAssetOutflow,
+    SingleAssetInflow,
+    SingleAssetOutflow,
     Exchange,
     RoundTripSameAsset,
     /// Optional: transfers that could not be classified into any strict invariant.

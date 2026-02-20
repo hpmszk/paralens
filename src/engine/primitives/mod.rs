@@ -8,6 +8,8 @@ mod mint;
 mod multi_asset_inflow;
 mod multi_asset_outflow;
 mod round_trip_same_asset;
+mod single_asset_inflow;
+mod single_asset_outflow;
 mod types;
 
 pub use types::{Primitive, PrimitiveKind, TransferRef};
@@ -76,6 +78,30 @@ impl PrimitiveDetector for MultiAssetOutflowDetector {
     }
 }
 
+struct SingleAssetInflowDetector;
+impl PrimitiveDetector for SingleAssetInflowDetector {
+    fn detect(
+        &self,
+        ctx: &FlowState,
+        transfers: &[Transfer],
+        claimed: &HashSet<usize>,
+    ) -> Vec<Primitive> {
+        single_asset_inflow::detect(ctx, transfers, claimed)
+    }
+}
+
+struct SingleAssetOutflowDetector;
+impl PrimitiveDetector for SingleAssetOutflowDetector {
+    fn detect(
+        &self,
+        ctx: &FlowState,
+        transfers: &[Transfer],
+        claimed: &HashSet<usize>,
+    ) -> Vec<Primitive> {
+        single_asset_outflow::detect(ctx, transfers, claimed)
+    }
+}
+
 struct ExchangeDetector;
 impl PrimitiveDetector for ExchangeDetector {
     fn detect(
@@ -110,6 +136,8 @@ pub fn detect_all(ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
         &BurnDetector,
         &MultiAssetInflowDetector,
         &MultiAssetOutflowDetector,
+        &SingleAssetInflowDetector,
+        &SingleAssetOutflowDetector,
         &ExchangeDetector,
         &RoundTripSameAssetDetector,
     ];
