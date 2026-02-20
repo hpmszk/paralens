@@ -11,6 +11,7 @@ pub fn detect(_ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
     let zero = Address::ZERO;
     let mut out = Vec::new();
     for (ix, t) in transfers.iter().enumerate() {
+        dbg!(t.from,t.to,t.amount);
         if t.from == zero && t.to != zero && t.amount > alloy_primitives::U256::ZERO {
             out.push(Primitive::new(
                 PrimitiveKind::Mint,
