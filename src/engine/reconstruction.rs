@@ -1,4 +1,10 @@
 //! Layer 1: Structural reconstruction.
+//!
+//! Fee-on-transfer tokens: we use each Transfer log's amount as-is. When a contract emits
+//! two events (e.g. receiver amount + burn amount to ZERO), we emit two movements and L4
+//! can classify Burn and another primitive. If the contract emits only one Transfer
+//! (sender→receiver with sent amount), the fee is not represented; extension would require
+//! known fee-on-transfer contract list or balance reads (out of scope for pure log-based L1).
 use alloy_primitives::{Address, U256};
 use crate::engine::boundary::RawTransaction;
 use crate::engine::hash;
