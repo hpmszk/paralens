@@ -42,7 +42,7 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
-    let (outcome, _movements, transfers, flow, primitives) = run_with_primitives(raw);
+    let (outcome, _movements, transfers, flow, primitives) = run_with_primitives(raw, None);
 
     println!("Tx: {}", tx_hash);
     println!(
@@ -87,6 +87,11 @@ async fn main() -> anyhow::Result<()> {
                 v.extend_from_slice(&id.to_be_bytes::<32>());
                 (2, v)
             }
+            AssetId::Erc1155(c, id) => {
+                let mut v = c.0.to_vec();
+                v.extend_from_slice(&id.to_be_bytes::<32>());
+                (3, v)
+            }
         };
         ((*addr).to_vec(), a.0, a.1)
     }
@@ -98,6 +103,9 @@ async fn main() -> anyhow::Result<()> {
             AssetId::Erc20(a) => format!("ERC20:0x{}", hex::encode(a.as_slice())),
             AssetId::Nft(collection, token_id) => {
                 format!("NFT:0x{}#{}", hex::encode(collection.as_slice()), token_id)
+            }
+            AssetId::Erc1155(collection, token_id) => {
+                format!("ERC1155:0x{}#{}", hex::encode(collection.as_slice()), token_id)
             }
         }
     }

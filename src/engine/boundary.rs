@@ -12,6 +12,8 @@ pub struct RawTransaction {
     pub to: Option<Address>,
     pub value: U256,
     pub gas_used: U256,
+    /// Effective gas price (e.g. EIP-1559); used for gas-as-value-flow (gas burn movement).
+    pub effective_gas_price: U256,
     pub status: u8,
     pub logs: Vec<RawLog>,
     pub traces: Vec<RawTrace>,
@@ -86,6 +88,7 @@ pub fn raw_transaction_from_hypersync(
     let to = tx.to.as_ref().and_then(|a| addr20(a.as_ref()));
     let value = u256_be(tx.value.as_ref().map(|q| q.as_ref()).unwrap_or(&[]));
     let gas_used = u256_be(tx.gas_used.as_ref().map(|q| q.as_ref()).unwrap_or(&[]));
+    let effective_gas_price = u256_be(tx.effective_gas_price.as_ref().map(|q| q.as_ref()).unwrap_or(&[]));
     let status = tx.status.as_ref().map(|s| s.to_u8()).unwrap_or(0);
     let mut raw_logs: Vec<RawLog> = logs.iter().filter_map(|l| {
         let address = l.address.as_ref().and_then(|a| addr20(a.as_ref()))?;
@@ -127,5 +130,5 @@ pub fn raw_transaction_from_hypersync(
         Some(RawTrace { from, to, value, trace_address, error, trace_type, call_type, created_address })
     }).collect();
     sort_traces_depth_first(&mut raw_traces);
-    Ok(RawTransaction { hash, block_number, tx_index, from, to, value, gas_used, status, logs: raw_logs, traces: raw_traces })
+    Ok(RawTransaction { hash, block_number, tx_index, from, to, value, gas_used, effective_gas_price, status, logs: raw_logs, traces: raw_traces })
 }
