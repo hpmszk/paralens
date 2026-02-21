@@ -41,6 +41,8 @@ pub struct Primitive {
     pub involved_addresses: Vec<Address>,
     pub involved_assets: Vec<AssetId>,
     pub transfer_refs: Vec<TransferRef>,
+    /// Minimum execution_index of the primitive's transfers; enables causal ordering (Layer 5).
+    pub execution_order: Option<u32>,
 }
 
 impl Primitive {
@@ -67,6 +69,7 @@ impl Primitive {
             involved_addresses,
             involved_assets,
             transfer_refs,
+            execution_order: None,
         }
     }
 }
