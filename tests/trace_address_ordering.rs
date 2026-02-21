@@ -77,14 +77,14 @@ fn flow_hash_stable_under_adversarial_trace_address_shuffle() {
 
     let raw = raw_tx(tx_hash(1), a, Some(b), 0, vec![], traces);
     let baseline = run(raw.clone(), None);
-    let baseline_flow = baseline.3;
+    let baseline_flow = baseline.4;
     let mut rng = rand::rngs::StdRng::seed_from_u64(3);
 
     for _ in 0..50 {
         let mut permuted = raw.clone();
         permuted.traces.shuffle(&mut rng);
 
-        let (_, _, _, flow) = run(permuted, None);
+        let (_, _, _, _, flow) = run(permuted, None);
         assert_eq!(
             baseline_flow.flow_hash, flow.flow_hash,
             "flow_hash must be stable regardless of input trace order"

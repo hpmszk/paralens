@@ -301,27 +301,4 @@ pub fn reconstruct_movements_attempted(raw: &RawTransaction) -> Vec<Movement> {
     out
 }
 
-/// Build a single gas-burn movement when the tx consumed gas (success or reverted).
-/// Caller appends this to the movement list with the given `execution_index`.
-/// Uses `gas_payer` (e.g. from EngineConfig) or falls back to `raw.from`.
-pub fn gas_burn_movement(
-    raw: &RawTransaction,
-    gas_payer: Address,
-    execution_index: u32,
-) -> Option<Movement> {
-    let cost = raw.gas_used.checked_mul(raw.effective_gas_price)?;
-    if cost == U256::ZERO {
-        return None;
-    }
-    let h: [u8; 32] = raw.hash.0;
-    Some(Movement {
-        movement_id: hash::movement_id(&h, execution_index),
-        from: gas_payer,
-        to: Address::ZERO,
-        asset: AssetId::NativeEth,
-        amount: cost,
-        execution_index,
-        call_depth: 0,
-        origin: MovementOrigin::GasBurn,
-    })
-}
+// Gas is never a movement in this engine; it is metadata only (see engine::gas_accounting).
