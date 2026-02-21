@@ -3,6 +3,8 @@
 
 #![allow(dead_code)]
 
+pub mod generators;
+
 use alloy_primitives::{Address, B256, U256};
 
 use paralens::engine::{RawLog, RawTrace, RawTransaction};
