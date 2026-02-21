@@ -81,6 +81,7 @@ fn raw_tx(
         value: U256::from(value),
         gas_used: U256::ZERO,
         effective_gas_price: U256::ZERO,
+        base_fee: None,
         status: 1,
         logs,
         traces,
@@ -187,8 +188,8 @@ fn assert_no_duplicate_transfers(transfers: &[Transfer]) {
 }
 
 fn assert_flow_hash_deterministic(raw: &RawTransaction) {
-    let (_, _, _, flow1) = run(raw.clone(), None);
-    let (_, _, _, flow2) = run(raw.clone(), None);
+    let (_, _, _, _, flow1) = run(raw.clone(), None);
+    let (_, _, _, _, flow2) = run(raw.clone(), None);
     assert_eq!(flow1.flow_hash, flow2.flow_hash, "Deterministic ordering must yield identical flow_hash");
 }
 
@@ -207,7 +208,7 @@ fn assert_self_transfer_nets_zero(flow: &FlowState, addr: Address, asset: AssetI
 }
 
 fn run_and_assert_invariants(raw: RawTransaction) -> (ExecutionOutcome, Vec<Transfer>, FlowState) {
-    let (outcome, _, transfers, flow) = run(raw.clone(), None);
+    let (outcome, _, _, transfers, flow) = run(raw.clone(), None);
     assert_native_eth_conservation(&flow);
     assert_erc20_conservation_per_token(&flow);
     assert_no_duplicate_transfers(&transfers);
@@ -708,30 +709,25 @@ mod failed_transaction {
     }
 }
 
-// ============== Gas burn (value-flow) ==============
-// When effective_gas_price and gas_used are set, run() adds a synthetic gas burn transfer.
+// ============== Gas as metadata only ==============
+// Gas is never part of L3 flow or primitives; it is extracted as GasAccounting only.
 
 #[cfg(test)]
-mod gas_burn {
+mod gas_metadata {
     use super::*;
 
     #[test]
-    fn gas_burn_appears_in_flow_when_effective_gas_price_set() {
+    fn gas_is_metadata_not_in_flow() {
         let a = addr(1);
         let b = addr(2);
         let mut raw = raw_tx(tx_hash(78), a, Some(b), 0, vec![], vec![trace_call(a, b, 50, vec![0])]);
         raw.gas_used = U256::from(100_000u64);
         raw.effective_gas_price = U256::from(20_000_000_000u64); // 20 gwei
-        let (_, _, transfers, flow) = run(raw, None);
+        let (_, gas, _, transfers, _flow) = run(raw, None);
+        assert_eq!(gas.gas_used, U256::from(100_000u64));
+        assert_eq!(gas.miner_reward, U256::from(100_000u64) * U256::from(20_000_000_000u64));
         let burn_transfers: Vec<_> = transfers.iter().filter(|t| t.to == Address::ZERO).collect();
-        assert_eq!(burn_transfers.len(), 1, "Exactly one gas burn transfer to zero address");
-        assert_eq!(burn_transfers[0].asset, AssetId::NativeEth);
-        assert_eq!(
-            burn_transfers[0].amount,
-            U256::from(100_000u64) * U256::from(20_000_000_000u64)
-        );
-        let a_net = flow.per_address_asset.get(&(a, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
-        assert!(a_net < I256::ZERO, "Gas payer must have negative net ETH (burn)");
+        assert_eq!(burn_transfers.len(), 0, "Gas must not appear as transfer to ZERO");
     }
 }
 

@@ -17,13 +17,11 @@ pub struct TransferRef(pub usize);
 pub enum PrimitiveKind {
     Mint,
     Burn,
-    MultiAssetInflow,
-    MultiAssetOutflow,
     SingleAssetInflow,
     SingleAssetOutflow,
     Exchange,
     RoundTripSameAsset,
-    /// Optional: transfers that could not be classified into any strict invariant.
+    /// Transfers that could not be classified into any strict invariant.
     Unclassified,
 }
 

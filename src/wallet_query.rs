@@ -42,7 +42,7 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
-    let (outcome, _movements, transfers, flow, primitives) = run_with_primitives(raw, None);
+    let (outcome, gas, _movements, transfers, flow, primitives) = run_with_primitives(raw, None);
 
     println!("Tx: {}", tx_hash);
     println!(
@@ -50,16 +50,13 @@ async fn main() -> anyhow::Result<()> {
         bundle.block.number.as_ref().copied()
     );
     match &outcome {
-        ExecutionOutcome::Success { gas_used } => {
-            println!("Status: Success");
-            println!("Gas used: {}", gas_used);
-        }
-        ExecutionOutcome::Reverted { gas_used } => {
+        ExecutionOutcome::Success { .. } => println!("Status: Success"),
+        ExecutionOutcome::Reverted { .. } => {
             println!("Status: Reverted");
-            println!("Gas used: {}", gas_used);
             println!("(No value transfers — execution reverted.)");
         }
     }
+    println!("Gas (metadata): used={} miner_reward={} burned_base_fee={}", gas.gas_used, gas.miner_reward, gas.burned_base_fee);
     println!("\nTransfers (L2): {}", transfers.len());
     for t in &transfers {
         println!(

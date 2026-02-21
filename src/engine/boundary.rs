@@ -12,8 +12,10 @@ pub struct RawTransaction {
     pub to: Option<Address>,
     pub value: U256,
     pub gas_used: U256,
-    /// Effective gas price (e.g. EIP-1559); used for gas-as-value-flow (gas burn movement).
+    /// Effective gas price (e.g. EIP-1559). Used for GasAccounting metadata only (gas ≠ transfer).
     pub effective_gas_price: U256,
+    /// Block base fee (EIP-1559). When set, used to split miner_reward vs burned_base_fee.
+    pub base_fee: Option<U256>,
     pub status: u8,
     pub logs: Vec<RawLog>,
     pub traces: Vec<RawTrace>,
@@ -130,5 +132,5 @@ pub fn raw_transaction_from_hypersync(
         Some(RawTrace { from, to, value, trace_address, error, trace_type, call_type, created_address })
     }).collect();
     sort_traces_depth_first(&mut raw_traces);
-    Ok(RawTransaction { hash, block_number, tx_index, from, to, value, gas_used, effective_gas_price, status, logs: raw_logs, traces: raw_traces })
+    Ok(RawTransaction { hash, block_number, tx_index, from, to, value, gas_used, effective_gas_price, base_fee: None, status, logs: raw_logs, traces: raw_traces })
 }

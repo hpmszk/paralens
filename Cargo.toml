@@ -29,6 +29,10 @@ ahash = "0.8"
 alloy-primitives = "0.8"
 hypersync-format = "0.7"
 
+[features]
+default = []
+invariant_tests = []
+
 [dev-dependencies]
 proptest = "1.5"
 rand = "0.8"

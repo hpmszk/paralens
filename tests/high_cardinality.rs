@@ -14,7 +14,7 @@ use rand::Rng;
 use rand::SeedableRng;
 
 fn run_pipeline(raw: &RawTransaction) -> FlowState {
-    let (_, _, _, flow) = run(raw.clone(), None);
+    let (_, _, _, _, flow) = run(raw.clone(), None);
     flow
 }
 
