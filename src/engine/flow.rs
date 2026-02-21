@@ -26,6 +26,16 @@ fn asset_key(asset: &AssetId) -> (u8, Vec<u8>) {
     match asset {
         AssetId::NativeEth => (0, vec![]),
         AssetId::Erc20(addr) => (1, addr.0.to_vec()),
+        AssetId::Nft(addr, id) => {
+            let mut v = addr.0.to_vec();
+            v.extend_from_slice(&id.to_be_bytes::<32>());
+            (2, v)
+        }
+        AssetId::Erc1155(addr, id) => {
+            let mut v = addr.0.to_vec();
+            v.extend_from_slice(&id.to_be_bytes::<32>());
+            (3, v)
+        }
     }
 }
 
@@ -67,6 +77,16 @@ pub fn compute_flow_state(transfers: &[Transfer]) -> FlowState {
             AssetId::Erc20(c) => {
                 canonical.push(1);
                 canonical.extend_from_slice(c.as_slice());
+            }
+            AssetId::Nft(c, id) => {
+                canonical.push(2);
+                canonical.extend_from_slice(c.as_slice());
+                canonical.extend_from_slice(&id.to_be_bytes::<32>());
+            }
+            AssetId::Erc1155(c, id) => {
+                canonical.push(3);
+                canonical.extend_from_slice(c.as_slice());
+                canonical.extend_from_slice(&id.to_be_bytes::<32>());
             }
         }
         canonical.extend_from_slice(&e.gross_in.to_be_bytes::<32>());

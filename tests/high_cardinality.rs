@@ -14,7 +14,7 @@ use rand::Rng;
 use rand::SeedableRng;
 
 fn run_pipeline(raw: &RawTransaction) -> FlowState {
-    let (_, _, flow) = run(raw.clone());
+    let (_, _, _, _, flow) = run(raw.clone(), None);
     flow
 }
 
@@ -22,16 +22,30 @@ fn assert_conservation(flow: &FlowState) {
     let mut native_sum = I256::ZERO;
     let mut by_token: HashMap<Address, I256> = HashMap::new();
 
+    let mut by_nft: HashMap<(Address, alloy_primitives::U256), I256> = HashMap::new();
+    let mut by_erc1155: HashMap<(Address, alloy_primitives::U256), I256> = HashMap::new();
     for ((_, asset), e) in &flow.per_address_asset {
         match asset {
             AssetId::NativeEth => native_sum += e.net,
             AssetId::Erc20(addr) => *by_token.entry(*addr).or_insert(I256::ZERO) += e.net,
+            AssetId::Nft(collection, token_id) => {
+                *by_nft.entry((*collection, *token_id)).or_insert(I256::ZERO) += e.net;
+            }
+            AssetId::Erc1155(collection, token_id) => {
+                *by_erc1155.entry((*collection, *token_id)).or_insert(I256::ZERO) += e.net;
+            }
         }
     }
 
     assert_eq!(native_sum, I256::ZERO, "Sum(NativeEth) must be 0");
     for (token, sum) in by_token {
         assert_eq!(sum, I256::ZERO, "Sum(ERC20) for token {:?} must be 0", token);
+    }
+    for ((collection, token_id), sum) in by_nft {
+        assert_eq!(sum, I256::ZERO, "Sum(NFT) for {:?}#{} must be 0", collection, token_id);
+    }
+    for ((collection, token_id), sum) in by_erc1155 {
+        assert_eq!(sum, I256::ZERO, "Sum(ERC1155) for {:?}#{} must be 0", collection, token_id);
     }
     assert!(
         flow.conservation_warnings.is_empty(),

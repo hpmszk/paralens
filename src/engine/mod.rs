@@ -1,36 +1,82 @@
 //! Deterministic value-flow engine (L0 boundary → L1 reconstruction → L2 transfers → L3 flow → L4 primitives).
 
 mod boundary;
+mod config;
 mod flow;
+mod gas_accounting;
 mod hash;
+mod outcome;
 mod reconstruction;
+mod transfer_graph;
 mod transfers;
 mod primitives;
 
 #[cfg(test)]
 mod engine_tests;
 
+pub use config::EngineConfig;
 pub use boundary::{
     RawLog, RawTrace, RawTransaction, BoundaryError, raw_transaction_from_hypersync,
     sort_logs_by_index, sort_traces_depth_first,
 };
 pub use flow::{FlowEntry, FlowState, compute_flow_state};
 pub use hash::{keccak256, movement_id};
-pub use reconstruction::{AssetId, Movement, MovementOrigin, reconstruct_movements};
+pub use gas_accounting::GasAccounting;
+pub use outcome::ExecutionOutcome;
+pub use reconstruction::{
+    reconstruct_movements, reconstruct_movements_attempted, AssetId, Movement, MovementOrigin,
+};
+pub use transfer_graph::{TransferEdge, TransferGraph};
 pub use transfers::{Transfer, movements_to_transfers};
-pub use primitives::{detect_all, Primitive, PrimitiveKind, TransferRef};
+pub use primitives::{
+    classification_hash, detect_all, validate_primitive_deltas, Primitive, PrimitiveKind, TransferRef,
+};
 
-/// Run the pipeline: RawTransaction -> movements, transfers, flow state.
-pub fn run(raw: RawTransaction) -> (Vec<Movement>, Vec<Transfer>, FlowState) {
+const TX_STATUS_SUCCESS: u8 = 1;
+
+/// Run the pipeline: RawTransaction -> outcome, gas (metadata), movements, transfers, flow state.
+/// Gas is never part of L3 flow or primitives; it is metadata only (GasAccounting).
+/// Reverted txs produce empty movements/transfers/flow; outcome and gas are always set.
+pub fn run(
+    raw: RawTransaction,
+    _config: Option<&EngineConfig>,
+) -> (ExecutionOutcome, GasAccounting, Vec<Movement>, Vec<Transfer>, FlowState) {
+    let outcome = if raw.status == TX_STATUS_SUCCESS {
+        ExecutionOutcome::Success { gas_used: raw.gas_used }
+    } else {
+        ExecutionOutcome::Reverted { gas_used: raw.gas_used }
+    };
+    let gas = GasAccounting::from_tx(raw.gas_used, raw.effective_gas_price, raw.base_fee);
     let movements = reconstruct_movements(&raw);
     let transfers = movements_to_transfers(&movements, raw.hash);
     let flow = compute_flow_state(&transfers);
-    (movements, transfers, flow)
+    (outcome, gas, movements, transfers, flow)
 }
 
 /// Run the pipeline and Layer 4 primitive detection.
-pub fn run_with_primitives(raw: RawTransaction) -> (Vec<Movement>, Vec<Transfer>, FlowState, Vec<Primitive>) {
-    let (movements, transfers, flow) = run(raw);
-    let primitives = detect_all(&flow, &transfers);
-    (movements, transfers, flow, primitives)
+/// Primitives are computed per connected component (TransferGraph), then merged.
+/// When `config.external_boundary` is set, primitives get `involved_external_addresses`.
+pub fn run_with_primitives(
+    raw: RawTransaction,
+    config: Option<&EngineConfig>,
+) -> (ExecutionOutcome, GasAccounting, Vec<Movement>, Vec<Transfer>, FlowState, Vec<Primitive>) {
+    let (outcome, gas, movements, transfers, flow) = run(raw, config);
+    let graph = TransferGraph::build_from_transfers(&transfers);
+    let components = graph.connected_components();
+    let mut all_primitives = Vec::new();
+    for component in components {
+        let subset: Vec<Transfer> = component
+            .iter()
+            .map(|&i| transfers[i].clone())
+            .collect();
+        let mut prims = detect_all(&flow, &subset, config);
+        for p in &mut prims {
+            for r in &mut p.transfer_refs {
+                r.0 = component[r.0];
+            }
+        }
+        all_primitives.extend(prims);
+    }
+    all_primitives.sort_by_cached_key(|p| p.execution_order.unwrap_or(u32::MAX));
+    (outcome, gas, movements, transfers, flow, all_primitives)
 }
