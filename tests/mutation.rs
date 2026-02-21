@@ -1,8 +1,9 @@
-//! Mutation testing: take real/fixture transactions, mutate (amount, order, remove, duplicate), rerun classifier.
-//! If output drastically breaks invariant → system is brittle.
+//! Mutation testing: take real/fixture transactions, mutate (amount, order, remove, duplicate, raw log/trace), rerun.
+//! Level 5: mutate at RawTransaction level (one log amount, one trace value); classification stability or invariant holds.
 
 mod common;
 
+use alloy_primitives::U256;
 use common::complex_realistic_tx_fixture;
 use paralens::engine::compute_flow_state;
 use paralens::{detect_all, run_with_primitives, validate_primitive_deltas};
@@ -60,4 +61,60 @@ fn mutation_reorder_transfers_invariant_holds() {
     let flow = compute_flow_state(&transfers);
     let primitives = detect_all(&flow, &transfers, None);
     validate_primitive_deltas(&flow, &transfers, &primitives);
+}
+
+/// Level 5 — Mutate raw tx: change one log amount, rerun full pipeline, invariant must hold.
+#[test]
+fn mutation_mutate_one_log_amount_raw_tx_invariant_holds() {
+    let raw = complex_realistic_tx_fixture();
+    if raw.logs.is_empty() {
+        return;
+    }
+    let mut mutated = raw.clone();
+    let idx = 0;
+    if mutated.logs[idx].data.len() >= 32 {
+        let mut amount = U256::from_be_slice(&mutated.logs[idx].data[0..32]);
+        amount = amount.saturating_add(U256::from(1u32));
+        mutated.logs[idx].data = amount.to_be_bytes::<32>().to_vec();
+    }
+    let (_, _, _, transfers, flow, primitives) = run_with_primitives(mutated, None);
+    if !transfers.is_empty() {
+        validate_primitive_deltas(&flow, &transfers, &primitives);
+    }
+}
+
+/// Level 5 — Mutate raw tx: change one trace value, rerun full pipeline, invariant must hold.
+#[test]
+fn mutation_mutate_one_trace_value_raw_tx_invariant_holds() {
+    let raw = complex_realistic_tx_fixture();
+    if raw.traces.is_empty() {
+        return;
+    }
+    let mut mutated = raw.clone();
+    mutated.traces[0].value = mutated.traces[0].value.saturating_add(U256::from(1u32));
+    let (_, _, _, transfers, flow, primitives) = run_with_primitives(mutated, None);
+    if !transfers.is_empty() {
+        validate_primitive_deltas(&flow, &transfers, &primitives);
+    }
+}
+
+/// Level 5 — Classification stability: original and mutated (log amount +1) both satisfy invariant.
+/// Classification may change (e.g. different primitive count); we only require no crash and invariant.
+#[test]
+fn mutation_classification_stability_or_invariant_holds() {
+    let raw = complex_realistic_tx_fixture();
+    let (_, _, _, transfers_orig, flow_orig, prims_orig) = run_with_primitives(raw.clone(), None);
+    if !transfers_orig.is_empty() {
+        validate_primitive_deltas(&flow_orig, &transfers_orig, &prims_orig);
+    }
+    let mut mutated = raw;
+    if !mutated.logs.is_empty() && mutated.logs[0].data.len() >= 32 {
+        let mut amount = U256::from_be_slice(&mutated.logs[0].data[0..32]);
+        amount = amount.saturating_add(U256::from(1u32));
+        mutated.logs[0].data = amount.to_be_bytes::<32>().to_vec();
+    }
+    let (_, _, _, transfers_mut, flow_mut, prims_mut) = run_with_primitives(mutated, None);
+    if !transfers_mut.is_empty() {
+        validate_primitive_deltas(&flow_mut, &transfers_mut, &prims_mut);
+    }
 }
