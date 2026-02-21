@@ -10,6 +10,9 @@ pub struct Transfer {
     pub to: Address,
     pub asset: AssetId,
     pub amount: U256,
+    pub execution_index: u32,
+    pub call_depth: u16,     
+ 
 }
 
 pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Transfer> {
@@ -20,5 +23,7 @@ pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Tran
         to: m.to,
         asset: m.asset,
         amount: m.amount,
+        execution_index: m.execution_index,
+        call_depth: m.call_depth,
     }).collect()
 }
