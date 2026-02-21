@@ -5,7 +5,7 @@
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
-use paralens::{ingest, query::transaction_by_hash_query, run_with_primitives};
+use paralens::{ingest, query::transaction_by_hash_query, run_with_primitives, ExecutionOutcome};
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
@@ -42,13 +42,24 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
-    let (_movements, transfers, flow, primitives) = run_with_primitives(raw);
+    let (outcome, _movements, transfers, flow, primitives) = run_with_primitives(raw);
 
     println!("Tx: {}", tx_hash);
     println!(
         "Block: {:?}",
         bundle.block.number.as_ref().copied()
     );
+    match &outcome {
+        ExecutionOutcome::Success { gas_used } => {
+            println!("Status: Success");
+            println!("Gas used: {}", gas_used);
+        }
+        ExecutionOutcome::Reverted { gas_used } => {
+            println!("Status: Reverted");
+            println!("Gas used: {}", gas_used);
+            println!("(No value transfers — execution reverted.)");
+        }
+    }
     println!("\nTransfers (L2): {}", transfers.len());
     for t in &transfers {
         println!(

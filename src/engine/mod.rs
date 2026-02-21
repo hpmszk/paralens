@@ -4,6 +4,7 @@ mod boundary;
 mod config;
 mod flow;
 mod hash;
+mod outcome;
 mod reconstruction;
 mod transfer_graph;
 mod transfers;
@@ -19,22 +20,31 @@ pub use boundary::{
 };
 pub use flow::{FlowEntry, FlowState, compute_flow_state};
 pub use hash::{keccak256, movement_id};
+pub use outcome::ExecutionOutcome;
 pub use reconstruction::{AssetId, Movement, MovementOrigin, reconstruct_movements};
 pub use transfer_graph::{TransferEdge, TransferGraph};
 pub use transfers::{Transfer, movements_to_transfers};
 pub use primitives::{detect_all, Primitive, PrimitiveKind, TransferRef};
 
-/// Run the pipeline: RawTransaction -> movements, transfers, flow state.
-pub fn run(raw: RawTransaction) -> (Vec<Movement>, Vec<Transfer>, FlowState) {
+const TX_STATUS_SUCCESS: u8 = 1;
+
+/// Run the pipeline: RawTransaction -> outcome, movements, transfers, flow state.
+/// Reverted txs produce empty movements/transfers/flow; outcome and gas_used are always set.
+pub fn run(raw: RawTransaction) -> (ExecutionOutcome, Vec<Movement>, Vec<Transfer>, FlowState) {
+    let outcome = if raw.status == TX_STATUS_SUCCESS {
+        ExecutionOutcome::Success { gas_used: raw.gas_used }
+    } else {
+        ExecutionOutcome::Reverted { gas_used: raw.gas_used }
+    };
     let movements = reconstruct_movements(&raw);
     let transfers = movements_to_transfers(&movements, raw.hash);
     let flow = compute_flow_state(&transfers);
-    (movements, transfers, flow)
+    (outcome, movements, transfers, flow)
 }
 
 /// Run the pipeline and Layer 4 primitive detection.
-pub fn run_with_primitives(raw: RawTransaction) -> (Vec<Movement>, Vec<Transfer>, FlowState, Vec<Primitive>) {
-    let (movements, transfers, flow) = run(raw);
+pub fn run_with_primitives(raw: RawTransaction) -> (ExecutionOutcome, Vec<Movement>, Vec<Transfer>, FlowState, Vec<Primitive>) {
+    let (outcome, movements, transfers, flow) = run(raw);
     let primitives = detect_all(&flow, &transfers);
-    (movements, transfers, flow, primitives)
+    (outcome, movements, transfers, flow, primitives)
 }
