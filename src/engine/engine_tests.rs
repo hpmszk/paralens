@@ -487,8 +487,13 @@ mod fee_on_transfer {
             ],
             vec![],
         );
-        let (_, flow) = run_and_assert_invariants(raw);
+        let (transfers, flow) = run_and_assert_invariants(raw);
+        assert_eq!(transfers.len(), 2, "Two movements: to receiver and to zero (burn)");
         assert_no_conservation_warnings(&flow);
+        let to_in = flow.per_address_asset.get(&(to, AssetId::Erc20(token))).map(|e| e.gross_in).unwrap_or(U256::ZERO);
+        let from_out = flow.per_address_asset.get(&(from, AssetId::Erc20(token))).map(|e| e.gross_out).unwrap_or(U256::ZERO);
+        assert_eq!(to_in, U256::from(97u128));
+        assert_eq!(from_out, U256::from(100u128));
     }
 }
 
