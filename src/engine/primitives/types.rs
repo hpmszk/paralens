@@ -17,13 +17,11 @@ pub struct TransferRef(pub usize);
 pub enum PrimitiveKind {
     Mint,
     Burn,
-    MultiAssetInflow,
-    MultiAssetOutflow,
     SingleAssetInflow,
     SingleAssetOutflow,
     Exchange,
     RoundTripSameAsset,
-    /// Optional: transfers that could not be classified into any strict invariant.
+    /// Transfers that could not be classified into any strict invariant.
     Unclassified,
 }
 
@@ -31,6 +29,16 @@ fn asset_sort_key(a: &AssetId) -> (u8, Vec<u8>) {
     match a {
         AssetId::NativeEth => (0, vec![]),
         AssetId::Erc20(addr) => (1, addr.0.to_vec()),
+        AssetId::Nft(addr, id) => {
+            let mut v = addr.0.to_vec();
+            v.extend_from_slice(&id.to_be_bytes::<32>());
+            (2, v)
+        }
+        AssetId::Erc1155(addr, id) => {
+            let mut v = addr.0.to_vec();
+            v.extend_from_slice(&id.to_be_bytes::<32>());
+            (3, v)
+        }
     }
 }
 
@@ -41,6 +49,10 @@ pub struct Primitive {
     pub involved_addresses: Vec<Address>,
     pub involved_assets: Vec<AssetId>,
     pub transfer_refs: Vec<TransferRef>,
+    /// Minimum execution_index of the primitive's transfers; enables causal ordering (Layer 5).
+    pub execution_order: Option<u32>,
+    /// When EngineConfig.external_boundary is set: subset of involved_addresses in that set.
+    pub involved_external_addresses: Vec<Address>,
 }
 
 impl Primitive {
@@ -67,6 +79,8 @@ impl Primitive {
             involved_addresses,
             involved_assets,
             transfer_refs,
+            execution_order: None,
+            involved_external_addresses: Vec::new(),
         }
     }
 }

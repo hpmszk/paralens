@@ -17,9 +17,9 @@ fn asset_pure_in_or_out(entry: &crate::engine::flow::FlowEntry) -> bool {
     has_in != has_out
 }
 
-/// For address A: S_pos = assets with net > 0, S_neg = assets with net < 0. If |S_pos| >= 1,
-/// |S_neg| >= 1, and for every asset in S_pos ∪ S_neg we have gross_in > 0 XOR gross_out > 0,
-/// emit Exchange. Only includes unclaimed transfers.
+/// For address A: S_pos = assets with net > 0, S_neg = assets with net < 0. Exchange requires
+/// Count(Δ < 0) >= 1, Count(Δ > 0) >= 1, and at least two different assets. Each asset must be
+/// purely inbound or purely outbound (gross_in > 0 XOR gross_out > 0). Only unclaimed transfers.
 pub fn detect(
     ctx: &FlowState,
     transfers: &[Transfer],
@@ -42,7 +42,10 @@ pub fn detect(
             .or_default()
             .push((*asset, entry.clone()));
     }
-    for (addr, assets_entries) in &by_addr {
+    let mut addrs: Vec<_> = by_addr.iter().collect();
+    addrs.sort_by_key(|(addr, _)| addr.0);
+    let mut local_claimed: HashSet<usize> = HashSet::new();
+    for (addr, assets_entries) in addrs {
         let has_pos = assets_entries
             .iter()
             .any(|(_, e)| e.net > alloy_primitives::I256::ZERO);
@@ -53,12 +56,16 @@ pub fn detect(
             continue;
         }
         let assets: Vec<AssetId> = assets_entries.iter().map(|(a, _)| *a).collect();
+        if assets.len() < 2 {
+            continue;
+        }
         let asset_set: HashSet<AssetId> = assets.iter().copied().collect();
         let transfer_refs: Vec<TransferRef> = transfers
             .iter()
             .enumerate()
             .filter(|(ix, t)| {
                 !claimed.contains(ix)
+                    && !local_claimed.contains(ix)
                     && (t.from == *addr || t.to == *addr)
                     && asset_set.contains(&t.asset)
             })
@@ -66,6 +73,9 @@ pub fn detect(
             .collect();
         if transfer_refs.is_empty() {
             continue;
+        }
+        for r in &transfer_refs {
+            local_claimed.insert(r.0);
         }
         out.push(Primitive::new(
             PrimitiveKind::Exchange,

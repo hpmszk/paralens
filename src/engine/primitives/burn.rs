@@ -1,4 +1,10 @@
-//! Burn primitive: t.to == ZERO, t.from != ZERO, t.amount > 0. One primitive per transfer.
+//! Burn primitive: transfer to ZERO with supply semantics.
+//!
+//! **Ideal rule:** Burn requires (A) transfer to ZERO **and** (B) token supply decrease.
+//! Without chain state we cannot validate totalSupply before/after; we only require
+//! t.to == ZERO, t.from != ZERO, t.amount > 0. A future supply-validation layer can
+//! filter false burns when totalSupply_before/after is available.
+//! Native base-fee burn is **not** a transfer (see gas_accounting); never classified here.
 
 use std::collections::HashSet;
 
@@ -8,7 +14,7 @@ use crate::engine::flow::FlowState;
 use crate::engine::primitives::types::{Primitive, PrimitiveKind, TransferRef};
 use crate::engine::transfers::Transfer;
 
-/// Detects burns: each transfer independently forms one Burn primitive. Ignores already-claimed.
+/// Detects burns: each transfer to ZERO (from != ZERO, amount > 0) forms one Burn. Ignores already-claimed.
 pub fn detect(
     _ctx: &FlowState,
     transfers: &[Transfer],

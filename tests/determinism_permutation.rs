@@ -9,7 +9,7 @@ use rand::seq::SliceRandom;
 use rand::SeedableRng;
 
 fn run_pipeline(raw: &RawTransaction) -> FlowState {
-    let (_, _, flow) = run(raw.clone());
+    let (_, _, _, _, flow) = run(raw.clone(), None);
     flow
 }
 

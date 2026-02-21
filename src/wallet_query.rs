@@ -5,7 +5,7 @@
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
-use paralens::{ingest, query::transaction_by_hash_query, run_with_primitives};
+use paralens::{ingest, query::transaction_by_hash_query, run_with_primitives, ExecutionOutcome};
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
@@ -42,13 +42,21 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
-    let (_movements, transfers, flow, primitives) = run_with_primitives(raw);
+    let (outcome, gas, _movements, transfers, flow, primitives) = run_with_primitives(raw, None);
 
     println!("Tx: {}", tx_hash);
     println!(
         "Block: {:?}",
         bundle.block.number.as_ref().copied()
     );
+    match &outcome {
+        ExecutionOutcome::Success { .. } => println!("Status: Success"),
+        ExecutionOutcome::Reverted { .. } => {
+            println!("Status: Reverted");
+            println!("(No value transfers — execution reverted.)");
+        }
+    }
+    println!("Gas (metadata): used={} miner_reward={} burned_base_fee={}", gas.gas_used, gas.miner_reward, gas.burned_base_fee);
     println!("\nTransfers (L2): {}", transfers.len());
     for t in &transfers {
         println!(
@@ -71,6 +79,16 @@ async fn main() -> anyhow::Result<()> {
         let a = match asset {
             AssetId::NativeEth => (0u8, vec![]),
             AssetId::Erc20(c) => (1, c.0.to_vec()),
+            AssetId::Nft(c, id) => {
+                let mut v = c.0.to_vec();
+                v.extend_from_slice(&id.to_be_bytes::<32>());
+                (2, v)
+            }
+            AssetId::Erc1155(c, id) => {
+                let mut v = c.0.to_vec();
+                v.extend_from_slice(&id.to_be_bytes::<32>());
+                (3, v)
+            }
         };
         ((*addr).to_vec(), a.0, a.1)
     }
@@ -80,6 +98,12 @@ async fn main() -> anyhow::Result<()> {
         match asset {
             AssetId::NativeEth => "ETH".to_string(),
             AssetId::Erc20(a) => format!("ERC20:0x{}", hex::encode(a.as_slice())),
+            AssetId::Nft(collection, token_id) => {
+                format!("NFT:0x{}#{}", hex::encode(collection.as_slice()), token_id)
+            }
+            AssetId::Erc1155(collection, token_id) => {
+                format!("ERC1155:0x{}#{}", hex::encode(collection.as_slice()), token_id)
+            }
         }
     }
     fn addr_display(addr: &alloy_primitives::Address) -> String {
