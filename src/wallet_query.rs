@@ -71,6 +71,11 @@ async fn main() -> anyhow::Result<()> {
         let a = match asset {
             AssetId::NativeEth => (0u8, vec![]),
             AssetId::Erc20(c) => (1, c.0.to_vec()),
+            AssetId::Nft(c, id) => {
+                let mut v = c.0.to_vec();
+                v.extend_from_slice(&id.to_be_bytes::<32>());
+                (2, v)
+            }
         };
         ((*addr).to_vec(), a.0, a.1)
     }
@@ -80,6 +85,9 @@ async fn main() -> anyhow::Result<()> {
         match asset {
             AssetId::NativeEth => "ETH".to_string(),
             AssetId::Erc20(a) => format!("ERC20:0x{}", hex::encode(a.as_slice())),
+            AssetId::Nft(collection, token_id) => {
+                format!("NFT:0x{}#{}", hex::encode(collection.as_slice()), token_id)
+            }
         }
     }
     fn addr_display(addr: &alloy_primitives::Address) -> String {

@@ -31,6 +31,11 @@ fn asset_sort_key(a: &AssetId) -> (u8, Vec<u8>) {
     match a {
         AssetId::NativeEth => (0, vec![]),
         AssetId::Erc20(addr) => (1, addr.0.to_vec()),
+        AssetId::Nft(addr, id) => {
+            let mut v = addr.0.to_vec();
+            v.extend_from_slice(&id.to_be_bytes::<32>());
+            (2, v)
+        }
     }
 }
 
