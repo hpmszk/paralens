@@ -34,6 +34,10 @@ jobs:
         run: cargo build
       - name: Test
         run: cargo test
+      - name: Layer 4 invariant tests
+        run: cargo test --all --features invariant_tests
+      - name: Stress tests (combinatorial, adversarial, fuzz, chaos, mutation, replay, cross_protocol)
+        run: cargo test --test combinatorial --test adversarial_engine --test fuzz --test chaos --test mutation --test replay --test cross_protocol
 
   # test_release:
   #   runs-on: ubuntu-latest
