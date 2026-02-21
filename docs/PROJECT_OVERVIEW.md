@@ -98,22 +98,13 @@ So: **L1 is required** (only place that builds movements from raw). **L2 is requ
 
 ## What’s missing / what needs to be added
 
-### Already present but not wired
-- **EngineConfig** (`gas_payer`, `external_boundary`): Defined and exported but **not passed into `run()` or `run_with_primitives()`**. So gas-payer isolation and external-boundary filtering are not applied in the pipeline yet. To add: pass `EngineConfig` into `run`/`run_with_primitives` and use it inside L3/L4 (e.g. when computing flow or classifying primitives).
-- **TransferGraph:** Built from transfers, with `connected_components()`. Used only in its own unit test; **not used in the main pipeline or in L4**. If the design is “primitives per connected component” or “causal adjacency,” the pipeline would call `TransferGraph::build_from_transfers` and then run primitive detection per component (or use the graph for ordering); that wiring is not done yet.
+### Implemented (wired)
+- **EngineConfig** (`gas_payer`, `external_boundary`): Passed into `run(raw, config)` and `run_with_primitives(raw, config)`. `gas_payer` overrides `tx.from` for the synthetic gas-burn movement. `external_boundary` is used in L4: each primitive gets `involved_external_addresses`.
+- **TransferGraph:** Built from transfers, with `connected_components()`. Built in `run_with_primitives`; primitives per connected component, refs mapped to global indices. If the design is “primitives per connected component” or “causal adjacency,” the pipeline would call `TransferGraph::build_from_transfers` and then run primitive detection per component (or use the graph for ordering); that wiring is not done yet.
 
-### Not implemented (design only or commented)
-- **Gas as value-flow:** Gas burn is not modeled as a movement/transfer. So reverted txs show “gas_used” in the outcome but no “gas cost” in flow. Adding it would mean something like: one synthetic movement (gas_payer → burn, amount = gas_used * gas_price) and feeding it into L2/L3 (and possibly L4), with care for meta-txs and gas refunds (EngineConfig.gas_payer).
-- **ERC1155:** Log parsing could be extended for TransferSingle/TransferBatch so that L1 emits ERC1155 movements (e.g. same AssetId shape as NFT but with amount). Currently only ERC20 and ERC721 Transfer logs are handled.
+- **Gas as value-flow:** `RawTransaction` has `effective_gas_price`; when cost > 0 a gas-burn movement is appended. So reverted txs show “gas_used” in the outcome but no “gas cost” in flow. Adding it would mean something like: one synthetic movement (gas_payer → burn, amount = gas_used * gas_price) and feeding it into L2/L3 (and possibly L4), with care for meta-txs and gas refunds (EngineConfig.gas_payer).
+- **ERC1155:** L1 parses `TransferSingle(operator, from, to, id, value)`. `AssetId::Erc1155(contract, token_id)`; flow and primitives handle it.
 - **Optional “attempted” reconstruction:** For reverted txs, a separate path could produce “what would have moved if the tx had not reverted” for debugging, clearly labeled and not mixed with canonical value-flow.
-
-### Operational / product gaps
-- **Batch / wallet-level:** The library and `wallet_query` are single-tx. To support “all txs for an address” or “block range” you’d loop over `wallet_enrichment_query` (or similar) results and run the engine per tx; no higher-level aggregation (e.g. wallet-level flow over time) is implemented.
-- **Persistence:** No database or store; everything is in-memory. For historical or large-scale analytics you’d add a store and indexing.
-- **API / server:** No HTTP or gRPC API; only library and CLI binary.
-
----
-
 ## Summary table
 
 | Area | Status | Notes |
@@ -125,10 +116,11 @@ So: **L1 is required** (only place that builds movements from raw). **L2 is requ
 | L4 Primitives | Done | 8 kinds + Unclassified |
 | ExecutionOutcome | Done | Success/Reverted + gas_used |
 | wallet_query binary | Done | Fetches tx, runs pipeline, prints |
-| EngineConfig in pipeline | Missing | Config exists, not used in run() |
-| TransferGraph in pipeline | Missing | Built in test only |
-| Gas as movement | Missing | Outcome has gas_used only |
-| ERC1155 | Missing | Only ERC20/721 in L1 |
+| EngineConfig in pipeline | Done | run/run_with_primitives take Option<&EngineConfig>; gas_payer, external_boundary used |
+| TransferGraph in pipeline | Done | Primitives per connected component in run_with_primitives |
+| Gas as movement | Done | effective_gas_price in RawTransaction; gas burn movement when cost > 0 |
+| ERC1155 (TransferSingle) | Done | L1 + flow + primitives + wallet_query |
+| Attempted reconstruction | Done | reconstruct_movements_attempted(raw) |
 | Batch/wallet aggregation | Missing | Single-tx only |
 | Persistence / API | Missing | Library + CLI only |
 
