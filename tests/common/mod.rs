@@ -52,6 +52,7 @@ pub fn raw_tx(
         to,
         value: U256::from(value),
         gas_used: U256::ZERO,
+        effective_gas_price: U256::ZERO,
         status: 1,
         logs,
         traces,
