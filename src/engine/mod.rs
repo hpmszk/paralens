@@ -4,6 +4,7 @@ mod boundary;
 mod flow;
 mod hash;
 mod reconstruction;
+mod transfer_graph;
 mod transfers;
 mod primitives;
 
@@ -17,6 +18,7 @@ pub use boundary::{
 pub use flow::{FlowEntry, FlowState, compute_flow_state};
 pub use hash::{keccak256, movement_id};
 pub use reconstruction::{AssetId, Movement, MovementOrigin, reconstruct_movements};
+pub use transfer_graph::{TransferEdge, TransferGraph};
 pub use transfers::{Transfer, movements_to_transfers};
 pub use primitives::{detect_all, Primitive, PrimitiveKind, TransferRef};
 
