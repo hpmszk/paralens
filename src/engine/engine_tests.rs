@@ -655,6 +655,32 @@ mod failed_traces {
     }
 }
 
+// ============== Failed transaction (reverted) ==============
+// Reverted tx (status 0) must produce no movements/transfers (institutional semantics).
+
+#[cfg(test)]
+mod failed_transaction {
+    use super::*;
+
+    #[test]
+    fn reverted_tx_produces_no_movements() {
+        let a = addr(1);
+        let b = addr(2);
+        let mut raw = raw_tx(
+            tx_hash(76),
+            a,
+            Some(b),
+            100,
+            vec![],
+            vec![trace_call(a, b, 100, vec![0])],
+        );
+        raw.status = 0;
+        let (transfers, flow) = run_and_assert_invariants(raw);
+        assert_eq!(transfers.len(), 0, "Reverted tx must produce no transfers");
+        assert!(flow.per_address_asset.is_empty(), "Reverted tx must produce no flow");
+    }
+}
+
 // ============== 8. Zero-value transfers ==============
 // Must be ignored by reconstruction (no movement/transfer).
 

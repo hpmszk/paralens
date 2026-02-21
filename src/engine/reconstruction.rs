@@ -1,11 +1,18 @@
 //! Layer 1: Structural reconstruction.
 //!
+//! **Failed transactions:** Reverted transactions (receipt status ≠ 1) produce no movements.
+//! This matches EVM semantics (revert rolls back all state) and institutional analytics (only
+//! executed transfers are counted).
+//!
 //! Selfdestruct / force-ETH: traces with `trace_type` `selfdestruct` or `suicide` and non-zero
 //! value produce one movement (from → to, NativeEth) when the trace provides a recipient (`to`).
 //! See engine_tests::selfdestruct_trace.
 use alloy_primitives::{Address, U256};
 use crate::engine::boundary::RawTransaction;
 use crate::engine::hash;
+
+/// EVM receipt status: 1 = success, 0 = reverted. Only successful txs produce movements.
+const TX_STATUS_SUCCESS: u8 = 1;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AssetId {
@@ -42,6 +49,9 @@ const ERC20_TOPIC0: [u8; 32] = [
 ];
 
 pub fn reconstruct_movements(raw: &RawTransaction) -> Vec<Movement> {
+    if raw.status != TX_STATUS_SUCCESS {
+        return Vec::new();
+    }
     let mut out = Vec::new();
     let h: [u8; 32] = raw.hash.0;
     let mut idx = 0u32;
