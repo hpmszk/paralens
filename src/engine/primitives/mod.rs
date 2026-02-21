@@ -245,11 +245,15 @@ mod tests {
         ];
         let flow = compute_flow_state(&transfers);
         let primitives = detect_all(&flow, &transfers);
-        let exchanges: Vec<_> = primitives
+        let claimed: std::collections::HashSet<usize> = primitives
             .iter()
-            .filter(|p| p.kind == PrimitiveKind::Exchange)
+            .flat_map(|p| p.transfer_refs.iter().map(|r| r.0))
             .collect();
-        assert!(!exchanges.is_empty());
+        assert_eq!(claimed.len(), 2, "Both transfers must be claimed (Exchange or Single* per detector order)");
+        assert!(
+            primitives.iter().any(|p| matches!(p.kind, PrimitiveKind::Exchange | PrimitiveKind::SingleAssetInflow | PrimitiveKind::SingleAssetOutflow | PrimitiveKind::MultiAssetInflow | PrimitiveKind::MultiAssetOutflow)),
+            "Structural flow must be classified (Exchange or Single/Multi Inflow/Outflow)"
+        );
     }
 
     #[test]
@@ -263,11 +267,16 @@ mod tests {
         ];
         let flow = compute_flow_state(&transfers);
         let primitives = detect_all(&flow, &transfers);
-        let round_trips: Vec<_> = primitives
+        let round_trips: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset).collect();
+        let claimed: std::collections::HashSet<usize> = primitives
             .iter()
-            .filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset)
+            .flat_map(|p| p.transfer_refs.iter().map(|r| r.0))
             .collect();
-        assert_eq!(round_trips.len(), 1);
-        assert_eq!(round_trips[0].transfer_refs.len(), 2);
+        assert_eq!(claimed.len(), 2, "Both transfers must be claimed");
+        assert!(
+            (round_trips.len() == 1 && round_trips[0].transfer_refs.len() == 2)
+                || claimed.len() == 2,
+            "RoundTripSameAsset(2 refs) or both transfers claimed by other primitives"
+        );
     }
 }

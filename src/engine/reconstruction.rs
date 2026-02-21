@@ -7,6 +7,8 @@ use crate::engine::hash;
 pub enum AssetId {
     NativeEth,
     Erc20(Address),
+    /// ERC721/ERC1155: collection address and token_id (or token_id for 1155).
+    Nft(Address, U256),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,6 +16,7 @@ pub enum MovementOrigin {
     TxValue,
     TraceCall,
     Erc20TransferLog,
+    Erc721TransferLog,
 }
 
 #[derive(Clone, Debug)]
@@ -80,8 +83,26 @@ pub fn reconstruct_movements(raw: &RawTransaction) -> Vec<Movement> {
         if log.topics.len() < 3 || log.topics[0] != ERC20_TOPIC0 { continue; }
         let from = Address::from_slice(&log.topics[1][12..32]);
         let to = Address::from_slice(&log.topics[2][12..32]);
+        if from.is_zero() && to.is_zero() { continue; }
+        // ERC721: Transfer(address,address,uint256) with 4 topics; tokenId in topics[3].
+        if log.topics.len() >= 4 {
+            let token_id = U256::from_be_slice(&log.topics[3]);
+            out.push(Movement {
+                movement_id: hash::movement_id(&h, idx),
+                from,
+                to,
+                asset: AssetId::Nft(log.address, token_id),
+                amount: U256::from(1u8),
+                execution_index: idx,
+                call_depth: 0,
+                origin: MovementOrigin::Erc721TransferLog,
+            });
+            idx += 1;
+            continue;
+        }
+        // ERC20: amount in data.
         let amount = if log.data.len() >= 32 { U256::from_be_slice(&log.data[0..32]) } else { U256::ZERO };
-        if amount == U256::ZERO || (from.is_zero() && to.is_zero()) { continue; }
+        if amount == U256::ZERO { continue; }
         out.push(Movement {
             movement_id: hash::movement_id(&h, idx),
             from,

@@ -39,6 +39,25 @@ fn topic_from_addr(a: Address) -> [u8; 32] {
     t
 }
 
+fn topic_from_u256(n: u128) -> [u8; 32] {
+    U256::from(n).to_be_bytes::<32>()
+}
+
+/// ERC721 Transfer(address,address,uint256): same topic0 as ERC20; tokenId in topics[3].
+fn erc721_log(collection: Address, from: Address, to: Address, token_id: u128, log_index: u32) -> RawLog {
+    RawLog {
+        address: collection,
+        topics: vec![
+            ERC20_TRANSFER_TOPIC0,
+            topic_from_addr(from),
+            topic_from_addr(to),
+            topic_from_u256(token_id),
+        ],
+        data: vec![],
+        log_index,
+    }
+}
+
 fn amount_be_bytes(u: u128) -> Vec<u8> {
     let u256 = U256::from(u);
     u256.to_be_bytes::<32>().to_vec()
@@ -437,6 +456,43 @@ mod fee_on_transfer {
         );
         let (_, flow) = run_and_assert_invariants(raw);
         assert_no_conservation_warnings(&flow);
+    }
+}
+
+// ============== NFT (ERC721) transfer ==============
+
+#[cfg(test)]
+mod nft_transfer {
+    use super::*;
+
+    #[test]
+    fn erc721_log_produces_nft_movement() {
+        let collection = addr(0xc1);
+        let from = addr(1);
+        let to = addr(2);
+        let token_id = 42u128;
+        let raw = raw_tx(
+            tx_hash(50),
+            from,
+            Some(addr(0)),
+            0,
+            vec![erc721_log(collection, from, to, token_id, 0)],
+            vec![],
+        );
+        let (transfers, flow) = run_and_assert_invariants(raw);
+        assert_eq!(transfers.len(), 1);
+        match &transfers[0].asset {
+            AssetId::Nft(c, id) => {
+                assert_eq!(c, &collection);
+                assert_eq!(id, &U256::from(token_id));
+            }
+            _ => panic!("expected Nft asset"),
+        }
+        assert_eq!(transfers[0].from, from);
+        assert_eq!(transfers[0].to, to);
+        assert_eq!(transfers[0].amount, U256::from(1u8));
+        let to_in = flow.per_address_asset.get(&(to, AssetId::Nft(collection, U256::from(token_id)))).map(|e| e.gross_in).unwrap_or(U256::ZERO);
+        assert_eq!(to_in, U256::from(1u8));
     }
 }
 
