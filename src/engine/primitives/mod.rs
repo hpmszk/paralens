@@ -16,6 +16,7 @@ pub use types::{Primitive, PrimitiveKind, TransferRef};
 
 use std::collections::HashSet;
 
+use crate::engine::config::EngineConfig;
 use crate::engine::flow::FlowState;
 use crate::engine::transfers::Transfer;
 
@@ -128,8 +129,12 @@ impl PrimitiveDetector for RoundTripSameAssetDetector {
 
 /// Run all detectors in fixed order; each detector only claims unclaimed transfers.
 /// Invariant: no transfer index appears in more than one primitive.
-/// Optional: unclaimed transfers are emitted as a single Unclassified primitive.
-pub fn detect_all(ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
+/// When `config.external_boundary` is set, each primitive gets `involved_external_addresses`.
+pub fn detect_all(
+    ctx: &FlowState,
+    transfers: &[Transfer],
+    config: Option<&EngineConfig>,
+) -> Vec<Primitive> {
     let mut claimed = HashSet::new();
     let detectors: Vec<&dyn PrimitiveDetector> = vec![
         &MintDetector,
@@ -175,6 +180,17 @@ pub fn detect_all(ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
             .filter_map(|r| transfers.get(r.0))
             .map(|t| t.execution_index)
             .min();
+        if let Some(cfg) = config {
+            if let Some(ref boundary) = cfg.external_boundary {
+                p.involved_external_addresses = p
+                    .involved_addresses
+                    .iter()
+                    .filter(|a| boundary.contains(*a))
+                    .copied()
+                    .collect();
+                p.involved_external_addresses.sort_by_key(|a| a.0);
+            }
+        }
     }
     out
 }
@@ -216,7 +232,7 @@ mod tests {
         let user = addr(1);
         let transfers = vec![transfer(0, zero, user, AssetId::Erc20(token), 1000)];
         let flow = compute_flow_state(&transfers);
-        let primitives = detect_all(&flow, &transfers);
+        let primitives = detect_all(&flow, &transfers, None);
         let mints: Vec<_> = primitives
             .iter()
             .filter(|p| p.kind == PrimitiveKind::Mint)
@@ -233,7 +249,7 @@ mod tests {
         let user = addr(1);
         let transfers = vec![transfer(0, user, zero, AssetId::Erc20(token), 500)];
         let flow = compute_flow_state(&transfers);
-        let primitives = detect_all(&flow, &transfers);
+        let primitives = detect_all(&flow, &transfers, None);
         let burns: Vec<_> = primitives
             .iter()
             .filter(|p| p.kind == PrimitiveKind::Burn)
@@ -252,7 +268,7 @@ mod tests {
             transfer(1, addr(2), a, AssetId::Erc20(token_b), 200),
         ];
         let flow = compute_flow_state(&transfers);
-        let primitives = detect_all(&flow, &transfers);
+        let primitives = detect_all(&flow, &transfers, None);
         let claimed: std::collections::HashSet<usize> = primitives
             .iter()
             .flat_map(|p| p.transfer_refs.iter().map(|r| r.0))
@@ -274,7 +290,7 @@ mod tests {
             transfer(1, a, pool, AssetId::Erc20(token), 1000),
         ];
         let flow = compute_flow_state(&transfers);
-        let primitives = detect_all(&flow, &transfers);
+        let primitives = detect_all(&flow, &transfers, None);
         let round_trips: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset).collect();
         let claimed: std::collections::HashSet<usize> = primitives
             .iter()

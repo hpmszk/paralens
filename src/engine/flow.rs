@@ -31,6 +31,11 @@ fn asset_key(asset: &AssetId) -> (u8, Vec<u8>) {
             v.extend_from_slice(&id.to_be_bytes::<32>());
             (2, v)
         }
+        AssetId::Erc1155(addr, id) => {
+            let mut v = addr.0.to_vec();
+            v.extend_from_slice(&id.to_be_bytes::<32>());
+            (3, v)
+        }
     }
 }
 
@@ -75,6 +80,11 @@ pub fn compute_flow_state(transfers: &[Transfer]) -> FlowState {
             }
             AssetId::Nft(c, id) => {
                 canonical.push(2);
+                canonical.extend_from_slice(c.as_slice());
+                canonical.extend_from_slice(&id.to_be_bytes::<32>());
+            }
+            AssetId::Erc1155(c, id) => {
+                canonical.push(3);
                 canonical.extend_from_slice(c.as_slice());
                 canonical.extend_from_slice(&id.to_be_bytes::<32>());
             }

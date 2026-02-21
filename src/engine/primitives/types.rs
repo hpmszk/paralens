@@ -36,6 +36,11 @@ fn asset_sort_key(a: &AssetId) -> (u8, Vec<u8>) {
             v.extend_from_slice(&id.to_be_bytes::<32>());
             (2, v)
         }
+        AssetId::Erc1155(addr, id) => {
+            let mut v = addr.0.to_vec();
+            v.extend_from_slice(&id.to_be_bytes::<32>());
+            (3, v)
+        }
     }
 }
 
@@ -48,6 +53,8 @@ pub struct Primitive {
     pub transfer_refs: Vec<TransferRef>,
     /// Minimum execution_index of the primitive's transfers; enables causal ordering (Layer 5).
     pub execution_order: Option<u32>,
+    /// When EngineConfig.external_boundary is set: subset of involved_addresses in that set.
+    pub involved_external_addresses: Vec<Address>,
 }
 
 impl Primitive {
@@ -75,6 +82,7 @@ impl Primitive {
             involved_assets,
             transfer_refs,
             execution_order: None,
+            involved_external_addresses: Vec::new(),
         }
     }
 }
