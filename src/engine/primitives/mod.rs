@@ -168,6 +168,14 @@ pub fn detect_all(ctx: &FlowState, transfers: &[Transfer]) -> Vec<Primitive> {
             unclaimed,
         ));
     }
+    for p in &mut out {
+        p.execution_order = p
+            .transfer_refs
+            .iter()
+            .filter_map(|r| transfers.get(r.0))
+            .map(|t| t.execution_index)
+            .min();
+    }
     out
 }
 
