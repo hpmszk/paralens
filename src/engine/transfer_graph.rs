@@ -1,0 +1,146 @@
+//! Transfer graph: build a graph from transfers and partition into connected components.
+//! Used so primitives can be formed per connected subgraph (issue #31) instead of only by net/gross.
+
+use std::collections::{HashMap, HashSet};
+
+use alloy_primitives::Address;
+
+use crate::engine::reconstruction::AssetId;
+use crate::engine::transfers::Transfer;
+
+/// Directed edge: from, to, transfer index, asset, amount (for reference).
+#[derive(Clone, Debug)]
+pub struct TransferEdge {
+    pub from: Address,
+    pub to: Address,
+    pub transfer_index: usize,
+    pub asset: AssetId,
+    pub amount: alloy_primitives::U256,
+}
+
+/// Graph view of transfers: nodes are addresses, edges reference transfer indices.
+#[derive(Clone, Debug)]
+pub struct TransferGraph {
+    /// All transfers in order.
+    pub transfers: Vec<Transfer>,
+    /// Edges (transfer index, from, to). Duplicated for from and to as node endpoints.
+    edges: Vec<(usize, Address, Address)>,
+}
+
+impl TransferGraph {
+    /// Build graph from transfers. Nodes = addresses that appear as from or to.
+    pub fn build_from_transfers(transfers: &[Transfer]) -> Self {
+        let edges: Vec<(usize, Address, Address)> = transfers
+            .iter()
+            .enumerate()
+            .map(|(ix, t)| (ix, t.from, t.to))
+            .collect();
+        TransferGraph {
+            transfers: transfers.to_vec(),
+            edges,
+        }
+    }
+
+    /// Partition transfer indices into connected components. Two transfers are in the same
+    /// component if they share at least one address (as from or to). Uses union-find.
+    pub fn connected_components(&self) -> Vec<Vec<usize>> {
+        let n = self.transfers.len();
+        if n == 0 {
+            return vec![];
+        }
+        let mut parent: Vec<usize> = (0..n).collect();
+        fn find(p: &mut [usize], i: usize) -> usize {
+            if p[i] != i {
+                p[i] = find(p, p[i]);
+            }
+            p[i]
+        }
+        fn union(p: &mut [usize], i: usize, j: usize) {
+            let pi = find(p, i);
+            let pj = find(p, j);
+            if pi != pj {
+                p[pi] = pj;
+            }
+        }
+
+        // Map each address to list of transfer indices touching it.
+        let mut addr_to_ix: HashMap<Address, Vec<usize>> = HashMap::new();
+        for (ix, from, to) in &self.edges {
+            addr_to_ix.entry(*from).or_default().push(*ix);
+            addr_to_ix.entry(*to).or_default().push(*ix);
+        }
+        for indices in addr_to_ix.values() {
+            for w in indices.windows(2) {
+                union(&mut parent, w[0], w[1]);
+            }
+        }
+
+        let mut root_to_component: HashMap<usize, Vec<usize>> = HashMap::new();
+        for ix in 0..n {
+            let r = find(&mut parent, ix);
+            root_to_component.entry(r).or_default().push(ix);
+        }
+        let mut out: Vec<Vec<usize>> = root_to_component.into_values().collect();
+        out.sort_by_key(|c| std::cmp::Reverse(c.len()));
+        out
+    }
+
+    /// Set of addresses that appear in the given transfer indices.
+    pub fn addresses_in_component(&self, transfer_indices: &[usize]) -> HashSet<Address> {
+        let mut addrs = HashSet::new();
+        for &ix in transfer_indices {
+            if let Some(t) = self.transfers.get(ix) {
+                addrs.insert(t.from);
+                addrs.insert(t.to);
+            }
+        }
+        addrs
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::hash::movement_id;
+    use alloy_primitives::{B256, U256};
+
+    fn addr(id: u8) -> Address {
+        let mut b = [0u8; 20];
+        b[19] = id;
+        Address::from(b)
+    }
+
+    fn transfer(ix: u32, from: Address, to: Address, asset: AssetId, amount: u128) -> Transfer {
+        let h = B256::from([0u8; 32]);
+        Transfer {
+            transfer_id: movement_id(&h.0, ix),
+            from,
+            to,
+            asset,
+            amount: U256::from(amount),
+            execution_index: ix,
+            call_depth: 0,
+        }
+    }
+
+    #[test]
+    fn connected_components_two_disjoint_chains() {
+        let a = addr(1);
+        let b = addr(2);
+        let c = addr(3);
+        let d = addr(4);
+        let e = addr(5);
+        let f = addr(6);
+        let token = addr(0xaa);
+        let transfers = vec![
+            transfer(0, a, b, AssetId::Erc20(token), 100),
+            transfer(1, b, c, AssetId::Erc20(token), 100),
+            transfer(2, d, e, AssetId::Erc20(token), 200),
+            transfer(3, e, f, AssetId::Erc20(token), 200),
+        ];
+        let graph = TransferGraph::build_from_transfers(&transfers);
+        let components = graph.connected_components();
+        assert_eq!(components.len(), 2, "Two disjoint address chains => two components");
+        assert!(components.iter().all(|c| c.len() == 2));
+    }
+}
