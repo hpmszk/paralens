@@ -1,4 +1,8 @@
 //! Layer 1: Structural reconstruction.
+//!
+//! Selfdestruct / force-ETH: traces with `trace_type` `selfdestruct` or `suicide` and non-zero
+//! value produce one movement (from → to, NativeEth) when the trace provides a recipient (`to`).
+//! See engine_tests::selfdestruct_trace.
 use alloy_primitives::{Address, U256};
 use crate::engine::boundary::RawTransaction;
 use crate::engine::hash;

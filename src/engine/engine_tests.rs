@@ -116,6 +116,25 @@ fn trace_create(
     }
 }
 
+/// Selfdestruct / suicide: contract forces ETH to recipient. Recipient must be in trace `to` for reconstruction to emit a movement.
+fn trace_selfdestruct(
+    from: Address,
+    to: Address,
+    value: u128,
+    trace_address: Vec<u32>,
+) -> RawTrace {
+    RawTrace {
+        from,
+        to: Some(to),
+        value: U256::from(value),
+        trace_address,
+        error: None,
+        trace_type: Some("selfdestruct".to_string()),
+        call_type: None,
+        created_address: None,
+    }
+}
+
 // ============== Invariant assertions ==============
 // When gas is modeled, Sum(NativeEth) should equal -burned_gas. Currently engine does not model gas, so we assert 0.
 
@@ -308,6 +327,39 @@ mod multi_hop_swap {
         let b_net = flow.per_address_asset.get(&(b, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
         assert_eq!(a_net, I256::from_raw(U256::from(amount)).neg());
         assert_eq!(b_net, I256::from_raw(U256::from(amount)));
+    }
+}
+
+// ============== Selfdestruct / force ETH ==============
+// Contract A self-destructs and forces ETH to B. Reconstruction must emit one movement when trace has type selfdestruct/suicide and recipient in to.
+
+#[cfg(test)]
+mod selfdestruct_trace {
+    use super::*;
+
+    #[test]
+    fn selfdestruct_produces_one_transfer_and_flow() {
+        let contract = addr(0xcc);
+        let recipient = addr(0xdd);
+        let amount = 500u128;
+        let raw = raw_tx(
+            tx_hash(99),
+            addr(1),
+            Some(addr(2)),
+            0,
+            vec![],
+            vec![trace_selfdestruct(contract, recipient, amount, vec![0])],
+        );
+        let (transfers, flow) = run_and_assert_invariants(raw);
+        assert_eq!(transfers.len(), 1, "One movement from selfdestruct trace");
+        assert_eq!(transfers[0].from, contract);
+        assert_eq!(transfers[0].to, recipient);
+        assert_eq!(transfers[0].asset, AssetId::NativeEth);
+        assert_eq!(transfers[0].amount, U256::from(amount));
+        let out = flow.per_address_asset.get(&(contract, AssetId::NativeEth)).map(|e| e.gross_out).unwrap_or(U256::ZERO);
+        let inp = flow.per_address_asset.get(&(recipient, AssetId::NativeEth)).map(|e| e.gross_in).unwrap_or(U256::ZERO);
+        assert_eq!(out, U256::from(amount), "Contract has outflow");
+        assert_eq!(inp, U256::from(amount), "Recipient has inflow");
     }
 }
 
