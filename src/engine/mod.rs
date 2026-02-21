@@ -1,6 +1,7 @@
 //! Deterministic value-flow engine (L0 boundary → L1 reconstruction → L2 transfers → L3 flow → L4 primitives).
 
 mod boundary;
+mod config;
 mod flow;
 mod hash;
 mod reconstruction;
@@ -11,6 +12,7 @@ mod primitives;
 #[cfg(test)]
 mod engine_tests;
 
+pub use config::EngineConfig;
 pub use boundary::{
     RawLog, RawTrace, RawTransaction, BoundaryError, raw_transaction_from_hypersync,
     sort_logs_by_index, sort_traces_depth_first,
