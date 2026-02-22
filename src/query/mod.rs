@@ -13,14 +13,16 @@ use hypersync_client::net_types::{
 /// Builds a query that returns only wallet transactions and their logs/traces.
 ///
 /// Filter: transactions where `from` or `to` is in `addresses`.
-/// Use `JoinMode::JoinAll` so the response includes blocks, logs, and traces joined to those txs.
+/// Uses the same field selection as `transaction_by_hash_query` so responses work with the full pipeline (L2→L5).
+/// * `to_block_excl`: if `Some(n)`, query is limited to `[from_block, n)` (exclusive); if `None`, no upper bound.
 pub fn wallet_enrichment_query(
     addresses: Vec<String>,
     from_block: u64,
+    to_block_excl: Option<u64>,
 ) -> anyhow::Result<Query> {
     let from_filter = TransactionFilter::all().and_from(addresses.clone())?;
     let to_filter = TransactionFilter::all().and_to(addresses)?;
-    let query = Query::new()
+    let mut query = Query::new()
         .from_block(from_block)
         .where_transactions(from_filter.or(to_filter))
         .join_mode(JoinMode::JoinAll)
@@ -31,9 +33,16 @@ pub fn wallet_enrichment_query(
             TransactionField::To,
             TransactionField::Value,
             TransactionField::Input,
-            TransactionField::Status,
-            TransactionField::GasUsed,
             TransactionField::BlockNumber,
+            TransactionField::BlockHash,
+            TransactionField::Gas,
+            TransactionField::GasPrice,
+            TransactionField::GasUsed,
+            TransactionField::Nonce,
+            TransactionField::Status,
+            TransactionField::ContractAddress,
+            TransactionField::Type,
+            TransactionField::EffectiveGasPrice,
         ])
         .select_log_fields([
             LogField::TransactionHash,
@@ -44,15 +53,28 @@ pub fn wallet_enrichment_query(
             LogField::Topic3,
             LogField::Data,
             LogField::LogIndex,
+            LogField::Removed,
         ])
         .select_trace_fields([
             TraceField::TransactionHash,
             TraceField::Type,
+            TraceField::CallType,
             TraceField::From,
             TraceField::To,
             TraceField::Value,
             TraceField::TraceAddress,
+            TraceField::Input,
+            TraceField::Output,
+            TraceField::Error,
+            TraceField::Gas,
+            TraceField::GasUsed,
+            TraceField::Subtraces,
+            TraceField::Address,
+            TraceField::Sighash,
         ]);
+    if let Some(to) = to_block_excl {
+        query = query.to_block_excl(to);
+    }
     Ok(query)
 }
 
