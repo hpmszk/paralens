@@ -84,7 +84,15 @@ pub fn reconstruct_movements(raw: &RawTransaction) -> Vec<Movement> {
         }
     }
     for trace in &raw.traces {
-        if trace.trace_address.is_empty() || trace.value == U256::ZERO || trace.error.is_some() { continue; }
+        // Root trace (empty trace_address) is normally skipped (tx-value path covers root call).
+        // Contract creation has no tx-value path (raw.to is None), so allow root "create" so the value flow is recorded.
+        let is_root_create = trace.trace_address.is_empty() && trace.trace_type.as_deref() == Some("create");
+        if trace.trace_address.is_empty() && !is_root_create {
+            continue;
+        }
+        if trace.value == U256::ZERO || trace.error.is_some() {
+            continue;
+        }
         if matches!(trace.call_type.as_deref(), Some("delegatecall") | Some("staticcall")) { continue; }
         let ok = trace.trace_type.as_deref().map_or(true, |t| matches!(t, "call" | "selfdestruct" | "suicide" | "create"));
         if !ok { continue; }
@@ -197,7 +205,11 @@ pub fn reconstruct_movements_attempted(raw: &RawTransaction) -> Vec<Movement> {
         }
     }
     for trace in &raw.traces {
-        if trace.trace_address.is_empty() || trace.value == U256::ZERO || trace.error.is_some() {
+        let is_root_create = trace.trace_address.is_empty() && trace.trace_type.as_deref() == Some("create");
+        if trace.trace_address.is_empty() && !is_root_create {
+            continue;
+        }
+        if trace.value == U256::ZERO || trace.error.is_some() {
             continue;
         }
         if matches!(trace.call_type.as_deref(), Some("delegatecall") | Some("staticcall")) {

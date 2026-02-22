@@ -5,7 +5,10 @@
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
-use paralens::{ingest, query::transaction_by_hash_query, run_with_primitives, ExecutionOutcome};
+use paralens::{
+    classify_transaction, ingest, query::transaction_by_hash_query, run_with_primitives,
+    ExecutionOutcome, TxContext,
+};
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
@@ -42,6 +45,7 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
+    let is_contract_creation = raw.to.is_none();
     let (outcome, gas, _movements, transfers, flow, primitives) = run_with_primitives(raw, None);
 
     println!("Tx: {}", tx_hash);
@@ -132,6 +136,22 @@ async fn main() -> anyhow::Result<()> {
             p.involved_assets.len(),
             p.transfer_refs.iter().map(|r| r.0).collect::<Vec<_>>()
         );
+    }
+
+    let class = classify_transaction(TxContext {
+        transfers: &transfers,
+        primitives: &primitives,
+        deltas: &flow,
+        is_contract_creation,
+    });
+    match &class {
+        paralens::TransactionClass::EconomicStrategy(s) => println!(
+            "\nTransaction class: EconomicStrategy — topology={:?} outcome={:?} supply={:?}",
+            s.topology, s.outcome, s.supply
+        ),
+        paralens::TransactionClass::SystemOperation(k) => {
+            println!("\nTransaction class: SystemOperation({:?})", k)
+        }
     }
 
     Ok(())

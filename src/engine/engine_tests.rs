@@ -352,6 +352,39 @@ mod multi_hop_swap {
     }
 }
 
+// ============== Contract creation ==============
+// Tx with to=None and root "create" trace: no tx-value path; root trace is allowed so value flow is recorded → PureTransfer (not Complex).
+
+#[cfg(test)]
+mod contract_creation {
+    use super::*;
+
+    #[test]
+    fn root_create_trace_produces_transfer_and_flow() {
+        let eoa = addr(1);
+        let created = addr(0xca);
+        let value = 100u128;
+        let raw = raw_tx(
+            tx_hash(98),
+            eoa,
+            None, // contract creation: no raw.to
+            value,
+            vec![],
+            vec![trace_create(eoa, created, value, vec![])], // root create (trace_address empty)
+        );
+        let (_, transfers, flow) = run_and_assert_invariants(raw);
+        assert_eq!(transfers.len(), 1, "Root create trace must produce one movement");
+        assert_eq!(transfers[0].from, eoa);
+        assert_eq!(transfers[0].to, created);
+        assert_eq!(transfers[0].asset, AssetId::NativeEth);
+        assert_eq!(transfers[0].amount, U256::from(value));
+        let eoa_net = flow.per_address_asset.get(&(eoa, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
+        let created_net = flow.per_address_asset.get(&(created, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
+        assert_eq!(eoa_net, (-I256::from_raw(U256::from(value))));
+        assert_eq!(created_net, I256::from_raw(U256::from(value)));
+    }
+}
+
 // ============== Selfdestruct / force ETH ==============
 // Contract A self-destructs and forces ETH to B. Reconstruction must emit one movement when trace has type selfdestruct/suicide and recipient in to.
 

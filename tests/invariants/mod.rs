@@ -11,6 +11,7 @@ mod mint;
 mod burn;
 mod liquidation;
 mod multi_hop;
+mod layer5_strategy;
 
 use alloy_primitives::{Address, I256, U256};
 use paralens::engine::{
