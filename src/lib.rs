@@ -3,6 +3,7 @@
 pub mod engine;
 pub mod ingest;
 pub mod query;
+pub mod stratergy_topology;
 
 pub use engine::{
     run, run_with_primitives, ExecutionOutcome, GasAccounting, RawTransaction, Movement, Transfer,
@@ -12,3 +13,7 @@ pub use engine::{
 };
 pub use ingest::{bundle_from_response, HypersyncTxBundle, raw_transaction_from_bundle};
 pub use query::{transaction_by_hash_query, traces_for_block_range_query, wallet_enrichment_query};
+pub use stratergy_topology::{
+    classify as classify_strategy, OutcomeKind, StrategyClassification, StrategyContext,
+    SupplyEffect, TopologyKind,
+};

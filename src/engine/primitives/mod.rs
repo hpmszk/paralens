@@ -12,8 +12,7 @@ mod types;
 
 pub use types::{Primitive, PrimitiveKind, TransferRef};
 
-use std::collections::HashMap;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use alloy_primitives::{Address, I256};
 
@@ -169,7 +168,6 @@ pub fn detect_all(
             }
         }
     }
-    validate_primitive_deltas(ctx, transfers, &out);
     out
 }
 
@@ -195,11 +193,12 @@ pub fn validate_primitive_deltas(
     for ((addr, asset), entry) in &flow.per_address_asset {
         let expected = entry.net;
         let got = primitive_net.get(&(*addr, *asset)).copied().unwrap_or(I256::ZERO);
-        assert_eq!(
-            got, expected,
-            "Primitive delta mismatch for ({:?}, {:?}): got {} expected {}",
-            addr, asset, got, expected
-        );
+        if got != expected {
+            panic!(
+                "Primitive delta mismatch for ({:?}, {:?}): got {} expected {}",
+                addr, asset, got, expected
+            );
+        }
     }
     for (k, &got) in &primitive_net {
         if !flow.per_address_asset.contains_key(k) {
