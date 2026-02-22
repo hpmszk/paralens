@@ -11,7 +11,10 @@ pub use engine::{
     PrimitiveKind, TransferRef, classification_hash, validate_primitive_deltas,
     reconstruct_movements_attempted, EngineConfig,
 };
-pub use ingest::{bundle_from_response, HypersyncTxBundle, raw_transaction_from_bundle};
+pub use ingest::{
+    bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response,
+    HypersyncTxBundle,
+};
 pub use query::{transaction_by_hash_query, traces_for_block_range_query, wallet_enrichment_query};
 pub use stratergy_topology::{
     classify as classify_strategy, OutcomeKind, StrategyClassification, StrategyContext,
