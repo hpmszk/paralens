@@ -12,14 +12,15 @@
 
 use hypersync_client::Client;
 use paralens::{
-    classify_strategy,
+    classify_transaction,
     engine::ExecutionOutcome,
     ingest::{
         bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response,
     },
     query::wallet_enrichment_query,
     run_with_primitives,
-    StrategyContext,
+    TransactionClass,
+    TxContext,
 };
 use serde::Serialize;
 use std::io::Write;
@@ -36,9 +37,13 @@ struct Record {
     gas_used: u64,
     transfer_count: usize,
     primitive_count: usize,
+    /// "EconomicStrategy" with topology/outcome/supply, or "SystemOperation" with system_kind.
+    transaction_class: String,
     topology: String,
     outcome: String,
     supply: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    system_kind: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
 }
@@ -98,9 +103,11 @@ async fn main() -> anyhow::Result<()> {
                     gas_used: 0,
                     transfer_count: 0,
                     primitive_count: 0,
+                    transaction_class: "".to_string(),
                     topology: "".to_string(),
                     outcome: "".to_string(),
                     supply: "".to_string(),
+                    system_kind: None,
                     error: Some("bundle_from_response: not found".to_string()),
                 };
                 writeln!(out, "{}", serde_json::to_string(&rec).unwrap_or_default())?;
@@ -122,9 +129,11 @@ async fn main() -> anyhow::Result<()> {
                     gas_used: 0,
                     transfer_count: 0,
                     primitive_count: 0,
+                    transaction_class: "".to_string(),
                     topology: "".to_string(),
                     outcome: "".to_string(),
                     supply: "".to_string(),
+                    system_kind: None,
                     error: Some(format!("raw_transaction_from_bundle: {}", e)),
                 };
                 writeln!(out, "{}", serde_json::to_string(&rec).unwrap_or_default())?;
@@ -138,45 +147,77 @@ async fn main() -> anyhow::Result<()> {
         let block_opt = bundle.block.number.as_ref().map(|n| u64::from(*n));
         let tx_hash_owned = tx_hash.clone();
 
+        let is_contract_creation = raw.to.is_none();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let (outcome, gas, _movements, transfers, flow, primitives) =
                 run_with_primitives(raw, None);
-            let strategy = classify_strategy(&StrategyContext {
-                primitives: primitives.clone(),
-                deltas: flow.clone(),
+            let class = classify_transaction(TxContext {
+                transfers: &transfers,
+                primitives: &primitives,
+                deltas: &flow,
+                is_contract_creation,
             });
             let status = match &outcome {
                 ExecutionOutcome::Success { .. } => "Success",
                 ExecutionOutcome::Reverted { .. } => "Reverted",
             };
             let gas_used_u64: u64 = gas.gas_used.try_into().unwrap_or(u64::MAX);
+            let (transaction_class, topology, outcome, supply, system_kind) = match &class {
+                TransactionClass::EconomicStrategy(s) => (
+                    "EconomicStrategy".to_string(),
+                    format!("{:?}", s.topology),
+                    format!("{:?}", s.outcome),
+                    format!("{:?}", s.supply),
+                    None as Option<String>,
+                ),
+                TransactionClass::SystemOperation(k) => (
+                    "SystemOperation".to_string(),
+                    "".to_string(),
+                    "".to_string(),
+                    "".to_string(),
+                    Some(format!("{:?}", k)),
+                ),
+            };
             (
                 status.to_string(),
                 gas_used_u64,
                 transfers.len(),
                 primitives.len(),
-                format!("{:?}", strategy.topology),
-                format!("{:?}", strategy.outcome),
-                format!("{:?}", strategy.supply),
+                transaction_class,
+                topology,
+                outcome,
+                supply,
+                system_kind,
                 None as Option<String>,
             )
         }));
 
         let rec = match result {
-            Ok((status, gas_used, transfer_count, primitive_count, topology, outcome, supply, _)) => {
-                Record {
-                    tx_hash: tx_hash_owned,
-                    block: block_opt,
-                    status,
-                    gas_used,
-                    transfer_count,
-                    primitive_count,
-                    topology,
-                    outcome,
-                    supply,
-                    error: None,
-                }
-            }
+            Ok((
+                status,
+                gas_used,
+                transfer_count,
+                primitive_count,
+                transaction_class,
+                topology,
+                outcome,
+                supply,
+                system_kind,
+                _,
+            )) => Record {
+                tx_hash: tx_hash_owned,
+                block: block_opt,
+                status,
+                gas_used,
+                transfer_count,
+                primitive_count,
+                transaction_class,
+                topology,
+                outcome,
+                supply,
+                system_kind,
+                error: None,
+            },
             Err(_) => Record {
                 tx_hash: tx_hash_owned,
                 block: block_opt,
@@ -184,9 +225,11 @@ async fn main() -> anyhow::Result<()> {
                 gas_used: 0,
                 transfer_count: 0,
                 primitive_count: 0,
+                transaction_class: "".to_string(),
                 topology: "".to_string(),
                 outcome: "".to_string(),
                 supply: "".to_string(),
+                system_kind: None,
                 error: Some("pipeline panic (e.g. validate_primitive_deltas)".to_string()),
             },
         };

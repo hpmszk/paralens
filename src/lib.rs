@@ -17,6 +17,8 @@ pub use ingest::{
 };
 pub use query::{transaction_by_hash_query, traces_for_block_range_query, wallet_enrichment_query};
 pub use stratergy_topology::{
-    classify as classify_strategy, OutcomeKind, StrategyClassification, StrategyContext,
-    SupplyEffect, TopologyKind,
+    classify as classify_strategy,
+    classify_system, classify_transaction, compute_metadata, is_system_operation,
+    OutcomeKind, StrategyClassification, StrategyContext, SupplyEffect,
+    SystemOperationKind, TopologyKind, TransactionClass, TransactionMetadata, TxContext,
 };
