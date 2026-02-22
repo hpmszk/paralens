@@ -5,7 +5,10 @@
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
-use paralens::{ingest, query::transaction_by_hash_query, run_with_primitives, ExecutionOutcome};
+use paralens::{
+    classify_strategy, ingest, query::transaction_by_hash_query, run_with_primitives,
+    ExecutionOutcome, StrategyContext,
+};
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
@@ -133,6 +136,15 @@ async fn main() -> anyhow::Result<()> {
             p.transfer_refs.iter().map(|r| r.0).collect::<Vec<_>>()
         );
     }
+
+    let strategy = classify_strategy(&StrategyContext {
+        primitives,
+        deltas: flow,
+    });
+    println!(
+        "\nStrategy (L5): topology={:?} outcome={:?} supply={:?}",
+        strategy.topology, strategy.outcome, strategy.supply
+    );
 
     Ok(())
 }
