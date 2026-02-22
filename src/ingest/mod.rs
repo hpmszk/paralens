@@ -15,6 +15,20 @@ fn normalize_hash(s: &str) -> String {
     }
 }
 
+/// Collect all transaction hashes from a wallet (or multi-tx) query response.
+/// Use with `wallet_enrichment_query`; then for each hash call `bundle_from_response(response, &hash)`.
+pub fn transaction_hashes_from_response(response: &QueryResponse) -> Vec<String> {
+    response
+        .data
+        .transactions
+        .iter()
+        .flatten()
+        .filter_map(|t| {
+            t.hash.as_ref().map(|h| normalize_hash(&h.to_string()))
+        })
+        .collect()
+}
+
 /// Extract one transaction bundle from a HyperSync query response by transaction hash.
 ///
 /// Flattens batched blocks/transactions/logs/traces, finds the matching transaction,
