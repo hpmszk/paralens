@@ -77,6 +77,24 @@ pub fn run_with_primitives(
         }
         all_primitives.extend(prims);
     }
+    // Ensure every transfer is in at least one primitive (coverage invariant).
+    let covered: std::collections::HashSet<usize> = all_primitives
+        .iter()
+        .flat_map(|p| p.transfer_refs.iter().map(|r| r.0))
+        .collect();
+    let missing: Vec<primitives::TransferRef> = (0..transfers.len())
+        .filter(|ix| !covered.contains(ix))
+        .map(primitives::TransferRef)
+        .collect();
+    if !missing.is_empty() {
+        all_primitives.push(primitives::Primitive::new(
+            primitives::PrimitiveKind::Unclassified,
+            vec![],
+            vec![],
+            missing,
+        ));
+    }
     all_primitives.sort_by_cached_key(|p| p.execution_order.unwrap_or(u32::MAX));
+    primitives::validate_primitive_deltas(&flow, &transfers, &all_primitives);
     (outcome, gas, movements, transfers, flow, all_primitives)
 }
