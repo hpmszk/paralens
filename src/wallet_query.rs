@@ -6,9 +6,10 @@
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    classify_transaction, ingest, query::transaction_by_hash_query, run_with_primitives,
-    ExecutionOutcome, TxContext,
+    classify_transaction, ingest, query::transaction_by_hash_query, run_with_semantic,
+    AddressRegistry, ExecutionOutcome, TxContext,
 };
+use std::path::Path;
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
@@ -46,7 +47,19 @@ async fn main() -> anyhow::Result<()> {
 
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
     let is_contract_creation = raw.to.is_none();
-    let (outcome, gas, _movements, transfers, flow, primitives) = run_with_primitives(raw, None);
+
+    let registry: Option<AddressRegistry> = std::env::var("ADDRESS_REGISTRY")
+        .ok()
+        .and_then(|path| AddressRegistry::load_from_path(Path::new(&path)).ok())
+        .or_else(|| {
+            let default = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/address_labels/registry.csv");
+            AddressRegistry::load_from_path(&default).ok()
+        });
+    let (outcome, gas, _movements, transfers, flow, primitives, semantic) = run_with_semantic(
+        raw,
+        None,
+        registry.as_ref(),
+    );
 
     println!("Tx: {}", tx_hash);
     println!(
@@ -151,6 +164,27 @@ async fn main() -> anyhow::Result<()> {
         ),
         paralens::TransactionClass::SystemOperation(k) => {
             println!("\nTransaction class: SystemOperation({:?})", k)
+        }
+    }
+
+    println!("\nLayer 6 — Semantic:");
+    println!("  primary_primitive: {:?}", semantic.primitive);
+    println!("  initiator: 0x{}", hex::encode(semantic.initiator.as_slice()));
+    println!("  initiator_actor_type: {:?}", semantic.initiator_actor_type);
+    if let Some(s) = semantic.semantic_strategy {
+        println!("  semantic_strategy: {:?}", s);
+    } else {
+        println!("  semantic_strategy: (none)");
+    }
+    if !semantic.counterparties.is_empty() {
+        println!("  counterparties: {}", semantic.counterparties.len());
+        for c in &semantic.counterparties {
+            println!(
+                "    0x{} category={:?} role={:?}",
+                hex::encode(c.address.as_slice()),
+                c.category,
+                c.role
+            );
         }
     }
 

@@ -2338,6 +2338,7 @@ dependencies = [
  "ahash",
  "alloy-primitives 0.8.26",
  "anyhow",
+ "csv",
  "env_logger",
  "hex",
  "hypersync-client",
