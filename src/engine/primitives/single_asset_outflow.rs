@@ -1,5 +1,6 @@
-//! SingleAssetOutflow: address A has net < 0 in exactly one asset and gross_in == 0 for that asset.
-//! Transfers: all t where t.from == A for that asset. Run after MultiAssetOutflow so multi-asset case is claimed first.
+//! SingleAssetOutflow: address A has net < 0 in exactly one asset and gross_out > 0 for that asset.
+//! Transfers: all t where t.from == A for that asset (outflow leg only; refunds may exist).
+//! Run after MultiAssetOutflow so multi-asset case is claimed first.
 
 use std::collections::HashSet;
 
@@ -7,8 +8,9 @@ use crate::engine::flow::FlowState;
 use crate::engine::primitives::types::{Primitive, PrimitiveKind, TransferRef};
 use crate::engine::transfers::Transfer;
 
-/// For (A, asset): net(A, asset) < 0 and gross_in(A, asset) == 0. Emit only when A has exactly
+/// For (A, asset): net(A, asset) < 0 and gross_out(A, asset) > 0. Emit only when A has exactly
 /// one asset with that property (otherwise MultiAssetOutflow would have claimed). Only unclaimed transfers.
+/// Allows refunds (gross_in > 0) so e.g. WETH swap with partial ETH refund still yields initiator outflow.
 pub fn detect(
     ctx: &FlowState,
     transfers: &[Transfer],
@@ -23,7 +25,7 @@ pub fn detect(
         if entry.net >= alloy_primitives::I256::ZERO {
             continue;
         }
-        if entry.gross_in != zero_u {
+        if entry.gross_out == zero_u {
             continue;
         }
         by_addr.entry(*addr).or_default().push(*asset);
@@ -37,7 +39,9 @@ pub fn detect(
         let transfer_refs: Vec<TransferRef> = transfers
             .iter()
             .enumerate()
-            .filter(|(ix, t)| !claimed.contains(ix) && t.from == addr && t.asset == asset)
+            .filter(|(ix, t)| {
+                !claimed.contains(ix) && t.from != t.to && t.from == addr && t.asset == asset
+            })
             .map(|(ix, _)| TransferRef(ix))
             .collect();
         if transfer_refs.is_empty() {

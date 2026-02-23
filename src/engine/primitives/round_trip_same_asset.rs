@@ -1,5 +1,6 @@
 //! RoundTripSameAsset: for (A, asset), net(A, asset) == 0 and gross_in > 0 and gross_out > 0.
-//! Transfers included: all for that (A, asset). No semantics; Layer 5 interprets (flash loan, repay, etc).
+//! Only claims transfers where *both* endpoints have net 0 for that asset (relay does not absorb
+//! initiator one-sided outflow). No semantics; Layer 6 interprets (flash loan, etc).
 
 use std::collections::HashSet;
 
@@ -8,8 +9,9 @@ use crate::engine::primitives::types::{Primitive, PrimitiveKind, TransferRef};
 use crate::engine::transfers::Transfer;
 
 /// Emit only when none of the (A, asset) transfers have been claimed yet, so we claim the full set.
-/// At most one primitive per set of transfers: multiple (addr, asset) can share the same round-trip
-/// (e.g. A↔B gives both A and B net 0); we must not emit duplicate primitives for the same refs.
+/// Only include a transfer if both t.from and t.to have net == 0 for this asset (so initiator→relay
+/// and relay→non-relay are not claimed; they remain for SingleAssetOutflow/SingleAssetInflow).
+/// At most one primitive per set of transfers: multiple (addr, asset) can share the same round-trip.
 pub fn detect(
     ctx: &FlowState,
     transfers: &[Transfer],
@@ -29,7 +31,29 @@ pub fn detect(
         let refs_for_aa: Vec<usize> = transfers
             .iter()
             .enumerate()
-            .filter(|(_, t)| (t.from == *addr || t.to == *addr) && t.asset == *asset)
+            .filter(|(ix, t)| {
+                if t.from == t.to {
+                    return false;
+                }
+                if (t.from != *addr && t.to != *addr) || t.asset != *asset {
+                    return false;
+                }
+                if claimed.contains(ix) {
+                    return false;
+                }
+                // Both endpoints must have net 0 for this asset (relay must not absorb initiator intent).
+                let from_net_zero = ctx
+                    .per_address_asset
+                    .get(&(t.from, *asset))
+                    .map(|e| e.net == zero_i)
+                    .unwrap_or(false);
+                let to_net_zero = ctx
+                    .per_address_asset
+                    .get(&(t.to, *asset))
+                    .map(|e| e.net == zero_i)
+                    .unwrap_or(false);
+                from_net_zero && to_net_zero
+            })
             .map(|(ix, _)| ix)
             .collect();
         if refs_for_aa.is_empty() {
