@@ -171,6 +171,109 @@ pub fn detect_all(
     out
 }
 
+/// Merge Exchange primitives that are path-connected through relays (net-zero addresses).
+/// One multi-hop swap I→R→Pool→R→I becomes one Exchange primitive instead of two.
+/// Preserves partition and delta consistency.
+pub(crate) fn merge_exchange_paths(flow: &FlowState, primitives: Vec<Primitive>) -> Vec<Primitive> {
+    let zero = alloy_primitives::I256::ZERO;
+    let is_relay = |addr: Address| {
+        flow.per_address_asset
+            .iter()
+            .filter(|((a, _), _)| *a == addr)
+            .all(|(_, e)| e.net == zero)
+    };
+
+    let (exchange_prims, rest): (Vec<Primitive>, Vec<Primitive>) = primitives
+        .into_iter()
+        .partition(|p| p.kind == PrimitiveKind::Exchange);
+
+    if exchange_prims.len() <= 1 {
+        let mut out = rest;
+        out.extend(exchange_prims);
+        return out;
+    }
+
+    // Union-find: merge Exchange primitives that share a relay.
+    let n = exchange_prims.len();
+    let mut parent: Vec<usize> = (0..n).collect();
+    fn find(parent: &mut [usize], i: usize) -> usize {
+        if parent[i] != i {
+            parent[i] = find(parent, parent[i]);
+        }
+        parent[i]
+    }
+    fn unite(parent: &mut [usize], i: usize, j: usize) {
+        let pi = find(parent, i);
+        let pj = find(parent, j);
+        if pi != pj {
+            parent[pi] = pj;
+        }
+    }
+
+    for i in 0..n {
+        for j in (i + 1)..n {
+            let shared_relay = exchange_prims[i]
+                .involved_addresses
+                .iter()
+                .any(|&a| is_relay(a) && exchange_prims[j].involved_addresses.contains(&a));
+            if shared_relay {
+                unite(&mut parent, i, j);
+            }
+        }
+    }
+
+    let mut groups: std::collections::HashMap<usize, Vec<usize>> = std::collections::HashMap::new();
+    for i in 0..n {
+        let root = find(&mut parent, i);
+        groups.entry(root).or_default().push(i);
+    }
+
+    let mut merged = Vec::new();
+    for (_root, indices) in groups {
+        if indices.len() == 1 {
+            merged.push(exchange_prims[indices[0]].clone());
+            continue;
+        }
+        let mut addrs = HashSet::new();
+        let mut assets = HashSet::new();
+        let mut refs = HashSet::new();
+        let mut exec_order = None;
+        for &ix in &indices {
+            for a in &exchange_prims[ix].involved_addresses {
+                addrs.insert(*a);
+            }
+            for a in &exchange_prims[ix].involved_assets {
+                assets.insert(*a);
+            }
+            for r in &exchange_prims[ix].transfer_refs {
+                refs.insert(r.0);
+            }
+            let o = exchange_prims[ix].execution_order;
+            exec_order = match (exec_order, o) {
+                (None, o) => o,
+                (Some(a), Some(b)) => Some(std::cmp::min(a, b)),
+                (x, y) => x.or(y),
+            };
+        }
+        let mut addr_vec: Vec<Address> = addrs.into_iter().collect();
+        addr_vec.sort_by_key(|a| a.0);
+        let asset_vec: Vec<AssetId> = assets.into_iter().collect();
+        let ref_vec: Vec<TransferRef> = refs.into_iter().map(TransferRef).collect();
+        let mut p = Primitive::new(
+            PrimitiveKind::Exchange,
+            addr_vec,
+            asset_vec,
+            ref_vec,
+        );
+        p.execution_order = exec_order;
+        merged.push(p);
+    }
+
+    let mut out = rest;
+    out.extend(merged);
+    out
+}
+
 /// Asserts that sum of primitive deltas equals original Δ for every (address, asset).
 /// If mismatch, panics — guarantees classification correctness.
 pub fn validate_primitive_deltas(
@@ -404,5 +507,62 @@ mod tests {
                 || claimed.len() == 2,
             "RoundTripSameAsset(2 refs) or both transfers claimed by other primitives"
         );
+    }
+
+    /// Relay I→R→D same asset: RoundTrip must NOT claim I→R or R→D (both endpoints net 0 only).
+    /// Initiator outflow becomes SingleAssetOutflow(I); deposit becomes SingleAssetInflow(D).
+    #[test]
+    fn relay_does_not_absorb_initiator_outflow() {
+        let initiator = addr(1);
+        let relay = addr(2);
+        let deposit = addr(3);
+        let eth = AssetId::NativeEth;
+        let transfers = vec![
+            transfer(0, initiator, relay, eth, 15010),
+            transfer(1, relay, deposit, eth, 15010),
+        ];
+        let flow = compute_flow_state(&transfers);
+        let primitives = detect_all(&flow, &transfers, None);
+        let round_trips: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset)
+            .collect();
+        let outflow: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::SingleAssetOutflow)
+            .collect();
+        let inflow: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::SingleAssetInflow)
+            .collect();
+        assert!(round_trips.is_empty(), "Relay must not claim I→R or R→D as RoundTrip");
+        assert_eq!(outflow.len(), 1, "Initiator outflow must be SingleAssetOutflow");
+        assert_eq!(outflow[0].involved_addresses, vec![initiator]);
+        assert_eq!(inflow.len(), 1, "Deposit must be SingleAssetInflow");
+        assert_eq!(inflow[0].involved_addresses, vec![deposit]);
+        validate_primitive_deltas(&flow, &transfers, &primitives);
+    }
+
+    /// Self-transfer (from == to) must not be claimed by RoundTrip; falls to Unclassified.
+    #[test]
+    fn self_transfer_unclassified() {
+        let user = addr(1);
+        let token = addr(0xaa);
+        let transfers = vec![transfer(0, user, user, AssetId::Erc20(token), 1000)];
+        let flow = compute_flow_state(&transfers);
+        let primitives = detect_all(&flow, &transfers, None);
+        let round_trips: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset)
+            .collect();
+        assert!(round_trips.is_empty(), "Self-transfer must not be RoundTrip");
+        let unclassified: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::Unclassified)
+            .collect();
+        assert_eq!(unclassified.len(), 1);
+        assert_eq!(unclassified[0].transfer_refs.len(), 1);
+        assert_eq!(unclassified[0].transfer_refs[0].0, 0);
+        validate_primitive_deltas(&flow, &transfers, &primitives);
     }
 }
