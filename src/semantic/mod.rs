@@ -1,33 +1,26 @@
-//! Layer 6 — Semantic attribution and actor modeling.
+//! Layer 6A — Semantic strategy (label-free).
 //!
-//! **Two independent subsystems:**
-//!
-//! 1. **Economic Strategy Engine (6A, label-free)**  
-//!    Input: PrimitiveKind, token_deltas, mint/burn metadata, flow topology.  
-//!    Output: SemanticStrategy. No labels required.
-//!
-//! 2. **Actor Attribution Engine (6B, label-based)**  
-//!    Input: initiator address + address registry.  
-//!    Output: ActorType, CounterpartyInfo. Labels answer "who did this?", not "what happened?".
-//!
-//! Does **not** reinterpret raw transfers or override PrimitiveKind.
+//! Infers SemanticStrategy from flow + primitives + initiator only. No registry or labels.
 
-mod actor;
 mod economic;
-mod registry;
+mod narrative;
+mod narrative_types;
 mod strategy;
+mod summary;
 mod types;
 
-pub use actor::resolve_actor_type;
 pub use economic::{
-    build_economic_context, infer_strategy_from_economic, BurnEvent, EconomicContext,
+    build_economic_context, capital_cycle, cycle_assets, infer_strategy_from_economic,
+    initiator_has_round_trip, initiator_net_near_zero, BurnEvent, EconomicContext,
     EconomicStrategyDetector, MintEvent,
 };
-pub use registry::{infer_category_from_name_tag, AddressRegistry};
-pub use strategy::{
-    build_counterparties, classify_semantic, token_deltas_by_address,
+pub use strategy::{classify_semantic, token_deltas_by_address};
+pub use summary::build_economic_summary;
+pub use narrative::build_economic_narrative;
+pub use narrative_types::{
+    CapitalModel, CoreStrategy, EconomicNarrative, FundingStrategy, NarrativeSupplyEffect,
+    ProfitSummary, RouteStep, StrategyDimensions,
 };
 pub use types::{
-    AddressCategory, ActorType, CounterpartyInfo, SemanticClassification, SemanticStrategy,
-    TransactionRole,
+    CounterpartyRole, EconomicSummary, SemanticClassification, SemanticStrategy,
 };

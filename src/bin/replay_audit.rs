@@ -145,7 +145,7 @@ async fn audit_one_fetch(
     };
 
     let (outcome, _gas, _movements, transfers, flow, primitives, semantic) =
-        run_with_semantic(raw, None, None);
+        run_with_semantic(raw, None);
 
     let outcome_str = match outcome {
         paralens::ExecutionOutcome::Success { .. } => "Success",
@@ -185,7 +185,7 @@ async fn audit_one_fetch(
 
 fn audit_one_replay(raw: &paralens::engine::RawTransaction) -> (Vec<String>, Option<String>, String, usize, usize) {
     let (outcome, _gas, _movements, transfers, flow, primitives, semantic) =
-        run_with_semantic(raw.clone(), None, None);
+        run_with_semantic(raw.clone(), None);
 
     let outcome_str = match outcome {
         paralens::ExecutionOutcome::Success { .. } => "Success",

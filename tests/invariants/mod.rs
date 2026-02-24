@@ -12,6 +12,7 @@ mod burn;
 mod liquidation;
 mod multi_hop;
 mod layer5_strategy;
+mod layer6_semantic;
 
 use alloy_primitives::{Address, I256, U256};
 use paralens::engine::{

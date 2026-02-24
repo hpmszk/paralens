@@ -1,19 +1,35 @@
-//! Layer 6 — Strategy pipeline and actor attribution.
-//!
-//! Strategy is inferred by the Economic Strategy Engine (label-free); this module wires
-//! flow + primitives + initiator into economic context, then runs actor attribution (labels).
+//! Layer 6A — Strategy pipeline (flow + primitives + initiator only; no registry).
 
 use std::collections::{HashMap, HashSet};
 
-use alloy_primitives::{Address, I256};
+use alloy_primitives::{Address, I256, U256};
 
-use crate::engine::{AssetId, FlowState, Primitive};
+use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
 
-use super::actor::resolve_actor_type;
 use super::economic::{build_economic_context, infer_strategy_from_economic};
-use super::types::{
-    AddressCategory, ActorType, CounterpartyInfo, SemanticClassification, TransactionRole,
-};
+use super::narrative::build_economic_narrative;
+use super::summary::build_economic_summary;
+use super::types::SemanticClassification;
+
+/// Address with the largest total absolute net flow (by asset), excluding addresses that are
+/// the subject of an Exchange primitive (pools). Used as strategy subject when tx.from has
+/// no flow (relay/aggregator txs).
+fn flow_actor(flow: &FlowState, primitives: &[Primitive]) -> Option<Address> {
+    let exchange_addrs: HashSet<Address> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .flat_map(|p| p.involved_addresses.iter().copied())
+        .collect();
+    let mut by_addr: HashMap<Address, U256> = HashMap::new();
+    for ((addr, _asset), entry) in &flow.per_address_asset {
+        if *addr == Address::ZERO || exchange_addrs.contains(addr) {
+            continue;
+        }
+        let abs = entry.net.unsigned_abs();
+        *by_addr.entry(*addr).or_insert(U256::ZERO) += abs;
+    }
+    by_addr.into_iter().max_by_key(|(_, sum)| *sum).map(|(a, _)| a)
+}
 
 /// Token deltas: per (address, asset) net. Grouped by address for downstream use.
 pub fn token_deltas_by_address(
@@ -32,70 +48,45 @@ pub fn token_deltas_by_address(
     by_addr
 }
 
-/// Build counterparties and protocol_categories from flow addresses (excluding initiator) and
-/// registry. Each non-initiator address gets role Infrastructure if it has no ActorType, else
-/// Counterparty. **Label-based (6B only).**
-pub fn build_counterparties(
-    flow: &FlowState,
-    initiator: Address,
-    category_of: impl Fn(Address) -> AddressCategory,
-) -> (Vec<CounterpartyInfo>, HashSet<AddressCategory>) {
-    let mut addrs: HashSet<Address> = flow
-        .per_address_asset
-        .keys()
-        .map(|(a, _)| *a)
-        .collect();
-    addrs.remove(&initiator);
-    let mut counterparties: Vec<CounterpartyInfo> = addrs
-        .into_iter()
-        .map(|address| {
-            let category = category_of(address);
-            let role = if resolve_actor_type(category).is_some() {
-                TransactionRole::Counterparty
-            } else {
-                TransactionRole::Infrastructure
-            };
-            CounterpartyInfo {
-                address,
-                category,
-                role,
-            }
-        })
-        .collect();
-    counterparties.sort_by_key(|c| c.address.0);
-    let protocol_categories = counterparties.iter().map(|c| c.category).collect();
-    (counterparties, protocol_categories)
-}
-
-/// Full Layer 6 classification: **6A (label-free strategy) then 6B (label-based attribution).**
-///
-/// 1. Build EconomicContext from flow + primitives + initiator (no registry).
-/// 2. Infer SemanticStrategy from economic context only.
-/// 3. Build counterparties and initiator ActorType from registry (labels).
-/// 4. Return combined SemanticClassification.
+/// Layer 6A classification: infer strategy from flow + primitives + initiator (no registry).
+/// When `transfers` is provided, supply_changes in the economic summary are computed from Mint/Burn amounts.
+/// Strategy, summary, and narrative use the effective economic actor (tx.from if they have flow, else flow_actor).
 pub fn classify_semantic(
     flow: &FlowState,
     primitives: &[Primitive],
     initiator: Address,
-    category_of: impl Fn(Address) -> AddressCategory,
+    transfers: Option<&[Transfer]>,
 ) -> SemanticClassification {
-    // 6A: Economic Strategy Engine (no labels)
-    let economic_ctx = build_economic_context(flow, primitives, initiator);
+    let by_addr = token_deltas_by_address(flow);
+    let effective_initiator = if by_addr.contains_key(&initiator) {
+        initiator
+    } else {
+        flow_actor(flow, primitives).unwrap_or(initiator)
+    };
+    let economic_ctx = build_economic_context(flow, primitives, effective_initiator);
     let semantic_strategy = infer_strategy_from_economic(&economic_ctx);
     let primitive = economic_ctx.primary_primitive;
 
-    // 6B: Actor Attribution Engine (labels only for "who")
-    let (counterparties, _) = build_counterparties(flow, initiator, &category_of);
-    let initiator_category = category_of(initiator);
-    let initiator_actor_type =
-        resolve_actor_type(initiator_category).unwrap_or(ActorType::UnknownActor);
+    let mut counterparty_addresses: Vec<Address> = flow
+        .per_address_asset
+        .keys()
+        .map(|(a, _)| *a)
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .filter(|a| *a != initiator)
+        .collect();
+    counterparty_addresses.sort_by_key(|a| a.0);
+
+    let economic_summary = build_economic_summary(flow, &economic_ctx, semantic_strategy, transfers);
+    let economic_narrative = build_economic_narrative(flow, &economic_ctx, primitives, transfers);
 
     SemanticClassification {
         primitive,
         initiator,
-        initiator_actor_type,
-        counterparties,
         semantic_strategy,
+        counterparty_addresses,
+        economic_summary,
+        economic_narrative,
     }
 }
 
