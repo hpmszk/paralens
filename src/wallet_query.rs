@@ -7,9 +7,8 @@ use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
     classify_transaction, ingest, query::transaction_by_hash_query, run_with_semantic,
-    AddressRegistry, ExecutionOutcome, TxContext,
+    CounterpartyRole, ExecutionOutcome, TxContext,
 };
-use std::path::Path;
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
@@ -48,18 +47,8 @@ async fn main() -> anyhow::Result<()> {
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
     let is_contract_creation = raw.to.is_none();
 
-    let registry: Option<AddressRegistry> = std::env::var("ADDRESS_REGISTRY")
-        .ok()
-        .and_then(|path| AddressRegistry::load_from_path(Path::new(&path)).ok())
-        .or_else(|| {
-            let default = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/address_labels/registry.csv");
-            AddressRegistry::load_from_path(&default).ok()
-        });
-    let (outcome, gas, _movements, transfers, flow, primitives, semantic) = run_with_semantic(
-        raw,
-        None,
-        registry.as_ref(),
-    );
+    let (outcome, gas, _movements, transfers, flow, primitives, semantic) =
+        run_with_semantic(raw, None);
 
     println!("Tx: {}", tx_hash);
     println!(
@@ -170,21 +159,85 @@ async fn main() -> anyhow::Result<()> {
     println!("\nLayer 6 — Semantic:");
     println!("  primary_primitive: {:?}", semantic.primitive);
     println!("  initiator: 0x{}", hex::encode(semantic.initiator.as_slice()));
-    println!("  initiator_actor_type: {:?}", semantic.initiator_actor_type);
     if let Some(s) = semantic.semantic_strategy {
         println!("  semantic_strategy: {:?}", s);
     } else {
         println!("  semantic_strategy: (none)");
     }
-    if !semantic.counterparties.is_empty() {
-        println!("  counterparties: {}", semantic.counterparties.len());
-        for c in &semantic.counterparties {
-            println!(
-                "    0x{} category={:?} role={:?}",
-                hex::encode(c.address.as_slice()),
-                c.category,
-                c.role
-            );
+    if !semantic.counterparty_addresses.is_empty() {
+        println!("  counterparty_addresses: {}", semantic.counterparty_addresses.len());
+        for a in &semantic.counterparty_addresses {
+            println!("    0x{}", hex::encode(a.as_slice()));
+        }
+    }
+
+    let es = &semantic.economic_summary;
+    println!("\nLayer 6 — Economic summary:");
+    println!("  capital_cycle: {}", es.capital_cycle);
+    if !es.cycle_assets.is_empty() {
+        println!("  cycle_assets: {}", es.cycle_assets.len());
+        for a in &es.cycle_assets {
+            println!("    {}", asset_display(a));
+        }
+    }
+    println!("  value_conserved: {}", es.value_conserved);
+    if !es.asset_conversion_paths.is_empty() {
+        println!("  asset_conversion_paths: {}", es.asset_conversion_paths.len());
+        for (from, to) in &es.asset_conversion_paths {
+            println!("    {} -> {}", asset_display(from), asset_display(to));
+        }
+    }
+    if let Some((from, to)) = es.asset_transformation {
+        println!("  asset_transformation: {} -> {}", asset_display(&from), asset_display(&to));
+    }
+    if let Some(rec) = es.primary_recipient {
+        println!("  primary_recipient: 0x{}", hex::encode(rec.as_slice()));
+    }
+    if !es.counterparty_roles.is_empty() {
+        println!("  counterparty_roles: {}", es.counterparty_roles.len());
+        for (addr, role) in &es.counterparty_roles {
+            let role_str = match role {
+                CounterpartyRole::Relay => "Relay",
+                CounterpartyRole::Recipient => "Recipient",
+                CounterpartyRole::Source => "Source",
+                CounterpartyRole::TokenContract => "TokenContract",
+                CounterpartyRole::Transformer => "Transformer",
+            };
+            println!("    0x{} -> {}", hex::encode(addr.as_slice()), role_str);
+        }
+    }
+    if !es.initiator_net_delta.is_empty() {
+        println!("  initiator_net_delta: {}", es.initiator_net_delta.len());
+        for (asset, net) in &es.initiator_net_delta {
+            println!("    {} | {}", asset_display(asset), net);
+        }
+    }
+    if !es.supply_changes.is_empty() {
+        println!("  supply_changes: {}", es.supply_changes.len());
+        for (asset, delta) in &es.supply_changes {
+            println!("    {} | {}", asset_display(asset), delta);
+        }
+    }
+
+    let en = &semantic.economic_narrative;
+    println!("\nLayer 6 — Economic narrative:");
+    println!("  core_strategy: {:?}", en.strategy.core_strategy);
+    println!("  funding_strategy: {:?}", en.strategy.funding_strategy);
+    println!("  capital_model: borrowed_capital={} external_required={} atomic_closure={}",
+        en.strategy.capital_model.borrowed_capital,
+        en.strategy.capital_model.external_capital_required,
+        en.strategy.capital_model.atomic_closure);
+    println!("  supply_effect: {:?}", en.strategy.supply_effect);
+    if !en.route.is_empty() {
+        println!("  route: {} step(s)", en.route.len());
+        for s in &en.route {
+            println!("    {} -> {}", asset_display(&s.input_asset), asset_display(&s.output_asset));
+        }
+    }
+    if !en.profit.is_empty() {
+        println!("  profit: {} asset(s)", en.profit.len());
+        for p in &en.profit {
+            println!("    {} | {}", asset_display(&p.asset), p.amount);
         }
     }
 

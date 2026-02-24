@@ -18,19 +18,17 @@ pub use ingest::{
 };
 pub use query::{transaction_by_hash_query, traces_for_block_range_query, wallet_enrichment_query};
 pub use semantic::{
-    resolve_actor_type, infer_category_from_name_tag, AddressRegistry,
-    build_counterparties, classify_semantic, token_deltas_by_address,
-    build_economic_context, infer_strategy_from_economic, BurnEvent, EconomicContext,
-    EconomicStrategyDetector, MintEvent,
-    AddressCategory, ActorType, CounterpartyInfo, SemanticClassification, SemanticStrategy,
-    TransactionRole,
+    build_economic_context, build_economic_narrative, build_economic_summary, classify_semantic,
+    infer_strategy_from_economic, token_deltas_by_address, BurnEvent, CounterpartyRole,
+    CapitalModel, CoreStrategy, EconomicContext, EconomicNarrative, EconomicSummary,
+    EconomicStrategyDetector, FundingStrategy, MintEvent, NarrativeSupplyEffect, ProfitSummary,
+    RouteStep, SemanticClassification, SemanticStrategy, StrategyDimensions,
 };
-/// Run the full pipeline through Layer 6: L0–L4 plus semantic classification.
-/// When `registry` is `None`, all addresses are treated as `AddressCategory::Unknown`.
+
+/// Run the full pipeline through Layer 6A: L0–L4 plus semantic classification (no registry).
 pub fn run_with_semantic(
     raw: RawTransaction,
     config: Option<&EngineConfig>,
-    registry: Option<&AddressRegistry>,
 ) -> (
     ExecutionOutcome,
     GasAccounting,
@@ -43,12 +41,7 @@ pub fn run_with_semantic(
     let initiator = raw.from;
     let (outcome, gas, movements, transfers, flow, primitives) =
         run_with_primitives(raw, config);
-    let category_of = |addr| {
-        registry
-            .map(|r| r.category(addr))
-            .unwrap_or(AddressCategory::Unknown)
-    };
-    let semantic = classify_semantic(&flow, &primitives, initiator, category_of);
+    let semantic = classify_semantic(&flow, &primitives, initiator, Some(&transfers));
     (
         outcome,
         gas,

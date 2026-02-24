@@ -1,55 +1,12 @@
-//! Layer 6 — Semantic attribution types.
-//!
-//! Strict separation: static category (what the address *is*) vs capability (can it act?) vs
-//! transaction role (what it did in this tx). Protocol infrastructure is never an economic actor.
+//! Layer 6A — Semantic strategy types (label-free, flow + primitives only).
+
+use std::collections::HashMap;
 
 use alloy_primitives::Address;
 
-use crate::engine::PrimitiveKind;
-
-/// Static registry dimension: what the address *is*. Populated from Address Registry only.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum AddressCategory {
-    Exchange,
-    Custodian,
-    Treasury,
-    Governance,
-    MEVBot,
-    KnownBot,
-    DexPool,
-    LendingProtocol,
-    BridgeContract,
-    StakingContract,
-    TokenContract,
-    Multisig,
-    SmartWallet,
-    Infrastructure,
-    Unknown,
-}
-
-/// Capability dimension: can this address behave as an economic agent?
-/// Derived from AddressCategory; protocol contracts map to None (infrastructure).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum ActorType {
-    ExternallyOwnedAccount,
-    CustodialExchange,
-    AutomatedBot,
-    DAO,
-    TreasuryWallet,
-    SmartWalletActor,
-    UnknownActor,
-}
-
-/// Context dimension: role played in *this* transaction. Computed per tx.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum TransactionRole {
-    Initiator,
-    Counterparty,
-    Infrastructure,
-}
+use crate::engine::{AssetId, PrimitiveKind};
 
 /// Behavioral classification inferred from primitive pattern + flow (Layer 6A, label-free).
-/// Deterministic. GovernanceAction is not produced by the economic engine; use ActorType::DAO for governance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SemanticStrategy {
     SpotTrade,
@@ -58,60 +15,68 @@ pub enum SemanticStrategy {
     Borrow,
     Repay,
     LeverageLoop,
-    /// One-sided outflow (initiator net negative, SingleAssetOutflow). Structurally indistinguishable
-    /// from donation, CEX deposit, or bridge; 6B can enrich as bridge when counterparty is BridgeContract.
+    /// One-sided outflow (initiator net negative, SingleAssetOutflow).
     OneSidedOutflow,
     Arbitrage,
     Liquidation,
-    /// Not inferred from flow; governance is actor attribution (initiator category) only.
-    GovernanceAction,
-    /// Wrap: e.g. deposit ETH → WETH (Mint to initiator + one negative asset).
     Wrap,
-    /// Unwrap: e.g. burn WETH → receive ETH (Burn from initiator + one positive asset).
     Unwrap,
-    /// Flash loan: initiator has RoundTripSameAsset (same-tx borrow and repay).
-    FlashLoan,
+    /// Flash loan used to liquidate: Mint + Exchange + repayment (Burn); initiator profits.
+    FlashLoanLiquidation,
+    /// Flash loan + ≥2 Exchange + same asset minted and repaid; initiator net ≈ 0.
+    FlashLoanArbitrage,
+    /// Flash loan used to open leveraged position (Mint + borrow-like flow).
+    FlashLoanLeverage,
 }
 
-/// One counterparty in a transaction: address, its static category, and role in this tx.
-#[derive(Clone, Debug)]
-pub struct CounterpartyInfo {
-    pub address: Address,
-    pub category: AddressCategory,
-    pub role: TransactionRole,
+/// Structural role of a counterparty address (no registry; from flow + mints/burns only).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum CounterpartyRole {
+    /// Net zero across all assets — relay or router.
+    Relay,
+    /// Only positive net — passive recipient.
+    Recipient,
+    /// Only negative net — source of value.
+    Source,
+    /// Involved in Mint or Burn primitive — token contract (mint/burn).
+    TokenContract,
+    /// Mixed positive and negative nets — capital transformer.
+    Transformer,
 }
 
-/// Layer 6 output: primitive kind, initiator with actor type, counterparties, optional strategy.
+/// Economic summary (registry-free): capital cycle, value conservation, conversion paths, roles.
+#[derive(Clone, Debug, Default)]
+pub struct EconomicSummary {
+    /// True when initiator has round-trip same asset and net ≈ 0.
+    pub capital_cycle: bool,
+    /// Assets involved in the cycle (from RoundTripSameAsset + initiator deltas).
+    pub cycle_assets: Vec<AssetId>,
+    /// True when flow has no conservation warnings (sum net per asset = 0).
+    pub value_conserved: bool,
+    /// Coarse asset conversion pairs (e.g. ETH→WETH from Mint, A↔B from Exchange).
+    pub asset_conversion_paths: Vec<(AssetId, AssetId)>,
+    /// When strategy is OneSidedOutflow and a Mint exists: (initiator outflow asset, minted asset).
+    pub asset_transformation: Option<(AssetId, AssetId)>,
+    /// When derivable: address that is only net positive (e.g. final recipient of wrapped asset).
+    pub primary_recipient: Option<Address>,
+    /// Per-address structural role (excluding initiator).
+    pub counterparty_roles: Vec<(Address, CounterpartyRole)>,
+    /// Initiator net delta per asset (economic signal; not generic debt).
+    pub initiator_net_delta: HashMap<AssetId, alloy_primitives::I256>,
+    /// Supply change per asset: + for mint, − for burn. Only set when transfers are provided.
+    pub supply_changes: HashMap<AssetId, alloy_primitives::I256>,
+}
+
+/// Layer 6A output: primary primitive, initiator, optional strategy, economic summary, and causal narrative.
 #[derive(Clone, Debug)]
 pub struct SemanticClassification {
     pub primitive: PrimitiveKind,
     pub initiator: Address,
-    pub initiator_actor_type: ActorType,
-    pub counterparties: Vec<CounterpartyInfo>,
     pub semantic_strategy: Option<SemanticStrategy>,
-}
-
-impl AddressCategory {
-    /// Parse from registry CSV string; defaults to Unknown for unknown or empty.
-    pub fn from_registry_str(s: &str) -> Self {
-        let s = s.trim().to_lowercase();
-        let s = s.as_str();
-        match s {
-            "exchange" => AddressCategory::Exchange,
-            "custodian" => AddressCategory::Custodian,
-            "treasury" => AddressCategory::Treasury,
-            "governance" => AddressCategory::Governance,
-            "mevbot" => AddressCategory::MEVBot,
-            "knownbot" => AddressCategory::KnownBot,
-            "dexpool" => AddressCategory::DexPool,
-            "lendingprotocol" => AddressCategory::LendingProtocol,
-            "bridgecontract" => AddressCategory::BridgeContract,
-            "stakingcontract" => AddressCategory::StakingContract,
-            "tokencontract" => AddressCategory::TokenContract,
-            "multisig" => AddressCategory::Multisig,
-            "smartwallet" => AddressCategory::SmartWallet,
-            "infrastructure" => AddressCategory::Infrastructure,
-            _ => AddressCategory::Unknown,
-        }
-    }
+    /// All flow addresses except initiator, sorted.
+    pub counterparty_addresses: Vec<Address>,
+    /// Economic summary (capital cycle, value conserved, conversion paths, roles, etc.).
+    pub economic_summary: EconomicSummary,
+    /// Economic causal narrative (strategy dimensions, route, profit).
+    pub economic_narrative: super::narrative_types::EconomicNarrative,
 }

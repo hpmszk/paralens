@@ -13,8 +13,12 @@ name = "wallet_query"
 path = "src/wallet_query.rs"
 
 [[bin]]
-name = "build_registry"
-path = "src/bin/build_registry.rs"
+name = "replay_audit"
+path = "src/bin/replay_audit.rs"
+
+[[bin]]
+name = "tx_benchmark_runner"
+path = "src/bin/tx_benchmark_runner.rs"
 
 [dependencies]
 anyhow = "1.0"
@@ -39,5 +43,7 @@ default = []
 invariant_tests = []
 
 [dev-dependencies]
+csv = "1.3"
+hex = "0.4"
 proptest = "1.5"
 rand = "0.8"
