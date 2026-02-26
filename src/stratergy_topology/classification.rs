@@ -45,6 +45,7 @@ pub enum SupplyEffect {
     None,
     MintOnly,
     BurnOnly,
+    MintAndBurn,
     MintAndFlow,
     BurnAndFlow,
 }

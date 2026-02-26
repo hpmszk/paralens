@@ -5,7 +5,7 @@
 //!
 //! Labels are used only in Layer 6B (actor attribution) to answer "who did this?", not "what happened?".
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use alloy_primitives::{Address, I256};
 
@@ -69,28 +69,36 @@ pub fn build_economic_context<'a>(
     initiator: Address,
 ) -> EconomicContext<'a> {
     let token_deltas = token_deltas_by_address(flow);
+    // Mint: involved_addresses = [ZERO, recipient]; only emit event for actual recipient (exclude ZERO).
     let mints = primitives
         .iter()
         .filter(|p| p.kind == PrimitiveKind::Mint)
         .flat_map(|p| {
-            p.involved_addresses.iter().filter_map(|&addr| {
-                p.involved_assets.first().copied().map(|asset| MintEvent {
-                    recipient: addr,
-                    asset,
+            p.involved_addresses
+                .iter()
+                .filter(|addr| **addr != Address::ZERO)
+                .filter_map(|&addr| {
+                    p.involved_assets.first().copied().map(|asset| MintEvent {
+                        recipient: addr,
+                        asset,
+                    })
                 })
-            })
         })
         .collect();
+    // Burn: involved_addresses = [sender, ZERO]; only emit event for actual sender (exclude ZERO).
     let burns = primitives
         .iter()
         .filter(|p| p.kind == PrimitiveKind::Burn)
         .flat_map(|p| {
-            p.involved_addresses.iter().filter_map(|&addr| {
-                p.involved_assets.first().copied().map(|asset| BurnEvent {
-                    from: addr,
-                    asset,
+            p.involved_addresses
+                .iter()
+                .filter(|addr| **addr != Address::ZERO)
+                .filter_map(|&addr| {
+                    p.involved_assets.first().copied().map(|asset| BurnEvent {
+                        from: addr,
+                        asset,
+                    })
                 })
-            })
         })
         .collect();
     let primary_primitive = primary_primitive_kind(primitives);
@@ -135,10 +143,9 @@ pub fn initiator_has_round_trip(ctx: &EconomicContext<'_>) -> bool {
 
 /// Initiator net delta is zero in all assets (e.g. flash arbitrage).
 pub fn initiator_net_near_zero(ctx: &EconomicContext<'_>) -> bool {
-    ctx.token_deltas
-        .get(&ctx.initiator)
-        .map(|nets| nets.values().all(|n| *n == I256::ZERO))
-        .unwrap_or(true)
+    // token_deltas_by_address stores only non-zero entries, so "near zero in all assets"
+    // means the initiator has no net entries at all.
+    !ctx.token_deltas.contains_key(&ctx.initiator)
 }
 
 /// True when initiator has round-trip same asset and net ≈ 0 (capital cycle).
@@ -225,10 +232,11 @@ fn strategy_pattern_order() -> Vec<Box<dyn EconomicStrategyDetector>> {
         Box::new(LeverageLoopDetector),
         Box::new(LiquidityProvisionDetector),
         Box::new(LiquidityRemovalDetector),
-        Box::new(BorrowDetector),
-        Box::new(RepayDetector),
+        // Wrap/Unwrap must run before Borrow/Repay to avoid shadowing.
         Box::new(WrapDetector),
         Box::new(UnwrapDetector),
+        Box::new(BorrowDetector),
+        Box::new(RepayDetector),
         Box::new(OneSidedOutflowDetector),
         Box::new(SpotTradeDetector),
     ]
@@ -247,29 +255,49 @@ impl EconomicStrategyDetector for LiquidationDetector {
         let initiator_net_positive = initiator_net
             .map(|nets| nets.values().any(|n| *n > I256::ZERO))
             .unwrap_or(false);
-        let burn_from_other = ctx.primitives.iter().filter(|p| p.kind == PrimitiveKind::Burn).any(|p| {
-            p.involved_addresses.iter().any(|a| *a != ctx.initiator)
-        });
-        if burn_from_other && initiator_net_positive {
+        // Burn primitive has involved_addresses = [sender, ZERO]; only sender (first) can be "other".
+        let burn_from_other = ctx
+            .primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::Burn)
+            .any(|p| p.involved_addresses.first().map_or(false, |a| *a != ctx.initiator));
+        let global_exchanges = ctx.primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).count();
+        let is_relay = initiator_exchange_count(ctx) == 0 && global_exchanges >= 2;
+        if burn_from_other && initiator_net_positive && !is_relay {
             return Some(SemanticStrategy::Liquidation);
         }
         None
     }
 }
 
-/// FlashLoanLiquidation: Mint + Exchange + repayment (Burn); initiator profits. Label-free: no LendingProtocol check.
+/// FlashLoanLiquidation: Mint + Exchange + repayment (Burn from non-initiator); initiator profits.
+/// Requires burn_from_other (sender != initiator) so unwrap/repay with initiator burn don't match.
 struct FlashLoanLiquidationDetector;
 impl EconomicStrategyDetector for FlashLoanLiquidationDetector {
     fn detect(&self, ctx: &EconomicContext<'_>) -> Option<SemanticStrategy> {
         let has_mint = ctx.primitives.iter().any(|p| p.kind == PrimitiveKind::Mint);
         let has_exchange = ctx.primitives.iter().any(|p| p.kind == PrimitiveKind::Exchange);
         let has_burn = ctx.primitives.iter().any(|p| p.kind == PrimitiveKind::Burn);
+        let burn_from_non_initiator = ctx
+            .primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::Burn)
+            .any(|p| p.involved_addresses.first().map_or(false, |a| *a != ctx.initiator));
         let initiator_positive = ctx
             .token_deltas
             .get(&ctx.initiator)
             .map(|n| n.values().any(|v| *v > I256::ZERO))
             .unwrap_or(false);
-        if initiator_has_round_trip(ctx) && has_mint && has_exchange && has_burn && initiator_positive {
+        let global_exchanges = ctx.primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).count();
+        let is_relay = initiator_exchange_count(ctx) == 0 && global_exchanges >= 2;
+        if initiator_has_round_trip(ctx)
+            && has_mint
+            && has_exchange
+            && has_burn
+            && burn_from_non_initiator
+            && initiator_positive
+            && !is_relay
+        {
             return Some(SemanticStrategy::FlashLoanLiquidation);
         }
         None
@@ -335,8 +363,23 @@ impl EconomicStrategyDetector for ArbitrageDetector {
             .map(|nets| nets.values().filter(|n| *n != &I256::ZERO).count())
             .unwrap_or(0);
 
-        // Multi-exchange arbitrage: initiator involved in >= 2 Exchange primitives and net positive.
-        if initiator_exchanges >= 2 && initiator_net_positive {
+        // Cyclic capital flow: same asset appears as both initiator input (negative) and output (positive).
+        let route_has_cycle = initiator_net.map_or(false, |nets| {
+            let in_assets: HashSet<_> = nets
+                .iter()
+                .filter(|(_, n)| **n < I256::ZERO)
+                .map(|(a, _)| *a)
+                .collect();
+            let out_assets: HashSet<_> = nets
+                .iter()
+                .filter(|(_, n)| **n > I256::ZERO)
+                .map(|(a, _)| *a)
+                .collect();
+            !in_assets.is_disjoint(&out_assets)
+        });
+
+        // Multi-exchange arbitrage: >= 2 exchanges, net positive, and cyclic flow (not just multi-hop swap).
+        if initiator_exchanges >= 2 && initiator_net_positive && route_has_cycle {
             return Some(SemanticStrategy::Arbitrage);
         }
         // Triangular arbitrage: one Exchange + initiator RoundTrip (intermediate asset) + net positive.

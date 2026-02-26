@@ -109,9 +109,13 @@ fn infer_funding_strategy(
             .iter()
             .any(|m| m.recipient == initiator && m.asset == asset)
     };
-    let has_round_trip_primitive = ctx.primitives.iter().any(|p| {
-        p.kind == PrimitiveKind::RoundTripSameAsset && p.involved_addresses.contains(&initiator)
-    });
+    let has_round_trip_primitive_for_asset = |asset: AssetId| {
+        ctx.primitives.iter().any(|p| {
+            p.kind == PrimitiveKind::RoundTripSameAsset
+                && p.involved_addresses.contains(&initiator)
+                && p.involved_assets.contains(&asset)
+        })
+    };
 
     if round_trip_assets.is_empty() {
         let any_inflow = flow
@@ -135,7 +139,7 @@ fn infer_funding_strategy(
         .into_iter()
         .filter(|(asset, _, _)| {
             has_mint_to_initiator(*asset)
-                || has_round_trip_primitive
+                || has_round_trip_primitive_for_asset(*asset)
                 || has_lender_in_asset(*asset)
         })
         .collect();
@@ -342,14 +346,22 @@ fn infer_core_strategy(
         return CoreStrategy::Arbitrage;
     }
 
+    // Burn primitive has involved_addresses = [sender, ZERO]; only sender (first) can be "other".
     let burn_from_other = primitives.iter().any(|p| {
         p.kind == PrimitiveKind::Burn
-            && p.involved_addresses.iter().any(|a| *a != ctx.initiator)
+            && p.involved_addresses
+                .first()
+                .map_or(false, |a| *a != ctx.initiator)
     });
     let initiator_net_positive = initiator_nets
         .map(|m| m.values().any(|n| *n > I256::ZERO))
         .unwrap_or(false);
-    if burn_from_other && initiator_net_positive {
+    let initiator_exchanges = primitives.iter().filter(|p| {
+        p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&ctx.initiator)
+    }).count();
+    let global_exchanges = primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).count();
+    let is_relay = initiator_exchanges == 0 && global_exchanges >= 2;
+    if burn_from_other && initiator_net_positive && !is_relay {
         return CoreStrategy::Liquidation;
     }
 
