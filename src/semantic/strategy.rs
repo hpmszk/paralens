@@ -31,6 +31,29 @@ fn flow_actor(flow: &FlowState, primitives: &[Primitive]) -> Option<Address> {
     by_addr.into_iter().max_by_key(|(_, sum)| *sum).map(|(a, _)| a)
 }
 
+/// Find the economic conductor: the address that actively intermediates the most assets.
+/// Measured by the number of assets where the address has both gross_in > 0 AND gross_out > 0
+/// (bidirectional flow). Ties are broken by total gross volume. Excludes Address::ZERO.
+/// Used when tx.from is a passive recipient (e.g. MEV bot kickback to EOA).
+fn find_conductor(flow: &FlowState) -> Option<Address> {
+    let mut scores: HashMap<Address, (usize, U256)> = HashMap::new();
+    for ((addr, _), entry) in &flow.per_address_asset {
+        if *addr == Address::ZERO {
+            continue;
+        }
+        let e = scores.entry(*addr).or_insert((0, U256::ZERO));
+        if entry.gross_in > U256::ZERO && entry.gross_out > U256::ZERO {
+            e.0 += 1;
+        }
+        e.1 += entry.gross_in + entry.gross_out;
+    }
+    scores
+        .into_iter()
+        .filter(|(_, (bidir, _))| *bidir > 0)
+        .max_by_key(|(_, (bidir, gross))| (*bidir, *gross))
+        .map(|(addr, _)| addr)
+}
+
 /// Token deltas: per (address, asset) net. Grouped by address for downstream use.
 pub fn token_deltas_by_address(
     flow: &FlowState,
@@ -58,8 +81,14 @@ pub fn classify_semantic(
     transfers: Option<&[Transfer]>,
 ) -> SemanticClassification {
     let by_addr = token_deltas_by_address(flow);
-    let effective_initiator = if by_addr.contains_key(&initiator) {
+    let tx_from_has_outflow = flow
+        .per_address_asset
+        .iter()
+        .any(|((a, _), e)| *a == initiator && e.gross_out > U256::ZERO);
+    let effective_initiator = if tx_from_has_outflow {
         initiator
+    } else if by_addr.contains_key(&initiator) {
+        find_conductor(flow).unwrap_or(initiator)
     } else {
         flow_actor(flow, primitives).unwrap_or(initiator)
     };
@@ -102,7 +131,7 @@ mod tests {
 
     #[test]
     fn spot_trade_requires_single_exchange_two_assets_no_mint_burn() {
-        let initiator = Address::ZERO;
+        let initiator = Address::from([9u8; 20]);
         let asset_a = AssetId::NativeEth;
         let asset_b = AssetId::Erc20(Address::from([1u8; 20]));
         let mut per_address_asset = HashMap::new();
@@ -142,7 +171,7 @@ mod tests {
 
     #[test]
     fn spot_trade_rejected_with_mint() {
-        let initiator = Address::ZERO;
+        let initiator = Address::from([9u8; 20]);
         let asset_a = AssetId::NativeEth;
         let asset_b = AssetId::Erc20(Address::from([1u8; 20]));
         let mut per_address_asset = HashMap::new();

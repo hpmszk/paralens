@@ -43,7 +43,7 @@ pub fn detect_supply(primitives: &[Primitive]) -> SupplyEffect {
     } else if burn > 0 && flow > 0 {
         SupplyEffect::BurnAndFlow
     } else if mint > 0 && burn > 0 {
-        SupplyEffect::MintAndFlow
+        SupplyEffect::MintAndBurn
     } else {
         SupplyEffect::None
     }
@@ -106,13 +106,13 @@ mod tests {
     }
 
     #[test]
-    fn both_mint_burn_safe_default() {
+    fn both_mint_burn() {
         assert_eq!(
             detect_supply(&[
                 prim(PrimitiveKind::Mint),
                 prim(PrimitiveKind::Burn)
             ]),
-            SupplyEffect::MintAndFlow
+            SupplyEffect::MintAndBurn
         );
     }
 }
