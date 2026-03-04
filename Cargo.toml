@@ -12,6 +12,22 @@ path = "src/lib.rs"
 name = "wallet_query"
 path = "src/wallet_query.rs"
 
+[[bin]]
+name = "replay_audit"
+path = "src/bin/replay_audit.rs"
+
+[[bin]]
+name = "tx_benchmark_runner"
+path = "src/bin/tx_benchmark_runner.rs"
+
+[[bin]]
+name = "fetch_e2e_fixtures"
+path = "src/bin/fetch_e2e_fixtures.rs"
+
+[[bin]]
+name = "fetch_golden_fixtures"
+path = "src/bin/fetch_golden_fixtures.rs"
+
 [dependencies]
 anyhow = "1.0"
 env_logger = "0.11"
@@ -28,11 +44,14 @@ tiny-keccak = { version = "2", features = ["keccak"] }
 ahash = "0.8"
 alloy-primitives = "0.8"
 hypersync-format = "0.7"
+csv = "1.3"
 
 [features]
 default = []
 invariant_tests = []
 
 [dev-dependencies]
+csv = "1.3"
+hex = "0.4"
 proptest = "1.5"
 rand = "0.8"

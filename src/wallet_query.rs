@@ -6,8 +6,8 @@
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    classify_transaction, ingest, query::transaction_by_hash_query, run_with_primitives,
-    ExecutionOutcome, TxContext,
+    classify_transaction, ingest, query::transaction_by_hash_query, run_with_semantic,
+    CounterpartyRole, ExecutionOutcome, TxContext,
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
@@ -46,7 +46,9 @@ async fn main() -> anyhow::Result<()> {
 
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
     let is_contract_creation = raw.to.is_none();
-    let (outcome, gas, _movements, transfers, flow, primitives) = run_with_primitives(raw, None);
+
+    let (outcome, gas, _movements, transfers, flow, primitives, semantic) =
+        run_with_semantic(raw, None);
 
     println!("Tx: {}", tx_hash);
     println!(
@@ -151,6 +153,136 @@ async fn main() -> anyhow::Result<()> {
         ),
         paralens::TransactionClass::SystemOperation(k) => {
             println!("\nTransaction class: SystemOperation({:?})", k)
+        }
+    }
+
+    println!("\nLayer 6 — Semantic:");
+    println!("  primary_primitive: {:?}", semantic.primitive);
+    println!("  initiator: 0x{}", hex::encode(semantic.initiator.as_slice()));
+    if let Some(s) = semantic.semantic_strategy {
+        println!("  semantic_strategy: {:?}", s);
+    } else {
+        println!("  semantic_strategy: (none)");
+    }
+
+    let sr = &semantic.strategy_result;
+    println!("\n  --- SCORE v2 Multi-Activation Engine ---");
+    if let Some(ref primary) = sr.primary {
+        println!("  PRIMARY: {:?}  (score={}, threshold reached, activation_strength={})",
+            primary.strategy, primary.score, primary.activation_strength);
+    } else {
+        println!("  PRIMARY: (none — no strategy reached threshold)");
+    }
+
+    if sr.activated.len() > 1 {
+        let mut sorted: Vec<_> = sr.activated.iter().collect();
+        sorted.sort_by(|a, b| b.activation_strength.cmp(&a.activation_strength));
+        if let Some(runner_up) = sorted.get(1) {
+            let margin = sorted[0].activation_strength - runner_up.activation_strength;
+            println!("  RUNNER-UP: {:?}  (score={}, strength={}, margin={})",
+                runner_up.strategy, runner_up.score, runner_up.activation_strength, margin);
+        }
+    }
+
+    println!("  composite: {}  complexity: {:?}", sr.composite, sr.composite_complexity);
+    println!("  economic_meta:");
+    println!("    capital_source: {:?}", semantic.economic_meta.capital_source);
+    println!("    debt_lifecycle: {:?}", semantic.economic_meta.debt_lifecycle);
+    println!("    market_interaction: {:?}", semantic.economic_meta.market_interaction);
+    println!("    liquidity_interaction: {:?}", semantic.economic_meta.liquidity_interaction);
+
+    println!("\n  --- All 14 Scorer Results ---");
+    let mut all_sorted: Vec<_> = sr.all_scores.iter().collect();
+    all_sorted.sort_by(|a, b| b.score.cmp(&a.score));
+    for s in &all_sorted {
+        let status = if s.eligible { "ACTIVATED" } else { "below" };
+        println!("  [{:>9}] {:?}  score={:<4} threshold={:<3} strength={:<4}",
+            status, s.strategy, s.score, s.threshold, s.activation_strength);
+        for sig in &s.signal_details {
+            let mark = if sig.fired {
+                if sig.points >= 0 { "+" } else { "!" }
+            } else { " " };
+            let contribution = if sig.fired { sig.points } else { 0 };
+            println!("             {}  {:<42} {:>+4} pts  [{:?}]{}",
+                mark, sig.name, contribution, sig.tier,
+                if sig.fired { "" } else { "  (not fired)" });
+        }
+    }
+
+    if !semantic.counterparty_addresses.is_empty() {
+        println!("  counterparty_addresses: {}", semantic.counterparty_addresses.len());
+        for a in &semantic.counterparty_addresses {
+            println!("    0x{}", hex::encode(a.as_slice()));
+        }
+    }
+
+    let es = &semantic.economic_summary;
+    println!("\nLayer 6 — Economic summary:");
+    println!("  capital_cycle: {}", es.capital_cycle);
+    if !es.cycle_assets.is_empty() {
+        println!("  cycle_assets: {}", es.cycle_assets.len());
+        for a in &es.cycle_assets {
+            println!("    {}", asset_display(a));
+        }
+    }
+    println!("  value_conserved: {}", es.value_conserved);
+    if !es.asset_conversion_paths.is_empty() {
+        println!("  asset_conversion_paths: {}", es.asset_conversion_paths.len());
+        for (from, to) in &es.asset_conversion_paths {
+            println!("    {} -> {}", asset_display(from), asset_display(to));
+        }
+    }
+    if let Some((from, to)) = es.asset_transformation {
+        println!("  asset_transformation: {} -> {}", asset_display(&from), asset_display(&to));
+    }
+    if let Some(rec) = es.primary_recipient {
+        println!("  primary_recipient: 0x{}", hex::encode(rec.as_slice()));
+    }
+    if !es.counterparty_roles.is_empty() {
+        println!("  counterparty_roles: {}", es.counterparty_roles.len());
+        for (addr, role) in &es.counterparty_roles {
+            let role_str = match role {
+                CounterpartyRole::Relay => "Relay",
+                CounterpartyRole::Recipient => "Recipient",
+                CounterpartyRole::Source => "Source",
+                CounterpartyRole::TokenContract => "TokenContract",
+                CounterpartyRole::Transformer => "Transformer",
+            };
+            println!("    0x{} -> {}", hex::encode(addr.as_slice()), role_str);
+        }
+    }
+    if !es.initiator_net_delta.is_empty() {
+        println!("  initiator_net_delta: {}", es.initiator_net_delta.len());
+        for (asset, net) in &es.initiator_net_delta {
+            println!("    {} | {}", asset_display(asset), net);
+        }
+    }
+    if !es.supply_changes.is_empty() {
+        println!("  supply_changes: {}", es.supply_changes.len());
+        for (asset, delta) in &es.supply_changes {
+            println!("    {} | {}", asset_display(asset), delta);
+        }
+    }
+
+    let en = &semantic.economic_narrative;
+    println!("\nLayer 6 — Economic narrative:");
+    println!("  core_strategy: {:?}", en.strategy.core_strategy);
+    println!("  funding_strategy: {:?}", en.strategy.funding_strategy);
+    println!("  capital_model: borrowed_capital={} external_required={} atomic_closure={}",
+        en.strategy.capital_model.borrowed_capital,
+        en.strategy.capital_model.external_capital_required,
+        en.strategy.capital_model.atomic_closure);
+    println!("  supply_effect: {:?}", en.strategy.supply_effect);
+    if !en.route.is_empty() {
+        println!("  route: {} step(s)", en.route.len());
+        for s in &en.route {
+            println!("    {} -> {}", asset_display(&s.input_asset), asset_display(&s.output_asset));
+        }
+    }
+    if !en.profit.is_empty() {
+        println!("  profit: {} asset(s)", en.profit.len());
+        for p in &en.profit {
+            println!("    {} | {}", asset_display(&p.asset), p.amount);
         }
     }
 

@@ -40,4 +40,10 @@ impl GasAccounting {
             burned_base_fee,
         }
     }
+
+    /// Total cost to the gas payer: miner reward + burned base fee.
+    /// Use this to adjust PnL: initiator net in NativeEth minus total_cost() for true after-gas profit.
+    pub fn total_cost(&self) -> U256 {
+        self.miner_reward.saturating_add(self.burned_base_fee)
+    }
 }
