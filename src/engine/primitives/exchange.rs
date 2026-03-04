@@ -1,20 +1,44 @@
-//! Exchange: address A has ≥1 asset with net > 0 and ≥1 with net < 0; each asset is purely
-//! inbound OR purely outbound (gross_in > 0 XOR gross_out > 0). Excludes round-trips and mixed flows.
+//! Exchange: address A has ≥1 asset with net > 0 and ≥1 with net < 0; each asset is primarily
+//! inbound or primarily outbound (95% majority). net == 0 is excluded (no Exchange).
 
 use std::collections::HashSet;
 
-use alloy_primitives::Address;
+use alloy_primitives::{Address, U256};
 
 use crate::engine::flow::FlowState;
 use crate::engine::primitives::types::{Primitive, PrimitiveKind, TransferRef};
 use crate::engine::reconstruction::AssetId;
 use crate::engine::transfers::Transfer;
 
-fn asset_pure_in_or_out(entry: &crate::engine::flow::FlowEntry) -> bool {
-    let zero = alloy_primitives::U256::ZERO;
-    let has_in = entry.gross_in > zero;
-    let has_out = entry.gross_out > zero;
-    has_in != has_out
+/// Majority ratio in percent (95): allow small counter-flows (refunds, dust).
+const EXCHANGE_MAJORITY_PERCENT: u32 = 95;
+
+/// Primarily outbound: net < 0 and gross_out >= 95% of gross_in (or gross_in == 0).
+fn primarily_outbound(entry: &crate::engine::flow::FlowEntry) -> bool {
+    if entry.net >= alloy_primitives::I256::ZERO {
+        return false;
+    }
+    let zero = U256::ZERO;
+    if entry.gross_in == zero {
+        return true;
+    }
+    entry.gross_out * U256::from(100) >= entry.gross_in * U256::from(EXCHANGE_MAJORITY_PERCENT)
+}
+
+/// Primarily inbound: net > 0 and gross_in >= 95% of gross_out (or gross_out == 0).
+fn primarily_inbound(entry: &crate::engine::flow::FlowEntry) -> bool {
+    if entry.net <= alloy_primitives::I256::ZERO {
+        return false;
+    }
+    let zero = U256::ZERO;
+    if entry.gross_out == zero {
+        return true;
+    }
+    entry.gross_in * U256::from(100) >= entry.gross_out * U256::from(EXCHANGE_MAJORITY_PERCENT)
+}
+
+fn asset_primarily_in_or_out(entry: &crate::engine::flow::FlowEntry) -> bool {
+    primarily_inbound(entry) || primarily_outbound(entry)
 }
 
 /// For address A: S_pos = assets with net > 0, S_neg = assets with net < 0. Exchange requires
@@ -34,7 +58,7 @@ pub fn detect(
         if entry.net == alloy_primitives::I256::ZERO {
             continue;
         }
-        if !asset_pure_in_or_out(entry) {
+        if !asset_primarily_in_or_out(entry) {
             continue;
         }
         by_addr

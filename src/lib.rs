@@ -1,8 +1,9 @@
-//! Paralens: deterministic L1–L3 value-flow engine.
+//! Paralens: deterministic L1–L6 value-flow and semantic engine.
 
 pub mod engine;
 pub mod ingest;
 pub mod query;
+pub mod semantic;
 pub mod stratergy_topology;
 
 pub use engine::{
@@ -16,6 +17,46 @@ pub use ingest::{
     HypersyncTxBundle,
 };
 pub use query::{transaction_by_hash_query, traces_for_block_range_query, wallet_enrichment_query};
+pub use semantic::{
+    build_economic_context, build_economic_narrative, build_economic_summary, classify_semantic,
+    infer_strategy_from_economic, token_deltas_by_address, BurnEvent, CounterpartyRole,
+    CapitalModel, CoreStrategy, EconomicContext, EconomicNarrative, EconomicSummary,
+    EconomicStrategyDetector, FundingStrategy, MintEvent, NarrativeSupplyEffect, ProfitSummary,
+    RouteStep, SemanticClassification, SemanticStrategy, StrategyDimensions,
+    // SCORE v2 types
+    ActivatedStrategy, CapitalSource, CapitalSourceKind, CompositeComplexity, DebtLifecycle,
+    EconomicMeta, LiquidityInteraction, MarketInteraction, ScorerConfig, ScoringContext,
+    SignalResult, SignalTier, StrategyResult, StrategyScore, StrategyScorer,
+};
+
+/// Run the full pipeline through Layer 6A: L0–L4 plus semantic classification (no registry).
+pub fn run_with_semantic(
+    raw: RawTransaction,
+    config: Option<&EngineConfig>,
+) -> (
+    ExecutionOutcome,
+    GasAccounting,
+    Vec<Movement>,
+    Vec<Transfer>,
+    FlowState,
+    Vec<Primitive>,
+    SemanticClassification,
+) {
+    let initiator = raw.from;
+    let (outcome, gas, movements, transfers, flow, primitives) =
+        run_with_primitives(raw, config);
+    let semantic = classify_semantic(&flow, &primitives, initiator, Some(&transfers));
+    (
+        outcome,
+        gas,
+        movements,
+        transfers,
+        flow,
+        primitives,
+        semantic,
+    )
+}
+
 pub use stratergy_topology::{
     classify as classify_strategy,
     classify_system, classify_transaction, compute_metadata, is_system_operation,

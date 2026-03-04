@@ -1,0 +1,664 @@
+//! Run the semantic engine on benchmark CSV tx hashes (label-free discovery).
+//!
+//! Reads CSVs with columns: tx_hash, chain, protocol_hint, notes.
+//! For each tx_hash: fetches (or replays from JSON), runs run_with_semantic, records
+//! inferred strategy and narrative. Does not use Dune/Flipside labels for classification.
+//!
+//! Usage (fetch from HyperSync; requires ENVIO_API_TOKEN):
+//!   cargo run --bin tx_benchmark_runner -- --input tests/fixtures/semantic_benchmarks/flashloan_sample.csv
+//!   cargo run --bin tx_benchmark_runner -- --input flashloan_sample.csv --report csv
+//!
+//! Usage (replay from existing JSON fixture; no network):
+//!   cargo run --bin tx_benchmark_runner -- --input flashloan_sample.csv --replay tests/fixtures/replay/txs.json
+//!
+//! Optional manifest (per-tx expected strategy overrides):
+//!   cargo run --bin tx_benchmark_runner -- --input flashloan_sample.csv --manifest tests/fixtures/semantic_benchmarks/manifests/expected_strategy.json
+
+use hypersync_client::Client;
+use paralens::{
+    ingest,
+    query::transaction_by_hash_query,
+    run_with_semantic,
+    ExecutionOutcome, FundingStrategy,
+};
+use std::collections::HashMap;
+use std::path::Path;
+
+const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
+
+/// One row from the benchmark CSV (minimal schema). chain/protocol_hint/notes are for debugging only.
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+struct BenchmarkRow {
+    tx_hash: String,
+    chain: Option<String>,
+    protocol_hint: Option<String>,
+    notes: Option<String>,
+}
+
+/// Normalize hash to 0x-prefixed lowercase for lookup.
+fn normalize_hash(h: &str) -> String {
+    let h = h.trim().trim_start_matches("0x");
+    if h.len() >= 64 {
+        format!("0x{}", h.to_lowercase())
+    } else {
+        format!("0x{}", h)
+    }
+}
+
+fn load_benchmark_csv(path: &Path) -> Vec<BenchmarkRow> {
+    let mut rdr = match csv::Reader::from_path(path) {
+        Ok(r) => r,
+        Err(_) => return vec![],
+    };
+    let mut rows = Vec::new();
+    for result in rdr.deserialize() {
+        let record: HashMap<String, String> = match result {
+            Ok(r) => r,
+            Err(_) => continue,
+        };
+        let tx_hash = record
+            .get("tx_hash")
+            .map(|s| normalize_hash(s))
+            .filter(|s| s.len() >= 66);
+        let tx_hash = match tx_hash {
+            Some(h) => h,
+            None => continue,
+        };
+        rows.push(BenchmarkRow {
+            tx_hash,
+            chain: record.get("chain").filter(|s| !s.is_empty()).cloned(),
+            protocol_hint: record.get("protocol_hint").filter(|s| !s.is_empty()).cloned(),
+            notes: record.get("notes").filter(|s| !s.is_empty()).cloned(),
+        });
+    }
+    rows
+}
+
+/// Expected strategy from manifest (optional fields).
+#[derive(Debug, Clone, serde::Deserialize)]
+struct ExpectedStrategy {
+    #[serde(rename = "semantic_strategy")]
+    pub semantic_strategy: Option<String>,
+    #[serde(rename = "core_strategy")]
+    pub core_strategy: Option<String>,
+    #[serde(rename = "funding")]
+    pub funding: Option<String>,
+}
+
+fn load_manifest(path: &Path) -> HashMap<String, ExpectedStrategy> {
+    let content = match std::fs::read_to_string(path) {
+        Ok(c) => c,
+        Err(_) => return HashMap::new(),
+    };
+    let map: HashMap<String, ExpectedStrategy> = match serde_json::from_str(&content) {
+        Ok(m) => m,
+        Err(_) => return HashMap::new(),
+    };
+    map.into_iter()
+        .map(|(k, v)| (normalize_hash(&k), v))
+        .collect()
+}
+
+#[derive(Debug, Clone)]
+struct BenchmarkResult {
+    tx_hash: String,
+    expected_semantic: Option<String>,
+    expected_core: Option<String>,
+    expected_funding: Option<String>,
+    outcome: String,
+    transfer_count: usize,
+    primitive_kinds: Vec<String>,
+    semantic_strategy: Option<String>,
+    core_strategy: String,
+    funding: String,
+    conservation_warnings: usize,
+    status: String,
+    error: Option<String>,
+    activation_strength: Option<i32>,
+    runner_up: Option<String>,
+    runner_up_strength: Option<i32>,
+    margin: Option<i32>,
+    activated_count: usize,
+    composite: bool,
+}
+
+fn run_one(
+    raw: &paralens::engine::RawTransaction,
+    expected_semantic: Option<&str>,
+    expected_core: Option<&str>,
+    expected_funding: Option<&str>,
+) -> BenchmarkResult {
+    let hash_hex = format!("0x{}", hex::encode(raw.hash.0));
+    let (outcome, _gas, _movements, transfers, flow, primitives, semantic) =
+        run_with_semantic(raw.clone(), None);
+
+    let outcome_str = match outcome {
+        ExecutionOutcome::Success { .. } => "Success",
+        ExecutionOutcome::Reverted { .. } => "Reverted",
+    };
+    let primitive_kinds: Vec<String> = primitives
+        .iter()
+        .map(|p| format!("{:?}", p.kind))
+        .collect();
+    let semantic_strategy = semantic.semantic_strategy.map(|s| format!("{:?}", s));
+    let core_strategy = format!("{:?}", semantic.economic_narrative.strategy.core_strategy);
+    let funding = match &semantic.economic_narrative.strategy.funding_strategy {
+        FundingStrategy::None => "None",
+        FundingStrategy::FlashLoan { .. } => "FlashLoan",
+        FundingStrategy::PreFunded => "PreFunded",
+        FundingStrategy::Mixed => "Mixed",
+    }
+    .to_string();
+    let conservation_warnings = flow.conservation_warnings.len();
+
+    let sr = &semantic.strategy_result;
+    let activation_strength = sr.primary.as_ref().map(|a| a.activation_strength);
+    let mut sorted_activated: Vec<_> = sr.activated.iter().collect();
+    sorted_activated.sort_by(|a, b| b.activation_strength.cmp(&a.activation_strength));
+    let runner_up = sorted_activated.get(1).map(|a| format!("{:?}", a.strategy));
+    let runner_up_strength = sorted_activated.get(1).map(|a| a.activation_strength);
+    let margin = match (activation_strength, runner_up_strength) {
+        (Some(p), Some(r)) => Some(p - r),
+        _ => None,
+    };
+    let activated_count = sr.activated.len();
+    let composite = sr.composite;
+
+    let status = match (expected_semantic, expected_core, expected_funding) {
+        (None, None, None) => "OK",
+        _ => {
+            let sem_ok = expected_semantic
+                .map(|e| semantic_strategy.as_deref().unwrap_or("") == e)
+                .unwrap_or(true);
+            let core_ok = expected_core
+                .map(|e| core_strategy == e)
+                .unwrap_or(true);
+            let fund_ok = expected_funding
+                .map(|e| funding == e)
+                .unwrap_or(true);
+            if sem_ok && core_ok && fund_ok {
+                "OK"
+            } else {
+                "MISMATCH"
+            }
+        }
+    };
+
+    BenchmarkResult {
+        tx_hash: hash_hex,
+        expected_semantic: expected_semantic.map(String::from),
+        expected_core: expected_core.map(String::from),
+        expected_funding: expected_funding.map(String::from),
+        outcome: outcome_str.to_string(),
+        transfer_count: transfers.len(),
+        primitive_kinds,
+        semantic_strategy,
+        core_strategy,
+        funding,
+        conservation_warnings,
+        status: status.to_string(),
+        error: None,
+        activation_strength,
+        runner_up,
+        runner_up_strength,
+        margin,
+        activated_count,
+        composite,
+    }
+}
+
+fn error_result(
+    tx_hash: String,
+    expected_semantic: Option<String>,
+    expected_core: Option<String>,
+    expected_funding: Option<String>,
+    error: String,
+) -> BenchmarkResult {
+    BenchmarkResult {
+        tx_hash,
+        expected_semantic,
+        expected_core,
+        expected_funding,
+        outcome: "?".to_string(),
+        transfer_count: 0,
+        primitive_kinds: vec![],
+        semantic_strategy: None,
+        core_strategy: "?".to_string(),
+        funding: "?".to_string(),
+        conservation_warnings: 0,
+        status: "ERROR".to_string(),
+        error: Some(error),
+        activation_strength: None,
+        runner_up: None,
+        runner_up_strength: None,
+        margin: None,
+        activated_count: 0,
+        composite: false,
+    }
+}
+
+async fn fetch_one(
+    client: &Client,
+    hash: &str,
+    expected_semantic: Option<&str>,
+    expected_core: Option<&str>,
+    expected_funding: Option<&str>,
+) -> BenchmarkResult {
+    let query = match transaction_by_hash_query(hash) {
+        Ok(q) => q,
+        Err(e) => {
+            return error_result(
+                hash.to_string(),
+                expected_semantic.map(String::from),
+                expected_core.map(String::from),
+                expected_funding.map(String::from),
+                format!("query: {}", e),
+            );
+        }
+    };
+    let response = match client.get(&query).await {
+        Ok(r) => r,
+        Err(e) => {
+            return error_result(
+                hash.to_string(),
+                expected_semantic.map(String::from),
+                expected_core.map(String::from),
+                expected_funding.map(String::from),
+                format!("fetch: {}", e),
+            );
+        }
+    };
+    let bundle = match ingest::bundle_from_response(&response, hash) {
+        Some(b) => b,
+        None => {
+            return error_result(
+                hash.to_string(),
+                expected_semantic.map(String::from),
+                expected_core.map(String::from),
+                expected_funding.map(String::from),
+                "tx not in response".to_string(),
+            );
+        }
+    };
+    let raw = match ingest::raw_transaction_from_bundle(&bundle) {
+        Ok(r) => r,
+        Err(e) => {
+            return error_result(
+                hash.to_string(),
+                expected_semantic.map(String::from),
+                expected_core.map(String::from),
+                expected_funding.map(String::from),
+                format!("boundary: {}", e),
+            );
+        }
+    };
+
+    run_one(
+        &raw,
+        expected_semantic,
+        expected_core,
+        expected_funding,
+    )
+}
+
+fn print_report_csv(rows: &[BenchmarkResult]) {
+    println!(
+        "tx_hash,expected_semantic,expected_core,expected_funding,outcome,transfer_count,primitives,\
+         semantic_strategy,core_strategy,funding,conservation_warnings,status,error,\
+         activation_strength,runner_up,runner_up_strength,margin,activated_count,composite"
+    );
+    for r in rows {
+        let expected_sem = r.expected_semantic.as_deref().unwrap_or("");
+        let expected_core = r.expected_core.as_deref().unwrap_or("");
+        let expected_fund = r.expected_funding.as_deref().unwrap_or("");
+        let prims = r.primitive_kinds.join(";");
+        let sem = r.semantic_strategy.as_deref().unwrap_or("");
+        let error = r.error.as_deref().unwrap_or("");
+        let act_str = r.activation_strength.map(|v| v.to_string()).unwrap_or_default();
+        let ru = r.runner_up.as_deref().unwrap_or("");
+        let ru_str = r.runner_up_strength.map(|v| v.to_string()).unwrap_or_default();
+        let margin_str = r.margin.map(|v| v.to_string()).unwrap_or_default();
+        println!(
+            "{},{},{},{},{},{},\"{}\",\"{}\",\"{}\",\"{}\",{},{},\"{}\",{},\"{}\",{},{},{},{}",
+            r.tx_hash,
+            expected_sem,
+            expected_core,
+            expected_fund,
+            r.outcome,
+            r.transfer_count,
+            prims,
+            sem,
+            r.core_strategy,
+            r.funding,
+            r.conservation_warnings,
+            r.status,
+            error,
+            act_str,
+            ru,
+            ru_str,
+            margin_str,
+            r.activated_count,
+            r.composite,
+        );
+    }
+}
+
+fn print_report_human(rows: &[BenchmarkResult]) {
+    for r in rows {
+        println!("--- {}", r.tx_hash);
+        if r.expected_semantic.is_some() || r.expected_core.is_some() || r.expected_funding.is_some() {
+            println!(
+                "  expected: semantic={:?} core={:?} funding={:?}",
+                r.expected_semantic, r.expected_core, r.expected_funding
+            );
+        }
+        println!("  outcome: {}", r.outcome);
+        println!("  transfers: {}", r.transfer_count);
+        println!("  primitives: {:?}", r.primitive_kinds);
+        println!("  semantic_strategy: {}", r.semantic_strategy.as_deref().unwrap_or("(none)"));
+        println!("  core_strategy: {}", r.core_strategy);
+        println!("  funding: {}", r.funding);
+        println!("  conservation_warnings: {}", r.conservation_warnings);
+        println!(
+            "  activation_strength: {}",
+            r.activation_strength.map(|v| v.to_string()).unwrap_or_else(|| "(none)".to_string())
+        );
+        if let Some(ru) = &r.runner_up {
+            println!("  runner_up: {} (strength={})", ru,
+                r.runner_up_strength.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string()));
+        }
+        if let Some(m) = r.margin {
+            println!("  margin: {}", m);
+        }
+        println!("  activated_count: {}", r.activated_count);
+        println!("  composite: {}", r.composite);
+        println!("  status: {}", r.status);
+        if let Some(e) = &r.error {
+            println!("  error: {}", e);
+        }
+        println!();
+    }
+    let ok = rows.iter().filter(|r| r.status == "OK").count();
+    let mismatch = rows.iter().filter(|r| r.status == "MISMATCH").count();
+    let err = rows.iter().filter(|r| r.status == "ERROR").count();
+    println!("Summary: OK={} MISMATCH={} ERROR={}", ok, mismatch, err);
+}
+
+// Reuse replay fixture types and conversion from replay_audit (inline minimal copy for independence).
+#[derive(serde::Deserialize)]
+struct ReplayTxSchema {
+    hash: String,
+    block_number: u64,
+    tx_index: u32,
+    from: String,
+    to: Option<String>,
+    value: String,
+    gas_used: String,
+    effective_gas_price: String,
+    base_fee: Option<String>,
+    status: u8,
+    logs: Vec<ReplayLogSchema>,
+    traces: Vec<ReplayTraceSchema>,
+}
+
+#[derive(serde::Deserialize)]
+struct ReplayLogSchema {
+    address: String,
+    topics: Vec<String>,
+    data: String,
+    log_index: u32,
+}
+
+#[derive(serde::Deserialize)]
+struct ReplayTraceSchema {
+    from: String,
+    to: Option<String>,
+    value: String,
+    trace_address: Vec<u32>,
+    error: Option<String>,
+    trace_type: Option<String>,
+    call_type: Option<String>,
+    created_address: Option<String>,
+}
+
+fn hex_to_bytes(s: &str) -> Vec<u8> {
+    let s = s.trim_start_matches("0x");
+    hex::decode(s).unwrap_or_default()
+}
+
+fn replay_tx_to_raw(r: &ReplayTxSchema) -> paralens::engine::RawTransaction {
+    use alloy_primitives::{Address, B256, U256};
+    use paralens::engine::{RawLog, RawTrace, RawTransaction};
+
+    fn to_b256(s: &str) -> B256 {
+        let b = hex_to_bytes(s);
+        if b.len() >= 32 {
+            B256::from_slice(&b[b.len() - 32..])
+        } else {
+            B256::ZERO
+        }
+    }
+    fn to_addr(s: &str) -> Address {
+        let b = hex_to_bytes(s);
+        if b.len() >= 20 {
+            Address::from_slice(&b[b.len() - 20..])
+        } else {
+            Address::ZERO
+        }
+    }
+    fn to_u256(s: &str) -> U256 {
+        let b = hex_to_bytes(s);
+        if b.is_empty() {
+            return U256::ZERO;
+        }
+        let b = if b.len() > 32 { &b[b.len() - 32..] } else { b.as_slice() };
+        U256::from_be_slice(b)
+    }
+    fn to_topic(s: &str) -> [u8; 32] {
+        let b = hex_to_bytes(s);
+        let mut out = [0u8; 32];
+        if b.len() >= 32 {
+            out.copy_from_slice(&b[b.len() - 32..]);
+        } else if !b.is_empty() {
+            out[32 - b.len()..].copy_from_slice(&b);
+        }
+        out
+    }
+
+    let mut raw_logs: Vec<RawLog> = r
+        .logs
+        .iter()
+        .map(|l| RawLog {
+            address: to_addr(&l.address),
+            topics: l.topics.iter().map(|t| to_topic(t)).collect(),
+            data: hex_to_bytes(&l.data),
+            log_index: l.log_index,
+        })
+        .collect();
+    raw_logs.sort_by_key(|l| l.log_index);
+
+    let mut raw_traces: Vec<RawTrace> = r
+        .traces
+        .iter()
+        .map(|t| RawTrace {
+            from: to_addr(&t.from),
+            to: t.to.as_deref().map(|s| to_addr(s)),
+            value: to_u256(&t.value),
+            trace_address: t.trace_address.clone(),
+            error: t.error.clone(),
+            trace_type: t.trace_type.clone(),
+            call_type: t.call_type.clone(),
+            created_address: t.created_address.as_deref().map(|s| to_addr(s)),
+        })
+        .collect();
+    raw_traces.sort_by(|a, b| {
+        use std::cmp::Ordering;
+        let n = a.trace_address.len().min(b.trace_address.len());
+        for i in 0..n {
+            match a.trace_address[i].cmp(&b.trace_address[i]) {
+                Ordering::Equal => {}
+                o => return o,
+            }
+        }
+        a.trace_address.len().cmp(&b.trace_address.len())
+    });
+
+    RawTransaction {
+        hash: to_b256(&r.hash),
+        block_number: r.block_number,
+        tx_index: r.tx_index,
+        from: to_addr(&r.from),
+        to: r.to.as_deref().map(|s| to_addr(s)),
+        value: to_u256(&r.value),
+        gas_used: to_u256(&r.gas_used),
+        effective_gas_price: to_u256(&r.effective_gas_price),
+        base_fee: r.base_fee.as_deref().map(|s| to_u256(s)),
+        status: r.status,
+        logs: raw_logs,
+        traces: raw_traces,
+    }
+}
+
+fn load_replay_fixture(path: &Path) -> HashMap<String, paralens::engine::RawTransaction> {
+    let content = match std::fs::read_to_string(path) {
+        Ok(c) => c,
+        Err(_) => return HashMap::new(),
+    };
+    let entries: Vec<ReplayTxSchema> = match serde_json::from_str(&content) {
+        Ok(e) => e,
+        Err(_) => return HashMap::new(),
+    };
+    entries
+        .into_iter()
+        .map(|r| {
+            let raw = replay_tx_to_raw(&r);
+            let hash = format!("0x{}", hex::encode(raw.hash.0));
+            (normalize_hash(&hash), raw)
+        })
+        .collect()
+}
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    env_logger::init();
+
+    let mut args = std::env::args().skip(1);
+    let mut input_path: Option<std::path::PathBuf> = None;
+    let mut replay_path: Option<std::path::PathBuf> = None;
+    let mut manifest_path: Option<std::path::PathBuf> = None;
+    let mut report = "human".to_string();
+
+    while let Some(a) = args.next() {
+        if a == "--input" {
+            if let Some(p) = args.next() {
+                input_path = Some(std::path::PathBuf::from(p));
+            }
+        } else if a == "--replay" {
+            if let Some(p) = args.next() {
+                replay_path = Some(std::path::PathBuf::from(p));
+            }
+        } else if a == "--manifest" {
+            if let Some(p) = args.next() {
+                manifest_path = Some(std::path::PathBuf::from(p));
+            }
+        } else if a == "--report" {
+            if let Some(r) = args.next() {
+                report = r;
+            }
+        }
+    }
+
+    let path = match &input_path {
+        Some(p) => p.clone(),
+        None => {
+            let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
+            std::path::PathBuf::from(manifest).join("tests/fixtures/semantic_benchmarks/flashloan_sample.csv")
+        }
+    };
+
+    let rows = load_benchmark_csv(&path);
+    if rows.is_empty() {
+        eprintln!(
+            "No rows in {} (or file missing). CSV must have tx_hash column.",
+            path.display()
+        );
+        std::process::exit(1);
+    }
+
+    let manifest = manifest_path
+        .as_ref()
+        .map(|p| load_manifest(p))
+        .unwrap_or_default();
+
+    let mut results = Vec::new();
+
+    if let Some(replay) = replay_path {
+        let replay_path_resolved = if replay.is_absolute() {
+            replay
+        } else {
+            let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
+            std::path::PathBuf::from(manifest_dir).join(replay)
+        };
+        let by_hash = load_replay_fixture(&replay_path_resolved);
+        eprintln!(
+            "Benchmark: {} rows from CSV, replay from {} ({} txs loaded)",
+            rows.len(),
+            replay_path_resolved.display(),
+            by_hash.len()
+        );
+        for row in &rows {
+            let raw = match by_hash.get(&row.tx_hash) {
+                Some(r) => r,
+                None => {
+                    results.push(error_result(
+                        row.tx_hash.clone(),
+                        None,
+                        None,
+                        None,
+                        "tx not in replay fixture".to_string(),
+                    ));
+                    continue;
+                }
+            };
+            let exp = manifest.get(&row.tx_hash);
+            let r = run_one(
+                raw,
+                exp.and_then(|e| e.semantic_strategy.as_deref()),
+                exp.and_then(|e| e.core_strategy.as_deref()),
+                exp.and_then(|e| e.funding.as_deref()),
+            );
+            results.push(r);
+        }
+    } else {
+        let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
+            anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens, or use --replay <json> for offline run.")
+        })?;
+        let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+        let client = Client::builder()
+            .url(&url)
+            .api_token(api_token)
+            .build()?;
+        eprintln!("Benchmark: {} rows from {}, fetching via HyperSync", rows.len(), path.display());
+        for row in &rows {
+            let exp = manifest.get(&row.tx_hash);
+            let r = fetch_one(
+                &client,
+                &row.tx_hash,
+                exp.and_then(|e| e.semantic_strategy.as_deref()),
+                exp.and_then(|e| e.core_strategy.as_deref()),
+                exp.and_then(|e| e.funding.as_deref()),
+            )
+            .await;
+            results.push(r);
+        }
+    }
+
+    if report.eq_ignore_ascii_case("csv") {
+        print_report_csv(&results);
+    } else {
+        print_report_human(&results);
+    }
+
+    Ok(())
+}

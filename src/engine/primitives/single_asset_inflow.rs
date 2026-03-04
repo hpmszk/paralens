@@ -37,7 +37,9 @@ pub fn detect(
         let transfer_refs: Vec<TransferRef> = transfers
             .iter()
             .enumerate()
-            .filter(|(ix, t)| !claimed.contains(ix) && t.to == addr && t.asset == asset)
+            .filter(|(ix, t)| {
+                !claimed.contains(ix) && t.from != t.to && t.to == addr && t.asset == asset
+            })
             .map(|(ix, _)| TransferRef(ix))
             .collect();
         if transfer_refs.is_empty() {

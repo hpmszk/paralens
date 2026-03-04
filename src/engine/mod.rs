@@ -70,6 +70,7 @@ pub fn run_with_primitives(
             .map(|&i| transfers[i].clone())
             .collect();
         let mut prims = detect_all(&flow, &subset, config);
+        prims = primitives::merge_exchange_paths(&flow, prims);
         for p in &mut prims {
             for r in &mut p.transfer_refs {
                 r.0 = component[r.0];

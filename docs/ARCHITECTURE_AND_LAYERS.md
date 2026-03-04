@@ -1,5 +1,7 @@
 # Paralens: Architecture, Layers, and Invariants
 
+> **Full spec:** For every layer, every invariant, and the current primitive and L6 strategy rules, see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+
 ## What this project does
 
 **Paralens** is a **deterministic value-flow engine** for Ethereum transactions. It:

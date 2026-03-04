@@ -38,7 +38,7 @@ This document is the single source of truth for what each layer guarantees, its 
 
 **Assumptions:** ERC20 Transfer has 3+ topics and 32-byte amount in data. No fee-on-transfer inference unless explicitly added (see limitations). NFT/ERC721 not yet parsed (see issue #30).
 
-**Limitations:** Fee-on-transfer tokens: we use log amounts as-is; if the chain emits only one Transfer (sender→receiver, sent amount), the fee burn is not represented unless the contract emits a separate Transfer to zero. Selfdestruct: recipient must appear in trace fields we map to `to`.
+**Limitations:** Fee-on-transfer tokens: we use log amounts as-is; if the chain emits only one Transfer (sender→receiver, sent amount), the fee burn is not represented unless the contract emits a separate Transfer to zero. Recipient flow can be overstated; net asset delta per counterparty is not preserved for that recipient. See [LIMITATIONS.md](LIMITATIONS.md). Selfdestruct: recipient must appear in trace fields we map to `to`.
 
 ---
 
@@ -81,7 +81,9 @@ This document is the single source of truth for what each layer guarantees, its 
 
 **Processing order:** Mint → Burn → MultiAssetInflow → MultiAssetOutflow → SingleAssetInflow → SingleAssetOutflow → Exchange → RoundTripSameAsset; then any unclaimed transfer indices go into one Unclassified primitive.
 
-**Limitations:** Primitives are currently defined by per-(address, asset) net/gross only. They do not use transfer-graph connectivity (parallel independent behaviors at the same address can be merged into one primitive). Path topology (multi-hop, routers) and cycle splitting are not yet represented (see issues #31, #32).
+**Exchange merge:** Exchange primitives that are path-connected through net-zero (relay) addresses are merged into one primitive per swap path (e.g. multi-hop I→R→Pool→R→I yields one Exchange).
+
+**Limitations:** Primitives are currently defined by per-(address, asset) net/gross only. They do not use transfer-graph connectivity (parallel independent behaviors at the same address can be merged into one primitive). Path topology (multi-hop, routers) and cycle splitting are not yet represented (see issues #31, #32). **Gas:** L3 flow is pre-gas; gas is metadata only. Reported PnL must add gas cost externally. See [LIMITATIONS.md](LIMITATIONS.md).
 
 ---
 
