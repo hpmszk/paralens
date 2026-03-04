@@ -1,0 +1,112 @@
+//! Layer 7 — Valuation & PnL output types.
+
+use alloy_primitives::I256;
+use crate::engine::AssetId;
+
+/// Per-asset valuation method: *how* the price was determined.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ValuationMethod {
+    StableCoinPeg,
+    DirectOracle,
+    DexTwap,
+    WrappedParity,
+    DerivedFromPair,
+    LpSumOfDeposits,
+    IlliquidEstimate,
+    Unpriced,
+}
+
+/// Per-asset price data source: *where* the price came from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum PriceSource {
+    ChainlinkFeed,
+    UniswapV3Twap,
+    UniswapV2Reserves,
+    StablePeg,
+    WrappedParity,
+    Derived,
+    LpDecomposition,
+    None,
+}
+
+/// Qualitative confidence tier derived from the quantitative score.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ConfidenceTier {
+    /// score >= 0.8
+    High,
+    /// score >= 0.5
+    Medium,
+    /// score > 0.0
+    Low,
+    /// score == 0.0 (unpriced)
+    None,
+}
+
+/// Quantitative valuation confidence for a `TransactionPnL`.
+/// `score` is computed from per-asset confidences; `tier` is derived from it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ValuationConfidence {
+    pub score: f64,
+    pub tier: ConfidenceTier,
+}
+
+impl ValuationConfidence {
+    pub fn from_score(score: f64) -> Self {
+        let tier = if score >= 0.8 {
+            ConfidenceTier::High
+        } else if score >= 0.5 {
+            ConfidenceTier::Medium
+        } else if score > 0.0 {
+            ConfidenceTier::Low
+        } else {
+            ConfidenceTier::None
+        };
+        Self { score, tier }
+    }
+}
+
+/// Per-asset breakdown within a transaction PnL.
+#[derive(Clone, Debug, PartialEq)]
+pub struct AssetPnL {
+    pub asset: AssetId,
+    pub net_amount: I256,
+    pub decimals: u8,
+    pub price_used: f64,
+    pub usd_value: f64,
+    pub valuation_method: ValuationMethod,
+    pub price_source: PriceSource,
+    pub confidence: f64,
+}
+
+/// Intermediate result from strategy-specific PnL rules.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StrategyPnLResult {
+    pub realized_pnl_usd: f64,
+    pub unrealized_pnl_usd: f64,
+    pub contains_open_exposure: bool,
+    pub contains_new_debt: bool,
+}
+
+/// Top-level Layer 7 output for a single transaction.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TransactionPnL {
+    pub block_number: u64,
+    pub block_timestamp: u64,
+
+    /// Pure accounting delta: sum of all per-asset USD net changes.
+    pub net_balance_change_usd: f64,
+
+    /// Real economic profit from closed cycles only.
+    pub realized_pnl_usd: f64,
+    /// Mark-to-market of newly opened exposure (0.0 at single-tx level).
+    pub unrealized_pnl_usd: f64,
+
+    pub gas_cost_usd: f64,
+    pub flash_loan_fees_usd: f64,
+
+    pub per_asset_net: Vec<AssetPnL>,
+
+    pub contains_open_exposure: bool,
+    pub contains_new_debt: bool,
+    pub valuation_confidence: ValuationConfidence,
+}

@@ -1,7 +1,9 @@
-//! Paralens: deterministic L1–L6 value-flow and semantic engine.
+//! Paralens: deterministic L1–L6 value-flow and semantic engine,
+//! with optional L7 valuation & PnL.
 
 pub mod engine;
 pub mod ingest;
+pub mod pnl;
 pub mod query;
 pub mod semantic;
 pub mod stratergy_topology;
@@ -57,9 +59,47 @@ pub fn run_with_semantic(
     )
 }
 
+pub use pnl::{
+    AssetPnL, ConfidenceTier, LayeredPriceResolver, PriceError, PriceProvider, PriceQuote,
+    PriceSource, TransactionPnL, ValuationConfidence, ValuationMethod,
+};
+
 pub use stratergy_topology::{
     classify as classify_strategy,
     classify_system, classify_transaction, compute_metadata, is_system_operation,
     OutcomeKind, StrategyClassification, StrategyContext, SupplyEffect,
     SystemOperationKind, TopologyKind, TransactionClass, TransactionMetadata, TxContext,
 };
+
+/// Run the full pipeline through Layer 7: L0–L6 plus valuation & PnL.
+///
+/// Requires an async `PriceProvider` (e.g. `LayeredPriceResolver`).
+/// L0–L6 run synchronously; only the pricing step is async.
+pub async fn run_with_pnl(
+    raw: RawTransaction,
+    config: Option<&EngineConfig>,
+    price_provider: &dyn PriceProvider,
+) -> (
+    ExecutionOutcome,
+    GasAccounting,
+    Vec<Movement>,
+    Vec<Transfer>,
+    FlowState,
+    Vec<Primitive>,
+    SemanticClassification,
+    TransactionPnL,
+) {
+    let block_number = raw.block_number;
+    let (outcome, gas, movements, transfers, flow, primitives, semantic) =
+        run_with_semantic(raw, config);
+    let pnl = pnl::compute_pnl(
+        block_number,
+        &flow,
+        &primitives,
+        &semantic,
+        &gas,
+        price_provider,
+    )
+    .await;
+    (outcome, gas, movements, transfers, flow, primitives, semantic, pnl)
+}
