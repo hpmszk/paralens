@@ -1,0 +1,99 @@
+# Ground-truth transaction corpus for production validation.
+# Each tx_hash is manually verified on Etherscan to produce the listed strategy.
+# Verification method: Etherscan tx action + ERC-20 transfers + internal txs + protocol identification.
+#
+# Format: tx_hash,expected_strategy,protocol,description
+# Run: cargo run --bin fetch_golden_fixtures
+# Test: cargo test --test e2e_golden
+#
+# IMPORTANT: These are EXACT assertions. If any fails, it's a real misclassification bug.
+
+# ============================================================
+# 1. SpotTrade — Simple single-venue swap (1 Exchange, 1-in-1-out, no round-trip)
+# ============================================================
+# Uniswap V3 USDC→WETH swap, single pool, tx.from directly swaps
+0x63883758850d124689c4756e19c9f5bc40622c4394393565c313e5be6e3cf181,SpotTrade,UniswapV3,Simple USDC->WETH swap via Uniswap V3
+# 1inch simple swap DAI→USDC
+0x225e8d95d3d5c530dee136aec607e4047d9b0fd58cb108eec6a037d86d79f44b,SpotTrade,1inch,Simple DAI->USDC swap via 1inch
+
+# ============================================================
+# 2. Arbitrage — Own capital, multi-exchange cycle, initiator profits
+# ============================================================
+# MEV bot sandwich arbitrage: multi-pool route, own capital, net positive
+0xdeab56bb7a804c06cd5ce64090036dc41aa22976c6cd6e5522af50a8c0dc46b0,Arbitrage,MEVBot,jaredfromsubway sandwich arb across 2 Uniswap V2 pools
+
+# ============================================================
+# 3. FlashLoanArbitrage — Flash loan + multi-exchange + profit
+# ============================================================
+# Flash loan arb through Uniswap Universal Router: round-trip + multi-exchange + profit
+0xf67eb1a1d5fc982d8533e7bdd63473d3524368ed2010c6a1a431aeb4c60d7e6c,FlashLoanArbitrage,UniversalRouter,Flash loan arbitrage with 10 transfers through multiple DEXs
+
+# ============================================================
+# 4. OneSidedOutflow — Initiator sends tokens out, receives nothing back
+# ============================================================
+# Binance hot wallet ETH withdrawal (pure outflow, no exchange)
+0xc8fe8f381ccc1e305e7e4dcaf482b60574b42b79e6da77803131169801aca630,OneSidedOutflow,Binance,Binance hot wallet native ETH transfer out
+# Binance ERC-20 token transfer out
+0x324ace0b02c5e695e4c1fb5d2122ec30e8e9d70cbe238da573da8fa4d195e858,OneSidedOutflow,Binance,Binance hot wallet ERC-20 token transfer out
+# Simple aWETH token transfer (one-sided ERC-20 send)
+0x9137585c9b30ec1c25ba6f3c8790ce94cd3a9d4c2a37761fb3df6c3ccb1e10b5,OneSidedOutflow,AaveToken,Simple aWETH transfer() call — one-sided outflow
+
+# ============================================================
+# 5. Wrap — ETH→WETH deposit (near-equal amounts, native ETH net negative)
+# ============================================================
+# WETH.deposit() — initiator sends ETH, receives equal WETH
+0x4fea0ed73e544755835db8b235a52684c34ca5a79e60b0a8ab3acd6e63c8f467,Wrap,WETH,ETH deposit to WETH contract
+
+# ============================================================
+# 6. Unwrap — WETH→ETH withdrawal (near-equal amounts, native ETH net positive)
+# ============================================================
+# WETH.withdraw() — initiator sends WETH, receives equal ETH
+0xde018fee185bc96475e53180660bb1eac38f9a64b383cbbc839b3966574d9372,Unwrap,WETH,WETH withdrawal to native ETH
+
+# ============================================================
+# 7. Borrow — Mint (debt token) + no exchange + initiator net positive
+# ============================================================
+# Aave V2 borrow: deposits collateral, receives borrowed asset + aToken mint
+0x1c503839791aff97f691004f6de2967c135135d64c76d11b306e05950e5df95c,Borrow,AaveV2,Aave V2 borrow — collateral deposit + debt token mint
+
+# ============================================================
+# 8. Repay — Burn (debt token) + no exchange + initiator net negative
+# ============================================================
+# Aave V2 repay: burns debt token, initiator sends repayment
+0x278f2e0e63b7b7c3ad12737227d265b85907aa27dd33800f03552e36409a4e82,Repay,AaveV2,Aave V2 repay — debt token burn + repayment
+
+# ============================================================
+# 9. LiquidityProvision — Multi-asset outflow + LP token mint
+# ============================================================
+# Uniswap V3 mint (LP provision): initiator sends 2 assets, receives LP NFT
+0x3861c9923ce6a66a4fe102bf5755c216e00d1511c4bdda547e3964de30171c23,LiquidityProvision,UniswapV3,Uniswap V3 LP provision — multi-asset deposit + position mint
+
+# ============================================================
+# 10. LiquidityRemoval — LP token burn + multi-asset inflow
+# ============================================================
+# Uniswap V3 burn (LP removal): initiator burns LP, receives 2 assets back
+0x76c222167dba15541aacb3017a944b0e9f73ed28f0e3fd513dac8b7925580945,LiquidityRemoval,UniswapV3,Uniswap V3 LP removal — position burn + multi-asset withdrawal
+
+# ============================================================
+# 11. Liquidation — Own capital + burn (debt token) + exchange + profit
+# ============================================================
+# Aave V2 liquidation: liquidator repays borrower debt, receives collateral at discount
+0x88cb960ba7f6139f780c1862d9bcf567033f53eb5b6b964fc967c02a6031ca5,Liquidation,AaveV2,Aave V2 liquidation — debt repay + collateral seizure
+
+# ============================================================
+# 12. FlashLoanLiquidation — Flash loan + burn + exchange + profit
+# ============================================================
+# Flash loan funded Aave liquidation: borrow via flash loan, liquidate, repay
+0x4ae19b42acd1c3050a8dbb82cc21b63ca2452ee621ed2c2aa9a85578d97270dd,FlashLoanLiquidation,AaveV2,Flash loan liquidation — flash borrow + liquidate + repay
+
+# ============================================================
+# 13. FlashLoanLeverage — Flash loan + mint + exchange (open leveraged position)
+# ============================================================
+# Aave flash loan to open leveraged position: borrow, swap, deposit as collateral
+0x93cd598992cccf2bf7ac71f8096be2683b23ae9b88f99bf4ae86b3daf549a6fd,FlashLoanLeverage,AaveV2,Flash loan leverage — flash borrow + swap + collateral deposit
+
+# ============================================================
+# 14. LeverageLoop — Own capital + mint + multi-exchange (leverage without flash loan)
+# ============================================================
+# Compound/Aave leverage loop: deposit, borrow, swap, re-deposit (own capital)
+0x8c7b896a4512bc8b81940d94d94c20866e5fe5b232290a7c1a168c4841c78153,LeverageLoop,Compound,Leverage loop — deposit + borrow + swap + re-deposit cycle

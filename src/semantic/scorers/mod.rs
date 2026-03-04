@@ -1,0 +1,706 @@
+//! SCORE v2 — All 14 strategy scorer implementations.
+//!
+//! Each scorer is a zero-size struct implementing `StrategyScorer`.
+//! Signal tables, point values, and thresholds are from SCORE v2 Section 5.
+
+use super::scorer::{ScorerConfig, SignalResult, SignalTier, StrategyScorer};
+use super::signals::{self, CapitalSource, ScoringContext};
+use super::types::SemanticStrategy;
+
+// ---------------------------------------------------------------------------
+// 5.1 FlashLoanLiquidation
+// ---------------------------------------------------------------------------
+
+pub struct FlashLoanLiquidationScorer;
+
+impl StrategyScorer for FlashLoanLiquidationScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::FlashLoanLiquidation
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 72, tiebreak_rank: 1 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "has_round_trip",
+                tier: SignalTier::Defining,
+                points: 35,
+                fired: signals::has_round_trip(ctx),
+            },
+            SignalResult {
+                name: "has_burn",
+                tier: SignalTier::Defining,
+                points: 32,
+                fired: signals::has_burn(ctx),
+            },
+            SignalResult {
+                name: "initiator_net_positive",
+                tier: SignalTier::Corroborating,
+                points: 20,
+                fired: signals::initiator_net_positive_count(ctx) >= 1,
+            },
+            SignalResult {
+                name: "has_exchange",
+                tier: SignalTier::Structural,
+                points: 15,
+                fired: signals::has_exchange(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.2 FlashLoanArbitrage
+// ---------------------------------------------------------------------------
+
+pub struct FlashLoanArbitrageScorer;
+
+impl StrategyScorer for FlashLoanArbitrageScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::FlashLoanArbitrage
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 67, tiebreak_rank: 2 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        let structural_fired =
+            signals::has_multi_exchange(ctx) || signals::route_forms_cycle(ctx);
+        vec![
+            SignalResult {
+                name: "has_round_trip",
+                tier: SignalTier::Defining,
+                points: 35,
+                fired: signals::has_round_trip(ctx),
+            },
+            SignalResult {
+                name: "multi_exchange_or_route_cycle",
+                tier: SignalTier::Structural,
+                points: 28,
+                fired: structural_fired,
+            },
+            SignalResult {
+                name: "initiator_net_positive",
+                tier: SignalTier::Corroborating,
+                points: 22,
+                fired: signals::initiator_net_positive_count(ctx) >= 1,
+            },
+            SignalResult {
+                name: "no_burn",
+                tier: SignalTier::Separating,
+                points: 15,
+                fired: !signals::has_burn(ctx),
+            },
+            SignalResult {
+                name: "has_mint_penalty",
+                tier: SignalTier::Penalty,
+                points: -12,
+                fired: signals::has_mint(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.3 FlashLoanLeverage
+// ---------------------------------------------------------------------------
+
+pub struct FlashLoanLeverageScorer;
+
+impl StrategyScorer for FlashLoanLeverageScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::FlashLoanLeverage
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 70, tiebreak_rank: 3 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "has_round_trip",
+                tier: SignalTier::Defining,
+                points: 33,
+                fired: signals::has_round_trip(ctx),
+            },
+            SignalResult {
+                name: "has_mint",
+                tier: SignalTier::Defining,
+                points: 32,
+                fired: signals::has_mint(ctx),
+            },
+            SignalResult {
+                name: "has_exchange",
+                tier: SignalTier::Structural,
+                points: 20,
+                fired: signals::has_exchange(ctx),
+            },
+            SignalResult {
+                name: "initiator_net_negative",
+                tier: SignalTier::Corroborating,
+                points: 15,
+                fired: signals::initiator_net_negative_count(ctx) >= 1,
+            },
+            SignalResult {
+                name: "has_burn_penalty",
+                tier: SignalTier::Penalty,
+                points: -15,
+                fired: signals::has_burn(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.4 Liquidation (Own Capital)
+// ---------------------------------------------------------------------------
+
+pub struct LiquidationScorer;
+
+impl StrategyScorer for LiquidationScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::Liquidation
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 66, tiebreak_rank: 4 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "has_burn",
+                tier: SignalTier::Defining,
+                points: 35,
+                fired: signals::has_burn(ctx),
+            },
+            SignalResult {
+                name: "capital_source_own",
+                tier: SignalTier::Structural,
+                points: 30,
+                fired: signals::capital_source(ctx) == CapitalSource::Own,
+            },
+            SignalResult {
+                name: "initiator_net_positive",
+                tier: SignalTier::Corroborating,
+                points: 20,
+                fired: signals::initiator_net_positive_count(ctx) >= 1,
+            },
+            SignalResult {
+                name: "has_exchange",
+                tier: SignalTier::Supporting,
+                points: 15,
+                fired: signals::has_exchange(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.5 Arbitrage (Own Capital)
+// ---------------------------------------------------------------------------
+
+pub struct ArbitrageScorer;
+
+impl StrategyScorer for ArbitrageScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::Arbitrage
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 61, tiebreak_rank: 5 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "capital_source_own",
+                tier: SignalTier::Defining,
+                points: 28,
+                fired: signals::capital_source(ctx) == CapitalSource::Own,
+            },
+            SignalResult {
+                name: "has_multi_exchange",
+                tier: SignalTier::Structural,
+                points: 26,
+                fired: signals::has_multi_exchange(ctx),
+            },
+            SignalResult {
+                name: "route_forms_cycle",
+                tier: SignalTier::Structural,
+                points: 24,
+                fired: signals::route_forms_cycle(ctx),
+            },
+            SignalResult {
+                name: "initiator_net_positive",
+                tier: SignalTier::Corroborating,
+                points: 22,
+                fired: signals::initiator_net_positive_count(ctx) >= 1,
+            },
+            SignalResult {
+                name: "topology_multi_exchange",
+                tier: SignalTier::Supporting,
+                points: 10,
+                fired: signals::topology_is_multi_exchange(ctx),
+            },
+            SignalResult {
+                name: "has_mint_penalty",
+                tier: SignalTier::Penalty,
+                points: -15,
+                fired: signals::has_mint(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.6 LeverageLoop
+// ---------------------------------------------------------------------------
+
+pub struct LeverageLoopScorer;
+
+impl StrategyScorer for LeverageLoopScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::LeverageLoop
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 73, tiebreak_rank: 6 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "has_mint",
+                tier: SignalTier::Defining,
+                points: 30,
+                fired: signals::has_mint(ctx),
+            },
+            SignalResult {
+                name: "capital_source_own",
+                tier: SignalTier::Defining,
+                points: 30,
+                fired: signals::capital_source(ctx) == CapitalSource::Own,
+            },
+            SignalResult {
+                name: "has_multi_exchange",
+                tier: SignalTier::Structural,
+                points: 22,
+                fired: signals::has_multi_exchange(ctx),
+            },
+            SignalResult {
+                name: "initiator_net_negative",
+                tier: SignalTier::Corroborating,
+                points: 18,
+                fired: signals::initiator_net_negative_count(ctx) >= 1,
+            },
+            SignalResult {
+                name: "has_round_trip_penalty",
+                tier: SignalTier::Penalty,
+                points: -20,
+                fired: signals::has_round_trip(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.7 LiquidityProvision
+// ---------------------------------------------------------------------------
+
+pub struct LiquidityProvisionScorer;
+
+impl StrategyScorer for LiquidityProvisionScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::LiquidityProvision
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 63, tiebreak_rank: 7 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "multi_asset_outflow",
+                tier: SignalTier::Defining,
+                points: 38,
+                fired: signals::initiator_outflow_asset_count(ctx) >= 2,
+            },
+            SignalResult {
+                name: "has_mint",
+                tier: SignalTier::Corroborating,
+                points: 30,
+                fired: signals::has_mint(ctx),
+            },
+            SignalResult {
+                name: "initiator_net_negative_multi",
+                tier: SignalTier::Corroborating,
+                points: 20,
+                fired: signals::initiator_net_negative_count(ctx) >= 2,
+            },
+            SignalResult {
+                name: "no_exchange",
+                tier: SignalTier::Separating,
+                points: 12,
+                fired: !signals::has_exchange(ctx),
+            },
+            SignalResult {
+                name: "has_exchange_penalty",
+                tier: SignalTier::Penalty,
+                points: -15,
+                fired: signals::has_exchange(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.8 LiquidityRemoval
+// ---------------------------------------------------------------------------
+
+pub struct LiquidityRemovalScorer;
+
+impl StrategyScorer for LiquidityRemovalScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::LiquidityRemoval
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 66, tiebreak_rank: 8 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "has_burn",
+                tier: SignalTier::Defining,
+                points: 35,
+                fired: signals::has_burn(ctx),
+            },
+            SignalResult {
+                name: "multi_asset_inflow",
+                tier: SignalTier::Corroborating,
+                points: 32,
+                fired: signals::initiator_inflow_asset_count(ctx) >= 2,
+            },
+            SignalResult {
+                name: "initiator_net_positive_multi",
+                tier: SignalTier::Corroborating,
+                points: 22,
+                fired: signals::initiator_net_positive_count(ctx) >= 2,
+            },
+            SignalResult {
+                name: "no_exchange",
+                tier: SignalTier::Supporting,
+                points: 11,
+                fired: !signals::has_exchange(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.9 Wrap
+// ---------------------------------------------------------------------------
+
+pub struct WrapScorer;
+
+impl StrategyScorer for WrapScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::Wrap
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 65, tiebreak_rank: 9 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        let single_in_out = signals::initiator_net_negative_count(ctx) == 1
+            && signals::initiator_net_positive_count(ctx) == 1;
+        vec![
+            SignalResult {
+                name: "near_equal_raw_amounts",
+                tier: SignalTier::Defining,
+                points: 42,
+                fired: signals::near_equal_raw_amounts(ctx, 100),
+            },
+            SignalResult {
+                name: "single_asset_in_single_asset_out",
+                tier: SignalTier::Corroborating,
+                points: 28,
+                fired: single_in_out,
+            },
+            SignalResult {
+                name: "native_eth_net_negative",
+                tier: SignalTier::Separating,
+                points: 18,
+                fired: signals::native_eth_net_negative_for_initiator(ctx),
+            },
+            SignalResult {
+                name: "single_exchange",
+                tier: SignalTier::Supporting,
+                points: 12,
+                fired: signals::exchange_count(ctx) == 1,
+            },
+            SignalResult {
+                name: "strongly_not_equal_penalty",
+                tier: SignalTier::Penalty,
+                points: -30,
+                fired: signals::strongly_not_equal_raw_amounts(ctx, 100),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.10 Unwrap
+// ---------------------------------------------------------------------------
+
+pub struct UnwrapScorer;
+
+impl StrategyScorer for UnwrapScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::Unwrap
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 65, tiebreak_rank: 10 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        let single_in_out = signals::initiator_net_negative_count(ctx) == 1
+            && signals::initiator_net_positive_count(ctx) == 1;
+        vec![
+            SignalResult {
+                name: "near_equal_raw_amounts",
+                tier: SignalTier::Defining,
+                points: 42,
+                fired: signals::near_equal_raw_amounts(ctx, 100),
+            },
+            SignalResult {
+                name: "single_asset_in_single_asset_out",
+                tier: SignalTier::Corroborating,
+                points: 28,
+                fired: single_in_out,
+            },
+            SignalResult {
+                name: "native_eth_net_positive",
+                tier: SignalTier::Separating,
+                points: 18,
+                fired: signals::native_eth_net_positive_for_initiator(ctx),
+            },
+            SignalResult {
+                name: "single_exchange",
+                tier: SignalTier::Supporting,
+                points: 12,
+                fired: signals::exchange_count(ctx) == 1,
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.11 Borrow
+// ---------------------------------------------------------------------------
+
+pub struct BorrowScorer;
+
+impl StrategyScorer for BorrowScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::Borrow
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 66, tiebreak_rank: 11 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "has_mint",
+                tier: SignalTier::Defining,
+                points: 35,
+                fired: signals::has_mint(ctx),
+            },
+            SignalResult {
+                name: "initiator_net_positive",
+                tier: SignalTier::Corroborating,
+                points: 20,
+                fired: signals::initiator_net_positive_count(ctx) >= 1,
+            },
+            SignalResult {
+                name: "no_exchange",
+                tier: SignalTier::Corroborating,
+                points: 18,
+                fired: !signals::has_exchange(ctx),
+            },
+            SignalResult {
+                name: "capital_source_own",
+                tier: SignalTier::Separating,
+                points: 15,
+                fired: signals::capital_source(ctx) == CapitalSource::Own,
+            },
+            SignalResult {
+                name: "single_outflow_asset",
+                tier: SignalTier::Supporting,
+                points: 12,
+                fired: signals::initiator_net_negative_count(ctx) <= 1,
+            },
+            SignalResult {
+                name: "mint_and_exchange_penalty",
+                tier: SignalTier::Penalty,
+                points: -20,
+                fired: signals::mint_and_exchange_same_tx(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.12 Repay
+// ---------------------------------------------------------------------------
+
+pub struct RepayScorer;
+
+impl StrategyScorer for RepayScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::Repay
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 66, tiebreak_rank: 12 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "has_burn",
+                tier: SignalTier::Defining,
+                points: 35,
+                fired: signals::has_burn(ctx),
+            },
+            SignalResult {
+                name: "initiator_net_negative",
+                tier: SignalTier::Corroborating,
+                points: 20,
+                fired: signals::initiator_net_negative_count(ctx) >= 1,
+            },
+            SignalResult {
+                name: "no_exchange",
+                tier: SignalTier::Corroborating,
+                points: 18,
+                fired: !signals::has_exchange(ctx),
+            },
+            SignalResult {
+                name: "capital_source_own",
+                tier: SignalTier::Separating,
+                points: 15,
+                fired: signals::capital_source(ctx) == CapitalSource::Own,
+            },
+            SignalResult {
+                name: "single_inflow_asset_or_zero",
+                tier: SignalTier::Supporting,
+                points: 12,
+                fired: signals::initiator_net_positive_count(ctx) <= 1,
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.13 SpotTrade
+// ---------------------------------------------------------------------------
+
+pub struct SpotTradeScorer;
+
+impl StrategyScorer for SpotTradeScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::SpotTrade
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 74, tiebreak_rank: 13 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "has_exchange",
+                tier: SignalTier::Defining,
+                points: 28,
+                fired: signals::has_exchange(ctx),
+            },
+            SignalResult {
+                name: "initiator_net_negative_one",
+                tier: SignalTier::Corroborating,
+                points: 22,
+                fired: signals::initiator_net_negative_count(ctx) == 1,
+            },
+            SignalResult {
+                name: "initiator_net_positive_one",
+                tier: SignalTier::Corroborating,
+                points: 22,
+                fired: signals::initiator_net_positive_count(ctx) == 1,
+            },
+            SignalResult {
+                name: "no_round_trip",
+                tier: SignalTier::Separating,
+                points: 16,
+                fired: !signals::has_round_trip(ctx),
+            },
+            SignalResult {
+                name: "strongly_not_equal_raw_amounts",
+                tier: SignalTier::Separating,
+                points: 15,
+                fired: signals::strongly_not_equal_raw_amounts(ctx, 1000),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5.14 OneSidedOutflow
+// ---------------------------------------------------------------------------
+
+pub struct OneSidedOutflowScorer;
+
+impl StrategyScorer for OneSidedOutflowScorer {
+    fn strategy(&self) -> SemanticStrategy {
+        SemanticStrategy::OneSidedOutflow
+    }
+    fn config(&self) -> ScorerConfig {
+        ScorerConfig { threshold: 73, tiebreak_rank: 14 }
+    }
+    fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        vec![
+            SignalResult {
+                name: "initiator_net_negative",
+                tier: SignalTier::Defining,
+                points: 30,
+                fired: signals::initiator_net_negative_count(ctx) >= 1,
+            },
+            SignalResult {
+                name: "initiator_gross_in_zero",
+                tier: SignalTier::Defining,
+                points: 28,
+                fired: signals::initiator_gross_in_zero(ctx),
+            },
+            SignalResult {
+                name: "no_exchange",
+                tier: SignalTier::Corroborating,
+                points: 22,
+                fired: !signals::has_exchange(ctx),
+            },
+            SignalResult {
+                name: "no_mint_burn",
+                tier: SignalTier::Corroborating,
+                points: 20,
+                fired: !signals::has_mint(ctx) && !signals::has_burn(ctx),
+            },
+        ]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Registry
+// ---------------------------------------------------------------------------
+
+/// All 14 strategy scorers in tiebreak order.
+pub fn all_scorers() -> Vec<Box<dyn StrategyScorer>> {
+    vec![
+        Box::new(FlashLoanLiquidationScorer),
+        Box::new(FlashLoanArbitrageScorer),
+        Box::new(FlashLoanLeverageScorer),
+        Box::new(LiquidationScorer),
+        Box::new(ArbitrageScorer),
+        Box::new(LeverageLoopScorer),
+        Box::new(LiquidityProvisionScorer),
+        Box::new(LiquidityRemovalScorer),
+        Box::new(WrapScorer),
+        Box::new(UnwrapScorer),
+        Box::new(BorrowScorer),
+        Box::new(RepayScorer),
+        Box::new(SpotTradeScorer),
+        Box::new(OneSidedOutflowScorer),
+    ]
+}

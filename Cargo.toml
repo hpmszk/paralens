@@ -20,6 +20,14 @@ path = "src/bin/replay_audit.rs"
 name = "tx_benchmark_runner"
 path = "src/bin/tx_benchmark_runner.rs"
 
+[[bin]]
+name = "fetch_e2e_fixtures"
+path = "src/bin/fetch_e2e_fixtures.rs"
+
+[[bin]]
+name = "fetch_golden_fixtures"
+path = "src/bin/fetch_golden_fixtures.rs"
+
 [dependencies]
 anyhow = "1.0"
 env_logger = "0.11"

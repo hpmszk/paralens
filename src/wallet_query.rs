@@ -164,6 +164,51 @@ async fn main() -> anyhow::Result<()> {
     } else {
         println!("  semantic_strategy: (none)");
     }
+
+    let sr = &semantic.strategy_result;
+    println!("\n  --- SCORE v2 Multi-Activation Engine ---");
+    if let Some(ref primary) = sr.primary {
+        println!("  PRIMARY: {:?}  (score={}, threshold reached, activation_strength={})",
+            primary.strategy, primary.score, primary.activation_strength);
+    } else {
+        println!("  PRIMARY: (none — no strategy reached threshold)");
+    }
+
+    if sr.activated.len() > 1 {
+        let mut sorted: Vec<_> = sr.activated.iter().collect();
+        sorted.sort_by(|a, b| b.activation_strength.cmp(&a.activation_strength));
+        if let Some(runner_up) = sorted.get(1) {
+            let margin = sorted[0].activation_strength - runner_up.activation_strength;
+            println!("  RUNNER-UP: {:?}  (score={}, strength={}, margin={})",
+                runner_up.strategy, runner_up.score, runner_up.activation_strength, margin);
+        }
+    }
+
+    println!("  composite: {}  complexity: {:?}", sr.composite, sr.composite_complexity);
+    println!("  economic_meta:");
+    println!("    capital_source: {:?}", semantic.economic_meta.capital_source);
+    println!("    debt_lifecycle: {:?}", semantic.economic_meta.debt_lifecycle);
+    println!("    market_interaction: {:?}", semantic.economic_meta.market_interaction);
+    println!("    liquidity_interaction: {:?}", semantic.economic_meta.liquidity_interaction);
+
+    println!("\n  --- All 14 Scorer Results ---");
+    let mut all_sorted: Vec<_> = sr.all_scores.iter().collect();
+    all_sorted.sort_by(|a, b| b.score.cmp(&a.score));
+    for s in &all_sorted {
+        let status = if s.eligible { "ACTIVATED" } else { "below" };
+        println!("  [{:>9}] {:?}  score={:<4} threshold={:<3} strength={:<4}",
+            status, s.strategy, s.score, s.threshold, s.activation_strength);
+        for sig in &s.signal_details {
+            let mark = if sig.fired {
+                if sig.points >= 0 { "+" } else { "!" }
+            } else { " " };
+            let contribution = if sig.fired { sig.points } else { 0 };
+            println!("             {}  {:<42} {:>+4} pts  [{:?}]{}",
+                mark, sig.name, contribution, sig.tier,
+                if sig.fired { "" } else { "  (not fired)" });
+        }
+    }
+
     if !semantic.counterparty_addresses.is_empty() {
         println!("  counterparty_addresses: {}", semantic.counterparty_addresses.len());
         for a in &semantic.counterparty_addresses {

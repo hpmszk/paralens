@@ -1,0 +1,549 @@
+
+thread 'e2e_aave_borrower_detection' (8085) panicked at tests/e2e/assertions.rs:59:5:
+[aave_borrower tx 0x9137585c9b30ec1c25ba6f3c8790ce94cd3a9d4c2a37761fb3df6c3ccb1e10b5] Strategy OneSidedOutflow not in expected set [Borrow, Repay, LiquidityProvision, SpotTrade]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+etherscan overeview
+
+Transaction Action
+Transfer
+0.201885442549369711
+aWETH
+($395.87)
+to
+freddm.eth
+Transaction Hash:
+0x9137585c9b30ec1c25ba6f3c8790ce94cd3a9d4c2a37761fb3df6c3ccb1e10b5  
+Skylens
+Status:
+Success
+Block:
+19006494
+5541695 Block Confirmations
+Timestamp:
+774 days ago (2024-01-14 22:33:47)
+Sponsored:
+From:
+0xfEA092de0893525581Ed7193860F62CE9Ecbde11 
+Interacted With (To):
+0x030bA81f1c18d280636F32af80b9AAd02Cf0854e (Aave: aWETH Token V2) 
+ERC-20 Tokens Transferred:
+All Transfers
+Net Transfers
+From
+0xfEA092de...E9Ecbde11
+To
+ENS Name
+freddm.eth
+For
+0.201885442549369711
+$395.88
+
+Aave interes... (aWETH)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.003794796353877201 ETH
+$7.43
+Gas Price:
+28.433747341 Gwei (0.000000028433747341 ETH)
+Ether Price:
+$2,470.94 / ETH
+Gas Limit & Usage by Txn:
+162,136 | 133,461 (82.31%)
+Gas Fees:
+Base: 28.033747341 Gwei |Max: 50.795978054 Gwei |Max Priority: 0.4 Gwei
+Burnt & Txn Savings Fees:
+🔥 Burnt: 0.003741411953877201 ETH ($7.32)
+💸 Txn Savings: 0.002984485673187693 ETH ($5.84)
+Other Attributes:
+Txn Type: 2 (EIP-1559)
+Nonce: 0
+Position In Block: 150
+Input Data:
+Function: transfer(address recipient, uint256 amount)
+
+MethodID: 0xa9059cbb
+[0]:  0000000000000000000000004d33b9c8a02ec9a892c98aa9561a3e743df1fea3
+[1]:  00000000000000000000000000000000000000000000000002cd3dbd887a4b6f
+Aave interest bearing WETH
+More Details:
+
+
+----------------------
+
+thread 'e2e_flash_leverage_detection' (8107) panicked at tests/e2e/assertions.rs:59:5:
+[flash_leverage_user tx 0xef677c8bb194d97cbad7eeab814f23fd27bbff41428c0d3f9788d985520bc6d3] Strategy SpotTrade not in expected set [FlashLoanLeverage, LeverageLoop, FlashLoanArbitrage, Borrow]
+
+etherscan
+
+Overview
+Internal Txns
+Logs (4)
+State
+Transaction Action
+Call
+Execute F Fs Yo
+Function by
+0x042523DB...58494f8B3
+on
+MEV Bot: 0xA69...78C
+Transaction Hash:
+0xef677c8bb194d97cbad7eeab814f23fd27bbff41428c0d3f9788d985520bc6d3  
+Skylens
+Status:
+Success
+Block:
+19000001
+5548196 Block Confirmations
+Timestamp:
+775 days ago (2024-01-14 00:47:35)
+Sponsored:
+From:
+0x042523DB4F3Effc33d2742022B2490258494f8B3 
+To:
+0xA69babEF1cA67A37Ffaf7a485DfFF3382056e78C (MEV Bot: 0xA69...78C) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.001248509033612688 ETH
+$2.45
+From
+MEV Bot: 0xA69...78C
+To
+beaverbuild
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+MEV Bot: 0xA69...78C
+To
+Curve: USDT/WBTC/WETH Pool
+For
+21.108350737192325432
+($41,368.14)
+Wrapped Ether
+From
+Curve: USDT/WBTC/WETH Pool
+To
+MEV Bot: 0xA69...78C
+For
+54,118.198242
+($54,115.76)
+
+Tether USD (USDT)
+Value:
+0.000000000007770112 ETH
+< $0.000001
+Transaction Fee:
+0.005310581961707352 ETH
+$10.41
+Gas Price:
+19.164788152 Gwei (0.000000019164788152 ETH)
+Ether Price:
+$2,577.89 / ETH
+Gas Limit & Usage by Txn:
+633,834 | 277,101 (43.72%)
+Gas Fees:
+Base: 19.164788152 Gwei |Max: 28.747182228 Gwei |Max Priority: 0 ETH
+Burnt & Txn Savings Fees:
+🔥 Burnt: 0.005310581961707352 ETH ($10.41)
+💸 Txn Savings: 0.002655290980853676 ETH ($5.20)
+Other Attributes:
+Txn Type: 2 (EIP-1559)
+Nonce: 213059
+Position In Block: 8
+Input Data:
+Function: executeFFsYo(address _address,bytes _bytes) ***
+
+MethodID: 0x78e111f6
+[0]:  000000000000000000000000891fa77ccead988965b2a68ac9ba1db9c5549437
+[1]:  0000000000000000000000000000000000000000000000000000000000000040
+[2]:  0000000000000000000000000000000000000000000000000000000000000124
+[3]:  5d022402000000000000000000000000d51a44d3fae010294c616388b506acda
+[4]:  1bfaae46000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead908
+[5]:  3c756cc2000000000000000000000000dac17f958d2ee523a2206206994597c1
+[6]:  3d831ec700000000000000000000000000000000000000000000000124efed28
+[7]:  9cb41138000000000000000000000000000000000000000000000000239156b5
+[8]:  62f7d0000000000000000000000000000000000000000000000000000de0b6b3
+[9]:  a764000000000000000000000000000000000000000000000000000000000000
+[10]: 65a2e1cf0000000000000000000000000000000000000000000000000000000c
+[11]: 98d2464cff020000000000000000000000000000000000000000000000000000
+[12]: 0000000100000000000000000000000000000000000000000000000000000000
+More Details:
+
+-----------------------
+thread 'e2e_lp_manager_detection' (8113) panicked at tests/e2e/assertions.rs:59:5:
+[lp_manager tx 0xf18c9e120724b7436ad3ad58770dec134e28344ec098706d6221e9837eb7f488] Strategy OneSidedOutflow not in expected set [LiquidityProvision, LiquidityRemoval, Borrow, SpotTrade]
+
+etherscan overview
+
+
+
+Transaction Action
+Transfer
+118.17029939385496624
+AAVE
+($13,744.38)
+to
+Binance
+Transaction Hash:
+0xf18c9e120724b7436ad3ad58770dec134e28344ec098706d6221e9837eb7f488  
+Skylens
+Status:
+Success
+Block:
+19000347
+5547856 Block Confirmations
+Timestamp:
+775 days ago (2024-01-14 01:56:59)
+Sponsored:
+From:
+0x741AA7CFB2c7bF2A1E7D4dA2e3Df6a56cA4131F3 
+Interacted With (To):
+0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9 (Aave: AAVE Token) 
+ERC-20 Tokens Transferred:
+All Transfers
+Net Transfers
+From
+0x741AA7CF...6cA4131F3
+To
+0x28a55C4b...F2E38A6b0
+For
+118.17029939385496624
+$13,744.39
+
+Aave Token (AAVE)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.00063223370535312 ETH
+$1.24
+Gas Price:
+15.997816431 Gwei (0.000000015997816431 ETH)
+Ether Price:
+$2,577.89 / ETH
+Gas Limit & Usage by Txn:
+66,784 | 39,520 (59.18%)
+Gas Fees:
+Base: 15.947816431 Gwei |Max: 24 Gwei |Max Priority: 0.05 Gwei
+Burnt & Txn Savings Fees:
+🔥 Burnt: 0.00063025770535312 ETH ($1.24)
+💸 Txn Savings: 0.00031624629464688 ETH ($0.62)
+Other Attributes:
+Txn Type: 2 (EIP-1559)
+Nonce: 13244
+Position In Block: 165
+Input Data:
+Function: transfer(address to,uint256 amount)
+
+MethodID: 0xa9059cbb
+[0]:  00000000000000000000000028a55c4b4f9615fde3cdaddf6cc01fcf2e38a6b0
+[1]:  00000000000000000000000000000000000000000000000667f13d34a44889e0
+Aave Token
+More Details:
+
+---------------------
+
+thread 'e2e_liquidation_bot_detection' (8112) panicked at tests/e2e/assertions.rs:59:5:
+[liquidation_bot tx 0xdeab56bb7a804c06cd5ce64090036dc41aa22976c6cd6e5522af50a8c0dc46b0] Strategy Arbitrage not in expected set [Liquidation, FlashLoanLiquidation, SpotTrade]
+
+
+
+etherscan ovieview
+
+Overview
+Internal Txns
+Logs (9)
+Access List
+State
+Transaction Action
+Swap
+0.204931048813887488
+ETH
+($401.76)
+for
+3,959.4590848
+ERC-20 TOKEN*
+on
+
+Uniswap V2
+Swap
+0.377004661510504448
+ETH
+($739.10)
+for
+425,517.883701342435803136
+INU
+on
+
+Uniswap V2
+Transaction Hash:
+0xdeab56bb7a804c06cd5ce64090036dc41aa22976c6cd6e5522af50a8c0dc46b0  
+Skylens
+Status:
+Success
+Block:
+19000008
+5548199 Block Confirmations
+Timestamp:
+775 days ago (2024-01-14 00:48:59)
+Sponsored:
+From:
+ENS Name
+jaredfromsubway.eth
+ 
+To:
+0x6b75d8AF000000e20B7a7DDf000Ba900b4009A80 (jaredfromsubway: MEV Bot) 
+ERC-20 Tokens Transferred: 5
+All Transfers
+Net Transfers
+From
+jaredfromsubway: MEV Bot
+To
+Uniswap V2: MANTA 11
+For
+0.204931048813887488
+($401.76)
+Wrapped Ether
+From
+Uniswap V2: MANTA 11
+To
+jaredfromsubway: MEV Bot
+For
+3,959.4590848
+
+ERC-20 TOKEN*
+From
+jaredfromsubway: MEV Bot
+To
+0x35490e5e...4140B74E0
+For
+0.377004661510504448
+($739.11)
+Wrapped Ether
+From
+0x35490e5e...4140B74E0
+To
+0xd5B98257...7F29EB7F4
+For
+21,275.894185067121790156
+
+ERC-20: Inura (INU)
+From
+0x35490e5e...4140B74E0
+To
+jaredfromsubway: MEV Bot
+For
+404,241.98951627531401298
+
+ERC-20: Inura (INU)
+Value:
+0.000000000047714228 ETH
+< $0.000001
+Transaction Fee:
+0.00344230186841384 ETH
+$6.75
+Gas Price:
+17.883016616 Gwei (0.000000017883016616 ETH)
+Ether Price:
+$2,577.89 / ETH
+Gas Limit & Usage by Txn:
+274,985 | 192,490 (70%)
+Gas Fees:
+Base: 17.883016616 Gwei |Max: 17.883016616 Gwei |Max Priority: 0 ETH
+Burnt & Txn Savings Fees:
+🔥 Burnt: 0.00344230186841384 ETH ($6.75)
+💸 Txn Savings: 0 ETH ($0.00)
+Other Attributes:
+Txn Type: 2 (EIP-1559)
+Nonce: 1911529
+Position In Block: 0
+Input Data:
+0xc8341f8c7d06999f8fb13d35cfef3bb8d9ac1e032f98785c303719393a35490e5ee1cb49e664d9c4ee7ec971f4140b74e05a1b5ee600053b63be2d
+More Details:
+ Click to show less
+Private Note:
+
+
+full logs
+
+cargo run --bin fetch_e2e_fixtures
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.01s
+     Running `target/debug/fetch_e2e_fixtures`
+Fetching E2E fixtures: 10 addresses x 5 txs/addr, blocks [19000000, 19500000)
+
+--- flashloan_arb_bot (0x56178a0d5F301bAf6CF3e1Cd53d9863437345Bf9)
+  found 0 txs, taking up to 5
+  WARNING: no valid transactions found for flashloan_arb_bot
+
+--- mev_arb_searcher (0x9799b475dEC92Bd99bbdd943013325C36157f383)
+  found 0 txs, taking up to 5
+  WARNING: no valid transactions found for mev_arb_searcher
+
+--- liquidation_bot (0xAe2Fc483527B8EF99EB5D9B44875F005ba1FaE13)
+  found 372 txs, taking up to 5
+  [1] 0x0972315f6a8f606c6256377d01566a06472b10e350c5df0f244665af319aaebe -> SpotTrade (transfers=5, primitives=14)
+  [2] 0x8d63bc9c8da6462fa978e8d6b436750230001b144234d61d249670b106783686 -> SpotTrade (transfers=5, primitives=14)
+  [3] 0xdd5cf142d0b0862313992c779a091a634748edf471b8667f4c3af6d8dce37072 -> SpotTrade (transfers=6, primitives=14)
+  [4] 0x5399ccb5985bc0ffe63304009abde167feff07eede9292896bb1400b078c273f -> SpotTrade (transfers=5, primitives=14)
+  [5] 0xdeab56bb7a804c06cd5ce64090036dc41aa22976c6cd6e5522af50a8c0dc46b0 -> SpotTrade (transfers=6, primitives=14)
+
+--- lp_manager (0x741AA7CFB2c7bF2A1E7D4dA2e3Df6a56cA4131F3)
+  found 300 txs, taking up to 5
+  [1] 0xa8cbe91605b45fb95d973b1854c3e90b72cbb54571c07f9f4420b33d889e2293 -> None (transfers=1, primitives=14)
+  [2] 0xf18c9e120724b7436ad3ad58770dec134e28344ec098706d6221e9837eb7f488 -> OneSidedOutflow (transfers=1, primitives=14)
+  [3] 0x377b7b01b1c0f5ee685a8ebd7ce2fbf4d0f50368690f97e6615d9683a05bce2b -> None (transfers=1, primitives=14)
+  [4] 0x444d73a1612e9272b28c3a1f7a299e352a1a4ea1f588cd2f0057527cfccdd347 -> SpotTrade (transfers=3, primitives=14)
+  [5] 0xad2521414685736656dcf9f4876358a6c9998cb99c2ad3f5dc0542e518345a29 -> SpotTrade (transfers=3, primitives=14)
+
+--- weth_wrapper (0x2fEb1512183545f48f6b9C5b4EbfCaF49CfCa6F3)
+  found 0 txs, taking up to 5
+  WARNING: no valid transactions found for weth_wrapper
+
+--- aave_borrower (0x030bA81f1c18d280636F32af80b9AAd02Cf0854e)
+  found 1063 txs, taking up to 5
+  [1] 0x9137585c9b30ec1c25ba6f3c8790ce94cd3a9d4c2a37761fb3df6c3ccb1e10b5 -> OneSidedOutflow (transfers=1, primitives=14)
+
+--- dex_aggregator_user (0xDef171Fe48CF0115B1d80b88dc8eAB59176FEe57)
+  found 265 txs, taking up to 5
+  [1] 0x48696cc9bc0f4b306b16d2b70300914e767848084c3ccb850ee7912ec95fe13d -> SpotTrade (transfers=4, primitives=14)
+  [2] 0x775759b00e7c52187305c0696c0c1363fdb25400e98d5111bddd4b31180be851 -> SpotTrade (transfers=6, primitives=14)
+  [3] 0xa434ad5414248f06d05b5251b2639b82cba4ddd5312b3b3bef4ca0973bbe2e96 -> SpotTrade (transfers=4, primitives=14)
+  [4] 0x56c44db366285368806214ec6db3d4fe43600e85659fb32c4db953dd61f09f21 -> SpotTrade (transfers=6, primitives=14)
+  [5] 0xdcf608bb1bdace4c02aed987417da8925c338ca93a328cd44aeb8765c53506db -> SpotTrade (transfers=5, primitives=14)
+
+--- flash_leverage_user (0xA69babEF1cA67A37Ffaf7a485DfFF3382056e78C)
+  found 473 txs, taking up to 5
+  [1] 0xef677c8bb194d97cbad7eeab814f23fd27bbff41428c0d3f9788d985520bc6d3 -> SpotTrade (transfers=4, primitives=14)
+  [2] 0x64dccf9050ed7d73e245f41907723dd36bb12a4a93bd226f927dbce79b2e8237 -> SpotTrade (transfers=4, primitives=14)
+  [3] 0x87144994afa9297d32da473108cd4420ae51585e9e6cbb71556ef2fb4fee6a9d -> SpotTrade (transfers=4, primitives=14)
+  [4] 0xadcce94cb61cfac1055a9a9be07981786c45594cfa02e0878a5e5cb0ec7955b7 -> SpotTrade (transfers=4, primitives=14)
+  [5] 0x2ea721f9233304c9debf16bf9f2ea6fda1920d3b16275aab0bdaea384141af28 -> SpotTrade (transfers=3, primitives=14)
+
+--- cex_hot_wallet (0x28C6c06298d514Db089934071355E5743bf21d60)
+  found 4539 txs, taking up to 5
+  [1] 0xc8fe8f381ccc1e305e7e4dcaf482b60574b42b79e6da77803131169801aca630 -> OneSidedOutflow (transfers=1, primitives=14)
+  [2] 0xef293676cb024169e6e4858f53573a4acf92897110c1335968de9939e556c72c -> OneSidedOutflow (transfers=1, primitives=14)
+  [3] 0x324ace0b02c5e695e4c1fb5d2122ec30e8e9d70cbe238da573da8fa4d195e858 -> OneSidedOutflow (transfers=1, primitives=14)
+  [4] 0xf536836154b1fb768fde96762d4c1c6e72142de8974f4c06684087033d79bb61 -> OneSidedOutflow (transfers=1, primitives=14)
+  [5] 0x5fde729c039018b5c7683191e09a23dd42db4f366f929225e0471dfe36471f73 -> OneSidedOutflow (transfers=1, primitives=14)
+
+--- multihop_swapper (0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD)
+  found 1369 txs, taking up to 5
+  [1] 0x70547e34432cec364859692146f1866d5d4cc183f42da9af46f2c1c8cec9f959 -> SpotTrade (transfers=4, primitives=14)
+  [2] 0xc34e33a42420cdda4c418c504f3679f4b820bc16e8ba28c8645e5ce365417c0d -> SpotTrade (transfers=4, primitives=14)
+  [3] 0x985e8e5791df00b38fc8297fbdaa10b2edfaf448f639a5b14a5bf626f3de7bca -> SpotTrade (transfers=4, primitives=14)
+  [4] 0xf67eb1a1d5fc982d8533e7bdd63473d3524368ed2010c6a1a431aeb4c60d7e6c -> FlashLoanArbitrage (transfers=10, primitives=14)
+  [5] 0x4b9071e4f805cab6fa47b8675755bb715d0b215991c92ef9cc14a17d68383491 -> SpotTrade (transfers=4, primitives=14)
+
+=== Strategy Coverage ===
+  SpotTrade                 21
+  OneSidedOutflow           7
+  None                      2
+  FlashLoanArbitrage        1
+
+Wrote 31 fixture entries to tests/fixtures/e2e/txs.json
+cargo test --test e2e_hypersync
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running tests/e2e_hypersync.rs (target/debug/deps/e2e_hypersync-2c0dcc5bce751e0b)
+
+running 41 tests
+test e2e_borrow_has_debt_opened ... ok
+test e2e_aave_borrower_detection ... FAILED
+test e2e_arb_narrative_core_strategy_matches ... FAILED
+test e2e_all_fixtures_produce_valid_output ... FAILED
+test e2e_cex_hot_wallet_detection ... ok
+test e2e_all_fixtures_pipeline_no_crash ... ok
+test e2e_arbitrage_narrative_has_route ... ok
+test e2e_all_14_scorers_execute_on_every_tx ... ok
+test e2e_activated_strategies_all_above_threshold ... ok
+test e2e_deep_flashloan_signals ... ok
+test e2e_deep_one_sided_outflow_signals ... ok
+test e2e_composite_primary_is_strongest ... ok
+test e2e_composite_consistency ... ok
+test e2e_counterparty_addresses_non_empty ... ok
+test e2e_cross_address_consistency ... ok
+test e2e_deep_spot_trade_signals ... ok
+test e2e_deep_wrap_unwrap_signals ... ok
+test e2e_flashloan_capital_source_is_flash ... ok
+test e2e_dex_aggregator_detection ... ok
+test e2e_flash_leverage_detection ... FAILED
+test e2e_economic_summary_initiator_delta_consistent ... ok
+test e2e_flashloan_arb_bot_detection ... ok
+test e2e_deterministic_score_values ... ok
+test e2e_flashloan_narrative_has_flashloan_funding ... ok
+test e2e_lp_manager_detection ... FAILED
+test e2e_initiator_in_flow ... FAILED
+test e2e_mev_arb_searcher_detection ... ok
+test e2e_liquidation_bot_detection ... FAILED
+test e2e_multihop_swapper_detection ... ok
+test e2e_own_capital_arb_source_is_own ... ok
+test e2e_deterministic_flow_hash ... ok
+test e2e_no_none_strategy_crash ... ok
+test e2e_non_activated_below_threshold ... ok
+test e2e_primary_has_positive_activation ... ok
+test e2e_narrative_always_present ... ok
+test e2e_primitive_deltas_valid ... ok
+test e2e_spot_trade_has_market_interaction ... ok
+test e2e_weth_wrapper_detection ... ok
+test e2e_deterministic_classification ... ok
+test e2e_strategy_coverage_report ... ok
+test e2e_value_conservation ... ok
+
+failures:
+
+---- e2e_aave_borrower_detection stdout ----
+
+thread 'e2e_aave_borrower_detection' (8085) panicked at tests/e2e/assertions.rs:59:5:
+[aave_borrower tx 0x9137585c9b30ec1c25ba6f3c8790ce94cd3a9d4c2a37761fb3df6c3ccb1e10b5] Strategy OneSidedOutflow not in expected set [Borrow, Repay, LiquidityProvision, SpotTrade]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- e2e_arb_narrative_core_strategy_matches stdout ----
+
+thread 'e2e_arb_narrative_core_strategy_matches' (8090) panicked at tests/e2e/assertions.rs:224:5:
+assertion `left == right` failed: Expected core strategy Arbitrage, got MultiHopTrade
+  left: MultiHopTrade
+ right: Arbitrage
+
+---- e2e_all_fixtures_produce_valid_output stdout ----
+
+thread 'e2e_all_fixtures_produce_valid_output' (8089) panicked at tests/e2e/assertions.rs:22:5:
+Pipeline must produce at least one transfer
+
+---- e2e_flash_leverage_detection stdout ----
+
+thread 'e2e_flash_leverage_detection' (8107) panicked at tests/e2e/assertions.rs:59:5:
+[flash_leverage_user tx 0xef677c8bb194d97cbad7eeab814f23fd27bbff41428c0d3f9788d985520bc6d3] Strategy SpotTrade not in expected set [FlashLoanLeverage, LeverageLoop, FlashLoanArbitrage, Borrow]
+
+---- e2e_lp_manager_detection stdout ----
+
+thread 'e2e_lp_manager_detection' (8113) panicked at tests/e2e/assertions.rs:59:5:
+[lp_manager tx 0xf18c9e120724b7436ad3ad58770dec134e28344ec098706d6221e9837eb7f488] Strategy OneSidedOutflow not in expected set [LiquidityProvision, LiquidityRemoval, Borrow, SpotTrade]
+
+---- e2e_initiator_in_flow stdout ----
+
+thread 'e2e_initiator_in_flow' (8111) panicked at tests/e2e_hypersync.rs:1026:13:
+Initiator should appear in flow state for tx 0x0972315f6a8f606c6256377d01566a06472b10e350c5df0f244665af319aaebe
+
+---- e2e_liquidation_bot_detection stdout ----
+
+thread 'e2e_liquidation_bot_detection' (8112) panicked at tests/e2e/assertions.rs:59:5:
+[liquidation_bot tx 0xdeab56bb7a804c06cd5ce64090036dc41aa22976c6cd6e5522af50a8c0dc46b0] Strategy Arbitrage not in expected set [Liquidation, FlashLoanLiquidation, SpotTrade]
+
+
+failures:
+    e2e_aave_borrower_detection
+    e2e_all_fixtures_produce_valid_output
+    e2e_arb_narrative_core_strategy_matches
+    e2e_flash_leverage_detection
+    e2e_initiator_in_flow
+    e2e_liquidation_bot_detection
+    e2e_lp_manager_detection
+
+test result: FAILED. 34 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+error: test failed, to rerun pass `--test e2e_hypersync`

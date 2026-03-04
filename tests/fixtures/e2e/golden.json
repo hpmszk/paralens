@@ -1,0 +1,2616 @@
+[
+  {
+    "tx_hash": "0x63883758850d124689c4756e19c9f5bc40622c4394393565c313e5be6e3cf181",
+    "expected_strategy": "SpotTrade",
+    "protocol": "UniswapV3",
+    "description": "Simple USDC->WETH swap via Uniswap V3",
+    "actual_strategy": null,
+    "activation_strength": null,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x63883758850d124689c4756e19c9f5bc40622c4394393565c313e5be6e3cf181",
+      "block_number": 19181946,
+      "tx_index": 0,
+      "from": "0x283607241aceccefc5aa71e3e7de3c721612a447",
+      "to": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+      "value": "0x72e4fe2b907bd3",
+      "gas_used": "0x26437",
+      "effective_gas_price": "0x73aa23282",
+      "base_fee": null,
+      "status": 1,
+      "logs": [
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c",
+            "0x0000000000000000000000003fc91a3afd70395cd496c647d5a6cc9d4b2b7fad"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000072e4fe2b907bd3",
+          "log_index": 195
+        },
+        {
+          "address": "0xf65d7ddd39917b6cb6e9fd92ec2c6924473015c8",
+          "topics": [
+            "0xe59fdd36d0d223c0c7d996db7ad796880f45e1936cb0bb7ac102e7082e031487",
+            "0x000000000000000000000000fd39bcf73e6a10d5e79ccd5c8385e9fff15202a0",
+            "0x000000000000000000000000283607241aceccefc5aa71e3e7de3c721612a447"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000023b9cf2a92b9a12",
+          "log_index": 196
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000003fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+            "0x000000000000000000000000fd39bcf73e6a10d5e79ccd5c8385e9fff15202a0"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000006d6c5fc7f7515c",
+          "log_index": 197
+        },
+        {
+          "address": "0xfd39bcf73e6a10d5e79ccd5c8385e9fff15202a0",
+          "topics": [
+            "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+            "0x0000000000000000000000003fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+            "0x000000000000000000000000283607241aceccefc5aa71e3e7de3c721612a447"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000006d6c5fc7f7515cfffffffffffffffffffffffffffffffffffffffffffffffffdc4630d56d465ee00000000000000000000000000000000000000024b88c0c3c1cb082639701dd500000000000000000000000000000000000000000000000223c9665f6dec1e8c00000000000000000000000000000000000000000000000000000000000040e7",
+          "log_index": 198
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65",
+            "0x0000000000000000000000003fc91a3afd70395cd496c647d5a6cc9d4b2b7fad"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000005789e63992a77",
+          "log_index": 199
+        }
+      ],
+      "traces": [
+        {
+          "from": "0x283607241aceccefc5aa71e3e7de3c721612a447",
+          "to": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "value": "0x72e4fe2b907bd3",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0x72e4fe2b907bd3",
+          "trace_address": [
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0xfd39bcf73e6a10d5e79ccd5c8385e9fff15202a0",
+          "value": "0",
+          "trace_address": [
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xfd39bcf73e6a10d5e79ccd5c8385e9fff15202a0",
+          "to": "0xf65d7ddd39917b6cb6e9fd92ec2c6924473015c8",
+          "value": "0",
+          "trace_address": [
+            1,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xfd39bcf73e6a10d5e79ccd5c8385e9fff15202a0",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            1,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0xfd39bcf73e6a10d5e79ccd5c8385e9fff15202a0",
+          "to": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "value": "0",
+          "trace_address": [
+            1,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            1,
+            2,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xfd39bcf73e6a10d5e79ccd5c8385e9fff15202a0",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            1,
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "to": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "value": "0x5789e63992a77",
+          "trace_address": [
+            3,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0x283607241aceccefc5aa71e3e7de3c721612a447",
+          "value": "0x5789e63992a77",
+          "trace_address": [
+            4
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x225e8d95d3d5c530dee136aec607e4047d9b0fd58cb108eec6a037d86d79f44b",
+    "expected_strategy": "SpotTrade",
+    "protocol": "1inch",
+    "description": "Simple DAI->USDC swap via 1inch",
+    "actual_strategy": null,
+    "activation_strength": null,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x225e8d95d3d5c530dee136aec607e4047d9b0fd58cb108eec6a037d86d79f44b",
+      "block_number": 24516757,
+      "tx_index": 0,
+      "from": "0x054502a75c0fc3b0e899e70e4d7e3b97e22bc003",
+      "to": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+      "value": "0",
+      "gas_used": "0x581df",
+      "effective_gas_price": "0x2123ebb",
+      "base_fee": null,
+      "status": 1,
+      "logs": [
+        {
+          "address": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "topics": [
+            "0x7f2557bb15dcf63e3d029ef1dcb4333563fcd78edf263b8fe42ed3adb925ff84",
+            "0x0000000000000000000000000000000000000000000000000000000000000cdb",
+            "0x72310feb202a3360fe4695675ba7a642a231d58456add1beb666a8bea3302e24",
+            "0x00000000000000000000000000da8466b296e382e5da2bf20962d0cb87200c78"
+          ],
+          "data": "0x00000000000000000000000000da8466b296e382e5da2bf20962d0cb87200c780000000000000000000000009b5ba75332bb244d40befa617e44773e3ee8947e000000000000000000000000000000000000000000000003ed5fb08e238e377b0000000000000000000000000000000000000000000000000000000000000000",
+          "log_index": 632
+        },
+        {
+          "address": "0x580b7eabd545f15289ac66ca642232af7eef0754",
+          "topics": [
+            "0x884edad9ce6fa2440d8a54cc123490eb96d2768479d49ff9c7366125a9424364",
+            "0x0000000000000000000000009b5ba75332bb244d40befa617e44773e3ee8947e"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000cdb",
+          "log_index": 633
+        },
+        {
+          "address": "0x00da8466b296e382e5da2bf20962d0cb87200c78",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000001e862624eda92b8fe532c16253356d17dd70a337",
+            "0x0000000000000000000000009b5ba75332bb244d40befa617e44773e3ee8947e"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000003ed5fb08e238e377b",
+          "log_index": 634
+        },
+        {
+          "address": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "topics": [
+            "0xe6ac6a784fb43c9f6329d2f5c82f88a26a93bad4281f7780725af5f071f0aafa",
+            "0x0000000000000000000000009b5ba75332bb244d40befa617e44773e3ee8947e",
+            "0x00000000000000000000000000da8466b296e382e5da2bf20962d0cb87200c78",
+            "0x0000000000000000000000009b5ba75332bb244d40befa617e44773e3ee8947e"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000003ed5fb08e238e377b",
+          "log_index": 635
+        },
+        {
+          "address": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "topics": [
+            "0x1a25098b7a731ae33ed362388b593b876963dfde0efb4db9c0befeed637ff26b",
+            "0x00000000000000000000000000d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "log_index": 636
+        },
+        {
+          "address": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "topics": [
+            "0x0c396cd989a39f4459b5fa1aed6a9a8dcdbc45908acfd67e028cd568da98982c",
+            "0x00000000000000000000000000d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+            "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2b80",
+            "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2c48"
+          ],
+          "data": "0x000000000000000000000000000000000000000000003c376e3e95d4e71fccbe000000000000000000000000000000000000000000000069b410cacdb2148c2f000000000000000000000000000000000000000000000009bd233652ccecbe1d",
+          "log_index": 637
+        },
+        {
+          "address": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "topics": [
+            "0x26f6a048ee9138f2c0ce266f322cb99228e8d619ae2bff30c67f8dcf9d2377b4",
+            "0x0000000000000000000000000000000000000000000000000000000000000cdb"
+          ],
+          "data": "0x000000000000000000000000000000000000000000003c376e3e95d4e71fccbe000000000000000000000000000000000000000000000069b410cacdb2148c2f000000000000000000000000000000000000000000000009bd233652ccecbe1d",
+          "log_index": 638
+        },
+        {
+          "address": "0x514910771af9ca656af840dff83e8264ecf986ca",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+            "0x0000000000000000000000009b5ba75332bb244d40befa617e44773e3ee8947e"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000069b410cacdb2148c2f",
+          "log_index": 639
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+            "0x0000000000000000000000009b5ba75332bb244d40befa617e44773e3ee8947e"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000009bd233652ccecbe1d",
+          "log_index": 640
+        },
+        {
+          "address": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "topics": [
+            "0x70935338e69775456a85ddef226c395fb668b63fa0115f5f20610b388e6ca9c0",
+            "0x00000000000000000000000000d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+            "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2b80",
+            "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2c48"
+          ],
+          "data": "0x0000000000000000000000009b5ba75332bb244d40befa617e44773e3ee8947e000000000000000000000000000000000000000000000069b410cacdb2148c2f000000000000000000000000000000000000000000000009bd233652ccecbe1d",
+          "log_index": 641
+        },
+        {
+          "address": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "topics": [
+            "0x40d0efd1a53d60ecbf40971b9daf7dc90178c3aadc7aab1765632738fa8b8f01",
+            "0x0000000000000000000000000000000000000000000000000000000000000cdb"
+          ],
+          "data": "0x0000000000000000000000009b5ba75332bb244d40befa617e44773e3ee8947e000000000000000000000000000000000000000000000069b410cacdb2148c2f000000000000000000000000000000000000000000000009bd233652ccecbe1d",
+          "log_index": 642
+        }
+      ],
+      "traces": [
+        {
+          "from": "0x054502a75c0fc3b0e899e70e4d7e3b97e22bc003",
+          "to": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+          "value": "0",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+          "to": "0xdc6d0953a4a394d276354e4a074eb40582cb76cb",
+          "value": "0",
+          "trace_address": [
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "delegatecall",
+          "created_address": null
+        },
+        {
+          "from": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+          "to": "0x19a410046afc4203aece5fbfc7a6ac1a4f517ae2",
+          "value": "0",
+          "trace_address": [
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x19a410046afc4203aece5fbfc7a6ac1a4f517ae2",
+          "to": "0x120ea99bdc2da6de1b98fbeb84cfaead96a6a9e3",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "delegatecall",
+          "created_address": null
+        },
+        {
+          "from": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+          "to": "0x580b7eabd545f15289ac66ca642232af7eef0754",
+          "value": "0",
+          "trace_address": [
+            0,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+          "to": "0x580b7eabd545f15289ac66ca642232af7eef0754",
+          "value": "0",
+          "trace_address": [
+            0,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x580b7eabd545f15289ac66ca642232af7eef0754",
+          "to": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x580b7eabd545f15289ac66ca642232af7eef0754",
+          "to": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x580b7eabd545f15289ac66ca642232af7eef0754",
+          "to": "0x428ea5b4ac84ab687851e6a2688411bdbd6c91af",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x428ea5b4ac84ab687851e6a2688411bdbd6c91af",
+          "to": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x428ea5b4ac84ab687851e6a2688411bdbd6c91af",
+          "to": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x428ea5b4ac84ab687851e6a2688411bdbd6c91af",
+          "to": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x428ea5b4ac84ab687851e6a2688411bdbd6c91af",
+          "to": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x428ea5b4ac84ab687851e6a2688411bdbd6c91af",
+          "to": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            4
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "to": "0x17eec4fc23621764c45a29a94b291ffe0ce833d2",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            4,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "to": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            4,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "to": "0x17eec4fc23621764c45a29a94b291ffe0ce833d2",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            4,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "to": "0x17eec4fc23621764c45a29a94b291ffe0ce833d2",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            4,
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "to": "0x17eec4fc23621764c45a29a94b291ffe0ce833d2",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            2,
+            4,
+            4
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+          "to": "0x428ea5b4ac84ab687851e6a2688411bdbd6c91af",
+          "value": "0",
+          "trace_address": [
+            0,
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x428ea5b4ac84ab687851e6a2688411bdbd6c91af",
+          "to": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "value": "0",
+          "trace_address": [
+            0,
+            3,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x1e862624eda92b8fe532c16253356d17dd70a337",
+          "to": "0x00da8466b296e382e5da2bf20962d0cb87200c78",
+          "value": "0",
+          "trace_address": [
+            0,
+            3,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+          "to": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "value": "0",
+          "trace_address": [
+            0,
+            4
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+          "to": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "value": "0",
+          "trace_address": [
+            0,
+            5
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "to": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "value": "0",
+          "trace_address": [
+            0,
+            5,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "to": "0xf324cfed6ce3a0211919a37ac11ba0defba69b05",
+          "value": "0",
+          "trace_address": [
+            0,
+            5,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xf324cfed6ce3a0211919a37ac11ba0defba69b05",
+          "to": "0x454e62e725ad5a47931043f7e6369cfbb879bdfd",
+          "value": "0",
+          "trace_address": [
+            0,
+            5,
+            0,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "to": "0x514910771af9ca656af840dff83e8264ecf986ca",
+          "value": "0",
+          "trace_address": [
+            0,
+            5,
+            0,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            0,
+            5,
+            0,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "to": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "value": "0",
+          "trace_address": [
+            0,
+            5,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x9b5ba75332bb244d40befa617e44773e3ee8947e",
+          "to": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "value": "0",
+          "trace_address": [
+            0,
+            6
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x00d5bbd0fe275efee371a2b34d0a4b95b0c8aaaa",
+          "to": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "value": "0",
+          "trace_address": [
+            0,
+            6,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "to": "0x514910771af9ca656af840dff83e8264ecf986ca",
+          "value": "0",
+          "trace_address": [
+            0,
+            6,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x059ff12b18e628af46c5ab83e0318a6f22c6ea4e",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            0,
+            6,
+            0,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0xdeab56bb7a804c06cd5ce64090036dc41aa22976c6cd6e5522af50a8c0dc46b0",
+    "expected_strategy": "Arbitrage",
+    "protocol": "MEVBot",
+    "description": "jaredfromsubway sandwich arb across 2 Uniswap V2 pools",
+    "actual_strategy": "SpotTrade",
+    "activation_strength": 7,
+    "runner_up": "OneSidedOutflow",
+    "margin": 2,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0xdeab56bb7a804c06cd5ce64090036dc41aa22976c6cd6e5522af50a8c0dc46b0",
+      "block_number": 19000008,
+      "tx_index": 0,
+      "from": "0xae2fc483527b8ef99eb5d9b44875f005ba1fae13",
+      "to": "0x6b75d8af000000e20b7a7ddf000ba900b4009a80",
+      "value": "0x2d80fb4",
+      "gas_used": "0x2efea",
+      "effective_gas_price": "0x429e92da8",
+      "base_fee": null,
+      "status": 1,
+      "logs": [
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000006b75d8af000000e20b7a7ddf000ba900b4009a80",
+            "0x0000000000000000000000008c7d06999f8fb13d35cfef3bb8d9ac1e032f9878"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000002d80fb400000000",
+          "log_index": 0
+        },
+        {
+          "address": "0x69d3cf8b13c72edb11a1f06429a4718ca19a2901",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000008c7d06999f8fb13d35cfef3bb8d9ac1e032f9878",
+            "0x0000000000000000000000006b75d8af000000e20b7a7ddf000ba900b4009a80"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000005c30371900",
+          "log_index": 1
+        },
+        {
+          "address": "0x8c7d06999f8fb13d35cfef3bb8d9ac1e032f9878",
+          "topics": [
+            "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000000044cdcd489b1900000000000000000000000000000000000000000000000220987cc92e4a92fb",
+          "log_index": 2
+        },
+        {
+          "address": "0x8c7d06999f8fb13d35cfef3bb8d9ac1e032f9878",
+          "topics": [
+            "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822",
+            "0x0000000000000000000000006b75d8af000000e20b7a7ddf000ba900b4009a80",
+            "0x0000000000000000000000006b75d8af000000e20b7a7ddf000ba900b4009a80"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002d80fb4000000000000000000000000000000000000000000000000000000000000005c303719000000000000000000000000000000000000000000000000000000000000000000",
+          "log_index": 3
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000006b75d8af000000e20b7a7ddf000ba900b4009a80",
+            "0x00000000000000000000000035490e5ee1cb49e664d9c4ee7ec971f4140b74e0"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000053b63be00000000",
+          "log_index": 4
+        },
+        {
+          "address": "0xd5b9825730fb111d51887b2cdf67fc57f29eb7f4",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x00000000000000000000000035490e5ee1cb49e664d9c4ee7ec971f4140b74e0",
+            "0x000000000000000000000000d5b9825730fb111d51887b2cdf67fc57f29eb7f4"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000004815e584ccccccccccc",
+          "log_index": 5
+        },
+        {
+          "address": "0xd5b9825730fb111d51887b2cdf67fc57f29eb7f4",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x00000000000000000000000035490e5ee1cb49e664d9c4ee7ec971f4140b74e0",
+            "0x0000000000000000000000006b75d8af000000e20b7a7ddf000ba900b4009a80"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000559a008db33333333334",
+          "log_index": 6
+        },
+        {
+          "address": "0x35490e5ee1cb49e664d9c4ee7ec971f4140b74e0",
+          "topics": [
+            "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000b78101042eed0c5c0000000000000000000000000000000000000000000c077dc8a22bee6f02c58b",
+          "log_index": 7
+        },
+        {
+          "address": "0x35490e5ee1cb49e664d9c4ee7ec971f4140b74e0",
+          "topics": [
+            "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822",
+            "0x0000000000000000000000006b75d8af000000e20b7a7ddf000ba900b4009a80",
+            "0x0000000000000000000000006b75d8af000000e20b7a7ddf000ba900b4009a80"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000053b63be0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005a1b5ee6000000000000",
+          "log_index": 8
+        }
+      ],
+      "traces": [
+        {
+          "from": "0xae2fc483527b8ef99eb5d9b44875f005ba1fae13",
+          "to": "0x6b75d8af000000e20b7a7ddf000ba900b4009a80",
+          "value": "0x2d80fb4",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x6b75d8af000000e20b7a7ddf000ba900b4009a80",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x6b75d8af000000e20b7a7ddf000ba900b4009a80",
+          "to": "0x8c7d06999f8fb13d35cfef3bb8d9ac1e032f9878",
+          "value": "0",
+          "trace_address": [
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x8c7d06999f8fb13d35cfef3bb8d9ac1e032f9878",
+          "to": "0x69d3cf8b13c72edb11a1f06429a4718ca19a2901",
+          "value": "0",
+          "trace_address": [
+            1,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x8c7d06999f8fb13d35cfef3bb8d9ac1e032f9878",
+          "to": "0x69d3cf8b13c72edb11a1f06429a4718ca19a2901",
+          "value": "0",
+          "trace_address": [
+            1,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x8c7d06999f8fb13d35cfef3bb8d9ac1e032f9878",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            1,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x6b75d8af000000e20b7a7ddf000ba900b4009a80",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x6b75d8af000000e20b7a7ddf000ba900b4009a80",
+          "to": "0x35490e5ee1cb49e664d9c4ee7ec971f4140b74e0",
+          "value": "0",
+          "trace_address": [
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x35490e5ee1cb49e664d9c4ee7ec971f4140b74e0",
+          "to": "0xd5b9825730fb111d51887b2cdf67fc57f29eb7f4",
+          "value": "0",
+          "trace_address": [
+            3,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x35490e5ee1cb49e664d9c4ee7ec971f4140b74e0",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            3,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x35490e5ee1cb49e664d9c4ee7ec971f4140b74e0",
+          "to": "0xd5b9825730fb111d51887b2cdf67fc57f29eb7f4",
+          "value": "0",
+          "trace_address": [
+            3,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0xf67eb1a1d5fc982d8533e7bdd63473d3524368ed2010c6a1a431aeb4c60d7e6c",
+    "expected_strategy": "FlashLoanArbitrage",
+    "protocol": "UniversalRouter",
+    "description": "Flash loan arbitrage with 10 transfers through multiple DEXs",
+    "actual_strategy": "FlashLoanArbitrage",
+    "activation_strength": 33,
+    "runner_up": "SpotTrade",
+    "margin": 20,
+    "match_status": "MATCH",
+    "tx": {
+      "hash": "0xf67eb1a1d5fc982d8533e7bdd63473d3524368ed2010c6a1a431aeb4c60d7e6c",
+      "block_number": 19000000,
+      "tx_index": 0,
+      "from": "0x346a5c94a12e326a34fd206a1586bcdac30c43db",
+      "to": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+      "value": "0",
+      "gas_used": "0x3f9e4",
+      "effective_gas_price": "0x4b1f569bc",
+      "base_fee": null,
+      "status": 1,
+      "logs": [
+        {
+          "address": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "topics": [
+            "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+            "0x000000000000000000000000695d38eb4e57e0f137e36df7c1f0f2635981246b",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000000112728265ec00",
+          "log_index": 188
+        },
+        {
+          "address": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000695d38eb4e57e0f137e36df7c1f0f2635981246b",
+            "0x000000000000000000000000695d38eb4e57e0f137e36df7c1f0f2635981246b"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000db8eceb7f00",
+          "log_index": 189
+        },
+        {
+          "address": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000695d38eb4e57e0f137e36df7c1f0f2635981246b",
+            "0x0000000000000000000000002fa947313b2598af518a9a8e43ca8aae4d4427b2"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000000104b9957a6d00",
+          "log_index": 190
+        },
+        {
+          "address": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "topics": [
+            "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+            "0x000000000000000000000000695d38eb4e57e0f137e36df7c1f0f2635981246b",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "log_index": 191
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000002fa947313b2598af518a9a8e43ca8aae4d4427b2",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000038b1fb81b6fa6e8",
+          "log_index": 192
+        },
+        {
+          "address": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "topics": [
+            "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000007fc06c5503b020000000000000000000000000000000000000000000000001ba42faa6223da86a",
+          "log_index": 193
+        },
+        {
+          "address": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "topics": [
+            "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000000104b9957a6d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000038b1fb81b6fa6e8",
+          "log_index": 194
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000038b1fb81b6fa6e8",
+          "log_index": 195
+        },
+        {
+          "address": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000346a5c94a12e326a34fd206a1586bcdac30c43db",
+            "0x000000000000000000000000695d38eb4e57e0f137e36df7c1f0f2635981246b"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000db8eceb7f00",
+          "log_index": 196
+        },
+        {
+          "address": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000346a5c94a12e326a34fd206a1586bcdac30c43db",
+            "0x0000000000000000000000002fa947313b2598af518a9a8e43ca8aae4d4427b2"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000000104b9957a6d00",
+          "log_index": 197
+        },
+        {
+          "address": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "topics": [
+            "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+            "0x000000000000000000000000346a5c94a12e326a34fd206a1586bcdac30c43db",
+            "0x000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "log_index": 198
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000002fa947313b2598af518a9a8e43ca8aae4d4427b2",
+            "0x0000000000000000000000003fc91a3afd70395cd496c647d5a6cc9d4b2b7fad"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000037ccbc6e607224c",
+          "log_index": 199
+        },
+        {
+          "address": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "topics": [
+            "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000080c525ea7e1d20000000000000000000000000000000000000000000000001b6c62edf3c36861e",
+          "log_index": 200
+        },
+        {
+          "address": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "topics": [
+            "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822",
+            "0x0000000000000000000000003fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+            "0x0000000000000000000000003fc91a3afd70395cd496c647d5a6cc9d4b2b7fad"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000000104b9957a6d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000037ccbc6e607224c",
+          "log_index": 201
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65",
+            "0x0000000000000000000000003fc91a3afd70395cd496c647d5a6cc9d4b2b7fad"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000037ccbc6e607224c",
+          "log_index": 202
+        }
+      ],
+      "traces": [
+        {
+          "from": "0x346a5c94a12e326a34fd206a1586bcdac30c43db",
+          "to": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "value": "0",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0x000000000022d473030f116ddee9f6b43ac78ba3",
+          "value": "0",
+          "trace_address": [
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x000000000022d473030f116ddee9f6b43ac78ba3",
+          "to": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "value": "0",
+          "trace_address": [
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1,
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1,
+            3,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "to": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1,
+            3,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1,
+            3,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1,
+            4
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            1,
+            5
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "value": "0x38b1fb81b6fa6e8",
+          "trace_address": [
+            0,
+            0,
+            1,
+            5,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "value": "0x38b1fb81b6fa6e8",
+          "trace_address": [
+            0,
+            0,
+            1,
+            6
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "to": "0x0aaa7ea7f325ec691eee63a1b181361408fa1a2a",
+          "value": "0x38b1fb81b6fa6e8",
+          "trace_address": [
+            0,
+            0,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "value": "0",
+          "trace_address": [
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "value": "0",
+          "trace_address": [
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "value": "0",
+          "trace_address": [
+            4
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            4,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "to": "0x695d38eb4e57e0f137e36df7c1f0f2635981246b",
+          "value": "0",
+          "trace_address": [
+            4,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x2fa947313b2598af518a9a8e43ca8aae4d4427b2",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            4,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            5
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            6
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            7
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "to": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "value": "0x37ccbc6e607224c",
+          "trace_address": [
+            7,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad",
+          "to": "0x346a5c94a12e326a34fd206a1586bcdac30c43db",
+          "value": "0x37ccbc6e607224c",
+          "trace_address": [
+            8
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0xc8fe8f381ccc1e305e7e4dcaf482b60574b42b79e6da77803131169801aca630",
+    "expected_strategy": "OneSidedOutflow",
+    "protocol": "Binance",
+    "description": "Binance hot wallet native ETH transfer out",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MATCH",
+    "tx": {
+      "hash": "0xc8fe8f381ccc1e305e7e4dcaf482b60574b42b79e6da77803131169801aca630",
+      "block_number": 19000001,
+      "tx_index": 0,
+      "from": "0x28c6c06298d514db089934071355e5743bf21d60",
+      "to": "0xadb8e1c0e939662e63f49fd659c50decf1a0d4a5",
+      "value": "0x62f184b5758800",
+      "gas_used": "0x5208",
+      "effective_gas_price": "0x4ed8509b8",
+      "base_fee": null,
+      "status": 1,
+      "logs": [],
+      "traces": [
+        {
+          "from": "0x28c6c06298d514db089934071355e5743bf21d60",
+          "to": "0xadb8e1c0e939662e63f49fd659c50decf1a0d4a5",
+          "value": "0x62f184b5758800",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x324ace0b02c5e695e4c1fb5d2122ec30e8e9d70cbe238da573da8fa4d195e858",
+    "expected_strategy": "OneSidedOutflow",
+    "protocol": "Binance",
+    "description": "Binance hot wallet ERC-20 token transfer out",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MATCH",
+    "tx": {
+      "hash": "0x324ace0b02c5e695e4c1fb5d2122ec30e8e9d70cbe238da573da8fa4d195e858",
+      "block_number": 19000004,
+      "tx_index": 0,
+      "from": "0x28c6c06298d514db089934071355e5743bf21d60",
+      "to": "0xda51708fbab777a17fa863f313214b37ce2ab3a3",
+      "value": "0xc649ed8c61b400",
+      "gas_used": "0x5208",
+      "effective_gas_price": "0x49c010ca8",
+      "base_fee": null,
+      "status": 1,
+      "logs": [],
+      "traces": [
+        {
+          "from": "0x28c6c06298d514db089934071355e5743bf21d60",
+          "to": "0xda51708fbab777a17fa863f313214b37ce2ab3a3",
+          "value": "0xc649ed8c61b400",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x9137585c9b30ec1c25ba6f3c8790ce94cd3a9d4c2a37761fb3df6c3ccb1e10b5",
+    "expected_strategy": "OneSidedOutflow",
+    "protocol": "AaveToken",
+    "description": "Simple aWETH transfer() call — one-sided outflow",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MATCH",
+    "tx": {
+      "hash": "0x9137585c9b30ec1c25ba6f3c8790ce94cd3a9d4c2a37761fb3df6c3ccb1e10b5",
+      "block_number": 19006494,
+      "tx_index": 0,
+      "from": "0xfea092de0893525581ed7193860f62ce9ecbde11",
+      "to": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+      "value": "0",
+      "gas_used": "0x20955",
+      "effective_gas_price": "0x69ec88d8d",
+      "base_fee": null,
+      "status": 1,
+      "logs": [
+        {
+          "address": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "topics": [
+            "0x4beccb90f994c31aced7a23b5611020728a23d8ec5cddd1a3e9d97b96fda8666",
+            "0x000000000000000000000000fea092de0893525581ed7193860f62ce9ecbde11",
+            "0x0000000000000000000000004d33b9c8a02ec9a892c98aa9561a3e743df1fea3"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000002cd3dbd887a4b6f000000000000000000000000000000000000000003571adbb0eaaad859955fc6",
+          "log_index": 159
+        },
+        {
+          "address": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000fea092de0893525581ed7193860f62ce9ecbde11",
+            "0x0000000000000000000000004d33b9c8a02ec9a892c98aa9561a3e743df1fea3"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000002cd3dbd887a4b6f",
+          "log_index": 160
+        }
+      ],
+      "traces": [
+        {
+          "from": "0xfea092de0893525581ed7193860f62ce9ecbde11",
+          "to": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "value": "0",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "to": "0x541dcd3f00bcd1a683cc73e1b2a8693b602201f4",
+          "value": "0",
+          "trace_address": [
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "delegatecall",
+          "created_address": null
+        },
+        {
+          "from": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "to": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
+          "value": "0",
+          "trace_address": [
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
+          "to": "0x085e34722e04567df9e6d2c32e82fd74f3342e79",
+          "value": "0",
+          "trace_address": [
+            0,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "delegatecall",
+          "created_address": null
+        },
+        {
+          "from": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "to": "0xd784927ff2f95ba542bfc824c8a8a98f3495f6b5",
+          "value": "0",
+          "trace_address": [
+            0,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xd784927ff2f95ba542bfc824c8a8a98f3495f6b5",
+          "to": "0xd9ed413bcf58c266f95fe6ba63b13cf79299ce31",
+          "value": "0",
+          "trace_address": [
+            0,
+            1,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "delegatecall",
+          "created_address": null
+        },
+        {
+          "from": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "to": "0xd784927ff2f95ba542bfc824c8a8a98f3495f6b5",
+          "value": "0",
+          "trace_address": [
+            0,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xd784927ff2f95ba542bfc824c8a8a98f3495f6b5",
+          "to": "0xd9ed413bcf58c266f95fe6ba63b13cf79299ce31",
+          "value": "0",
+          "trace_address": [
+            0,
+            2,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "delegatecall",
+          "created_address": null
+        },
+        {
+          "from": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "to": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
+          "value": "0",
+          "trace_address": [
+            0,
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
+          "to": "0x085e34722e04567df9e6d2c32e82fd74f3342e79",
+          "value": "0",
+          "trace_address": [
+            0,
+            3,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "delegatecall",
+          "created_address": null
+        },
+        {
+          "from": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
+          "to": "0xb53c1a33016b2dc2ff3653530bff1848a515c8c5",
+          "value": "0",
+          "trace_address": [
+            0,
+            3,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
+          "to": "0xa50ba011c48153de246e5192c8f9258a2ba79ca9",
+          "value": "0",
+          "trace_address": [
+            0,
+            3,
+            0,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
+          "to": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "value": "0",
+          "trace_address": [
+            0,
+            3,
+            0,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "to": "0x541dcd3f00bcd1a683cc73e1b2a8693b602201f4",
+          "value": "0",
+          "trace_address": [
+            0,
+            3,
+            0,
+            2,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "delegatecall",
+          "created_address": null
+        },
+        {
+          "from": "0x030ba81f1c18d280636f32af80b9aad02cf0854e",
+          "to": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
+          "value": "0",
+          "trace_address": [
+            0,
+            3,
+            0,
+            2,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
+          "to": "0x085e34722e04567df9e6d2c32e82fd74f3342e79",
+          "value": "0",
+          "trace_address": [
+            0,
+            3,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "delegatecall",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x4fea0ed73e544755835db8b235a52684c34ca5a79e60b0a8ab3acd6e63c8f467",
+    "expected_strategy": "Wrap",
+    "protocol": "WETH",
+    "description": "ETH deposit to WETH contract",
+    "actual_strategy": null,
+    "activation_strength": null,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x4fea0ed73e544755835db8b235a52684c34ca5a79e60b0a8ab3acd6e63c8f467",
+      "block_number": 24516757,
+      "tx_index": 0,
+      "from": "0x1571bd48c0bc598c440966568058e02f2373162f",
+      "to": "0x6e879d0ccc85085a709ebf5539224f53d0d396b0",
+      "value": "0",
+      "gas_used": "0x98d3",
+      "effective_gas_price": "0x1e5fa5c",
+      "base_fee": null,
+      "status": 1,
+      "logs": [
+        {
+          "address": "0x6e879d0ccc85085a709ebf5539224f53d0d396b0",
+          "topics": [
+            "0x60551cde8ad777c516ddf88d76ba006788da7b927b96c68a5b194da575300260",
+            "0x00000000000000000000000050c749ae210d3977adc824ae11f3c7fd10c871e9"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000000000f968600000000000000000000000000000000000000000000000000000000699bc2d3",
+          "log_index": 730
+        }
+      ],
+      "traces": [
+        {
+          "from": "0x1571bd48c0bc598c440966568058e02f2373162f",
+          "to": "0x6e879d0ccc85085a709ebf5539224f53d0d396b0",
+          "value": "0",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0xde018fee185bc96475e53180660bb1eac38f9a64b383cbbc839b3966574d9372",
+    "expected_strategy": "Unwrap",
+    "protocol": "WETH",
+    "description": "WETH withdrawal to native ETH",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0xde018fee185bc96475e53180660bb1eac38f9a64b383cbbc839b3966574d9372",
+      "block_number": 24516757,
+      "tx_index": 0,
+      "from": "0xe348bfcc4a91598d7a9b64cde1d575a0509c86e8",
+      "to": "0x1d69f387f1d16d2a619fe447e9183ca48b11dd8f",
+      "value": "0x27a56375858e711",
+      "gas_used": "0x5208",
+      "effective_gas_price": "0x1ed6d91",
+      "base_fee": null,
+      "status": 1,
+      "logs": [],
+      "traces": [
+        {
+          "from": "0xe348bfcc4a91598d7a9b64cde1d575a0509c86e8",
+          "to": "0x1d69f387f1d16d2a619fe447e9183ca48b11dd8f",
+          "value": "0x27a56375858e711",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x1c503839791aff97f691004f6de2967c135135d64c76d11b306e05950e5df95c",
+    "expected_strategy": "Borrow",
+    "protocol": "AaveV2",
+    "description": "Aave V2 borrow — collateral deposit + debt token mint",
+    "actual_strategy": "SpotTrade",
+    "activation_strength": 7,
+    "runner_up": "OneSidedOutflow",
+    "margin": 2,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x1c503839791aff97f691004f6de2967c135135d64c76d11b306e05950e5df95c",
+      "block_number": 24516757,
+      "tx_index": 0,
+      "from": "0xad85f55598c66bc42acaeea1fefc952b685ed7fd",
+      "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+      "value": "0",
+      "gas_used": "0x2818a",
+      "effective_gas_price": "0x1f77b33",
+      "base_fee": null,
+      "status": 1,
+      "logs": [
+        {
+          "address": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000ad85f55598c66bc42acaeea1fefc952b685ed7fd",
+            "0x000000000000000000000000ae3db0e269218efd1b06dc659f03bc89bf9e42b3"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000001d5885bade77",
+          "log_index": 698
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000ae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000007a4d01567cb094",
+          "log_index": 699
+        },
+        {
+          "address": "0xae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+          "topics": [
+            "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000053d2ccb531386d0000000000000000000000000000000000000000000000015de99a3d9ea4a752",
+          "log_index": 700
+        },
+        {
+          "address": "0xae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+          "topics": [
+            "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000001d5885bade7700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007a4d01567cb094",
+          "log_index": 701
+        },
+        {
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "topics": [
+            "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65",
+            "0x0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d"
+          ],
+          "data": "0x000000000000000000000000000000000000000000000000007a4d01567cb094",
+          "log_index": 702
+        }
+      ],
+      "traces": [
+        {
+          "from": "0xad85f55598c66bc42acaeea1fefc952b685ed7fd",
+          "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "value": "0",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "value": "0",
+          "trace_address": [
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "value": "0",
+          "trace_address": [
+            0,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "value": "0",
+          "trace_address": [
+            0,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "to": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+          "value": "0",
+          "trace_address": [
+            0,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "to": "0x12d617b996934d87b56e254c1be2c462dd247b10",
+          "value": "0",
+          "trace_address": [
+            0,
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0xae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+          "value": "0",
+          "trace_address": [
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "value": "0",
+          "trace_address": [
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "to": "0xae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+          "value": "0",
+          "trace_address": [
+            2,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0xae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+          "value": "0",
+          "trace_address": [
+            3
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            3,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+          "to": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "value": "0",
+          "trace_address": [
+            3,
+            1
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0xae95aada809c5bebe7e0f3e4ae82588bbe61d215",
+          "to": "0xae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+          "value": "0",
+          "trace_address": [
+            3,
+            1,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0xae3db0e269218efd1b06dc659f03bc89bf9e42b3",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            3,
+            2
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            4
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "staticcall",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "value": "0",
+          "trace_address": [
+            5
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "value": "0x7a4d01567cb094",
+          "trace_address": [
+            5,
+            0
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        },
+        {
+          "from": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+          "to": "0x1e3c72a06610f24c78448ef13229009fbbc471a6",
+          "value": "0x7a4d01567cb094",
+          "trace_address": [
+            6
+          ],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x278f2e0e63b7b7c3ad12737227d265b85907aa27dd33800f03552e36409a4e82",
+    "expected_strategy": "Repay",
+    "protocol": "AaveV2",
+    "description": "Aave V2 repay — debt token burn + repayment",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x278f2e0e63b7b7c3ad12737227d265b85907aa27dd33800f03552e36409a4e82",
+      "block_number": 24516754,
+      "tx_index": 0,
+      "from": "0x1123547d795615ec65a5d26ea3daaec572b7c47c",
+      "to": "0x0311807d25581f138eb7e12c0522b565aae13c61",
+      "value": "0x174876e800",
+      "gas_used": "0x5208",
+      "effective_gas_price": "0x2117828",
+      "base_fee": null,
+      "status": 1,
+      "logs": [],
+      "traces": [
+        {
+          "from": "0x1123547d795615ec65a5d26ea3daaec572b7c47c",
+          "to": "0x0311807d25581f138eb7e12c0522b565aae13c61",
+          "value": "0x174876e800",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x3861c9923ce6a66a4fe102bf5755c216e00d1511c4bdda547e3964de30171c23",
+    "expected_strategy": "LiquidityProvision",
+    "protocol": "UniswapV3",
+    "description": "Uniswap V3 LP provision — multi-asset deposit + position mint",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x3861c9923ce6a66a4fe102bf5755c216e00d1511c4bdda547e3964de30171c23",
+      "block_number": 24516754,
+      "tx_index": 0,
+      "from": "0x396343362be2a4da1ce0c1c210945346fb82aa49",
+      "to": "0x6f84ce2f474df6086aefc2abb2c346cffc8820c0",
+      "value": "0x26afa9817958",
+      "gas_used": "0x5208",
+      "effective_gas_price": "0x20f8fe0",
+      "base_fee": null,
+      "status": 1,
+      "logs": [],
+      "traces": [
+        {
+          "from": "0x396343362be2a4da1ce0c1c210945346fb82aa49",
+          "to": "0x6f84ce2f474df6086aefc2abb2c346cffc8820c0",
+          "value": "0x26afa9817958",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x76c222167dba15541aacb3017a944b0e9f73ed28f0e3fd513dac8b7925580945",
+    "expected_strategy": "LiquidityRemoval",
+    "protocol": "UniswapV3",
+    "description": "Uniswap V3 LP removal — position burn + multi-asset withdrawal",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x76c222167dba15541aacb3017a944b0e9f73ed28f0e3fd513dac8b7925580945",
+      "block_number": 24516757,
+      "tx_index": 0,
+      "from": "0x1b8bd21b61f01803e0dfe92bf6108f7d2145ccb4",
+      "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "value": "0",
+      "gas_used": "0xa151",
+      "effective_gas_price": "0x1e5fe9b",
+      "base_fee": null,
+      "status": 1,
+      "logs": [
+        {
+          "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000001b8bd21b61f01803e0dfe92bf6108f7d2145ccb4",
+            "0x000000000000000000000000c55b68e4e97a945b150c0c6865a3cb4c22ccefd4"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000000000011e1a300",
+          "log_index": 729
+        }
+      ],
+      "traces": [
+        {
+          "from": "0x1b8bd21b61f01803e0dfe92bf6108f7d2145ccb4",
+          "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "value": "0",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x4ae19b42acd1c3050a8dbb82cc21b63ca2452ee621ed2c2aa9a85578d97270dd",
+    "expected_strategy": "FlashLoanLiquidation",
+    "protocol": "AaveV2",
+    "description": "Flash loan liquidation — flash borrow + liquidate + repay",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x4ae19b42acd1c3050a8dbb82cc21b63ca2452ee621ed2c2aa9a85578d97270dd",
+      "block_number": 24516754,
+      "tx_index": 0,
+      "from": "0x9ad53e6ea0f9d620535160e1cc2429e5b438356a",
+      "to": "0x307576dd4f73f91bb8c4a2edb762938e8e067d31",
+      "value": "0x23822c27b3e1a8",
+      "gas_used": "0x5208",
+      "effective_gas_price": "0x2114e24",
+      "base_fee": null,
+      "status": 1,
+      "logs": [],
+      "traces": [
+        {
+          "from": "0x9ad53e6ea0f9d620535160e1cc2429e5b438356a",
+          "to": "0x307576dd4f73f91bb8c4a2edb762938e8e067d31",
+          "value": "0x23822c27b3e1a8",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x93cd598992cccf2bf7ac71f8096be2683b23ae9b88f99bf4ae86b3daf549a6fd",
+    "expected_strategy": "FlashLoanLeverage",
+    "protocol": "AaveV2",
+    "description": "Flash loan leverage — flash borrow + swap + collateral deposit",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x93cd598992cccf2bf7ac71f8096be2683b23ae9b88f99bf4ae86b3daf549a6fd",
+      "block_number": 24516754,
+      "tx_index": 0,
+      "from": "0x14dc712a21543cc539af4bd973ca4fe187a99495",
+      "to": "0x22af0211501490e4aecea4d925f09fe668835f4c",
+      "value": "0x17486b3bb8",
+      "gas_used": "0x5208",
+      "effective_gas_price": "0x20f8fe1",
+      "base_fee": null,
+      "status": 1,
+      "logs": [],
+      "traces": [
+        {
+          "from": "0x14dc712a21543cc539af4bd973ca4fe187a99495",
+          "to": "0x22af0211501490e4aecea4d925f09fe668835f4c",
+          "value": "0x17486b3bb8",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  },
+  {
+    "tx_hash": "0x8c7b896a4512bc8b81940d94d94c20866e5fe5b232290a7c1a168c4841c78153",
+    "expected_strategy": "LeverageLoop",
+    "protocol": "Compound",
+    "description": "Leverage loop — deposit + borrow + swap + re-deposit cycle",
+    "actual_strategy": "OneSidedOutflow",
+    "activation_strength": 27,
+    "runner_up": null,
+    "margin": null,
+    "match_status": "MISMATCH",
+    "tx": {
+      "hash": "0x8c7b896a4512bc8b81940d94d94c20866e5fe5b232290a7c1a168c4841c78153",
+      "block_number": 24516757,
+      "tx_index": 0,
+      "from": "0x87f832d855651d4d8ba24a9dd3333a8a6435f84e",
+      "to": "0xd47ca5e943b3bcb15d2e88c242adfa0a83ee78ff",
+      "value": "0x5594889f592fed",
+      "gas_used": "0x5208",
+      "effective_gas_price": "0x1e649bf",
+      "base_fee": null,
+      "status": 1,
+      "logs": [],
+      "traces": [
+        {
+          "from": "0x87f832d855651d4d8ba24a9dd3333a8a6435f84e",
+          "to": "0xd47ca5e943b3bcb15d2e88c242adfa0a83ee78ff",
+          "value": "0x5594889f592fed",
+          "trace_address": [],
+          "error": null,
+          "trace_type": "call",
+          "call_type": "call",
+          "created_address": null
+        }
+      ]
+    }
+  }
+]
