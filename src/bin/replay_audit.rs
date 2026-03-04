@@ -29,6 +29,12 @@ struct AuditRow {
     transfer_count: usize,
     primitive_kinds: Vec<String>,
     strategy: Option<String>,
+    activation_strength: Option<i32>,
+    runner_up: Option<String>,
+    runner_up_strength: Option<i32>,
+    margin: Option<i32>,
+    activated_count: usize,
+    composite: bool,
     conservation_warnings: usize,
     status: String,
     error: Option<String>,
@@ -36,6 +42,26 @@ struct AuditRow {
 
 fn strategy_display(s: Option<SemanticStrategy>) -> Option<String> {
     s.map(|x| format!("{:?}", x))
+}
+
+fn error_row(hash: &str, expected: Option<&str>, msg: String) -> AuditRow {
+    AuditRow {
+        hash: hash.to_string(),
+        expected: expected.map(String::from),
+        outcome: "?".to_string(),
+        transfer_count: 0,
+        primitive_kinds: vec![],
+        strategy: None,
+        activation_strength: None,
+        runner_up: None,
+        runner_up_strength: None,
+        margin: None,
+        activated_count: 0,
+        composite: false,
+        conservation_warnings: 0,
+        status: "ERROR".to_string(),
+        error: Some(msg),
+    }
 }
 
 fn parse_expected(s: &str) -> Option<String> {
@@ -81,67 +107,19 @@ async fn audit_one_fetch(
 ) -> AuditRow {
     let query = match transaction_by_hash_query(hash) {
         Ok(q) => q,
-        Err(e) => {
-            return AuditRow {
-                hash: hash.to_string(),
-                expected: expected.map(String::from),
-                outcome: "?".to_string(),
-                transfer_count: 0,
-                primitive_kinds: vec![],
-                strategy: None,
-                conservation_warnings: 0,
-                status: "ERROR".to_string(),
-                error: Some(format!("query: {}", e)),
-            };
-        }
+        Err(e) => return error_row(hash, expected, format!("query: {}", e)),
     };
     let response = match client.get(&query).await {
         Ok(r) => r,
-        Err(e) => {
-            return AuditRow {
-                hash: hash.to_string(),
-                expected: expected.map(String::from),
-                outcome: "?".to_string(),
-                transfer_count: 0,
-                primitive_kinds: vec![],
-                strategy: None,
-                conservation_warnings: 0,
-                status: "ERROR".to_string(),
-                error: Some(format!("fetch: {}", e)),
-            };
-        }
+        Err(e) => return error_row(hash, expected, format!("fetch: {}", e)),
     };
     let bundle = match ingest::bundle_from_response(&response, hash) {
         Some(b) => b,
-        None => {
-            return AuditRow {
-                hash: hash.to_string(),
-                expected: expected.map(String::from),
-                outcome: "?".to_string(),
-                transfer_count: 0,
-                primitive_kinds: vec![],
-                strategy: None,
-                conservation_warnings: 0,
-                status: "ERROR".to_string(),
-                error: Some("tx not in response".to_string()),
-            };
-        }
+        None => return error_row(hash, expected, "tx not in response".to_string()),
     };
     let raw = match ingest::raw_transaction_from_bundle(&bundle) {
         Ok(r) => r,
-        Err(e) => {
-            return AuditRow {
-                hash: hash.to_string(),
-                expected: expected.map(String::from),
-                outcome: "?".to_string(),
-                transfer_count: 0,
-                primitive_kinds: vec![],
-                strategy: None,
-                conservation_warnings: 0,
-                status: "ERROR".to_string(),
-                error: Some(format!("boundary: {}", e)),
-            };
-        }
+        Err(e) => return error_row(hash, expected, format!("boundary: {}", e)),
     };
 
     let (outcome, _gas, _movements, transfers, flow, primitives, semantic) =
@@ -170,6 +148,17 @@ async fn audit_one_fetch(
         }
     };
 
+    let sr = &semantic.strategy_result;
+    let activation_strength = sr.primary.as_ref().map(|a| a.activation_strength);
+    let mut sorted_activated: Vec<_> = sr.activated.iter().collect();
+    sorted_activated.sort_by(|a, b| b.activation_strength.cmp(&a.activation_strength));
+    let runner_up = sorted_activated.get(1).map(|a| format!("{:?}", a.strategy));
+    let runner_up_strength = sorted_activated.get(1).map(|a| a.activation_strength);
+    let margin = match (activation_strength, runner_up_strength) {
+        (Some(p), Some(r)) => Some(p - r),
+        _ => None,
+    };
+
     AuditRow {
         hash: hash.to_string(),
         expected: expected.map(String::from),
@@ -177,13 +166,19 @@ async fn audit_one_fetch(
         transfer_count: transfers.len(),
         primitive_kinds,
         strategy: strategy.clone(),
+        activation_strength,
+        runner_up,
+        runner_up_strength,
+        margin,
+        activated_count: sr.activated.len(),
+        composite: sr.composite,
         conservation_warnings,
         status: status.to_string(),
         error: None,
     }
 }
 
-fn audit_one_replay(raw: &paralens::engine::RawTransaction) -> (Vec<String>, Option<String>, String, usize, usize) {
+fn audit_one_replay(raw: &paralens::engine::RawTransaction) -> AuditRow {
     let (outcome, _gas, _movements, transfers, flow, primitives, semantic) =
         run_with_semantic(raw.clone(), None);
 
@@ -198,30 +193,61 @@ fn audit_one_replay(raw: &paralens::engine::RawTransaction) -> (Vec<String>, Opt
     let strategy = strategy_display(semantic.semantic_strategy);
     let conservation_warnings = flow.conservation_warnings.len();
 
-    (
+    let sr = &semantic.strategy_result;
+    let activation_strength = sr.primary.as_ref().map(|a| a.activation_strength);
+    let mut sorted_activated: Vec<_> = sr.activated.iter().collect();
+    sorted_activated.sort_by(|a, b| b.activation_strength.cmp(&a.activation_strength));
+    let runner_up = sorted_activated.get(1).map(|a| format!("{:?}", a.strategy));
+    let runner_up_strength = sorted_activated.get(1).map(|a| a.activation_strength);
+    let margin = match (activation_strength, runner_up_strength) {
+        (Some(p), Some(r)) => Some(p - r),
+        _ => None,
+    };
+
+    AuditRow {
+        hash: format!("0x{}", hex::encode(raw.hash.0)),
+        expected: None,
+        outcome: outcome_str.to_string(),
+        transfer_count: transfers.len(),
         primitive_kinds,
         strategy,
-        outcome_str.to_string(),
-        transfers.len(),
+        activation_strength,
+        runner_up,
+        runner_up_strength,
+        margin,
+        activated_count: sr.activated.len(),
+        composite: sr.composite,
         conservation_warnings,
-    )
+        status: "OK".to_string(),
+        error: None,
+    }
 }
 
 fn print_report_csv(rows: &[AuditRow]) {
-    println!("hash,expected,outcome,transfer_count,primitives,strategy,conservation_warnings,status,error");
+    println!("hash,expected,outcome,transfer_count,primitives,strategy,activation_strength,runner_up,runner_up_strength,margin,activated,composite,conservation_warnings,status,error");
     for r in rows {
         let expected = r.expected.as_deref().unwrap_or("");
         let strategy = r.strategy.as_deref().unwrap_or("");
         let prims = r.primitive_kinds.join(";");
         let error = r.error.as_deref().unwrap_or("");
+        let act_str = r.activation_strength.map(|v| v.to_string()).unwrap_or_default();
+        let ru = r.runner_up.as_deref().unwrap_or("");
+        let ru_str = r.runner_up_strength.map(|v| v.to_string()).unwrap_or_default();
+        let margin_str = r.margin.map(|v| v.to_string()).unwrap_or_default();
         println!(
-            "{},{},{},{},\"{}\",\"{}\",{},{},\"{}\"",
+            "{},{},{},{},\"{}\",\"{}\",{},\"{}\",{},{},{},{},{},{},\"{}\"",
             r.hash,
             expected,
             r.outcome,
             r.transfer_count,
             prims,
             strategy,
+            act_str,
+            ru,
+            ru_str,
+            margin_str,
+            r.activated_count,
+            r.composite,
             r.conservation_warnings,
             r.status,
             error
@@ -239,6 +265,12 @@ fn print_report_human(rows: &[AuditRow]) {
         println!("  transfers: {}", r.transfer_count);
         println!("  primitives: {:?}", r.primitive_kinds);
         println!("  strategy: {}", r.strategy.as_deref().unwrap_or("(none)"));
+        println!("  activation_strength: {}", r.activation_strength.map(|v| v.to_string()).unwrap_or_else(|| "-".to_string()));
+        println!("  runner_up: {}", r.runner_up.as_deref().unwrap_or("-"));
+        println!("  runner_up_strength: {}", r.runner_up_strength.map(|v| v.to_string()).unwrap_or_else(|| "-".to_string()));
+        println!("  margin: {}", r.margin.map(|v| v.to_string()).unwrap_or_else(|| "-".to_string()));
+        println!("  activated: {}", r.activated_count);
+        println!("  composite: {}", r.composite);
         println!("  conservation_warnings: {}", r.conservation_warnings);
         println!("  status: {}", r.status);
         if let Some(e) = &r.error {
@@ -293,22 +325,26 @@ async fn main() -> anyhow::Result<()> {
         let mut ok = 0;
         let mut with_warnings = 0;
         for (i, raw) in txs.iter().enumerate() {
-            let (primitive_kinds, strategy, outcome, transfer_count, conservation_warnings) =
-                audit_one_replay(raw);
+            let row = audit_one_replay(raw);
             eprintln!(
-                "[{}] {} outcome={} transfers={} primitives={:?} strategy={} warnings={}",
+                "[{}] {} outcome={} transfers={} primitives={:?} strategy={} strength={} runner_up={} margin={} activated={} composite={} warnings={}",
                 i + 1,
                 hex::encode(raw.hash.0),
-                outcome,
-                transfer_count,
-                primitive_kinds,
-                strategy.as_deref().unwrap_or("(none)"),
-                conservation_warnings
+                row.outcome,
+                row.transfer_count,
+                row.primitive_kinds,
+                row.strategy.as_deref().unwrap_or("(none)"),
+                row.activation_strength.map(|v| v.to_string()).unwrap_or_else(|| "-".to_string()),
+                row.runner_up.as_deref().unwrap_or("-"),
+                row.margin.map(|v| v.to_string()).unwrap_or_else(|| "-".to_string()),
+                row.activated_count,
+                row.composite,
+                row.conservation_warnings
             );
-            if outcome == "Success" && conservation_warnings == 0 {
+            if row.outcome == "Success" && row.conservation_warnings == 0 {
                 ok += 1;
             }
-            if conservation_warnings > 0 {
+            if row.conservation_warnings > 0 {
                 with_warnings += 1;
             }
         }

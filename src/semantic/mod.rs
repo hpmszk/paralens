@@ -5,6 +5,9 @@
 mod economic;
 mod narrative;
 mod narrative_types;
+pub mod scorer;
+pub mod scorers;
+pub mod signals;
 mod strategy;
 mod summary;
 mod types;
@@ -22,5 +25,11 @@ pub use narrative_types::{
     ProfitSummary, RouteStep, StrategyDimensions,
 };
 pub use types::{
-    CounterpartyRole, EconomicSummary, SemanticClassification, SemanticStrategy,
+    CapitalSourceKind, CounterpartyRole, DebtLifecycle, EconomicMeta, EconomicSummary,
+    LiquidityInteraction, MarketInteraction, SemanticClassification, SemanticStrategy,
 };
+pub use scorer::{
+    ActivatedStrategy, CompositeComplexity, ScorerConfig, SignalResult, SignalTier,
+    StrategyResult, StrategyScore, StrategyScorer,
+};
+pub use signals::{CapitalSource, ScoringContext};

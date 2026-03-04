@@ -115,6 +115,12 @@ struct BenchmarkResult {
     conservation_warnings: usize,
     status: String,
     error: Option<String>,
+    activation_strength: Option<i32>,
+    runner_up: Option<String>,
+    runner_up_strength: Option<i32>,
+    margin: Option<i32>,
+    activated_count: usize,
+    composite: bool,
 }
 
 fn run_one(
@@ -145,6 +151,19 @@ fn run_one(
     }
     .to_string();
     let conservation_warnings = flow.conservation_warnings.len();
+
+    let sr = &semantic.strategy_result;
+    let activation_strength = sr.primary.as_ref().map(|a| a.activation_strength);
+    let mut sorted_activated: Vec<_> = sr.activated.iter().collect();
+    sorted_activated.sort_by(|a, b| b.activation_strength.cmp(&a.activation_strength));
+    let runner_up = sorted_activated.get(1).map(|a| format!("{:?}", a.strategy));
+    let runner_up_strength = sorted_activated.get(1).map(|a| a.activation_strength);
+    let margin = match (activation_strength, runner_up_strength) {
+        (Some(p), Some(r)) => Some(p - r),
+        _ => None,
+    };
+    let activated_count = sr.activated.len();
+    let composite = sr.composite;
 
     let status = match (expected_semantic, expected_core, expected_funding) {
         (None, None, None) => "OK",
@@ -180,6 +199,42 @@ fn run_one(
         conservation_warnings,
         status: status.to_string(),
         error: None,
+        activation_strength,
+        runner_up,
+        runner_up_strength,
+        margin,
+        activated_count,
+        composite,
+    }
+}
+
+fn error_result(
+    tx_hash: String,
+    expected_semantic: Option<String>,
+    expected_core: Option<String>,
+    expected_funding: Option<String>,
+    error: String,
+) -> BenchmarkResult {
+    BenchmarkResult {
+        tx_hash,
+        expected_semantic,
+        expected_core,
+        expected_funding,
+        outcome: "?".to_string(),
+        transfer_count: 0,
+        primitive_kinds: vec![],
+        semantic_strategy: None,
+        core_strategy: "?".to_string(),
+        funding: "?".to_string(),
+        conservation_warnings: 0,
+        status: "ERROR".to_string(),
+        error: Some(error),
+        activation_strength: None,
+        runner_up: None,
+        runner_up_strength: None,
+        margin: None,
+        activated_count: 0,
+        composite: false,
     }
 }
 
@@ -193,81 +248,49 @@ async fn fetch_one(
     let query = match transaction_by_hash_query(hash) {
         Ok(q) => q,
         Err(e) => {
-            return BenchmarkResult {
-                tx_hash: hash.to_string(),
-                expected_semantic: expected_semantic.map(String::from),
-                expected_core: expected_core.map(String::from),
-                expected_funding: expected_funding.map(String::from),
-                outcome: "?".to_string(),
-                transfer_count: 0,
-                primitive_kinds: vec![],
-                semantic_strategy: None,
-                core_strategy: "?".to_string(),
-                funding: "?".to_string(),
-                conservation_warnings: 0,
-                status: "ERROR".to_string(),
-                error: Some(format!("query: {}", e)),
-            };
+            return error_result(
+                hash.to_string(),
+                expected_semantic.map(String::from),
+                expected_core.map(String::from),
+                expected_funding.map(String::from),
+                format!("query: {}", e),
+            );
         }
     };
     let response = match client.get(&query).await {
         Ok(r) => r,
         Err(e) => {
-            return BenchmarkResult {
-                tx_hash: hash.to_string(),
-                expected_semantic: expected_semantic.map(String::from),
-                expected_core: expected_core.map(String::from),
-                expected_funding: expected_funding.map(String::from),
-                outcome: "?".to_string(),
-                transfer_count: 0,
-                primitive_kinds: vec![],
-                semantic_strategy: None,
-                core_strategy: "?".to_string(),
-                funding: "?".to_string(),
-                conservation_warnings: 0,
-                status: "ERROR".to_string(),
-                error: Some(format!("fetch: {}", e)),
-            };
+            return error_result(
+                hash.to_string(),
+                expected_semantic.map(String::from),
+                expected_core.map(String::from),
+                expected_funding.map(String::from),
+                format!("fetch: {}", e),
+            );
         }
     };
     let bundle = match ingest::bundle_from_response(&response, hash) {
         Some(b) => b,
         None => {
-            return BenchmarkResult {
-                tx_hash: hash.to_string(),
-                expected_semantic: expected_semantic.map(String::from),
-                expected_core: expected_core.map(String::from),
-                expected_funding: expected_funding.map(String::from),
-                outcome: "?".to_string(),
-                transfer_count: 0,
-                primitive_kinds: vec![],
-                semantic_strategy: None,
-                core_strategy: "?".to_string(),
-                funding: "?".to_string(),
-                conservation_warnings: 0,
-                status: "ERROR".to_string(),
-                error: Some("tx not in response".to_string()),
-            };
+            return error_result(
+                hash.to_string(),
+                expected_semantic.map(String::from),
+                expected_core.map(String::from),
+                expected_funding.map(String::from),
+                "tx not in response".to_string(),
+            );
         }
     };
     let raw = match ingest::raw_transaction_from_bundle(&bundle) {
         Ok(r) => r,
         Err(e) => {
-            return BenchmarkResult {
-                tx_hash: hash.to_string(),
-                expected_semantic: expected_semantic.map(String::from),
-                expected_core: expected_core.map(String::from),
-                expected_funding: expected_funding.map(String::from),
-                outcome: "?".to_string(),
-                transfer_count: 0,
-                primitive_kinds: vec![],
-                semantic_strategy: None,
-                core_strategy: "?".to_string(),
-                funding: "?".to_string(),
-                conservation_warnings: 0,
-                status: "ERROR".to_string(),
-                error: Some(format!("boundary: {}", e)),
-            };
+            return error_result(
+                hash.to_string(),
+                expected_semantic.map(String::from),
+                expected_core.map(String::from),
+                expected_funding.map(String::from),
+                format!("boundary: {}", e),
+            );
         }
     };
 
@@ -281,7 +304,9 @@ async fn fetch_one(
 
 fn print_report_csv(rows: &[BenchmarkResult]) {
     println!(
-        "tx_hash,expected_semantic,expected_core,expected_funding,outcome,transfer_count,primitives,semantic_strategy,core_strategy,funding,conservation_warnings,status,error"
+        "tx_hash,expected_semantic,expected_core,expected_funding,outcome,transfer_count,primitives,\
+         semantic_strategy,core_strategy,funding,conservation_warnings,status,error,\
+         activation_strength,runner_up,runner_up_strength,margin,activated_count,composite"
     );
     for r in rows {
         let expected_sem = r.expected_semantic.as_deref().unwrap_or("");
@@ -290,8 +315,12 @@ fn print_report_csv(rows: &[BenchmarkResult]) {
         let prims = r.primitive_kinds.join(";");
         let sem = r.semantic_strategy.as_deref().unwrap_or("");
         let error = r.error.as_deref().unwrap_or("");
+        let act_str = r.activation_strength.map(|v| v.to_string()).unwrap_or_default();
+        let ru = r.runner_up.as_deref().unwrap_or("");
+        let ru_str = r.runner_up_strength.map(|v| v.to_string()).unwrap_or_default();
+        let margin_str = r.margin.map(|v| v.to_string()).unwrap_or_default();
         println!(
-            "{},{},{},{},{},{},\"{}\",\"{}\",\"{}\",\"{}\",{},{},\"{}\"",
+            "{},{},{},{},{},{},\"{}\",\"{}\",\"{}\",\"{}\",{},{},\"{}\",{},\"{}\",{},{},{},{}",
             r.tx_hash,
             expected_sem,
             expected_core,
@@ -304,7 +333,13 @@ fn print_report_csv(rows: &[BenchmarkResult]) {
             r.funding,
             r.conservation_warnings,
             r.status,
-            error
+            error,
+            act_str,
+            ru,
+            ru_str,
+            margin_str,
+            r.activated_count,
+            r.composite,
         );
     }
 }
@@ -325,6 +360,19 @@ fn print_report_human(rows: &[BenchmarkResult]) {
         println!("  core_strategy: {}", r.core_strategy);
         println!("  funding: {}", r.funding);
         println!("  conservation_warnings: {}", r.conservation_warnings);
+        println!(
+            "  activation_strength: {}",
+            r.activation_strength.map(|v| v.to_string()).unwrap_or_else(|| "(none)".to_string())
+        );
+        if let Some(ru) = &r.runner_up {
+            println!("  runner_up: {} (strength={})", ru,
+                r.runner_up_strength.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string()));
+        }
+        if let Some(m) = r.margin {
+            println!("  margin: {}", m);
+        }
+        println!("  activated_count: {}", r.activated_count);
+        println!("  composite: {}", r.composite);
         println!("  status: {}", r.status);
         if let Some(e) = &r.error {
             println!("  error: {}", e);
@@ -563,21 +611,13 @@ async fn main() -> anyhow::Result<()> {
             let raw = match by_hash.get(&row.tx_hash) {
                 Some(r) => r,
                 None => {
-                    results.push(BenchmarkResult {
-                        tx_hash: row.tx_hash.clone(),
-                        expected_semantic: None,
-                        expected_core: None,
-                        expected_funding: None,
-                        outcome: "?".to_string(),
-                        transfer_count: 0,
-                        primitive_kinds: vec![],
-                        semantic_strategy: None,
-                        core_strategy: "?".to_string(),
-                        funding: "?".to_string(),
-                        conservation_warnings: 0,
-                        status: "ERROR".to_string(),
-                        error: Some("tx not in replay fixture".to_string()),
-                    });
+                    results.push(error_result(
+                        row.tx_hash.clone(),
+                        None,
+                        None,
+                        None,
+                        "tx not in replay fixture".to_string(),
+                    ));
                     continue;
                 }
             };

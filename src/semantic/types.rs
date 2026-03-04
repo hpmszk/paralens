@@ -29,6 +29,12 @@ pub enum SemanticStrategy {
     FlashLoanLeverage,
 }
 
+impl std::fmt::Display for SemanticStrategy {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
 /// Structural role of a counterparty address (no registry; from flow + mints/burns only).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CounterpartyRole {
@@ -42,6 +48,53 @@ pub enum CounterpartyRole {
     TokenContract,
     /// Mixed positive and negative nets — capital transformer.
     Transformer,
+}
+
+// ---------------------------------------------------------------------------
+// SCORE v2 — Economic meta-layer
+// ---------------------------------------------------------------------------
+
+/// Capital funding architecture.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum CapitalSourceKind {
+    Flash,
+    Own,
+    Mixed,
+}
+
+/// Debt lifecycle within the transaction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum DebtLifecycle {
+    None,
+    Opened,
+    Closed,
+    OpenedAndClosed,
+}
+
+/// Market interaction level.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum MarketInteraction {
+    None,
+    SingleVenue,
+    MultiVenue,
+}
+
+/// Liquidity interaction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum LiquidityInteraction {
+    None,
+    Provision,
+    Removal,
+}
+
+/// Economic meta-layer per SCORE v2 Section 6: summarizes the economic architecture
+/// of a transaction independent of which strategy won.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EconomicMeta {
+    pub capital_source: CapitalSourceKind,
+    pub debt_lifecycle: DebtLifecycle,
+    pub market_interaction: MarketInteraction,
+    pub liquidity_interaction: LiquidityInteraction,
 }
 
 /// Economic summary (registry-free): capital cycle, value conservation, conversion paths, roles.
@@ -73,6 +126,10 @@ pub struct SemanticClassification {
     pub primitive: PrimitiveKind,
     pub initiator: Address,
     pub semantic_strategy: Option<SemanticStrategy>,
+    /// SCORE v2: full scoring result with all activated strategies and composite detection.
+    pub strategy_result: super::scorer::StrategyResult,
+    /// SCORE v2: economic architecture meta-layer.
+    pub economic_meta: EconomicMeta,
     /// All flow addresses except initiator, sorted.
     pub counterparty_addresses: Vec<Address>,
     /// Economic summary (capital cycle, value conserved, conversion paths, roles, etc.).

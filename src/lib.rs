@@ -23,6 +23,10 @@ pub use semantic::{
     CapitalModel, CoreStrategy, EconomicContext, EconomicNarrative, EconomicSummary,
     EconomicStrategyDetector, FundingStrategy, MintEvent, NarrativeSupplyEffect, ProfitSummary,
     RouteStep, SemanticClassification, SemanticStrategy, StrategyDimensions,
+    // SCORE v2 types
+    ActivatedStrategy, CapitalSource, CapitalSourceKind, CompositeComplexity, DebtLifecycle,
+    EconomicMeta, LiquidityInteraction, MarketInteraction, ScorerConfig, ScoringContext,
+    SignalResult, SignalTier, StrategyResult, StrategyScore, StrategyScorer,
 };
 
 /// Run the full pipeline through Layer 6A: L0–L4 plus semantic classification (no registry).
