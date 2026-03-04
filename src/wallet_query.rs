@@ -1,13 +1,15 @@
-//! Wallet query binary: fetch a transaction by hash from HyperSync, run the L1–L3 engine, and print transfers/flow.
+//! Wallet query binary: fetch a transaction by hash from HyperSync, run the full pipeline, and print results.
 //!
 //! Requires `ENVIO_API_TOKEN`. Optional: `HYPERSYNC_URL` (default https://eth.hypersync.xyz).
 //! For traces-heavy use, try https://eth-traces.hypersync.xyz.
+//!
+//! When `ETH_RPC_URL` is set, Layer 7 PnL is computed and printed.
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    classify_transaction, ingest, query::transaction_by_hash_query, run_with_semantic,
-    CounterpartyRole, ExecutionOutcome, TxContext,
+    classify_transaction, ingest, query::transaction_by_hash_query, run_with_pnl,
+    run_with_semantic, CounterpartyRole, ExecutionOutcome, LayeredPriceResolver, TxContext,
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
@@ -15,6 +17,7 @@ const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    let _ = dotenvy::dotenv();
     env_logger::init();
 
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
@@ -47,8 +50,28 @@ async fn main() -> anyhow::Result<()> {
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
     let is_contract_creation = raw.to.is_none();
 
-    let (outcome, gas, _movements, transfers, flow, primitives, semantic) =
-        run_with_semantic(raw, None);
+    let eth_rpc_url = std::env::var("ETH_RPC_URL").ok().filter(|u| {
+        if !u.starts_with("http://") && !u.starts_with("https://") {
+            eprintln!(
+                "WARNING: ETH_RPC_URL does not look like a valid URL (must start with http:// or https://).\n\
+                 Got: {u}\n\
+                 L7 PnL will be disabled. Set ETH_RPC_URL to a full Ethereum JSON-RPC endpoint."
+            );
+            return false;
+        }
+        true
+    });
+
+    // Run L0-L6 (+ optional L7 if ETH_RPC_URL is set).
+    let (outcome, gas, _movements, transfers, flow, primitives, semantic, pnl) =
+        if let Some(ref rpc_url) = eth_rpc_url {
+            let resolver = LayeredPriceResolver::new(rpc_url);
+            let (o, g, m, t, f, p, s, pnl) = run_with_pnl(raw, None, &resolver).await;
+            (o, g, m, t, f, p, s, Some(pnl))
+        } else {
+            let (o, g, m, t, f, p, s) = run_with_semantic(raw, None);
+            (o, g, m, t, f, p, s, None)
+        };
 
     println!("Tx: {}", tx_hash);
     println!(
@@ -284,6 +307,48 @@ async fn main() -> anyhow::Result<()> {
         for p in &en.profit {
             println!("    {} | {}", asset_display(&p.asset), p.amount);
         }
+    }
+
+    // ---------------------------------------------------------------
+    // Layer 7 — PnL (only when ETH_RPC_URL is set)
+    // ---------------------------------------------------------------
+    if let Some(ref pnl) = pnl {
+        println!("\n{}", "=".repeat(80));
+        println!("Layer 7 — Valuation & PnL:");
+        println!("  block_number:           {}", pnl.block_number);
+        println!("  block_timestamp:        {}", pnl.block_timestamp);
+        println!("  net_balance_change_usd: {:.6}", pnl.net_balance_change_usd);
+        println!("  realized_pnl_usd:       {:.6}", pnl.realized_pnl_usd);
+        println!("  unrealized_pnl_usd:     {:.6}", pnl.unrealized_pnl_usd);
+        println!("  gas_cost_usd:           {:.6}", pnl.gas_cost_usd);
+        println!("  flash_loan_fees_usd:    {:.6}", pnl.flash_loan_fees_usd);
+        println!("  contains_open_exposure: {}", pnl.contains_open_exposure);
+        println!("  contains_new_debt:      {}", pnl.contains_new_debt);
+        println!(
+            "  valuation_confidence:   {:.4} ({:?})",
+            pnl.valuation_confidence.score, pnl.valuation_confidence.tier
+        );
+
+        if !pnl.per_asset_net.is_empty() {
+            println!("\n  Per-asset breakdown ({}):", pnl.per_asset_net.len());
+            println!("  {:<44} {:>14} {:>12} {:>12} {:>8} {:?}",
+                "ASSET", "NET_AMOUNT", "PRICE_USD", "USD_VALUE", "CONF", "METHOD");
+            println!("  {}", "-".repeat(110));
+            for a in &pnl.per_asset_net {
+                println!(
+                    "  {:<44} {:>14} {:>12.6} {:>12.6} {:>8.4} {:?}/{:?}",
+                    asset_display(&a.asset),
+                    a.net_amount,
+                    a.price_used,
+                    a.usd_value,
+                    a.confidence,
+                    a.valuation_method,
+                    a.price_source,
+                );
+            }
+        }
+    } else {
+        println!("\n(Layer 7 PnL skipped — set ETH_RPC_URL to enable valuation)");
     }
 
     Ok(())
