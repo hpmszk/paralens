@@ -17,7 +17,7 @@ pub use economic::{
     initiator_has_round_trip, initiator_net_near_zero, BurnEvent, EconomicContext,
     EconomicStrategyDetector, MintEvent,
 };
-pub use strategy::{classify_semantic, token_deltas_by_address};
+pub use strategy::{classify_semantic, classify_semantic_with_context, token_deltas_by_address};
 pub use summary::build_economic_summary;
 pub use narrative::build_economic_narrative;
 pub use narrative_types::{
@@ -29,7 +29,7 @@ pub use types::{
     LiquidityInteraction, MarketInteraction, SemanticClassification, SemanticStrategy,
 };
 pub use scorer::{
-    ActivatedStrategy, CompositeComplexity, ScorerConfig, SignalResult, SignalTier,
+    ActivatedStrategy, CompositeComplexity, GateDecision, ScorerConfig, SignalResult, SignalTier,
     StrategyResult, StrategyScore, StrategyScorer,
 };
 pub use signals::{CapitalSource, ScoringContext};

@@ -5,6 +5,7 @@ use super::{
     assert_primitive_deltas_match_flow, flow_and_primitives, transfer, addr, default_tx_hash,
 };
 use paralens::engine::{AssetId, PrimitiveKind};
+use paralens::{classify_semantic, StructuralRegime};
 
 #[test]
 fn liquidation_contains_exchange_or_outflow() {
@@ -59,4 +60,38 @@ fn liquidation_collateral_transferred() {
     );
 
     assert_primitive_deltas_match_flow(&flow, &transfers, &primitives);
+}
+
+#[test]
+fn partial_liquidation_prefers_liquidation_regime() {
+    let liquidator = addr(1);
+    let borrower = addr(2);
+    let pool = addr(10);
+    let collateral = addr(0xca);
+    let debt = addr(0xde);
+    let h = default_tx_hash();
+
+    let transfers = vec![
+        transfer(0, liquidator, pool, AssetId::Erc20(debt), 100, &h),
+        transfer(1, pool, borrower, AssetId::Erc20(debt), 100, &h),
+        transfer(2, borrower, pool, AssetId::Erc20(collateral), 60, &h),
+        transfer(3, pool, liquidator, AssetId::Erc20(collateral), 55, &h),
+    ];
+
+    let (flow, primitives) = flow_and_primitives(&transfers);
+    let semantic = classify_semantic(&flow, &primitives, liquidator, Some(&transfers));
+
+    assert!(
+        matches!(
+            semantic.structural_profile.regime,
+            StructuralRegime::LiquidationLike | StructuralRegime::General
+        ),
+        "partial liquidation should stay in liquidation-like regime"
+    );
+    assert!(
+        semantic.strategy_result.all_scores.iter().any(|s| {
+            s.strategy == paralens::SemanticStrategy::Liquidation && s.gate_decision == paralens::GateDecision::Allowed
+        }),
+        "liquidation scorer should be gate-allowed in liquidation regime"
+    );
 }

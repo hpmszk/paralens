@@ -27,6 +27,15 @@ pub struct TransferGraph {
     edges: Vec<(usize, Address, Address)>,
 }
 
+/// Compact execution graph summary used by semantic classification.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ExecutionGraphMetadata {
+    pub component_count: usize,
+    pub largest_component_size: usize,
+    pub has_cycle: bool,
+    pub relay_like_addresses: Vec<Address>,
+}
+
 impl TransferGraph {
     /// Build graph from transfers. Nodes = addresses that appear as from or to.
     pub fn build_from_transfers(transfers: &[Transfer]) -> Self {
@@ -95,6 +104,44 @@ impl TransferGraph {
             }
         }
         addrs
+    }
+
+    /// Build execution graph metadata from transfer topology only.
+    pub fn metadata(&self) -> ExecutionGraphMetadata {
+        let components = self.connected_components();
+        let component_count = components.len();
+        let largest_component_size = components.iter().map(Vec::len).max().unwrap_or(0);
+
+        let has_cycle = components.iter().any(|indices| {
+            let addrs = self.addresses_in_component(indices);
+            !addrs.is_empty() && indices.len() >= addrs.len()
+        });
+
+        let mut in_deg: HashMap<Address, usize> = HashMap::new();
+        let mut out_deg: HashMap<Address, usize> = HashMap::new();
+        for (_, from, to) in &self.edges {
+            *out_deg.entry(*from).or_insert(0) += 1;
+            *in_deg.entry(*to).or_insert(0) += 1;
+        }
+        let mut relay_like_addresses: Vec<Address> = in_deg
+            .iter()
+            .filter_map(|(addr, in_count)| {
+                let out_count = out_deg.get(addr).copied().unwrap_or(0);
+                if *in_count > 0 && out_count > 0 {
+                    Some(*addr)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        relay_like_addresses.sort_by_key(|a| a.0);
+
+        ExecutionGraphMetadata {
+            component_count,
+            largest_component_size,
+            has_cycle,
+            relay_like_addresses,
+        }
     }
 }
 
