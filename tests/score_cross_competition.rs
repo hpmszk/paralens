@@ -3,7 +3,7 @@
 use alloy_primitives::{Address, I256, U256};
 use paralens::engine::{AssetId, FlowEntry, FlowState, Primitive, PrimitiveKind};
 use paralens::semantic::scorer::score_all;
-use paralens::{ScoringContext, SemanticStrategy, StrategyScore};
+use paralens::{classify_strategy, ScoringContext, SemanticStrategy, StrategyContext, StrategyScore};
 
 fn addr(id: u8) -> Address {
     let mut b = [0u8; 20]; b[19] = id; Address::from(b)
@@ -16,6 +16,13 @@ fn fe(gi: u64, go: u64) -> FlowEntry {
     FlowEntry { gross_in: i, gross_out: o, net: I256::from_raw(i).saturating_sub(I256::from_raw(o)) }
 }
 fn score_for(s: &[StrategyScore], st: SemanticStrategy) -> &StrategyScore { s.iter().find(|x| x.strategy == st).unwrap() }
+fn sctx<'a>(flow: &'a FlowState, prims: &'a [Primitive], initiator: Address) -> ScoringContext<'a> {
+    let profile = classify_strategy(&StrategyContext {
+        primitives: prims.to_vec(),
+        deltas: flow.clone(),
+    });
+    ScoringContext::new(flow, prims, &[], initiator, profile.regime)
+}
 fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
     let a: Vec<_> = scores.iter().filter(|s| s.eligible).collect();
     assert!(!a.is_empty(), "Nothing activated; expected {expected:?}");
@@ -28,25 +35,25 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
     let a = AssetId::NativeEth; let b = AssetId::Erc20(addr(0xaa));
     let flow = make_flow(vec![((u,a),fe(0,1_000_000)),((u,b),fe(500,0)),((p,a),fe(1_000_000,0)),((p,b),fe(0,500))]);
     let prims = vec![Primitive::new(PrimitiveKind::Exchange, vec![u,p], vec![a,b], vec![])];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::SpotTrade);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::SpotTrade);
 }
 #[test] fn outflow_wins() {
     let u = addr(1); let r = addr(2); let a = AssetId::NativeEth;
     let flow = make_flow(vec![((u,a),fe(0,1000)),((r,a),fe(1000,0))]);
     let prims = vec![Primitive::new(PrimitiveKind::SingleAssetOutflow, vec![u], vec![a], vec![])];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::OneSidedOutflow);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::OneSidedOutflow);
 }
 #[test] fn wrap_wins() {
     let u = addr(1); let a = AssetId::NativeEth; let b = AssetId::Erc20(addr(0xcc));
     let flow = make_flow(vec![((u,a),fe(0,1000)),((u,b),fe(1000,0))]);
     let prims = vec![Primitive::new(PrimitiveKind::Exchange, vec![u], vec![a,b], vec![])];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::Wrap);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::Wrap);
 }
 #[test] fn unwrap_wins() {
     let u = addr(1); let a = AssetId::NativeEth; let b = AssetId::Erc20(addr(0xcc));
     let flow = make_flow(vec![((u,a),fe(1000,0)),((u,b),fe(0,1000))]);
     let prims = vec![Primitive::new(PrimitiveKind::Exchange, vec![u], vec![a,b], vec![])];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::Unwrap);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::Unwrap);
 }
 #[test] fn borrow_wins() {
     let u = addr(1); let a = AssetId::NativeEth; let b = AssetId::Erc20(addr(0xdd));
@@ -55,7 +62,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::Mint, vec![Address::ZERO,u], vec![b], vec![]),
         Primitive::new(PrimitiveKind::SingleAssetOutflow, vec![u], vec![a], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::Borrow);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::Borrow);
 }
 #[test] fn repay_wins() {
     let u = addr(1); let a = AssetId::NativeEth; let b = AssetId::Erc20(addr(0xdd));
@@ -64,7 +71,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::Burn, vec![u,Address::ZERO], vec![b], vec![]),
         Primitive::new(PrimitiveKind::SingleAssetOutflow, vec![u], vec![a], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::Repay);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::Repay);
 }
 #[test] fn lp_provision_wins() {
     let u = addr(1); let a = AssetId::NativeEth; let b = AssetId::Erc20(addr(0xaa)); let lp = AssetId::Erc20(addr(0xbb));
@@ -74,7 +81,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::SingleAssetOutflow, vec![u], vec![a], vec![]),
         Primitive::new(PrimitiveKind::SingleAssetOutflow, vec![u], vec![b], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::LiquidityProvision);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::LiquidityProvision);
 }
 #[test] fn lp_removal_wins() {
     let u = addr(1); let a = AssetId::NativeEth; let b = AssetId::Erc20(addr(0xaa)); let lp = AssetId::Erc20(addr(0xbb));
@@ -84,7 +91,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::SingleAssetInflow, vec![u], vec![a], vec![]),
         Primitive::new(PrimitiveKind::SingleAssetInflow, vec![u], vec![b], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::LiquidityRemoval);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::LiquidityRemoval);
 }
 #[test] fn liquidation_wins() {
     let u = addr(1); let other = addr(3);
@@ -94,7 +101,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::Burn, vec![other,Address::ZERO], vec![debt], vec![]),
         Primitive::new(PrimitiveKind::Exchange, vec![u], vec![a,b], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::Liquidation);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::Liquidation);
 }
 #[test] fn arbitrage_wins() {
     let u = addr(1); let p1 = addr(10); let p2 = addr(11);
@@ -104,7 +111,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::Exchange, vec![u,p1], vec![a,b], vec![]),
         Primitive::new(PrimitiveKind::Exchange, vec![u,p2], vec![a,b], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::Arbitrage);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::Arbitrage);
 }
 #[test] fn flash_arb_wins() {
     let u = addr(1); let p1 = addr(10); let p2 = addr(11); let lender = addr(20);
@@ -115,7 +122,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::Exchange, vec![u,p1], vec![a,b], vec![]),
         Primitive::new(PrimitiveKind::Exchange, vec![u,p2], vec![b], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::FlashLoanArbitrage);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::FlashLoanArbitrage);
 }
 #[test] fn flash_liq_wins() {
     let u = addr(1); let lender = addr(20); let other = addr(3);
@@ -126,7 +133,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::Burn, vec![other,Address::ZERO], vec![debt], vec![]),
         Primitive::new(PrimitiveKind::Exchange, vec![u], vec![a,fl], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::FlashLoanLiquidation);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::FlashLoanLiquidation);
 }
 #[test] fn flash_leverage_wins() {
     let u = addr(1); let lender = addr(20);
@@ -137,7 +144,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::Mint, vec![Address::ZERO,u], vec![debt], vec![]),
         Primitive::new(PrimitiveKind::Exchange, vec![u], vec![a,fl], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::FlashLoanLeverage);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::FlashLoanLeverage);
 }
 #[test] fn leverage_loop_wins() {
     let u = addr(1); let p1 = addr(10); let p2 = addr(11);
@@ -148,7 +155,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::Exchange, vec![u,p1], vec![a,b], vec![]),
         Primitive::new(PrimitiveKind::Exchange, vec![u,p2], vec![b], vec![]),
     ];
-    assert_winner(&score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores, SemanticStrategy::LeverageLoop);
+    assert_winner(&score_all(&sctx(&flow, &prims, u)).all_scores, SemanticStrategy::LeverageLoop);
 }
 
 // Cross-competition: flash vs non-flash
@@ -161,7 +168,7 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
         Primitive::new(PrimitiveKind::Exchange, vec![u,p1], vec![a,b], vec![]),
         Primitive::new(PrimitiveKind::Exchange, vec![u,p2], vec![b], vec![]),
     ];
-    let scores = score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores;
+    let scores = score_all(&sctx(&flow, &prims, u)).all_scores;
     let fa = score_for(&scores, SemanticStrategy::FlashLoanArbitrage);
     let arb = score_for(&scores, SemanticStrategy::Arbitrage);
     assert!(fa.eligible && fa.activation_strength > arb.activation_strength);
@@ -172,10 +179,10 @@ fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
     let u = addr(1); let a = AssetId::NativeEth; let b = AssetId::Erc20(addr(0xcc));
     let flow = make_flow(vec![((u,a),fe(0,1000)),((u,b),fe(1000,0))]);
     let prims = vec![Primitive::new(PrimitiveKind::Exchange, vec![u], vec![a,b], vec![])];
-    let scores = score_all(&ScoringContext::new(&flow,&prims,&[],u)).all_scores;
+    let scores = score_all(&sctx(&flow, &prims, u)).all_scores;
     assert!(score_for(&scores, SemanticStrategy::Wrap).activation_strength >= score_for(&scores, SemanticStrategy::SpotTrade).activation_strength);
 }
 #[test] fn empty_tx_activates_nothing() {
     let flow = make_flow(vec![]);
-    assert!(score_all(&ScoringContext::new(&flow,&[],&[],addr(1))).activated.is_empty());
+    assert!(score_all(&sctx(&flow, &[], addr(1))).activated.is_empty());
 }

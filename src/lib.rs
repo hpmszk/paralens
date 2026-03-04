@@ -12,6 +12,7 @@ pub use engine::{
     run, run_with_primitives, ExecutionOutcome, GasAccounting, RawTransaction, Movement, Transfer,
     FlowState, FlowEntry, BoundaryError, raw_transaction_from_hypersync, detect_all, Primitive,
     PrimitiveKind, TransferRef, classification_hash, validate_primitive_deltas,
+    ExecutionGraphMetadata, TransferGraph,
     reconstruct_movements_attempted, EngineConfig,
 };
 pub use ingest::{
@@ -21,6 +22,7 @@ pub use ingest::{
 pub use query::{transaction_by_hash_query, traces_for_block_range_query, wallet_enrichment_query};
 pub use semantic::{
     build_economic_context, build_economic_narrative, build_economic_summary, classify_semantic,
+    classify_semantic_with_context,
     infer_strategy_from_economic, token_deltas_by_address, BurnEvent, CounterpartyRole,
     CapitalModel, CoreStrategy, EconomicContext, EconomicNarrative, EconomicSummary,
     EconomicStrategyDetector, FundingStrategy, MintEvent, NarrativeSupplyEffect, ProfitSummary,
@@ -28,7 +30,7 @@ pub use semantic::{
     // SCORE v2 types
     ActivatedStrategy, CapitalSource, CapitalSourceKind, CompositeComplexity, DebtLifecycle,
     EconomicMeta, LiquidityInteraction, MarketInteraction, ScorerConfig, ScoringContext,
-    SignalResult, SignalTier, StrategyResult, StrategyScore, StrategyScorer,
+    GateDecision, SignalResult, SignalTier, StrategyResult, StrategyScore, StrategyScorer,
 };
 
 /// Run the full pipeline through Layer 6A: L0–L4 plus semantic classification (no registry).
@@ -47,7 +49,19 @@ pub fn run_with_semantic(
     let initiator = raw.from;
     let (outcome, gas, movements, transfers, flow, primitives) =
         run_with_primitives(raw, config);
-    let semantic = classify_semantic(&flow, &primitives, initiator, Some(&transfers));
+    let structural_profile = classify_strategy(&StrategyContext {
+        primitives: primitives.clone(),
+        deltas: flow.clone(),
+    });
+    let execution_graph = TransferGraph::build_from_transfers(&transfers).metadata();
+    let semantic = classify_semantic_with_context(
+        &flow,
+        &primitives,
+        initiator,
+        Some(&transfers),
+        Some(structural_profile),
+        Some(execution_graph),
+    );
     (
         outcome,
         gas,
@@ -67,7 +81,7 @@ pub use pnl::{
 pub use stratergy_topology::{
     classify as classify_strategy,
     classify_system, classify_transaction, compute_metadata, is_system_operation,
-    OutcomeKind, StrategyClassification, StrategyContext, SupplyEffect,
+    OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime, SupplyEffect,
     SystemOperationKind, TopologyKind, TransactionClass, TransactionMetadata, TxContext,
 };
 

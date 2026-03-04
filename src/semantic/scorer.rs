@@ -5,6 +5,7 @@
 
 use super::signals::ScoringContext;
 use super::types::SemanticStrategy;
+use crate::stratergy_topology::StructuralRegime;
 
 /// Signal classification tier per SCORE v2 Section 3.1.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -48,7 +49,15 @@ pub struct StrategyScore {
     pub activation_strength: i32,
     pub eligible: bool,
     pub tiebreak_rank: u8,
+    pub gate_decision: GateDecision,
     pub signal_details: Vec<SignalResult>,
+}
+
+/// Scorer gate result for auditability.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum GateDecision {
+    Allowed,
+    Blocked(&'static str),
 }
 
 /// One activated strategy with its score and dominance strength.
@@ -82,8 +91,28 @@ pub trait StrategyScorer {
     fn strategy(&self) -> SemanticStrategy;
     fn config(&self) -> ScorerConfig;
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult>;
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[]
+    }
+    fn gate_reason(&self) -> &'static str {
+        "blocked_by_structural_regime"
+    }
 
     fn score(&self, ctx: &ScoringContext) -> StrategyScore {
+        let allowed = self.allowed_regimes();
+        if !allowed.is_empty() && !allowed.contains(&ctx.structural_regime) {
+            let cfg = self.config();
+            return StrategyScore {
+                strategy: self.strategy(),
+                score: 0,
+                threshold: cfg.threshold,
+                activation_strength: -(cfg.threshold as i32),
+                eligible: false,
+                tiebreak_rank: cfg.tiebreak_rank,
+                gate_decision: GateDecision::Blocked(self.gate_reason()),
+                signal_details: Vec::new(),
+            };
+        }
         let signals = self.evaluate(ctx);
         let raw_score: i32 = signals.iter().map(|s| s.contribution()).sum();
         let score = raw_score.max(0);
@@ -96,6 +125,7 @@ pub trait StrategyScorer {
             activation_strength,
             eligible: score >= cfg.threshold as i32,
             tiebreak_rank: cfg.tiebreak_rank,
+            gate_decision: GateDecision::Allowed,
             signal_details: signals,
         }
     }

@@ -8,6 +8,7 @@ use std::collections::{HashMap, HashSet};
 use alloy_primitives::{Address, I256, U256};
 
 use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
+use crate::stratergy_topology::StructuralRegime;
 
 /// Capital funding architecture detected from flow topology.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -54,6 +55,7 @@ pub struct ScoringContext<'a> {
     pub primitives: &'a [Primitive],
     pub transfers: &'a [Transfer],
     pub initiator: Address,
+    pub structural_regime: StructuralRegime,
     pub initiator_deltas: HashMap<AssetId, I256>,
     pub counts: PrimitiveCounts,
 }
@@ -64,6 +66,7 @@ impl<'a> ScoringContext<'a> {
         primitives: &'a [Primitive],
         transfers: &'a [Transfer],
         initiator: Address,
+        structural_regime: StructuralRegime,
     ) -> Self {
         let mut initiator_deltas = HashMap::new();
         for ((addr, asset), entry) in &flow.per_address_asset {
@@ -77,6 +80,7 @@ impl<'a> ScoringContext<'a> {
             primitives,
             transfers,
             initiator,
+            structural_regime,
             initiator_deltas,
             counts,
         }
@@ -341,7 +345,13 @@ mod tests {
         transfers: &'a [Transfer],
         initiator: Address,
     ) -> ScoringContext<'a> {
-        ScoringContext::new(flow, primitives, transfers, initiator)
+        ScoringContext::new(
+            flow,
+            primitives,
+            transfers,
+            initiator,
+            crate::stratergy_topology::StructuralRegime::General,
+        )
     }
 
     #[test]

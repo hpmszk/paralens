@@ -4,7 +4,8 @@ use std::collections::HashMap;
 
 use alloy_primitives::Address;
 
-use crate::engine::{AssetId, PrimitiveKind};
+use crate::engine::{AssetId, ExecutionGraphMetadata, PrimitiveKind};
+use crate::stratergy_topology::StrategyClassification;
 
 /// Behavioral classification inferred from primitive pattern + flow (Layer 6A, label-free).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -126,6 +127,10 @@ pub struct SemanticClassification {
     pub primitive: PrimitiveKind,
     pub initiator: Address,
     pub semantic_strategy: Option<SemanticStrategy>,
+    /// Layer 5 structural profile used to gate scorer competition.
+    pub structural_profile: StrategyClassification,
+    /// Execution graph metadata from transfer topology.
+    pub execution_graph: ExecutionGraphMetadata,
     /// SCORE v2: full scoring result with all activated strategies and composite detection.
     pub strategy_result: super::scorer::StrategyResult,
     /// SCORE v2: economic architecture meta-layer.

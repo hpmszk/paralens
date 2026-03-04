@@ -1,6 +1,7 @@
 //! Deterministic value-flow engine (L0 boundary → L1 reconstruction → L2 transfers → L3 flow → L4 primitives).
 
 mod boundary;
+mod canonicalization;
 mod config;
 mod flow;
 mod gas_accounting;
@@ -19,6 +20,10 @@ pub use boundary::{
     RawLog, RawTrace, RawTransaction, BoundaryError, raw_transaction_from_hypersync,
     sort_logs_by_index, sort_traces_depth_first,
 };
+pub use canonicalization::{
+    canonicalize_movements, canonicalize_primitives, canonicalize_semantic_inputs,
+    canonicalize_transfers,
+};
 pub use flow::{FlowEntry, FlowState, compute_flow_state};
 pub use hash::{keccak256, movement_id};
 pub use gas_accounting::GasAccounting;
@@ -26,7 +31,7 @@ pub use outcome::ExecutionOutcome;
 pub use reconstruction::{
     reconstruct_movements, reconstruct_movements_attempted, AssetId, Movement, MovementOrigin,
 };
-pub use transfer_graph::{TransferEdge, TransferGraph};
+pub use transfer_graph::{ExecutionGraphMetadata, TransferEdge, TransferGraph};
 pub use transfers::{Transfer, movements_to_transfers};
 pub use primitives::{
     classification_hash, detect_all, validate_primitive_deltas, Primitive, PrimitiveKind, TransferRef,
@@ -47,8 +52,8 @@ pub fn run(
         ExecutionOutcome::Reverted { gas_used: raw.gas_used }
     };
     let gas = GasAccounting::from_tx(raw.gas_used, raw.effective_gas_price, raw.base_fee);
-    let movements = reconstruct_movements(&raw);
-    let transfers = movements_to_transfers(&movements, raw.hash);
+    let movements = canonicalize_movements(reconstruct_movements(&raw));
+    let transfers = canonicalize_transfers(movements_to_transfers(&movements, raw.hash));
     let flow = compute_flow_state(&transfers);
     (outcome, gas, movements, transfers, flow)
 }
@@ -95,7 +100,7 @@ pub fn run_with_primitives(
             missing,
         ));
     }
-    all_primitives.sort_by_cached_key(|p| p.execution_order.unwrap_or(u32::MAX));
+    all_primitives = canonicalize_primitives(all_primitives, transfers.len());
     primitives::validate_primitive_deltas(&flow, &transfers, &all_primitives);
     (outcome, gas, movements, transfers, flow, all_primitives)
 }

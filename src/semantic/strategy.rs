@@ -6,7 +6,11 @@ use std::collections::{HashMap, HashSet};
 
 use alloy_primitives::{Address, I256, U256};
 
-use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
+use crate::engine::{
+    canonicalize_semantic_inputs, AssetId, ExecutionGraphMetadata, FlowState, Primitive,
+    PrimitiveKind, Transfer, TransferGraph,
+};
+use crate::stratergy_topology::{classify as classify_strategy, StrategyClassification, StrategyContext};
 
 use super::economic::build_economic_context;
 use super::narrative::build_economic_narrative;
@@ -158,21 +162,51 @@ pub fn classify_semantic(
     initiator: Address,
     transfers: Option<&[Transfer]>,
 ) -> SemanticClassification {
-    let eff_initiator = effective_initiator(flow, primitives, initiator);
+    classify_semantic_with_context(flow, primitives, initiator, transfers, None, None)
+}
 
+/// Classify semantic strategy with optional precomputed Layer 5 profile and graph metadata.
+pub fn classify_semantic_with_context(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    initiator: Address,
+    transfers: Option<&[Transfer]>,
+    structural_profile: Option<StrategyClassification>,
+    execution_graph: Option<ExecutionGraphMetadata>,
+) -> SemanticClassification {
     let empty_transfers = Vec::new();
-    let t = transfers.unwrap_or(&empty_transfers);
-    let scoring_ctx = ScoringContext::new(flow, primitives, t, eff_initiator);
+    let input_transfers = transfers.unwrap_or(&empty_transfers);
+    let (canonical_flow, canonical_primitives, canonical_transfers) =
+        canonicalize_semantic_inputs(flow, primitives, input_transfers);
+
+    let structural_profile = structural_profile.unwrap_or_else(|| {
+        classify_strategy(&StrategyContext {
+            primitives: canonical_primitives.clone(),
+            deltas: canonical_flow.clone(),
+        })
+    });
+    let execution_graph = execution_graph.unwrap_or_else(|| {
+        TransferGraph::build_from_transfers(&canonical_transfers).metadata()
+    });
+
+    let eff_initiator = effective_initiator(&canonical_flow, &canonical_primitives, initiator);
+    let scoring_ctx = ScoringContext::new(
+        &canonical_flow,
+        &canonical_primitives,
+        &canonical_transfers,
+        eff_initiator,
+        structural_profile.regime,
+    );
 
     let strategy_result = score_all(&scoring_ctx);
     let semantic_strategy = strategy_result.primary.as_ref().map(|a| a.strategy);
 
     let economic_meta = compute_economic_meta(&scoring_ctx);
 
-    let economic_ctx = build_economic_context(flow, primitives, eff_initiator);
+    let economic_ctx = build_economic_context(&canonical_flow, &canonical_primitives, eff_initiator);
     let primitive = economic_ctx.primary_primitive;
 
-    let mut counterparty_addresses: Vec<Address> = flow
+    let mut counterparty_addresses: Vec<Address> = canonical_flow
         .per_address_asset
         .keys()
         .map(|(a, _)| *a)
@@ -182,14 +216,30 @@ pub fn classify_semantic(
         .collect();
     counterparty_addresses.sort_by_key(|a| a.0);
 
-    let economic_summary =
-        build_economic_summary(flow, &economic_ctx, semantic_strategy, transfers);
-    let economic_narrative = build_economic_narrative(flow, &economic_ctx, primitives, transfers);
+    let transfers_for_summary = if canonical_transfers.is_empty() {
+        None
+    } else {
+        Some(canonical_transfers.as_slice())
+    };
+    let economic_summary = build_economic_summary(
+        &canonical_flow,
+        &economic_ctx,
+        semantic_strategy,
+        transfers_for_summary,
+    );
+    let economic_narrative = build_economic_narrative(
+        &canonical_flow,
+        &economic_ctx,
+        &canonical_primitives,
+        transfers_for_summary,
+    );
 
     SemanticClassification {
         primitive,
         initiator,
         semantic_strategy,
+        structural_profile,
+        execution_graph,
         strategy_result,
         economic_meta,
         counterparty_addresses,

@@ -6,6 +6,7 @@
 use super::scorer::{ScorerConfig, SignalResult, SignalTier, StrategyScorer};
 use super::signals::{self, CapitalSource, ScoringContext};
 use super::types::SemanticStrategy;
+use crate::stratergy_topology::StructuralRegime;
 
 // ---------------------------------------------------------------------------
 // 5.1 FlashLoanLiquidation
@@ -19,6 +20,9 @@ impl StrategyScorer for FlashLoanLiquidationScorer {
     }
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 72, tiebreak_rank: 1 }
+    }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::FlashLike, StructuralRegime::LiquidationLike]
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
@@ -62,6 +66,9 @@ impl StrategyScorer for FlashLoanArbitrageScorer {
     }
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 67, tiebreak_rank: 2 }
+    }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::FlashLike]
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         let structural_fired =
@@ -114,6 +121,9 @@ impl StrategyScorer for FlashLoanLeverageScorer {
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 70, tiebreak_rank: 3 }
     }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::FlashLike, StructuralRegime::SupplyExpansion]
+    }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
             SignalResult {
@@ -163,6 +173,9 @@ impl StrategyScorer for LiquidationScorer {
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 66, tiebreak_rank: 4 }
     }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::LiquidationLike]
+    }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
             SignalResult {
@@ -205,6 +218,13 @@ impl StrategyScorer for ArbitrageScorer {
     }
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 61, tiebreak_rank: 5 }
+    }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[
+            StructuralRegime::ExchangeOnly,
+            StructuralRegime::General,
+            StructuralRegime::FlashLike,
+        ]
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
@@ -261,6 +281,9 @@ impl StrategyScorer for LeverageLoopScorer {
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 73, tiebreak_rank: 6 }
     }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::SupplyExpansion, StructuralRegime::FlashLike]
+    }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
             SignalResult {
@@ -309,6 +332,9 @@ impl StrategyScorer for LiquidityProvisionScorer {
     }
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 63, tiebreak_rank: 7 }
+    }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::SupplyExpansion, StructuralRegime::General]
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
@@ -359,6 +385,13 @@ impl StrategyScorer for LiquidityRemovalScorer {
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 66, tiebreak_rank: 8 }
     }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[
+            StructuralRegime::SupplyContraction,
+            StructuralRegime::LiquidationLike,
+            StructuralRegime::General,
+        ]
+    }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
             SignalResult {
@@ -401,6 +434,9 @@ impl StrategyScorer for WrapScorer {
     }
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 65, tiebreak_rank: 9 }
+    }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::ExchangeOnly, StructuralRegime::General]
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         let single_in_out = signals::initiator_net_negative_count(ctx) == 1
@@ -453,6 +489,9 @@ impl StrategyScorer for UnwrapScorer {
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 65, tiebreak_rank: 10 }
     }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::ExchangeOnly, StructuralRegime::General]
+    }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         let single_in_out = signals::initiator_net_negative_count(ctx) == 1
             && signals::initiator_net_positive_count(ctx) == 1;
@@ -497,6 +536,9 @@ impl StrategyScorer for BorrowScorer {
     }
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 66, tiebreak_rank: 11 }
+    }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::SupplyExpansion, StructuralRegime::General]
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
@@ -553,6 +595,13 @@ impl StrategyScorer for RepayScorer {
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 66, tiebreak_rank: 12 }
     }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[
+            StructuralRegime::SupplyContraction,
+            StructuralRegime::LiquidationLike,
+            StructuralRegime::General,
+        ]
+    }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
             SignalResult {
@@ -602,6 +651,9 @@ impl StrategyScorer for SpotTradeScorer {
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 74, tiebreak_rank: 13 }
     }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::ExchangeOnly, StructuralRegime::General]
+    }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
             SignalResult {
@@ -650,6 +702,9 @@ impl StrategyScorer for OneSidedOutflowScorer {
     }
     fn config(&self) -> ScorerConfig {
         ScorerConfig { threshold: 73, tiebreak_rank: 14 }
+    }
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[StructuralRegime::TransferOnly, StructuralRegime::General]
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![

@@ -9,6 +9,7 @@ use paralens::semantic::{
     build_economic_context, classify_semantic, infer_strategy_from_economic,
     SemanticStrategy,
 };
+use paralens::StructuralRegime;
 
 #[test]
 fn spot_trade_single_exchange_no_mint_burn() {
@@ -53,4 +54,41 @@ fn one_sided_outflow_remains_without_bridge_counterparty() {
     );
     assert_eq!(classification.counterparty_addresses.len(), 1);
     assert_eq!(classification.counterparty_addresses[0], other);
+}
+
+#[test]
+fn relay_routing_exposes_execution_graph_metadata() {
+    let initiator = addr(1);
+    let router = addr(9);
+    let pool_a = addr(10);
+    let pool_b = addr(11);
+    let token_a = addr(0xaa);
+    let token_b = addr(0xbb);
+    let h = default_tx_hash();
+
+    let transfers = vec![
+        transfer(0, initiator, router, AssetId::Erc20(token_a), 1000, &h),
+        transfer(1, router, pool_a, AssetId::Erc20(token_a), 1000, &h),
+        transfer(2, pool_a, pool_b, AssetId::Erc20(token_b), 980, &h),
+        transfer(3, pool_b, initiator, AssetId::Erc20(token_b), 970, &h),
+    ];
+
+    let (flow, primitives) = flow_and_primitives(&transfers);
+    let classification = classify_semantic(&flow, &primitives, initiator, Some(&transfers));
+
+    assert!(classification.execution_graph.component_count >= 1);
+    assert!(classification.execution_graph.largest_component_size >= 4);
+    assert!(
+        classification
+            .execution_graph
+            .relay_like_addresses
+            .contains(&router)
+    );
+    assert!(
+        matches!(
+            classification.structural_profile.regime,
+            StructuralRegime::ExchangeOnly | StructuralRegime::General
+        ),
+        "relay-routed swaps should remain in exchange/general regimes"
+    );
 }
