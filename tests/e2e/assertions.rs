@@ -57,15 +57,16 @@ pub fn assert_strategy_in(
 
 /// Assert that a specific strategy was activated (reached threshold).
 pub fn assert_strategy_activated(result: &StrategyResult, strategy: SemanticStrategy) {
-    let activated = result
-        .activated
-        .iter()
-        .any(|a| a.strategy == strategy);
+    let activated = result.activated.iter().any(|a| a.strategy == strategy);
     assert!(
         activated,
         "Strategy {:?} should be activated but was not. Activated: {:?}",
         strategy,
-        result.activated.iter().map(|a| a.strategy).collect::<Vec<_>>()
+        result
+            .activated
+            .iter()
+            .map(|a| a.strategy)
+            .collect::<Vec<_>>()
     );
 }
 
@@ -107,16 +108,14 @@ pub fn assert_dominance_margin(result: &StrategyResult, min_margin: i32) {
 
 /// Assert that a named signal fired for a given strategy.
 pub fn assert_signal_fired(result: &StrategyResult, strategy: SemanticStrategy, signal_name: &str) {
-    let score = result
-        .all_scores
-        .iter()
-        .find(|s| s.strategy == strategy);
-    assert!(score.is_some(), "No score found for strategy {:?}", strategy);
+    let score = result.all_scores.iter().find(|s| s.strategy == strategy);
+    assert!(
+        score.is_some(),
+        "No score found for strategy {:?}",
+        strategy
+    );
     let score = score.unwrap();
-    let signal = score
-        .signal_details
-        .iter()
-        .find(|s| s.name == signal_name);
+    let signal = score.signal_details.iter().find(|s| s.name == signal_name);
     assert!(
         signal.is_some(),
         "Signal '{}' not found in {:?} scorer",
@@ -133,10 +132,7 @@ pub fn assert_signal_fired(result: &StrategyResult, strategy: SemanticStrategy, 
 
 /// Assert no Defining-tier signal fired for a strategy (should NOT activate).
 pub fn assert_no_defining_signals(result: &StrategyResult, strategy: SemanticStrategy) {
-    let score = result
-        .all_scores
-        .iter()
-        .find(|s| s.strategy == strategy);
+    let score = result.all_scores.iter().find(|s| s.strategy == strategy);
     if let Some(s) = score {
         let defining_fired: Vec<_> = s
             .signal_details
@@ -221,10 +217,7 @@ pub fn assert_core_strategy(narrative: &EconomicNarrative, expected: CoreStrateg
 pub fn assert_funding_is_flashloan(narrative: &EconomicNarrative) {
     match &narrative.strategy.funding_strategy {
         FundingStrategy::FlashLoan { .. } => {}
-        other => panic!(
-            "Expected FlashLoan funding, got {:?}",
-            other
-        ),
+        other => panic!("Expected FlashLoan funding, got {:?}", other),
     }
 }
 
@@ -248,11 +241,16 @@ pub fn assert_has_profit(narrative: &EconomicNarrative) {
 
 pub fn assert_composite(result: &StrategyResult, expected: bool) {
     assert_eq!(
-        result.composite, expected,
+        result.composite,
+        expected,
         "Expected composite={}, got {}. Activated: {:?}",
         expected,
         result.composite,
-        result.activated.iter().map(|a| a.strategy).collect::<Vec<_>>()
+        result
+            .activated
+            .iter()
+            .map(|a| a.strategy)
+            .collect::<Vec<_>>()
     );
 }
 
@@ -282,8 +280,14 @@ pub fn assert_deterministic(raw: &paralens::engine::RawTransaction) {
         "Semantic strategy must be deterministic"
     );
     assert_eq!(
-        sem1.strategy_result.primary.as_ref().map(|p| (p.strategy, p.score)),
-        sem2.strategy_result.primary.as_ref().map(|p| (p.strategy, p.score)),
+        sem1.strategy_result
+            .primary
+            .as_ref()
+            .map(|p| (p.strategy, p.score)),
+        sem2.strategy_result
+            .primary
+            .as_ref()
+            .map(|p| (p.strategy, p.score)),
         "Primary strategy and score must be deterministic"
     );
     assert_eq!(
@@ -313,15 +317,9 @@ pub fn assert_strategy_coverage(
     results: &[(String, Option<SemanticStrategy>)],
     expected: &[SemanticStrategy],
 ) {
-    let covered: HashSet<SemanticStrategy> = results
-        .iter()
-        .filter_map(|(_, s)| *s)
-        .collect();
+    let covered: HashSet<SemanticStrategy> = results.iter().filter_map(|(_, s)| *s).collect();
 
-    let missing: Vec<_> = expected
-        .iter()
-        .filter(|s| !covered.contains(s))
-        .collect();
+    let missing: Vec<_> = expected.iter().filter(|s| !covered.contains(s)).collect();
 
     if !missing.is_empty() {
         let covered_list: Vec<_> = covered.iter().collect();

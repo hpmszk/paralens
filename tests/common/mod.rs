@@ -10,9 +10,8 @@ use alloy_primitives::{Address, B256, U256};
 use paralens::engine::{RawLog, RawTrace, RawTransaction};
 
 pub const ERC20_TRANSFER_TOPIC0: [u8; 32] = [
-    0xdd, 0xf2, 0x52, 0xad, 0x1b, 0xe2, 0xc8, 0x9b, 0x69, 0xc2, 0xb0, 0x68, 0xfc, 0x37, 0x8d,
-    0xaa, 0x95, 0x2b, 0xa7, 0xf1, 0x63, 0xc4, 0xa1, 0x16, 0x28, 0xf5, 0x5a, 0x4d, 0xf5, 0x23,
-    0xb3, 0xef,
+    0xdd, 0xf2, 0x52, 0xad, 0x1b, 0xe2, 0xc8, 0x9b, 0x69, 0xc2, 0xb0, 0x68, 0xfc, 0x37, 0x8d, 0xaa,
+    0x95, 0x2b, 0xa7, 0xf1, 0x63, 0xc4, 0xa1, 0x16, 0x28, 0xf5, 0x5a, 0x4d, 0xf5, 0x23, 0xb3, 0xef,
 ];
 
 pub fn tx_hash(seed: u8) -> B256 {
@@ -102,21 +101,11 @@ pub fn erc20_log_u256(
 }
 
 /// No-op log: zero-value transfer (engine will ignore it). Used to test that insertion of noise does not change flow_hash.
-pub fn erc20_log_zero(
-    token: Address,
-    from: Address,
-    to: Address,
-    log_index: u32,
-) -> RawLog {
+pub fn erc20_log_zero(token: Address, from: Address, to: Address, log_index: u32) -> RawLog {
     erc20_log(token, from, to, 0, log_index)
 }
 
-pub fn trace_call(
-    from: Address,
-    to: Address,
-    value: u128,
-    trace_address: Vec<u32>,
-) -> RawTrace {
+pub fn trace_call(from: Address, to: Address, value: u128, trace_address: Vec<u32>) -> RawTrace {
     RawTrace {
         from,
         to: Some(to),

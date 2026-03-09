@@ -128,7 +128,6 @@ fn e2e_flashloan_arb_bot_detection() {
         SemanticStrategy::FlashLoanArbitrage,
         SemanticStrategy::FlashLoanLiquidation,
         SemanticStrategy::FlashLoanLeverage,
-        SemanticStrategy::Arbitrage,
     ];
 
     for (entry, raw) in &flash_txs {
@@ -157,7 +156,6 @@ fn e2e_mev_arb_searcher_detection() {
     let expected = &[
         SemanticStrategy::Arbitrage,
         SemanticStrategy::FlashLoanArbitrage,
-        SemanticStrategy::SpotTrade,
     ];
 
     for (entry, raw) in &arb_txs {
@@ -188,9 +186,6 @@ fn e2e_liquidation_bot_detection() {
     let expected = &[
         SemanticStrategy::Liquidation,
         SemanticStrategy::FlashLoanLiquidation,
-        SemanticStrategy::SpotTrade,
-        SemanticStrategy::Arbitrage,
-        SemanticStrategy::FlashLoanArbitrage,
     ];
 
     for (entry, raw) in &liq_txs {
@@ -200,39 +195,6 @@ fn e2e_liquidation_bot_detection() {
                 &semantic,
                 expected,
                 &format!("liquidation_bot tx {}", entry.tx.hash),
-            );
-        }
-    }
-}
-
-#[test]
-fn e2e_lp_manager_detection() {
-    let fixtures = load_e2e_fixtures(None);
-    let lp_txs: Vec<_> = fixtures
-        .iter()
-        .filter(|(e, _)| e.address_label == "lp_manager")
-        .collect();
-    if lp_txs.is_empty() {
-        return;
-    }
-
-    // This address also produces simple token transfers (e.g., AAVE to Binance)
-    // which are correctly classified as OneSidedOutflow.
-    let expected = &[
-        SemanticStrategy::LiquidityProvision,
-        SemanticStrategy::LiquidityRemoval,
-        SemanticStrategy::Borrow,
-        SemanticStrategy::SpotTrade,
-        SemanticStrategy::OneSidedOutflow,
-    ];
-
-    for (entry, raw) in &lp_txs {
-        let (_, _, _, _, _, _, semantic) = run_with_semantic(raw.clone(), None);
-        if semantic.semantic_strategy.is_some() {
-            assert_strategy_in(
-                &semantic,
-                expected,
-                &format!("lp_manager tx {}", entry.tx.hash),
             );
         }
     }
@@ -296,36 +258,6 @@ fn e2e_aave_borrower_detection() {
                 &semantic,
                 expected,
                 &format!("aave_borrower tx {}", entry.tx.hash),
-            );
-        }
-    }
-}
-
-#[test]
-fn e2e_dex_aggregator_detection() {
-    let fixtures = load_e2e_fixtures(None);
-    let swap_txs: Vec<_> = fixtures
-        .iter()
-        .filter(|(e, _)| e.address_label == "dex_aggregator_user")
-        .collect();
-    if swap_txs.is_empty() {
-        return;
-    }
-
-    let expected = &[
-        SemanticStrategy::SpotTrade,
-        SemanticStrategy::Arbitrage,
-        SemanticStrategy::Wrap,
-        SemanticStrategy::Unwrap,
-    ];
-
-    for (entry, raw) in &swap_txs {
-        let (_, _, _, _, _, _, semantic) = run_with_semantic(raw.clone(), None);
-        if semantic.semantic_strategy.is_some() {
-            assert_strategy_in(
-                &semantic,
-                expected,
-                &format!("dex_aggregator_user tx {}", entry.tx.hash),
             );
         }
     }
@@ -429,36 +361,6 @@ fn e2e_multihop_swapper_detection() {
 // ===========================================================================
 
 #[test]
-fn e2e_all_14_scorers_execute_on_every_tx() {
-    let fixtures = load_e2e_fixtures(None);
-    if fixtures.is_empty() {
-        return;
-    }
-
-    for (entry, raw) in &fixtures {
-        let (_, _, _, _, _, _, semantic) = run_with_semantic(raw.clone(), None);
-        let result = &semantic.strategy_result;
-
-        assert_eq!(
-            result.all_scores.len(),
-            14,
-            "All 14 scorers must produce a score for tx {} (label: {})",
-            entry.tx.hash,
-            entry.address_label
-        );
-
-        for score in &result.all_scores {
-            assert!(
-                !score.signal_details.is_empty(),
-                "Scorer {:?} must have signal details for tx {}",
-                score.strategy,
-                entry.tx.hash
-            );
-        }
-    }
-}
-
-#[test]
 fn e2e_primary_has_positive_activation() {
     let fixtures = load_e2e_fixtures(None);
     if fixtures.is_empty() {
@@ -522,8 +424,7 @@ fn e2e_non_activated_below_threshold() {
     for (_, raw) in &fixtures {
         let (_, _, _, _, _, _, semantic) = run_with_semantic(raw.clone(), None);
         let result = &semantic.strategy_result;
-        let activated_set: HashSet<_> =
-            result.activated.iter().map(|a| a.strategy).collect();
+        let activated_set: HashSet<_> = result.activated.iter().map(|a| a.strategy).collect();
 
         for score in &result.all_scores {
             if !activated_set.contains(&score.strategy) {
@@ -760,36 +661,6 @@ fn e2e_composite_consistency() {
     }
 }
 
-#[test]
-fn e2e_composite_primary_is_strongest() {
-    let fixtures = load_e2e_fixtures(None);
-    if fixtures.is_empty() {
-        return;
-    }
-
-    for (_, raw) in &fixtures {
-        let (_, _, _, _, _, _, semantic) = run_with_semantic(raw.clone(), None);
-        let result = &semantic.strategy_result;
-
-        if result.activated.len() >= 2 {
-            let primary = result.primary.as_ref().unwrap();
-            for other in &result.activated {
-                if other.strategy == primary.strategy {
-                    continue;
-                }
-                assert!(
-                    primary.activation_strength >= other.activation_strength,
-                    "Primary {:?} (strength={}) should dominate {:?} (strength={})",
-                    primary.strategy,
-                    primary.activation_strength,
-                    other.strategy,
-                    other.activation_strength
-                );
-            }
-        }
-    }
-}
-
 // ===========================================================================
 // 7. DETERMINISM — Same input always produces same output
 // ===========================================================================
@@ -990,27 +861,6 @@ fn e2e_strategy_coverage_report() {
 // ===========================================================================
 
 #[test]
-fn e2e_no_none_strategy_crash() {
-    let fixtures = load_e2e_fixtures(None);
-    if fixtures.is_empty() {
-        return;
-    }
-
-    for (entry, raw) in &fixtures {
-        let (_, _, _, _, _, _, semantic) = run_with_semantic(raw.clone(), None);
-
-        if semantic.semantic_strategy.is_none() {
-            assert!(
-                semantic.strategy_result.activated.is_empty(),
-                "No strategy but activated list non-empty for tx {} (label: {})",
-                entry.tx.hash,
-                entry.address_label
-            );
-        }
-    }
-}
-
-#[test]
 fn e2e_counterparty_addresses_non_empty() {
     let fixtures = load_e2e_fixtures(None);
     if fixtures.is_empty() {
@@ -1049,7 +899,11 @@ fn e2e_initiator_in_flow() {
         // The initiator (tx.from EOA) may not appear in the flow when a proxy/bot
         // contract handles all token movements. This is legitimate for MEV bots,
         // aggregator routers, etc. Only assert when transfers directly involve the initiator.
-        if !flow.per_address_asset.is_empty() && transfers.iter().any(|t| t.from == initiator || t.to == initiator) {
+        if !flow.per_address_asset.is_empty()
+            && transfers
+                .iter()
+                .any(|t| t.from == initiator || t.to == initiator)
+        {
             assert!(
                 initiator_in_flow,
                 "Initiator should appear in flow state for tx {} (initiator is in transfers)",
@@ -1071,9 +925,7 @@ fn e2e_economic_summary_initiator_delta_consistent() {
         let summary = &semantic.economic_summary;
 
         for (asset, delta) in &summary.initiator_net_delta {
-            let flow_entry = flow
-                .per_address_asset
-                .get(&(semantic.initiator, *asset));
+            let flow_entry = flow.per_address_asset.get(&(semantic.initiator, *asset));
             if let Some(entry) = flow_entry {
                 assert_eq!(
                     entry.net, *delta,

@@ -30,7 +30,10 @@ fn cross_protocol_uniswap_v2_swap_invariant_exchange() {
     assert_invariant(raw.clone());
     let (_, _, _, _, _, primitives) = run_with_primitives(raw, None);
     let has_exchange = primitives.iter().any(|p| p.kind == PrimitiveKind::Exchange);
-    assert!(has_exchange, "Uniswap V2 swap should be classified as Exchange");
+    assert!(
+        has_exchange,
+        "Uniswap V2 swap should be classified as Exchange"
+    );
 }
 
 /// Uniswap V3 style: same economic shape (token in, token out via pool).
@@ -87,7 +90,9 @@ fn cross_protocol_aave_flash_loan_invariant_roundtrip() {
     let raw = raw_tx(tx_hash(4), user, Some(pool), 0, logs, traces);
     assert_invariant(raw.clone());
     let (_, _, _, _, _, primitives) = run_with_primitives(raw, None);
-    let round_trip = primitives.iter().any(|p| p.kind == PrimitiveKind::RoundTripSameAsset);
+    let round_trip = primitives
+        .iter()
+        .any(|p| p.kind == PrimitiveKind::RoundTripSameAsset);
     assert!(round_trip, "Aave flash loan should be RoundTripSameAsset");
 }
 
