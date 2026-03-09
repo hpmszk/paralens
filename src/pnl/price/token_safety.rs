@@ -1,9 +1,9 @@
 //! Token safety guards: whitelist, blacklist, and fee-on-transfer detection.
 
+use super::constants;
 use alloy_primitives::Address;
 use std::collections::HashSet;
 use std::sync::LazyLock;
-use super::constants;
 
 /// Whether a token is safe to price via DEX pools.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

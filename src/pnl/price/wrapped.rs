@@ -1,6 +1,5 @@
 //! Wrapped-asset parity resolver: WETH -> ETH price, stETH -> ETH price.
 
-use alloy_primitives::Address;
 use super::cache::PriceCache;
 use super::constants::{self, WrappedMapping};
 use super::eth_anchor;
@@ -8,6 +7,7 @@ use super::rpc::RpcClient;
 use super::{build_snapshot_hash, PriceQuote};
 use crate::engine::AssetId;
 use crate::pnl::types::{PriceSource, ValuationMethod};
+use alloy_primitives::Address;
 
 /// If `token` has a wrapped-parity mapping, return its USD price
 /// by delegating to the underlying asset (ETH anchor for WETH/stETH).
@@ -21,11 +21,9 @@ pub async fn try_wrapped_price(
     let mapping = constants::WRAPPED_PARITY.get(&token)?;
 
     let price_usd = match mapping {
-        WrappedMapping::NativeEth => {
-            eth_anchor::eth_usd_at_block(rpc, cache, block_number)
-                .await
-                .ok()?
-        }
+        WrappedMapping::NativeEth => eth_anchor::eth_usd_at_block(rpc, cache, block_number)
+            .await
+            .ok()?,
     };
 
     let asset = AssetId::Erc20(token);
