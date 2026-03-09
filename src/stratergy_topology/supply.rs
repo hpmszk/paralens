@@ -5,11 +5,17 @@ use crate::engine::{Primitive, PrimitiveKind};
 use super::classification::SupplyEffect;
 
 fn count_mint(primitives: &[Primitive]) -> usize {
-    primitives.iter().filter(|p| p.kind == PrimitiveKind::Mint).count()
+    primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Mint)
+        .count()
 }
 
 fn count_burn(primitives: &[Primitive]) -> usize {
-    primitives.iter().filter(|p| p.kind == PrimitiveKind::Burn).count()
+    primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Burn)
+        .count()
 }
 
 /// Flow primitives: Exchange, Inflow, Outflow, RoundTrip (spec: flow_count).
@@ -97,10 +103,7 @@ mod tests {
     #[test]
     fn burn_and_flow() {
         assert_eq!(
-            detect_supply(&[
-                prim(PrimitiveKind::Burn),
-                prim(PrimitiveKind::Exchange)
-            ]),
+            detect_supply(&[prim(PrimitiveKind::Burn), prim(PrimitiveKind::Exchange)]),
             SupplyEffect::BurnAndFlow
         );
     }
@@ -108,10 +111,7 @@ mod tests {
     #[test]
     fn both_mint_burn() {
         assert_eq!(
-            detect_supply(&[
-                prim(PrimitiveKind::Mint),
-                prim(PrimitiveKind::Burn)
-            ]),
+            detect_supply(&[prim(PrimitiveKind::Mint), prim(PrimitiveKind::Burn)]),
             SupplyEffect::MintAndBurn
         );
     }

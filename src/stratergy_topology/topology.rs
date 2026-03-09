@@ -7,14 +7,17 @@ use alloy_primitives::I256;
 
 use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind};
 
-use super::classification::{TopologyKind, StrategyContext};
+use super::classification::{StrategyContext, TopologyKind};
 
 fn has_exchange(primitives: &[Primitive]) -> bool {
     primitives.iter().any(|p| p.kind == PrimitiveKind::Exchange)
 }
 
 fn exchange_count(primitives: &[Primitive]) -> usize {
-    primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).count()
+    primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .count()
 }
 
 fn has_round_trip(primitives: &[Primitive]) -> bool {
@@ -74,6 +77,7 @@ fn is_pure_transfer(context: &StrategyContext) -> bool {
 /// Detection order: 0) empty flow → Complex; 1) RoundTrip 2) MultiExchange 3) SingleExchange 4) PureTransfer / MultiTransfer 5) Complex.
 pub fn detect_topology(context: &StrategyContext) -> TopologyKind {
     if context.deltas.per_address_asset.is_empty() {
+        // move this to a meaningfull topologykind - empty/reverted: no flow at all
         return TopologyKind::Complex;
     }
     if has_round_trip(&context.primitives) {
@@ -131,17 +135,16 @@ mod tests {
     fn empty_flow_complex() {
         let flow = flow_from_nets(&[]);
         let c = ctx(vec![], flow);
-        assert_eq!(detect_topology(&c), TopologyKind::Complex, "reverted tx / no transfers → Complex");
+        assert_eq!(
+            detect_topology(&c),
+            TopologyKind::Complex,
+            "reverted tx / no transfers → Complex"
+        );
     }
 
     #[test]
     fn round_trip_takes_precedence() {
-        let p = Primitive::new(
-            PrimitiveKind::RoundTripSameAsset,
-            vec![],
-            vec![],
-            vec![],
-        );
+        let p = Primitive::new(PrimitiveKind::RoundTripSameAsset, vec![], vec![], vec![]);
         let a = Address::ZERO;
         let flow = flow_from_nets(&[(a, AssetId::NativeEth, I256::ZERO)]);
         let c = ctx(vec![p], flow);
@@ -172,8 +175,16 @@ mod tests {
         let a = Address::ZERO;
         let b = Address::from([1u8; 20]);
         let flow = flow_from_nets(&[
-            (a, AssetId::NativeEth, (-I256::from_raw(alloy_primitives::U256::from(100)))),
-            (b, AssetId::NativeEth, I256::from_raw(alloy_primitives::U256::from(100))),
+            (
+                a,
+                AssetId::NativeEth,
+                (-I256::from_raw(alloy_primitives::U256::from(100))),
+            ),
+            (
+                b,
+                AssetId::NativeEth,
+                I256::from_raw(alloy_primitives::U256::from(100)),
+            ),
         ]);
         let p = Primitive::new(
             PrimitiveKind::SingleAssetOutflow,
@@ -191,10 +202,26 @@ mod tests {
         let b = Address::from([1u8; 20]);
         let token = Address::from([2u8; 20]);
         let flow = flow_from_nets(&[
-            (a, AssetId::NativeEth, (-I256::from_raw(alloy_primitives::U256::from(100)))),
-            (b, AssetId::NativeEth, I256::from_raw(alloy_primitives::U256::from(100))),
-            (a, AssetId::Erc20(token), (-I256::from_raw(alloy_primitives::U256::from(50)))),
-            (b, AssetId::Erc20(token), I256::from_raw(alloy_primitives::U256::from(50))),
+            (
+                a,
+                AssetId::NativeEth,
+                (-I256::from_raw(alloy_primitives::U256::from(100))),
+            ),
+            (
+                b,
+                AssetId::NativeEth,
+                I256::from_raw(alloy_primitives::U256::from(100)),
+            ),
+            (
+                a,
+                AssetId::Erc20(token),
+                (-I256::from_raw(alloy_primitives::U256::from(50))),
+            ),
+            (
+                b,
+                AssetId::Erc20(token),
+                I256::from_raw(alloy_primitives::U256::from(50)),
+            ),
         ]);
         let p = Primitive::new(
             PrimitiveKind::SingleAssetOutflow,
