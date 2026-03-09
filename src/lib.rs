@@ -9,28 +9,61 @@ pub mod semantic;
 pub mod stratergy_topology;
 
 pub use engine::{
-    run, run_with_primitives, ExecutionOutcome, GasAccounting, RawTransaction, Movement, Transfer,
-    FlowState, FlowEntry, BoundaryError, raw_transaction_from_hypersync, detect_all, Primitive,
-    PrimitiveKind, TransferRef, classification_hash, validate_primitive_deltas,
-    ExecutionGraphMetadata, TransferGraph,
-    reconstruct_movements_attempted, EngineConfig,
+    classification_hash, detect_all, raw_transaction_from_hypersync,
+    reconstruct_movements_attempted, run, run_with_primitives, validate_primitive_deltas,
+    BoundaryError, EngineConfig, ExecutionGraphMetadata, ExecutionOutcome, FlowEntry, FlowState,
+    GasAccounting, Movement, Primitive, PrimitiveKind, RawTransaction, Transfer, TransferGraph,
+    TransferRef,
 };
 pub use ingest::{
     bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response,
     HypersyncTxBundle,
 };
-pub use query::{transaction_by_hash_query, traces_for_block_range_query, wallet_enrichment_query};
+pub use query::{traces_for_block_range_query, transaction_by_hash_query, wallet_enrichment_query};
 pub use semantic::{
-    build_economic_context, build_economic_narrative, build_economic_summary, classify_semantic,
+    build_economic_context,
+    build_economic_narrative,
+    build_economic_summary,
+    classify_semantic,
     classify_semantic_with_context,
-    infer_strategy_from_economic, token_deltas_by_address, BurnEvent, CounterpartyRole,
-    CapitalModel, CoreStrategy, EconomicContext, EconomicNarrative, EconomicSummary,
-    EconomicStrategyDetector, FundingStrategy, MintEvent, NarrativeSupplyEffect, ProfitSummary,
-    RouteStep, SemanticClassification, SemanticStrategy, StrategyDimensions,
+    infer_strategy_from_economic,
+    token_deltas_by_address,
     // SCORE v2 types
-    ActivatedStrategy, CapitalSource, CapitalSourceKind, CompositeComplexity, DebtLifecycle,
-    EconomicMeta, LiquidityInteraction, MarketInteraction, ScorerConfig, ScoringContext,
-    GateDecision, SignalResult, SignalTier, StrategyResult, StrategyScore, StrategyScorer,
+    ActivatedStrategy,
+    BurnEvent,
+    CapitalModel,
+    CapitalSource,
+    CapitalSourceKind,
+    ClassificationConfidence,
+    CompositeComplexity,
+    CoreStrategy,
+    CounterpartyRole,
+    DebtLifecycle,
+    EconomicContext,
+    EconomicMeta,
+    EconomicNarrative,
+    EconomicStrategyDetector,
+    EconomicSummary,
+    FundingStrategy,
+    GateDecision,
+    LiquidityInteraction,
+    MarketInteraction,
+    MintEvent,
+    NarrativeSupplyEffect,
+    ProfitSummary,
+    ProtocolSemanticEvidence,
+    RouteStep,
+    ScorerConfig,
+    ScoringContext,
+    SemanticClassification,
+    SemanticStrategy,
+    SignalResult,
+    SignalTier,
+    StrategyEvidenceBreakdown,
+    StrategyDimensions,
+    StrategyResult,
+    StrategyScore,
+    StrategyScorer,
 };
 
 /// Run the full pipeline through Layer 6A: L0–L4 plus semantic classification (no registry).
@@ -47,8 +80,7 @@ pub fn run_with_semantic(
     SemanticClassification,
 ) {
     let initiator = raw.from;
-    let (outcome, gas, movements, transfers, flow, primitives) =
-        run_with_primitives(raw, config);
+    let (outcome, gas, movements, transfers, flow, primitives) = run_with_primitives(raw, config);
     let structural_profile = classify_strategy(&StrategyContext {
         primitives: primitives.clone(),
         deltas: flow.clone(),
@@ -63,13 +95,7 @@ pub fn run_with_semantic(
         Some(execution_graph),
     );
     (
-        outcome,
-        gas,
-        movements,
-        transfers,
-        flow,
-        primitives,
-        semantic,
+        outcome, gas, movements, transfers, flow, primitives, semantic,
     )
 }
 
@@ -79,10 +105,10 @@ pub use pnl::{
 };
 
 pub use stratergy_topology::{
-    classify as classify_strategy,
-    classify_system, classify_transaction, compute_metadata, is_system_operation,
-    OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime, SupplyEffect,
-    SystemOperationKind, TopologyKind, TransactionClass, TransactionMetadata, TxContext,
+    classify as classify_strategy, classify_system, classify_transaction, compute_metadata,
+    is_system_operation, OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime,
+    SupplyEffect, SystemOperationKind, TopologyKind, TransactionClass, TransactionMetadata,
+    TxContext,
 };
 
 /// Run the full pipeline through Layer 7: L0–L6 plus valuation & PnL.
@@ -115,5 +141,7 @@ pub async fn run_with_pnl(
         price_provider,
     )
     .await;
-    (outcome, gas, movements, transfers, flow, primitives, semantic, pnl)
+    (
+        outcome, gas, movements, transfers, flow, primitives, semantic, pnl,
+    )
 }

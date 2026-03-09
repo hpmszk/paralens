@@ -25,10 +25,7 @@ async fn main() -> anyhow::Result<()> {
     })?;
 
     let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
-    let client = Client::builder()
-        .url(&url)
-        .api_token(api_token)
-        .build()?;
+    let client = Client::builder().url(&url).api_token(api_token).build()?;
 
     let tx_hash = std::env::args()
         .nth(1)
@@ -74,10 +71,7 @@ async fn main() -> anyhow::Result<()> {
         };
 
     println!("Tx: {}", tx_hash);
-    println!(
-        "Block: {:?}",
-        bundle.block.number.as_ref().copied()
-    );
+    println!("Block: {:?}", bundle.block.number.as_ref().copied());
     match &outcome {
         ExecutionOutcome::Success { .. } => println!("Status: Success"),
         ExecutionOutcome::Reverted { .. } => {
@@ -85,7 +79,10 @@ async fn main() -> anyhow::Result<()> {
             println!("(No value transfers — execution reverted.)");
         }
     }
-    println!("Gas (metadata): used={} miner_reward={} burned_base_fee={}", gas.gas_used, gas.miner_reward, gas.burned_base_fee);
+    println!(
+        "Gas (metadata): used={} miner_reward={} burned_base_fee={}",
+        gas.gas_used, gas.miner_reward, gas.burned_base_fee
+    );
     println!("\nTransfers (L2): {}", transfers.len());
     for t in &transfers {
         println!(
@@ -131,7 +128,11 @@ async fn main() -> anyhow::Result<()> {
                 format!("NFT:0x{}#{}", hex::encode(collection.as_slice()), token_id)
             }
             AssetId::Erc1155(collection, token_id) => {
-                format!("ERC1155:0x{}#{}", hex::encode(collection.as_slice()), token_id)
+                format!(
+                    "ERC1155:0x{}#{}",
+                    hex::encode(collection.as_slice()),
+                    token_id
+                )
             }
         }
     }
@@ -181,7 +182,10 @@ async fn main() -> anyhow::Result<()> {
 
     println!("\nLayer 6 — Semantic:");
     println!("  primary_primitive: {:?}", semantic.primitive);
-    println!("  initiator: 0x{}", hex::encode(semantic.initiator.as_slice()));
+    println!(
+        "  initiator: 0x{}",
+        hex::encode(semantic.initiator.as_slice())
+    );
     if let Some(s) = semantic.semantic_strategy {
         println!("  semantic_strategy: {:?}", s);
     } else {
@@ -191,8 +195,10 @@ async fn main() -> anyhow::Result<()> {
     let sr = &semantic.strategy_result;
     println!("\n  --- SCORE v2 Multi-Activation Engine ---");
     if let Some(ref primary) = sr.primary {
-        println!("  PRIMARY: {:?}  (score={}, threshold reached, activation_strength={})",
-            primary.strategy, primary.score, primary.activation_strength);
+        println!(
+            "  PRIMARY: {:?}  (score={}, threshold reached, activation_strength={})",
+            primary.strategy, primary.score, primary.activation_strength
+        );
     } else {
         println!("  PRIMARY: (none — no strategy reached threshold)");
     }
@@ -202,38 +208,71 @@ async fn main() -> anyhow::Result<()> {
         sorted.sort_by(|a, b| b.activation_strength.cmp(&a.activation_strength));
         if let Some(runner_up) = sorted.get(1) {
             let margin = sorted[0].activation_strength - runner_up.activation_strength;
-            println!("  RUNNER-UP: {:?}  (score={}, strength={}, margin={})",
-                runner_up.strategy, runner_up.score, runner_up.activation_strength, margin);
+            println!(
+                "  RUNNER-UP: {:?}  (score={}, strength={}, margin={})",
+                runner_up.strategy, runner_up.score, runner_up.activation_strength, margin
+            );
         }
     }
 
-    println!("  composite: {}  complexity: {:?}", sr.composite, sr.composite_complexity);
+    println!(
+        "  composite: {}  complexity: {:?}",
+        sr.composite, sr.composite_complexity
+    );
     println!("  economic_meta:");
-    println!("    capital_source: {:?}", semantic.economic_meta.capital_source);
-    println!("    debt_lifecycle: {:?}", semantic.economic_meta.debt_lifecycle);
-    println!("    market_interaction: {:?}", semantic.economic_meta.market_interaction);
-    println!("    liquidity_interaction: {:?}", semantic.economic_meta.liquidity_interaction);
+    println!(
+        "    capital_source: {:?}",
+        semantic.economic_meta.capital_source
+    );
+    println!(
+        "    debt_lifecycle: {:?}",
+        semantic.economic_meta.debt_lifecycle
+    );
+    println!(
+        "    market_interaction: {:?}",
+        semantic.economic_meta.market_interaction
+    );
+    println!(
+        "    liquidity_interaction: {:?}",
+        semantic.economic_meta.liquidity_interaction
+    );
 
     println!("\n  --- All 14 Scorer Results ---");
     let mut all_sorted: Vec<_> = sr.all_scores.iter().collect();
     all_sorted.sort_by(|a, b| b.score.cmp(&a.score));
     for s in &all_sorted {
         let status = if s.eligible { "ACTIVATED" } else { "below" };
-        println!("  [{:>9}] {:?}  score={:<4} threshold={:<3} strength={:<4}",
-            status, s.strategy, s.score, s.threshold, s.activation_strength);
+        println!(
+            "  [{:>9}] {:?}  score={:<4} threshold={:<3} strength={:<4}",
+            status, s.strategy, s.score, s.threshold, s.activation_strength
+        );
         for sig in &s.signal_details {
             let mark = if sig.fired {
-                if sig.points >= 0 { "+" } else { "!" }
-            } else { " " };
+                if sig.points >= 0 {
+                    "+"
+                } else {
+                    "!"
+                }
+            } else {
+                " "
+            };
             let contribution = if sig.fired { sig.points } else { 0 };
-            println!("             {}  {:<42} {:>+4} pts  [{:?}]{}",
-                mark, sig.name, contribution, sig.tier,
-                if sig.fired { "" } else { "  (not fired)" });
+            println!(
+                "             {}  {:<42} {:>+4} pts  [{:?}]{}",
+                mark,
+                sig.name,
+                contribution,
+                sig.tier,
+                if sig.fired { "" } else { "  (not fired)" }
+            );
         }
     }
 
     if !semantic.counterparty_addresses.is_empty() {
-        println!("  counterparty_addresses: {}", semantic.counterparty_addresses.len());
+        println!(
+            "  counterparty_addresses: {}",
+            semantic.counterparty_addresses.len()
+        );
         for a in &semantic.counterparty_addresses {
             println!("    0x{}", hex::encode(a.as_slice()));
         }
@@ -250,13 +289,20 @@ async fn main() -> anyhow::Result<()> {
     }
     println!("  value_conserved: {}", es.value_conserved);
     if !es.asset_conversion_paths.is_empty() {
-        println!("  asset_conversion_paths: {}", es.asset_conversion_paths.len());
+        println!(
+            "  asset_conversion_paths: {}",
+            es.asset_conversion_paths.len()
+        );
         for (from, to) in &es.asset_conversion_paths {
             println!("    {} -> {}", asset_display(from), asset_display(to));
         }
     }
     if let Some((from, to)) = es.asset_transformation {
-        println!("  asset_transformation: {} -> {}", asset_display(&from), asset_display(&to));
+        println!(
+            "  asset_transformation: {} -> {}",
+            asset_display(&from),
+            asset_display(&to)
+        );
     }
     if let Some(rec) = es.primary_recipient {
         println!("  primary_recipient: 0x{}", hex::encode(rec.as_slice()));
@@ -291,15 +337,21 @@ async fn main() -> anyhow::Result<()> {
     println!("\nLayer 6 — Economic narrative:");
     println!("  core_strategy: {:?}", en.strategy.core_strategy);
     println!("  funding_strategy: {:?}", en.strategy.funding_strategy);
-    println!("  capital_model: borrowed_capital={} external_required={} atomic_closure={}",
+    println!(
+        "  capital_model: borrowed_capital={} external_required={} atomic_closure={}",
         en.strategy.capital_model.borrowed_capital,
         en.strategy.capital_model.external_capital_required,
-        en.strategy.capital_model.atomic_closure);
+        en.strategy.capital_model.atomic_closure
+    );
     println!("  supply_effect: {:?}", en.strategy.supply_effect);
     if !en.route.is_empty() {
         println!("  route: {} step(s)", en.route.len());
         for s in &en.route {
-            println!("    {} -> {}", asset_display(&s.input_asset), asset_display(&s.output_asset));
+            println!(
+                "    {} -> {}",
+                asset_display(&s.input_asset),
+                asset_display(&s.output_asset)
+            );
         }
     }
     if !en.profit.is_empty() {
@@ -317,7 +369,10 @@ async fn main() -> anyhow::Result<()> {
         println!("Layer 7 — Valuation & PnL:");
         println!("  block_number:           {}", pnl.block_number);
         println!("  block_timestamp:        {}", pnl.block_timestamp);
-        println!("  net_balance_change_usd: {:.6}", pnl.net_balance_change_usd);
+        println!(
+            "  net_balance_change_usd: {:.6}",
+            pnl.net_balance_change_usd
+        );
         println!("  realized_pnl_usd:       {:.6}", pnl.realized_pnl_usd);
         println!("  unrealized_pnl_usd:     {:.6}", pnl.unrealized_pnl_usd);
         println!("  gas_cost_usd:           {:.6}", pnl.gas_cost_usd);
@@ -331,8 +386,10 @@ async fn main() -> anyhow::Result<()> {
 
         if !pnl.per_asset_net.is_empty() {
             println!("\n  Per-asset breakdown ({}):", pnl.per_asset_net.len());
-            println!("  {:<44} {:>14} {:>12} {:>12} {:>8} {:?}",
-                "ASSET", "NET_AMOUNT", "PRICE_USD", "USD_VALUE", "CONF", "METHOD");
+            println!(
+                "  {:<44} {:>14} {:>12} {:>12} {:>8} {:?}",
+                "ASSET", "NET_AMOUNT", "PRICE_USD", "USD_VALUE", "CONF", "METHOD"
+            );
             println!("  {}", "-".repeat(110));
             for a in &pnl.per_asset_net {
                 println!(

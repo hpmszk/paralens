@@ -3,7 +3,9 @@
 use hypersync_client::simple_types::{Block, Log, Trace, Transaction};
 use hypersync_client::QueryResponse;
 
-use crate::engine::{raw_transaction_from_hypersync, BoundaryError, RawTransaction as EngineRawTransaction};
+use crate::engine::{
+    raw_transaction_from_hypersync, BoundaryError, RawTransaction as EngineRawTransaction,
+};
 
 /// Normalize tx hash for comparison: lowercase, 0x prefix.
 fn normalize_hash(s: &str) -> String {
@@ -23,9 +25,7 @@ pub fn transaction_hashes_from_response(response: &QueryResponse) -> Vec<String>
         .transactions
         .iter()
         .flatten()
-        .filter_map(|t| {
-            t.hash.as_ref().map(|h| normalize_hash(&h.to_string()))
-        })
+        .filter_map(|t| t.hash.as_ref().map(|h| normalize_hash(&h.to_string())))
         .collect()
 }
 
@@ -34,10 +34,7 @@ pub fn transaction_hashes_from_response(response: &QueryResponse) -> Vec<String>
 /// Flattens batched blocks/transactions/logs/traces, finds the matching transaction,
 /// its block (by block_number), and all logs/traces with that transaction_hash.
 /// Returns `None` if the transaction is not found or block is missing.
-pub fn bundle_from_response(
-    response: &QueryResponse,
-    tx_hash: &str,
-) -> Option<HypersyncTxBundle> {
+pub fn bundle_from_response(response: &QueryResponse, tx_hash: &str) -> Option<HypersyncTxBundle> {
     let want = normalize_hash(tx_hash);
     let blocks: Vec<Block> = response.data.blocks.iter().flatten().cloned().collect();
     let transactions: Vec<Transaction> = response
@@ -61,7 +58,8 @@ pub fn bundle_from_response(
         .filter(|l| {
             l.transaction_hash
                 .as_ref()
-                .map(|h| normalize_hash(&h.to_string())) == Some(want.clone())
+                .map(|h| normalize_hash(&h.to_string()))
+                == Some(want.clone())
         })
         .collect();
     let traces: Vec<Trace> = all_traces
@@ -69,7 +67,8 @@ pub fn bundle_from_response(
         .filter(|t| {
             t.transaction_hash
                 .as_ref()
-                .map(|h| normalize_hash(&h.to_string())) == Some(want.clone())
+                .map(|h| normalize_hash(&h.to_string()))
+                == Some(want.clone())
         })
         .collect();
     Some(HypersyncTxBundle {
