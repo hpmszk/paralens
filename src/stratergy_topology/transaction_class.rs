@@ -167,7 +167,10 @@ mod tests {
             is_contract_creation: true,
         };
         let class = classify_transaction(ctx);
-        assert!(matches!(class, TransactionClass::SystemOperation(SystemOperationKind::ContractCreation)));
+        assert!(matches!(
+            class,
+            TransactionClass::SystemOperation(SystemOperationKind::ContractCreation)
+        ));
     }
 
     #[test]
@@ -180,7 +183,10 @@ mod tests {
             is_contract_creation: false,
         };
         let class = classify_transaction(ctx);
-        assert!(matches!(class, TransactionClass::SystemOperation(SystemOperationKind::EmptyCall)));
+        assert!(matches!(
+            class,
+            TransactionClass::SystemOperation(SystemOperationKind::EmptyCall)
+        ));
     }
 
     #[test]
@@ -188,7 +194,11 @@ mod tests {
         let a = Address::ZERO;
         let b = Address::from([1u8; 20]);
         let flow = flow_from_nets(&[
-            (a, AssetId::NativeEth, (-I256::from_raw(U256::from(100u128)))),
+            (
+                a,
+                AssetId::NativeEth,
+                (-I256::from_raw(U256::from(100u128))),
+            ),
             (b, AssetId::NativeEth, I256::from_raw(U256::from(100u128))),
         ]);
         let p = crate::engine::Primitive::new(
