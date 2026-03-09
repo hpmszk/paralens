@@ -2,7 +2,7 @@
 //! Prevents misclassification of gas as burn.
 
 use super::{
-    assert_primitive_deltas_match_flow, flow_and_primitives, transfer, addr, default_tx_hash,
+    addr, assert_primitive_deltas_match_flow, default_tx_hash, flow_and_primitives, transfer,
 };
 use alloy_primitives::Address;
 use paralens::engine::{AssetId, PrimitiveKind};
@@ -18,7 +18,10 @@ fn burn_to_zero_classified_as_burn() {
 
     let (flow, primitives) = flow_and_primitives(&transfers);
 
-    let burns: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::Burn).collect();
+    let burns: Vec<_> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Burn)
+        .collect();
     assert_eq!(burns.len(), 1, "must have exactly one Burn primitive");
     assert_eq!(burns[0].transfer_refs.len(), 1);
     assert_eq!(burns[0].involved_assets.len(), 1);
@@ -46,7 +49,10 @@ fn burn_total_supply_decrease_semantic() {
         .get(&(user, AssetId::Erc20(token)))
         .map(|e| e.net)
         .unwrap_or(alloy_primitives::I256::ZERO);
-    assert!(user_net < alloy_primitives::I256::ZERO, "user balance must decrease");
+    assert!(
+        user_net < alloy_primitives::I256::ZERO,
+        "user balance must decrease"
+    );
 
     assert_primitive_deltas_match_flow(&flow, &transfers, &primitives);
 }

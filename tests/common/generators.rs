@@ -17,7 +17,11 @@ fn addr(id: u8) -> Address {
 
 /// Generate random transfers that combine multiple primitive patterns in one "transaction".
 /// Uses fixed address/token pool so flows are consistent. Seed controls randomness.
-pub fn generate_random_tx_pattern(seed: u64, tx_hash: [u8; 32], max_transfers: usize) -> Vec<Transfer> {
+pub fn generate_random_tx_pattern(
+    seed: u64,
+    tx_hash: [u8; 32],
+    max_transfers: usize,
+) -> Vec<Transfer> {
     let mut rng = StdRng::seed_from_u64(seed);
     let mut transfers = Vec::with_capacity(max_transfers.min(256));
     let mut ix = 0u32;

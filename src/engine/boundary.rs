@@ -48,15 +48,21 @@ pub enum BoundaryError {
 }
 
 fn b32(b: &[u8]) -> Option<B256> {
-    if b.len() < 32 { return None; }
+    if b.len() < 32 {
+        return None;
+    }
     Some(B256::from_slice(&b[b.len() - 32..]))
 }
 fn addr20(b: &[u8]) -> Option<Address> {
-    if b.len() < 20 { return None; }
+    if b.len() < 20 {
+        return None;
+    }
     Some(Address::from_slice(&b[b.len() - 20..]))
 }
 fn u256_be(b: &[u8]) -> U256 {
-    if b.is_empty() { return U256::ZERO; }
+    if b.is_empty() {
+        return U256::ZERO;
+    }
     let b = if b.len() > 32 { &b[b.len() - 32..] } else { b };
     U256::from_be_slice(b)
 }
@@ -85,52 +91,112 @@ pub fn raw_transaction_from_hypersync(
     logs: &[hypersync_client::simple_types::Log],
     traces: &[hypersync_client::simple_types::Trace],
 ) -> Result<RawTransaction, BoundaryError> {
-    let hash = tx.hash.as_ref().and_then(|h| b32(h.as_ref())).ok_or(BoundaryError::MissingHash)?;
-    let from = tx.from.as_ref().and_then(|a| addr20(a.as_ref())).unwrap_or(Address::ZERO);
+    let hash = tx
+        .hash
+        .as_ref()
+        .and_then(|h| b32(h.as_ref()))
+        .ok_or(BoundaryError::MissingHash)?;
+    let from = tx
+        .from
+        .as_ref()
+        .and_then(|a| addr20(a.as_ref()))
+        .unwrap_or(Address::ZERO);
     let to = tx.to.as_ref().and_then(|a| addr20(a.as_ref()));
     let value = u256_be(tx.value.as_ref().map(|q| q.as_ref()).unwrap_or(&[]));
     let gas_used = u256_be(tx.gas_used.as_ref().map(|q| q.as_ref()).unwrap_or(&[]));
-    let effective_gas_price = u256_be(tx.effective_gas_price.as_ref().map(|q| q.as_ref()).unwrap_or(&[]));
+    let effective_gas_price = u256_be(
+        tx.effective_gas_price
+            .as_ref()
+            .map(|q| q.as_ref())
+            .unwrap_or(&[]),
+    );
     let status = tx.status.as_ref().map(|s| s.to_u8()).unwrap_or(0);
-    let mut raw_logs: Vec<RawLog> = logs.iter().filter_map(|l| {
-        let address = l.address.as_ref().and_then(|a| addr20(a.as_ref()))?;
-        let topics: Vec<[u8; 32]> = l.topics.iter().filter_map(|t| {
-            t.as_ref().and_then(|d| {
-                let b = d.as_ref();
-                if b.len() >= 32 { let mut arr = [0u8; 32]; arr.copy_from_slice(&b[b.len() - 32..]); Some(arr) } else { None }
+    let mut raw_logs: Vec<RawLog> = logs
+        .iter()
+        .filter_map(|l| {
+            let address = l.address.as_ref().and_then(|a| addr20(a.as_ref()))?;
+            let topics: Vec<[u8; 32]> = l
+                .topics
+                .iter()
+                .filter_map(|t| {
+                    t.as_ref().and_then(|d| {
+                        let b = d.as_ref();
+                        if b.len() >= 32 {
+                            let mut arr = [0u8; 32];
+                            arr.copy_from_slice(&b[b.len() - 32..]);
+                            Some(arr)
+                        } else {
+                            None
+                        }
+                    })
+                })
+                .collect();
+            let data = l
+                .data
+                .as_ref()
+                .map(|d| d.as_ref().to_vec())
+                .unwrap_or_default();
+            let log_index = l
+                .log_index
+                .as_ref()
+                .map(|n| {
+                    let v: u64 = (*n).into();
+                    v.min(u32::MAX as u64) as u32
+                })
+                .unwrap_or(0);
+            Some(RawLog {
+                address,
+                topics,
+                data,
+                log_index,
             })
-        }).collect();
-        let data = l.data.as_ref().map(|d| d.as_ref().to_vec()).unwrap_or_default();
-        let log_index = l
-            .log_index
-            .as_ref()
-            .map(|n| {
-                let v: u64 = (*n).into();
-                v.min(u32::MAX as u64) as u32
-            })
-            .unwrap_or(0);
-        Some(RawLog { address, topics, data, log_index })
-    }).collect();
+        })
+        .collect();
     sort_logs_by_index(&mut raw_logs);
-    let mut raw_traces: Vec<RawTrace> = traces.iter().filter_map(|t| {
-        let from = t.from.as_ref().and_then(|a| addr20(a.as_ref())).unwrap_or(Address::ZERO);
-        let to = t.to.as_ref().and_then(|a| addr20(a.as_ref()));
-        let value = u256_be(t.value.as_ref().map(|q| q.as_ref()).unwrap_or(&[]));
-        let trace_address: Vec<u32> = t
-            .trace_address
-            .as_ref()
-            .map(|v| {
-                v.iter()
-                    .map(|n| (*n).min(u32::MAX as u64) as u32)
-                    .collect()
+    let mut raw_traces: Vec<RawTrace> = traces
+        .iter()
+        .filter_map(|t| {
+            let from = t
+                .from
+                .as_ref()
+                .and_then(|a| addr20(a.as_ref()))
+                .unwrap_or(Address::ZERO);
+            let to = t.to.as_ref().and_then(|a| addr20(a.as_ref()));
+            let value = u256_be(t.value.as_ref().map(|q| q.as_ref()).unwrap_or(&[]));
+            let trace_address: Vec<u32> = t
+                .trace_address
+                .as_ref()
+                .map(|v| v.iter().map(|n| (*n).min(u32::MAX as u64) as u32).collect())
+                .unwrap_or_default();
+            let error = t.error.as_ref().map(|s| s.to_string());
+            let trace_type = t.type_.as_ref().map(|s| s.to_string());
+            let call_type = t.call_type.as_ref().map(|s| s.to_string());
+            let created_address = t.address.as_ref().and_then(|a| addr20(a.as_ref()));
+            Some(RawTrace {
+                from,
+                to,
+                value,
+                trace_address,
+                error,
+                trace_type,
+                call_type,
+                created_address,
             })
-            .unwrap_or_default();
-        let error = t.error.as_ref().map(|s| s.to_string());
-        let trace_type = t.type_.as_ref().map(|s| s.to_string());
-        let call_type = t.call_type.as_ref().map(|s| s.to_string());
-        let created_address = t.address.as_ref().and_then(|a| addr20(a.as_ref()));
-        Some(RawTrace { from, to, value, trace_address, error, trace_type, call_type, created_address })
-    }).collect();
+        })
+        .collect();
     sort_traces_depth_first(&mut raw_traces);
-    Ok(RawTransaction { hash, block_number, tx_index, from, to, value, gas_used, effective_gas_price, base_fee: None, status, logs: raw_logs, traces: raw_traces })
+    Ok(RawTransaction {
+        hash,
+        block_number,
+        tx_index,
+        from,
+        to,
+        value,
+        gas_used,
+        effective_gas_price,
+        base_fee: None,
+        status,
+        logs: raw_logs,
+        traces: raw_traces,
+    })
 }

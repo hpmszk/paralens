@@ -44,11 +44,7 @@ fn asset_primarily_in_or_out(entry: &crate::engine::flow::FlowEntry) -> bool {
 /// For address A: S_pos = assets with net > 0, S_neg = assets with net < 0. Exchange requires
 /// Count(Δ < 0) >= 1, Count(Δ > 0) >= 1, and at least two different assets. Each asset must be
 /// purely inbound or purely outbound (gross_in > 0 XOR gross_out > 0). Only unclaimed transfers.
-pub fn detect(
-    ctx: &FlowState,
-    transfers: &[Transfer],
-    claimed: &HashSet<usize>,
-) -> Vec<Primitive> {
+pub fn detect(ctx: &FlowState, transfers: &[Transfer], claimed: &HashSet<usize>) -> Vec<Primitive> {
     let mut out = Vec::new();
     let mut by_addr: std::collections::HashMap<
         Address,

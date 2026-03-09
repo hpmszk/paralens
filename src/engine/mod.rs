@@ -1,36 +1,42 @@
 //! Deterministic value-flow engine (L0 boundary → L1 reconstruction → L2 transfers → L3 flow → L4 primitives).
 
 mod boundary;
+mod canonicalization;
 mod config;
 mod flow;
 mod gas_accounting;
 mod hash;
 mod outcome;
+mod primitives;
 mod reconstruction;
 mod transfer_graph;
 mod transfers;
-mod primitives;
 
 #[cfg(test)]
 mod engine_tests;
 
-pub use config::EngineConfig;
 pub use boundary::{
-    RawLog, RawTrace, RawTransaction, BoundaryError, raw_transaction_from_hypersync,
-    sort_logs_by_index, sort_traces_depth_first,
+    raw_transaction_from_hypersync, sort_logs_by_index, sort_traces_depth_first, BoundaryError,
+    RawLog, RawTrace, RawTransaction,
 };
-pub use flow::{FlowEntry, FlowState, compute_flow_state};
-pub use hash::{keccak256, movement_id};
+pub use canonicalization::{
+    canonicalize_movements, canonicalize_primitives, canonicalize_semantic_inputs,
+    canonicalize_transfers,
+};
+pub use config::EngineConfig;
+pub use flow::{compute_flow_state, FlowEntry, FlowState};
 pub use gas_accounting::GasAccounting;
+pub use hash::{keccak256, movement_id};
 pub use outcome::ExecutionOutcome;
+pub use primitives::{
+    classification_hash, detect_all, validate_primitive_deltas, Primitive, PrimitiveKind,
+    TransferRef,
+};
 pub use reconstruction::{
     reconstruct_movements, reconstruct_movements_attempted, AssetId, Movement, MovementOrigin,
 };
-pub use transfer_graph::{TransferEdge, TransferGraph};
-pub use transfers::{Transfer, movements_to_transfers};
-pub use primitives::{
-    classification_hash, detect_all, validate_primitive_deltas, Primitive, PrimitiveKind, TransferRef,
-};
+pub use transfer_graph::{ExecutionGraphMetadata, TransferEdge, TransferGraph};
+pub use transfers::{movements_to_transfers, Transfer};
 
 const TX_STATUS_SUCCESS: u8 = 1;
 
@@ -40,15 +46,25 @@ const TX_STATUS_SUCCESS: u8 = 1;
 pub fn run(
     raw: RawTransaction,
     _config: Option<&EngineConfig>,
-) -> (ExecutionOutcome, GasAccounting, Vec<Movement>, Vec<Transfer>, FlowState) {
+) -> (
+    ExecutionOutcome,
+    GasAccounting,
+    Vec<Movement>,
+    Vec<Transfer>,
+    FlowState,
+) {
     let outcome = if raw.status == TX_STATUS_SUCCESS {
-        ExecutionOutcome::Success { gas_used: raw.gas_used }
+        ExecutionOutcome::Success {
+            gas_used: raw.gas_used,
+        }
     } else {
-        ExecutionOutcome::Reverted { gas_used: raw.gas_used }
+        ExecutionOutcome::Reverted {
+            gas_used: raw.gas_used,
+        }
     };
     let gas = GasAccounting::from_tx(raw.gas_used, raw.effective_gas_price, raw.base_fee);
-    let movements = reconstruct_movements(&raw);
-    let transfers = movements_to_transfers(&movements, raw.hash);
+    let movements = canonicalize_movements(reconstruct_movements(&raw));
+    let transfers = canonicalize_transfers(movements_to_transfers(&movements, raw.hash));
     let flow = compute_flow_state(&transfers);
     (outcome, gas, movements, transfers, flow)
 }
@@ -59,16 +75,20 @@ pub fn run(
 pub fn run_with_primitives(
     raw: RawTransaction,
     config: Option<&EngineConfig>,
-) -> (ExecutionOutcome, GasAccounting, Vec<Movement>, Vec<Transfer>, FlowState, Vec<Primitive>) {
+) -> (
+    ExecutionOutcome,
+    GasAccounting,
+    Vec<Movement>,
+    Vec<Transfer>,
+    FlowState,
+    Vec<Primitive>,
+) {
     let (outcome, gas, movements, transfers, flow) = run(raw, config);
     let graph = TransferGraph::build_from_transfers(&transfers);
     let components = graph.connected_components();
     let mut all_primitives = Vec::new();
     for component in components {
-        let subset: Vec<Transfer> = component
-            .iter()
-            .map(|&i| transfers[i].clone())
-            .collect();
+        let subset: Vec<Transfer> = component.iter().map(|&i| transfers[i].clone()).collect();
         let mut prims = detect_all(&flow, &subset, config);
         prims = primitives::merge_exchange_paths(&flow, prims);
         for p in &mut prims {
@@ -95,7 +115,7 @@ pub fn run_with_primitives(
             missing,
         ));
     }
-    all_primitives.sort_by_cached_key(|p| p.execution_order.unwrap_or(u32::MAX));
+    all_primitives = canonicalize_primitives(all_primitives, transfers.len());
     primitives::validate_primitive_deltas(&flow, &transfers, &all_primitives);
     (outcome, gas, movements, transfers, flow, all_primitives)
 }

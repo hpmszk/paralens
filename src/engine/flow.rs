@@ -48,10 +48,14 @@ pub fn compute_flow_state(transfers: &[Transfer]) -> FlowState {
     let mut gross_out: HashMap<(Address, AssetId), U256> = HashMap::new();
 
     for t in transfers {
-        *gross_out.entry((t.from, t.asset)).or_insert(U256::ZERO) =
-            gross_out.get(&(t.from, t.asset)).unwrap_or(&U256::ZERO).saturating_add(t.amount);
-        *gross_in.entry((t.to, t.asset)).or_insert(U256::ZERO) =
-            gross_in.get(&(t.to, t.asset)).unwrap_or(&U256::ZERO).saturating_add(t.amount);
+        *gross_out.entry((t.from, t.asset)).or_insert(U256::ZERO) = gross_out
+            .get(&(t.from, t.asset))
+            .unwrap_or(&U256::ZERO)
+            .saturating_add(t.amount);
+        *gross_in.entry((t.to, t.asset)).or_insert(U256::ZERO) = gross_in
+            .get(&(t.to, t.asset))
+            .unwrap_or(&U256::ZERO)
+            .saturating_add(t.amount);
     }
 
     let mut entries: Vec<((Address, AssetId), FlowEntry)> = gross_in
@@ -64,7 +68,14 @@ pub fn compute_flow_state(transfers: &[Transfer]) -> FlowState {
             let gi = gross_in.get(&k).copied().unwrap_or(U256::ZERO);
             let go = gross_out.get(&k).copied().unwrap_or(U256::ZERO);
             let net = I256::from_raw(gi).saturating_sub(I256::from_raw(go));
-            (k, FlowEntry { gross_in: gi, gross_out: go, net })
+            (
+                k,
+                FlowEntry {
+                    gross_in: gi,
+                    gross_out: go,
+                    net,
+                },
+            )
         })
         .collect();
     entries.sort_by_cached_key(|(k, _)| entry_sort_key(k));

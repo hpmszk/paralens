@@ -16,7 +16,9 @@ fn mutation_increase_transfer_amount_by_one_invariant_holds() {
         return;
     }
     // Mutate: increase first transfer amount by 1
-    transfers[0].amount = transfers[0].amount.saturating_add(alloy_primitives::U256::from(1u32));
+    transfers[0].amount = transfers[0]
+        .amount
+        .saturating_add(alloy_primitives::U256::from(1u32));
     let flow = compute_flow_state(&transfers);
     let primitives = detect_all(&flow, &transfers, None);
     validate_primitive_deltas(&flow, &transfers, &primitives);
@@ -29,7 +31,12 @@ fn mutation_remove_one_transfer_from_mid_invariant_holds() {
     if transfers.len() < 2 {
         return;
     }
-    let mutated: Vec<_> = transfers.iter().enumerate().filter(|(i, _)| *i != 1).map(|(_, t)| t.clone()).collect();
+    let mutated: Vec<_> = transfers
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != 1)
+        .map(|(_, t)| t.clone())
+        .collect();
     let flow = compute_flow_state(&mutated);
     let primitives = detect_all(&flow, &mutated, None);
     validate_primitive_deltas(&flow, &mutated, &primitives);

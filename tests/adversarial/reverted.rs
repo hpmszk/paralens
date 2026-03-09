@@ -15,7 +15,10 @@ fn reverted_tx_canonical_path_no_movements() {
 
     let (outcome, _, movements, transfers, flow, _) = run_with_primitives(raw.clone(), None);
     assert!(!outcome.is_success());
-    assert!(movements.is_empty(), "reverted tx must produce no movements");
+    assert!(
+        movements.is_empty(),
+        "reverted tx must produce no movements"
+    );
     assert!(transfers.is_empty());
     assert!(flow.per_address_asset.is_empty());
 }

@@ -32,20 +32,39 @@ fn assert_conservation(flow: &FlowState) {
                 *by_nft.entry((*collection, *token_id)).or_insert(I256::ZERO) += e.net;
             }
             AssetId::Erc1155(collection, token_id) => {
-                *by_erc1155.entry((*collection, *token_id)).or_insert(I256::ZERO) += e.net;
+                *by_erc1155
+                    .entry((*collection, *token_id))
+                    .or_insert(I256::ZERO) += e.net;
             }
         }
     }
 
     assert_eq!(native_sum, I256::ZERO, "Sum(NativeEth) must be 0");
     for (token, sum) in by_token {
-        assert_eq!(sum, I256::ZERO, "Sum(ERC20) for token {:?} must be 0", token);
+        assert_eq!(
+            sum,
+            I256::ZERO,
+            "Sum(ERC20) for token {:?} must be 0",
+            token
+        );
     }
     for ((collection, token_id), sum) in by_nft {
-        assert_eq!(sum, I256::ZERO, "Sum(NFT) for {:?}#{} must be 0", collection, token_id);
+        assert_eq!(
+            sum,
+            I256::ZERO,
+            "Sum(NFT) for {:?}#{} must be 0",
+            collection,
+            token_id
+        );
     }
     for ((collection, token_id), sum) in by_erc1155 {
-        assert_eq!(sum, I256::ZERO, "Sum(ERC1155) for {:?}#{} must be 0", collection, token_id);
+        assert_eq!(
+            sum,
+            I256::ZERO,
+            "Sum(ERC1155) for {:?}#{} must be 0",
+            collection,
+            token_id
+        );
     }
     assert!(
         flow.conservation_warnings.is_empty(),
@@ -57,7 +76,10 @@ fn assert_conservation(flow: &FlowState) {
 fn assert_deterministic(raw: &RawTransaction) {
     let f1 = run_pipeline(raw);
     let f2 = run_pipeline(raw);
-    assert_eq!(f1.flow_hash, f2.flow_hash, "Repeated run must yield same flow_hash");
+    assert_eq!(
+        f1.flow_hash, f2.flow_hash,
+        "Repeated run must yield same flow_hash"
+    );
 }
 
 #[test]
@@ -88,14 +110,7 @@ fn high_cardinality_1500_logs_2000_traces_200_tokens() {
         traces.push(trace_call(from, to, value, trace_address));
     }
 
-    let raw = raw_tx(
-        tx_hash(0),
-        addr(0),
-        Some(addr(1)),
-        0,
-        logs,
-        traces,
-    );
+    let raw = raw_tx(tx_hash(0), addr(0), Some(addr(1)), 0, logs, traces);
 
     let result = run_pipeline(&raw);
     assert_conservation(&result);
@@ -140,14 +155,7 @@ fn high_cardinality_u256_near_max_no_overflow() {
         traces.push(trace_call(from, to, value, trace_address));
     }
 
-    let raw = raw_tx(
-        tx_hash(0),
-        addr(0),
-        Some(addr(1)),
-        0,
-        logs,
-        traces,
-    );
+    let raw = raw_tx(tx_hash(0), addr(0), Some(addr(1)), 0, logs, traces);
 
     let result = run_pipeline(&raw);
     assert_conservation(&result);

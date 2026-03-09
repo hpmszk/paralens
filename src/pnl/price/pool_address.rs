@@ -1,8 +1,8 @@
 //! Deterministic CREATE2 pool address computation for Uniswap V2 and V3.
 
-use alloy_primitives::Address;
-use crate::engine::keccak256;
 use super::constants;
+use crate::engine::keccak256;
+use alloy_primitives::Address;
 
 /// Compute Uniswap V2 pair address via CREATE2.
 ///
@@ -19,7 +19,11 @@ pub fn v2_pair_address(token_a: Address, token_b: Address) -> Address {
     inner.extend_from_slice(token1.as_slice());
     let salt = keccak256(&inner);
 
-    create2(constants::UNISWAP_V2_FACTORY, &salt, &constants::UNISWAP_V2_INIT_CODE_HASH)
+    create2(
+        constants::UNISWAP_V2_FACTORY,
+        &salt,
+        &constants::UNISWAP_V2_INIT_CODE_HASH,
+    )
 }
 
 /// Compute Uniswap V3 pool address via CREATE2.
@@ -41,7 +45,11 @@ pub fn v3_pool_address(token_a: Address, token_b: Address, fee: u32) -> Address 
     inner[91] = ((fee >> 16) & 0xFF) as u8;
     let salt = keccak256(&inner);
 
-    create2(constants::UNISWAP_V3_FACTORY, &salt, &constants::UNISWAP_V3_INIT_CODE_HASH)
+    create2(
+        constants::UNISWAP_V3_FACTORY,
+        &salt,
+        &constants::UNISWAP_V3_INIT_CODE_HASH,
+    )
 }
 
 /// Generic CREATE2 address: `keccak256(0xff ++ deployer ++ salt ++ init_code_hash)[12..]`.

@@ -2,7 +2,7 @@
 //! Multiple intermediate transfers / pools still yield one logical Exchange per user component.
 
 use super::{
-    assert_primitive_deltas_match_flow, flow_and_primitives, transfer, addr, default_tx_hash,
+    addr, assert_primitive_deltas_match_flow, default_tx_hash, flow_and_primitives, transfer,
 };
 use paralens::engine::{AssetId, PrimitiveKind};
 
@@ -26,7 +26,10 @@ fn multi_hop_collapses_to_exchange() {
 
     let (flow, primitives) = flow_and_primitives(&transfers);
 
-    let exchanges: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).collect();
+    let exchanges: Vec<_> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .collect();
     assert!(
         !exchanges.is_empty(),
         "multi-hop swap must be classified as Exchange (collapsed)"
@@ -37,7 +40,11 @@ fn multi_hop_collapses_to_exchange() {
         .iter()
         .flat_map(|p| p.transfer_refs.iter().map(|r| r.0))
         .collect();
-    assert_eq!(claimed.len(), 4, "all 4 transfers must be claimed by primitives");
+    assert_eq!(
+        claimed.len(),
+        4,
+        "all 4 transfers must be claimed by primitives"
+    );
 
     assert_primitive_deltas_match_flow(&flow, &transfers, &primitives);
 }
@@ -58,7 +65,13 @@ fn multi_hop_single_user_one_exchange_primitive_per_component() {
 
     let (flow, primitives) = flow_and_primitives(&transfers);
 
-    let exchange_count = primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).count();
-    assert!(exchange_count >= 1, "must have at least one Exchange primitive");
+    let exchange_count = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .count();
+    assert!(
+        exchange_count >= 1,
+        "must have at least one Exchange primitive"
+    );
     assert_primitive_deltas_match_flow(&flow, &transfers, &primitives);
 }

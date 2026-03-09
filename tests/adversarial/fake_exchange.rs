@@ -1,7 +1,7 @@
 //! Fake exchange: Token A → Contract → Token A. Must be RoundTripSameAsset, not Exchange.
 
 use super::helpers::{
-    assert_total_delta_equals_primitive_delta, flow_and_primitives, transfer, addr, tx_hash,
+    addr, assert_total_delta_equals_primitive_delta, flow_and_primitives, transfer, tx_hash,
 };
 use paralens::engine::{AssetId, PrimitiveKind};
 
@@ -20,8 +20,14 @@ fn fake_exchange_same_asset_roundtrip_not_exchange() {
     let (flow, primitives) = flow_and_primitives(&transfers);
     assert_total_delta_equals_primitive_delta(&flow, &transfers, &primitives);
 
-    let exchange_count = primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).count();
-    let round_trip_count = primitives.iter().filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset).count();
+    let exchange_count = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .count();
+    let round_trip_count = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset)
+        .count();
     assert_eq!(exchange_count, 0);
     assert!(round_trip_count >= 1);
 }

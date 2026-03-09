@@ -35,7 +35,11 @@ fn to_u256(s: &str) -> U256 {
     if b.is_empty() {
         return U256::ZERO;
     }
-    let b = if b.len() > 32 { &b[b.len() - 32..] } else { b.as_slice() };
+    let b = if b.len() > 32 {
+        &b[b.len() - 32..]
+    } else {
+        b.as_slice()
+    };
     U256::from_be_slice(b)
 }
 
@@ -106,10 +110,12 @@ pub fn replay_tx_to_raw(r: &ReplayTx) -> RawTransaction {
 /// Load replay transactions from a JSON file. Returns empty vec if file missing or invalid.
 /// Path: use env REPLAY_FIXTURE_PATH or default tests/fixtures/replay/txs.json (relative to Cargo manifest).
 pub fn load_replay_txs(path_override: Option<&Path>) -> Vec<RawTransaction> {
-    let path = path_override.map(std::borrow::ToOwned::to_owned).unwrap_or_else(|| {
-        let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
-        std::path::PathBuf::from(manifest).join("tests/fixtures/replay/txs.json")
-    });
+    let path = path_override
+        .map(std::borrow::ToOwned::to_owned)
+        .unwrap_or_else(|| {
+            let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
+            std::path::PathBuf::from(manifest).join("tests/fixtures/replay/txs.json")
+        });
     let contents = match std::fs::read_to_string(&path) {
         Ok(c) => c,
         Err(_) => return vec![],

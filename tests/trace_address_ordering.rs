@@ -52,7 +52,10 @@ fn trace_address_canonical_sort_order() {
         vec![1, 0],
     ]
     .into();
-    assert_eq!(addrs, expected, "Canonical order: lexicographic numeric, shorter prefix first");
+    assert_eq!(
+        addrs, expected,
+        "Canonical order: lexicographic numeric, shorter prefix first"
+    );
 }
 
 #[test]

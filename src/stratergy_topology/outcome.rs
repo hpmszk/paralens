@@ -85,14 +85,22 @@ mod tests {
     #[test]
     fn net_positive() {
         let a = Address::ZERO;
-        let flow = flow_from_nets(&[(a, AssetId::NativeEth, I256::from_raw(alloy_primitives::U256::from(100)))]);
+        let flow = flow_from_nets(&[(
+            a,
+            AssetId::NativeEth,
+            I256::from_raw(alloy_primitives::U256::from(100)),
+        )]);
         assert_eq!(detect_outcome(&flow), OutcomeKind::NetPositive);
     }
 
     #[test]
     fn net_negative() {
         let a = Address::ZERO;
-        let flow = flow_from_nets(&[(a, AssetId::NativeEth, (-I256::from_raw(alloy_primitives::U256::from(100))))]);
+        let flow = flow_from_nets(&[(
+            a,
+            AssetId::NativeEth,
+            (-I256::from_raw(alloy_primitives::U256::from(100))),
+        )]);
         assert_eq!(detect_outcome(&flow), OutcomeKind::NetNegative);
     }
 
@@ -103,8 +111,16 @@ mod tests {
         let token = Address::from([2u8; 20]);
         // One asset net positive, one asset net negative → Mixed.
         let flow = flow_from_nets(&[
-            (a, AssetId::NativeEth, I256::from_raw(alloy_primitives::U256::from(100))),
-            (b, AssetId::Erc20(token), (-I256::from_raw(alloy_primitives::U256::from(50)))),
+            (
+                a,
+                AssetId::NativeEth,
+                I256::from_raw(alloy_primitives::U256::from(100)),
+            ),
+            (
+                b,
+                AssetId::Erc20(token),
+                (-I256::from_raw(alloy_primitives::U256::from(50))),
+            ),
         ]);
         assert_eq!(detect_outcome(&flow), OutcomeKind::Mixed);
     }

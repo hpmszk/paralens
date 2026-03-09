@@ -8,6 +8,7 @@ use std::collections::{HashMap, HashSet};
 use alloy_primitives::{Address, I256, U256};
 
 use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
+use crate::stratergy_topology::StructuralRegime;
 
 /// Capital funding architecture detected from flow topology.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -15,6 +16,47 @@ pub enum CapitalSource {
     Flash,
     Own,
     Mixed,
+}
+
+/// Layer 6.5 deterministic semantic evidence used to separate lookalike patterns.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ProtocolSemanticEvidence {
+    /// Burn exists and includes a non-initiator address (borrower/protocol side).
+    pub burn_from_non_initiator: bool,
+    /// Burn exists and includes initiator (typical repay/redeem/withdraw side).
+    pub burn_from_initiator: bool,
+    /// At least one asset is both minted-to-initiator and burned-from-initiator in same tx.
+    pub mint_burn_same_asset_initiator: bool,
+    /// Composite redeem-like shape: initiator burn + same-asset mint/burn + exchange + round-trip.
+    pub redeem_like_burn_pattern: bool,
+    /// Composite liquidation-like shape: non-initiator burn + exchange.
+    pub liquidation_like_pattern: bool,
+    /// Strong liquidation shape: non-initiator burn is linked to initiator debt-side asset flow.
+    pub liquidation_asset_linked_to_initiator: bool,
+    /// Transfer-backed flash evidence: same counterparty lends to and is repaid by initiator.
+    pub lender_paired_flash: bool,
+    /// Protocol-level liquidation call marker (ABI/event-informed when available).
+    pub liquidation_call_detected: bool,
+    /// Debt close signal (e.g. borrower debt burn or equivalent).
+    pub debt_close_detected: bool,
+    /// Collateral seizure signal (initiator receives value while debt side closes).
+    pub collateral_seizure_detected: bool,
+    /// Weighted confidence score in basis points (0..=100).
+    pub liquidation_confidence_bps: u16,
+    /// Structural liquidation candidate (not protocol-confirmed).
+    pub liquidation_candidate: bool,
+}
+
+/// Layer 6.0 protocol-agnostic shape evidence.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StructuralEvidence {
+    pub has_round_trip: bool,
+    pub has_exchange: bool,
+    pub has_multi_exchange: bool,
+    pub has_mint: bool,
+    pub has_burn: bool,
+    pub initiator_net_positive_count: usize,
+    pub initiator_net_negative_count: usize,
 }
 
 /// Pre-computed primitive counts to avoid repeated iteration.
@@ -54,8 +96,11 @@ pub struct ScoringContext<'a> {
     pub primitives: &'a [Primitive],
     pub transfers: &'a [Transfer],
     pub initiator: Address,
+    pub structural_regime: StructuralRegime,
     pub initiator_deltas: HashMap<AssetId, I256>,
     pub counts: PrimitiveCounts,
+    pub structural: StructuralEvidence,
+    pub evidence: ProtocolSemanticEvidence,
 }
 
 impl<'a> ScoringContext<'a> {
@@ -64,6 +109,7 @@ impl<'a> ScoringContext<'a> {
         primitives: &'a [Primitive],
         transfers: &'a [Transfer],
         initiator: Address,
+        structural_regime: StructuralRegime,
     ) -> Self {
         let mut initiator_deltas = HashMap::new();
         for ((addr, asset), entry) in &flow.per_address_asset {
@@ -72,15 +118,154 @@ impl<'a> ScoringContext<'a> {
             }
         }
         let counts = PrimitiveCounts::from_primitives(primitives);
+        let structural = StructuralEvidence {
+            has_round_trip: counts.round_trip > 0,
+            has_exchange: counts.exchange > 0,
+            has_multi_exchange: counts.exchange >= 2,
+            has_mint: counts.mint > 0,
+            has_burn: counts.burn > 0,
+            initiator_net_positive_count: initiator_deltas
+                .values()
+                .filter(|n| **n > I256::ZERO)
+                .count(),
+            initiator_net_negative_count: initiator_deltas
+                .values()
+                .filter(|n| **n < I256::ZERO)
+                .count(),
+        };
+        let evidence = build_protocol_semantic_evidence(
+            primitives,
+            transfers,
+            initiator,
+            &initiator_deltas,
+            &structural,
+        );
         Self {
             flow,
             primitives,
             transfers,
             initiator,
+            structural_regime,
             initiator_deltas,
             counts,
+            structural,
+            evidence,
         }
     }
+}
+
+fn build_protocol_semantic_evidence(
+    primitives: &[Primitive],
+    transfers: &[Transfer],
+    initiator: Address,
+    initiator_deltas: &HashMap<AssetId, I256>,
+    structural: &StructuralEvidence,
+) -> ProtocolSemanticEvidence {
+    let mut minted_to_initiator: HashSet<AssetId> = HashSet::new();
+    let mut burned_from_initiator: HashSet<AssetId> = HashSet::new();
+    let mut burned_from_non_initiator_assets: HashSet<AssetId> = HashSet::new();
+    let mut burn_from_initiator = false;
+    let mut burn_from_non_initiator = false;
+
+    for p in primitives {
+        match p.kind {
+            PrimitiveKind::Mint => {
+                if p.involved_addresses.contains(&initiator) {
+                    minted_to_initiator.extend(p.involved_assets.iter().copied());
+                }
+            }
+            PrimitiveKind::Burn => {
+                if p.involved_addresses.contains(&initiator) {
+                    burn_from_initiator = true;
+                    burned_from_initiator.extend(p.involved_assets.iter().copied());
+                }
+                if p.involved_addresses
+                    .iter()
+                    .any(|a| *a != initiator && *a != Address::ZERO)
+                {
+                    burn_from_non_initiator = true;
+                    burned_from_non_initiator_assets.extend(p.involved_assets.iter().copied());
+                }
+            }
+            _ => {}
+        }
+    }
+
+    let mint_burn_same_asset_initiator = minted_to_initiator
+        .iter()
+        .any(|a| burned_from_initiator.contains(a));
+    let has_round_trip = structural.has_round_trip;
+    let has_exchange = structural.has_exchange;
+    let initiator_touched_assets: HashSet<AssetId> = initiator_deltas.keys().copied().collect();
+    let liquidation_asset_linked_to_initiator = !burned_from_non_initiator_assets
+        .is_disjoint(&initiator_touched_assets);
+    let lender_paired_flash = has_lender_paired_flash_transfer(transfers, initiator);
+    // ABI/event-level evidence is not always available in this layer; keep explicit placeholder.
+    let liquidation_call_detected = false;
+    let debt_close_detected = burn_from_non_initiator && liquidation_asset_linked_to_initiator;
+    let collateral_seizure_detected =
+        has_exchange && structural.initiator_net_positive_count >= 1;
+    let liquidation_candidate =
+        burn_from_non_initiator && has_exchange && liquidation_asset_linked_to_initiator;
+
+    // Weighted confidence: protocol semantics dominate; structural hints are supportive.
+    let mut liquidation_confidence_bps: u16 = 0;
+    if liquidation_call_detected {
+        liquidation_confidence_bps += 50;
+    }
+    if debt_close_detected {
+        liquidation_confidence_bps += 30;
+    }
+    if collateral_seizure_detected {
+        liquidation_confidence_bps += 30;
+    }
+    if burn_from_non_initiator {
+        liquidation_confidence_bps += 10;
+    }
+    if has_exchange {
+        liquidation_confidence_bps += 10;
+    }
+    liquidation_confidence_bps = liquidation_confidence_bps.min(100);
+
+    ProtocolSemanticEvidence {
+        burn_from_non_initiator,
+        burn_from_initiator,
+        mint_burn_same_asset_initiator,
+        redeem_like_burn_pattern: burn_from_initiator
+            && mint_burn_same_asset_initiator
+            && has_round_trip
+            && has_exchange,
+        liquidation_like_pattern: burn_from_non_initiator
+            && has_exchange
+            && liquidation_asset_linked_to_initiator,
+        liquidation_asset_linked_to_initiator,
+        lender_paired_flash,
+        liquidation_call_detected,
+        debt_close_detected,
+        collateral_seizure_detected,
+        liquidation_confidence_bps,
+        liquidation_candidate,
+    }
+}
+
+fn has_lender_paired_flash_transfer(transfers: &[Transfer], initiator: Address) -> bool {
+    use std::collections::HashMap;
+
+    let mut in_from: HashMap<(Address, AssetId), U256> = HashMap::new();
+    let mut out_to: HashMap<(Address, AssetId), U256> = HashMap::new();
+    for t in transfers {
+        if t.to == initiator {
+            *in_from.entry((t.from, t.asset)).or_insert(U256::ZERO) += t.amount;
+        }
+        if t.from == initiator {
+            *out_to.entry((t.to, t.asset)).or_insert(U256::ZERO) += t.amount;
+        }
+    }
+    in_from.into_iter().any(|(pair, borrowed)| {
+        out_to
+            .get(&pair)
+            .map_or(false, |repaid| *repaid >= borrowed && borrowed > U256::ZERO)
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -104,23 +289,23 @@ pub fn burn_count(ctx: &ScoringContext) -> usize {
 // ---------------------------------------------------------------------------
 
 pub fn has_round_trip(ctx: &ScoringContext) -> bool {
-    ctx.counts.round_trip > 0
+    ctx.structural.has_round_trip
 }
 
 pub fn has_mint(ctx: &ScoringContext) -> bool {
-    ctx.counts.mint > 0
+    ctx.structural.has_mint
 }
 
 pub fn has_burn(ctx: &ScoringContext) -> bool {
-    ctx.counts.burn > 0
+    ctx.structural.has_burn
 }
 
 pub fn has_exchange(ctx: &ScoringContext) -> bool {
-    ctx.counts.exchange >= 1
+    ctx.structural.has_exchange
 }
 
 pub fn has_multi_exchange(ctx: &ScoringContext) -> bool {
-    ctx.counts.exchange >= 2
+    ctx.structural.has_multi_exchange
 }
 
 /// Exchange route returns to the same asset the initiator started with.
@@ -152,18 +337,12 @@ pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
 
 /// Number of assets where initiator has net > 0.
 pub fn initiator_net_positive_count(ctx: &ScoringContext) -> usize {
-    ctx.initiator_deltas
-        .values()
-        .filter(|n| **n > I256::ZERO)
-        .count()
+    ctx.structural.initiator_net_positive_count
 }
 
 /// Number of assets where initiator has net < 0.
 pub fn initiator_net_negative_count(ctx: &ScoringContext) -> usize {
-    ctx.initiator_deltas
-        .values()
-        .filter(|n| **n < I256::ZERO)
-        .count()
+    ctx.structural.initiator_net_negative_count
 }
 
 /// Initiator receives nothing at all (gross_in == 0 for all assets).
@@ -228,11 +407,7 @@ pub fn near_equal_raw_amounts(ctx: &ScoringContext, bps: u32) -> bool {
             if larger == U256::ZERO {
                 return true;
             }
-            let diff = if pos > neg {
-                pos - neg
-            } else {
-                neg - pos
-            };
+            let diff = if pos > neg { pos - neg } else { neg - pos };
             // diff * 10000 / larger < bps
             let scaled_diff = diff.saturating_mul(U256::from(10000u64));
             let threshold = larger.saturating_mul(U256::from(bps));
@@ -263,11 +438,7 @@ pub fn strongly_not_equal_raw_amounts(ctx: &ScoringContext, bps: u32) -> bool {
             if larger == U256::ZERO {
                 return false;
             }
-            let diff = if pos > neg {
-                pos - neg
-            } else {
-                neg - pos
-            };
+            let diff = if pos > neg { pos - neg } else { neg - pos };
             let scaled_diff = diff.saturating_mul(U256::from(10000u64));
             let threshold = larger.saturating_mul(U256::from(bps));
             scaled_diff >= threshold
@@ -292,7 +463,7 @@ pub fn topology_is_multi_exchange(ctx: &ScoringContext) -> bool {
 /// Flash = round-trip exists (asset borrowed and returned atomically).
 /// Own = no round-trip (own capital deployed).
 pub fn capital_source(ctx: &ScoringContext) -> CapitalSource {
-    if has_round_trip(ctx) {
+    if has_round_trip(ctx) && flash_pair_evidence(ctx) {
         CapitalSource::Flash
     } else {
         CapitalSource::Own
@@ -305,19 +476,60 @@ pub fn mint_and_exchange_same_tx(ctx: &ScoringContext) -> bool {
     has_mint(ctx) && has_exchange(ctx)
 }
 
+pub fn liquidation_semantic_evidence(ctx: &ScoringContext) -> bool {
+    liquidation_protocol_confirmed(ctx)
+}
+
+pub fn redeem_like_semantic_evidence(ctx: &ScoringContext) -> bool {
+    ctx.evidence.redeem_like_burn_pattern
+}
+
+pub fn liquidation_protocol_confidence_bps(ctx: &ScoringContext) -> u16 {
+    ctx.evidence.liquidation_confidence_bps
+}
+
+pub fn liquidation_protocol_confirmed(ctx: &ScoringContext) -> bool {
+    ctx.evidence.liquidation_call_detected
+        || (ctx.evidence.debt_close_detected && ctx.evidence.collateral_seizure_detected)
+        || ctx.evidence.liquidation_confidence_bps >= 60
+}
+
+pub fn liquidation_candidate_only(ctx: &ScoringContext) -> bool {
+    ctx.evidence.liquidation_candidate && !liquidation_protocol_confirmed(ctx)
+}
+
+pub fn initiator_has_meaningful_positive_delta(ctx: &ScoringContext, min_abs: U256) -> bool {
+    ctx.initiator_deltas
+        .values()
+        .any(|n| *n > I256::ZERO && n.unsigned_abs() >= min_abs)
+}
+
+pub fn contradictory_liquidation_redeem_evidence(ctx: &ScoringContext) -> bool {
+    liquidation_semantic_evidence(ctx) && redeem_like_semantic_evidence(ctx)
+}
+
+pub fn flash_pair_evidence(ctx: &ScoringContext) -> bool {
+    if ctx.evidence.lender_paired_flash {
+        return true;
+    }
+    ctx.primitives.iter().any(|p| {
+        p.kind == PrimitiveKind::RoundTripSameAsset && p.involved_addresses.contains(&ctx.initiator)
+    })
+}
+
 /// Initiator is not involved in any Exchange primitive.
 /// Used by LiquidityProvision to confirm the initiator is not trading.
 pub fn no_initiator_exchange(ctx: &ScoringContext) -> bool {
-    !ctx.primitives.iter().any(|p| {
-        p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&ctx.initiator)
-    })
+    !ctx.primitives
+        .iter()
+        .any(|p| p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&ctx.initiator))
 }
 
 #[cfg(test)]
 mod tests {
     use alloy_primitives::{Address, I256, U256};
 
-    use crate::engine::{FlowEntry, FlowState, Primitive, PrimitiveKind, AssetId, Transfer};
+    use crate::engine::{AssetId, FlowEntry, FlowState, Primitive, PrimitiveKind, Transfer};
 
     use super::*;
 
@@ -341,7 +553,13 @@ mod tests {
         transfers: &'a [Transfer],
         initiator: Address,
     ) -> ScoringContext<'a> {
-        ScoringContext::new(flow, primitives, transfers, initiator)
+        ScoringContext::new(
+            flow,
+            primitives,
+            transfers,
+            initiator,
+            crate::stratergy_topology::StructuralRegime::General,
+        )
     }
 
     #[test]
@@ -366,7 +584,7 @@ mod tests {
     fn capital_source_flash_when_round_trip() {
         let prims = vec![Primitive::new(
             PrimitiveKind::RoundTripSameAsset,
-            vec![],
+            vec![addr(1)],
             vec![],
             vec![],
         )];
@@ -538,5 +756,187 @@ mod tests {
         let flow = make_flow(vec![]);
         let ctx = simple_ctx(&flow, &prims, &[], user);
         assert!(no_initiator_exchange(&ctx));
+    }
+
+    #[test]
+    fn redeem_like_evidence_detected_for_initiator_mint_burn_cycle() {
+        let user = addr(1);
+        let lender = addr(7);
+        let token = AssetId::Erc20(addr(0xaa));
+        let prims = vec![
+            Primitive::new(
+                PrimitiveKind::RoundTripSameAsset,
+                vec![user, lender],
+                vec![token],
+                vec![],
+            ),
+            Primitive::new(PrimitiveKind::Exchange, vec![user], vec![token], vec![]),
+            Primitive::new(
+                PrimitiveKind::Mint,
+                vec![Address::ZERO, user],
+                vec![token],
+                vec![],
+            ),
+            Primitive::new(
+                PrimitiveKind::Burn,
+                vec![user, Address::ZERO],
+                vec![token],
+                vec![],
+            ),
+        ];
+        let flow = make_flow(vec![]);
+        let ctx = simple_ctx(&flow, &prims, &[], user);
+        assert!(redeem_like_semantic_evidence(&ctx));
+        assert!(!liquidation_semantic_evidence(&ctx));
+    }
+
+    #[test]
+    fn liquidation_evidence_detected_for_non_initiator_burn_plus_exchange() {
+        let user = addr(1);
+        let borrower = addr(2);
+        let pool = addr(3);
+        let collateral = AssetId::Erc20(addr(0xbb));
+        let token = AssetId::Erc20(addr(0xaa));
+        let flow = make_flow(vec![
+            (
+                (user, token),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(100u64),
+                    net: -I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (user, collateral),
+                FlowEntry {
+                    gross_in: U256::from(120u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(120u64)),
+                },
+            ),
+            (
+                (pool, token),
+                FlowEntry {
+                    gross_in: U256::from(100u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (pool, collateral),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(120u64),
+                    net: -I256::from_raw(U256::from(120u64)),
+                },
+            ),
+            (
+                (borrower, token),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(80u64),
+                    net: -I256::from_raw(U256::from(80u64)),
+                },
+            ),
+        ]);
+        let prims = vec![
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![user, pool],
+                vec![token, collateral],
+                vec![],
+            ),
+            Primitive::new(
+                PrimitiveKind::Burn,
+                vec![borrower, Address::ZERO],
+                vec![token],
+                vec![],
+            ),
+        ];
+        let ctx = simple_ctx(&flow, &prims, &[], user);
+        assert!(liquidation_semantic_evidence(&ctx));
+        assert!(!redeem_like_semantic_evidence(&ctx));
+    }
+
+    #[test]
+    fn liquidation_evidence_rejects_unlinked_burn_asset() {
+        let user = addr(1);
+        let borrower = addr(2);
+        let sold = AssetId::Erc20(addr(0xaa));
+        let bought = AssetId::Erc20(addr(0xbb));
+        let unrelated_debt = AssetId::Erc20(addr(0xcc));
+        let flow = make_flow(vec![
+            (
+                (user, sold),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(100u64),
+                    net: -I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (user, bought),
+                FlowEntry {
+                    gross_in: U256::from(120u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(120u64)),
+                },
+            ),
+        ]);
+        let prims = vec![
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![user, addr(9)],
+                vec![sold, bought],
+                vec![],
+            ),
+            Primitive::new(
+                PrimitiveKind::Burn,
+                vec![borrower, Address::ZERO],
+                vec![unrelated_debt],
+                vec![],
+            ),
+        ];
+        let ctx = simple_ctx(&flow, &prims, &[], user);
+        assert!(!liquidation_semantic_evidence(&ctx));
+    }
+
+    #[test]
+    fn flash_pair_evidence_detected_from_transfers() {
+        let user = addr(1);
+        let lender = addr(7);
+        let token = AssetId::Erc20(addr(0xaa));
+        let transfers = vec![
+            Transfer {
+                transfer_id: 2,
+                from: lender,
+                to: user,
+                asset: token,
+                amount: U256::from(1_000u64),
+                execution_index: 0,
+                call_depth: 0,
+            },
+            Transfer {
+                transfer_id: 3,
+                from: user,
+                to: lender,
+                asset: token,
+                amount: U256::from(1_001u64),
+                execution_index: 1,
+                call_depth: 0,
+            },
+            Transfer {
+                transfer_id: 4,
+                from: user,
+                to: addr(9),
+                asset: AssetId::Erc20(addr(0xbb)),
+                amount: U256::from(5u64),
+                execution_index: 2,
+                call_depth: 0,
+            },
+        ];
+        let flow = make_flow(vec![]);
+        let ctx = simple_ctx(&flow, &[], &transfers, user);
+        assert!(flash_pair_evidence(&ctx));
     }
 }

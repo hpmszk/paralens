@@ -1,5 +1,5 @@
 //! Adversarial engine testing: edge-case transactions that stress the classifier.
 //! Self-transfer spam, circular routing, fake exchange, zero-value, gas-only, reverted behavior.
 
-mod common;
 mod adversarial;
+mod common;

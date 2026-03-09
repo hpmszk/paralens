@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::generators::{random_transfer, generate_random_tx_pattern};
+use common::generators::{generate_random_tx_pattern, random_transfer};
 use paralens::engine::compute_flow_state;
 use paralens::{detect_all, validate_primitive_deltas};
 use rand::rngs::StdRng;

@@ -6,7 +6,13 @@ use std::collections::{HashMap, HashSet};
 
 use alloy_primitives::{Address, I256, U256};
 
-use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
+use crate::engine::{
+    canonicalize_semantic_inputs, AssetId, ExecutionGraphMetadata, FlowState, Primitive,
+    PrimitiveKind, Transfer, TransferGraph,
+};
+use crate::stratergy_topology::{
+    classify as classify_strategy, StrategyClassification, StrategyContext,
+};
 
 use super::economic::build_economic_context;
 use super::narrative::build_economic_narrative;
@@ -17,6 +23,7 @@ use super::types::{
     CapitalSourceKind, DebtLifecycle, EconomicMeta, LiquidityInteraction, MarketInteraction,
     SemanticClassification,
 };
+use super::{CoreStrategy, SemanticStrategy};
 
 /// Address with the largest total absolute net flow (by asset), excluding addresses that are
 /// the subject of an Exchange primitive (pools). Used as strategy subject when tx.from has
@@ -70,20 +77,13 @@ pub fn token_deltas_by_address(flow: &FlowState) -> HashMap<Address, HashMap<Ass
         if entry.net == I256::ZERO {
             continue;
         }
-        by_addr
-            .entry(*addr)
-            .or_default()
-            .insert(*asset, entry.net);
+        by_addr.entry(*addr).or_default().insert(*asset, entry.net);
     }
     by_addr
 }
 
 /// Determine the effective economic initiator for this transaction.
-fn effective_initiator(
-    flow: &FlowState,
-    primitives: &[Primitive],
-    initiator: Address,
-) -> Address {
+fn effective_initiator(flow: &FlowState, primitives: &[Primitive], initiator: Address) -> Address {
     let by_addr = token_deltas_by_address(flow);
     let tx_from_has_outflow = flow
         .per_address_asset
@@ -158,21 +158,54 @@ pub fn classify_semantic(
     initiator: Address,
     transfers: Option<&[Transfer]>,
 ) -> SemanticClassification {
-    let eff_initiator = effective_initiator(flow, primitives, initiator);
+    classify_semantic_with_context(flow, primitives, initiator, transfers, None, None)
+}
 
+/// Classify semantic strategy with optional precomputed Layer 5 profile and graph metadata.
+pub fn classify_semantic_with_context(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    initiator: Address,
+    transfers: Option<&[Transfer]>,
+    structural_profile: Option<StrategyClassification>,
+    execution_graph: Option<ExecutionGraphMetadata>,
+) -> SemanticClassification {
     let empty_transfers = Vec::new();
-    let t = transfers.unwrap_or(&empty_transfers);
-    let scoring_ctx = ScoringContext::new(flow, primitives, t, eff_initiator);
+    let input_transfers = transfers.unwrap_or(&empty_transfers);
+    let (canonical_flow, canonical_primitives, canonical_transfers) =
+        canonicalize_semantic_inputs(flow, primitives, input_transfers);
 
-    let strategy_result = score_all(&scoring_ctx);
-    let semantic_strategy = strategy_result.primary.as_ref().map(|a| a.strategy);
+    let structural_profile = structural_profile.unwrap_or_else(|| {
+        classify_strategy(&StrategyContext {
+            primitives: canonical_primitives.clone(),
+            deltas: canonical_flow.clone(),
+        })
+    });
+    let execution_graph = execution_graph
+        .unwrap_or_else(|| TransferGraph::build_from_transfers(&canonical_transfers).metadata());
+
+    let eff_initiator = effective_initiator(&canonical_flow, &canonical_primitives, initiator);
+    let scoring_ctx = ScoringContext::new(
+        &canonical_flow,
+        &canonical_primitives,
+        &canonical_transfers,
+        eff_initiator,
+        structural_profile.regime,
+    );
+
+    let mut strategy_result = score_all(&scoring_ctx);
+    let mut semantic_strategy = strategy_result.label;
+    let mut decision_confidence = strategy_result.confidence;
+    let mut decision_ambiguous = strategy_result.ambiguous;
+    let mut decision_ambiguity_reasons = strategy_result.ambiguity_reasons.clone();
 
     let economic_meta = compute_economic_meta(&scoring_ctx);
 
-    let economic_ctx = build_economic_context(flow, primitives, eff_initiator);
+    let economic_ctx =
+        build_economic_context(&canonical_flow, &canonical_primitives, eff_initiator);
     let primitive = economic_ctx.primary_primitive;
 
-    let mut counterparty_addresses: Vec<Address> = flow
+    let mut counterparty_addresses: Vec<Address> = canonical_flow
         .per_address_asset
         .keys()
         .map(|(a, _)| *a)
@@ -182,15 +215,60 @@ pub fn classify_semantic(
         .collect();
     counterparty_addresses.sort_by_key(|a| a.0);
 
-    let economic_summary =
-        build_economic_summary(flow, &economic_ctx, semantic_strategy, transfers);
-    let economic_narrative = build_economic_narrative(flow, &economic_ctx, primitives, transfers);
+    let transfers_for_summary = if canonical_transfers.is_empty() {
+        None
+    } else {
+        Some(canonical_transfers.as_slice())
+    };
+    let economic_summary = build_economic_summary(
+        &canonical_flow,
+        &economic_ctx,
+        semantic_strategy,
+        transfers_for_summary,
+    );
+    let economic_narrative = build_economic_narrative(
+        &canonical_flow,
+        &economic_ctx,
+        &canonical_primitives,
+        transfers_for_summary,
+    );
+
+    // Cross-layer consistency: avoid high-confidence liquidation labels when narrative contradicts.
+    let narrative_supports_liquidation =
+        economic_narrative.strategy.core_strategy == CoreStrategy::Liquidation;
+    let selected_liquidation = matches!(
+        semantic_strategy,
+        Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation)
+    );
+    if selected_liquidation && !narrative_supports_liquidation {
+        decision_ambiguous = true;
+        decision_confidence = super::scorer::ClassificationConfidence::Low;
+        decision_ambiguity_reasons.push("narrative_economic_mismatch");
+        semantic_strategy = None;
+        strategy_result.primary = None;
+        strategy_result.label = None;
+        strategy_result.ambiguous = true;
+        strategy_result.confidence = super::scorer::ClassificationConfidence::Low;
+        if !strategy_result
+            .ambiguity_reasons
+            .contains(&"narrative_economic_mismatch")
+        {
+            strategy_result
+                .ambiguity_reasons
+                .push("narrative_economic_mismatch");
+        }
+    }
 
     SemanticClassification {
         primitive,
         initiator,
         semantic_strategy,
+        structural_profile,
+        execution_graph,
         strategy_result,
+        decision_confidence,
+        decision_ambiguous,
+        decision_ambiguity_reasons,
         economic_meta,
         counterparty_addresses,
         economic_summary,
