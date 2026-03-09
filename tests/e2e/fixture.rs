@@ -158,8 +158,7 @@ pub fn load_e2e_fixtures(path_override: Option<&Path>) -> Vec<(FixtureEntry, Raw
     let path = path_override
         .map(std::borrow::ToOwned::to_owned)
         .unwrap_or_else(|| {
-            let manifest =
-                std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
+            let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
             std::path::PathBuf::from(manifest).join("tests/fixtures/e2e/txs.json")
         });
 
@@ -190,43 +189,3 @@ pub fn load_fixtures_for_label(label: &str) -> Vec<(FixtureEntry, RawTransaction
         .collect()
 }
 
-// ---------------------------------------------------------------------------
-// Golden fixtures (ground-truth, exact-match validation)
-// ---------------------------------------------------------------------------
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct GoldenFixture {
-    pub tx_hash: String,
-    pub expected_strategy: String,
-    pub protocol: String,
-    pub description: String,
-    pub actual_strategy: Option<String>,
-    pub activation_strength: Option<i32>,
-    pub runner_up: Option<String>,
-    pub margin: Option<i32>,
-    pub match_status: String,
-    pub tx: ReplayTx,
-}
-
-/// Load golden (ground-truth) fixtures from JSON.
-/// Default path: tests/fixtures/e2e/golden.json.
-/// Override with GOLDEN_FIXTURE_PATH env var.
-pub fn load_golden_fixtures(path_override: Option<&Path>) -> Vec<GoldenFixture> {
-    let path = path_override
-        .map(std::borrow::ToOwned::to_owned)
-        .unwrap_or_else(|| {
-            let manifest =
-                std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
-            std::path::PathBuf::from(manifest).join("tests/fixtures/e2e/golden.json")
-        });
-
-    let contents = match std::fs::read_to_string(&path) {
-        Ok(c) => c,
-        Err(_) => return vec![],
-    };
-
-    match serde_json::from_str(&contents) {
-        Ok(entries) => entries,
-        Err(_) => vec![],
-    }
-}

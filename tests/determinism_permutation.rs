@@ -122,7 +122,11 @@ fn flow_hash_independent_rotate() {
         let mut rotated = raw.clone();
         rotated.traces.rotate_left(k);
         let result = run_pipeline(&rotated);
-        assert_eq!(baseline.flow_hash, result.flow_hash, "rotate traces by {}", k);
+        assert_eq!(
+            baseline.flow_hash, result.flow_hash,
+            "rotate traces by {}",
+            k
+        );
         assert!(flow_state_eq(&baseline, &result));
     }
 }
