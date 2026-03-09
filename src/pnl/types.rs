@@ -1,7 +1,7 @@
 //! Layer 7 — Valuation & PnL output types.
 
-use alloy_primitives::I256;
 use crate::engine::AssetId;
+use alloy_primitives::I256;
 
 /// Per-asset valuation method: *how* the price was determined.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

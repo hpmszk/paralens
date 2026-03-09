@@ -39,7 +39,10 @@ impl DecimalsCache {
         }
 
         let data = constants::SEL_DECIMALS.to_vec();
-        let result = rpc.eth_call(token, &data, block_number).await.map_err(|_| PriceError::BadDecimals)?;
+        let result = rpc
+            .eth_call(token, &data, block_number)
+            .await
+            .map_err(|_| PriceError::BadDecimals)?;
 
         if result.len() < 32 {
             return Err(PriceError::BadDecimals);

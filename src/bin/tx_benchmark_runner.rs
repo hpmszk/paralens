@@ -16,12 +16,9 @@
 
 use hypersync_client::Client;
 use paralens::{
-    ingest,
-    query::transaction_by_hash_query,
-    run_with_semantic,
-    ExecutionOutcome, FundingStrategy,
+    ingest, query::transaction_by_hash_query, run_with_semantic, ExecutionOutcome, FundingStrategy,
 };
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
@@ -68,7 +65,10 @@ fn load_benchmark_csv(path: &Path) -> Vec<BenchmarkRow> {
         rows.push(BenchmarkRow {
             tx_hash,
             chain: record.get("chain").filter(|s| !s.is_empty()).cloned(),
-            protocol_hint: record.get("protocol_hint").filter(|s| !s.is_empty()).cloned(),
+            protocol_hint: record
+                .get("protocol_hint")
+                .filter(|s| !s.is_empty())
+                .cloned(),
             notes: record.get("notes").filter(|s| !s.is_empty()).cloned(),
         });
     }
@@ -121,6 +121,9 @@ struct BenchmarkResult {
     margin: Option<i32>,
     activated_count: usize,
     composite: bool,
+    decision_confidence: String,
+    decision_ambiguous: bool,
+    ambiguity_reasons: String,
 }
 
 fn run_one(
@@ -137,10 +140,7 @@ fn run_one(
         ExecutionOutcome::Success { .. } => "Success",
         ExecutionOutcome::Reverted { .. } => "Reverted",
     };
-    let primitive_kinds: Vec<String> = primitives
-        .iter()
-        .map(|p| format!("{:?}", p.kind))
-        .collect();
+    let primitive_kinds: Vec<String> = primitives.iter().map(|p| format!("{:?}", p.kind)).collect();
     let semantic_strategy = semantic.semantic_strategy.map(|s| format!("{:?}", s));
     let core_strategy = format!("{:?}", semantic.economic_narrative.strategy.core_strategy);
     let funding = match &semantic.economic_narrative.strategy.funding_strategy {
@@ -164,6 +164,9 @@ fn run_one(
     };
     let activated_count = sr.activated.len();
     let composite = sr.composite;
+    let decision_confidence = format!("{:?}", sr.confidence);
+    let decision_ambiguous = sr.ambiguous;
+    let ambiguity_reasons = sr.ambiguity_reasons.join(";");
 
     let status = match (expected_semantic, expected_core, expected_funding) {
         (None, None, None) => "OK",
@@ -171,12 +174,8 @@ fn run_one(
             let sem_ok = expected_semantic
                 .map(|e| semantic_strategy.as_deref().unwrap_or("") == e)
                 .unwrap_or(true);
-            let core_ok = expected_core
-                .map(|e| core_strategy == e)
-                .unwrap_or(true);
-            let fund_ok = expected_funding
-                .map(|e| funding == e)
-                .unwrap_or(true);
+            let core_ok = expected_core.map(|e| core_strategy == e).unwrap_or(true);
+            let fund_ok = expected_funding.map(|e| funding == e).unwrap_or(true);
             if sem_ok && core_ok && fund_ok {
                 "OK"
             } else {
@@ -205,6 +204,9 @@ fn run_one(
         margin,
         activated_count,
         composite,
+        decision_confidence,
+        decision_ambiguous,
+        ambiguity_reasons,
     }
 }
 
@@ -235,6 +237,209 @@ fn error_result(
         margin: None,
         activated_count: 0,
         composite: false,
+        decision_confidence: "Low".to_string(),
+        decision_ambiguous: false,
+        ambiguity_reasons: String::new(),
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+struct SemanticMetrics {
+    labeled_total: usize,
+    labeled_correct: usize,
+    accuracy: f64,
+    macro_precision: f64,
+    macro_recall: f64,
+    macro_f1: f64,
+    per_class: Vec<ClassMetrics>,
+    confusion: Vec<((String, String), usize)>,
+}
+
+#[derive(Debug, Clone, Default)]
+struct LiquidationMetrics {
+    labeled_total: usize,
+    non_liquidation_labeled: usize,
+    liquidation_labeled: usize,
+    false_positive_count: usize,
+    true_positive_count: usize,
+    false_negative_count: usize,
+    false_positive_rate: f64,
+    liquidation_recall: f64,
+    ambiguity_rate: f64,
+}
+
+#[derive(Debug, Clone, Default)]
+struct ClassMetrics {
+    class_name: String,
+    precision: f64,
+    recall: f64,
+    f1: f64,
+    support: usize,
+}
+
+fn compute_semantic_metrics(rows: &[BenchmarkResult]) -> SemanticMetrics {
+    let labeled: Vec<_> = rows
+        .iter()
+        .filter(|r| r.status != "ERROR" && r.expected_semantic.is_some())
+        .collect();
+    if labeled.is_empty() {
+        return SemanticMetrics::default();
+    }
+
+    let mut classes: BTreeSet<String> = BTreeSet::new();
+    let mut confusion: HashMap<(String, String), usize> = HashMap::new();
+    let mut labeled_correct = 0usize;
+
+    for r in &labeled {
+        let expected = r
+            .expected_semantic
+            .clone()
+            .unwrap_or_else(|| "(none)".to_string());
+        let predicted = r
+            .semantic_strategy
+            .clone()
+            .unwrap_or_else(|| "(none)".to_string());
+        if expected == predicted {
+            labeled_correct += 1;
+        }
+        classes.insert(expected.clone());
+        classes.insert(predicted.clone());
+        *confusion.entry((expected, predicted)).or_insert(0) += 1;
+    }
+
+    let mut per_class = Vec::new();
+    let mut precision_sum = 0.0f64;
+    let mut recall_sum = 0.0f64;
+    let mut f1_sum = 0.0f64;
+    for class_name in &classes {
+        let tp = *confusion
+            .get(&(class_name.clone(), class_name.clone()))
+            .unwrap_or(&0) as f64;
+        let fp: f64 = classes
+            .iter()
+            .filter(|expected| *expected != class_name)
+            .map(|expected| {
+                *confusion
+                    .get(&(expected.clone(), class_name.clone()))
+                    .unwrap_or(&0) as f64
+            })
+            .sum();
+        let fn_: f64 = classes
+            .iter()
+            .filter(|pred| *pred != class_name)
+            .map(|pred| {
+                *confusion
+                    .get(&(class_name.clone(), pred.clone()))
+                    .unwrap_or(&0) as f64
+            })
+            .sum();
+        let support = (tp + fn_) as usize;
+        let precision = if tp + fp > 0.0 { tp / (tp + fp) } else { 0.0 };
+        let recall = if tp + fn_ > 0.0 { tp / (tp + fn_) } else { 0.0 };
+        let f1 = if precision + recall > 0.0 {
+            2.0 * precision * recall / (precision + recall)
+        } else {
+            0.0
+        };
+        precision_sum += precision;
+        recall_sum += recall;
+        f1_sum += f1;
+        per_class.push(ClassMetrics {
+            class_name: class_name.clone(),
+            precision,
+            recall,
+            f1,
+            support,
+        });
+    }
+    per_class.sort_by(|a, b| b.support.cmp(&a.support));
+
+    let class_count = classes.len() as f64;
+    let mut confusion_rows: Vec<_> = confusion.into_iter().collect();
+    confusion_rows.sort_by(|a, b| b.1.cmp(&a.1));
+    SemanticMetrics {
+        labeled_total: labeled.len(),
+        labeled_correct,
+        accuracy: labeled_correct as f64 / labeled.len() as f64,
+        macro_precision: precision_sum / class_count,
+        macro_recall: recall_sum / class_count,
+        macro_f1: f1_sum / class_count,
+        per_class,
+        confusion: confusion_rows,
+    }
+}
+
+fn is_liquidation_family(label: &str) -> bool {
+    matches!(label, "Liquidation" | "FlashLoanLiquidation")
+}
+
+fn compute_liquidation_metrics(rows: &[BenchmarkResult]) -> LiquidationMetrics {
+    let labeled: Vec<_> = rows
+        .iter()
+        .filter(|r| r.status != "ERROR" && r.expected_core.is_some())
+        .collect();
+    if labeled.is_empty() {
+        return LiquidationMetrics::default();
+    }
+
+    let mut non_liquidation_labeled = 0usize;
+    let mut liquidation_labeled = 0usize;
+    let mut false_positive_count = 0usize;
+    let mut true_positive_count = 0usize;
+    let mut false_negative_count = 0usize;
+    let mut ambiguous_count = 0usize;
+
+    for row in &labeled {
+        let expected_is_liq = row
+            .expected_core
+            .as_deref()
+            .map(|c| c.eq_ignore_ascii_case("Liquidation"))
+            .unwrap_or(false);
+        let predicted_is_liq = row
+            .semantic_strategy
+            .as_deref()
+            .map(is_liquidation_family)
+            .unwrap_or(false);
+        if row.decision_ambiguous {
+            ambiguous_count += 1;
+        }
+        if expected_is_liq {
+            liquidation_labeled += 1;
+            if predicted_is_liq {
+                true_positive_count += 1;
+            } else {
+                false_negative_count += 1;
+            }
+        } else {
+            non_liquidation_labeled += 1;
+            if predicted_is_liq {
+                false_positive_count += 1;
+            }
+        }
+    }
+
+    let false_positive_rate = if non_liquidation_labeled == 0 {
+        0.0
+    } else {
+        false_positive_count as f64 / non_liquidation_labeled as f64
+    };
+    let liquidation_recall = if liquidation_labeled == 0 {
+        0.0
+    } else {
+        true_positive_count as f64 / liquidation_labeled as f64
+    };
+    let ambiguity_rate = ambiguous_count as f64 / labeled.len() as f64;
+
+    LiquidationMetrics {
+        labeled_total: labeled.len(),
+        non_liquidation_labeled,
+        liquidation_labeled,
+        false_positive_count,
+        true_positive_count,
+        false_negative_count,
+        false_positive_rate,
+        liquidation_recall,
+        ambiguity_rate,
     }
 }
 
@@ -294,19 +499,15 @@ async fn fetch_one(
         }
     };
 
-    run_one(
-        &raw,
-        expected_semantic,
-        expected_core,
-        expected_funding,
-    )
+    run_one(&raw, expected_semantic, expected_core, expected_funding)
 }
 
 fn print_report_csv(rows: &[BenchmarkResult]) {
     println!(
         "tx_hash,expected_semantic,expected_core,expected_funding,outcome,transfer_count,primitives,\
          semantic_strategy,core_strategy,funding,conservation_warnings,status,error,\
-         activation_strength,runner_up,runner_up_strength,margin,activated_count,composite"
+         activation_strength,runner_up,runner_up_strength,margin,activated_count,composite,\
+         decision_confidence,decision_ambiguous,ambiguity_reasons"
     );
     for r in rows {
         let expected_sem = r.expected_semantic.as_deref().unwrap_or("");
@@ -315,12 +516,18 @@ fn print_report_csv(rows: &[BenchmarkResult]) {
         let prims = r.primitive_kinds.join(";");
         let sem = r.semantic_strategy.as_deref().unwrap_or("");
         let error = r.error.as_deref().unwrap_or("");
-        let act_str = r.activation_strength.map(|v| v.to_string()).unwrap_or_default();
+        let act_str = r
+            .activation_strength
+            .map(|v| v.to_string())
+            .unwrap_or_default();
         let ru = r.runner_up.as_deref().unwrap_or("");
-        let ru_str = r.runner_up_strength.map(|v| v.to_string()).unwrap_or_default();
+        let ru_str = r
+            .runner_up_strength
+            .map(|v| v.to_string())
+            .unwrap_or_default();
         let margin_str = r.margin.map(|v| v.to_string()).unwrap_or_default();
         println!(
-            "{},{},{},{},{},{},\"{}\",\"{}\",\"{}\",\"{}\",{},{},\"{}\",{},\"{}\",{},{},{},{}",
+            "{},{},{},{},{},{},\"{}\",\"{}\",\"{}\",\"{}\",{},{},\"{}\",{},\"{}\",{},{},{},{},\"{}\",{},\"{}\"",
             r.tx_hash,
             expected_sem,
             expected_core,
@@ -340,6 +547,9 @@ fn print_report_csv(rows: &[BenchmarkResult]) {
             margin_str,
             r.activated_count,
             r.composite,
+            r.decision_confidence,
+            r.decision_ambiguous,
+            r.ambiguity_reasons,
         );
     }
 }
@@ -347,7 +557,10 @@ fn print_report_csv(rows: &[BenchmarkResult]) {
 fn print_report_human(rows: &[BenchmarkResult]) {
     for r in rows {
         println!("--- {}", r.tx_hash);
-        if r.expected_semantic.is_some() || r.expected_core.is_some() || r.expected_funding.is_some() {
+        if r.expected_semantic.is_some()
+            || r.expected_core.is_some()
+            || r.expected_funding.is_some()
+        {
             println!(
                 "  expected: semantic={:?} core={:?} funding={:?}",
                 r.expected_semantic, r.expected_core, r.expected_funding
@@ -356,23 +569,38 @@ fn print_report_human(rows: &[BenchmarkResult]) {
         println!("  outcome: {}", r.outcome);
         println!("  transfers: {}", r.transfer_count);
         println!("  primitives: {:?}", r.primitive_kinds);
-        println!("  semantic_strategy: {}", r.semantic_strategy.as_deref().unwrap_or("(none)"));
+        println!(
+            "  semantic_strategy: {}",
+            r.semantic_strategy.as_deref().unwrap_or("(none)")
+        );
         println!("  core_strategy: {}", r.core_strategy);
         println!("  funding: {}", r.funding);
         println!("  conservation_warnings: {}", r.conservation_warnings);
         println!(
             "  activation_strength: {}",
-            r.activation_strength.map(|v| v.to_string()).unwrap_or_else(|| "(none)".to_string())
+            r.activation_strength
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "(none)".to_string())
         );
         if let Some(ru) = &r.runner_up {
-            println!("  runner_up: {} (strength={})", ru,
-                r.runner_up_strength.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string()));
+            println!(
+                "  runner_up: {} (strength={})",
+                ru,
+                r.runner_up_strength
+                    .map(|v| v.to_string())
+                    .unwrap_or_else(|| "?".to_string())
+            );
         }
         if let Some(m) = r.margin {
             println!("  margin: {}", m);
         }
         println!("  activated_count: {}", r.activated_count);
         println!("  composite: {}", r.composite);
+        println!("  decision_confidence: {}", r.decision_confidence);
+        println!("  decision_ambiguous: {}", r.decision_ambiguous);
+        if !r.ambiguity_reasons.is_empty() {
+            println!("  ambiguity_reasons: {}", r.ambiguity_reasons);
+        }
         println!("  status: {}", r.status);
         if let Some(e) = &r.error {
             println!("  error: {}", e);
@@ -383,6 +611,57 @@ fn print_report_human(rows: &[BenchmarkResult]) {
     let mismatch = rows.iter().filter(|r| r.status == "MISMATCH").count();
     let err = rows.iter().filter(|r| r.status == "ERROR").count();
     println!("Summary: OK={} MISMATCH={} ERROR={}", ok, mismatch, err);
+}
+
+fn print_semantic_metrics(metrics: &SemanticMetrics) {
+    if metrics.labeled_total == 0 {
+        println!("No labeled semantic rows found; skipping semantic metrics.");
+        return;
+    }
+    println!(
+        "Semantic metrics: labeled={} correct={} accuracy={:.4} macro_precision={:.4} macro_recall={:.4} macro_f1={:.4}",
+        metrics.labeled_total,
+        metrics.labeled_correct,
+        metrics.accuracy,
+        metrics.macro_precision,
+        metrics.macro_recall,
+        metrics.macro_f1
+    );
+    println!("Per-class metrics:");
+    for c in &metrics.per_class {
+        println!(
+            "  {:<28} support={:<4} precision={:.4} recall={:.4} f1={:.4}",
+            c.class_name, c.support, c.precision, c.recall, c.f1
+        );
+    }
+    println!("Top confusion pairs:");
+    for ((expected, predicted), count) in metrics.confusion.iter().take(12) {
+        if expected != predicted {
+            println!(
+                "  expected={:<24} predicted={:<24} count={}",
+                expected, predicted, count
+            );
+        }
+    }
+}
+
+fn print_liquidation_metrics(metrics: &LiquidationMetrics) {
+    if metrics.labeled_total == 0 {
+        println!("No expected_core labels found; skipping liquidation-specific metrics.");
+        return;
+    }
+    println!(
+        "Liquidation metrics: labeled={} non_liq={} liq={} fp={} tp={} fn={} fp_rate={:.4} liq_recall={:.4} ambiguity_rate={:.4}",
+        metrics.labeled_total,
+        metrics.non_liquidation_labeled,
+        metrics.liquidation_labeled,
+        metrics.false_positive_count,
+        metrics.true_positive_count,
+        metrics.false_negative_count,
+        metrics.false_positive_rate,
+        metrics.liquidation_recall,
+        metrics.ambiguity_rate,
+    );
 }
 
 // Reuse replay fixture types and conversion from replay_audit (inline minimal copy for independence).
@@ -452,7 +731,11 @@ fn replay_tx_to_raw(r: &ReplayTxSchema) -> paralens::engine::RawTransaction {
         if b.is_empty() {
             return U256::ZERO;
         }
-        let b = if b.len() > 32 { &b[b.len() - 32..] } else { b.as_slice() };
+        let b = if b.len() > 32 {
+            &b[b.len() - 32..]
+        } else {
+            b.as_slice()
+        };
         U256::from_be_slice(b)
     }
     fn to_topic(s: &str) -> [u8; 32] {
@@ -548,6 +831,11 @@ async fn main() -> anyhow::Result<()> {
     let mut replay_path: Option<std::path::PathBuf> = None;
     let mut manifest_path: Option<std::path::PathBuf> = None;
     let mut report = "human".to_string();
+    let mut min_accuracy: Option<f64> = None;
+    let mut min_macro_f1: Option<f64> = None;
+    let mut max_liquidation_fp_rate: Option<f64> = None;
+    let mut min_liquidation_recall: Option<f64> = None;
+    let mut max_ambiguity_rate: Option<f64> = None;
 
     while let Some(a) = args.next() {
         if a == "--input" {
@@ -566,6 +854,26 @@ async fn main() -> anyhow::Result<()> {
             if let Some(r) = args.next() {
                 report = r;
             }
+        } else if a == "--min-accuracy" {
+            if let Some(v) = args.next() {
+                min_accuracy = v.parse::<f64>().ok();
+            }
+        } else if a == "--min-macro-f1" {
+            if let Some(v) = args.next() {
+                min_macro_f1 = v.parse::<f64>().ok();
+            }
+        } else if a == "--max-liquidation-fp-rate" {
+            if let Some(v) = args.next() {
+                max_liquidation_fp_rate = v.parse::<f64>().ok();
+            }
+        } else if a == "--min-liquidation-recall" {
+            if let Some(v) = args.next() {
+                min_liquidation_recall = v.parse::<f64>().ok();
+            }
+        } else if a == "--max-ambiguity-rate" {
+            if let Some(v) = args.next() {
+                max_ambiguity_rate = v.parse::<f64>().ok();
+            }
         }
     }
 
@@ -573,7 +881,8 @@ async fn main() -> anyhow::Result<()> {
         Some(p) => p.clone(),
         None => {
             let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
-            std::path::PathBuf::from(manifest).join("tests/fixtures/semantic_benchmarks/flashloan_sample.csv")
+            std::path::PathBuf::from(manifest)
+                .join("tests/fixtures/semantic_benchmarks/flashloan_sample.csv")
         }
     };
 
@@ -597,7 +906,8 @@ async fn main() -> anyhow::Result<()> {
         let replay_path_resolved = if replay.is_absolute() {
             replay
         } else {
-            let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
+            let manifest_dir =
+                std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".to_string());
             std::path::PathBuf::from(manifest_dir).join(replay)
         };
         let by_hash = load_replay_fixture(&replay_path_resolved);
@@ -635,11 +945,12 @@ async fn main() -> anyhow::Result<()> {
             anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens, or use --replay <json> for offline run.")
         })?;
         let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
-        let client = Client::builder()
-            .url(&url)
-            .api_token(api_token)
-            .build()?;
-        eprintln!("Benchmark: {} rows from {}, fetching via HyperSync", rows.len(), path.display());
+        let client = Client::builder().url(&url).api_token(api_token).build()?;
+        eprintln!(
+            "Benchmark: {} rows from {}, fetching via HyperSync",
+            rows.len(),
+            path.display()
+        );
         for row in &rows {
             let exp = manifest.get(&row.tx_hash);
             let r = fetch_one(
@@ -658,6 +969,61 @@ async fn main() -> anyhow::Result<()> {
         print_report_csv(&results);
     } else {
         print_report_human(&results);
+    }
+
+    let semantic_metrics = compute_semantic_metrics(&results);
+    print_semantic_metrics(&semantic_metrics);
+    let liquidation_metrics = compute_liquidation_metrics(&results);
+    print_liquidation_metrics(&liquidation_metrics);
+
+    let mut failed = false;
+    if let Some(min) = min_accuracy {
+        if semantic_metrics.labeled_total == 0 || semantic_metrics.accuracy < min {
+            eprintln!(
+                "Threshold failed: accuracy {:.4} < required {:.4}",
+                semantic_metrics.accuracy, min
+            );
+            failed = true;
+        }
+    }
+    if let Some(min) = min_macro_f1 {
+        if semantic_metrics.labeled_total == 0 || semantic_metrics.macro_f1 < min {
+            eprintln!(
+                "Threshold failed: macro_f1 {:.4} < required {:.4}",
+                semantic_metrics.macro_f1, min
+            );
+            failed = true;
+        }
+    }
+    if let Some(max) = max_liquidation_fp_rate {
+        if liquidation_metrics.labeled_total == 0 || liquidation_metrics.false_positive_rate > max {
+            eprintln!(
+                "Threshold failed: liquidation fp_rate {:.4} > allowed {:.4}",
+                liquidation_metrics.false_positive_rate, max
+            );
+            failed = true;
+        }
+    }
+    if let Some(min) = min_liquidation_recall {
+        if liquidation_metrics.labeled_total == 0 || liquidation_metrics.liquidation_recall < min {
+            eprintln!(
+                "Threshold failed: liquidation recall {:.4} < required {:.4}",
+                liquidation_metrics.liquidation_recall, min
+            );
+            failed = true;
+        }
+    }
+    if let Some(max) = max_ambiguity_rate {
+        if liquidation_metrics.labeled_total == 0 || liquidation_metrics.ambiguity_rate > max {
+            eprintln!(
+                "Threshold failed: ambiguity rate {:.4} > allowed {:.4}",
+                liquidation_metrics.ambiguity_rate, max
+            );
+            failed = true;
+        }
+    }
+    if failed {
+        std::process::exit(2);
     }
 
     Ok(())

@@ -5,6 +5,7 @@
 
 use super::signals::ScoringContext;
 use super::types::SemanticStrategy;
+use crate::stratergy_topology::StructuralRegime;
 
 /// Signal classification tier per SCORE v2 Section 3.1.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -28,7 +29,11 @@ pub struct SignalResult {
 
 impl SignalResult {
     pub fn contribution(&self) -> i32 {
-        if self.fired { self.points } else { 0 }
+        if self.fired {
+            self.points
+        } else {
+            0
+        }
     }
 }
 
@@ -48,7 +53,15 @@ pub struct StrategyScore {
     pub activation_strength: i32,
     pub eligible: bool,
     pub tiebreak_rank: u8,
+    pub gate_decision: GateDecision,
     pub signal_details: Vec<SignalResult>,
+}
+
+/// Scorer gate result for auditability.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum GateDecision {
+    Allowed,
+    Blocked(&'static str),
 }
 
 /// One activated strategy with its score and dominance strength.
@@ -70,11 +83,36 @@ pub enum CompositeComplexity {
 /// Full result of scoring a transaction against all strategies.
 #[derive(Clone, Debug)]
 pub struct StrategyResult {
+    pub label: Option<SemanticStrategy>,
     pub primary: Option<ActivatedStrategy>,
     pub activated: Vec<ActivatedStrategy>,
     pub all_scores: Vec<StrategyScore>,
+    pub evidence_breakdown: Vec<StrategyEvidenceBreakdown>,
     pub composite: bool,
     pub composite_complexity: CompositeComplexity,
+    pub hybrid: bool,
+    pub ambiguous: bool,
+    pub confidence: ClassificationConfidence,
+    pub ambiguity_reasons: Vec<&'static str>,
+}
+
+/// Explainability payload per strategy for downstream analytics/UI.
+#[derive(Clone, Debug)]
+pub struct StrategyEvidenceBreakdown {
+    pub strategy: SemanticStrategy,
+    pub score: i32,
+    pub threshold: u32,
+    pub activation_strength: i32,
+    pub gate_decision: GateDecision,
+    pub signal_details: Vec<SignalResult>,
+}
+
+/// Confidence tier for the final strategy decision.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ClassificationConfidence {
+    High,
+    Medium,
+    Low,
 }
 
 /// Trait that every strategy scorer implements.
@@ -82,8 +120,45 @@ pub trait StrategyScorer {
     fn strategy(&self) -> SemanticStrategy;
     fn config(&self) -> ScorerConfig;
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult>;
+    fn allowed_regimes(&self) -> &'static [StructuralRegime] {
+        &[]
+    }
+    fn gate_reason(&self) -> &'static str {
+        "blocked_by_structural_regime"
+    }
+    fn semantic_gate(&self, _ctx: &ScoringContext) -> GateDecision {
+        GateDecision::Allowed
+    }
 
     fn score(&self, ctx: &ScoringContext) -> StrategyScore {
+        let allowed = self.allowed_regimes();
+        if !allowed.is_empty() && !allowed.contains(&ctx.structural_regime) {
+            let cfg = self.config();
+            return StrategyScore {
+                strategy: self.strategy(),
+                score: 0,
+                threshold: cfg.threshold,
+                activation_strength: -(cfg.threshold as i32),
+                eligible: false,
+                tiebreak_rank: cfg.tiebreak_rank,
+                gate_decision: GateDecision::Blocked(self.gate_reason()),
+                signal_details: Vec::new(),
+            };
+        }
+        let semantic_gate = self.semantic_gate(ctx);
+        if semantic_gate != GateDecision::Allowed {
+            let cfg = self.config();
+            return StrategyScore {
+                strategy: self.strategy(),
+                score: 0,
+                threshold: cfg.threshold,
+                activation_strength: -(cfg.threshold as i32),
+                eligible: false,
+                tiebreak_rank: cfg.tiebreak_rank,
+                gate_decision: semantic_gate,
+                signal_details: Vec::new(),
+            };
+        }
         let signals = self.evaluate(ctx);
         let raw_score: i32 = signals.iter().map(|s| s.contribution()).sum();
         let score = raw_score.max(0);
@@ -96,6 +171,7 @@ pub trait StrategyScorer {
             activation_strength,
             eligible: score >= cfg.threshold as i32,
             tiebreak_rank: cfg.tiebreak_rank,
+            gate_decision: GateDecision::Allowed,
             signal_details: signals,
         }
     }
@@ -116,7 +192,7 @@ pub fn score_all(ctx: &ScoringContext) -> StrategyResult {
         })
         .collect();
 
-    let primary = activated
+    let ranked_primary = activated
         .iter()
         .max_by(|a, b| {
             a.activation_strength
@@ -144,11 +220,102 @@ pub fn score_all(ctx: &ScoringContext) -> StrategyResult {
         _ => CompositeComplexity::High,
     };
 
+    let mut ambiguity_reasons = Vec::new();
+    let mut sorted_activated = activated.clone();
+    sorted_activated.sort_by(|a, b| {
+        b.activation_strength
+            .cmp(&a.activation_strength)
+            .then_with(|| {
+                let rank_a = all_scores
+                    .iter()
+                    .find(|s| s.strategy == a.strategy)
+                    .map(|s| s.tiebreak_rank)
+                    .unwrap_or(u8::MAX);
+                let rank_b = all_scores
+                    .iter()
+                    .find(|s| s.strategy == b.strategy)
+                    .map(|s| s.tiebreak_rank)
+                    .unwrap_or(u8::MAX);
+                rank_a.cmp(&rank_b)
+            })
+    });
+
+    let margin = match (sorted_activated.first(), sorted_activated.get(1)) {
+        (Some(p), Some(r)) => Some(p.activation_strength - r.activation_strength),
+        (Some(p), None) => Some(p.activation_strength),
+        _ => None,
+    };
+    let ambiguity_epsilon = if super::signals::liquidation_protocol_confirmed(ctx) {
+        4
+    } else {
+        8
+    };
+    if let Some(m) = margin {
+        if sorted_activated.len() >= 2 && m <= ambiguity_epsilon {
+            ambiguity_reasons.push("low_margin_competition");
+        }
+        if sorted_activated.len() == 1 && m <= 3 {
+            ambiguity_reasons.push("weak_single_activation");
+        }
+    }
+    if ranked_primary
+        .as_ref()
+        .map(|p| p.strategy == SemanticStrategy::Liquidation)
+        .unwrap_or(false)
+        && !super::signals::liquidation_protocol_confirmed(ctx)
+    {
+        ambiguity_reasons.push("liquidation_without_protocol_confirmation");
+    }
+    if ranked_primary
+        .as_ref()
+        .map(|p| p.strategy == SemanticStrategy::FlashLoanLiquidation)
+        .unwrap_or(false)
+        && !super::signals::liquidation_protocol_confirmed(ctx)
+    {
+        ambiguity_reasons.push("flash_liquidation_without_protocol_confirmation");
+    }
+    if super::signals::contradictory_liquidation_redeem_evidence(ctx) {
+        ambiguity_reasons.push("contradictory_liquidation_redeem_evidence");
+    }
+    let ambiguous = !ambiguity_reasons.is_empty();
+    let hybrid = sorted_activated.len() >= 2
+        && margin
+            .map(|m| m <= ambiguity_epsilon)
+            .unwrap_or(false);
+    let confidence = if ambiguous {
+        ClassificationConfidence::Low
+    } else {
+        match margin {
+            Some(m) if m >= 15 => ClassificationConfidence::High,
+            Some(_) => ClassificationConfidence::Medium,
+            None => ClassificationConfidence::Low,
+        }
+    };
+    let primary = if ambiguous { None } else { ranked_primary };
+    let label = primary.as_ref().map(|a| a.strategy);
+    let evidence_breakdown = all_scores
+        .iter()
+        .map(|s| StrategyEvidenceBreakdown {
+            strategy: s.strategy,
+            score: s.score,
+            threshold: s.threshold,
+            activation_strength: s.activation_strength,
+            gate_decision: s.gate_decision,
+            signal_details: s.signal_details.clone(),
+        })
+        .collect();
+
     StrategyResult {
+        label,
         primary,
         activated,
         all_scores,
+        evidence_breakdown,
         composite,
         composite_complexity,
+        hybrid,
+        ambiguous,
+        confidence,
+        ambiguity_reasons,
     }
 }

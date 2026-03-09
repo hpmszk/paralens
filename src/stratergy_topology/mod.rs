@@ -17,7 +17,8 @@ mod topology;
 mod transaction_class;
 
 pub use classification::{
-    OutcomeKind, StrategyClassification, StrategyContext, SupplyEffect, TopologyKind,
+    OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime, SupplyEffect,
+    TopologyKind,
 };
 pub use detector::classify;
 pub use transaction_class::{

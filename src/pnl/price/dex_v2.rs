@@ -57,10 +57,7 @@ pub async fn price_v2(
         };
         let token_is_token0 = token == token0;
 
-        let quote_decimals = constants::KNOWN_DECIMALS
-            .get(&quote)
-            .copied()
-            .unwrap_or(18);
+        let quote_decimals = constants::KNOWN_DECIMALS.get(&quote).copied().unwrap_or(18);
 
         let (reserve_token, reserve_quote) = if token_is_token0 {
             (reserves.0, reserves.1)

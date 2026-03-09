@@ -77,17 +77,15 @@ impl PriceProvider for LayeredPriceResolver {
         }
 
         let quote = self.resolve(asset, block_number).await?;
-        self.cache.set_quote(*asset, block_number, quote.clone()).await;
+        self.cache
+            .set_quote(*asset, block_number, quote.clone())
+            .await;
         Ok(quote)
     }
 }
 
 impl LayeredPriceResolver {
-    async fn resolve(
-        &self,
-        asset: &AssetId,
-        block_number: u64,
-    ) -> Result<PriceQuote, PriceError> {
+    async fn resolve(&self, asset: &AssetId, block_number: u64) -> Result<PriceQuote, PriceError> {
         // Best-effort: stablecoins/wrapped don't need a real timestamp.
         let block_timestamp = self
             .cache
@@ -101,7 +99,8 @@ impl LayeredPriceResolver {
         match asset {
             // --- NativeEth: use ETH anchor directly ---
             AssetId::NativeEth => {
-                let price = eth_anchor::eth_usd_at_block(&self.rpc, &self.cache, block_number).await
+                let price = eth_anchor::eth_usd_at_block(&self.rpc, &self.cache, block_number)
+                    .await
                     .map_err(|e| {
                         log::warn!("L7: ETH/USD anchor failed at block {block_number}: {e}");
                         e
@@ -130,11 +129,9 @@ impl LayeredPriceResolver {
             }
 
             // --- NFTs / ERC1155: unpriced at MVP ---
-            AssetId::Nft(..) | AssetId::Erc1155(..) => Ok(unpriced_quote(
-                asset,
-                block_number,
-                block_timestamp,
-            )),
+            AssetId::Nft(..) | AssetId::Erc1155(..) => {
+                Ok(unpriced_quote(asset, block_number, block_timestamp))
+            }
         }
     }
 

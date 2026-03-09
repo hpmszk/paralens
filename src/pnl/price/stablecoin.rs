@@ -1,9 +1,9 @@
 //! Stablecoin peg resolver: canonical-address check, price = 1.0 USD.
 
-use alloy_primitives::Address;
 use super::constants;
-use super::{PriceQuote, build_snapshot_hash};
+use super::{build_snapshot_hash, PriceQuote};
 use crate::pnl::types::{PriceSource, ValuationMethod};
+use alloy_primitives::Address;
 
 /// If `token` is a canonical stablecoin, return a `PriceQuote` with price 1.0
 /// and confidence 1.0. Otherwise return `None`.

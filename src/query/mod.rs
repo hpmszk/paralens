@@ -6,8 +6,7 @@ use hypersync_client::net_types::{
     query::{JoinMode, Query},
     trace::TraceField,
     transaction::TransactionField,
-    TransactionFilter,
-    TraceFilter,
+    TraceFilter, TransactionFilter,
 };
 
 /// Builds a query that returns only wallet transactions and their logs/traces.
@@ -138,10 +137,7 @@ pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
 
 /// Builds a traces-only query for a block range.
 /// Use with a traces-capable endpoint when the main response has no traces.
-pub fn traces_for_block_range_query(
-    from_block: u64,
-    to_block_excl: u64,
-) -> Query {
+pub fn traces_for_block_range_query(from_block: u64, to_block_excl: u64) -> Query {
     Query::new()
         .from_block(from_block)
         .to_block_excl(to_block_excl)

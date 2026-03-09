@@ -1,7 +1,7 @@
 //! Thin JSON-RPC wrapper: `eth_call` at block and `eth_getBlockByNumber` for timestamp.
 
-use std::sync::Arc;
 use super::PriceError;
+use std::sync::Arc;
 
 /// Minimal Ethereum JSON-RPC client backed by `reqwest`.
 #[derive(Clone)]
@@ -61,12 +61,13 @@ impl RpcClient {
             )));
         }
 
-        let resp: serde_json::Value = serde_json::from_str(&raw_body)
-            .map_err(|e| PriceError::Rpc(format!(
+        let resp: serde_json::Value = serde_json::from_str(&raw_body).map_err(|e| {
+            PriceError::Rpc(format!(
                 "invalid JSON from RPC ({}): {}",
                 e,
                 &raw_body[..raw_body.len().min(200)]
-            )))?;
+            ))
+        })?;
 
         if let Some(err) = resp.get("error") {
             return Err(PriceError::Rpc(format!("{}", err)));
@@ -111,12 +112,13 @@ impl RpcClient {
             )));
         }
 
-        let resp: serde_json::Value = serde_json::from_str(&raw_body)
-            .map_err(|e| PriceError::Rpc(format!(
+        let resp: serde_json::Value = serde_json::from_str(&raw_body).map_err(|e| {
+            PriceError::Rpc(format!(
                 "invalid JSON from RPC ({}): {}",
                 e,
                 &raw_body[..raw_body.len().min(200)]
-            )))?;
+            ))
+        })?;
 
         if let Some(err) = resp.get("error") {
             return Err(PriceError::Rpc(format!("{}", err)));
