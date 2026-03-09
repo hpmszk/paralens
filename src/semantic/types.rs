@@ -133,6 +133,12 @@ pub struct SemanticClassification {
     pub execution_graph: ExecutionGraphMetadata,
     /// SCORE v2: full scoring result with all activated strategies and composite detection.
     pub strategy_result: super::scorer::StrategyResult,
+    /// Confidence tier for the selected strategy decision.
+    pub decision_confidence: super::scorer::ClassificationConfidence,
+    /// True when no primary strategy is emitted due to ambiguity.
+    pub decision_ambiguous: bool,
+    /// Machine-readable reason codes for ambiguity.
+    pub decision_ambiguity_reasons: Vec<&'static str>,
     /// SCORE v2: economic architecture meta-layer.
     pub economic_meta: EconomicMeta,
     /// All flow addresses except initiator, sorted.

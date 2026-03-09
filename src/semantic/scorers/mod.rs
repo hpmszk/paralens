@@ -3,10 +3,11 @@
 //! Each scorer is a zero-size struct implementing `StrategyScorer`.
 //! Signal tables, point values, and thresholds are from SCORE v2 Section 5.
 
-use super::scorer::{ScorerConfig, SignalResult, SignalTier, StrategyScorer};
+use super::scorer::{GateDecision, ScorerConfig, SignalResult, SignalTier, StrategyScorer};
 use super::signals::{self, CapitalSource, ScoringContext};
 use super::types::SemanticStrategy;
 use crate::stratergy_topology::StructuralRegime;
+use alloy_primitives::U256;
 
 // ---------------------------------------------------------------------------
 // 5.1 FlashLoanLiquidation
@@ -19,36 +20,83 @@ impl StrategyScorer for FlashLoanLiquidationScorer {
         SemanticStrategy::FlashLoanLiquidation
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 72, tiebreak_rank: 1 }
+        ScorerConfig {
+            threshold: 68,
+            tiebreak_rank: 1,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
-        &[StructuralRegime::FlashLike, StructuralRegime::LiquidationLike]
+        &[
+            StructuralRegime::FlashLike,
+            StructuralRegime::LiquidationLike,
+        ]
+    }
+    fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
+        if signals::redeem_like_semantic_evidence(ctx) {
+            return GateDecision::Blocked("redeem_like_burn_not_liquidation");
+        }
+        if !signals::flash_pair_evidence(ctx) {
+            return GateDecision::Blocked("missing_flash_pair_evidence");
+        }
+        if !signals::liquidation_protocol_confirmed(ctx) {
+            if signals::liquidation_candidate_only(ctx) {
+                return GateDecision::Blocked("liquidation_candidate_without_protocol_semantics");
+            }
+            return GateDecision::Blocked("missing_liquidation_protocol_semantics");
+        }
+        GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        let debt_and_collateral =
+            ctx.evidence.debt_close_detected && ctx.evidence.collateral_seizure_detected;
         vec![
             SignalResult {
-                name: "has_round_trip",
+                name: "protocol_liquidation_call",
                 tier: SignalTier::Defining,
-                points: 35,
-                fired: signals::has_round_trip(ctx),
+                points: 50,
+                fired: ctx.evidence.liquidation_call_detected,
+            },
+            SignalResult {
+                name: "debt_close_and_collateral_seizure",
+                tier: SignalTier::Defining,
+                points: 30,
+                fired: debt_and_collateral,
+            },
+            SignalResult {
+                name: "liquidation_confidence_high",
+                tier: SignalTier::Corroborating,
+                points: 20,
+                fired: signals::liquidation_protocol_confidence_bps(ctx) >= 60,
+            },
+            SignalResult {
+                name: "has_round_trip",
+                tier: SignalTier::Structural,
+                points: 12,
+                fired: signals::flash_pair_evidence(ctx),
             },
             SignalResult {
                 name: "has_burn",
-                tier: SignalTier::Defining,
-                points: 32,
+                tier: SignalTier::Structural,
+                points: 10,
                 fired: signals::has_burn(ctx),
             },
             SignalResult {
-                name: "initiator_net_positive",
+                name: "initiator_meaningful_positive",
                 tier: SignalTier::Corroborating,
-                points: 20,
-                fired: signals::initiator_net_positive_count(ctx) >= 1,
+                points: 8,
+                fired: signals::initiator_has_meaningful_positive_delta(ctx, U256::from(1_000u64)),
             },
             SignalResult {
                 name: "has_exchange",
                 tier: SignalTier::Structural,
-                points: 15,
+                points: 10,
                 fired: signals::has_exchange(ctx),
+            },
+            SignalResult {
+                name: "redeem_like_penalty",
+                tier: SignalTier::Penalty,
+                points: -35,
+                fired: signals::redeem_like_semantic_evidence(ctx),
             },
         ]
     }
@@ -65,20 +113,34 @@ impl StrategyScorer for FlashLoanArbitrageScorer {
         SemanticStrategy::FlashLoanArbitrage
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 67, tiebreak_rank: 2 }
+        ScorerConfig {
+            threshold: 67,
+            tiebreak_rank: 2,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
-        &[StructuralRegime::FlashLike]
+        &[StructuralRegime::FlashLike, StructuralRegime::General]
+    }
+    fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
+        if !signals::flash_pair_evidence(ctx) {
+            return GateDecision::Blocked("missing_flash_pair_evidence");
+        }
+        if signals::no_initiator_exchange(ctx) {
+            return GateDecision::Blocked("relay_exchange_without_initiator");
+        }
+        if !signals::has_multi_exchange(ctx) && !signals::route_forms_cycle(ctx) {
+            return GateDecision::Blocked("missing_arb_route_structure");
+        }
+        GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
-        let structural_fired =
-            signals::has_multi_exchange(ctx) || signals::route_forms_cycle(ctx);
+        let structural_fired = signals::has_multi_exchange(ctx) || signals::route_forms_cycle(ctx);
         vec![
             SignalResult {
                 name: "has_round_trip",
                 tier: SignalTier::Defining,
                 points: 35,
-                fired: signals::has_round_trip(ctx),
+                fired: signals::flash_pair_evidence(ctx),
             },
             SignalResult {
                 name: "multi_exchange_or_route_cycle",
@@ -104,6 +166,12 @@ impl StrategyScorer for FlashLoanArbitrageScorer {
                 points: -12,
                 fired: signals::has_mint(ctx),
             },
+            SignalResult {
+                name: "redeem_like_bonus",
+                tier: SignalTier::Separating,
+                points: 16,
+                fired: signals::redeem_like_semantic_evidence(ctx),
+            },
         ]
     }
 }
@@ -119,10 +187,22 @@ impl StrategyScorer for FlashLoanLeverageScorer {
         SemanticStrategy::FlashLoanLeverage
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 70, tiebreak_rank: 3 }
+        ScorerConfig {
+            threshold: 70,
+            tiebreak_rank: 3,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
-        &[StructuralRegime::FlashLike, StructuralRegime::SupplyExpansion]
+        &[
+            StructuralRegime::FlashLike,
+            StructuralRegime::SupplyExpansion,
+        ]
+    }
+    fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
+        if !signals::flash_pair_evidence(ctx) {
+            return GateDecision::Blocked("missing_flash_pair_evidence");
+        }
+        GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
@@ -130,7 +210,7 @@ impl StrategyScorer for FlashLoanLeverageScorer {
                 name: "has_round_trip",
                 tier: SignalTier::Defining,
                 points: 33,
-                fired: signals::has_round_trip(ctx),
+                fired: signals::flash_pair_evidence(ctx),
             },
             SignalResult {
                 name: "has_mint",
@@ -171,36 +251,74 @@ impl StrategyScorer for LiquidationScorer {
         SemanticStrategy::Liquidation
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 66, tiebreak_rank: 4 }
+        ScorerConfig {
+            threshold: 62,
+            tiebreak_rank: 4,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[StructuralRegime::LiquidationLike]
     }
+    fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
+        if signals::redeem_like_semantic_evidence(ctx) {
+            return GateDecision::Blocked("redeem_like_burn_not_liquidation");
+        }
+        if !signals::liquidation_protocol_confirmed(ctx) {
+            if signals::liquidation_candidate_only(ctx) {
+                return GateDecision::Blocked("liquidation_candidate_without_protocol_semantics");
+            }
+            return GateDecision::Blocked("missing_liquidation_protocol_semantics");
+        }
+        if signals::no_initiator_exchange(ctx) {
+            return GateDecision::Blocked("relay_exchange_without_initiator");
+        }
+        GateDecision::Allowed
+    }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
+        let debt_and_collateral =
+            ctx.evidence.debt_close_detected && ctx.evidence.collateral_seizure_detected;
         vec![
             SignalResult {
-                name: "has_burn",
+                name: "protocol_liquidation_call",
                 tier: SignalTier::Defining,
-                points: 35,
-                fired: signals::has_burn(ctx),
+                points: 50,
+                fired: ctx.evidence.liquidation_call_detected,
+            },
+            SignalResult {
+                name: "debt_close_and_collateral_seizure",
+                tier: SignalTier::Defining,
+                points: 30,
+                fired: debt_and_collateral,
+            },
+            SignalResult {
+                name: "liquidation_confidence_high",
+                tier: SignalTier::Corroborating,
+                points: 20,
+                fired: signals::liquidation_protocol_confidence_bps(ctx) >= 60,
             },
             SignalResult {
                 name: "capital_source_own",
                 tier: SignalTier::Structural,
-                points: 30,
+                points: 12,
                 fired: signals::capital_source(ctx) == CapitalSource::Own,
             },
             SignalResult {
-                name: "initiator_net_positive",
+                name: "initiator_meaningful_positive",
                 tier: SignalTier::Corroborating,
-                points: 20,
-                fired: signals::initiator_net_positive_count(ctx) >= 1,
+                points: 8,
+                fired: signals::initiator_has_meaningful_positive_delta(ctx, U256::from(1_000u64)),
             },
             SignalResult {
                 name: "has_exchange",
                 tier: SignalTier::Supporting,
-                points: 15,
+                points: 8,
                 fired: signals::has_exchange(ctx),
+            },
+            SignalResult {
+                name: "redeem_like_penalty",
+                tier: SignalTier::Penalty,
+                points: -28,
+                fired: signals::redeem_like_semantic_evidence(ctx),
             },
         ]
     }
@@ -217,7 +335,10 @@ impl StrategyScorer for ArbitrageScorer {
         SemanticStrategy::Arbitrage
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 61, tiebreak_rank: 5 }
+        ScorerConfig {
+            threshold: 61,
+            tiebreak_rank: 5,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[
@@ -225,6 +346,15 @@ impl StrategyScorer for ArbitrageScorer {
             StructuralRegime::General,
             StructuralRegime::FlashLike,
         ]
+    }
+    fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
+        if signals::no_initiator_exchange(ctx) {
+            return GateDecision::Blocked("relay_exchange_without_initiator");
+        }
+        if signals::initiator_net_positive_count(ctx) != 1 {
+            return GateDecision::Blocked("non_closing_inventory_leg");
+        }
+        GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
@@ -279,10 +409,16 @@ impl StrategyScorer for LeverageLoopScorer {
         SemanticStrategy::LeverageLoop
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 73, tiebreak_rank: 6 }
+        ScorerConfig {
+            threshold: 73,
+            tiebreak_rank: 6,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
-        &[StructuralRegime::SupplyExpansion, StructuralRegime::FlashLike]
+        &[
+            StructuralRegime::SupplyExpansion,
+            StructuralRegime::FlashLike,
+        ]
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
@@ -331,7 +467,10 @@ impl StrategyScorer for LiquidityProvisionScorer {
         SemanticStrategy::LiquidityProvision
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 63, tiebreak_rank: 7 }
+        ScorerConfig {
+            threshold: 63,
+            tiebreak_rank: 7,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[StructuralRegime::SupplyExpansion, StructuralRegime::General]
@@ -383,7 +522,10 @@ impl StrategyScorer for LiquidityRemovalScorer {
         SemanticStrategy::LiquidityRemoval
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 66, tiebreak_rank: 8 }
+        ScorerConfig {
+            threshold: 66,
+            tiebreak_rank: 8,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[
@@ -433,7 +575,10 @@ impl StrategyScorer for WrapScorer {
         SemanticStrategy::Wrap
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 65, tiebreak_rank: 9 }
+        ScorerConfig {
+            threshold: 65,
+            tiebreak_rank: 9,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[StructuralRegime::ExchangeOnly, StructuralRegime::General]
@@ -487,7 +632,10 @@ impl StrategyScorer for UnwrapScorer {
         SemanticStrategy::Unwrap
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 65, tiebreak_rank: 10 }
+        ScorerConfig {
+            threshold: 65,
+            tiebreak_rank: 10,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[StructuralRegime::ExchangeOnly, StructuralRegime::General]
@@ -535,7 +683,10 @@ impl StrategyScorer for BorrowScorer {
         SemanticStrategy::Borrow
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 66, tiebreak_rank: 11 }
+        ScorerConfig {
+            threshold: 66,
+            tiebreak_rank: 11,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[StructuralRegime::SupplyExpansion, StructuralRegime::General]
@@ -593,7 +744,10 @@ impl StrategyScorer for RepayScorer {
         SemanticStrategy::Repay
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 66, tiebreak_rank: 12 }
+        ScorerConfig {
+            threshold: 66,
+            tiebreak_rank: 12,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[
@@ -634,6 +788,12 @@ impl StrategyScorer for RepayScorer {
                 points: 12,
                 fired: signals::initiator_net_positive_count(ctx) <= 1,
             },
+            SignalResult {
+                name: "redeem_like_bonus",
+                tier: SignalTier::Separating,
+                points: 14,
+                fired: signals::redeem_like_semantic_evidence(ctx),
+            },
         ]
     }
 }
@@ -649,10 +809,19 @@ impl StrategyScorer for SpotTradeScorer {
         SemanticStrategy::SpotTrade
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 74, tiebreak_rank: 13 }
+        ScorerConfig {
+            threshold: 74,
+            tiebreak_rank: 13,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[StructuralRegime::ExchangeOnly, StructuralRegime::General]
+    }
+    fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
+        if signals::no_initiator_exchange(ctx) {
+            return GateDecision::Blocked("relay_exchange_without_initiator");
+        }
+        GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
@@ -701,7 +870,10 @@ impl StrategyScorer for OneSidedOutflowScorer {
         SemanticStrategy::OneSidedOutflow
     }
     fn config(&self) -> ScorerConfig {
-        ScorerConfig { threshold: 73, tiebreak_rank: 14 }
+        ScorerConfig {
+            threshold: 73,
+            tiebreak_rank: 14,
+        }
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[StructuralRegime::TransferOnly, StructuralRegime::General]

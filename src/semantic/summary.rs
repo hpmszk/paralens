@@ -99,7 +99,11 @@ fn infer_counterparty_roles(
 fn build_asset_conversion_paths(ctx: &EconomicContext<'_>) -> Vec<(AssetId, AssetId)> {
     let mut paths: HashSet<(AssetId, AssetId)> = HashSet::new();
 
-    for p in ctx.primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange) {
+    for p in ctx
+        .primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+    {
         let assets: Vec<AssetId> = p.involved_assets.iter().copied().collect();
         for i in 0..assets.len() {
             for j in (i + 1)..assets.len() {
@@ -194,7 +198,12 @@ fn primary_recipient_from_flow(
     let candidates: Vec<Address> = flow
         .per_address_asset
         .iter()
-        .filter(|((addr, a), e)| *addr != initiator && *addr != Address::ZERO && *a == asset && e.net > alloy_primitives::I256::ZERO)
+        .filter(|((addr, a), e)| {
+            *addr != initiator
+                && *addr != Address::ZERO
+                && *a == asset
+                && e.net > alloy_primitives::I256::ZERO
+        })
         .map(|((addr, _), _)| *addr)
         .collect();
     if candidates.len() == 1 {
