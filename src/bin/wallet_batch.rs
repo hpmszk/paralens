@@ -14,13 +14,9 @@ use hypersync_client::Client;
 use paralens::{
     classify_transaction,
     engine::ExecutionOutcome,
-    ingest::{
-        bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response,
-    },
+    ingest::{bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response},
     query::wallet_enrichment_query,
-    run_with_primitives,
-    TransactionClass,
-    TxContext,
+    run_with_primitives, TransactionClass, TxContext,
 };
 use serde::Serialize;
 use std::io::Write;
@@ -57,10 +53,7 @@ async fn main() -> anyhow::Result<()> {
     })?;
 
     let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
-    let client = Client::builder()
-        .url(&url)
-        .api_token(api_token)
-        .build()?;
+    let client = Client::builder().url(&url).api_token(api_token).build()?;
 
     let address = std::env::args()
         .nth(1)
@@ -81,7 +74,11 @@ async fn main() -> anyhow::Result<()> {
     let fetch_elapsed = scan_start.elapsed();
     let hashes = transaction_hashes_from_response(&response);
     let total_transactions = hashes.len();
-    eprintln!("Got {} transactions (fetch took {:.2}s)", total_transactions, fetch_elapsed.as_secs_f64());
+    eprintln!(
+        "Got {} transactions (fetch took {:.2}s)",
+        total_transactions,
+        fetch_elapsed.as_secs_f64()
+    );
 
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
@@ -259,7 +256,10 @@ async fn main() -> anyhow::Result<()> {
     eprintln!("Scan complete.");
     eprintln!("  total_transactions:  {}", total_transactions);
     eprintln!("  fetch_duration_sec:  {:.2}", fetch_elapsed.as_secs_f64());
-    eprintln!("  process_duration_sec: {:.2}", process_elapsed.as_secs_f64());
+    eprintln!(
+        "  process_duration_sec: {:.2}",
+        process_elapsed.as_secs_f64()
+    );
     eprintln!("  total_duration_sec:  {:.2}", total_elapsed.as_secs_f64());
     eprintln!("  success:  {}", success_count);
     eprintln!("  error:    {}", error_count);

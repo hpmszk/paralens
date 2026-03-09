@@ -11,12 +11,7 @@
 //! Lines starting with # are ignored.
 
 use hypersync_client::Client;
-use paralens::{
-    ingest,
-    query::transaction_by_hash_query,
-    run_with_semantic,
-    SemanticStrategy,
-};
+use paralens::{ingest, query::transaction_by_hash_query, run_with_semantic, SemanticStrategy};
 use std::path::Path;
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
@@ -83,9 +78,7 @@ fn load_hashes(path: &Path) -> Vec<(String, Option<String>)> {
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        let hash = line
-            .trim_start_matches("0x")
-            .trim();
+        let hash = line.trim_start_matches("0x").trim();
         let hash = if hash.len() >= 64 {
             format!("0x{}", hash)
         } else {
@@ -100,11 +93,7 @@ fn load_hashes(path: &Path) -> Vec<(String, Option<String>)> {
     out
 }
 
-async fn audit_one_fetch(
-    client: &Client,
-    hash: &str,
-    expected: Option<&str>,
-) -> AuditRow {
+async fn audit_one_fetch(client: &Client, hash: &str, expected: Option<&str>) -> AuditRow {
     let query = match transaction_by_hash_query(hash) {
         Ok(q) => q,
         Err(e) => return error_row(hash, expected, format!("query: {}", e)),
@@ -129,10 +118,7 @@ async fn audit_one_fetch(
         paralens::ExecutionOutcome::Success { .. } => "Success",
         paralens::ExecutionOutcome::Reverted { .. } => "Reverted",
     };
-    let primitive_kinds: Vec<String> = primitives
-        .iter()
-        .map(|p| format!("{:?}", p.kind))
-        .collect();
+    let primitive_kinds: Vec<String> = primitives.iter().map(|p| format!("{:?}", p.kind)).collect();
     let strategy = strategy_display(semantic.semantic_strategy);
     let conservation_warnings = flow.conservation_warnings.len();
 
@@ -186,10 +172,7 @@ fn audit_one_replay(raw: &paralens::engine::RawTransaction) -> AuditRow {
         paralens::ExecutionOutcome::Success { .. } => "Success",
         paralens::ExecutionOutcome::Reverted { .. } => "Reverted",
     };
-    let primitive_kinds: Vec<String> = primitives
-        .iter()
-        .map(|p| format!("{:?}", p.kind))
-        .collect();
+    let primitive_kinds: Vec<String> = primitives.iter().map(|p| format!("{:?}", p.kind)).collect();
     let strategy = strategy_display(semantic.semantic_strategy);
     let conservation_warnings = flow.conservation_warnings.len();
 
@@ -230,9 +213,15 @@ fn print_report_csv(rows: &[AuditRow]) {
         let strategy = r.strategy.as_deref().unwrap_or("");
         let prims = r.primitive_kinds.join(";");
         let error = r.error.as_deref().unwrap_or("");
-        let act_str = r.activation_strength.map(|v| v.to_string()).unwrap_or_default();
+        let act_str = r
+            .activation_strength
+            .map(|v| v.to_string())
+            .unwrap_or_default();
         let ru = r.runner_up.as_deref().unwrap_or("");
-        let ru_str = r.runner_up_strength.map(|v| v.to_string()).unwrap_or_default();
+        let ru_str = r
+            .runner_up_strength
+            .map(|v| v.to_string())
+            .unwrap_or_default();
         let margin_str = r.margin.map(|v| v.to_string()).unwrap_or_default();
         println!(
             "{},{},{},{},\"{}\",\"{}\",{},\"{}\",{},{},{},{},{},{},\"{}\"",
@@ -265,10 +254,25 @@ fn print_report_human(rows: &[AuditRow]) {
         println!("  transfers: {}", r.transfer_count);
         println!("  primitives: {:?}", r.primitive_kinds);
         println!("  strategy: {}", r.strategy.as_deref().unwrap_or("(none)"));
-        println!("  activation_strength: {}", r.activation_strength.map(|v| v.to_string()).unwrap_or_else(|| "-".to_string()));
+        println!(
+            "  activation_strength: {}",
+            r.activation_strength
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "-".to_string())
+        );
         println!("  runner_up: {}", r.runner_up.as_deref().unwrap_or("-"));
-        println!("  runner_up_strength: {}", r.runner_up_strength.map(|v| v.to_string()).unwrap_or_else(|| "-".to_string()));
-        println!("  margin: {}", r.margin.map(|v| v.to_string()).unwrap_or_else(|| "-".to_string()));
+        println!(
+            "  runner_up_strength: {}",
+            r.runner_up_strength
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "-".to_string())
+        );
+        println!(
+            "  margin: {}",
+            r.margin
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "-".to_string())
+        );
         println!("  activated: {}", r.activated_count);
         println!("  composite: {}", r.composite);
         println!("  conservation_warnings: {}", r.conservation_warnings);
@@ -348,7 +352,10 @@ async fn main() -> anyhow::Result<()> {
                 with_warnings += 1;
             }
         }
-        eprintln!("Summary: {} ok (success, no conservation warnings), {} with conservation warnings", ok, with_warnings);
+        eprintln!(
+            "Summary: {} ok (success, no conservation warnings), {} with conservation warnings",
+            ok, with_warnings
+        );
         return Ok(());
     }
 
@@ -371,20 +378,13 @@ async fn main() -> anyhow::Result<()> {
     })?;
 
     let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
-    let client = Client::builder()
-        .url(&url)
-        .api_token(api_token)
-        .build()?;
+    let client = Client::builder().url(&url).api_token(api_token).build()?;
 
     eprintln!("Audit: {} hashes from {}", hashes.len(), path.display());
 
     let mut rows = Vec::new();
     for (hash, expected) in &hashes {
-        let row = audit_one_fetch(
-            &client,
-            hash,
-            expected.as_deref(),
-        ).await;
+        let row = audit_one_fetch(&client, hash, expected.as_deref()).await;
         rows.push(row);
     }
 
@@ -406,10 +406,7 @@ fn replay_fixture_load(path: &Path) -> Vec<paralens::engine::RawTransaction> {
         Ok(e) => e,
         Err(_) => return vec![],
     };
-    entries
-        .iter()
-        .map(|r| replay_tx_to_raw(r))
-        .collect()
+    entries.iter().map(|r| replay_tx_to_raw(r)).collect()
 }
 
 #[derive(serde::Deserialize)]
@@ -478,7 +475,11 @@ fn replay_tx_to_raw(r: &ReplayTxSchema) -> paralens::engine::RawTransaction {
         if b.is_empty() {
             return U256::ZERO;
         }
-        let b = if b.len() > 32 { &b[b.len() - 32..] } else { b.as_slice() };
+        let b = if b.len() > 32 {
+            &b[b.len() - 32..]
+        } else {
+            b.as_slice()
+        };
         U256::from_be_slice(b)
     }
     fn to_topic(s: &str) -> [u8; 32] {
