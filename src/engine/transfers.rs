@@ -1,7 +1,7 @@
 //! Layer 2: Canonical transfers.
-use alloy_primitives::{Address, B256, U256};
 use crate::engine::hash;
 use crate::engine::reconstruction::{AssetId, Movement};
+use alloy_primitives::{Address, B256, U256};
 
 #[derive(Clone, Debug)]
 pub struct Transfer {
@@ -11,8 +11,7 @@ pub struct Transfer {
     pub asset: AssetId,
     pub amount: U256,
     pub execution_index: u32,
-    pub call_depth: u16,     
- 
+    pub call_depth: u16,
 }
 
 pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Transfer> {

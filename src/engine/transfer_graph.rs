@@ -187,7 +187,11 @@ mod tests {
         ];
         let graph = TransferGraph::build_from_transfers(&transfers);
         let components = graph.connected_components();
-        assert_eq!(components.len(), 2, "Two disjoint address chains => two components");
+        assert_eq!(
+            components.len(),
+            2,
+            "Two disjoint address chains => two components"
+        );
         assert!(components.iter().all(|c| c.len() == 2));
     }
 }
