@@ -95,7 +95,10 @@ impl ExpectedSemantics {
 
     pub fn arbitrage() -> Self {
         Self {
-            semantic_strategies: vec![SemanticStrategy::Arbitrage, SemanticStrategy::FlashLoanArbitrage],
+            semantic_strategies: vec![
+                SemanticStrategy::Arbitrage,
+                SemanticStrategy::FlashLoanArbitrage,
+            ],
             core_strategies: vec![CoreStrategy::Arbitrage],
             funding_flash_loan: false,
         }
@@ -139,11 +142,17 @@ impl ExpectedSemantics {
         }
     }
 
-    pub fn matches(&self, semantic: Option<SemanticStrategy>, core: CoreStrategy, funding: &str) -> bool {
+    pub fn matches(
+        &self,
+        semantic: Option<SemanticStrategy>,
+        core: CoreStrategy,
+        funding: &str,
+    ) -> bool {
         let sem_ok = self.semantic_strategies.is_empty()
-            || semantic.map(|s| self.semantic_strategies.contains(&s)).unwrap_or(false);
-        let core_ok = self.core_strategies.is_empty()
-            || self.core_strategies.contains(&core);
+            || semantic
+                .map(|s| self.semantic_strategies.contains(&s))
+                .unwrap_or(false);
+        let core_ok = self.core_strategies.is_empty() || self.core_strategies.contains(&core);
         let fund_ok = !self.funding_flash_loan || funding == "FlashLoan";
         sem_ok && core_ok && fund_ok
     }
