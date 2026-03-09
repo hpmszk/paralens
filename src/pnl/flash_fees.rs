@@ -1,6 +1,6 @@
 //! Flash loan fee extraction from L6 `FundingStrategy`.
 
-use crate::pnl::price::{PriceProvider, PriceError};
+use crate::pnl::price::{PriceError, PriceProvider};
 use crate::semantic::{EconomicNarrative, FundingStrategy};
 
 use alloy_primitives::U256;

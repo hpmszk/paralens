@@ -3,7 +3,7 @@
 use alloy_primitives::{Address, I256};
 use std::collections::HashMap;
 
-use crate::engine::{AssetId, PrimitiveKind, Primitive};
+use crate::engine::{AssetId, Primitive, PrimitiveKind};
 use crate::pnl::types::{AssetPnL, PriceSource, ValuationMethod};
 use crate::semantic::SemanticStrategy;
 
@@ -41,7 +41,10 @@ pub async fn value_lp_mint(
     })?;
 
     // Already priced by the resolver? If so, skip (resolver would have returned Unpriced).
-    if priced_assets.iter().any(|ap| ap.asset == *lp_asset && ap.valuation_method != ValuationMethod::Unpriced) {
+    if priced_assets
+        .iter()
+        .any(|ap| ap.asset == *lp_asset && ap.valuation_method != ValuationMethod::Unpriced)
+    {
         return None;
     }
 
@@ -61,7 +64,10 @@ pub async fn value_lp_mint(
         }
 
         // Negative initiator net delta = asset sent out = deposited into pool.
-        let net = initiator_net_delta.get(&ap.asset).copied().unwrap_or(I256::ZERO);
+        let net = initiator_net_delta
+            .get(&ap.asset)
+            .copied()
+            .unwrap_or(I256::ZERO);
         if net.is_negative() {
             deposited_usd += ap.usd_value.abs();
             min_confidence = min_confidence.min(ap.confidence);
@@ -73,7 +79,10 @@ pub async fn value_lp_mint(
         return None;
     }
 
-    let lp_net = initiator_net_delta.get(lp_asset).copied().unwrap_or(I256::ZERO);
+    let lp_net = initiator_net_delta
+        .get(lp_asset)
+        .copied()
+        .unwrap_or(I256::ZERO);
     let confidence = min_confidence * 0.80;
     let decimals = match lp_asset {
         AssetId::Erc20(_) => 18, // LP tokens are almost always 18 decimals.
