@@ -2,5 +2,5 @@
 //! No network required. Populate tests/fixtures/semantic_benchmarks/*.csv and
 //! tests/fixtures/replay/txs.json to run assertions.
 
-mod replay_fixture;
 mod benchmarks;
+mod replay_fixture;
