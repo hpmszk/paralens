@@ -8,15 +8,14 @@ use alloy_primitives::{Address, B256, I256, U256};
 use proptest::prelude::*;
 
 use crate::engine::{
-    run, reconstruct_movements_attempted, AssetId, ExecutionOutcome, FlowState, RawLog, RawTrace,
+    reconstruct_movements_attempted, run, AssetId, ExecutionOutcome, FlowState, RawLog, RawTrace,
     RawTransaction, Transfer,
 };
 
 // --- ERC20 Transfer(address,address,uint256) topic0 ---
 const ERC20_TRANSFER_TOPIC0: [u8; 32] = [
-    0xdd, 0xf2, 0x52, 0xad, 0x1b, 0xe2, 0xc8, 0x9b, 0x69, 0xc2, 0xb0, 0x68, 0xfc, 0x37, 0x8d,
-    0xaa, 0x95, 0x2b, 0xa7, 0xf1, 0x63, 0xc4, 0xa1, 0x16, 0x28, 0xf5, 0x5a, 0x4d, 0xf5, 0x23,
-    0xb3, 0xef,
+    0xdd, 0xf2, 0x52, 0xad, 0x1b, 0xe2, 0xc8, 0x9b, 0x69, 0xc2, 0xb0, 0x68, 0xfc, 0x37, 0x8d, 0xaa,
+    0x95, 0x2b, 0xa7, 0xf1, 0x63, 0xc4, 0xa1, 0x16, 0x28, 0xf5, 0x5a, 0x4d, 0xf5, 0x23, 0xb3, 0xef,
 ];
 
 // ============== Test helpers ==============
@@ -45,7 +44,13 @@ fn topic_from_u256(n: u128) -> [u8; 32] {
 }
 
 /// ERC721 Transfer(address,address,uint256): same topic0 as ERC20; tokenId in topics[3].
-fn erc721_log(collection: Address, from: Address, to: Address, token_id: u128, log_index: u32) -> RawLog {
+fn erc721_log(
+    collection: Address,
+    from: Address,
+    to: Address,
+    token_id: u128,
+    log_index: u32,
+) -> RawLog {
     RawLog {
         address: collection,
         topics: vec![
@@ -101,12 +106,7 @@ fn erc20_log(token: Address, from: Address, to: Address, amount: u128, log_index
     }
 }
 
-fn trace_call(
-    from: Address,
-    to: Address,
-    value: u128,
-    trace_address: Vec<u32>,
-) -> RawTrace {
+fn trace_call(from: Address, to: Address, value: u128, trace_address: Vec<u32>) -> RawTrace {
     RawTrace {
         from,
         to: Some(to),
@@ -167,7 +167,11 @@ fn assert_native_eth_conservation(flow: &FlowState) {
         .filter(|((_, asset), _)| matches!(asset, AssetId::NativeEth))
         .map(|(_, e)| e.net)
         .fold(I256::ZERO, |a, b| a.saturating_add(b));
-    assert_eq!(sum, I256::ZERO, "Sum(NativeEth deltas) must be 0 (or -burned_gas when gas modeled)");
+    assert_eq!(
+        sum,
+        I256::ZERO,
+        "Sum(NativeEth deltas) must be 0 (or -burned_gas when gas modeled)"
+    );
 }
 
 fn assert_erc20_conservation_per_token(flow: &FlowState) {
@@ -178,19 +182,31 @@ fn assert_erc20_conservation_per_token(flow: &FlowState) {
         }
     }
     for (token, sum) in by_token {
-        assert_eq!(sum, I256::ZERO, "Sum(ERC20 deltas) for token {:?} must be 0", token);
+        assert_eq!(
+            sum,
+            I256::ZERO,
+            "Sum(ERC20 deltas) for token {:?} must be 0",
+            token
+        );
     }
 }
 
 fn assert_no_duplicate_transfers(transfers: &[Transfer]) {
     let ids: HashSet<u64> = transfers.iter().map(|t| t.transfer_id).collect();
-    assert_eq!(ids.len(), transfers.len(), "No duplicate transfer entries (by transfer_id)");
+    assert_eq!(
+        ids.len(),
+        transfers.len(),
+        "No duplicate transfer entries (by transfer_id)"
+    );
 }
 
 fn assert_flow_hash_deterministic(raw: &RawTransaction) {
     let (_, _, _, _, flow1) = run(raw.clone(), None);
     let (_, _, _, _, flow2) = run(raw.clone(), None);
-    assert_eq!(flow1.flow_hash, flow2.flow_hash, "Deterministic ordering must yield identical flow_hash");
+    assert_eq!(
+        flow1.flow_hash, flow2.flow_hash,
+        "Deterministic ordering must yield identical flow_hash"
+    );
 }
 
 fn assert_no_conservation_warnings(flow: &FlowState) {
@@ -203,7 +219,11 @@ fn assert_no_conservation_warnings(flow: &FlowState) {
 
 fn assert_self_transfer_nets_zero(flow: &FlowState, addr: Address, asset: AssetId) {
     if let Some(e) = flow.per_address_asset.get(&(addr, asset)) {
-        assert_eq!(e.net, I256::ZERO, "Self-transfer A→A must net to zero for (addr, asset)");
+        assert_eq!(
+            e.net,
+            I256::ZERO,
+            "Self-transfer A→A must net to zero for (addr, asset)"
+        );
     }
 }
 
@@ -239,9 +259,19 @@ mod weth_unwrap {
             vec![trace_call(weth, user, amount, vec![0])],
         );
         let (_, transfers, _flow) = run_and_assert_invariants(raw);
-        assert_eq!(transfers.len(), 2, "Unwrap: one ETH trace (WETH→user) + one ERC20 burn (user→0)");
-        let native_out: Vec<_> = transfers.iter().filter(|t| t.asset == AssetId::NativeEth).collect();
-        let erc20_out: Vec<_> = transfers.iter().filter(|t| t.asset == AssetId::Erc20(weth)).collect();
+        assert_eq!(
+            transfers.len(),
+            2,
+            "Unwrap: one ETH trace (WETH→user) + one ERC20 burn (user→0)"
+        );
+        let native_out: Vec<_> = transfers
+            .iter()
+            .filter(|t| t.asset == AssetId::NativeEth)
+            .collect();
+        let erc20_out: Vec<_> = transfers
+            .iter()
+            .filter(|t| t.asset == AssetId::Erc20(weth))
+            .collect();
         assert_eq!(native_out.len(), 1);
         assert_eq!(erc20_out.len(), 1);
         assert_eq!(native_out[0].to, user);
@@ -293,7 +323,10 @@ mod weth_unwrap {
         assert_eq!(transfers.len(), 2);
         let user_native = flow.per_address_asset.get(&(user, AssetId::NativeEth));
         let user_weth = flow.per_address_asset.get(&(user, AssetId::Erc20(weth)));
-        assert!(user_native.map(|e| e.net) == Some(I256::ZERO) || user_weth.map(|e| e.net) == Some(I256::from_raw(U256::from(amount))));
+        assert!(
+            user_native.map(|e| e.net) == Some(I256::ZERO)
+                || user_weth.map(|e| e.net) == Some(I256::from_raw(U256::from(amount)))
+        );
     }
 
     #[test]
@@ -311,7 +344,11 @@ mod weth_unwrap {
             vec![trace_call(weth, user, unwrap_amount, vec![0])],
         );
         let (_, transfers, _) = run_and_assert_invariants(raw);
-        assert_eq!(transfers.len(), 2, "Partial unwrap: one ETH trace + one ERC20 burn");
+        assert_eq!(
+            transfers.len(),
+            2,
+            "Partial unwrap: one ETH trace + one ERC20 burn"
+        );
     }
 }
 
@@ -344,9 +381,21 @@ mod multi_hop_swap {
             ],
         );
         let (_, transfers, flow) = run_and_assert_invariants(raw);
-        assert_eq!(transfers.len(), 4, "Four internal ETH moves (no tx value to avoid double-count)");
-        let a_net = flow.per_address_asset.get(&(a, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
-        let b_net = flow.per_address_asset.get(&(b, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
+        assert_eq!(
+            transfers.len(),
+            4,
+            "Four internal ETH moves (no tx value to avoid double-count)"
+        );
+        let a_net = flow
+            .per_address_asset
+            .get(&(a, AssetId::NativeEth))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
+        let b_net = flow
+            .per_address_asset
+            .get(&(b, AssetId::NativeEth))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
         assert_eq!(a_net, I256::from_raw(U256::from(amount)).neg());
         assert_eq!(b_net, I256::from_raw(U256::from(amount)));
     }
@@ -373,13 +422,25 @@ mod contract_creation {
             vec![trace_create(eoa, created, value, vec![])], // root create (trace_address empty)
         );
         let (_, transfers, flow) = run_and_assert_invariants(raw);
-        assert_eq!(transfers.len(), 1, "Root create trace must produce one movement");
+        assert_eq!(
+            transfers.len(),
+            1,
+            "Root create trace must produce one movement"
+        );
         assert_eq!(transfers[0].from, eoa);
         assert_eq!(transfers[0].to, created);
         assert_eq!(transfers[0].asset, AssetId::NativeEth);
         assert_eq!(transfers[0].amount, U256::from(value));
-        let eoa_net = flow.per_address_asset.get(&(eoa, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
-        let created_net = flow.per_address_asset.get(&(created, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
+        let eoa_net = flow
+            .per_address_asset
+            .get(&(eoa, AssetId::NativeEth))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
+        let created_net = flow
+            .per_address_asset
+            .get(&(created, AssetId::NativeEth))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
         assert_eq!(eoa_net, (-I256::from_raw(U256::from(value))));
         assert_eq!(created_net, I256::from_raw(U256::from(value)));
     }
@@ -411,8 +472,16 @@ mod selfdestruct_trace {
         assert_eq!(transfers[0].to, recipient);
         assert_eq!(transfers[0].asset, AssetId::NativeEth);
         assert_eq!(transfers[0].amount, U256::from(amount));
-        let out = flow.per_address_asset.get(&(contract, AssetId::NativeEth)).map(|e| e.gross_out).unwrap_or(U256::ZERO);
-        let inp = flow.per_address_asset.get(&(recipient, AssetId::NativeEth)).map(|e| e.gross_in).unwrap_or(U256::ZERO);
+        let out = flow
+            .per_address_asset
+            .get(&(contract, AssetId::NativeEth))
+            .map(|e| e.gross_out)
+            .unwrap_or(U256::ZERO);
+        let inp = flow
+            .per_address_asset
+            .get(&(recipient, AssetId::NativeEth))
+            .map(|e| e.gross_in)
+            .unwrap_or(U256::ZERO);
         assert_eq!(out, U256::from(amount), "Contract has outflow");
         assert_eq!(inp, U256::from(amount), "Recipient has inflow");
     }
@@ -445,8 +514,16 @@ mod flash_loan {
         );
         let (_, transfers, flow) = run_and_assert_invariants(raw);
         assert_eq!(transfers.len(), 2);
-        let pool_net = flow.per_address_asset.get(&(pool, AssetId::Erc20(token))).map(|e| e.net).unwrap_or(I256::ZERO);
-        let user_net = flow.per_address_asset.get(&(user, AssetId::Erc20(token))).map(|e| e.net).unwrap_or(I256::ZERO);
+        let pool_net = flow
+            .per_address_asset
+            .get(&(pool, AssetId::Erc20(token)))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
+        let user_net = flow
+            .per_address_asset
+            .get(&(user, AssetId::Erc20(token)))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
         assert_eq!(pool_net, I256::from_raw(U256::from(900u128)));
         assert_eq!(user_net, (-I256::from_raw(U256::from(900u128))));
     }
@@ -490,9 +567,21 @@ mod builder_payment {
             ],
         );
         let (_, transfers, flow) = run_and_assert_invariants(raw);
-        assert_eq!(transfers.len(), 2, "Root trace (empty trace_address) is skipped by engine; use child traces");
-        let n1 = flow.per_address_asset.get(&(b1, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
-        let n2 = flow.per_address_asset.get(&(b2, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
+        assert_eq!(
+            transfers.len(),
+            2,
+            "Root trace (empty trace_address) is skipped by engine; use child traces"
+        );
+        let n1 = flow
+            .per_address_asset
+            .get(&(b1, AssetId::NativeEth))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
+        let n2 = flow
+            .per_address_asset
+            .get(&(b2, AssetId::NativeEth))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
         assert_eq!(n1, I256::from_raw(U256::from(10u128)));
         assert_eq!(n2, I256::from_raw(U256::from(20u128)));
     }
@@ -520,8 +609,16 @@ mod fee_on_transfer {
             vec![],
         );
         let (_, _, flow) = run_and_assert_invariants(raw);
-        let from_net = flow.per_address_asset.get(&(from, AssetId::Erc20(token))).map(|e| e.net).unwrap_or(I256::ZERO);
-        let to_net = flow.per_address_asset.get(&(to, AssetId::Erc20(token))).map(|e| e.net).unwrap_or(I256::ZERO);
+        let from_net = flow
+            .per_address_asset
+            .get(&(from, AssetId::Erc20(token)))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
+        let to_net = flow
+            .per_address_asset
+            .get(&(to, AssetId::Erc20(token)))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
         assert_eq!(from_net.saturating_add(to_net), I256::ZERO);
     }
 
@@ -543,10 +640,22 @@ mod fee_on_transfer {
             vec![],
         );
         let (_, transfers, flow) = run_and_assert_invariants(raw);
-        assert_eq!(transfers.len(), 2, "Two movements: to receiver and to zero (burn)");
+        assert_eq!(
+            transfers.len(),
+            2,
+            "Two movements: to receiver and to zero (burn)"
+        );
         assert_no_conservation_warnings(&flow);
-        let to_in = flow.per_address_asset.get(&(to, AssetId::Erc20(token))).map(|e| e.gross_in).unwrap_or(U256::ZERO);
-        let from_out = flow.per_address_asset.get(&(from, AssetId::Erc20(token))).map(|e| e.gross_out).unwrap_or(U256::ZERO);
+        let to_in = flow
+            .per_address_asset
+            .get(&(to, AssetId::Erc20(token)))
+            .map(|e| e.gross_in)
+            .unwrap_or(U256::ZERO);
+        let from_out = flow
+            .per_address_asset
+            .get(&(from, AssetId::Erc20(token)))
+            .map(|e| e.gross_out)
+            .unwrap_or(U256::ZERO);
         assert_eq!(to_in, U256::from(97u128));
         assert_eq!(from_out, U256::from(100u128));
     }
@@ -584,7 +693,11 @@ mod nft_transfer {
         assert_eq!(transfers[0].from, from);
         assert_eq!(transfers[0].to, to);
         assert_eq!(transfers[0].amount, U256::from(1u8));
-        let to_in = flow.per_address_asset.get(&(to, AssetId::Nft(collection, U256::from(token_id)))).map(|e| e.gross_in).unwrap_or(U256::ZERO);
+        let to_in = flow
+            .per_address_asset
+            .get(&(to, AssetId::Nft(collection, U256::from(token_id))))
+            .map(|e| e.gross_in)
+            .unwrap_or(U256::ZERO);
         assert_eq!(to_in, U256::from(1u8));
     }
 }
@@ -653,8 +766,16 @@ mod reentrancy {
             vec![],
         );
         let (_, _, flow) = run_and_assert_invariants(raw);
-        let c_net = flow.per_address_asset.get(&(contract, AssetId::Erc20(token))).map(|e| e.net).unwrap_or(I256::ZERO);
-        let u_net = flow.per_address_asset.get(&(user, AssetId::Erc20(token))).map(|e| e.net).unwrap_or(I256::ZERO);
+        let c_net = flow
+            .per_address_asset
+            .get(&(contract, AssetId::Erc20(token)))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
+        let u_net = flow
+            .per_address_asset
+            .get(&(user, AssetId::Erc20(token)))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
         assert_eq!(c_net, I256::ZERO);
         assert_eq!(u_net, I256::ZERO);
     }
@@ -680,13 +801,14 @@ mod failed_traces {
             Some(c),
             0,
             vec![],
-            vec![
-                fail_trace,
-                trace_call(a, c, 100, vec![1]),
-            ],
+            vec![fail_trace, trace_call(a, c, 100, vec![1])],
         );
         let (_, transfers, _flow) = run_and_assert_invariants(raw);
-        assert_eq!(transfers.len(), 1, "Failed trace must not produce a transfer");
+        assert_eq!(
+            transfers.len(),
+            1,
+            "Failed trace must not produce a transfer"
+        );
         assert_eq!(transfers[0].amount, U256::from(100u128));
     }
 }
@@ -712,10 +834,16 @@ mod failed_transaction {
         );
         raw.status = 0;
         let (outcome, transfers, flow) = run_and_assert_invariants(raw);
-        assert!(!outcome.is_success(), "Reverted tx must yield Reverted outcome");
+        assert!(
+            !outcome.is_success(),
+            "Reverted tx must yield Reverted outcome"
+        );
         assert_eq!(outcome.gas_used(), U256::ZERO, "Test uses default gas_used");
         assert_eq!(transfers.len(), 0, "Reverted tx must produce no transfers");
-        assert!(flow.per_address_asset.is_empty(), "Reverted tx must produce no flow");
+        assert!(
+            flow.per_address_asset.is_empty(),
+            "Reverted tx must produce no flow"
+        );
     }
 
     #[test]
@@ -753,14 +881,28 @@ mod gas_metadata {
     fn gas_is_metadata_not_in_flow() {
         let a = addr(1);
         let b = addr(2);
-        let mut raw = raw_tx(tx_hash(78), a, Some(b), 0, vec![], vec![trace_call(a, b, 50, vec![0])]);
+        let mut raw = raw_tx(
+            tx_hash(78),
+            a,
+            Some(b),
+            0,
+            vec![],
+            vec![trace_call(a, b, 50, vec![0])],
+        );
         raw.gas_used = U256::from(100_000u64);
         raw.effective_gas_price = U256::from(20_000_000_000u64); // 20 gwei
         let (_, gas, _, transfers, _flow) = run(raw, None);
         assert_eq!(gas.gas_used, U256::from(100_000u64));
-        assert_eq!(gas.miner_reward, U256::from(100_000u64) * U256::from(20_000_000_000u64));
+        assert_eq!(
+            gas.miner_reward,
+            U256::from(100_000u64) * U256::from(20_000_000_000u64)
+        );
         let burn_transfers: Vec<_> = transfers.iter().filter(|t| t.to == Address::ZERO).collect();
-        assert_eq!(burn_transfers.len(), 0, "Gas must not appear as transfer to ZERO");
+        assert_eq!(
+            burn_transfers.len(),
+            0,
+            "Gas must not appear as transfer to ZERO"
+        );
     }
 }
 
@@ -830,9 +972,21 @@ mod native_refund {
             ],
         );
         let (_, transfers, flow) = run_and_assert_invariants(raw);
-        assert_eq!(transfers.len(), 2, "User→contract send + contract→user refund (no tx value to avoid double-count)");
-        let user_net = flow.per_address_asset.get(&(user, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
-        let contract_net = flow.per_address_asset.get(&(contract, AssetId::NativeEth)).map(|e| e.net).unwrap_or(I256::ZERO);
+        assert_eq!(
+            transfers.len(),
+            2,
+            "User→contract send + contract→user refund (no tx value to avoid double-count)"
+        );
+        let user_net = flow
+            .per_address_asset
+            .get(&(user, AssetId::NativeEth))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
+        let contract_net = flow
+            .per_address_asset
+            .get(&(contract, AssetId::NativeEth))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
         assert_eq!(user_net, I256::from_raw(U256::from(sent - refund)).neg());
         assert_eq!(contract_net, I256::from_raw(U256::from(sent - refund)));
     }
@@ -861,8 +1015,16 @@ mod erc20_fake_log {
         );
         let (_, transfers, flow) = run_and_assert_invariants(raw);
         assert_eq!(transfers.len(), 1);
-        let from_net = flow.per_address_asset.get(&(from, AssetId::Erc20(token))).map(|e| e.net).unwrap_or(I256::ZERO);
-        let to_net = flow.per_address_asset.get(&(to, AssetId::Erc20(token))).map(|e| e.net).unwrap_or(I256::ZERO);
+        let from_net = flow
+            .per_address_asset
+            .get(&(from, AssetId::Erc20(token)))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
+        let to_net = flow
+            .per_address_asset
+            .get(&(to, AssetId::Erc20(token)))
+            .map(|e| e.net)
+            .unwrap_or(I256::ZERO);
         assert_eq!(from_net.saturating_add(to_net), I256::ZERO);
     }
 }
