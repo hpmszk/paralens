@@ -2,9 +2,9 @@
 
 pub(crate) mod helpers;
 
-pub mod self_transfer;
 pub mod circular;
 pub mod fake_exchange;
-pub mod zero_value;
 pub mod gas_only;
 pub mod reverted;
+pub mod self_transfer;
+pub mod zero_value;

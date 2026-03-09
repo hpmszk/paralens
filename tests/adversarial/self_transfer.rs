@@ -1,7 +1,7 @@
 //! Self-transfer spam: user sends token to self through multiple hops.
 
 use super::helpers::{
-    assert_total_delta_equals_primitive_delta, flow_and_primitives, transfer, addr, tx_hash,
+    addr, assert_total_delta_equals_primitive_delta, flow_and_primitives, transfer, tx_hash,
 };
 use paralens::engine::AssetId;
 
