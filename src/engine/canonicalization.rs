@@ -123,7 +123,8 @@ pub fn canonicalize_semantic_inputs(
     }
     let canonical_transfers = canonicalize_transfers(transfers.to_vec());
     let canonical_flow = compute_flow_state(&canonical_transfers);
-    let canonical_primitives = canonicalize_primitives(primitives.to_vec(), canonical_transfers.len());
+    let canonical_primitives =
+        canonicalize_primitives(primitives.to_vec(), canonical_transfers.len());
     (canonical_flow, canonical_primitives, canonical_transfers)
 }
 
