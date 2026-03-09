@@ -28,11 +28,7 @@ fn net_near_zero(entry: &crate::engine::flow::FlowEntry) -> bool {
 /// Only include a transfer if both t.from and t.to have net ≈ 0 for this asset (so initiator→relay
 /// and relay→non-relay are not claimed; they remain for SingleAssetOutflow/SingleAssetInflow).
 /// At most one primitive per set of transfers: multiple (addr, asset) can share the same round-trip.
-pub fn detect(
-    ctx: &FlowState,
-    transfers: &[Transfer],
-    claimed: &HashSet<usize>,
-) -> Vec<Primitive> {
+pub fn detect(ctx: &FlowState, transfers: &[Transfer], claimed: &HashSet<usize>) -> Vec<Primitive> {
     let zero_u = alloy_primitives::U256::ZERO;
     let mut out = Vec::new();
     let mut local_claimed: HashSet<usize> = HashSet::new();
@@ -74,7 +70,10 @@ pub fn detect(
         if refs_for_aa.is_empty() {
             continue;
         }
-        if refs_for_aa.iter().any(|ix| claimed.contains(ix) || local_claimed.contains(ix)) {
+        if refs_for_aa
+            .iter()
+            .any(|ix| claimed.contains(ix) || local_claimed.contains(ix))
+        {
             continue;
         }
         for ix in &refs_for_aa {

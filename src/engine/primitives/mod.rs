@@ -259,12 +259,7 @@ pub(crate) fn merge_exchange_paths(flow: &FlowState, primitives: Vec<Primitive>)
         addr_vec.sort_by_key(|a| a.0);
         let asset_vec: Vec<AssetId> = assets.into_iter().collect();
         let ref_vec: Vec<TransferRef> = refs.into_iter().map(TransferRef).collect();
-        let mut p = Primitive::new(
-            PrimitiveKind::Exchange,
-            addr_vec,
-            asset_vec,
-            ref_vec,
-        );
+        let mut p = Primitive::new(PrimitiveKind::Exchange, addr_vec, asset_vec, ref_vec);
         p.execution_order = exec_order;
         merged.push(p);
     }
@@ -295,7 +290,10 @@ pub fn validate_primitive_deltas(
     }
     for ((addr, asset), entry) in &flow.per_address_asset {
         let expected = entry.net;
-        let got = primitive_net.get(&(*addr, *asset)).copied().unwrap_or(I256::ZERO);
+        let got = primitive_net
+            .get(&(*addr, *asset))
+            .copied()
+            .unwrap_or(I256::ZERO);
         if got != expected {
             panic!(
                 "Primitive delta mismatch for ({:?}, {:?}): got {} expected {}",
@@ -305,7 +303,12 @@ pub fn validate_primitive_deltas(
     }
     for (k, &got) in &primitive_net {
         if !flow.per_address_asset.contains_key(k) {
-            assert_eq!(got, I256::ZERO, "Primitive delta for {:?} should be 0 (not in flow)", k);
+            assert_eq!(
+                got,
+                I256::ZERO,
+                "Primitive delta for {:?} should be 0 (not in flow)",
+                k
+            );
         }
     }
 }
@@ -324,7 +327,11 @@ fn primitive_kind_byte(k: &PrimitiveKind) -> u8 {
 }
 
 /// Deterministic hash of flow + primitive set for auditability. classification_hash = hash(flow_hash || canonical(primitives)).
-pub fn classification_hash(flow: &FlowState, primitives: &[Primitive], transfers: &[Transfer]) -> [u8; 32] {
+pub fn classification_hash(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    transfers: &[Transfer],
+) -> [u8; 32] {
     let mut input = flow.flow_hash.to_vec();
     let mut sorted: Vec<_> = primitives
         .iter()
@@ -442,9 +449,18 @@ mod tests {
             .iter()
             .flat_map(|p| p.transfer_refs.iter().map(|r| r.0))
             .collect();
-        assert_eq!(claimed.len(), 2, "Both transfers must be claimed (Exchange or Single* per detector order)");
+        assert_eq!(
+            claimed.len(),
+            2,
+            "Both transfers must be claimed (Exchange or Single* per detector order)"
+        );
         assert!(
-            primitives.iter().any(|p| matches!(p.kind, PrimitiveKind::Exchange | PrimitiveKind::SingleAssetInflow | PrimitiveKind::SingleAssetOutflow)),
+            primitives.iter().any(|p| matches!(
+                p.kind,
+                PrimitiveKind::Exchange
+                    | PrimitiveKind::SingleAssetInflow
+                    | PrimitiveKind::SingleAssetOutflow
+            )),
             "Structural flow must be classified (Exchange or Single Inflow/Outflow)"
         );
     }
@@ -496,7 +512,10 @@ mod tests {
         ];
         let flow = compute_flow_state(&transfers);
         let primitives = detect_all(&flow, &transfers, None);
-        let round_trips: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset).collect();
+        let round_trips: Vec<_> = primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset)
+            .collect();
         let claimed: std::collections::HashSet<usize> = primitives
             .iter()
             .flat_map(|p| p.transfer_refs.iter().map(|r| r.0))
@@ -535,8 +554,15 @@ mod tests {
             .iter()
             .filter(|p| p.kind == PrimitiveKind::SingleAssetInflow)
             .collect();
-        assert!(round_trips.is_empty(), "Relay must not claim I→R or R→D as RoundTrip");
-        assert_eq!(outflow.len(), 1, "Initiator outflow must be SingleAssetOutflow");
+        assert!(
+            round_trips.is_empty(),
+            "Relay must not claim I→R or R→D as RoundTrip"
+        );
+        assert_eq!(
+            outflow.len(),
+            1,
+            "Initiator outflow must be SingleAssetOutflow"
+        );
         assert_eq!(outflow[0].involved_addresses, vec![initiator]);
         assert_eq!(inflow.len(), 1, "Deposit must be SingleAssetInflow");
         assert_eq!(inflow[0].involved_addresses, vec![deposit]);
@@ -555,7 +581,10 @@ mod tests {
             .iter()
             .filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset)
             .collect();
-        assert!(round_trips.is_empty(), "Self-transfer must not be RoundTrip");
+        assert!(
+            round_trips.is_empty(),
+            "Self-transfer must not be RoundTrip"
+        );
         let unclassified: Vec<_> = primitives
             .iter()
             .filter(|p| p.kind == PrimitiveKind::Unclassified)

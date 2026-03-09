@@ -9,11 +9,7 @@ use crate::engine::transfers::Transfer;
 
 /// For (A, asset): net(A, asset) > 0 and gross_out(A, asset) == 0. Emit only when A has exactly
 /// one asset with that property (otherwise MultiAssetInflow would have claimed). Only unclaimed transfers.
-pub fn detect(
-    ctx: &FlowState,
-    transfers: &[Transfer],
-    claimed: &HashSet<usize>,
-) -> Vec<Primitive> {
+pub fn detect(ctx: &FlowState, transfers: &[Transfer], claimed: &HashSet<usize>) -> Vec<Primitive> {
     let zero_u = alloy_primitives::U256::ZERO;
     let mut by_addr: std::collections::HashMap<
         alloy_primitives::Address,
