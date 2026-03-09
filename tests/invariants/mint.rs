@@ -2,7 +2,7 @@
 //! Setup: transfer from ZERO to non-ZERO.
 
 use super::{
-    assert_primitive_deltas_match_flow, flow_and_primitives, transfer, addr, default_tx_hash,
+    addr, assert_primitive_deltas_match_flow, default_tx_hash, flow_and_primitives, transfer,
 };
 use alloy_primitives::Address;
 use paralens::engine::{AssetId, PrimitiveKind};
@@ -18,7 +18,10 @@ fn mint_from_zero_classified_as_mint() {
 
     let (flow, primitives) = flow_and_primitives(&transfers);
 
-    let mints: Vec<_> = primitives.iter().filter(|p| p.kind == PrimitiveKind::Mint).collect();
+    let mints: Vec<_> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Mint)
+        .collect();
     assert_eq!(mints.len(), 1, "must have exactly one Mint primitive");
     assert_eq!(mints[0].transfer_refs.len(), 1);
     assert_eq!(mints[0].involved_assets.len(), 1);
@@ -46,7 +49,10 @@ fn mint_total_supply_increase_semantic() {
         .get(&(user, AssetId::Erc20(token)))
         .map(|e| e.net)
         .unwrap_or(alloy_primitives::I256::ZERO);
-    assert!(user_net > alloy_primitives::I256::ZERO, "user balance must increase (total_supply_after > total_supply_before semantic)");
+    assert!(
+        user_net > alloy_primitives::I256::ZERO,
+        "user balance must increase (total_supply_after > total_supply_before semantic)"
+    );
 
     assert_primitive_deltas_match_flow(&flow, &transfers, &primitives);
 }
