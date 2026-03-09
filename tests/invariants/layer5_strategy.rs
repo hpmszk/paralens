@@ -26,8 +26,16 @@ fn uniswap_swap_single_exchange_mixed_none() {
     };
     let c = classify_strategy(&ctx);
 
-    assert_eq!(c.topology, TopologyKind::SingleExchange, "Uniswap swap → SingleExchange");
-    assert_eq!(c.outcome, OutcomeKind::Neutral, "conserving swap → Neutral (global per-asset)");
+    assert_eq!(
+        c.topology,
+        TopologyKind::SingleExchange,
+        "Uniswap swap → SingleExchange"
+    );
+    assert_eq!(
+        c.outcome,
+        OutcomeKind::Neutral,
+        "conserving swap → Neutral (global per-asset)"
+    );
     assert_eq!(c.supply, SupplyEffect::None);
 }
 
@@ -37,9 +45,7 @@ fn simple_wallet_transfer_pure_transfer_mixed_none() {
     let b = addr(2);
     let h = default_tx_hash();
 
-    let transfers = vec![
-        transfer(0, a, b, AssetId::NativeEth, 100, &h),
-    ];
+    let transfers = vec![transfer(0, a, b, AssetId::NativeEth, 100, &h)];
 
     let (flow, primitives) = flow_and_primitives(&transfers);
     let ctx = StrategyContext {
@@ -49,7 +55,11 @@ fn simple_wallet_transfer_pure_transfer_mixed_none() {
     let c = classify_strategy(&ctx);
 
     assert_eq!(c.topology, TopologyKind::PureTransfer);
-    assert_eq!(c.outcome, OutcomeKind::Neutral, "conserving transfer → Neutral");
+    assert_eq!(
+        c.outcome,
+        OutcomeKind::Neutral,
+        "conserving transfer → Neutral"
+    );
     assert_eq!(c.supply, SupplyEffect::None);
 }
 
@@ -78,7 +88,11 @@ fn multi_hop_multi_exchange_mixed_none() {
     let c = classify_strategy(&ctx);
 
     assert_eq!(c.topology, TopologyKind::MultiExchange);
-    assert_eq!(c.outcome, OutcomeKind::Neutral, "conserving multi-hop → Neutral");
+    assert_eq!(
+        c.outcome,
+        OutcomeKind::Neutral,
+        "conserving multi-hop → Neutral"
+    );
     assert_eq!(c.supply, SupplyEffect::None);
 }
 
@@ -103,7 +117,11 @@ fn round_trip_net_positive_supply_none() {
     };
     let c = classify_strategy(&ctx);
 
-    assert_eq!(c.topology, TopologyKind::RoundTrip, "round-trip same asset present");
+    assert_eq!(
+        c.topology,
+        TopologyKind::RoundTrip,
+        "round-trip same asset present"
+    );
     // Global per asset: flow is conserving (pool -50 token_bb, user +50). Outcome = Neutral.
     assert_eq!(c.outcome, OutcomeKind::Neutral);
     assert_eq!(c.supply, SupplyEffect::None);

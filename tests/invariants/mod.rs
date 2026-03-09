@@ -3,23 +3,23 @@
 //! Pipeline per test: load/simulate tx → compute transfers → compute Δ(balance) → run classifier
 //! → validate primitives cover 100% of Δ, expected kinds, no leftover.
 
-mod swap;
-mod flashloan;
-mod staking;
 mod bridge;
-mod mint;
 mod burn;
-mod liquidation;
-mod multi_hop;
+mod flashloan;
 mod layer5_strategy;
 mod layer6_semantic;
+mod liquidation;
+mod mint;
+mod multi_hop;
+mod staking;
+mod swap;
 
 use alloy_primitives::{Address, I256, U256};
+use paralens::detect_all;
 use paralens::engine::{
     compute_flow_state, movement_id, run_with_primitives, validate_primitive_deltas, AssetId,
     FlowState, Primitive, RawTransaction, Transfer,
 };
-use paralens::detect_all;
 
 // ---------- Shared helpers ----------
 
@@ -56,9 +56,7 @@ pub(crate) fn default_tx_hash() -> [u8; 32] {
 }
 
 /// Build flow and run classifier on transfers (no raw tx). Used for simulated scenarios.
-pub(crate) fn flow_and_primitives(
-    transfers: &[Transfer],
-) -> (FlowState, Vec<Primitive>) {
+pub(crate) fn flow_and_primitives(transfers: &[Transfer]) -> (FlowState, Vec<Primitive>) {
     let flow = compute_flow_state(transfers);
     let primitives = detect_all(&flow, transfers, None);
     (flow, primitives)
