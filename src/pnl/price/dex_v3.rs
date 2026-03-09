@@ -36,8 +36,7 @@ pub async fn price_v3(
     block_number: u64,
     block_timestamp: u64,
 ) -> Result<PriceQuote, PriceError> {
-    let (pool, quote_token, _fee) =
-        select_pool(rpc, token, block_number).await?;
+    let (pool, quote_token, _fee) = select_pool(rpc, token, block_number).await?;
 
     let tick = twap_tick(rpc, pool, block_timestamp, block_number).await?;
 
@@ -57,8 +56,16 @@ pub async fn price_v3(
     };
     let token_is_token0 = token == token0;
 
-    let dec0 = if token_is_token0 { token_decimals } else { quote_decimals };
-    let dec1 = if token_is_token0 { quote_decimals } else { token_decimals };
+    let dec0 = if token_is_token0 {
+        token_decimals
+    } else {
+        quote_decimals
+    };
+    let dec1 = if token_is_token0 {
+        quote_decimals
+    } else {
+        token_decimals
+    };
 
     // price(token0 in token1) = 1.0001^tick * 10^(dec0 - dec1)
     let price_ratio = (1.0001_f64).powf(tick as f64);
@@ -81,7 +88,11 @@ pub async fn price_v3(
         return Err(PriceError::Unpriced);
     }
 
-    let confidence = if token_decimals_opt.is_some() { 0.90 } else { 0.70 };
+    let confidence = if token_decimals_opt.is_some() {
+        0.90
+    } else {
+        0.70
+    };
 
     let asset = AssetId::Erc20(token);
     Ok(PriceQuote {
@@ -91,7 +102,12 @@ pub async fn price_v3(
         method: ValuationMethod::DexTwap,
         block_number,
         block_timestamp,
-        snapshot_hash: build_snapshot_hash(&asset, block_number, price_usd, PriceSource::UniswapV3Twap),
+        snapshot_hash: build_snapshot_hash(
+            &asset,
+            block_number,
+            price_usd,
+            PriceSource::UniswapV3Twap,
+        ),
         decimals: token_decimals,
     })
 }
@@ -228,9 +244,7 @@ pub async fn twap_tick(
 }
 
 fn i256_to_i64(bytes: &[u8]) -> i64 {
-    let i = alloy_primitives::I256::from_be_bytes(
-        bytes[..32].try_into().unwrap_or([0u8; 32]),
-    );
+    let i = alloy_primitives::I256::from_be_bytes(bytes[..32].try_into().unwrap_or([0u8; 32]));
     i.as_i64()
 }
 

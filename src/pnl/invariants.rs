@@ -45,10 +45,7 @@ pub fn check_invariants(
                 rule: "realized == nbc - gas (no debt/exposure)",
                 details: format!(
                     "realized={:.6} expected={:.6} (nbc={:.6} gas={:.6})",
-                    pnl.realized_pnl_usd,
-                    expected,
-                    pnl.net_balance_change_usd,
-                    pnl.gas_cost_usd
+                    pnl.realized_pnl_usd, expected, pnl.net_balance_change_usd, pnl.gas_cost_usd
                 ),
             });
         }
@@ -91,9 +88,7 @@ pub fn check_invariants(
 
     // 7. Unpriced assets must not silently default to zero.
     for a in &pnl.per_asset_net {
-        if a.valuation_method == ValuationMethod::Unpriced
-            && a.confidence != 0.0
-        {
+        if a.valuation_method == ValuationMethod::Unpriced && a.confidence != 0.0 {
             violations.push(InvariantViolation {
                 rule: "unpriced confidence == 0",
                 details: format!(

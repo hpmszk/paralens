@@ -84,11 +84,25 @@ pub async fn compute_pnl(
                 Ok(q) => {
                     let amt_f64 = i256_to_f64_decimals(net_amount, q.decimals);
                     let usd = amt_f64 * q.price_usd;
-                    (q.price_usd, usd, q.method, q.source, q.confidence, q.decimals)
+                    (
+                        q.price_usd,
+                        usd,
+                        q.method,
+                        q.source,
+                        q.confidence,
+                        q.decimals,
+                    )
                 }
                 Err(e) => {
                     log::debug!("L7: pricing failed for {:?}: {e}", asset);
-                    (0.0, 0.0, ValuationMethod::Unpriced, PriceSource::None, 0.0, 0)
+                    (
+                        0.0,
+                        0.0,
+                        ValuationMethod::Unpriced,
+                        PriceSource::None,
+                        0.0,
+                        0,
+                    )
                 }
             };
 
@@ -119,10 +133,7 @@ pub async fn compute_pnl(
     .await
     {
         // Replace the Unpriced entry for this LP token if it exists.
-        if let Some(existing) = per_asset_net
-            .iter_mut()
-            .find(|a| a.asset == lp_pnl.asset)
-        {
+        if let Some(existing) = per_asset_net.iter_mut().find(|a| a.asset == lp_pnl.asset) {
             *existing = lp_pnl;
         } else {
             per_asset_net.push(lp_pnl);
@@ -132,13 +143,10 @@ pub async fn compute_pnl(
     // ---------------------------------------------------------------
     // 5. Flash loan fees in USD.
     // ---------------------------------------------------------------
-    let flash_loan_fees_usd = flash_fees::flash_loan_fees_usd(
-        &semantic.economic_narrative,
-        price_provider,
-        block_number,
-    )
-    .await
-    .unwrap_or(0.0);
+    let flash_loan_fees_usd =
+        flash_fees::flash_loan_fees_usd(&semantic.economic_narrative, price_provider, block_number)
+            .await
+            .unwrap_or(0.0);
 
     // ---------------------------------------------------------------
     // 6. Net balance change in USD.
@@ -220,5 +228,9 @@ fn i256_to_f64_decimals(v: I256, decimals: u8) -> f64 {
     let lo = u128::from_be_bytes(bytes[16..32].try_into().unwrap());
     let raw = (hi as f64) * 2.0_f64.powi(128) + (lo as f64);
     let scaled = raw / 10_f64.powi(decimals as i32);
-    if is_negative { -scaled } else { scaled }
+    if is_negative {
+        -scaled
+    } else {
+        scaled
+    }
 }

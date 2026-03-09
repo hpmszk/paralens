@@ -12,14 +12,12 @@ pub const UNISWAP_V2_FACTORY: Address = address("0x5C69bEe701ef814a2B6a3EDD4B165
 pub const UNISWAP_V3_FACTORY: Address = address("0x1F98431c8aD98523631AE4a59f267346ea31F984");
 
 /// keccak256(Uniswap V2 Pair bytecode)
-pub const UNISWAP_V2_INIT_CODE_HASH: [u8; 32] = hex_bytes(
-    "96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f",
-);
+pub const UNISWAP_V2_INIT_CODE_HASH: [u8; 32] =
+    hex_bytes("96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f");
 
 /// keccak256(Uniswap V3 Pool bytecode)
-pub const UNISWAP_V3_INIT_CODE_HASH: [u8; 32] = hex_bytes(
-    "e34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54",
-);
+pub const UNISWAP_V3_INIT_CODE_HASH: [u8; 32] =
+    hex_bytes("e34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54");
 
 /// Uniswap V3 fee tiers in hundredths of a basis point.
 pub const V3_FEE_TIERS: [u32; 3] = [500, 3000, 10_000];
@@ -37,7 +35,7 @@ pub const CHAINLINK_ETH_USD: Address = address("0x5f4eC3Df9cbd43714FE2740f5E3616
 pub const WETH: Address = address("0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2");
 pub const USDC: Address = address("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48");
 pub const USDT: Address = address("0xdAC17F958D2ee523a2206206994597C13D831ec7");
-pub const DAI: Address  = address("0x6B175474E89094C44Da98b954EedeAC495271d0F");
+pub const DAI: Address = address("0x6B175474E89094C44Da98b954EedeAC495271d0F");
 pub const LUSD: Address = address("0x5f98805A4E8be255a32880FDeC7F6728C6568bA0");
 pub const FRAX: Address = address("0x853d955aCEf822Db058eb8505911ED77F175b99e");
 pub const WBTC: Address = address("0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599");
@@ -46,9 +44,8 @@ pub const WBTC: Address = address("0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599");
 pub const QUOTE_TOKENS: [Address; 3] = [USDC, USDT, WETH];
 
 /// Stablecoins pegged 1:1 to USD.
-pub static STABLECOINS: LazyLock<HashSet<Address>> = LazyLock::new(|| {
-    [USDC, USDT, DAI, LUSD, FRAX].into_iter().collect()
-});
+pub static STABLECOINS: LazyLock<HashSet<Address>> =
+    LazyLock::new(|| [USDC, USDT, DAI, LUSD, FRAX].into_iter().collect());
 
 /// Wrapped-asset parity map: wrapped -> underlying `AssetId` equivalent.
 /// For pricing, these resolve to the underlying asset's price.
@@ -96,14 +93,14 @@ pub static KNOWN_DECIMALS: LazyLock<HashMap<Address, u8>> = LazyLock::new(|| {
 // Function selectors
 // ---------------------------------------------------------------------------
 
-pub const SEL_GET_RESERVES: [u8; 4]       = [0x09, 0x02, 0xf1, 0xac]; // getReserves()
-pub const SEL_TOKEN0: [u8; 4]             = [0x0d, 0xfe, 0x16, 0x81]; // token0()
-pub const SEL_TOKEN1: [u8; 4]             = [0xd2, 0x12, 0x20, 0xa7]; // token1()
-pub const SEL_SLOT0: [u8; 4]              = [0x38, 0x50, 0xc7, 0xbd]; // slot0()
-pub const SEL_OBSERVE: [u8; 4]            = [0x88, 0x3b, 0xde, 0xf5]; // observe(uint32[])
-pub const SEL_DECIMALS: [u8; 4]           = [0x31, 0x3c, 0xe5, 0x67]; // decimals()
-pub const SEL_LIQUIDITY: [u8; 4]          = [0x1a, 0x68, 0x65, 0x02]; // liquidity()
-pub const SEL_LATEST_ROUND_DATA: [u8; 4]  = [0xfe, 0xaf, 0x96, 0x8c]; // latestRoundData()
+pub const SEL_GET_RESERVES: [u8; 4] = [0x09, 0x02, 0xf1, 0xac]; // getReserves()
+pub const SEL_TOKEN0: [u8; 4] = [0x0d, 0xfe, 0x16, 0x81]; // token0()
+pub const SEL_TOKEN1: [u8; 4] = [0xd2, 0x12, 0x20, 0xa7]; // token1()
+pub const SEL_SLOT0: [u8; 4] = [0x38, 0x50, 0xc7, 0xbd]; // slot0()
+pub const SEL_OBSERVE: [u8; 4] = [0x88, 0x3b, 0xde, 0xf5]; // observe(uint32[])
+pub const SEL_DECIMALS: [u8; 4] = [0x31, 0x3c, 0xe5, 0x67]; // decimals()
+pub const SEL_LIQUIDITY: [u8; 4] = [0x1a, 0x68, 0x65, 0x02]; // liquidity()
+pub const SEL_LATEST_ROUND_DATA: [u8; 4] = [0xfe, 0xaf, 0x96, 0x8c]; // latestRoundData()
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -116,7 +113,11 @@ const fn address(hex_str: &str) -> Address {
 
 const fn hex_to_20(s: &str) -> [u8; 20] {
     let b = s.as_bytes();
-    let start = if b.len() > 2 && b[0] == b'0' && b[1] == b'x' { 2 } else { 0 };
+    let start = if b.len() > 2 && b[0] == b'0' && b[1] == b'x' {
+        2
+    } else {
+        0
+    };
     let mut out = [0u8; 20];
     let mut i = 0;
     while i < 20 {
