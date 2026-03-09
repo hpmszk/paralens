@@ -206,12 +206,8 @@ async fn main() -> anyhow::Result<()> {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
     })?;
 
-    let url =
-        std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
-    let client = Client::builder()
-        .url(&url)
-        .api_token(api_token)
-        .build()?;
+    let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    let client = Client::builder().url(&url).api_token(api_token).build()?;
 
     let mut args = std::env::args().skip(1);
     let mut per_address = DEFAULT_PER_ADDRESS;
@@ -259,11 +255,8 @@ async fn main() -> anyhow::Result<()> {
     for ta in TEST_ADDRESSES {
         eprintln!("\n--- {} ({})", ta.label, ta.address);
 
-        let query = wallet_enrichment_query(
-            vec![ta.address.to_string()],
-            from_block,
-            Some(to_block),
-        )?;
+        let query =
+            wallet_enrichment_query(vec![ta.address.to_string()], from_block, Some(to_block))?;
 
         let response = match client.get(&query).await {
             Ok(r) => r,
@@ -323,7 +316,11 @@ async fn main() -> anyhow::Result<()> {
             all_entries.push(FixtureEntry {
                 address_label: ta.label.to_string(),
                 address: ta.address.to_string(),
-                expected_strategies: ta.expected_strategies.iter().map(|s| s.to_string()).collect(),
+                expected_strategies: ta
+                    .expected_strategies
+                    .iter()
+                    .map(|s| s.to_string())
+                    .collect(),
                 tx: raw_to_replay(&raw),
             });
             count += 1;

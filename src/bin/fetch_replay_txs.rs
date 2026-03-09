@@ -74,22 +74,30 @@ fn raw_to_replay(raw: &RawTransaction) -> ReplayTxOut {
         effective_gas_price: u256_hex(&raw.effective_gas_price),
         base_fee: raw.base_fee.as_ref().map(u256_hex),
         status: raw.status,
-        logs: raw.logs.iter().map(|l| ReplayLogOut {
-            address: to_hex_20(&l.address.0),
-            topics: l.topics.iter().map(|t| to_hex_32(t)).collect(),
-            data: format!("0x{}", hex::encode(&l.data)),
-            log_index: l.log_index,
-        }).collect(),
-        traces: raw.traces.iter().map(|t| ReplayTraceOut {
-            from: to_hex_20(&t.from.0),
-            to: t.to.as_ref().map(|a| to_hex_20(&a.0)),
-            value: u256_hex(&t.value),
-            trace_address: t.trace_address.clone(),
-            error: t.error.clone(),
-            trace_type: t.trace_type.clone(),
-            call_type: t.call_type.clone(),
-            created_address: t.created_address.as_ref().map(|a| to_hex_20(&a.0)),
-        }).collect(),
+        logs: raw
+            .logs
+            .iter()
+            .map(|l| ReplayLogOut {
+                address: to_hex_20(&l.address.0),
+                topics: l.topics.iter().map(|t| to_hex_32(t)).collect(),
+                data: format!("0x{}", hex::encode(&l.data)),
+                log_index: l.log_index,
+            })
+            .collect(),
+        traces: raw
+            .traces
+            .iter()
+            .map(|t| ReplayTraceOut {
+                from: to_hex_20(&t.from.0),
+                to: t.to.as_ref().map(|a| to_hex_20(&a.0)),
+                value: u256_hex(&t.value),
+                trace_address: t.trace_address.clone(),
+                error: t.error.clone(),
+                trace_type: t.trace_type.clone(),
+                call_type: t.call_type.clone(),
+                created_address: t.created_address.as_ref().map(|a| to_hex_20(&a.0)),
+            })
+            .collect(),
     }
 }
 
@@ -101,7 +109,8 @@ async fn main() -> anyhow::Result<()> {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
     })?;
 
-    let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| "https://eth-traces.hypersync.xyz".to_string());
+    let url = std::env::var("HYPERSYNC_URL")
+        .unwrap_or_else(|_| "https://eth-traces.hypersync.xyz".to_string());
     let client = hypersync_client::Client::builder()
         .url(&url)
         .api_token(api_token)
