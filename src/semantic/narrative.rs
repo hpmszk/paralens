@@ -131,9 +131,9 @@ fn infer_funding_strategy(
 
     // Borrow origin: Mint to initiator, RoundTripSameAsset primitive, or pairwise (some other address has negative net in this asset = lent out).
     let has_lender_in_asset = |asset: AssetId| {
-        flow.per_address_asset.iter().any(|((addr, a), entry)| {
-            *addr != initiator && *a == asset && entry.net < I256::ZERO
-        })
+        flow.per_address_asset
+            .iter()
+            .any(|((addr, a), entry)| *addr != initiator && *a == asset && entry.net < I256::ZERO)
     };
     let with_borrow_origin: Vec<_> = round_trip_assets
         .into_iter()
@@ -151,9 +151,7 @@ fn infer_funding_strategy(
     let dominant = if with_borrow_origin.len() == 1 {
         with_borrow_origin.into_iter().next()
     } else {
-        with_borrow_origin
-            .into_iter()
-            .max_by_key(|(_, b, _)| *b)
+        with_borrow_origin.into_iter().max_by_key(|(_, b, _)| *b)
     };
     match dominant {
         Some((asset, gross_in, gross_out)) => {
@@ -329,12 +327,14 @@ fn infer_core_strategy(
         if route.is_empty() {
             return false;
         }
-        let as_input: std::collections::HashSet<_> =
-            route.iter().map(|s| s.input_asset).collect();
+        let as_input: std::collections::HashSet<_> = route.iter().map(|s| s.input_asset).collect();
         let as_output: std::collections::HashSet<_> =
             route.iter().map(|s| s.output_asset).collect();
         for &a in as_input.intersection(&as_output) {
-            let net = initiator_nets.and_then(|m| m.get(&a)).copied().unwrap_or(I256::ZERO);
+            let net = initiator_nets
+                .and_then(|m| m.get(&a))
+                .copied()
+                .unwrap_or(I256::ZERO);
             if net > I256::ZERO {
                 return true;
             }
@@ -356,10 +356,16 @@ fn infer_core_strategy(
     let initiator_net_positive = initiator_nets
         .map(|m| m.values().any(|n| *n > I256::ZERO))
         .unwrap_or(false);
-    let initiator_exchanges = primitives.iter().filter(|p| {
-        p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&ctx.initiator)
-    }).count();
-    let global_exchanges = primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).count();
+    let initiator_exchanges = primitives
+        .iter()
+        .filter(|p| {
+            p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&ctx.initiator)
+        })
+        .count();
+    let global_exchanges = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .count();
     let is_relay = initiator_exchanges == 0 && global_exchanges >= 2;
     if burn_from_other && initiator_net_positive && !is_relay {
         return CoreStrategy::Liquidation;
@@ -376,10 +382,9 @@ fn infer_core_strategy(
         return CoreStrategy::MultiHopTrade;
     }
 
-    let mint_to_initiator = primitives.iter().any(|p| {
-        p.kind == PrimitiveKind::Mint
-            && p.involved_addresses.contains(&ctx.initiator)
-    });
+    let mint_to_initiator = primitives
+        .iter()
+        .any(|p| p.kind == PrimitiveKind::Mint && p.involved_addresses.contains(&ctx.initiator));
     let burn_from_initiator = primitives
         .iter()
         .any(|p| p.kind == PrimitiveKind::Burn && p.involved_addresses.contains(&ctx.initiator));
@@ -397,12 +402,12 @@ fn infer_core_strategy(
         return CoreStrategy::RepayOnly;
     }
 
-    let has_outflow = primitives.iter().any(|p| {
-        p.kind == PrimitiveKind::SingleAssetOutflow || p.kind == PrimitiveKind::Exchange
-    });
-    let has_inflow = primitives.iter().any(|p| {
-        p.kind == PrimitiveKind::SingleAssetInflow || p.kind == PrimitiveKind::Exchange
-    });
+    let has_outflow = primitives
+        .iter()
+        .any(|p| p.kind == PrimitiveKind::SingleAssetOutflow || p.kind == PrimitiveKind::Exchange);
+    let has_inflow = primitives
+        .iter()
+        .any(|p| p.kind == PrimitiveKind::SingleAssetInflow || p.kind == PrimitiveKind::Exchange);
     if exchange_count == 0 && (has_outflow || has_inflow) {
         return CoreStrategy::TransferOnly;
     }

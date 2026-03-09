@@ -17,19 +17,20 @@ pub use economic::{
     initiator_has_round_trip, initiator_net_near_zero, BurnEvent, EconomicContext,
     EconomicStrategyDetector, MintEvent,
 };
-pub use strategy::{classify_semantic, classify_semantic_with_context, token_deltas_by_address};
-pub use summary::build_economic_summary;
 pub use narrative::build_economic_narrative;
 pub use narrative_types::{
     CapitalModel, CoreStrategy, EconomicNarrative, FundingStrategy, NarrativeSupplyEffect,
     ProfitSummary, RouteStep, StrategyDimensions,
 };
+pub use scorer::{
+    ActivatedStrategy, ClassificationConfidence, CompositeComplexity, GateDecision, ScorerConfig,
+    SignalResult, SignalTier, StrategyEvidenceBreakdown, StrategyResult, StrategyScore,
+    StrategyScorer,
+};
+pub use signals::{CapitalSource, ProtocolSemanticEvidence, ScoringContext};
+pub use strategy::{classify_semantic, classify_semantic_with_context, token_deltas_by_address};
+pub use summary::build_economic_summary;
 pub use types::{
     CapitalSourceKind, CounterpartyRole, DebtLifecycle, EconomicMeta, EconomicSummary,
     LiquidityInteraction, MarketInteraction, SemanticClassification, SemanticStrategy,
 };
-pub use scorer::{
-    ActivatedStrategy, CompositeComplexity, GateDecision, ScorerConfig, SignalResult, SignalTier,
-    StrategyResult, StrategyScore, StrategyScorer,
-};
-pub use signals::{CapitalSource, ScoringContext};

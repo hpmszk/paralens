@@ -55,10 +55,7 @@ fn token_deltas_by_address(flow: &FlowState) -> HashMap<Address, HashMap<AssetId
         if entry.net == I256::ZERO {
             continue;
         }
-        by_addr
-            .entry(*addr)
-            .or_default()
-            .insert(*asset, entry.net);
+        by_addr.entry(*addr).or_default().insert(*asset, entry.net);
     }
     by_addr
 }
@@ -94,10 +91,10 @@ pub fn build_economic_context<'a>(
                 .iter()
                 .filter(|addr| **addr != Address::ZERO)
                 .filter_map(|&addr| {
-                    p.involved_assets.first().copied().map(|asset| BurnEvent {
-                        from: addr,
-                        asset,
-                    })
+                    p.involved_assets
+                        .first()
+                        .copied()
+                        .map(|asset| BurnEvent { from: addr, asset })
                 })
         })
         .collect();
@@ -157,7 +154,11 @@ pub fn capital_cycle(ctx: &EconomicContext<'_>) -> bool {
 pub fn cycle_assets(ctx: &EconomicContext<'_>) -> Vec<AssetId> {
     use std::collections::HashSet;
     let mut assets: HashSet<AssetId> = HashSet::new();
-    for p in ctx.primitives.iter().filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset) {
+    for p in ctx
+        .primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::RoundTripSameAsset)
+    {
         if p.involved_addresses.contains(&ctx.initiator) {
             for a in &p.involved_assets {
                 assets.insert(*a);
@@ -260,8 +261,16 @@ impl EconomicStrategyDetector for LiquidationDetector {
             .primitives
             .iter()
             .filter(|p| p.kind == PrimitiveKind::Burn)
-            .any(|p| p.involved_addresses.first().map_or(false, |a| *a != ctx.initiator));
-        let global_exchanges = ctx.primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).count();
+            .any(|p| {
+                p.involved_addresses
+                    .first()
+                    .map_or(false, |a| *a != ctx.initiator)
+            });
+        let global_exchanges = ctx
+            .primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::Exchange)
+            .count();
         let is_relay = initiator_exchange_count(ctx) == 0 && global_exchanges >= 2;
         if burn_from_other && initiator_net_positive && !is_relay {
             return Some(SemanticStrategy::Liquidation);
@@ -276,19 +285,30 @@ struct FlashLoanLiquidationDetector;
 impl EconomicStrategyDetector for FlashLoanLiquidationDetector {
     fn detect(&self, ctx: &EconomicContext<'_>) -> Option<SemanticStrategy> {
         let has_mint = ctx.primitives.iter().any(|p| p.kind == PrimitiveKind::Mint);
-        let has_exchange = ctx.primitives.iter().any(|p| p.kind == PrimitiveKind::Exchange);
+        let has_exchange = ctx
+            .primitives
+            .iter()
+            .any(|p| p.kind == PrimitiveKind::Exchange);
         let has_burn = ctx.primitives.iter().any(|p| p.kind == PrimitiveKind::Burn);
         let burn_from_non_initiator = ctx
             .primitives
             .iter()
             .filter(|p| p.kind == PrimitiveKind::Burn)
-            .any(|p| p.involved_addresses.first().map_or(false, |a| *a != ctx.initiator));
+            .any(|p| {
+                p.involved_addresses
+                    .first()
+                    .map_or(false, |a| *a != ctx.initiator)
+            });
         let initiator_positive = ctx
             .token_deltas
             .get(&ctx.initiator)
             .map(|n| n.values().any(|v| *v > I256::ZERO))
             .unwrap_or(false);
-        let global_exchanges = ctx.primitives.iter().filter(|p| p.kind == PrimitiveKind::Exchange).count();
+        let global_exchanges = ctx
+            .primitives
+            .iter()
+            .filter(|p| p.kind == PrimitiveKind::Exchange)
+            .count();
         let is_relay = initiator_exchange_count(ctx) == 0 && global_exchanges >= 2;
         if initiator_has_round_trip(ctx)
             && has_mint
@@ -339,11 +359,13 @@ impl EconomicStrategyDetector for FlashLoanLeverageDetector {
             Some(n) => n,
             None => return None,
         };
-        let initiator_positive_in = |asset: &AssetId| initiator_net.get(asset).map_or(false, |n| *n > I256::ZERO);
+        let initiator_positive_in =
+            |asset: &AssetId| initiator_net.get(asset).map_or(false, |n| *n > I256::ZERO);
         let initiator_negative_in_some = initiator_net.values().any(|n| *n < I256::ZERO);
-        let mint_to_initiator_with_positive = ctx.mints.iter().any(|m| {
-            m.recipient == ctx.initiator && initiator_positive_in(&m.asset)
-        });
+        let mint_to_initiator_with_positive = ctx
+            .mints
+            .iter()
+            .any(|m| m.recipient == ctx.initiator && initiator_positive_in(&m.asset));
         if mint_to_initiator_with_positive && initiator_negative_in_some {
             return Some(SemanticStrategy::FlashLoanLeverage);
         }
@@ -466,7 +488,8 @@ impl EconomicStrategyDetector for WrapDetector {
             return None;
         }
         let initiator_negative_in_one = initiator_net.values().any(|n| *n < I256::ZERO);
-        let only_positive_is_minted = positive_assets.len() == 1 && minted_to_initiator.contains(&positive_assets[0]);
+        let only_positive_is_minted =
+            positive_assets.len() == 1 && minted_to_initiator.contains(&positive_assets[0]);
         let exactly_two_assets = initiator_net.len() == 2;
         if initiator_negative_in_one && only_positive_is_minted && exactly_two_assets {
             return Some(SemanticStrategy::Wrap);
@@ -484,11 +507,13 @@ impl EconomicStrategyDetector for BorrowDetector {
             Some(n) => n,
             None => return None,
         };
-        let initiator_positive_in = |asset: &AssetId| initiator_net.get(asset).map_or(false, |n| *n > I256::ZERO);
+        let initiator_positive_in =
+            |asset: &AssetId| initiator_net.get(asset).map_or(false, |n| *n > I256::ZERO);
         let initiator_negative_in_some_other = initiator_net.values().any(|n| *n < I256::ZERO);
-        let mint_to_initiator_with_positive = ctx.mints.iter().any(|m| {
-            m.recipient == ctx.initiator && initiator_positive_in(&m.asset)
-        });
+        let mint_to_initiator_with_positive = ctx
+            .mints
+            .iter()
+            .any(|m| m.recipient == ctx.initiator && initiator_positive_in(&m.asset));
         if mint_to_initiator_with_positive && initiator_negative_in_some_other {
             return Some(SemanticStrategy::Borrow);
         }
@@ -522,10 +547,7 @@ impl EconomicStrategyDetector for UnwrapDetector {
 struct RepayDetector;
 impl EconomicStrategyDetector for RepayDetector {
     fn detect(&self, ctx: &EconomicContext<'_>) -> Option<SemanticStrategy> {
-        let burn_from_initiator = ctx
-            .burns
-            .iter()
-            .any(|b| b.from == ctx.initiator);
+        let burn_from_initiator = ctx.burns.iter().any(|b| b.from == ctx.initiator);
         if burn_from_initiator {
             return Some(SemanticStrategy::Repay);
         }
@@ -576,10 +598,7 @@ impl EconomicStrategyDetector for LiquidityProvisionDetector {
 struct LiquidityRemovalDetector;
 impl EconomicStrategyDetector for LiquidityRemovalDetector {
     fn detect(&self, ctx: &EconomicContext<'_>) -> Option<SemanticStrategy> {
-        let burn_from_initiator = ctx
-            .burns
-            .iter()
-            .any(|b| b.from == ctx.initiator);
+        let burn_from_initiator = ctx.burns.iter().any(|b| b.from == ctx.initiator);
         let has_outflow = ctx.primitives.iter().any(|p| {
             matches!(
                 p.kind,
