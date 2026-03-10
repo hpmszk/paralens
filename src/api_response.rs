@@ -1,0 +1,634 @@
+//! Transaction Intelligence API response shape.
+//!
+//! Single DTO that the API exposes to the frontend. Built from pipeline outputs only;
+//! no extra logs or debug fields.
+
+use serde::Serialize;
+
+use crate::engine::{AssetId, ExecutionOutcome, GasAccounting, Primitive, Transfer};
+use crate::pnl::derived::{compute_derived, DerivedMetrics};
+use crate::pnl::types::TransactionPnL;
+use crate::semantic::SemanticClassification;
+use crate::stratergy_topology::TransactionClass;
+use alloy_primitives::Address;
+
+fn addr_hex(a: &Address) -> String {
+    format!("0x{}", hex::encode(a.as_slice()))
+}
+
+fn asset_id_str(a: &AssetId) -> String {
+    match a {
+        AssetId::NativeEth => "ETH".to_string(),
+        AssetId::Erc20(addr) => format!("0x{}", hex::encode(addr.as_slice())),
+        AssetId::Nft(addr, id) => {
+            format!("0x{}#{}", hex::encode(addr.as_slice()), id)
+        }
+        AssetId::Erc1155(addr, id) => {
+            format!("0x{}#{}", hex::encode(addr.as_slice()), id)
+        }
+    }
+}
+
+fn u256_str(u: &alloy_primitives::U256) -> String {
+    u.to_string()
+}
+
+fn i256_str(i: &alloy_primitives::I256) -> String {
+    i.to_string()
+}
+
+// ---------------------------------------------------------------------------
+// Overview & classification
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct ClassificationDto {
+    pub class: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub topology: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outcome: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub supply: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct OverviewDto {
+    pub tx_hash: String,
+    pub status: String,
+    pub block_number: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub block_timestamp: Option<u64>,
+    pub classification: ClassificationDto,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub short_description: Option<String>,
+}
+
+// ---------------------------------------------------------------------------
+// Strategy & semantic
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct ActivatedStrategyDto {
+    pub strategy: String,
+    pub score: i32,
+    pub activation_strength: i32,
+}
+
+#[derive(Serialize)]
+pub struct StrategyScoreDto {
+    pub strategy: String,
+    pub score: i32,
+    pub threshold: u32,
+    pub activation_strength: i32,
+    pub eligible: bool,
+}
+
+#[derive(Serialize)]
+pub struct StrategyResultDto {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub primary: Option<ActivatedStrategyDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub runner_up: Option<ActivatedStrategyDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub runner_up_margin: Option<i32>,
+    pub composite: bool,
+    pub composite_complexity: String,
+    pub hybrid: bool,
+    pub ambiguous: bool,
+    pub confidence: String,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub ambiguity_reasons: Vec<String>,
+    pub all_scores: Vec<StrategyScoreDto>,
+}
+
+#[derive(Serialize)]
+pub struct EconomicMetaDto {
+    pub capital_source: String,
+    pub debt_lifecycle: String,
+    pub market_interaction: String,
+    pub liquidity_interaction: String,
+}
+
+#[derive(Serialize)]
+pub struct SemanticDto {
+    pub primary_primitive: String,
+    pub initiator: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub strategy: Option<String>,
+    pub confidence: String,
+    pub strategy_result: StrategyResultDto,
+    pub economic_meta: EconomicMetaDto,
+}
+
+// ---------------------------------------------------------------------------
+// Economic narrative & summary
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct RouteStepDto {
+    pub input_asset: String,
+    pub output_asset: String,
+}
+
+#[derive(Serialize)]
+pub struct ProfitItemDto {
+    pub asset: String,
+    pub amount: String,
+}
+
+#[derive(Serialize)]
+pub struct CapitalModelDto {
+    pub borrowed_capital: bool,
+    pub external_capital_required: bool,
+    pub atomic_closure: bool,
+}
+
+#[derive(Serialize)]
+pub struct EconomicNarrativeDto {
+    pub core_strategy: String,
+    pub funding_strategy: String,
+    pub capital_model: CapitalModelDto,
+    pub supply_effect: String,
+    pub route: Vec<RouteStepDto>,
+    pub profit: Vec<ProfitItemDto>,
+}
+
+#[derive(Serialize)]
+pub struct CounterpartyRoleDto {
+    pub address: String,
+    pub role: String,
+}
+
+#[derive(Serialize)]
+pub struct EconomicSummaryDto {
+    pub capital_cycle: bool,
+    pub value_conserved: bool,
+    pub counterparty_roles: Vec<CounterpartyRoleDto>,
+    pub initiator_net_delta_count: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub primary_recipient: Option<String>,
+}
+
+// ---------------------------------------------------------------------------
+// Parties, flow, gas, transfers, primitives, execution graph
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct PartiesDto {
+    pub initiator: String,
+    pub counterparties: Vec<String>,
+}
+
+#[derive(Serialize)]
+pub struct FlowEntryDto {
+    pub address: String,
+    pub asset: String,
+    pub gross_in: String,
+    pub gross_out: String,
+    pub net: String,
+}
+
+#[derive(Serialize)]
+pub struct FlowDto {
+    pub conserved: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub conservation_warnings: Vec<String>,
+    pub per_address_asset: Vec<FlowEntryDto>,
+}
+
+#[derive(Serialize)]
+pub struct GasDto {
+    pub gas_used: String,
+    pub effective_gas_price_gwei: f64,
+    pub miner_reward_wei: String,
+    pub burned_base_fee_wei: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gas_cost_usd: Option<f64>,
+}
+
+#[derive(Serialize)]
+pub struct TransferDto {
+    pub from: String,
+    pub to: String,
+    pub asset: String,
+    pub amount: String,
+    pub execution_index: u32,
+}
+
+#[derive(Serialize)]
+pub struct PrimitiveDto {
+    pub kind: String,
+    pub transfer_refs: Vec<usize>,
+    pub involved_address_count: usize,
+    pub involved_assets: Vec<String>,
+}
+
+#[derive(Serialize)]
+pub struct ExecutionGraphDto {
+    pub component_count: usize,
+    pub largest_component_size: usize,
+    pub has_cycle: bool,
+}
+
+// ---------------------------------------------------------------------------
+// PnL (optional)
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct AssetPnLDto {
+    pub asset: String,
+    pub net_amount: String,
+    pub decimals: u8,
+    pub price_used: f64,
+    pub usd_value: f64,
+    pub valuation_method: String,
+    pub price_source: String,
+    pub confidence: f64,
+}
+
+#[derive(Serialize)]
+pub struct PnlDto {
+    pub block_number: u64,
+    pub block_timestamp: u64,
+    pub net_balance_change_usd: f64,
+    pub realized_pnl_usd: f64,
+    pub unrealized_pnl_usd: f64,
+    pub gas_cost_usd: f64,
+    pub flash_loan_fees_usd: f64,
+    pub contains_open_exposure: bool,
+    pub contains_new_debt: bool,
+    pub valuation_confidence_score: f64,
+    pub valuation_confidence_tier: String,
+    pub per_asset_net: Vec<AssetPnLDto>,
+}
+
+// ---------------------------------------------------------------------------
+// Derived (optional)
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct ProfitAssetDto {
+    pub asset: String,
+    pub amount_usd: f64,
+}
+
+#[derive(Serialize)]
+pub struct DerivedDto {
+    pub net_pnl_after_gas_usd: f64,
+    pub profitable_after_gas: bool,
+    pub gas_efficiency_ratio: f64,
+    pub total_cost_usd: f64,
+    pub net_after_all_costs_usd: f64,
+    pub capital_deployed_usd: f64,
+    pub roi_decimal: f64,
+    pub risk_flags: Vec<String>,
+    pub atomic_closure: bool,
+    pub funding_type: String,
+    pub short_description: String,
+    pub complexity_tier: String,
+    pub hop_count: u32,
+    pub composite: bool,
+    pub hybrid: bool,
+    pub ambiguous: bool,
+    pub route_path: String,
+    pub profit_by_asset_usd: Vec<ProfitAssetDto>,
+    pub execution_summary: String,
+}
+
+// ---------------------------------------------------------------------------
+// Root response
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct TransactionIntelligenceResponse {
+    pub overview: OverviewDto,
+    pub semantic: SemanticDto,
+    pub economic_narrative: EconomicNarrativeDto,
+    pub economic_summary: EconomicSummaryDto,
+    pub parties: PartiesDto,
+    pub flow: FlowDto,
+    pub gas: GasDto,
+    pub transfers: Vec<TransferDto>,
+    pub primitives: Vec<PrimitiveDto>,
+    pub execution_graph: ExecutionGraphDto,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pnl: Option<PnlDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub derived: Option<DerivedDto>,
+}
+
+// ---------------------------------------------------------------------------
+// Builder
+// ---------------------------------------------------------------------------
+
+fn classification_dto(class: &TransactionClass) -> ClassificationDto {
+    match class {
+        TransactionClass::EconomicStrategy(s) => ClassificationDto {
+            class: "EconomicStrategy".to_string(),
+            topology: Some(format!("{:?}", s.topology)),
+            outcome: Some(format!("{:?}", s.outcome)),
+            supply: Some(format!("{:?}", s.supply)),
+        },
+        TransactionClass::SystemOperation(_k) => ClassificationDto {
+            class: "SystemOperation".to_string(),
+            topology: None,
+            outcome: None,
+            supply: None,
+        },
+    }
+}
+
+fn strategy_result_dto(semantic: &SemanticClassification) -> StrategyResultDto {
+    let sr = &semantic.strategy_result;
+    let mut sorted: Vec<_> = sr.activated.iter().collect();
+    sorted.sort_by(|a, b| b.activation_strength.cmp(&a.activation_strength));
+    let primary = sr.primary.as_ref().map(|a| ActivatedStrategyDto {
+        strategy: format!("{:?}", a.strategy),
+        score: a.score,
+        activation_strength: a.activation_strength,
+    });
+    let (runner_up, runner_up_margin) = sorted.get(1).map(|a| {
+        let margin = sorted[0].activation_strength - a.activation_strength;
+        (
+            Some(ActivatedStrategyDto {
+                strategy: format!("{:?}", a.strategy),
+                score: a.score,
+                activation_strength: a.activation_strength,
+            }),
+            Some(margin),
+        )
+    }).unwrap_or((None, None));
+    let all_scores: Vec<StrategyScoreDto> = sr
+        .all_scores
+        .iter()
+        .map(|s| StrategyScoreDto {
+            strategy: format!("{:?}", s.strategy),
+            score: s.score,
+            threshold: s.threshold,
+            activation_strength: s.activation_strength,
+            eligible: s.eligible,
+        })
+        .collect();
+    StrategyResultDto {
+        primary,
+        runner_up,
+        runner_up_margin,
+        composite: sr.composite,
+        composite_complexity: format!("{:?}", sr.composite_complexity),
+        hybrid: sr.hybrid,
+        ambiguous: sr.ambiguous,
+        confidence: format!("{:?}", sr.confidence),
+        ambiguity_reasons: sr.ambiguity_reasons.iter().map(|s| (*s).to_string()).collect(),
+        all_scores,
+    }
+}
+
+fn derived_dto_from_metrics(d: &DerivedMetrics) -> DerivedDto {
+    DerivedDto {
+        net_pnl_after_gas_usd: d.net_pnl_after_gas_usd,
+        profitable_after_gas: d.profitable_after_gas,
+        gas_efficiency_ratio: d.gas_efficiency_ratio,
+        total_cost_usd: d.total_cost_usd,
+        net_after_all_costs_usd: d.net_after_all_costs_usd,
+        capital_deployed_usd: d.capital_deployed_usd,
+        roi_decimal: d.roi_decimal,
+        risk_flags: d.risk_flags.clone(),
+        atomic_closure: d.atomic_closure,
+        funding_type: d.funding_type.clone(),
+        short_description: d.short_description.clone(),
+        complexity_tier: format!("{}", d.complexity_tier),
+        hop_count: d.hop_count,
+        composite: d.composite,
+        hybrid: d.hybrid,
+        ambiguous: d.ambiguous,
+        route_path: d.route_path.clone(),
+        profit_by_asset_usd: d
+            .profit_by_asset_usd
+            .iter()
+            .map(|p| ProfitAssetDto {
+                asset: asset_id_str(&p.asset),
+                amount_usd: p.amount_usd,
+            })
+            .collect(),
+        execution_summary: d.execution_summary.clone(),
+    }
+}
+
+fn funding_strategy_string(f: &crate::FundingStrategy) -> String {
+    match f {
+        crate::FundingStrategy::None => "None".to_string(),
+        crate::FundingStrategy::PreFunded => "PreFunded".to_string(),
+        crate::FundingStrategy::FlashLoan { asset, borrowed, repaid, fee } => {
+            format!("FlashLoan(asset={}, borrowed={}, repaid={}, fee={})", asset_id_str(asset), borrowed, repaid, fee)
+        }
+        crate::FundingStrategy::Mixed => "Mixed".to_string(),
+    }
+}
+
+/// Build the full API response from pipeline outputs.
+pub fn build_response(
+    tx_hash: &str,
+    outcome: &ExecutionOutcome,
+    gas: &GasAccounting,
+    transfers: &[Transfer],
+    flow: &crate::engine::FlowState,
+    primitives: &[Primitive],
+    semantic: &SemanticClassification,
+    class: &TransactionClass,
+    block_timestamp: Option<u64>,
+    pnl: Option<&TransactionPnL>,
+    raw_block_number: u64,
+) -> TransactionIntelligenceResponse {
+    let status = match outcome {
+        ExecutionOutcome::Success { .. } => "Success",
+        ExecutionOutcome::Reverted { .. } => "Reverted",
+    };
+
+    let derived_dto = pnl.map(|p| {
+        let d = compute_derived(p, semantic, gas, outcome);
+        derived_dto_from_metrics(&d)
+    });
+    let overview = OverviewDto {
+        tx_hash: tx_hash.to_string(),
+        status: status.to_string(),
+        block_number: raw_block_number,
+        block_timestamp: block_timestamp.or_else(|| pnl.map(|p| p.block_timestamp)),
+        classification: classification_dto(class),
+        short_description: derived_dto.as_ref().map(|d| d.short_description.clone()),
+    };
+
+    let semantic_dto = SemanticDto {
+        primary_primitive: format!("{:?}", semantic.primitive),
+        initiator: addr_hex(&semantic.initiator),
+        strategy: semantic.semantic_strategy.as_ref().map(|s| format!("{:?}", s)),
+        confidence: format!("{:?}", semantic.decision_confidence),
+        strategy_result: strategy_result_dto(semantic),
+        economic_meta: EconomicMetaDto {
+            capital_source: format!("{:?}", semantic.economic_meta.capital_source),
+            debt_lifecycle: format!("{:?}", semantic.economic_meta.debt_lifecycle),
+            market_interaction: format!("{:?}", semantic.economic_meta.market_interaction),
+            liquidity_interaction: format!("{:?}", semantic.economic_meta.liquidity_interaction),
+        },
+    };
+
+    let en = &semantic.economic_narrative;
+    let economic_narrative = EconomicNarrativeDto {
+        core_strategy: format!("{:?}", en.strategy.core_strategy),
+        funding_strategy: funding_strategy_string(&en.strategy.funding_strategy),
+        capital_model: CapitalModelDto {
+            borrowed_capital: en.strategy.capital_model.borrowed_capital,
+            external_capital_required: en.strategy.capital_model.external_capital_required,
+            atomic_closure: en.strategy.capital_model.atomic_closure,
+        },
+        supply_effect: format!("{:?}", en.strategy.supply_effect),
+        route: en
+            .route
+            .iter()
+            .map(|s| RouteStepDto {
+                input_asset: asset_id_str(&s.input_asset),
+                output_asset: asset_id_str(&s.output_asset),
+            })
+            .collect(),
+        profit: en
+            .profit
+            .iter()
+            .map(|p| ProfitItemDto {
+                asset: asset_id_str(&p.asset),
+                amount: i256_str(&p.amount),
+            })
+            .collect(),
+    };
+
+    let es = &semantic.economic_summary;
+    let economic_summary = EconomicSummaryDto {
+        capital_cycle: es.capital_cycle,
+        value_conserved: es.value_conserved,
+        counterparty_roles: es
+            .counterparty_roles
+            .iter()
+            .map(|(addr, role)| CounterpartyRoleDto {
+                address: addr_hex(addr),
+                role: format!("{:?}", role),
+            })
+            .collect(),
+        initiator_net_delta_count: es.initiator_net_delta.len(),
+        primary_recipient: es.primary_recipient.as_ref().map(addr_hex),
+    };
+
+    let parties = PartiesDto {
+        initiator: addr_hex(&semantic.initiator),
+        counterparties: semantic
+            .counterparty_addresses
+            .iter()
+            .map(addr_hex)
+            .collect(),
+    };
+
+    let mut flow_entries: Vec<FlowEntryDto> = flow
+        .per_address_asset
+        .iter()
+        .map(|((addr, asset), e)| FlowEntryDto {
+            address: addr_hex(addr),
+            asset: asset_id_str(asset),
+            gross_in: u256_str(&e.gross_in),
+            gross_out: u256_str(&e.gross_out),
+            net: i256_str(&e.net),
+        })
+        .collect();
+    flow_entries.sort_by(|a, b| a.address.cmp(&b.address).then(a.asset.cmp(&b.asset)));
+
+    let flow = FlowDto {
+        conserved: flow.conservation_warnings.is_empty(),
+        conservation_warnings: flow.conservation_warnings.clone(),
+        per_address_asset: flow_entries,
+    };
+
+    let effective_wei = gas
+        .base_fee
+        .map(|b| b.saturating_add(gas.priority_fee_per_gas))
+        .unwrap_or(gas.priority_fee_per_gas);
+    let effective_gwei = if gas.gas_used.is_zero() {
+        0.0
+    } else {
+        effective_wei.to_string().parse::<f64>().unwrap_or(0.0) / 1e9
+    };
+    let gas_dto = GasDto {
+        gas_used: gas.gas_used.to_string(),
+        effective_gas_price_gwei: effective_gwei,
+        miner_reward_wei: gas.miner_reward.to_string(),
+        burned_base_fee_wei: gas.burned_base_fee.to_string(),
+        gas_cost_usd: pnl.map(|p| p.gas_cost_usd),
+    };
+
+    let transfers_dto: Vec<TransferDto> = transfers
+        .iter()
+        .map(|t| TransferDto {
+            from: addr_hex(&t.from),
+            to: addr_hex(&t.to),
+            asset: asset_id_str(&t.asset),
+            amount: u256_str(&t.amount),
+            execution_index: t.execution_index,
+        })
+        .collect();
+
+    let primitives_dto: Vec<PrimitiveDto> = primitives
+        .iter()
+        .map(|p| PrimitiveDto {
+            kind: format!("{:?}", p.kind),
+            transfer_refs: p.transfer_refs.iter().map(|r| r.0).collect(),
+            involved_address_count: p.involved_addresses.len(),
+            involved_assets: p.involved_assets.iter().map(asset_id_str).collect(),
+        })
+        .collect();
+
+    let eg = &semantic.execution_graph;
+    let execution_graph = ExecutionGraphDto {
+        component_count: eg.component_count,
+        largest_component_size: eg.largest_component_size,
+        has_cycle: eg.has_cycle,
+    };
+
+    let pnl_dto = pnl.map(|p| PnlDto {
+        block_number: p.block_number,
+        block_timestamp: p.block_timestamp,
+        net_balance_change_usd: p.net_balance_change_usd,
+        realized_pnl_usd: p.realized_pnl_usd,
+        unrealized_pnl_usd: p.unrealized_pnl_usd,
+        gas_cost_usd: p.gas_cost_usd,
+        flash_loan_fees_usd: p.flash_loan_fees_usd,
+        contains_open_exposure: p.contains_open_exposure,
+        contains_new_debt: p.contains_new_debt,
+        valuation_confidence_score: p.valuation_confidence.score,
+        valuation_confidence_tier: format!("{:?}", p.valuation_confidence.tier),
+        per_asset_net: p
+            .per_asset_net
+            .iter()
+            .map(|a| AssetPnLDto {
+                asset: asset_id_str(&a.asset),
+                net_amount: i256_str(&a.net_amount),
+                decimals: a.decimals,
+                price_used: a.price_used,
+                usd_value: a.usd_value,
+                valuation_method: format!("{:?}", a.valuation_method),
+                price_source: format!("{:?}", a.price_source),
+                confidence: a.confidence,
+            })
+            .collect(),
+    });
+
+    TransactionIntelligenceResponse {
+        overview,
+        semantic: semantic_dto,
+        economic_narrative,
+        economic_summary,
+        parties,
+        flow,
+        gas: gas_dto,
+        transfers: transfers_dto,
+        primitives: primitives_dto,
+        execution_graph,
+        pnl: pnl_dto,
+        derived: derived_dto,
+    }
+}
