@@ -294,6 +294,10 @@ pub struct DerivedDto {
     pub route_path: String,
     pub profit_by_asset_usd: Vec<ProfitAssetDto>,
     pub execution_summary: String,
+    pub execution_result: String,
+    pub is_arbitrage_like: bool,
+    pub is_flashloan_backed: bool,
+    pub is_failed_attempt: bool,
 }
 
 // ---------------------------------------------------------------------------
@@ -412,6 +416,10 @@ fn derived_dto_from_metrics(d: &DerivedMetrics) -> DerivedDto {
             })
             .collect(),
         execution_summary: d.execution_summary.clone(),
+        execution_result: format!("{:?}", d.execution_result),
+        is_arbitrage_like: d.is_arbitrage_like,
+        is_flashloan_backed: d.is_flashloan_backed,
+        is_failed_attempt: d.is_failed_attempt,
     }
 }
 

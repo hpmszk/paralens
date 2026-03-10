@@ -5,9 +5,7 @@
 
 use crate::engine::{AssetId, ExecutionOutcome, GasAccounting};
 use crate::pnl::types::{ConfidenceTier, TransactionPnL};
-use crate::FundingStrategy;
-use crate::semantic::SemanticClassification;
-use crate::{CompositeComplexity, StrategyResult};
+use crate::{CompositeComplexity, CoreStrategy, FundingStrategy, SemanticClassification, SemanticStrategy, StrategyResult};
 use std::fmt;
 
 /// Complexity tier for derived metrics (spec: Simple | Moderate | High).
@@ -36,6 +34,24 @@ pub struct ProfitAsset {
 }
 
 /// L8 Derived metrics (Trader Analyst) — full DTO per FULL_API_SPEC.
+///
+/// This struct is the primary **Outcome (result) axis** in the `(strategy, funding, outcome)`
+/// model, built purely from:
+///
+/// - L7 valuation and `TransactionPnL` (per-asset and total PnL, gas, flash fees).
+/// - L6 semantic classification (`SemanticClassification` and its economic narrative).
+/// - Execution outcome (`ExecutionOutcome`).
+///
+/// Strategy/intent and funding are owned by `semantic` modules; `DerivedMetrics` stays
+/// registry-free and only summarizes what *actually happened economically* for API / UI.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ExecutionResult {
+    Profit,
+    Loss,
+    Neutral,
+    GasLoss,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct DerivedMetrics {
     pub net_pnl_after_gas_usd: f64,
@@ -57,6 +73,10 @@ pub struct DerivedMetrics {
     pub route_path: String,
     pub profit_by_asset_usd: Vec<ProfitAsset>,
     pub execution_summary: String,
+    pub execution_result: ExecutionResult,
+    pub is_arbitrage_like: bool,
+    pub is_flashloan_backed: bool,
+    pub is_failed_attempt: bool,
 }
 
 /// Format AssetId for human-readable route/short description (no symbol registry).
@@ -237,6 +257,20 @@ pub fn compute_derived(
         0.0
     };
 
+    let execution_result = if !outcome.is_success() {
+        ExecutionResult::Loss
+    } else if net_after_all_costs_usd > 1e-9 {
+        ExecutionResult::Profit
+    } else if net_after_all_costs_usd < -1e-9 {
+        if pnl.gas_cost_usd > 0.0 && pnl.realized_pnl_usd >= -1e-9 {
+            ExecutionResult::GasLoss
+        } else {
+            ExecutionResult::Loss
+        }
+    } else {
+        ExecutionResult::Neutral
+    };
+
     let risk_flags = build_risk_flags(outcome, pnl, sr.ambiguous);
 
     let atomic_closure = narrative.strategy.capital_model.atomic_closure;
@@ -265,6 +299,17 @@ pub fn compute_derived(
         eg.has_cycle,
     );
 
+    let is_arbitrage_like = matches!(
+        semantic.semantic_strategy,
+        Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
+    ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Arbitrage);
+    let is_flashloan_backed = matches!(
+        narrative.strategy.funding_strategy,
+        crate::FundingStrategy::FlashLoan { .. }
+    );
+    let is_failed_attempt = is_arbitrage_like
+        && matches!(execution_result, ExecutionResult::Loss | ExecutionResult::GasLoss);
+
     DerivedMetrics {
         net_pnl_after_gas_usd,
         profitable_after_gas,
@@ -285,5 +330,158 @@ pub fn compute_derived(
         route_path,
         profit_by_asset_usd,
         execution_summary,
+        execution_result,
+        is_arbitrage_like,
+        is_flashloan_backed,
+        is_failed_attempt,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::{ExecutionGraphMetadata, GasAccounting, PrimitiveKind};
+    use crate::pnl::types::{AssetNetPnL, TransactionPnL, ValuationConfidence};
+    use crate::{
+        CapitalModel, ClassificationConfidence, EconomicMeta, EconomicNarrative, LiquidityInteraction,
+        MarketInteraction, NarrativeSupplyEffect, ProfitSummary, RouteStep, SemanticStrategy,
+        StrategyClassification, StrategyDimensions, StructuralRegime, SupplyEffect, TopologyKind, OutcomeKind,
+    };
+    use alloy_primitives::{Address, I256, U256};
+
+    fn dummy_semantic(strategy: Option<SemanticStrategy>) -> SemanticClassification {
+        let initiator = Address::ZERO;
+        SemanticClassification {
+            primitive: PrimitiveKind::Exchange,
+            initiator,
+            semantic_strategy: strategy,
+            structural_profile: StrategyClassification {
+                topology: TopologyKind::MultiExchange,
+                outcome: OutcomeKind::Neutral,
+                supply: SupplyEffect::None,
+                regime: StructuralRegime::ExchangeOnly,
+            },
+            execution_graph: ExecutionGraphMetadata {
+                component_count: 1,
+                largest_component_size: 1,
+                has_cycle: true,
+            },
+            strategy_result: StrategyResult {
+                primary: None,
+                activated: Vec::new(),
+                all_scores: Vec::new(),
+                composite: false,
+                composite_complexity: CompositeComplexity::Low,
+                hybrid: false,
+                ambiguous: false,
+                confidence: ClassificationConfidence::High,
+                ambiguity_reasons: Vec::new(),
+            },
+            decision_confidence: ClassificationConfidence::High,
+            decision_ambiguous: false,
+            decision_ambiguity_reasons: Vec::new(),
+            economic_meta: EconomicMeta {
+                capital_source: crate::CapitalSourceKind::Own,
+                debt_lifecycle: crate::DebtLifecycle::None,
+                market_interaction: MarketInteraction::MultiVenue,
+                liquidity_interaction: LiquidityInteraction::None,
+            },
+            counterparty_addresses: Vec::new(),
+            economic_summary: crate::semantic::types::EconomicSummary {
+                capital_cycle: false,
+                cycle_assets: Vec::new(),
+                value_conserved: true,
+                asset_conversion_paths: Vec::new(),
+                asset_transformation: None,
+                primary_recipient: None,
+                counterparty_roles: Vec::new(),
+                initiator_net_delta: std::collections::HashMap::new(),
+                supply_changes: std::collections::HashMap::new(),
+            },
+            economic_narrative: EconomicNarrative {
+                strategy: StrategyDimensions {
+                    core_strategy: CoreStrategy::Arbitrage,
+                    funding_strategy: FundingStrategy::PreFunded,
+                    capital_model: CapitalModel {
+                        borrowed_capital: false,
+                        external_capital_required: false,
+                        atomic_closure: true,
+                    },
+                    supply_effect: NarrativeSupplyEffect::None,
+                },
+                route: vec![RouteStep {
+                    input_asset: AssetId::NativeEth,
+                    output_asset: AssetId::NativeEth,
+                }],
+                profit: vec![ProfitSummary {
+                    asset: AssetId::NativeEth,
+                    amount: I256::from_raw(U256::from(1u64)),
+                }],
+            },
+        }
+    }
+
+    fn dummy_pnl(realized: f64, gas: f64) -> TransactionPnL {
+        TransactionPnL {
+            block_number: 0,
+            block_timestamp: 0,
+            net_balance_change_usd: realized,
+            realized_pnl_usd: realized,
+            unrealized_pnl_usd: 0.0,
+            gas_cost_usd: gas,
+            flash_loan_fees_usd: 0.0,
+            contains_open_exposure: false,
+            contains_new_debt: false,
+            valuation_confidence: ValuationConfidence {
+                score: 1.0,
+                tier: ConfidenceTier::High,
+            },
+            per_asset_net: vec![AssetNetPnL {
+                asset: AssetId::NativeEth,
+                net_amount: I256::ZERO,
+                decimals: 18,
+                price_used: 1.0,
+                usd_value: realized,
+                valuation_method: crate::pnl::types::ValuationMethod::Direct,
+                price_source: crate::pnl::types::PriceSource::Anchor,
+                confidence: 1.0,
+            }],
+        }
+    }
+
+    fn zero_gas() -> GasAccounting {
+        GasAccounting {
+            gas_used: U256::ZERO,
+            base_fee: None,
+            priority_fee_per_gas: U256::ZERO,
+            miner_reward: U256::ZERO,
+            burned_base_fee: U256::ZERO,
+        }
+    }
+
+    #[test]
+    fn execution_result_profit_and_loss() {
+        let semantic = dummy_semantic(Some(crate::SemanticStrategy::Arbitrage));
+        let success = ExecutionOutcome::Success {};
+        let pnl_profit = dummy_pnl(10.0, 1.0);
+        let d_profit = compute_derived(&pnl_profit, &semantic, &zero_gas(), &success);
+        assert_eq!(d_profit.execution_result, ExecutionResult::Profit);
+
+        let pnl_loss = dummy_pnl(-1.0, 0.0);
+        let d_loss = compute_derived(&pnl_loss, &semantic, &zero_gas(), &success);
+        assert_eq!(d_loss.execution_result, ExecutionResult::Loss);
+    }
+
+    #[test]
+    fn execution_result_gas_loss_and_flags() {
+        let semantic = dummy_semantic(Some(crate::SemanticStrategy::Arbitrage));
+        let success = ExecutionOutcome::Success {};
+        // Realized ≈ 0, pure gas burn on an arbitrage attempt.
+        let pnl = dummy_pnl(0.0, 5.0);
+        let d = compute_derived(&pnl, &semantic, &zero_gas(), &success);
+        assert_eq!(d.execution_result, ExecutionResult::GasLoss);
+        assert!(d.is_arbitrage_like);
+        assert!(d.is_failed_attempt);
+        assert!(!d.is_flashloan_backed);
     }
 }
