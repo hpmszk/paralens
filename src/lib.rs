@@ -1,6 +1,7 @@
 //! Paralens: deterministic L1–L6 value-flow and semantic engine,
 //! with optional L7 valuation & PnL.
 
+pub mod api_response;
 pub mod engine;
 pub mod ingest;
 pub mod pnl;
@@ -104,6 +105,7 @@ pub use pnl::{
     PriceSource, TransactionPnL, ValuationConfidence, ValuationMethod,
 };
 
+pub use api_response::{build_response, TransactionIntelligenceResponse};
 pub use stratergy_topology::{
     classify as classify_strategy, classify_system, classify_transaction, compute_metadata,
     is_system_operation, OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime,

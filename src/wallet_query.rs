@@ -1,78 +1,66 @@
-//! Wallet query binary: fetch a transaction by hash from HyperSync, run the full pipeline, and print results.
+//! Wallet query binary: fetch a transaction by hash from HyperSync, run the full pipeline,
+//! and output the Transaction Intelligence API response as JSON.
 //!
-//! Requires `ENVIO_API_TOKEN`. Optional: `HYPERSYNC_URL` (default https://eth.hypersync.xyz).
-//! For traces-heavy use, try https://eth-traces.hypersync.xyz.
+//! Usage:
+//!   wallet_query <tx_hash>           — print only clean API JSON (for piping to jq / frontend).
+//!   wallet_query --debug <tx_hash>   — print full debug (transfers, flow, scorers, etc.) then API JSON.
 //!
-//! When `ETH_RPC_URL` is set, Layer 7 PnL is computed and printed.
+//! Requires `ENVIO_API_TOKEN`. Optional: `HYPERSYNC_URL`, `ETH_RPC_URL` (enables L7 PnL).
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    classify_transaction, ingest, query::transaction_by_hash_query, run_with_pnl,
-    run_with_semantic, CounterpartyRole, ExecutionOutcome, LayeredPriceResolver, TxContext,
+    build_response,
+    classify_transaction,
+    ingest,
+    query::transaction_by_hash_query,
+    run_with_pnl,
+    run_with_semantic,
+    CounterpartyRole,
+    ExecutionOutcome,
+    TxContext,
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
-    let _ = dotenvy::dotenv();
-    env_logger::init();
-
-    let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
-        anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
-    })?;
-
-    let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
-    let client = Client::builder().url(&url).api_token(api_token).build()?;
-
-    let tx_hash = std::env::args()
-        .nth(1)
-        .unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
-
-    let query = transaction_by_hash_query(&tx_hash)?;
-    let response = client.get(&query).await?;
-
-    let bundle = match ingest::bundle_from_response(&response, &tx_hash) {
-        Some(b) => b,
-        None => {
-            anyhow::bail!(
-                "Transaction {} not found in response (check hash or try eth-traces.hypersync.xyz for traces)",
-                tx_hash
-            );
+fn asset_display(asset: &AssetId) -> String {
+    match asset {
+        AssetId::NativeEth => "ETH".to_string(),
+        AssetId::Erc20(a) => format!("ERC20:0x{}", hex::encode(a.as_slice())),
+        AssetId::Nft(collection, token_id) => {
+            format!("NFT:0x{}#{}", hex::encode(collection.as_slice()), token_id)
         }
-    };
-
-    let raw = ingest::raw_transaction_from_bundle(&bundle)?;
-    let is_contract_creation = raw.to.is_none();
-
-    let eth_rpc_url = std::env::var("ETH_RPC_URL").ok().filter(|u| {
-        if !u.starts_with("http://") && !u.starts_with("https://") {
-            eprintln!(
-                "WARNING: ETH_RPC_URL does not look like a valid URL (must start with http:// or https://).\n\
-                 Got: {u}\n\
-                 L7 PnL will be disabled. Set ETH_RPC_URL to a full Ethereum JSON-RPC endpoint."
-            );
-            return false;
+        AssetId::Erc1155(collection, token_id) => {
+            format!(
+                "ERC1155:0x{}#{}",
+                hex::encode(collection.as_slice()),
+                token_id
+            )
         }
-        true
-    });
+    }
+}
 
-    // Run L0-L6 (+ optional L7 if ETH_RPC_URL is set).
-    let (outcome, gas, _movements, transfers, flow, primitives, semantic, pnl) =
-        if let Some(ref rpc_url) = eth_rpc_url {
-            let resolver = LayeredPriceResolver::new(rpc_url);
-            let (o, g, m, t, f, p, s, pnl) = run_with_pnl(raw, None, &resolver).await;
-            (o, g, m, t, f, p, s, Some(pnl))
-        } else {
-            let (o, g, m, t, f, p, s) = run_with_semantic(raw, None);
-            (o, g, m, t, f, p, s, None)
-        };
+fn addr_display(addr: &alloy_primitives::Address) -> String {
+    format!("0x{}", hex::encode(addr.as_slice()))
+}
 
+#[allow(clippy::too_many_arguments)]
+fn print_debug(
+    tx_hash: &str,
+    bundle_block_number: Option<u64>,
+    outcome: &ExecutionOutcome,
+    gas: &paralens::GasAccounting,
+    transfers: &[paralens::Transfer],
+    flow: &paralens::FlowState,
+    primitives: &[paralens::Primitive],
+    semantic: &paralens::SemanticClassification,
+    class: &paralens::TransactionClass,
+    pnl: Option<&paralens::TransactionPnL>,
+) {
     println!("Tx: {}", tx_hash);
-    println!("Block: {:?}", bundle.block.number.as_ref().copied());
-    match &outcome {
+    println!("Block: {:?}", bundle_block_number);
+    match outcome {
         ExecutionOutcome::Success { .. } => println!("Status: Success"),
         ExecutionOutcome::Reverted { .. } => {
             println!("Status: Reverted");
@@ -84,7 +72,7 @@ async fn main() -> anyhow::Result<()> {
         gas.gas_used, gas.miner_reward, gas.burned_base_fee
     );
     println!("\nTransfers (L2): {}", transfers.len());
-    for t in &transfers {
+    for t in transfers {
         println!(
             "  from={:?} to={:?} asset={:?} amount={}",
             t.from, t.to, t.asset, t.amount
@@ -120,26 +108,6 @@ async fn main() -> anyhow::Result<()> {
     }
     entries.sort_by_cached_key(|((addr, asset), _)| sort_key(&addr.0, asset));
 
-    fn asset_display(asset: &AssetId) -> String {
-        match asset {
-            AssetId::NativeEth => "ETH".to_string(),
-            AssetId::Erc20(a) => format!("ERC20:0x{}", hex::encode(a.as_slice())),
-            AssetId::Nft(collection, token_id) => {
-                format!("NFT:0x{}#{}", hex::encode(collection.as_slice()), token_id)
-            }
-            AssetId::Erc1155(collection, token_id) => {
-                format!(
-                    "ERC1155:0x{}#{}",
-                    hex::encode(collection.as_slice()),
-                    token_id
-                )
-            }
-        }
-    }
-    fn addr_display(addr: &alloy_primitives::Address) -> String {
-        format!("0x{}", hex::encode(addr.as_slice()))
-    }
-
     println!("\n  ADDRESS | ASSET | INFLOW | OUTFLOW | NET");
     println!("  {}", "-".repeat(80));
     for ((addr, asset), e) in &entries {
@@ -154,7 +122,7 @@ async fn main() -> anyhow::Result<()> {
     }
 
     println!("\nPrimitives (L4): {}", primitives.len());
-    for p in &primitives {
+    for p in primitives {
         println!(
             "  {:?} | addresses={} | assets={} | transfer_refs={:?}",
             p.kind,
@@ -164,13 +132,7 @@ async fn main() -> anyhow::Result<()> {
         );
     }
 
-    let class = classify_transaction(TxContext {
-        transfers: &transfers,
-        primitives: &primitives,
-        deltas: &flow,
-        is_contract_creation,
-    });
-    match &class {
+    match class {
         paralens::TransactionClass::EconomicStrategy(s) => println!(
             "\nTransaction class: EconomicStrategy — topology={:?} outcome={:?} supply={:?}",
             s.topology, s.outcome, s.supply
@@ -182,10 +144,7 @@ async fn main() -> anyhow::Result<()> {
 
     println!("\nLayer 6 — Semantic:");
     println!("  primary_primitive: {:?}", semantic.primitive);
-    println!(
-        "  initiator: 0x{}",
-        hex::encode(semantic.initiator.as_slice())
-    );
+    println!("  initiator: {}", addr_display(&semantic.initiator));
     if let Some(s) = semantic.semantic_strategy {
         println!("  semantic_strategy: {:?}", s);
     } else {
@@ -274,7 +233,7 @@ async fn main() -> anyhow::Result<()> {
             semantic.counterparty_addresses.len()
         );
         for a in &semantic.counterparty_addresses {
-            println!("    0x{}", hex::encode(a.as_slice()));
+            println!("    {}", addr_display(a));
         }
     }
 
@@ -305,7 +264,7 @@ async fn main() -> anyhow::Result<()> {
         );
     }
     if let Some(rec) = es.primary_recipient {
-        println!("  primary_recipient: 0x{}", hex::encode(rec.as_slice()));
+        println!("  primary_recipient: {}", addr_display(&rec));
     }
     if !es.counterparty_roles.is_empty() {
         println!("  counterparty_roles: {}", es.counterparty_roles.len());
@@ -317,7 +276,7 @@ async fn main() -> anyhow::Result<()> {
                 CounterpartyRole::TokenContract => "TokenContract",
                 CounterpartyRole::Transformer => "Transformer",
             };
-            println!("    0x{} -> {}", hex::encode(addr.as_slice()), role_str);
+            println!("    {} -> {}", addr_display(addr), role_str);
         }
     }
     if !es.initiator_net_delta.is_empty() {
@@ -361,10 +320,7 @@ async fn main() -> anyhow::Result<()> {
         }
     }
 
-    // ---------------------------------------------------------------
-    // Layer 7 — PnL (only when ETH_RPC_URL is set)
-    // ---------------------------------------------------------------
-    if let Some(ref pnl) = pnl {
+    if let Some(pnl) = pnl {
         println!("\n{}", "=".repeat(80));
         println!("Layer 7 — Valuation & PnL:");
         println!("  block_number:           {}", pnl.block_number);
@@ -407,6 +363,99 @@ async fn main() -> anyhow::Result<()> {
     } else {
         println!("\n(Layer 7 PnL skipped — set ETH_RPC_URL to enable valuation)");
     }
+}
 
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    let _ = dotenvy::dotenv();
+    env_logger::init();
+
+    let args: Vec<String> = std::env::args().collect();
+    let debug = args.iter().any(|a| a == "--debug" || a == "-d");
+    let tx_hash = args
+        .iter()
+        .skip(1)
+        .find(|a| !a.starts_with('-'))
+        .cloned()
+        .unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
+
+    let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
+        anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
+    })?;
+
+    let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    let client = Client::builder().url(&url).api_token(api_token).build()?;
+
+    let query = transaction_by_hash_query(&tx_hash)?;
+    let response = client.get(&query).await?;
+
+    let bundle = match ingest::bundle_from_response(&response, &tx_hash) {
+        Some(b) => b,
+        None => {
+            anyhow::bail!(
+                "Transaction {} not found in response (check hash or try eth-traces.hypersync.xyz for traces)",
+                tx_hash
+            );
+        }
+    };
+
+    let raw = ingest::raw_transaction_from_bundle(&bundle)?;
+    let is_contract_creation = raw.to.is_none();
+    let block_number = raw.block_number;
+    let bundle_block_number = bundle.block.number.as_ref().map(|n| u64::from(*n));
+    let block_timestamp: Option<u64> = None;
+
+    let eth_rpc_url = std::env::var("ETH_RPC_URL").ok().filter(|u| {
+        u.starts_with("http://") || u.starts_with("https://")
+    });
+
+    let (outcome, gas, _movements, transfers, flow, primitives, semantic, pnl) =
+        if let Some(ref rpc_url) = eth_rpc_url {
+            let resolver = paralens::LayeredPriceResolver::new(rpc_url);
+            let (o, g, m, t, f, p, s, pnl) = run_with_pnl(raw, None, &resolver).await;
+            (o, g, m, t, f, p, s, Some(pnl))
+        } else {
+            let (o, g, m, t, f, p, s) = run_with_semantic(raw, None);
+            (o, g, m, t, f, p, s, None)
+        };
+
+    let class = classify_transaction(TxContext {
+        transfers: &transfers,
+        primitives: &primitives,
+        deltas: &flow,
+        is_contract_creation,
+    });
+
+    if debug {
+        print_debug(
+            &tx_hash,
+            bundle_block_number,
+            &outcome,
+            &gas,
+            &transfers,
+            &flow,
+            &primitives,
+            &semantic,
+            &class,
+            pnl.as_ref(),
+        );
+        println!("\n{}\n--- API OUTPUT (JSON) ---\n", "=".repeat(80));
+    }
+
+    let response_json = build_response(
+        &tx_hash,
+        &outcome,
+        &gas,
+        &transfers,
+        &flow,
+        &primitives,
+        &semantic,
+        &class,
+        block_timestamp,
+        pnl.as_ref(),
+        block_number,
+    );
+
+    println!("{}", serde_json::to_string_pretty(&response_json)?);
     Ok(())
 }
