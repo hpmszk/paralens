@@ -3,6 +3,7 @@
 //! Optional, async layer that takes L0–L6 outputs plus on-chain price data
 //! and produces `TransactionPnL`.  Never mutates lower-layer outputs.
 
+pub mod derived;
 pub mod price;
 pub mod types;
 
@@ -15,6 +16,7 @@ mod strategy_rules;
 pub use gas::u256_to_f64_18dec;
 pub use invariants::{check_invariants, InvariantViolation};
 pub use price::{LayeredPriceResolver, PriceError, PriceProvider, PriceQuote};
+pub use derived::{compute_derived, ComplexityTier, DerivedMetrics, ProfitAsset};
 pub use types::{
     AssetPnL, ConfidenceTier, PriceSource, StrategyPnLResult, TransactionPnL, ValuationConfidence,
     ValuationMethod,
