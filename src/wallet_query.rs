@@ -392,10 +392,17 @@ async fn main() -> anyhow::Result<()> {
     let bundle = match ingest::bundle_from_response(&response, &tx_hash) {
         Some(b) => b,
         None => {
-            anyhow::bail!(
-                "Transaction {} not found in response (check hash or try eth-traces.hypersync.xyz for traces)",
-                tx_hash
-            );
+            // Graceful handling for tx hashes that are not present in this Hypersync dataset
+            // (wrong chain, wrong network, very old block range, etc.). We avoid treating this
+            // as a crash and instead return a small JSON stub that callers can handle.
+            let not_found = serde_json::json!({
+                "tx_hash": tx_hash,
+                "status": "NotFound",
+                "network": url,
+                "hint": "Transaction not found in Hypersync traces. Check chain / network, or try a different endpoint."
+            });
+            println!("{}", serde_json::to_string_pretty(&not_found)?);
+            return Ok(());
         }
     };
 
