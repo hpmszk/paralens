@@ -7,7 +7,21 @@ use alloy_primitives::Address;
 use crate::engine::{AssetId, ExecutionGraphMetadata, PrimitiveKind};
 use crate::stratergy_topology::StrategyClassification;
 
-/// Behavioral classification inferred from primitive pattern + flow (Layer 6A, label-free).
+/// Behavioral **strategy (intent)** axis inferred from primitive pattern + flow (Layer 6A).
+///
+/// This is the user-facing “what was this transaction trying to do?” dimension in the
+/// `(strategy, funding, outcome)` model:
+///
+/// - Strategy (intent): `SemanticStrategy` + `CoreStrategy` (from `narrative_types`) describe
+///   the behavioral and structural pattern (Arbitrage, Liquidation, FlashLoanArbitrage, etc.).
+/// - Funding (mechanism): `FundingStrategy` + `EconomicMeta.capital_source` describe how capital
+///   was sourced (Flash, Own, Mixed) and whether it was borrowed.
+/// - Outcome (result): economic outcome is expressed at L7/L8 via PnL (`TransactionPnL`) and
+///   derived metrics (see `pnl::derived::DerivedMetrics` and the ExecutionResult-style outcome).
+///
+/// This file owns only the **strategy/intent axis**; funding and outcome live in
+/// `semantic::narrative_types`, `semantic::EconomicMeta`, `stratergy_topology::OutcomeKind`,
+/// and L7/L8 PnL/derived types.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SemanticStrategy {
     SpotTrade,
