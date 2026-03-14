@@ -201,7 +201,7 @@ pub struct FlowDto {
 pub struct GasDto {
     pub gas_used: String,
     pub effective_gas_price_gwei: f64,
-    pub miner_reward_wei: String,
+    pub proposer_reward_wei: String,
     pub burned_base_fee_wei: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gas_cost_usd: Option<f64>,
@@ -282,6 +282,8 @@ pub struct DerivedDto {
     pub net_after_all_costs_usd: f64,
     pub capital_deployed_usd: f64,
     pub roi_decimal: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub return_on_fees: Option<f64>,
     pub risk_flags: Vec<String>,
     pub atomic_closure: bool,
     pub funding_type: String,
@@ -397,6 +399,7 @@ fn derived_dto_from_metrics(d: &DerivedMetrics) -> DerivedDto {
         net_after_all_costs_usd: d.net_after_all_costs_usd,
         capital_deployed_usd: d.capital_deployed_usd,
         roi_decimal: d.roi_decimal,
+        return_on_fees: d.return_on_fees,
         risk_flags: d.risk_flags.clone(),
         atomic_closure: d.atomic_closure,
         funding_type: d.funding_type.clone(),
@@ -564,7 +567,7 @@ pub fn build_response(
     let gas_dto = GasDto {
         gas_used: gas.gas_used.to_string(),
         effective_gas_price_gwei: effective_gwei,
-        miner_reward_wei: gas.miner_reward.to_string(),
+        proposer_reward_wei: gas.proposer_reward.to_string(),
         burned_base_fee_wei: gas.burned_base_fee.to_string(),
         gas_cost_usd: pnl.map(|p| p.gas_cost_usd),
     };
