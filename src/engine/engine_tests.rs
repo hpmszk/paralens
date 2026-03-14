@@ -894,7 +894,7 @@ mod gas_metadata {
         let (_, gas, _, transfers, _flow) = run(raw, None);
         assert_eq!(gas.gas_used, U256::from(100_000u64));
         assert_eq!(
-            gas.miner_reward,
+            gas.proposer_reward,
             U256::from(100_000u64) * U256::from(20_000_000_000u64)
         );
         let burn_transfers: Vec<_> = transfers.iter().filter(|t| t.to == Address::ZERO).collect();
