@@ -4,6 +4,7 @@ use alloy_primitives::{Address, I256};
 use std::collections::HashMap;
 
 use crate::engine::{AssetId, Primitive, PrimitiveKind};
+use crate::pnl::price::constants;
 use crate::pnl::types::{AssetPnL, PriceSource, ValuationMethod};
 use crate::semantic::SemanticStrategy;
 
@@ -85,7 +86,10 @@ pub async fn value_lp_mint(
         .unwrap_or(I256::ZERO);
     let confidence = min_confidence * 0.80;
     let decimals = match lp_asset {
-        AssetId::Erc20(_) => 18, // LP tokens are almost always 18 decimals.
+        AssetId::Erc20(addr) => constants::KNOWN_DECIMALS
+            .get(addr)
+            .copied()
+            .unwrap_or(18),
         _ => 18,
     };
 
@@ -95,7 +99,7 @@ pub async fn value_lp_mint(
         decimals,
         price_used: deposited_usd, // Total USD value of all LP tokens received.
         usd_value: deposited_usd,
-        valuation_method: ValuationMethod::LpSumOfDeposits,
+        valuation_method: ValuationMethod::HistoricalCostBasisAtDeposit,
         price_source: PriceSource::LpDecomposition,
         confidence,
     })
