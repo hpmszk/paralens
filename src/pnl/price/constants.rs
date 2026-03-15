@@ -47,6 +47,18 @@ pub const QUOTE_TOKENS: [Address; 3] = [USDC, USDT, WETH];
 pub static STABLECOINS: LazyLock<HashSet<Address>> =
     LazyLock::new(|| [USDC, USDT, DAI, LUSD, FRAX].into_iter().collect());
 
+/// Liquid staking tokens pegged to ETH (for peg-pair detection).
+pub static LST_ETH: LazyLock<HashSet<Address>> = LazyLock::new(|| {
+    [
+        address("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"), // stETH
+        address("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"), // wstETH
+        address("0xae78736Cd615f374D3085123A210448E74Fc6393"), // rETH
+        address("0xBe9895146f7AF43049ca1c1AE358B0541Ea49704"), // cbETH
+    ]
+    .into_iter()
+    .collect()
+});
+
 /// Wrapped-asset parity map: wrapped -> underlying `AssetId` equivalent.
 /// For pricing, these resolve to the underlying asset's price.
 pub static WRAPPED_PARITY: LazyLock<HashMap<Address, WrappedMapping>> = LazyLock::new(|| {
