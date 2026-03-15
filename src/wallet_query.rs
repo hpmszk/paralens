@@ -68,8 +68,8 @@ fn print_debug(
         }
     }
     println!(
-        "Gas (metadata): used={} miner_reward={} burned_base_fee={}",
-        gas.gas_used, gas.miner_reward, gas.burned_base_fee
+        "Gas (metadata): used={} proposer_reward={} burned_base_fee={}",
+        gas.gas_used, gas.proposer_reward, gas.burned_base_fee
     );
     println!("\nTransfers (L2): {}", transfers.len());
     for t in transfers {
