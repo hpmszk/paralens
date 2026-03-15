@@ -1,4 +1,4 @@
-//! Token safety guards: whitelist, blacklist, and fee-on-transfer detection.
+//! Token safety guards: whitelist, blacklist, fee-on-transfer detection, and peg-pair detection.
 
 use super::constants;
 use alloy_primitives::Address;
@@ -43,4 +43,11 @@ pub fn may_be_fee_on_transfer(conservation_warnings: &[String], token: Address) 
 /// Validates that a `decimals()` return value is reasonable (0..=77).
 pub fn validate_decimals(raw: u8) -> bool {
     raw <= 77
+}
+
+/// Returns `true` when A and B form a peg pair: both stablecoins (USD-pegged) or both LSTs (ETH-pegged).
+/// Used for future PegArbitrage variant and stable/LST peg detection.
+pub fn is_peg_pair(a: Address, b: Address) -> bool {
+    (constants::STABLECOINS.contains(&a) && constants::STABLECOINS.contains(&b))
+        || (constants::LST_ETH.contains(&a) && constants::LST_ETH.contains(&b))
 }
