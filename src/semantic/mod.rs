@@ -11,6 +11,7 @@ pub mod signals;
 mod strategy;
 mod summary;
 mod types;
+pub mod counterparty;
 
 pub use economic::{
     build_economic_context, capital_cycle, cycle_assets, infer_strategy_from_economic,

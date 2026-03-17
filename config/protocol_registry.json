@@ -1,0 +1,17 @@
+{
+  "protocols": [
+    {
+      "id": "uniswap_v2",
+      "name": "Uniswap V2",
+      "category": "DexRouter",
+      "contracts": []
+    },
+    {
+      "id": "uniswap_v3",
+      "name": "Uniswap V3",
+      "category": "DexRouter",
+      "contracts": []
+    }
+  ]
+}
+
