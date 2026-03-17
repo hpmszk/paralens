@@ -67,3 +67,21 @@ pub fn is_peg_pair(a: Address, b: Address) -> bool {
         || (constants::LST_ETH.contains(&a) && constants::LST_ETH.contains(&b))
 }
 
+/// Classify a token into a high-level TokenClass using only static metadata.
+pub fn classify_token(addr: Address) -> TokenClass {
+    if constants::STABLECOINS.contains(&addr) {
+        return TokenClass::Stablecoin;
+    }
+    if constants::LST_ETH.contains(&addr) {
+        return TokenClass::Lst;
+    }
+    if constants::WRAPPED_PARITY.contains_key(&addr) {
+        return TokenClass::Wrapped;
+    }
+    if constants::KNOWN_DECIMALS.contains_key(&addr) {
+        return TokenClass::Standard;
+    }
+    TokenClass::Unknown
+}
+
+
