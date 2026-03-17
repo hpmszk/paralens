@@ -6,8 +6,10 @@ pub mod engine;
 pub mod ingest;
 pub mod pnl;
 pub mod query;
+pub mod registry;
 pub mod semantic;
 pub mod stratergy_topology;
+pub mod block_context;
 
 pub use engine::{
     classification_hash, detect_all, raw_transaction_from_hypersync,
