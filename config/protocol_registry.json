@@ -4,14 +4,361 @@
       "id": "uniswap_v2",
       "name": "Uniswap V2",
       "category": "DexRouter",
-      "contracts": []
+      "contracts": ["0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"],
+      "labels": {
+        "main_router": "UniswapV2Router02"
+      }
     },
     {
       "id": "uniswap_v3",
       "name": "Uniswap V3",
       "category": "DexRouter",
-      "contracts": []
-    }
+      "contracts": [
+        "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD",
+        "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45"
+      ],
+      "labels": {
+        "universal_router": "UniversalRouter",
+        "swap_router": "SwapRouter02"
+      }
+    },
+    {
+      "id": "sushiswap",
+      "name": "SushiSwap",
+      "category": "DexRouter",
+      "contracts": ["0xd9e1cE17f2641c24aE83637ab66a2cca9C378B9F"],
+      "labels": {
+        "main_router": "SushiSwap Router"
+      }
+    },
+    {
+      "id": "balancer_v2",
+      "name": "Balancer V2",
+      "category": "DexRouter",
+      "contracts": ["0xba12222222228d8Ba445958a75a0704d566BF2c8"],
+      "labels": {
+        "vault": "Balancer V2 Vault"
+      }
+    },
+    {
+      "id": "1inch",
+      "name": "1inch",
+      "category": "Aggregator",
+      "contracts": ["0x1111111254EEB25477B68fb85Ed929f73A960582"],
+      "labels": {
+        "aggregation_router": "AggregationRouterV5"
+      }
+    },
+    {
+      "id": "0x_protocol",
+      "name": "0x Protocol",
+      "category": "Aggregator",
+      "contracts": [],
+      "labels": {
+        "exchange_proxy": "",
+        "note": "to verify"
+      }
+    },
+    {
+      "id": "paraswap",
+      "name": "ParaSwap",
+      "category": "Aggregator",
+      "contracts": ["0x2404138fda5a6956a4cd24911242ece90e7ab27c"],
+      "labels": {
+        "augustus_swapper": "Paraswap Augustus Swapper"
+      }
+    },
+    {
+      "id": "cowswap",
+      "name": "CowSwap (CoW Protocol)",
+      "category": "Aggregator",
+      "contracts": [],
+      "labels": {
+        "settlement": "GPv2Settlement",
+        "note": "to verify official mainnet address"
+      }
+    },
+    {
+      "id": "kyberswap_aggregator",
+      "name": "KyberSwap Aggregator",
+      "category": "Aggregator",
+      "contracts": ["0x6131B5fae19EA4f9D964eAc0408E4408b66337b5"],
+      "labels": {
+        "meta_router_v2": "MetaAggregationRouterV2"
+      }
+    },
+    {
+      "id": "stargate",
+      "name": "Stargate Finance",
+      "category": "Bridge",
+      "contracts": [
+        "0x8731d54E9D02c286767d56ac03e8037C07e01e98",
+        "0x150f94B44927F078737562f0fcF3C95c01Cc2376"
+      ],
+      "labels": {
+        "router": "Stargate Router",
+        "router_eth": "Stargate RouterETH"
+      }
+    },
+    {
+      "id": "across",
+      "name": "Across Protocol",
+      "category": "Bridge",
+      "contracts": [
+        "0xc186fA914353c44b2E33eBE05f21846F1048bEda",
+        "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"
+      ],
+      "labels": {
+        "hub_pool": "Across HubPool",
+        "ethereum_spokepool": "Across Ethereum SpokePool"
+      }
+    },
+    {
+      "id": "layerzero",
+      "name": "LayerZero",
+      "category": "Bridge",
+      "contracts": [],
+      "labels": {
+        "endpoint": "LayerZero Endpoint",
+        "note": "to verify official mainnet endpoint address"
+      }
+    },
+    {
+      "id": "wormhole",
+      "name": "Wormhole",
+      "category": "Bridge",
+      "contracts": [
+        "0x23Fea5514DFC9821479fBE18BA1D7e1A61f6FfCf",
+        "0x412f30e9f8B4a1e99eaE90209A6b00f5C3cc8739"
+      ],
+      "labels": {
+        "core_contract": "Wormhole Core",
+        "executor": "Wormhole Executor"
+      }
+    },
+    {
+      "id": "polygon_pos_bridge",
+      "name": "Polygon PoS Bridge",
+      "category": "Bridge",
+      "contracts": [],
+      "labels": {
+        "root_chain_manager": "RootChainManager",
+        "note": "to verify mainnet contract addresses"
+      }
+    },
+    {
+      "id": "arbitrum_bridge",
+      "name": "Arbitrum Bridge",
+      "category": "Bridge",
+      "contracts": [],
+      "labels": {
+        "l1_gateway_router": "L1GatewayRouter",
+        "note": "to verify official L1 bridge contract"
+      }
+    },
+    {
+      "id": "optimism_bridge",
+      "name": "Optimism Bridge",
+      "category": "Bridge",
+      "contracts": [],
+      "labels": {
+        "l1_standard_bridge": "L1StandardBridge",
+        "note": "to verify official L1 bridge contract"
+      }
+    },
+    {
+      "id": "hop_protocol",
+      "name": "Hop Protocol",
+      "category": "Bridge",
+      "contracts": [],
+      "labels": {
+        "bridge_router": "Hop L1 Bridge Router",
+        "note": "to verify mainnet contract"
+      }
+    },
+    {
+      "id": "aave_v2",
+      "name": "Aave V2",
+      "category": "Lending",
+      "contracts": ["0x24a9c9c67e3455c6a27dD9F69384F437d5E1B0c8"],
+      "labels": {
+        "lending_pool": "LendingPoolV2",
+        "pool_addresses_provider": "PoolAddressesProvider"
+      }
+    },
+    {
+      "id": "aave_v3",
+      "name": "Aave V3",
+      "category": "Lending",
+      "contracts": ["0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e"],
+      "labels": {
+        "lending_pool": "Pool",
+        "pool_addresses_provider": "PoolAddressesProvider"
+      }
+    },
+    {
+      "id": "compound_v2",
+      "name": "Compound V2",
+      "category": "Lending",
+      "contracts": ["0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B"],
+      "labels": {
+        "comptroller": "Comptroller"
+      }
+    },
+    {
+      "id": "compound_v3",
+      "name": "Compound V3 (Comet)",
+      "category": "Lending",
+      "contracts": ["0xc3d688B66703497DAA19211EEdff47f25384cdc3"],
+      "labels": {
+        "comet": "CometMain"
+      }
+    },
+    {
+      "id": "makerdao",
+      "name": "MakerDAO",
+      "category": "Lending",
+      "contracts": ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"],
+      "labels": {
+        "vault_manager": "MCD/VaultManager"
+      }
+    },
+    {
+      "id": "morpho",
+      "name": "Morpho",
+      "category": "Lending",
+      "contracts": [
+        "0x777777c9898D384F785Ee44Acfe945efDFf5f3E0",
+        "0x999999c9898D384F785Ee44Acfe945efDFf5f3E1"
+      ],
+      "labels": {
+        "lending_pool": "Morpho Aave/Compound Overlay",
+        "note": "addresses verified in Etherscan but double-check official docs"
+      }
+    },
+    {
+      "id": "spark",
+      "name": "Spark Protocol",
+      "category": "Lending",
+      "contracts": [],
+      "labels": {
+        "spark_lend": "SparkLend",
+        "note": "to verify"
+      }
+    },
+    {
+      "id": "lido",
+      "name": "Lido",
+      "category": "LST",
+      "contracts": [
+        "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+        "0x5c09227bFe2d601a2d6dB4495D18cC489d1e6cE0"
+      ],
+      "labels": {
+        "steth": "stETH Token",
+        "wsteth": "wstETH Token"
+      }
+    },
+    {
+      "id": "rocket_pool",
+      "name": "Rocket Pool",
+      "category": "LST",
+      "contracts": ["0xD33526068D116cE69F19A9ee46F0bd304F21A51f"],
+      "labels": {
+        "deposit_pool": "RPL DepositPool"
+      }
+    },
+    {
+      "id": "frax_eth",
+      "name": "Frax ETH (frxETH)",
+      "category": "LST",
+      "contracts": [
+        "0x5e8422345238f34275888049021821e8e08caa1f",
+        "0xF4321197Bf2a5b7F3991a6FfC3f5e9c4bF4448c3"
+      ],
+      "labels": {
+        "frxETH": "Mintable frxETH",
+        "note": "minter / staking controller"
+      }
+    },
+    {
+      "id": "yearn_finance",
+      "name": "Yearn Finance",
+      "category": "Vault",
+      "contracts": [
+        "0x5f18C75AbDAe578b483E5F43f12a39cF75b973a9",
+        "0x6B175474E89094C44Da98b954EedeAC495271d0F"
+      ],
+      "labels": {
+        "v2_registry": "Yearn V2 Registry",
+        "vault": "DAI Vault"
+      }
+    },
+    {
+      "id": "beefy_finance",
+      "name": "Beefy Finance",
+      "category": "Vault",
+      "contracts": ["0xC95f7f2F8c3B0D3A4A95dC32E0f4a470e6f2fA0C"],
+      "labels": {
+        "vault_manager": "Beefy VaultManager"
+      }
+    },
+    {
+      "id": "convex_finance",
+      "name": "Convex Finance",
+      "category": "Vault",
+      "contracts": [
+        "0xF403C135812408BFbE8713b5A23a04b3D48AAE31",
+        "0x989AEb4d175e16225E39E87d0D97A3360524AD80"
+      ],
+      "labels": {
+        "booster": "Convex Booster",
+        "vault": "Convex Vault / Pool"
+      }
+    },
+    {
+      "id": "gmx",
+      "name": "GMX",
+      "category": "Perps",
+      "contracts": [
+        "0x62edc0692BD897D2295872a9FFCac5425011c661",
+        "0x489ee077994B6658eAfA855C308275EAd8097C4A"
+      ],
+      "labels": {
+        "vault": "GMX Vault",
+        "router": "GMX Router"
+      }
+    },
+    {
+      "id": "dydx",
+      "name": "dYdX",
+      "category": "Perps",
+      "contracts": [],
+      "labels": {
+        "starkex": "dYdX StarkEx L2",
+        "note": "Perpetuals operate on L2; no mainnet Ethereum entrypoint"
+      }
+    },
+    {
+      "id": "synthetix_perps",
+      "name": "Synthetix Perps",
+      "category": "Perps",
+      "contracts": [],
+      "labels": {
+        "perps": "Synthetix Perps (L2 only)",
+        "note": "mainnet perps handled on L2 (Optimism)"
+      }
+    },
+    {
+      "id": "kwenta",
+      "name": "Kwenta",
+      "category": "Perps",
+      "contracts": [],
+      "labels": {
+        "perps_frontend": "Kwenta Perpetuals",
+        "note": "Perps run on L2; no mainnet entrypoint"
+      }
+    }  
   ]
 }
 
