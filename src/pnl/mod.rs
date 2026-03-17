@@ -17,17 +17,20 @@
 pub mod derived;
 pub mod price;
 pub mod types;
+pub mod execution_quality;
 
 mod flash_fees;
 pub mod gas;
 mod invariants;
 mod lp_valuation;
 mod strategy_rules;
+pub mod balance_simulation;
 
 pub use gas::u256_to_f64_18dec;
 pub use invariants::{check_invariants, InvariantViolation};
 pub use price::{LayeredPriceResolver, PriceError, PriceProvider, PriceQuote};
 pub use derived::{compute_derived, ComplexityTier, DerivedMetrics, ProfitAsset};
+pub use execution_quality::ExecutionQuality;
 pub use types::{
     AssetPnL, ConfidenceTier, PriceSource, StrategyPnLResult, TransactionPnL, ValuationConfidence,
     ValuationMethod,
