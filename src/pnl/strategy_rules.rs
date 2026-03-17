@@ -42,43 +42,38 @@ pub fn apply_strategy_rules(
         },
 
         // ---------------------------------------------------------------
-        // Arbitrage: initiator net positive minus gas.
+        // Arbitrage: realized PnL is the initiator's net USD balance change
+        // minus gas. We do NOT treat the full positive leg as profit; we
+        // respect both inflows and outflows via `net_balance_change_usd`.
         // ---------------------------------------------------------------
-        SemanticStrategy::Arbitrage => {
-            let net_positive = net_positive_usd(per_asset_net);
-            StrategyPnLResult {
-                realized_pnl_usd: net_positive - gas_cost_usd,
-                unrealized_pnl_usd: 0.0,
-                contains_open_exposure: false,
-                contains_new_debt: false,
-            }
-        }
+        SemanticStrategy::Arbitrage => StrategyPnLResult {
+            realized_pnl_usd: net_balance_change_usd - gas_cost_usd,
+            unrealized_pnl_usd: 0.0,
+            contains_open_exposure: false,
+            contains_new_debt: false,
+        },
 
         // ---------------------------------------------------------------
-        // FlashLoanArbitrage: net delta minus flash fees minus gas.
+        // FlashLoanArbitrage: initiator's net USD balance change minus
+        // flash fees minus gas.
         // ---------------------------------------------------------------
-        SemanticStrategy::FlashLoanArbitrage => {
-            let net_positive = net_positive_usd(per_asset_net);
-            StrategyPnLResult {
-                realized_pnl_usd: net_positive - flash_loan_fees_usd - gas_cost_usd,
-                unrealized_pnl_usd: 0.0,
-                contains_open_exposure: false,
-                contains_new_debt: false,
-            }
-        }
+        SemanticStrategy::FlashLoanArbitrage => StrategyPnLResult {
+            realized_pnl_usd: net_balance_change_usd - flash_loan_fees_usd - gas_cost_usd,
+            unrealized_pnl_usd: 0.0,
+            contains_open_exposure: false,
+            contains_new_debt: false,
+        },
 
         // ---------------------------------------------------------------
-        // FlashLoanLiquidation: collateral received - debt repaid - flash fees - gas.
+        // FlashLoanLiquidation: net USD balance change (collateral - debt)
+        // minus flash fees minus gas.
         // ---------------------------------------------------------------
-        SemanticStrategy::FlashLoanLiquidation => {
-            let net_positive = net_positive_usd(per_asset_net);
-            StrategyPnLResult {
-                realized_pnl_usd: net_positive - flash_loan_fees_usd - gas_cost_usd,
-                unrealized_pnl_usd: 0.0,
-                contains_open_exposure: false,
-                contains_new_debt: false,
-            }
-        }
+        SemanticStrategy::FlashLoanLiquidation => StrategyPnLResult {
+            realized_pnl_usd: net_balance_change_usd - flash_loan_fees_usd - gas_cost_usd,
+            unrealized_pnl_usd: 0.0,
+            contains_open_exposure: false,
+            contains_new_debt: false,
+        },
 
         // ---------------------------------------------------------------
         // FlashLoanLeverage: opens position, all gas.
@@ -121,17 +116,14 @@ pub fn apply_strategy_rules(
         },
 
         // ---------------------------------------------------------------
-        // Liquidation: collateral received - debt repaid - gas.
+        // Liquidation: net USD balance change (collateral - debt) minus gas.
         // ---------------------------------------------------------------
-        SemanticStrategy::Liquidation => {
-            let net_positive = net_positive_usd(per_asset_net);
-            StrategyPnLResult {
-                realized_pnl_usd: net_positive - gas_cost_usd,
-                unrealized_pnl_usd: 0.0,
-                contains_open_exposure: false,
-                contains_new_debt: false,
-            }
-        }
+        SemanticStrategy::Liquidation => StrategyPnLResult {
+            realized_pnl_usd: net_balance_change_usd - gas_cost_usd,
+            unrealized_pnl_usd: 0.0,
+            contains_open_exposure: false,
+            contains_new_debt: false,
+        },
 
         // ---------------------------------------------------------------
         // LiquidityProvision: open exposure (LP token valued via lp_valuation).
@@ -186,6 +178,7 @@ pub fn apply_strategy_rules(
 // ---------------------------------------------------------------------------
 
 /// Sum of positive USD values from priced assets (net gain).
+/// #[warn(dead_code)]
 fn net_positive_usd(per_asset_net: &[AssetPnL]) -> f64 {
     per_asset_net
         .iter()

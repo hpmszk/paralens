@@ -11,7 +11,8 @@ pub enum ValuationMethod {
     DexTwap,
     WrappedParity,
     DerivedFromPair,
-    LpSumOfDeposits,
+    /// Sum of deposited assets at deposit time — historical cost basis, not fair value (IL + fee accrual).
+    HistoricalCostBasisAtDeposit,
     IlliquidEstimate,
     Unpriced,
 }
