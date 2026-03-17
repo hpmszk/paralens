@@ -2,6 +2,17 @@
 //!
 //! Optional, async layer that takes L0–L6 outputs plus on-chain price data
 //! and produces `TransactionPnL`.  Never mutates lower-layer outputs.
+//!
+//! ## Price time alignment risk
+//!
+//! All pricing uses `price_at_block(asset, block_number)` where `block_number` is the tx's block.
+//! DEX pricing uses `eth_call(..., block_number)` which returns state **after** block N is applied
+//! (post-block state). So we price at **post-trade** state. For an arb that corrects a mispricing,
+//! we value tokens at the price **after** the arb moved the market — which can understate profit.
+//!
+//! **Policy decision:** Use a **reference_price baseline** (Chainlink, TWAP, or previous-block mid)
+//! and compute **price improvement vs reference** for both arb profit attribution and execution
+//! quality. See roadmap Phase 3.
 
 pub mod derived;
 pub mod price;

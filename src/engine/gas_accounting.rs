@@ -1,7 +1,7 @@
 //! Gas as metadata only — not part of Layer 3 flow or primitives.
 //!
 //! Gas ≠ transfer, gas ≠ primitive. Extracted from tx/block metadata.
-//! Base fee is burned; priority fee is paid to block builder (miner reward).
+//! Base fee is burned; priority fee is paid to block builder (proposer reward).
 
 use alloy_primitives::U256;
 
@@ -13,8 +13,8 @@ pub struct GasAccounting {
     pub base_fee: Option<U256>,
     /// Priority fee per gas (effective_gas_price - base_fee when base_fee is set).
     pub priority_fee_per_gas: U256,
-    /// Total paid to block builder (miner reward): gas_used * priority_fee_per_gas.
-    pub miner_reward: U256,
+    /// Total paid to block builder (proposer reward): gas_used * priority_fee_per_gas.
+    pub proposer_reward: U256,
     /// Base fee burned: gas_used * base_fee when base_fee is set, else 0.
     pub burned_base_fee: U256,
 }
@@ -31,19 +31,19 @@ impl GasAccounting {
             }
             _ => (U256::ZERO, effective_gas_price),
         };
-        let miner_reward = gas_used.saturating_mul(priority_fee_per_gas);
+        let proposer_reward = gas_used.saturating_mul(priority_fee_per_gas);
         Self {
             gas_used,
             base_fee,
             priority_fee_per_gas,
-            miner_reward,
+            proposer_reward,
             burned_base_fee,
         }
     }
 
-    /// Total cost to the gas payer: miner reward + burned base fee.
+    /// Total cost to the gas payer: proposer reward + burned base fee.
     /// Use this to adjust PnL: initiator net in NativeEth minus total_cost() for true after-gas profit.
     pub fn total_cost(&self) -> U256 {
-        self.miner_reward.saturating_add(self.burned_base_fee)
+        self.proposer_reward.saturating_add(self.burned_base_fee)
     }
 }

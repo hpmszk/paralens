@@ -351,9 +351,9 @@ impl StrategyScorer for ArbitrageScorer {
         if signals::no_initiator_exchange(ctx) {
             return GateDecision::Blocked("relay_exchange_without_initiator");
         }
-        if signals::initiator_net_positive_count(ctx) != 1 {
-            return GateDecision::Blocked("non_closing_inventory_leg");
-        }
+        // Arbitrage is a structural pattern (cycle / multi-exchange) independent of where
+        // profit ends up. Require only that the initiator participates in exchanges; let
+        // structural signals below drive activation strength.
         GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {

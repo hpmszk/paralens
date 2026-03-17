@@ -14,7 +14,7 @@ pub struct RawTransaction {
     pub gas_used: U256,
     /// Effective gas price (e.g. EIP-1559). Used for GasAccounting metadata only (gas ≠ transfer).
     pub effective_gas_price: U256,
-    /// Block base fee (EIP-1559). When set, used to split miner_reward vs burned_base_fee.
+    /// Block base fee (EIP-1559). When set, used to split proposer_reward vs burned_base_fee.
     pub base_fee: Option<U256>,
     pub status: u8,
     pub logs: Vec<RawLog>,

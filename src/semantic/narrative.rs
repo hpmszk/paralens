@@ -322,27 +322,20 @@ fn infer_core_strategy(
 ) -> CoreStrategy {
     let initiator_nets = ctx.token_deltas.get(&ctx.initiator);
 
-    // Arbitrage: route has a cycle (some asset appears as both input and output) and initiator has profit in that asset.
-    let has_route_cycle_and_profit = || {
+    // Arbitrage: route structurally forms a cycle (some asset appears as both input and
+    // output in the ordered route). This is **purely topological** and does not depend
+    // on where profit is realized or which asset holds dust at the boundary.
+    let has_route_cycle = || {
         if route.is_empty() {
             return false;
         }
         let as_input: std::collections::HashSet<_> = route.iter().map(|s| s.input_asset).collect();
         let as_output: std::collections::HashSet<_> =
             route.iter().map(|s| s.output_asset).collect();
-        for &a in as_input.intersection(&as_output) {
-            let net = initiator_nets
-                .and_then(|m| m.get(&a))
-                .copied()
-                .unwrap_or(I256::ZERO);
-            if net > I256::ZERO {
-                return true;
-            }
-        }
-        false
+        !as_input.is_disjoint(&as_output)
     };
 
-    if has_route_cycle_and_profit() {
+    if has_route_cycle() {
         return CoreStrategy::Arbitrage;
     }
 
@@ -378,6 +371,8 @@ fn infer_core_strategy(
     if exchange_count == 1 && route.len() <= 2 {
         return CoreStrategy::Swap;
     }
+    // Multi-hop trade: more than one exchange in a non-cyclic route. All cyclic
+    // multi-exchange paths are classified as Arbitrage above.
     if exchange_count > 1 && !route.is_empty() {
         return CoreStrategy::MultiHopTrade;
     }

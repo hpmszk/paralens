@@ -21,6 +21,15 @@ pub enum FundingStrategy {
 }
 
 /// Capital source and closure (borrowed, external required, atomic closure).
+///
+/// Together with `FundingStrategy` and `CoreStrategy`, this is the **funding/mechanism slice**
+/// of the `(strategy, funding, outcome)` taxonomy:
+///
+/// - `SemanticStrategy` / `CoreStrategy` → intent / structural strategy.
+/// - `FundingStrategy` / `CapitalModel` / `EconomicMeta.capital_source` → how capital is
+///   obtained and whether the tx closes atomically.
+/// - Outcome is handled separately in flow outcome (`stratergy_topology::OutcomeKind`) and
+///   economic PnL (`pnl::TransactionPnL` + `pnl::derived::DerivedMetrics`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CapitalModel {
     pub borrowed_capital: bool,
