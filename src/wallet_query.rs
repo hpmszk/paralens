@@ -432,6 +432,26 @@ async fn main() -> anyhow::Result<()> {
             (o, g, m, t, f, p, s, None)
         };
 
+    let execution_quality = if let (Some(ref p), Some(ref rpc_url)) = (pnl.as_ref(), eth_rpc_url) {
+        let resolver = paralens::LayeredPriceResolver::new(rpc_url);
+        Some(
+            paralens::compute_execution_quality_async(
+                p,
+                &transfers,
+                semantic.initiator,
+                registry.as_ref().map(|r| r as &dyn paralens::ProtocolRegistry),
+                Some(&resolver),
+                Some(&resolver),
+                block_number,
+                &primitives,
+                &semantic,
+            )
+            .await,
+        )
+    } else {
+        None
+    };
+
     let class = classify_transaction(TxContext {
         transfers: &transfers,
         primitives: &primitives,
@@ -470,6 +490,7 @@ async fn main() -> anyhow::Result<()> {
         pnl.as_ref(),
         block_number,
         reg_ref,
+        execution_quality,
     );
 
     println!("{}", serde_json::to_string_pretty(&response_json)?);

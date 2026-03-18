@@ -245,6 +245,84 @@ fn execution_quality_no_alpha() {
     assert!(eq.net_alpha_retention_pct.is_none());
 }
 
+#[test]
+fn execution_quality_reason_codes_present() {
+    let initiator = addr(1);
+    let pnl = TransactionPnL {
+        block_number: 1,
+        block_timestamp: 1000,
+        net_balance_change_usd: 100.0,
+        realized_pnl_usd: 100.0,
+        unrealized_pnl_usd: 0.0,
+        gas_cost_usd: 10.0,
+        flash_loan_fees_usd: 0.0,
+        contains_open_exposure: false,
+        contains_new_debt: false,
+        valuation_confidence: ValuationConfidence { score: 1.0, tier: ConfidenceTier::High },
+        per_asset_net: vec![AssetPnL {
+            asset: AssetId::NativeEth,
+            net_amount: I256::ZERO,
+            decimals: 18,
+            price_used: 2000.0,
+            usd_value: 100.0,
+            valuation_method: ValuationMethod::DirectOracle,
+            price_source: PriceSource::ChainlinkFeed,
+            confidence: 1.0,
+        }],
+    };
+
+    let eq = compute_execution_quality(&pnl, &[], initiator, None);
+
+    assert!(eq.reason_codes.iter().any(|r| r.contains("price_improvement")));
+    assert!(eq.reason_codes.iter().any(|r| r.contains("realized_slippage")));
+    assert!(eq.reason_codes.iter().any(|r| r.contains("gas_competitiveness")));
+}
+
+#[test]
+fn balance_simulation_no_initiator_flow() {
+    let initiator = addr(1);
+    let other = addr(2);
+    let pnl = TransactionPnL {
+        block_number: 1,
+        block_timestamp: 1000,
+        net_balance_change_usd: 0.0,
+        realized_pnl_usd: 0.0,
+        unrealized_pnl_usd: 0.0,
+        gas_cost_usd: 0.0,
+        flash_loan_fees_usd: 0.0,
+        contains_open_exposure: false,
+        contains_new_debt: false,
+        valuation_confidence: ValuationConfidence { score: 1.0, tier: ConfidenceTier::High },
+        per_asset_net: vec![AssetPnL {
+            asset: AssetId::NativeEth,
+            net_amount: I256::ZERO,
+            decimals: 18,
+            price_used: 2000.0,
+            usd_value: 0.0,
+            valuation_method: ValuationMethod::DirectOracle,
+            price_source: PriceSource::ChainlinkFeed,
+            confidence: 1.0,
+        }],
+    };
+
+    let tx_hash = [0u8; 32];
+    let transfers = vec![
+        Transfer {
+            transfer_id: movement_id(&tx_hash, 0),
+            from: other,
+            to: addr(3),
+            asset: AssetId::NativeEth,
+            amount: U256::from(1_000_000_000_000_000_000u128),
+            execution_index: 0,
+            call_depth: 0,
+        },
+    ];
+
+    let car = simulate_peak_capital_at_risk(&pnl, &transfers, initiator);
+    assert!(car.peak_capital_at_risk_usd.is_none());
+    assert_eq!(car.reason_code, Some("no_initiator_transfer_flow".to_string()));
+}
+
 // ---------------------------------------------------------------------------
 // API response enrichment test
 // ---------------------------------------------------------------------------
@@ -346,6 +424,7 @@ fn api_response_includes_protocol_enrichment() {
         None,
         0,
         Some(reg_ref),
+        None,
     );
 
     assert!(!response.parties.counterparties.is_empty());
