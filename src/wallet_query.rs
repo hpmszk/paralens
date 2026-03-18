@@ -18,6 +18,7 @@ use paralens::{
     run_with_semantic,
     CounterpartyRole,
     ExecutionOutcome,
+    JsonProtocolRegistry,
     TxContext,
 };
 
@@ -412,6 +413,11 @@ async fn main() -> anyhow::Result<()> {
     let bundle_block_number = bundle.block.number.as_ref().map(|n| u64::from(*n));
     let block_timestamp: Option<u64> = None;
 
+    let registry = JsonProtocolRegistry::load_from_path("config/protocol_registry.json").ok();
+    if let Some(ref reg) = registry {
+        log::info!("Protocol registry loaded: {} addresses", reg.address_count());
+    }
+
     let eth_rpc_url = std::env::var("ETH_RPC_URL").ok().filter(|u| {
         u.starts_with("http://") || u.starts_with("https://")
     });
@@ -449,6 +455,8 @@ async fn main() -> anyhow::Result<()> {
         println!("\n{}\n--- API OUTPUT (JSON) ---\n", "=".repeat(80));
     }
 
+    let reg_ref: Option<&dyn paralens::ProtocolRegistry> =
+        registry.as_ref().map(|r| r as &dyn paralens::ProtocolRegistry);
     let response_json = build_response(
         &tx_hash,
         &outcome,
@@ -461,6 +469,7 @@ async fn main() -> anyhow::Result<()> {
         block_timestamp,
         pnl.as_ref(),
         block_number,
+        reg_ref,
     );
 
     println!("{}", serde_json::to_string_pretty(&response_json)?);

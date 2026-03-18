@@ -1,7 +1,7 @@
 //! Protocol registry types and interfaces.
 //!
-//! JSON-backed, registry-only enrichment used at L5–L6. Registry lookups
-//! never affect L0–L4 value-flow and are safe to disable.
+//! JSON-backed, registry-only enrichment. Registry lookups never affect L0–L6
+//! value-flow or semantic classification and are safe to disable entirely.
 
 use alloy_primitives::Address;
 use serde::Deserialize;
@@ -14,7 +14,7 @@ use std::path::Path;
 pub struct ProtocolId(pub String);
 
 /// High-level category for a protocol, mirroring the roadmap spec.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ProtocolCategory {
     DexRouter,
     Aggregator,
@@ -25,33 +25,43 @@ pub enum ProtocolCategory {
     Perps,
     NftMarketplace,
     Infra,
+    CexWallet,
     Unknown,
 }
 
 impl ProtocolCategory {
     fn from_str(s: &str) -> Self {
         match s {
-            "DexRouter" => ProtocolCategory::DexRouter,
-            "Aggregator" => ProtocolCategory::Aggregator,
-            "Bridge" => ProtocolCategory::Bridge,
-            "Lending" => ProtocolCategory::Lending,
-            "LST" => ProtocolCategory::Lst,
-            "Vault" => ProtocolCategory::Vault,
-            "Perps" => ProtocolCategory::Perps,
-            "NftMarketplace" => ProtocolCategory::NftMarketplace,
-            "Infra" => ProtocolCategory::Infra,
-            _ => ProtocolCategory::Unknown,
+            "DexRouter" => Self::DexRouter,
+            "Aggregator" => Self::Aggregator,
+            "Bridge" => Self::Bridge,
+            "Lending" => Self::Lending,
+            "LST" => Self::Lst,
+            "Vault" => Self::Vault,
+            "Perps" => Self::Perps,
+            "NftMarketplace" => Self::NftMarketplace,
+            "Infra" => Self::Infra,
+            "CexWallet" => Self::CexWallet,
+            _ => Self::Unknown,
         }
     }
-}
 
-/// A protocol with a set of on-chain contracts.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Protocol {
-    pub id: ProtocolId,
-    pub name: String,
-    pub category: ProtocolCategory,
-    pub contracts: Vec<Address>,
+    /// Human-readable label for API output.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::DexRouter => "DexRouter",
+            Self::Aggregator => "Aggregator",
+            Self::Bridge => "Bridge",
+            Self::Lending => "Lending",
+            Self::Lst => "LST",
+            Self::Vault => "Vault",
+            Self::Perps => "Perps",
+            Self::NftMarketplace => "NftMarketplace",
+            Self::Infra => "Infra",
+            Self::CexWallet => "CexWallet",
+            Self::Unknown => "Unknown",
+        }
+    }
 }
 
 /// Lightweight view returned from lookups, decoupled from storage details.
@@ -60,11 +70,12 @@ pub struct ProtocolInfo {
     pub id: ProtocolId,
     pub name: String,
     pub category: ProtocolCategory,
+    /// Per-contract label from the registry (e.g. "Uniswap V3: Router 2").
+    pub contract_label: Option<String>,
 }
 
 /// Interface for any registry implementation.
-pub trait ProtocolRegistry {
-    /// Returns protocol information for a contract address, if present.
+pub trait ProtocolRegistry: Send + Sync {
     fn lookup_protocol(&self, contract: &Address) -> Option<ProtocolInfo>;
 }
 
@@ -77,6 +88,8 @@ struct JsonProtocol {
     category: String,
     #[serde(default)]
     contracts: Vec<String>,
+    #[serde(default)]
+    labels: HashMap<String, String>,
 }
 
 #[derive(Deserialize)]
@@ -90,6 +103,13 @@ pub struct JsonProtocolRegistry {
     by_address: HashMap<Address, ProtocolInfo>,
 }
 
+/// Summary statistics for validation / logging.
+pub struct RegistryStats {
+    pub protocol_count: usize,
+    pub address_count: usize,
+    pub category_counts: HashMap<ProtocolCategory, usize>,
+}
+
 impl JsonProtocolRegistry {
     /// Load registry from a JSON file at the given path.
     pub fn load_from_path<P: AsRef<Path>>(path: P) -> Result<Self, String> {
@@ -99,22 +119,49 @@ impl JsonProtocolRegistry {
             serde_json::from_str(&data).map_err(|e| format!("invalid registry JSON: {e}"))?;
 
         let mut by_address = HashMap::new();
-        for p in parsed.protocols {
+        // Build reverse label map: address_hex -> label_text.
+        for p in &parsed.protocols {
             let category = ProtocolCategory::from_str(&p.category);
             let id = ProtocolId(p.id.clone());
-            let info = ProtocolInfo {
-                id,
-                name: p.name.clone(),
-                category,
-            };
-            for addr_str in p.contracts {
+
+            let mut addr_to_label: HashMap<String, String> = HashMap::new();
+            for (label_text, addr_hex) in &p.labels {
+                addr_to_label.insert(addr_hex.to_lowercase(), label_text.clone());
+            }
+
+            for addr_str in &p.contracts {
                 if let Ok(addr) = addr_str.parse::<Address>() {
-                    by_address.insert(addr, info.clone());
+                    let contract_label = addr_to_label.get(&addr_str.to_lowercase()).cloned();
+                    let info = ProtocolInfo {
+                        id: id.clone(),
+                        name: p.name.clone(),
+                        category,
+                        contract_label,
+                    };
+                    by_address.insert(addr, info);
                 }
             }
         }
 
         Ok(JsonProtocolRegistry { by_address })
+    }
+
+    pub fn stats(&self) -> RegistryStats {
+        let mut category_counts: HashMap<ProtocolCategory, usize> = HashMap::new();
+        let mut seen_ids: std::collections::HashSet<String> = std::collections::HashSet::new();
+        for info in self.by_address.values() {
+            *category_counts.entry(info.category).or_insert(0) += 1;
+            seen_ids.insert(info.id.0.clone());
+        }
+        RegistryStats {
+            protocol_count: seen_ids.len(),
+            address_count: self.by_address.len(),
+            category_counts,
+        }
+    }
+
+    pub fn address_count(&self) -> usize {
+        self.by_address.len()
     }
 }
 
@@ -123,5 +170,4 @@ impl ProtocolRegistry for JsonProtocolRegistry {
         self.by_address.get(contract).cloned()
     }
 }
-
 

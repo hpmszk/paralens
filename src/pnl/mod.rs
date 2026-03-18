@@ -30,7 +30,8 @@ pub use gas::u256_to_f64_18dec;
 pub use invariants::{check_invariants, InvariantViolation};
 pub use price::{LayeredPriceResolver, PriceError, PriceProvider, PriceQuote};
 pub use derived::{compute_derived, ComplexityTier, DerivedMetrics, ProfitAsset};
-pub use execution_quality::ExecutionQuality;
+pub use execution_quality::{compute_execution_quality, ExecutionQuality};
+pub use balance_simulation::{simulate_peak_capital_at_risk, CapitalAtRisk};
 pub use types::{
     AssetPnL, ConfidenceTier, PriceSource, StrategyPnLResult, TransactionPnL, ValuationConfidence,
     ValuationMethod,

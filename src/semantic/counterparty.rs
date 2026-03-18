@@ -5,7 +5,7 @@
 
 use alloy_primitives::Address;
 
-use crate::registry::{ProtocolCategory, ProtocolInfo, ProtocolRegistry};
+use crate::registry::{ProtocolInfo, ProtocolRegistry};
 
 /// High-level counterparty type used for enrichment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -55,17 +55,6 @@ pub fn classify_with_registry<R: ProtocolRegistry>(
 
 /// Convenience helper to derive a coarse label for protocol category.
 pub fn protocol_category_label(info: &ProtocolInfo) -> &'static str {
-    match info.category {
-        ProtocolCategory::DexRouter => "DexRouter",
-        ProtocolCategory::Aggregator => "Aggregator",
-        ProtocolCategory::Bridge => "Bridge",
-        ProtocolCategory::Lending => "Lending",
-        ProtocolCategory::Lst => "LST",
-        ProtocolCategory::Vault => "Vault",
-        ProtocolCategory::Perps => "Perps",
-        ProtocolCategory::NftMarketplace => "NftMarketplace",
-        ProtocolCategory::Infra => "Infra",
-        ProtocolCategory::Unknown => "Unknown",
-    }
+    info.category.as_str()
 }
 

@@ -108,6 +108,7 @@ pub use pnl::{
 };
 
 pub use api_response::{build_response, TransactionIntelligenceResponse};
+pub use registry::{JsonProtocolRegistry, ProtocolCategory, ProtocolInfo, ProtocolRegistry};
 pub use stratergy_topology::{
     classify as classify_strategy, classify_system, classify_transaction, compute_metadata,
     is_system_operation, OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime,
