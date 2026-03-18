@@ -60,9 +60,7 @@ fn assert_not_eligible(scores: &[StrategyScore], st: SemanticStrategy) {
     assert!(
         !s.eligible,
         "Expected {st:?} to be ineligible, got score={}, threshold={}, gate={:?}",
-        s.score,
-        s.threshold,
-        s.gate_decision
+        s.score, s.threshold, s.gate_decision
     );
 }
 
@@ -548,7 +546,12 @@ fn unrelated_non_initiator_burn_plus_exchange_does_not_activate_liquidation_fami
         ((Address::ZERO, unrelated_debt), fe(500, 0)),
     ]);
     let prims = vec![
-        Primitive::new(PrimitiveKind::Exchange, vec![u, pool], vec![sold, bought], vec![]),
+        Primitive::new(
+            PrimitiveKind::Exchange,
+            vec![u, pool],
+            vec![sold, bought],
+            vec![],
+        ),
         Primitive::new(
             PrimitiveKind::Burn,
             vec![borrower, Address::ZERO],
@@ -581,7 +584,12 @@ fn flash_round_trip_noise_with_single_exchange_does_not_activate_flash_arb() {
             vec![flash_asset],
             vec![],
         ),
-        Primitive::new(PrimitiveKind::Exchange, vec![u, pool], vec![sold, bought], vec![]),
+        Primitive::new(
+            PrimitiveKind::Exchange,
+            vec![u, pool],
+            vec![sold, bought],
+            vec![],
+        ),
     ];
     let scores = score_all(&sctx(&flow, &prims, u)).all_scores;
     assert_not_eligible(&scores, SemanticStrategy::FlashLoanArbitrage);

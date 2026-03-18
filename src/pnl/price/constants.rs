@@ -112,7 +112,7 @@ pub static KNOWN_DECIMALS: LazyLock<HashMap<Address, u8>> = LazyLock::new(|| {
     m.insert(address("0xba100000625a3754423978a60c9317c58a424e3D"), 18); // BAL
     m.insert(address("0x111111111117dC0aa78b770fA6A738034120C302"), 18); // 1INCH
     m.insert(address("0xc00e94Cb662C3520282E6f5717214004A7f26888"), 18); // COMP
-    // Merge stablecoin decimals from JSON (JSON wins on conflict).
+                                                                         // Merge stablecoin decimals from JSON (JSON wins on conflict).
     for (addr, dec) in STABLECOIN_DECIMALS.iter() {
         m.insert(*addr, *dec);
     }
@@ -203,9 +203,9 @@ struct StablecoinEntry {
 fn load_stablecoins_json() -> (HashSet<Address>, HashMap<Address, u8>) {
     let fallback = || -> (HashSet<Address>, HashMap<Address, u8>) {
         let addrs: HashSet<Address> = [USDC, USDT, DAI, LUSD, FRAX].into_iter().collect();
-        let decs: HashMap<Address, u8> = [
-            (USDC, 6), (USDT, 6), (DAI, 18), (LUSD, 18), (FRAX, 18),
-        ].into_iter().collect();
+        let decs: HashMap<Address, u8> = [(USDC, 6), (USDT, 6), (DAI, 18), (LUSD, 18), (FRAX, 18)]
+            .into_iter()
+            .collect();
         (addrs, decs)
     };
 
@@ -216,7 +216,9 @@ fn load_stablecoins_json() -> (HashSet<Address>, HashMap<Address, u8>) {
     let parsed: StablecoinsFile = match serde_json::from_str(&data) {
         Ok(p) => p,
         Err(e) => {
-            eprintln!("warning: config/stablecoins.json parse error: {e}; using hardcoded fallback");
+            eprintln!(
+                "warning: config/stablecoins.json parse error: {e}; using hardcoded fallback"
+            );
             return fallback();
         }
     };

@@ -5,8 +5,8 @@ use super::{
     addr, assert_primitive_deltas_match_flow, default_tx_hash, flow_and_primitives, transfer,
 };
 use paralens::engine::{AssetId, PrimitiveKind};
-use paralens::{classify_semantic, StructuralRegime};
 use paralens::SemanticStrategy;
+use paralens::{classify_semantic, StructuralRegime};
 
 #[test]
 fn liquidation_contains_exchange_or_outflow() {

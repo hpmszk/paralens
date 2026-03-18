@@ -50,13 +50,20 @@ pub fn derive_execution_context(
     let mut traded_assets = Vec::new();
 
     for step in route {
-        let (amount_in, amount_out) = infer_hop_amounts(transfers, initiator, step.input_asset, step.output_asset);
+        let (amount_in, amount_out) =
+            infer_hop_amounts(transfers, initiator, step.input_asset, step.output_asset);
         if amount_in == 0 && amount_out == 0 {
             continue;
         }
 
-        let (price_in, dec_in) = price_map.get(&step.input_asset).copied().unwrap_or((0.0, 18));
-        let (price_out, _dec_out) = price_map.get(&step.output_asset).copied().unwrap_or((0.0, 18));
+        let (price_in, dec_in) = price_map
+            .get(&step.input_asset)
+            .copied()
+            .unwrap_or((0.0, 18));
+        let (price_out, _dec_out) = price_map
+            .get(&step.output_asset)
+            .copied()
+            .unwrap_or((0.0, 18));
 
         let amt_in_f64 = amount_in as f64 / 10_f64.powi(dec_in as i32);
         let notional_usd = if price_in > 0.0 {
@@ -118,7 +125,8 @@ fn infer_from_exchange_primitives(
 
         for window in assets.windows(2) {
             let (token_in, token_out) = (window[0], window[1]);
-            let (amount_in, amount_out) = infer_hop_amounts(transfers, initiator, token_in, token_out);
+            let (amount_in, amount_out) =
+                infer_hop_amounts(transfers, initiator, token_in, token_out);
             if amount_in == 0 && amount_out == 0 {
                 continue;
             }

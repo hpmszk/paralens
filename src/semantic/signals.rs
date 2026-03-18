@@ -197,14 +197,13 @@ fn build_protocol_semantic_evidence(
     let has_round_trip = structural.has_round_trip;
     let has_exchange = structural.has_exchange;
     let initiator_touched_assets: HashSet<AssetId> = initiator_deltas.keys().copied().collect();
-    let liquidation_asset_linked_to_initiator = !burned_from_non_initiator_assets
-        .is_disjoint(&initiator_touched_assets);
+    let liquidation_asset_linked_to_initiator =
+        !burned_from_non_initiator_assets.is_disjoint(&initiator_touched_assets);
     let lender_paired_flash = has_lender_paired_flash_transfer(transfers, initiator);
     // ABI/event-level evidence is not always available in this layer; keep explicit placeholder.
     let liquidation_call_detected = false;
     let debt_close_detected = burn_from_non_initiator && liquidation_asset_linked_to_initiator;
-    let collateral_seizure_detected =
-        has_exchange && structural.initiator_net_positive_count >= 1;
+    let collateral_seizure_detected = has_exchange && structural.initiator_net_positive_count >= 1;
     let liquidation_candidate =
         burn_from_non_initiator && has_exchange && liquidation_asset_linked_to_initiator;
 

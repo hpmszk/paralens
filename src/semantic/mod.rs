@@ -2,6 +2,7 @@
 //!
 //! Infers SemanticStrategy from flow + primitives + initiator only. No registry or labels.
 
+pub mod counterparty;
 mod economic;
 mod narrative;
 mod narrative_types;
@@ -11,7 +12,6 @@ pub mod signals;
 mod strategy;
 mod summary;
 mod types;
-pub mod counterparty;
 
 pub use economic::{
     build_economic_context, capital_cycle, cycle_assets, infer_strategy_from_economic,

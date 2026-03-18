@@ -51,14 +51,7 @@ pub fn compute_execution_quality(
     initiator: alloy_primitives::Address,
     registry: Option<&dyn ProtocolRegistry>,
 ) -> ExecutionQuality {
-    compute_execution_quality_inner(
-        pnl,
-        transfers,
-        initiator,
-        registry,
-        None,
-        None,
-    )
+    compute_execution_quality_inner(pnl, transfers, initiator, registry, None, None)
 }
 
 /// Compute execution quality with reference prices and pool depth (async).
@@ -79,28 +72,29 @@ pub async fn compute_execution_quality_async(
     let price_map = build_price_map(pnl);
     let ctx = derive_execution_context(transfers, primitives, semantic, &price_map);
 
-    let (price_improvement, realized_slippage, liquidity_util) = if let Some(provider) = price_provider {
-        if block_number > 1 {
-            let ref_block = block_number - 1;
-            match compute_price_metrics(
-                provider,
-                pool_depth_provider,
-                &ctx,
-                pnl,
-                ref_block,
-                block_number,
-            )
-            .await
-            {
-                Some((pi, rs, lu)) => (Some(pi), Some(rs), lu),
-                None => (None, None, None),
+    let (price_improvement, realized_slippage, liquidity_util) =
+        if let Some(provider) = price_provider {
+            if block_number > 1 {
+                let ref_block = block_number - 1;
+                match compute_price_metrics(
+                    provider,
+                    pool_depth_provider,
+                    &ctx,
+                    pnl,
+                    ref_block,
+                    block_number,
+                )
+                .await
+                {
+                    Some((pi, rs, lu)) => (Some(pi), Some(rs), lu),
+                    None => (None, None, None),
+                }
+            } else {
+                (None, None, None)
             }
         } else {
             (None, None, None)
-        }
-    } else {
-        (None, None, None)
-    };
+        };
 
     compute_execution_quality_inner(
         pnl,
@@ -249,7 +243,10 @@ async fn compute_price_metrics(
 
         let execution_price_out = amt_in * price_in / amt_out;
 
-        let ref_quote_out = provider.price_at_block(&hop.token_out, ref_block).await.ok();
+        let ref_quote_out = provider
+            .price_at_block(&hop.token_out, ref_block)
+            .await
+            .ok();
         let ref_price_out = ref_quote_out.as_ref().map(|q| q.price_usd).unwrap_or(0.0);
 
         if ref_price_out <= 0.0 {

@@ -31,18 +31,32 @@ fn addr(id: u8) -> Address {
 #[test]
 fn protocol_registry_loads_from_json() {
     let reg = JsonProtocolRegistry::load_from_path("config/protocol_registry.json");
-    assert!(reg.is_ok(), "Failed to load protocol_registry.json: {:?}", reg.err());
+    assert!(
+        reg.is_ok(),
+        "Failed to load protocol_registry.json: {:?}",
+        reg.err()
+    );
     let reg = reg.unwrap();
     let stats = reg.stats();
-    assert!(stats.protocol_count > 50, "Expected >50 protocols, got {}", stats.protocol_count);
-    assert!(stats.address_count > 200, "Expected >200 addresses, got {}", stats.address_count);
+    assert!(
+        stats.protocol_count > 50,
+        "Expected >50 protocols, got {}",
+        stats.protocol_count
+    );
+    assert!(
+        stats.address_count > 200,
+        "Expected >200 addresses, got {}",
+        stats.address_count
+    );
 }
 
 #[test]
 fn protocol_registry_lookup_known_address() {
     let reg = JsonProtocolRegistry::load_from_path("config/protocol_registry.json").unwrap();
     // Uniswap V3 SwapRouter02: 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45
-    let uniswap_router: Address = "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45".parse().unwrap();
+    let uniswap_router: Address = "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45"
+        .parse()
+        .unwrap();
     let info = reg.lookup_protocol(&uniswap_router);
     assert!(info.is_some(), "Expected Uniswap router to be in registry");
     let info = info.unwrap();
@@ -61,11 +75,16 @@ fn protocol_registry_unknown_address_returns_none() {
 fn protocol_registry_labels_populated() {
     let reg = JsonProtocolRegistry::load_from_path("config/protocol_registry.json").unwrap();
     // 1inch Aggregation Router V6
-    let inch: Address = "0x111111125421ca6dc452d289314280a0f8842a65".parse().unwrap();
+    let inch: Address = "0x111111125421ca6dc452d289314280a0f8842a65"
+        .parse()
+        .unwrap();
     let info = reg.lookup_protocol(&inch);
     assert!(info.is_some());
     let info = info.unwrap();
-    assert!(info.contract_label.is_some(), "Expected contract label from labels map");
+    assert!(
+        info.contract_label.is_some(),
+        "Expected contract label from labels map"
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -74,23 +93,39 @@ fn protocol_registry_labels_populated() {
 
 #[test]
 fn stablecoins_loaded_from_json() {
-    use paralens::pnl::price::constants::{STABLECOINS, KNOWN_DECIMALS, STABLECOIN_CONFIDENCE};
+    use paralens::pnl::price::constants::{KNOWN_DECIMALS, STABLECOINS, STABLECOIN_CONFIDENCE};
 
     // USDC should be in the set.
-    let usdc: Address = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48".parse().unwrap();
-    assert!(STABLECOINS.contains(&usdc), "USDC should be in stablecoins set");
+    let usdc: Address = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+        .parse()
+        .unwrap();
+    assert!(
+        STABLECOINS.contains(&usdc),
+        "USDC should be in stablecoins set"
+    );
 
     // GHO is in the JSON but not in the old hardcoded set.
-    let gho: Address = "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f".parse().unwrap();
-    assert!(STABLECOINS.contains(&gho), "GHO should be in stablecoins set from JSON");
+    let gho: Address = "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f"
+        .parse()
+        .unwrap();
+    assert!(
+        STABLECOINS.contains(&gho),
+        "GHO should be in stablecoins set from JSON"
+    );
 
     // Decimals from JSON should be merged into KNOWN_DECIMALS.
     assert_eq!(KNOWN_DECIMALS.get(&usdc), Some(&6));
     assert_eq!(KNOWN_DECIMALS.get(&gho), Some(&18));
 
     // Confidence should be < 1.0.
-    assert!(STABLECOIN_CONFIDENCE < 1.0, "Stablecoin confidence should be < 1.0");
-    assert!(STABLECOIN_CONFIDENCE > 0.5, "Stablecoin confidence should be > 0.5");
+    assert!(
+        STABLECOIN_CONFIDENCE < 1.0,
+        "Stablecoin confidence should be < 1.0"
+    );
+    assert!(
+        STABLECOIN_CONFIDENCE > 0.5,
+        "Stablecoin confidence should be > 0.5"
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -103,12 +138,18 @@ fn dummy_pnl_with_assets(assets: Vec<(AssetId, f64, u8)>) -> TransactionPnL {
         block_timestamp: 1000,
         net_balance_change_usd: 0.0,
         realized_pnl_usd: 0.0,
+        execution_pnl_usd: 0.0,
         unrealized_pnl_usd: 0.0,
+        execution_capital_deployed_usd: 0.0,
+        is_closed_cycle: false,
         gas_cost_usd: 0.0,
         flash_loan_fees_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
-        valuation_confidence: ValuationConfidence { score: 1.0, tier: ConfidenceTier::High },
+        valuation_confidence: ValuationConfidence {
+            score: 1.0,
+            tier: ConfidenceTier::High,
+        },
         per_asset_net: assets
             .into_iter()
             .map(|(asset, price, dec)| AssetPnL {
@@ -156,7 +197,10 @@ fn balance_simulation_simple_outflow_then_inflow() {
     let car = simulate_peak_capital_at_risk(&pnl, &transfers, initiator);
     assert!(car.peak_capital_at_risk_usd.is_some());
     let peak = car.peak_capital_at_risk_usd.unwrap();
-    assert!(peak > 1900.0 && peak < 2100.0, "Expected ~$2000, got {peak}");
+    assert!(
+        peak > 1900.0 && peak < 2100.0,
+        "Expected ~$2000, got {peak}"
+    );
 }
 
 #[test]
@@ -167,12 +211,18 @@ fn balance_simulation_no_priced_assets() {
         block_timestamp: 1000,
         net_balance_change_usd: 0.0,
         realized_pnl_usd: 0.0,
+        execution_pnl_usd: 0.0,
         unrealized_pnl_usd: 0.0,
+        execution_capital_deployed_usd: 0.0,
+        is_closed_cycle: false,
         gas_cost_usd: 0.0,
         flash_loan_fees_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
-        valuation_confidence: ValuationConfidence { score: 0.0, tier: ConfidenceTier::None },
+        valuation_confidence: ValuationConfidence {
+            score: 0.0,
+            tier: ConfidenceTier::None,
+        },
         per_asset_net: vec![],
     };
     let car = simulate_peak_capital_at_risk(&pnl, &[], initiator);
@@ -192,12 +242,18 @@ fn execution_quality_gas_alpha_ratio() {
         block_timestamp: 1000,
         net_balance_change_usd: 100.0,
         realized_pnl_usd: 100.0,
+        execution_pnl_usd: 100.0,
         unrealized_pnl_usd: 0.0,
+        execution_capital_deployed_usd: 0.0,
+        is_closed_cycle: false,
         gas_cost_usd: 10.0,
         flash_loan_fees_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
-        valuation_confidence: ValuationConfidence { score: 1.0, tier: ConfidenceTier::High },
+        valuation_confidence: ValuationConfidence {
+            score: 1.0,
+            tier: ConfidenceTier::High,
+        },
         per_asset_net: vec![AssetPnL {
             asset: AssetId::NativeEth,
             net_amount: I256::ZERO,
@@ -214,13 +270,22 @@ fn execution_quality_gas_alpha_ratio() {
 
     assert!(eq.gas_to_gross_alpha_ratio.is_some());
     let ratio = eq.gas_to_gross_alpha_ratio.unwrap();
-    assert!((ratio - 0.1).abs() < 1e-6, "Expected gas/alpha = 0.1, got {ratio}");
+    assert!(
+        (ratio - 0.1).abs() < 1e-6,
+        "Expected gas/alpha = 0.1, got {ratio}"
+    );
 
     assert!(eq.net_alpha_retention_pct.is_some());
     let retention = eq.net_alpha_retention_pct.unwrap();
-    assert!((retention - 90.0).abs() < 1e-6, "Expected 90% retention, got {retention}");
+    assert!(
+        (retention - 90.0).abs() < 1e-6,
+        "Expected 90% retention, got {retention}"
+    );
 
-    assert!(!eq.reason_codes.is_empty(), "Should have reason codes for missing metrics");
+    assert!(
+        !eq.reason_codes.is_empty(),
+        "Should have reason codes for missing metrics"
+    );
 }
 
 #[test]
@@ -231,12 +296,18 @@ fn execution_quality_no_alpha() {
         block_timestamp: 1000,
         net_balance_change_usd: -5.0,
         realized_pnl_usd: -5.0,
+        execution_pnl_usd: -5.0,
         unrealized_pnl_usd: 0.0,
+        execution_capital_deployed_usd: 0.0,
+        is_closed_cycle: false,
         gas_cost_usd: 5.0,
         flash_loan_fees_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
-        valuation_confidence: ValuationConfidence { score: 1.0, tier: ConfidenceTier::High },
+        valuation_confidence: ValuationConfidence {
+            score: 1.0,
+            tier: ConfidenceTier::High,
+        },
         per_asset_net: vec![],
     };
 
@@ -253,12 +324,18 @@ fn execution_quality_reason_codes_present() {
         block_timestamp: 1000,
         net_balance_change_usd: 100.0,
         realized_pnl_usd: 100.0,
+        execution_pnl_usd: 100.0,
         unrealized_pnl_usd: 0.0,
+        execution_capital_deployed_usd: 0.0,
+        is_closed_cycle: false,
         gas_cost_usd: 10.0,
         flash_loan_fees_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
-        valuation_confidence: ValuationConfidence { score: 1.0, tier: ConfidenceTier::High },
+        valuation_confidence: ValuationConfidence {
+            score: 1.0,
+            tier: ConfidenceTier::High,
+        },
         per_asset_net: vec![AssetPnL {
             asset: AssetId::NativeEth,
             net_amount: I256::ZERO,
@@ -273,9 +350,18 @@ fn execution_quality_reason_codes_present() {
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
 
-    assert!(eq.reason_codes.iter().any(|r| r.contains("price_improvement")));
-    assert!(eq.reason_codes.iter().any(|r| r.contains("realized_slippage")));
-    assert!(eq.reason_codes.iter().any(|r| r.contains("gas_competitiveness")));
+    assert!(eq
+        .reason_codes
+        .iter()
+        .any(|r| r.contains("price_improvement")));
+    assert!(eq
+        .reason_codes
+        .iter()
+        .any(|r| r.contains("realized_slippage")));
+    assert!(eq
+        .reason_codes
+        .iter()
+        .any(|r| r.contains("gas_competitiveness")));
 }
 
 #[test]
@@ -287,12 +373,18 @@ fn balance_simulation_no_initiator_flow() {
         block_timestamp: 1000,
         net_balance_change_usd: 0.0,
         realized_pnl_usd: 0.0,
+        execution_pnl_usd: 0.0,
         unrealized_pnl_usd: 0.0,
+        execution_capital_deployed_usd: 0.0,
+        is_closed_cycle: false,
         gas_cost_usd: 0.0,
         flash_loan_fees_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
-        valuation_confidence: ValuationConfidence { score: 1.0, tier: ConfidenceTier::High },
+        valuation_confidence: ValuationConfidence {
+            score: 1.0,
+            tier: ConfidenceTier::High,
+        },
         per_asset_net: vec![AssetPnL {
             asset: AssetId::NativeEth,
             net_amount: I256::ZERO,
@@ -306,21 +398,22 @@ fn balance_simulation_no_initiator_flow() {
     };
 
     let tx_hash = [0u8; 32];
-    let transfers = vec![
-        Transfer {
-            transfer_id: movement_id(&tx_hash, 0),
-            from: other,
-            to: addr(3),
-            asset: AssetId::NativeEth,
-            amount: U256::from(1_000_000_000_000_000_000u128),
-            execution_index: 0,
-            call_depth: 0,
-        },
-    ];
+    let transfers = vec![Transfer {
+        transfer_id: movement_id(&tx_hash, 0),
+        from: other,
+        to: addr(3),
+        asset: AssetId::NativeEth,
+        amount: U256::from(1_000_000_000_000_000_000u128),
+        execution_index: 0,
+        call_depth: 0,
+    }];
 
     let car = simulate_peak_capital_at_risk(&pnl, &transfers, initiator);
     assert!(car.peak_capital_at_risk_usd.is_none());
-    assert_eq!(car.reason_code, Some("no_initiator_transfer_flow".to_string()));
+    assert_eq!(
+        car.reason_code,
+        Some("no_initiator_transfer_flow".to_string())
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -333,15 +426,16 @@ fn api_response_includes_protocol_enrichment() {
     let reg_ref: &dyn ProtocolRegistry = &reg;
 
     let gas = GasAccounting::default();
-    let outcome = ExecutionOutcome::Success { gas_used: U256::ZERO };
+    let outcome = ExecutionOutcome::Success {
+        gas_used: U256::ZERO,
+    };
     let flow = FlowState {
         per_address_asset: HashMap::new(),
         flow_hash: [0u8; 32],
         conservation_warnings: Vec::new(),
     };
-    let class = paralens::TransactionClass::SystemOperation(
-        paralens::SystemOperationKind::EmptyCall,
-    );
+    let class =
+        paralens::TransactionClass::SystemOperation(paralens::SystemOperationKind::EmptyCall);
 
     let sem = paralens::SemanticClassification {
         primitive: PrimitiveKind::Unclassified,
@@ -381,9 +475,9 @@ fn api_response_includes_protocol_enrichment() {
             market_interaction: paralens::MarketInteraction::None,
             liquidity_interaction: paralens::LiquidityInteraction::None,
         },
-        counterparty_addresses: vec![
-            "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45".parse().unwrap(),
-        ],
+        counterparty_addresses: vec!["0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45"
+            .parse()
+            .unwrap()],
         economic_summary: paralens::EconomicSummary {
             capital_cycle: false,
             cycle_assets: Vec::new(),
@@ -429,7 +523,10 @@ fn api_response_includes_protocol_enrichment() {
 
     assert!(!response.parties.counterparties.is_empty());
     let cp = &response.parties.counterparties[0];
-    assert!(cp.protocol_name.is_some(), "Expected protocol name for Uniswap router");
+    assert!(
+        cp.protocol_name.is_some(),
+        "Expected protocol name for Uniswap router"
+    );
     assert_eq!(cp.protocol_name.as_deref(), Some("Uniswap V3"));
     assert_eq!(cp.protocol_category.as_deref(), Some("DexRouter"));
 }

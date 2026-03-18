@@ -16,6 +16,7 @@ pub struct InvariantViolation {
 pub fn check_invariants(
     pnl: &TransactionPnL,
     strategy: Option<SemanticStrategy>,
+    is_closed_cycle: bool,
 ) -> Vec<InvariantViolation> {
     let mut violations = Vec::new();
     let eps = 1e-6; // tolerance for f64 comparison
@@ -25,8 +26,14 @@ pub fn check_invariants(
         .iter()
         .all(|a| a.valuation_method != ValuationMethod::Unpriced);
 
-    // 1. realized_pnl_usd <= net_balance_change_usd (only meaningful when all assets priced)
-    if all_priced && pnl.realized_pnl_usd > pnl.net_balance_change_usd + eps {
+    let is_cycle_arb = is_closed_cycle
+        && matches!(
+            strategy,
+            Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
+        );
+
+    // 1. realized_pnl_usd <= net_balance_change_usd (not valid for closed-cycle arbitrage)
+    if !is_cycle_arb && all_priced && pnl.realized_pnl_usd > pnl.net_balance_change_usd + eps {
         violations.push(InvariantViolation {
             rule: "realized <= nbc",
             details: format!(
@@ -38,7 +45,7 @@ pub fn check_invariants(
 
     // 2. When no debt and no open exposure and all assets priced:
     //    realized_pnl == nbc - gas
-    if !pnl.contains_new_debt && !pnl.contains_open_exposure && all_priced {
+    if !is_cycle_arb && !pnl.contains_new_debt && !pnl.contains_open_exposure && all_priced {
         let expected = pnl.net_balance_change_usd - pnl.gas_cost_usd;
         if (pnl.realized_pnl_usd - expected).abs() > eps {
             violations.push(InvariantViolation {
@@ -75,7 +82,11 @@ pub fn check_invariants(
     //    No runtime check needed; principal cancels in FlowState.
 
     // 6. Gas always reduces PnL: realized <= nbc - gas (when all priced).
-    if all_priced && pnl.realized_pnl_usd > pnl.net_balance_change_usd - pnl.gas_cost_usd + eps {
+    //    Skip for closed-cycle arbitrage because realized is execution-based.
+    if !is_cycle_arb
+        && all_priced
+        && pnl.realized_pnl_usd > pnl.net_balance_change_usd - pnl.gas_cost_usd + eps
+    {
         violations.push(InvariantViolation {
             rule: "gas reduces pnl",
             details: format!(

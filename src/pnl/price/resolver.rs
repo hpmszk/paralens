@@ -7,12 +7,12 @@ use super::decimals::DecimalsCache;
 use super::dex_v2;
 use super::dex_v3;
 use super::eth_anchor;
+use super::pool_depth;
 use super::rpc::RpcClient;
 use super::stablecoin;
 use super::token_safety::{self, TokenSafetyVerdict};
 use super::wrapped;
-use super::pool_depth;
-use super::{build_snapshot_hash, PriceError, PoolDepthProvider, PriceProvider, PriceQuote};
+use super::{build_snapshot_hash, PoolDepthProvider, PriceError, PriceProvider, PriceQuote};
 use crate::engine::AssetId;
 use crate::pnl::types::{PriceSource, ValuationMethod};
 
