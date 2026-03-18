@@ -103,8 +103,9 @@ pub fn run_with_semantic(
 }
 
 pub use pnl::{
-    AssetPnL, ConfidenceTier, LayeredPriceResolver, PriceError, PriceProvider, PriceQuote,
-    PriceSource, TransactionPnL, ValuationConfidence, ValuationMethod,
+    compute_execution_quality_async, AssetPnL, ConfidenceTier, ExecutionQuality,
+    LayeredPriceResolver, PriceError, PriceProvider, PriceQuote, PriceSource, TransactionPnL,
+    ValuationConfidence, ValuationMethod,
 };
 
 pub use api_response::{build_response, TransactionIntelligenceResponse};

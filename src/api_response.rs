@@ -485,6 +485,9 @@ fn funding_strategy_string(f: &crate::FundingStrategy) -> String {
 ///
 /// When `registry` is provided, counterparties are enriched with protocol names,
 /// categories, and per-contract labels. The registry never affects L0–L6 outputs.
+///
+/// When `execution_quality` is `Some`, it is used directly. When `None` and `pnl` is present,
+/// execution quality is computed synchronously (without reference prices).
 pub fn build_response(
     tx_hash: &str,
     outcome: &ExecutionOutcome,
@@ -498,6 +501,7 @@ pub fn build_response(
     pnl: Option<&TransactionPnL>,
     raw_block_number: u64,
     registry: Option<&dyn ProtocolRegistry>,
+    execution_quality: Option<crate::pnl::ExecutionQuality>,
 ) -> TransactionIntelligenceResponse {
     let status = match outcome {
         ExecutionOutcome::Success { .. } => "Success",
@@ -686,12 +690,14 @@ pub fn build_response(
     });
 
     let execution_quality_dto = pnl.map(|p| {
-        let eq = crate::pnl::execution_quality::compute_execution_quality(
-            p,
-            transfers,
-            semantic.initiator,
-            registry,
-        );
+        let eq = execution_quality.unwrap_or_else(|| {
+            crate::pnl::execution_quality::compute_execution_quality(
+                p,
+                transfers,
+                semantic.initiator,
+                registry,
+            )
+        });
         ExecutionQualityDto {
             price_improvement_bps: eq.price_improvement_bps,
             realized_slippage_bps: eq.realized_slippage_bps,

@@ -39,7 +39,7 @@ pub async fn price_v2(
             continue;
         }
         let pair = pool_address::v2_pair_address(token, quote);
-        let reserves = match get_reserves(rpc, pair, block_number).await {
+        let reserves = match get_reserves_pub(rpc, pair, block_number).await {
             Ok(r) => r,
             Err(_) => continue,
         };
@@ -112,7 +112,7 @@ pub async fn price_v2(
 
 /// Call `getReserves()` on a V2 pair.
 /// Returns `(reserve0, reserve1)`.
-async fn get_reserves(
+pub async fn get_reserves_pub(
     rpc: &RpcClient,
     pair: Address,
     block_number: u64,
