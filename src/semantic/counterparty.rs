@@ -57,4 +57,3 @@ pub fn classify_with_registry<R: ProtocolRegistry>(
 pub fn protocol_category_label(info: &ProtocolInfo) -> &'static str {
     info.category.as_str()
 }
-

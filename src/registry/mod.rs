@@ -170,4 +170,3 @@ impl ProtocolRegistry for JsonProtocolRegistry {
         self.by_address.get(contract).cloned()
     }
 }
-

@@ -2,24 +2,18 @@
 //! and output the Transaction Intelligence API response as JSON.
 //!
 //! Usage:
-//!   wallet_query <tx_hash>           — print only clean API JSON (for piping to jq / frontend).
-//!   wallet_query --debug <tx_hash>   — print full debug (transfers, flow, scorers, etc.) then API JSON.
+//!   wallet_query <tx_hash>              — print product API JSON (compact, tiered).
+//!   wallet_query --view debug <tx_hash> — print full debug API JSON (internal representation).
+//!   wallet_query --debug <tx_hash>      — print debug logs then product JSON.
 //!
 //! Requires `ENVIO_API_TOKEN`. Optional: `HYPERSYNC_URL`, `ETH_RPC_URL` (enables L7 PnL).
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    build_response,
-    classify_transaction,
-    ingest,
-    query::transaction_by_hash_query,
-    run_with_pnl,
-    run_with_semantic,
-    CounterpartyRole,
-    ExecutionOutcome,
-    JsonProtocolRegistry,
-    TxContext,
+    build_product_response, build_response, classify_transaction, ingest,
+    query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
+    ExecutionOutcome, JsonProtocolRegistry, TxContext,
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
@@ -331,7 +325,13 @@ fn print_debug(
             pnl.net_balance_change_usd
         );
         println!("  realized_pnl_usd:       {:.6}", pnl.realized_pnl_usd);
+        println!("  execution_pnl_usd:      {:.6}", pnl.execution_pnl_usd);
         println!("  unrealized_pnl_usd:     {:.6}", pnl.unrealized_pnl_usd);
+        println!(
+            "  execution_capital_usd:  {:.6}",
+            pnl.execution_capital_deployed_usd
+        );
+        println!("  is_closed_cycle:        {}", pnl.is_closed_cycle);
         println!("  gas_cost_usd:           {:.6}", pnl.gas_cost_usd);
         println!("  flash_loan_fees_usd:    {:.6}", pnl.flash_loan_fees_usd);
         println!("  contains_open_exposure: {}", pnl.contains_open_exposure);
@@ -373,12 +373,50 @@ async fn main() -> anyhow::Result<()> {
 
     let args: Vec<String> = std::env::args().collect();
     let debug = args.iter().any(|a| a == "--debug" || a == "-d");
-    let tx_hash = args
-        .iter()
-        .skip(1)
-        .find(|a| !a.starts_with('-'))
-        .cloned()
-        .unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
+    let mut view: Option<&str> = None;
+    let mut tx_hash: Option<String> = None;
+    let mut i = 1usize;
+    while i < args.len() {
+        let a = args[i].as_str();
+        if a == "--view" {
+            let next = args.get(i + 1).map(|s| s.as_str());
+            // Backwards-compatible behavior:
+            // - `--view debug <hash>` (explicit)
+            // - `--view product <hash>` (explicit)
+            // - `--view <hash>` (treat as debug view, old behavior people used)
+            match next {
+                Some("debug") | Some("product") => {
+                    view = next;
+                    i += 2;
+                }
+                Some(v) if v.starts_with("0x") && v.len() == 66 => {
+                    view = Some("debug");
+                    tx_hash = Some(v.to_string());
+                    i += 2;
+                }
+                Some(v) => {
+                    // Unknown view value; default to product but don't consume tx hash here.
+                    view = Some(v);
+                    i += 2;
+                }
+                None => {
+                    // `--view` with no value => debug view
+                    view = Some("debug");
+                    i += 1;
+                }
+            }
+            continue;
+        }
+        if a.starts_with('-') {
+            i += 1;
+            continue;
+        }
+        tx_hash = Some(args[i].clone());
+        break;
+    }
+    let tx_hash = tx_hash.unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
+    let view_debug = matches!(view, Some("debug"));
+    let view_product = !view_debug; // default product
 
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
@@ -415,12 +453,15 @@ async fn main() -> anyhow::Result<()> {
 
     let registry = JsonProtocolRegistry::load_from_path("config/protocol_registry.json").ok();
     if let Some(ref reg) = registry {
-        log::info!("Protocol registry loaded: {} addresses", reg.address_count());
+        log::info!(
+            "Protocol registry loaded: {} addresses",
+            reg.address_count()
+        );
     }
 
-    let eth_rpc_url = std::env::var("ETH_RPC_URL").ok().filter(|u| {
-        u.starts_with("http://") || u.starts_with("https://")
-    });
+    let eth_rpc_url = std::env::var("ETH_RPC_URL")
+        .ok()
+        .filter(|u| u.starts_with("http://") || u.starts_with("https://"));
 
     let (outcome, gas, _movements, transfers, flow, primitives, semantic, pnl) =
         if let Some(ref rpc_url) = eth_rpc_url {
@@ -439,7 +480,9 @@ async fn main() -> anyhow::Result<()> {
                 p,
                 &transfers,
                 semantic.initiator,
-                registry.as_ref().map(|r| r as &dyn paralens::ProtocolRegistry),
+                registry
+                    .as_ref()
+                    .map(|r| r as &dyn paralens::ProtocolRegistry),
                 Some(&resolver),
                 Some(&resolver),
                 block_number,
@@ -475,24 +518,44 @@ async fn main() -> anyhow::Result<()> {
         println!("\n{}\n--- API OUTPUT (JSON) ---\n", "=".repeat(80));
     }
 
-    let reg_ref: Option<&dyn paralens::ProtocolRegistry> =
-        registry.as_ref().map(|r| r as &dyn paralens::ProtocolRegistry);
-    let response_json = build_response(
-        &tx_hash,
-        &outcome,
-        &gas,
-        &transfers,
-        &flow,
-        &primitives,
-        &semantic,
-        &class,
-        block_timestamp,
-        pnl.as_ref(),
-        block_number,
-        reg_ref,
-        execution_quality,
-    );
+    let reg_ref: Option<&dyn paralens::ProtocolRegistry> = registry
+        .as_ref()
+        .map(|r| r as &dyn paralens::ProtocolRegistry);
 
-    println!("{}", serde_json::to_string_pretty(&response_json)?);
+    if view_product {
+        let product_response = build_product_response(
+            &tx_hash,
+            &outcome,
+            &gas,
+            &transfers,
+            &flow,
+            &primitives,
+            &semantic,
+            pnl.as_ref(),
+            &class,
+            block_number,
+            block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
+            "ethereum",
+            reg_ref,
+        )?;
+        println!("{}", serde_json::to_string_pretty(&product_response)?);
+    } else {
+        let response_json = build_response(
+            &tx_hash,
+            &outcome,
+            &gas,
+            &transfers,
+            &flow,
+            &primitives,
+            &semantic,
+            &class,
+            block_timestamp,
+            pnl.as_ref(),
+            block_number,
+            reg_ref,
+            execution_quality,
+        );
+        println!("{}", serde_json::to_string_pretty(&response_json)?);
+    }
     Ok(())
 }

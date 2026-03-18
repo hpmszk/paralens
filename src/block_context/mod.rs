@@ -7,8 +7,8 @@
 //! analysis in later phases without affecting current behavior.
 
 use crate::engine::ExecutionOutcome;
-use crate::semantic::SemanticClassification;
 use crate::pnl::TransactionPnL;
+use crate::semantic::SemanticClassification;
 
 /// Minimal reference to a transaction within a block.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -38,10 +38,6 @@ pub struct BlockContextInput<'a> {
 ///
 /// STEP 1: this function is intentionally unimplemented. Any use before
 /// Phase 4 wiring would be a bug and must be made explicit.
-pub fn build_block_context<'a>(
-    _block_number: u64,
-    _txs: &[BlockContextInput<'a>],
-) -> BlockContext {
+pub fn build_block_context<'a>(_block_number: u64, _txs: &[BlockContextInput<'a>]) -> BlockContext {
     unimplemented!("build_block_context is not implemented yet (Phase 4 feature)");
 }
-

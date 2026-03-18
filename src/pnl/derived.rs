@@ -5,7 +5,10 @@
 
 use crate::engine::{AssetId, ExecutionOutcome, GasAccounting};
 use crate::pnl::types::{ConfidenceTier, TransactionPnL};
-use crate::{CompositeComplexity, CoreStrategy, FundingStrategy, SemanticClassification, SemanticStrategy, StrategyResult};
+use crate::{
+    CompositeComplexity, CoreStrategy, FundingStrategy, SemanticClassification, SemanticStrategy,
+    StrategyResult,
+};
 use std::fmt;
 
 /// Complexity tier for derived metrics (spec: Simple | Moderate | High).
@@ -143,11 +146,14 @@ fn build_risk_flags(
     if ambiguous {
         flags.push("Ambiguous strategy".to_string());
     }
-    let capital_deployed_usd: f64 = pnl
-        .per_asset_net
-        .iter()
-        .map(|a| (-a.usd_value).max(0.0))
-        .sum();
+    let capital_deployed_usd = if pnl.is_closed_cycle && pnl.execution_capital_deployed_usd > 0.0 {
+        pnl.execution_capital_deployed_usd
+    } else {
+        pnl.per_asset_net
+            .iter()
+            .map(|a| (-a.usd_value).max(0.0))
+            .sum()
+    };
     if capital_deployed_usd > 1e-12
         && pnl.gas_cost_usd / capital_deployed_usd > GAS_VS_CAPITAL_RATIO_THRESHOLD
     {
@@ -167,7 +173,11 @@ fn funding_type_string(funding: &FundingStrategy) -> String {
 }
 
 /// Complexity tier: Simple when small and not composite/hybrid; High when composite or large.
-fn complexity_tier(sr: &StrategyResult, route_len: usize, largest_component_size: usize) -> ComplexityTier {
+fn complexity_tier(
+    sr: &StrategyResult,
+    route_len: usize,
+    largest_component_size: usize,
+) -> ComplexityTier {
     let composite = sr.composite;
     let hybrid = sr.hybrid;
     let comp_complexity = sr.composite_complexity;
@@ -248,11 +258,13 @@ pub fn compute_derived(
     let route = &narrative.route;
     let eg = &semantic.execution_graph;
 
-    let net_pnl_after_gas_usd = pnl.realized_pnl_usd - pnl.gas_cost_usd;
-    let profitable_after_gas = net_pnl_after_gas_usd > 0.0;
+    // `TransactionPnL::realized_pnl_usd` is already net of gas and (when applicable)
+    // flash-loan fees. Do not subtract costs again here.
+    let net_pnl_after_gas_usd = pnl.realized_pnl_usd;
+    let profitable_after_gas = pnl.realized_pnl_usd > 0.0;
 
     let total_cost_usd = pnl.gas_cost_usd + pnl.flash_loan_fees_usd;
-    let net_after_all_costs_usd = pnl.realized_pnl_usd - total_cost_usd;
+    let net_after_all_costs_usd = pnl.realized_pnl_usd;
 
     let gross_profit = pnl.realized_pnl_usd.max(0.0);
     let gas_efficiency_ratio = if pnl.gas_cost_usd > 0.0 {
@@ -261,11 +273,25 @@ pub fn compute_derived(
         0.0
     };
 
-    let capital_deployed_usd: f64 = pnl
+    let is_arbitrage_like =
+        matches!(
+            semantic.semantic_strategy,
+            Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
+        ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Arbitrage)
+            || (eg.has_cycle && sr.ambiguous);
+    let uses_execution_capital = is_arbitrage_like && pnl.is_closed_cycle;
+
+    let balance_capital_deployed_usd: f64 = pnl
         .per_asset_net
         .iter()
         .map(|a| (-a.usd_value).max(0.0))
         .sum();
+    let capital_deployed_usd = if uses_execution_capital && pnl.execution_capital_deployed_usd > 0.0
+    {
+        pnl.execution_capital_deployed_usd
+    } else {
+        balance_capital_deployed_usd
+    };
 
     let is_flashloan_backed = matches!(
         narrative.strategy.funding_strategy,
@@ -288,16 +314,19 @@ pub fn compute_derived(
         None
     };
 
+    // Classify based on "gross alpha before costs":
+    // gross_alpha = realized + gas + flash_fees
+    let gross_alpha_before_costs_usd =
+        pnl.realized_pnl_usd + pnl.gas_cost_usd + pnl.flash_loan_fees_usd;
+
     let execution_result = if !outcome.is_success() {
         ExecutionResult::Loss
-    } else if net_after_all_costs_usd > 1e-9 {
+    } else if gross_alpha_before_costs_usd > 1e-9 {
         ExecutionResult::Profit
-    } else if net_after_all_costs_usd < -1e-9 {
-        if pnl.gas_cost_usd > 0.0 && pnl.realized_pnl_usd >= -1e-9 {
-            ExecutionResult::GasLoss
-        } else {
-            ExecutionResult::Loss
-        }
+    } else if gross_alpha_before_costs_usd < -1e-9 {
+        ExecutionResult::Loss
+    } else if pnl.realized_pnl_usd < -1e-9 {
+        ExecutionResult::GasLoss
     } else {
         ExecutionResult::Neutral
     };
@@ -322,25 +351,25 @@ pub fn compute_derived(
             amount_usd: a.usd_value,
         })
         .collect();
-    profit_by_asset_usd.sort_by(|a, b| b.amount_usd.partial_cmp(&a.amount_usd).unwrap_or(std::cmp::Ordering::Equal));
+    profit_by_asset_usd.sort_by(|a, b| {
+        b.amount_usd
+            .partial_cmp(&a.amount_usd)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
 
-    let execution_summary = build_execution_summary(
-        eg.component_count,
-        eg.largest_component_size,
-        eg.has_cycle,
-    );
+    let execution_summary =
+        build_execution_summary(eg.component_count, eg.largest_component_size, eg.has_cycle);
 
-    let is_arbitrage_like = matches!(
-        semantic.semantic_strategy,
-        Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
-    ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Arbitrage)
-        || (eg.has_cycle && sr.ambiguous);
-    let is_liquidation_like = matches!(
-        semantic.semantic_strategy,
-        Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation)
-    ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Liquidation);
+    let is_liquidation_like =
+        matches!(
+            semantic.semantic_strategy,
+            Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation)
+        ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Liquidation);
     let is_failed_attempt = (is_arbitrage_like || is_liquidation_like)
-        && matches!(execution_result, ExecutionResult::Loss | ExecutionResult::GasLoss);
+        && matches!(
+            execution_result,
+            ExecutionResult::Loss | ExecutionResult::GasLoss
+        );
 
     DerivedMetrics {
         net_pnl_after_gas_usd,
@@ -376,9 +405,10 @@ mod tests {
     use crate::engine::{ExecutionGraphMetadata, GasAccounting, PrimitiveKind};
     use crate::pnl::types::{AssetPnL, TransactionPnL, ValuationConfidence};
     use crate::{
-        CapitalModel, ClassificationConfidence, EconomicMeta, EconomicNarrative, LiquidityInteraction,
-        MarketInteraction ,NarrativeSupplyEffect, ProfitSummary, RouteStep, SemanticStrategy,
-        StrategyClassification, StrategyDimensions, StructuralRegime, SupplyEffect, TopologyKind, OutcomeKind,
+        CapitalModel, ClassificationConfidence, EconomicMeta, EconomicNarrative,
+        LiquidityInteraction, MarketInteraction, NarrativeSupplyEffect, OutcomeKind, ProfitSummary,
+        RouteStep, SemanticStrategy, StrategyClassification, StrategyDimensions, StructuralRegime,
+        SupplyEffect, TopologyKind,
     };
     use alloy_primitives::{Address, I256, U256};
 
@@ -463,7 +493,10 @@ mod tests {
             block_timestamp: 0,
             net_balance_change_usd: realized,
             realized_pnl_usd: realized,
+            execution_pnl_usd: realized,
             unrealized_pnl_usd: 0.0,
+            execution_capital_deployed_usd: 0.0,
+            is_closed_cycle: true,
             gas_cost_usd: gas,
             flash_loan_fees_usd: 0.0,
             contains_open_exposure: false,
@@ -498,7 +531,9 @@ mod tests {
     #[test]
     fn execution_result_profit_and_loss() {
         let semantic = dummy_semantic(Some(crate::SemanticStrategy::Arbitrage));
-    let success = ExecutionOutcome::Success { gas_used: U256::ZERO };
+        let success = ExecutionOutcome::Success {
+            gas_used: U256::ZERO,
+        };
         let pnl_profit = dummy_pnl(10.0, 1.0);
         let d_profit = compute_derived(&pnl_profit, &semantic, &zero_gas(), &success);
         assert_eq!(d_profit.execution_result, ExecutionResult::Profit);
@@ -511,9 +546,12 @@ mod tests {
     #[test]
     fn execution_result_gas_loss_and_flags() {
         let semantic = dummy_semantic(Some(crate::SemanticStrategy::Arbitrage));
-    let success = ExecutionOutcome::Success { gas_used: U256::ZERO };
-        // Realized ≈ 0, pure gas burn on an arbitrage attempt.
-        let pnl = dummy_pnl(0.0, 5.0);
+        let success = ExecutionOutcome::Success {
+            gas_used: U256::ZERO,
+        };
+        // `realized_pnl_usd` is already net-of-costs, so a pure gas burn
+        // should show up as realized ≈ -gas_cost_usd.
+        let pnl = dummy_pnl(-5.0, 5.0);
         let d = compute_derived(&pnl, &semantic, &zero_gas(), &success);
         assert_eq!(d.execution_result, ExecutionResult::GasLoss);
         assert!(d.is_arbitrage_like);

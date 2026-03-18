@@ -267,7 +267,10 @@ pub struct PnlDto {
     pub block_timestamp: u64,
     pub net_balance_change_usd: f64,
     pub realized_pnl_usd: f64,
+    pub execution_pnl_usd: f64,
     pub unrealized_pnl_usd: f64,
+    pub execution_capital_deployed_usd: f64,
+    pub is_closed_cycle: bool,
     pub gas_cost_usd: f64,
     pub flash_loan_fees_usd: f64,
     pub contains_open_exposure: bool,
@@ -398,17 +401,20 @@ fn strategy_result_dto(semantic: &SemanticClassification) -> StrategyResultDto {
         score: a.score,
         activation_strength: a.activation_strength,
     });
-    let (runner_up, runner_up_margin) = sorted.get(1).map(|a| {
-        let margin = sorted[0].activation_strength - a.activation_strength;
-        (
-            Some(ActivatedStrategyDto {
-                strategy: format!("{:?}", a.strategy),
-                score: a.score,
-                activation_strength: a.activation_strength,
-            }),
-            Some(margin),
-        )
-    }).unwrap_or((None, None));
+    let (runner_up, runner_up_margin) = sorted
+        .get(1)
+        .map(|a| {
+            let margin = sorted[0].activation_strength - a.activation_strength;
+            (
+                Some(ActivatedStrategyDto {
+                    strategy: format!("{:?}", a.strategy),
+                    score: a.score,
+                    activation_strength: a.activation_strength,
+                }),
+                Some(margin),
+            )
+        })
+        .unwrap_or((None, None));
     let all_scores: Vec<StrategyScoreDto> = sr
         .all_scores
         .iter()
@@ -429,7 +435,11 @@ fn strategy_result_dto(semantic: &SemanticClassification) -> StrategyResultDto {
         hybrid: sr.hybrid,
         ambiguous: sr.ambiguous,
         confidence: format!("{:?}", sr.confidence),
-        ambiguity_reasons: sr.ambiguity_reasons.iter().map(|s| (*s).to_string()).collect(),
+        ambiguity_reasons: sr
+            .ambiguity_reasons
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect(),
         all_scores,
     }
 }
@@ -474,8 +484,19 @@ fn funding_strategy_string(f: &crate::FundingStrategy) -> String {
     match f {
         crate::FundingStrategy::None => "None".to_string(),
         crate::FundingStrategy::PreFunded => "PreFunded".to_string(),
-        crate::FundingStrategy::FlashLoan { asset, borrowed, repaid, fee } => {
-            format!("FlashLoan(asset={}, borrowed={}, repaid={}, fee={})", asset_id_str(asset), borrowed, repaid, fee)
+        crate::FundingStrategy::FlashLoan {
+            asset,
+            borrowed,
+            repaid,
+            fee,
+        } => {
+            format!(
+                "FlashLoan(asset={}, borrowed={}, repaid={}, fee={})",
+                asset_id_str(asset),
+                borrowed,
+                repaid,
+                fee
+            )
         }
         crate::FundingStrategy::Mixed => "Mixed".to_string(),
     }
@@ -524,7 +545,10 @@ pub fn build_response(
     let semantic_dto = SemanticDto {
         primary_primitive: format!("{:?}", semantic.primitive),
         initiator: addr_hex(&semantic.initiator),
-        strategy: semantic.semantic_strategy.as_ref().map(|s| format!("{:?}", s)),
+        strategy: semantic
+            .semantic_strategy
+            .as_ref()
+            .map(|s| format!("{:?}", s)),
         confidence: format!("{:?}", semantic.decision_confidence),
         strategy_result: strategy_result_dto(semantic),
         economic_meta: EconomicMetaDto {
@@ -666,7 +690,10 @@ pub fn build_response(
         block_timestamp: p.block_timestamp,
         net_balance_change_usd: p.net_balance_change_usd,
         realized_pnl_usd: p.realized_pnl_usd,
+        execution_pnl_usd: p.execution_pnl_usd,
         unrealized_pnl_usd: p.unrealized_pnl_usd,
+        execution_capital_deployed_usd: p.execution_capital_deployed_usd,
+        is_closed_cycle: p.is_closed_cycle,
         gas_cost_usd: p.gas_cost_usd,
         flash_loan_fees_usd: p.flash_loan_fees_usd,
         contains_open_exposure: p.contains_open_exposure,

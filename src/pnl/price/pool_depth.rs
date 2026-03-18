@@ -45,7 +45,9 @@ async fn pool_depth_v2(
         }
         let other = if quote == token_a { token_b } else { token_a };
         let pair = pool_address::v2_pair_address(other, quote);
-        let reserves = dex_v2::get_reserves_pub(rpc, pair, block_number).await.ok()?;
+        let reserves = dex_v2::get_reserves_pub(rpc, pair, block_number)
+            .await
+            .ok()?;
         if reserves.0.is_zero() && reserves.1.is_zero() {
             continue;
         }
@@ -69,7 +71,9 @@ async fn pool_depth_v2(
         let depth_quote_side = reserve_quote_human * quote_usd;
 
         let other_usd = if other == constants::WETH {
-            eth_anchor::eth_usd_at_block(rpc, cache, block_number).await.ok()?
+            eth_anchor::eth_usd_at_block(rpc, cache, block_number)
+                .await
+                .ok()?
         } else if stablecoin::is_stablecoin(other) {
             1.0
         } else {
@@ -127,14 +131,23 @@ async fn pool_depth_v3(
         return None;
     };
 
-    let (pool, _quote, _fee) = dex_v3::select_pool_pub(rpc, token, block_number).await.ok()?;
-    let tick = dex_v3::twap_tick(rpc, pool, block_ts, block_number).await.ok()?;
-    let liquidity = dex_v3::query_liquidity_pub(rpc, pool, block_number).await.ok()?;
+    let (pool, _quote, _fee) = dex_v3::select_pool_pub(rpc, token, block_number)
+        .await
+        .ok()?;
+    let tick = dex_v3::twap_tick(rpc, pool, block_ts, block_number)
+        .await
+        .ok()?;
+    let liquidity = dex_v3::query_liquidity_pub(rpc, pool, block_number)
+        .await
+        .ok()?;
     if liquidity < 1000 {
         return None;
     }
 
-    let quote_decimals = constants::KNOWN_DECIMALS.get(&quote_token).copied().unwrap_or(18);
+    let quote_decimals = constants::KNOWN_DECIMALS
+        .get(&quote_token)
+        .copied()
+        .unwrap_or(18);
     let token_decimals = constants::KNOWN_DECIMALS.get(&token).copied().unwrap_or(18);
 
     let (token0, _token1) = if token < quote_token {
@@ -157,7 +170,9 @@ async fn pool_depth_v3(
     };
     let price_token0_in_token1 = price_ratio * 10_f64.powi(dec0 as i32 - dec1 as i32);
 
-    let quote_usd = quote_to_usd(rpc, cache, quote_token, block_number).await.ok()?;
+    let quote_usd = quote_to_usd(rpc, cache, quote_token, block_number)
+        .await
+        .ok()?;
 
     let liquidity_f64 = liquidity as f64;
     let sqrt_price = price_token0_in_token1.sqrt();

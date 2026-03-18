@@ -14,6 +14,8 @@ pub fn apply_strategy_rules(
     economic_meta: &EconomicMeta,
     per_asset_net: &[AssetPnL],
     net_balance_change_usd: f64,
+    execution_pnl_usd: f64,
+    is_closed_cycle: bool,
     gas_cost_usd: f64,
     flash_loan_fees_usd: f64,
 ) -> StrategyPnLResult {
@@ -42,27 +44,40 @@ pub fn apply_strategy_rules(
         },
 
         // ---------------------------------------------------------------
-        // Arbitrage: realized PnL is the initiator's net USD balance change
-        // minus gas. We do NOT treat the full positive leg as profit; we
-        // respect both inflows and outflows via `net_balance_change_usd`.
+        // Arbitrage: for closed same-asset cycles, execution-space PnL is the
+        // correct base; otherwise fall back to balance-space accounting.
         // ---------------------------------------------------------------
-        SemanticStrategy::Arbitrage => StrategyPnLResult {
-            realized_pnl_usd: net_balance_change_usd - gas_cost_usd,
-            unrealized_pnl_usd: 0.0,
-            contains_open_exposure: false,
-            contains_new_debt: false,
-        },
+        SemanticStrategy::Arbitrage => {
+            let base = if is_closed_cycle {
+                execution_pnl_usd
+            } else {
+                net_balance_change_usd
+            };
+            StrategyPnLResult {
+                realized_pnl_usd: base - gas_cost_usd,
+                unrealized_pnl_usd: 0.0,
+                contains_open_exposure: false,
+                contains_new_debt: false,
+            }
+        }
 
         // ---------------------------------------------------------------
-        // FlashLoanArbitrage: initiator's net USD balance change minus
-        // flash fees minus gas.
+        // FlashLoanArbitrage follows the same closed-cycle rule, then deducts
+        // flash fees and gas.
         // ---------------------------------------------------------------
-        SemanticStrategy::FlashLoanArbitrage => StrategyPnLResult {
-            realized_pnl_usd: net_balance_change_usd - flash_loan_fees_usd - gas_cost_usd,
-            unrealized_pnl_usd: 0.0,
-            contains_open_exposure: false,
-            contains_new_debt: false,
-        },
+        SemanticStrategy::FlashLoanArbitrage => {
+            let base = if is_closed_cycle {
+                execution_pnl_usd
+            } else {
+                net_balance_change_usd
+            };
+            StrategyPnLResult {
+                realized_pnl_usd: base - flash_loan_fees_usd - gas_cost_usd,
+                unrealized_pnl_usd: 0.0,
+                contains_open_exposure: false,
+                contains_new_debt: false,
+            }
+        }
 
         // ---------------------------------------------------------------
         // FlashLoanLiquidation: net USD balance change (collateral - debt)
@@ -176,16 +191,6 @@ pub fn apply_strategy_rules(
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-/// Sum of positive USD values from priced assets (net gain).
-/// #[warn(dead_code)]
-fn net_positive_usd(per_asset_net: &[AssetPnL]) -> f64 {
-    per_asset_net
-        .iter()
-        .filter(|a| a.usd_value > 0.0 && a.valuation_method != ValuationMethod::Unpriced)
-        .map(|a| a.usd_value)
-        .sum()
-}
 
 /// Sum of positive (received) asset USD values.
 fn received_assets_usd(per_asset_net: &[AssetPnL]) -> f64 {
