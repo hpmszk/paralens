@@ -8,6 +8,7 @@ use serde::Serialize;
 use crate::engine::{AssetId, ExecutionOutcome, GasAccounting, Primitive, Transfer};
 use crate::pnl::derived::{compute_derived, DerivedMetrics};
 use crate::pnl::types::TransactionPnL;
+use crate::registry::ProtocolRegistry;
 use crate::semantic::SemanticClassification;
 use crate::stratergy_topology::TransactionClass;
 use alloy_primitives::Address;
@@ -175,9 +176,22 @@ pub struct EconomicSummaryDto {
 // ---------------------------------------------------------------------------
 
 #[derive(Serialize)]
+pub struct CounterpartyDetailDto {
+    pub address: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub protocol_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub protocol_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub protocol_category: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub contract_label: Option<String>,
+}
+
+#[derive(Serialize)]
 pub struct PartiesDto {
     pub initiator: String,
-    pub counterparties: Vec<String>,
+    pub counterparties: Vec<CounterpartyDetailDto>,
 }
 
 #[derive(Serialize)]
@@ -303,6 +317,34 @@ pub struct DerivedDto {
 }
 
 // ---------------------------------------------------------------------------
+// Execution quality (optional)
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct ExecutionQualityDto {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_improvement_bps: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub realized_slippage_bps: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub liquidity_utilization_ratio: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub venue_concentration_hhi: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gas_to_gross_alpha_ratio: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub net_alpha_retention_pct: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub capital_efficiency: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub peak_capital_at_risk_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gas_competitiveness_percentile: Option<f64>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reason_codes: Vec<String>,
+}
+
+// ---------------------------------------------------------------------------
 // Root response
 // ---------------------------------------------------------------------------
 
@@ -322,6 +364,8 @@ pub struct TransactionIntelligenceResponse {
     pub pnl: Option<PnlDto>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub derived: Option<DerivedDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub execution_quality: Option<ExecutionQualityDto>,
 }
 
 // ---------------------------------------------------------------------------
@@ -438,6 +482,9 @@ fn funding_strategy_string(f: &crate::FundingStrategy) -> String {
 }
 
 /// Build the full API response from pipeline outputs.
+///
+/// When `registry` is provided, counterparties are enriched with protocol names,
+/// categories, and per-contract labels. The registry never affects L0–L6 outputs.
 pub fn build_response(
     tx_hash: &str,
     outcome: &ExecutionOutcome,
@@ -450,6 +497,7 @@ pub fn build_response(
     block_timestamp: Option<u64>,
     pnl: Option<&TransactionPnL>,
     raw_block_number: u64,
+    registry: Option<&dyn ProtocolRegistry>,
 ) -> TransactionIntelligenceResponse {
     let status = match outcome {
         ExecutionOutcome::Success { .. } => "Success",
@@ -532,7 +580,16 @@ pub fn build_response(
         counterparties: semantic
             .counterparty_addresses
             .iter()
-            .map(addr_hex)
+            .map(|addr| {
+                let enrichment = registry.and_then(|r| r.lookup_protocol(addr));
+                CounterpartyDetailDto {
+                    address: addr_hex(addr),
+                    protocol_id: enrichment.as_ref().map(|p| p.id.0.clone()),
+                    protocol_name: enrichment.as_ref().map(|p| p.name.clone()),
+                    protocol_category: enrichment.as_ref().map(|p| p.category.as_str().to_string()),
+                    contract_label: enrichment.as_ref().and_then(|p| p.contract_label.clone()),
+                }
+            })
             .collect(),
     };
 
@@ -628,6 +685,27 @@ pub fn build_response(
             .collect(),
     });
 
+    let execution_quality_dto = pnl.map(|p| {
+        let eq = crate::pnl::execution_quality::compute_execution_quality(
+            p,
+            transfers,
+            semantic.initiator,
+            registry,
+        );
+        ExecutionQualityDto {
+            price_improvement_bps: eq.price_improvement_bps,
+            realized_slippage_bps: eq.realized_slippage_bps,
+            liquidity_utilization_ratio: eq.liquidity_utilization_ratio,
+            venue_concentration_hhi: eq.venue_concentration_hhi,
+            gas_to_gross_alpha_ratio: eq.gas_to_gross_alpha_ratio,
+            net_alpha_retention_pct: eq.net_alpha_retention_pct,
+            capital_efficiency: eq.capital_efficiency,
+            peak_capital_at_risk_usd: eq.peak_capital_at_risk_usd,
+            gas_competitiveness_percentile: eq.gas_competitiveness_percentile,
+            reason_codes: eq.reason_codes,
+        }
+    });
+
     TransactionIntelligenceResponse {
         overview,
         semantic: semantic_dto,
@@ -641,5 +719,6 @@ pub fn build_response(
         execution_graph,
         pnl: pnl_dto,
         derived: derived_dto,
+        execution_quality: execution_quality_dto,
     }
 }

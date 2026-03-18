@@ -559,7 +559,8 @@
         "0x98ccb155e86bb478d514a827d16f58c6912f9bdc",
         "0xa7995f71aa11525db02fc2473c37dee5dbf55107",
         "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101",
-        "0xb3dcc75db379925edfd3007511a8ce0cb4aa8e76"
+        "0xb3dcc75db379925edfd3007511a8ce0cb4aa8e76",
+        "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
       ],
       "labels": {
         "Morpho: AaveV3 Optimizer Bundler": "0x16f38d2e764e7bebf625a8e995b34968226d2f9c",
@@ -572,7 +573,8 @@
         "Morpho: AaveV3 Bundler": "0x98ccb155e86bb478d514a827d16f58c6912f9bdc",
         "Morpho: ETH Bundler": "0xa7995f71aa11525db02fc2473c37dee5dbf55107",
         "Morpho: Old MetaMorpho Factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101",
-        "Morpho: AaveV2  Bundler": "0xb3dcc75db379925edfd3007511a8ce0cb4aa8e76"
+        "Morpho: AaveV2  Bundler": "0xb3dcc75db379925edfd3007511a8ce0cb4aa8e76",
+        "Morpho: Morpho": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
       }
     },
     {
