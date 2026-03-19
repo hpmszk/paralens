@@ -5,10 +5,15 @@
 
 use serde::Serialize;
 
+use crate::asset_metadata::AssetMetadataMap;
 use crate::engine::{AssetId, ExecutionOutcome, GasAccounting, Primitive, Transfer};
 use crate::pnl::derived::{compute_derived, DerivedMetrics};
 use crate::pnl::types::TransactionPnL;
 use crate::registry::ProtocolRegistry;
+use crate::registry_intent::{
+    compose_intent_label, compute_registry_intent, CounterpartyCategory, RegistryIntent,
+    RegistryIntentOutput, RoutingType,
+};
 use crate::semantic::SemanticClassification;
 use crate::stratergy_topology::TransactionClass;
 use alloy_primitives::Address;
@@ -36,6 +41,56 @@ fn u256_str(u: &alloy_primitives::U256) -> String {
 
 fn i256_str(i: &alloy_primitives::I256) -> String {
     i.to_string()
+}
+
+fn hash_hex(hash: [u8; 32]) -> String {
+    format!("0x{}", hex::encode(hash))
+}
+
+fn asset_metadata(
+    asset: &AssetId,
+    metadata_map: Option<&AssetMetadataMap>,
+) -> (Option<String>, Option<String>) {
+    metadata_map
+        .and_then(|m| m.get(asset))
+        .map(|m| (m.symbol.clone(), m.name.clone()))
+        .unwrap_or((None, None))
+}
+
+fn direction_str(d: crate::registry_intent::Direction) -> &'static str {
+    match d {
+        crate::registry_intent::Direction::In => "In",
+        crate::registry_intent::Direction::Out => "Out",
+        crate::registry_intent::Direction::Both => "Both",
+        crate::registry_intent::Direction::None => "None",
+    }
+}
+
+fn intent_str(intent: RegistryIntent) -> String {
+    match intent {
+        RegistryIntent::CexInteraction(dir) => format!("CexInteraction({})", direction_str(dir)),
+        RegistryIntent::BridgeInteraction(dir) => {
+            format!("BridgeInteraction({})", direction_str(dir))
+        }
+        RegistryIntent::NftTrade => "NftTrade".to_string(),
+        RegistryIntent::VaultInteraction(dir) => {
+            format!("VaultInteraction({})", direction_str(dir))
+        }
+        RegistryIntent::LstInteraction(dir) => format!("LstInteraction({})", direction_str(dir)),
+        RegistryIntent::LendingInteraction(dir) => {
+            format!("LendingInteraction({})", direction_str(dir))
+        }
+        RegistryIntent::PerpsInteraction => "PerpsInteraction".to_string(),
+        RegistryIntent::AggregatorRouted => "AggregatorRouted".to_string(),
+        RegistryIntent::DexRouted => "DexRouted".to_string(),
+    }
+}
+
+fn routing_str(routing: RoutingType) -> &'static str {
+    match routing {
+        RoutingType::Aggregator => "Aggregator",
+        RoutingType::DirectDex => "DirectDex",
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -129,12 +184,24 @@ pub struct SemanticDto {
 #[derive(Serialize)]
 pub struct RouteStepDto {
     pub input_asset: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub input_asset_symbol: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub input_asset_name: Option<String>,
     pub output_asset: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub output_asset_symbol: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub output_asset_name: Option<String>,
 }
 
 #[derive(Serialize)]
 pub struct ProfitItemDto {
     pub asset: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_symbol: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_name: Option<String>,
     pub amount: String,
 }
 
@@ -198,6 +265,10 @@ pub struct PartiesDto {
 pub struct FlowEntryDto {
     pub address: String,
     pub asset: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_symbol: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_name: Option<String>,
     pub gross_in: String,
     pub gross_out: String,
     pub net: String,
@@ -226,6 +297,10 @@ pub struct TransferDto {
     pub from: String,
     pub to: String,
     pub asset: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_symbol: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_name: Option<String>,
     pub amount: String,
     pub execution_index: u32,
 }
@@ -252,6 +327,10 @@ pub struct ExecutionGraphDto {
 #[derive(Serialize)]
 pub struct AssetPnLDto {
     pub asset: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_symbol: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_name: Option<String>,
     pub net_amount: String,
     pub decimals: u8,
     pub price_used: f64,
@@ -287,6 +366,10 @@ pub struct PnlDto {
 #[derive(Serialize)]
 pub struct ProfitAssetDto {
     pub asset: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_symbol: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_name: Option<String>,
     pub amount_usd: f64,
 }
 
@@ -347,6 +430,40 @@ pub struct ExecutionQualityDto {
     pub reason_codes: Vec<String>,
 }
 
+#[derive(Serialize)]
+pub struct IntentScoreDto {
+    pub intent: String,
+    pub confidence: f32,
+}
+
+#[derive(Serialize)]
+pub struct RegistryCounterpartyDto {
+    pub address: String,
+    pub category: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub protocol_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub contract_label: Option<String>,
+    pub role: String,
+    pub direction: String,
+}
+
+#[derive(Serialize)]
+pub struct RegistryIntentDto {
+    pub composed_intent: String,
+    pub intents: Vec<IntentScoreDto>,
+    pub categories_hit: Vec<String>,
+    pub category_transitions: Vec<(String, String)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub routing: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dominant_category: Option<String>,
+    pub counterparties: Vec<RegistryCounterpartyDto>,
+    pub registry_version: String,
+    pub registry_hash: String,
+    pub registry_address_count: usize,
+}
+
 // ---------------------------------------------------------------------------
 // Root response
 // ---------------------------------------------------------------------------
@@ -369,6 +486,8 @@ pub struct TransactionIntelligenceResponse {
     pub derived: Option<DerivedDto>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub execution_quality: Option<ExecutionQualityDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub registry_intent: Option<RegistryIntentDto>,
 }
 
 // ---------------------------------------------------------------------------
@@ -444,7 +563,7 @@ fn strategy_result_dto(semantic: &SemanticClassification) -> StrategyResultDto {
     }
 }
 
-fn derived_dto_from_metrics(d: &DerivedMetrics) -> DerivedDto {
+fn derived_dto_from_metrics(d: &DerivedMetrics, metadata_map: Option<&AssetMetadataMap>) -> DerivedDto {
     DerivedDto {
         net_pnl_after_gas_usd: d.net_pnl_after_gas_usd,
         profitable_after_gas: d.profitable_after_gas,
@@ -469,6 +588,8 @@ fn derived_dto_from_metrics(d: &DerivedMetrics) -> DerivedDto {
             .iter()
             .map(|p| ProfitAssetDto {
                 asset: asset_id_str(&p.asset),
+                asset_symbol: asset_metadata(&p.asset, metadata_map).0,
+                asset_name: asset_metadata(&p.asset, metadata_map).1,
                 amount_usd: p.amount_usd,
             })
             .collect(),
@@ -504,8 +625,7 @@ fn funding_strategy_string(f: &crate::FundingStrategy) -> String {
 
 /// Build the full API response from pipeline outputs.
 ///
-/// When `registry` is provided, counterparties are enriched with protocol names,
-/// categories, and per-contract labels. The registry never affects L0–L6 outputs.
+/// Counterparties are enriched with protocol names, categories, and per-contract labels.
 ///
 /// When `execution_quality` is `Some`, it is used directly. When `None` and `pnl` is present,
 /// execution quality is computed synchronously (without reference prices).
@@ -514,15 +634,16 @@ pub fn build_response(
     outcome: &ExecutionOutcome,
     gas: &GasAccounting,
     transfers: &[Transfer],
-    flow: &crate::engine::FlowState,
+    flow_state: &crate::engine::FlowState,
     primitives: &[Primitive],
     semantic: &SemanticClassification,
     class: &TransactionClass,
     block_timestamp: Option<u64>,
     pnl: Option<&TransactionPnL>,
     raw_block_number: u64,
-    registry: Option<&dyn ProtocolRegistry>,
+    registry: &dyn ProtocolRegistry,
     execution_quality: Option<crate::pnl::ExecutionQuality>,
+    asset_metadata_map: Option<&AssetMetadataMap>,
 ) -> TransactionIntelligenceResponse {
     let status = match outcome {
         ExecutionOutcome::Success { .. } => "Success",
@@ -531,7 +652,7 @@ pub fn build_response(
 
     let derived_dto = pnl.map(|p| {
         let d = compute_derived(p, semantic, gas, outcome);
-        derived_dto_from_metrics(&d)
+        derived_dto_from_metrics(&d, asset_metadata_map)
     });
     let overview = OverviewDto {
         tx_hash: tx_hash.to_string(),
@@ -572,17 +693,32 @@ pub fn build_response(
         route: en
             .route
             .iter()
-            .map(|s| RouteStepDto {
-                input_asset: asset_id_str(&s.input_asset),
-                output_asset: asset_id_str(&s.output_asset),
+            .map(|s| {
+                let (input_asset_symbol, input_asset_name) =
+                    asset_metadata(&s.input_asset, asset_metadata_map);
+                let (output_asset_symbol, output_asset_name) =
+                    asset_metadata(&s.output_asset, asset_metadata_map);
+                RouteStepDto {
+                    input_asset: asset_id_str(&s.input_asset),
+                    input_asset_symbol,
+                    input_asset_name,
+                    output_asset: asset_id_str(&s.output_asset),
+                    output_asset_symbol,
+                    output_asset_name,
+                }
             })
             .collect(),
         profit: en
             .profit
             .iter()
-            .map(|p| ProfitItemDto {
-                asset: asset_id_str(&p.asset),
-                amount: i256_str(&p.amount),
+            .map(|p| {
+                let (asset_symbol, asset_name) = asset_metadata(&p.asset, asset_metadata_map);
+                ProfitItemDto {
+                    asset: asset_id_str(&p.asset),
+                    asset_symbol,
+                    asset_name,
+                    amount: i256_str(&p.amount),
+                }
             })
             .collect(),
     };
@@ -609,7 +745,7 @@ pub fn build_response(
             .counterparty_addresses
             .iter()
             .map(|addr| {
-                let enrichment = registry.and_then(|r| r.lookup_protocol(addr));
+                let enrichment = registry.lookup_protocol(addr);
                 CounterpartyDetailDto {
                     address: addr_hex(addr),
                     protocol_id: enrichment.as_ref().map(|p| p.id.0.clone()),
@@ -621,22 +757,27 @@ pub fn build_response(
             .collect(),
     };
 
-    let mut flow_entries: Vec<FlowEntryDto> = flow
+    let mut flow_entries: Vec<FlowEntryDto> = flow_state
         .per_address_asset
         .iter()
-        .map(|((addr, asset), e)| FlowEntryDto {
-            address: addr_hex(addr),
-            asset: asset_id_str(asset),
-            gross_in: u256_str(&e.gross_in),
-            gross_out: u256_str(&e.gross_out),
-            net: i256_str(&e.net),
+        .map(|((addr, asset), e)| {
+            let (asset_symbol, asset_name) = asset_metadata(asset, asset_metadata_map);
+            FlowEntryDto {
+                address: addr_hex(addr),
+                asset: asset_id_str(asset),
+                asset_symbol,
+                asset_name,
+                gross_in: u256_str(&e.gross_in),
+                gross_out: u256_str(&e.gross_out),
+                net: i256_str(&e.net),
+            }
         })
         .collect();
     flow_entries.sort_by(|a, b| a.address.cmp(&b.address).then(a.asset.cmp(&b.asset)));
 
     let flow = FlowDto {
-        conserved: flow.conservation_warnings.is_empty(),
-        conservation_warnings: flow.conservation_warnings.clone(),
+        conserved: flow_state.conservation_warnings.is_empty(),
+        conservation_warnings: flow_state.conservation_warnings.clone(),
         per_address_asset: flow_entries,
     };
 
@@ -659,12 +800,17 @@ pub fn build_response(
 
     let transfers_dto: Vec<TransferDto> = transfers
         .iter()
-        .map(|t| TransferDto {
-            from: addr_hex(&t.from),
-            to: addr_hex(&t.to),
-            asset: asset_id_str(&t.asset),
-            amount: u256_str(&t.amount),
-            execution_index: t.execution_index,
+        .map(|t| {
+            let (asset_symbol, asset_name) = asset_metadata(&t.asset, asset_metadata_map);
+            TransferDto {
+                from: addr_hex(&t.from),
+                to: addr_hex(&t.to),
+                asset: asset_id_str(&t.asset),
+                asset_symbol,
+                asset_name,
+                amount: u256_str(&t.amount),
+                execution_index: t.execution_index,
+            }
         })
         .collect();
 
@@ -703,15 +849,20 @@ pub fn build_response(
         per_asset_net: p
             .per_asset_net
             .iter()
-            .map(|a| AssetPnLDto {
-                asset: asset_id_str(&a.asset),
-                net_amount: i256_str(&a.net_amount),
-                decimals: a.decimals,
-                price_used: a.price_used,
-                usd_value: a.usd_value,
-                valuation_method: format!("{:?}", a.valuation_method),
-                price_source: format!("{:?}", a.price_source),
-                confidence: a.confidence,
+            .map(|a| {
+                let (asset_symbol, asset_name) = asset_metadata(&a.asset, asset_metadata_map);
+                AssetPnLDto {
+                    asset: asset_id_str(&a.asset),
+                    asset_symbol,
+                    asset_name,
+                    net_amount: i256_str(&a.net_amount),
+                    decimals: a.decimals,
+                    price_used: a.price_used,
+                    usd_value: a.usd_value,
+                    valuation_method: format!("{:?}", a.valuation_method),
+                    price_source: format!("{:?}", a.price_source),
+                    confidence: a.confidence,
+                }
             })
             .collect(),
     });
@@ -722,7 +873,7 @@ pub fn build_response(
                 p,
                 transfers,
                 semantic.initiator,
-                registry,
+                Some(registry),
             )
         });
         ExecutionQualityDto {
@@ -739,6 +890,77 @@ pub fn build_response(
         }
     });
 
+    let registry_intent_output: RegistryIntentOutput = compute_registry_intent(
+        registry,
+        transfers,
+        flow_state,
+        semantic.initiator,
+        primitives,
+        semantic,
+        pnl,
+    );
+    let mut categories_hit: Vec<String> = registry_intent_output
+        .signals
+        .categories_hit
+        .iter()
+        .map(|c| c.as_str().to_string())
+        .collect();
+    categories_hit.sort();
+
+    let mut category_transitions: Vec<(String, String)> = registry_intent_output
+        .signals
+        .category_transitions
+        .iter()
+        .map(|(a, b)| (a.as_str().to_string(), b.as_str().to_string()))
+        .collect();
+    category_transitions.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
+
+    let composed_intent = compose_intent_label(
+        semantic.semantic_strategy,
+        &registry_intent_output.intents,
+    );
+    let registry_intent = Some(RegistryIntentDto {
+        composed_intent,
+        intents: registry_intent_output
+            .intents
+            .iter()
+            .map(|s| IntentScoreDto {
+                intent: intent_str(s.intent),
+                confidence: s.confidence,
+            })
+            .collect(),
+        categories_hit,
+        category_transitions,
+        routing: registry_intent_output
+            .signals
+            .routing
+            .map(routing_str)
+            .map(str::to_string),
+        dominant_category: registry_intent_output
+            .signals
+            .dominant_category
+            .map(|c| c.as_str().to_string()),
+        counterparties: registry_intent_output
+            .signals
+            .counterparties
+            .iter()
+            .map(|c| RegistryCounterpartyDto {
+                address: addr_hex(&c.address),
+                category: match c.category {
+                    CounterpartyCategory::Known(cat) => format!("Known({})", cat.as_str()),
+                    CounterpartyCategory::Unknown => "Unknown".to_string(),
+                },
+                protocol_name: c.protocol_name.clone(),
+                contract_label: c.contract_label.clone(),
+                role: format!("{:?}", c.role),
+                direction: direction_str(c.direction).to_string(),
+            })
+            .collect(),
+        registry_version: registry_intent_output.registry_meta.version,
+        registry_hash: hash_hex(registry_intent_output.registry_meta.hash),
+        registry_address_count: registry_intent_output.registry_meta.address_count,
+    });
+
     TransactionIntelligenceResponse {
         overview,
         semantic: semantic_dto,
@@ -753,5 +975,6 @@ pub fn build_response(
         pnl: pnl_dto,
         derived: derived_dto,
         execution_quality: execution_quality_dto,
+        registry_intent,
     }
 }
