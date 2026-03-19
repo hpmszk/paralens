@@ -370,9 +370,14 @@ for (const r of byAddress) {
 registry.sort((a, b) =>
     (a.protocol + a.category + a.address).localeCompare(a.protocol + b.category + b.address),
 );
+//print only unique protocol labels from protocol_registry.json and address count
+const protocolRegistry = JSON.parse(fs.readFileSync(path.join(__dirname, 'protocol_registry.json'), 'utf8'));
+const uniqueProtocolLabels = [...new Set(protocolRegistry.protocols.map((r) => r.name))];
+fs.writeFileSync(path.join(__dirname, 'unique_protocol_labels.txt'), JSON.stringify(uniqueProtocolLabels, null, 2));
+console.log(uniqueProtocolLabels);
 
-fs.writeFileSync(path.join(__dirname, 'registry.json'), JSON.stringify(registry, null, 2));
-console.log(`registry.json written (${registry.length} entries)`);
+// fs.writeFileSync(path.join(__dirname, 'registry.json'), JSON.stringify(registry, null, 2));
+// console.log(`registry.json written (${registry.length} entries)`);
 /*
 const fs = require('fs');
 const path = require('path');
