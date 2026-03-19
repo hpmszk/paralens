@@ -36,7 +36,7 @@ pub async fn price_v3(
     block_number: u64,
     block_timestamp: u64,
 ) -> Result<PriceQuote, PriceError> {
-    let (pool, quote_token, _fee) = select_pool(rpc, token, block_number).await?;
+    let (pool, quote_token, _fee) = select_pool_pub(rpc, token, block_number).await?;
 
     let tick = twap_tick(rpc, pool, block_timestamp, block_number).await?;
 
@@ -118,7 +118,7 @@ pub async fn price_v3(
 
 /// Enumerate V3 pools for `token` across quote tokens and fee tiers.
 /// Sort by (quote priority, fee asc, liquidity desc) and pick first with enough liquidity.
-async fn select_pool(
+pub async fn select_pool_pub(
     rpc: &RpcClient,
     token: Address,
     block_number: u64,
@@ -139,7 +139,7 @@ async fn select_pool(
         }
         for &fee in &constants::V3_FEE_TIERS {
             let pool = pool_address::v3_pool_address(token, quote, fee);
-            match query_liquidity(rpc, pool, block_number).await {
+            match query_liquidity_pub(rpc, pool, block_number).await {
                 Ok(liq) if liq >= MIN_RAW_LIQUIDITY => {
                     candidates.push(Candidate {
                         pool,
@@ -171,7 +171,7 @@ async fn select_pool(
 }
 
 /// Call `liquidity()` on a V3 pool. Returns 0 if the pool doesn't exist.
-async fn query_liquidity(
+pub async fn query_liquidity_pub(
     rpc: &RpcClient,
     pool: Address,
     block_number: u64,

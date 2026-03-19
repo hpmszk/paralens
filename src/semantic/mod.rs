@@ -2,6 +2,7 @@
 //!
 //! Infers SemanticStrategy from flow + primitives + initiator only. No registry or labels.
 
+pub mod counterparty;
 mod economic;
 mod narrative;
 mod narrative_types;

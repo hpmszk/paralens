@@ -278,10 +278,8 @@ pub fn score_all(ctx: &ScoringContext) -> StrategyResult {
         ambiguity_reasons.push("contradictory_liquidation_redeem_evidence");
     }
     let ambiguous = !ambiguity_reasons.is_empty();
-    let hybrid = sorted_activated.len() >= 2
-        && margin
-            .map(|m| m <= ambiguity_epsilon)
-            .unwrap_or(false);
+    let hybrid =
+        sorted_activated.len() >= 2 && margin.map(|m| m <= ambiguity_epsilon).unwrap_or(false);
     let confidence = if ambiguous {
         ClassificationConfidence::Low
     } else {

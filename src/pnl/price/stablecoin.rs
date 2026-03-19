@@ -21,7 +21,7 @@ pub fn try_stable_price(
 
     Some(PriceQuote {
         price_usd: 1.0,
-        confidence: 1.0,
+        confidence: constants::STABLECOIN_CONFIDENCE,
         source: PriceSource::StablePeg,
         method: ValuationMethod::StableCoinPeg,
         block_number,

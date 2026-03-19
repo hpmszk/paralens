@@ -99,8 +99,14 @@ pub struct TransactionPnL {
 
     /// Real economic profit from closed cycles only.
     pub realized_pnl_usd: f64,
+    /// Execution-space PnL derived from exchange edges (value_out - value_in).
+    pub execution_pnl_usd: f64,
     /// Mark-to-market of newly opened exposure (0.0 at single-tx level).
     pub unrealized_pnl_usd: f64,
+    /// Max per-edge input value used as execution capital basis for cycle ROI.
+    pub execution_capital_deployed_usd: f64,
+    /// True when route forms a closed cycle on the same start/end asset.
+    pub is_closed_cycle: bool,
 
     pub gas_cost_usd: f64,
     pub flash_loan_fees_usd: f64,

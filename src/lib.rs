@@ -2,10 +2,15 @@
 //! with optional L7 valuation & PnL.
 
 pub mod api_response;
+pub mod asset_metadata;
+pub mod block_context;
 pub mod engine;
 pub mod ingest;
 pub mod pnl;
+pub mod product_api;
 pub mod query;
+pub mod registry;
+pub mod registry_intent;
 pub mod semantic;
 pub mod stratergy_topology;
 
@@ -60,8 +65,8 @@ pub use semantic::{
     SemanticStrategy,
     SignalResult,
     SignalTier,
-    StrategyEvidenceBreakdown,
     StrategyDimensions,
+    StrategyEvidenceBreakdown,
     StrategyResult,
     StrategyScore,
     StrategyScorer,
@@ -101,11 +106,22 @@ pub fn run_with_semantic(
 }
 
 pub use pnl::{
-    AssetPnL, ConfidenceTier, LayeredPriceResolver, PriceError, PriceProvider, PriceQuote,
-    PriceSource, TransactionPnL, ValuationConfidence, ValuationMethod,
+    compute_execution_quality_async, AssetPnL, ConfidenceTier, ExecutionQuality,
+    LayeredPriceResolver, PriceError, PriceProvider, PriceQuote, PriceSource, TransactionPnL,
+    ValuationConfidence, ValuationMethod,
 };
 
 pub use api_response::{build_response, TransactionIntelligenceResponse};
+pub use asset_metadata::{fetch_asset_metadata_for_response, AssetMetadata, AssetMetadataMap};
+pub use product_api::{
+    build_product_response, validate_product_response, ProductTxResponse, ValidationError,
+};
+pub use registry::{JsonProtocolRegistry, ProtocolCategory, ProtocolInfo, ProtocolRegistry};
+pub use registry_intent::{
+    compose_intent_label, compute_registry_intent, CategoryFlow, CounterpartyCategory, Direction,
+    EnrichedCounterparty, RegistryIntent, RegistryIntentOutput, RegistryIntentScore, RegistryMeta,
+    RegistrySignals, RoutingType,
+};
 pub use stratergy_topology::{
     classify as classify_strategy, classify_system, classify_transaction, compute_metadata,
     is_system_operation, OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime,
@@ -137,6 +153,7 @@ pub async fn run_with_pnl(
     let pnl = pnl::compute_pnl(
         block_number,
         &flow,
+        &transfers,
         &primitives,
         &semantic,
         &gas,

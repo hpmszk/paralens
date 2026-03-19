@@ -188,4 +188,3 @@ pub fn load_fixtures_for_label(label: &str) -> Vec<(FixtureEntry, RawTransaction
         .filter(|(e, _)| e.address_label == label)
         .collect()
 }
-

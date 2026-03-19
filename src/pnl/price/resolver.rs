@@ -7,11 +7,12 @@ use super::decimals::DecimalsCache;
 use super::dex_v2;
 use super::dex_v3;
 use super::eth_anchor;
+use super::pool_depth;
 use super::rpc::RpcClient;
 use super::stablecoin;
 use super::token_safety::{self, TokenSafetyVerdict};
 use super::wrapped;
-use super::{build_snapshot_hash, PriceError, PriceProvider, PriceQuote};
+use super::{build_snapshot_hash, PoolDepthProvider, PriceError, PriceProvider, PriceQuote};
 use crate::engine::AssetId;
 use crate::pnl::types::{PriceSource, ValuationMethod};
 
@@ -202,6 +203,18 @@ impl LayeredPriceResolver {
             block_number,
             block_timestamp,
         ))
+    }
+}
+
+#[async_trait::async_trait]
+impl PoolDepthProvider for LayeredPriceResolver {
+    async fn pool_depth_usd(
+        &self,
+        token_a: Address,
+        token_b: Address,
+        block_number: u64,
+    ) -> Option<f64> {
+        pool_depth::pool_depth_usd(&self.rpc, &self.cache, token_a, token_b, block_number).await
     }
 }
 
