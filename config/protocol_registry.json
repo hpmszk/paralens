@@ -279,6 +279,17 @@
       }
     },
     {
+      "id": "ekubo_protocol",
+      "name": "Ekubo AMM",
+      "category": "DexRouter",
+      "contracts": [
+        "0x00000000000014aa86c5d3c41765bb24e11bd701"
+      ],
+      "labels": {
+        "Ekubo Protocol Core": "0x00000000000014aa86c5d3c41765bb24e11bd701"
+      }
+    },
+    {
       "id": "balancer_v3",
       "name": "Balancer V3",
       "category": "DexRouter",
