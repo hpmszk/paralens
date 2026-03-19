@@ -77,6 +77,18 @@ pub struct ProtocolInfo {
 /// Interface for any registry implementation.
 pub trait ProtocolRegistry: Send + Sync {
     fn lookup_protocol(&self, contract: &Address) -> Option<ProtocolInfo>;
+
+    fn registry_version(&self) -> String {
+        "unknown".to_string()
+    }
+
+    fn registry_hash(&self) -> [u8; 32] {
+        [0u8; 32]
+    }
+
+    fn registry_address_count(&self) -> usize {
+        0
+    }
 }
 
 // ---------- JSON-backed implementation ----------
@@ -94,6 +106,8 @@ struct JsonProtocol {
 
 #[derive(Deserialize)]
 struct JsonRegistry {
+    #[serde(default)]
+    version: Option<String>,
     protocols: Vec<JsonProtocol>,
 }
 
@@ -101,6 +115,8 @@ struct JsonRegistry {
 #[derive(Clone, Debug, Default)]
 pub struct JsonProtocolRegistry {
     by_address: HashMap<Address, ProtocolInfo>,
+    version: String,
+    hash: [u8; 32],
 }
 
 /// Summary statistics for validation / logging.
@@ -111,6 +127,52 @@ pub struct RegistryStats {
 }
 
 impl JsonProtocolRegistry {
+    fn category_priority(category: ProtocolCategory) -> usize {
+        match category {
+            ProtocolCategory::CexWallet => 0,
+            ProtocolCategory::Bridge => 1,
+            ProtocolCategory::NftMarketplace => 2,
+            ProtocolCategory::Perps => 3,
+            ProtocolCategory::Lending => 4,
+            ProtocolCategory::Vault => 5,
+            ProtocolCategory::Lst => 6,
+            ProtocolCategory::Aggregator => 7,
+            ProtocolCategory::DexRouter => 8,
+            ProtocolCategory::Infra => 9,
+            ProtocolCategory::Unknown => 10,
+        }
+    }
+
+    fn should_replace(existing: &ProtocolInfo, new: &ProtocolInfo) -> bool {
+        let existing_rank = Self::category_priority(existing.category);
+        let new_rank = Self::category_priority(new.category);
+        if new_rank < existing_rank {
+            return true;
+        }
+        if new_rank > existing_rank {
+            return false;
+        }
+        // Tie-breaker keeps behavior deterministic irrespective of HashMap insertion order.
+        new.id.0 < existing.id.0
+    }
+
+    fn compute_hash_for_map(by_address: &HashMap<Address, ProtocolInfo>) -> [u8; 32] {
+        let mut items: Vec<(&Address, &ProtocolInfo)> = by_address.iter().collect();
+        items.sort_by_key(|(addr, _)| addr.0);
+
+        let mut bytes = Vec::new();
+        for (addr, info) in items {
+            bytes.extend_from_slice(addr.as_slice());
+            bytes.push(0x1f);
+            bytes.extend_from_slice(info.category.as_str().as_bytes());
+            bytes.push(0x1f);
+            bytes.extend_from_slice(info.name.as_bytes());
+            bytes.push(0x1e);
+        }
+
+        crate::engine::keccak256(&bytes)
+    }
+
     /// Load registry from a JSON file at the given path.
     pub fn load_from_path<P: AsRef<Path>>(path: P) -> Result<Self, String> {
         let data = fs::read_to_string(path.as_ref())
@@ -138,12 +200,22 @@ impl JsonProtocolRegistry {
                         category,
                         contract_label,
                     };
-                    by_address.insert(addr, info);
+                    match by_address.get(&addr) {
+                        Some(existing) if !Self::should_replace(existing, &info) => {}
+                        _ => {
+                            by_address.insert(addr, info);
+                        }
+                    }
                 }
             }
         }
 
-        Ok(JsonProtocolRegistry { by_address })
+        let hash = Self::compute_hash_for_map(&by_address);
+        Ok(JsonProtocolRegistry {
+            by_address,
+            version: parsed.version.unwrap_or_else(|| "unknown".to_string()),
+            hash,
+        })
     }
 
     pub fn stats(&self) -> RegistryStats {
@@ -163,10 +235,30 @@ impl JsonProtocolRegistry {
     pub fn address_count(&self) -> usize {
         self.by_address.len()
     }
+
+    pub fn compute_hash(&self) -> [u8; 32] {
+        self.hash
+    }
+
+    pub fn version(&self) -> String {
+        self.version.clone()
+    }
 }
 
 impl ProtocolRegistry for JsonProtocolRegistry {
     fn lookup_protocol(&self, contract: &Address) -> Option<ProtocolInfo> {
         self.by_address.get(contract).cloned()
+    }
+
+    fn registry_version(&self) -> String {
+        self.version()
+    }
+
+    fn registry_hash(&self) -> [u8; 32] {
+        self.compute_hash()
+    }
+
+    fn registry_address_count(&self) -> usize {
+        self.address_count()
     }
 }
