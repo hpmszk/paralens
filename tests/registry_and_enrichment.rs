@@ -5,17 +5,17 @@ use std::collections::HashMap;
 
 use alloy_primitives::{Address, I256, U256};
 use paralens::engine::{
-    movement_id, AssetId, ExecutionGraphMetadata, FlowEntry, FlowState, GasAccounting,
-    PrimitiveKind,
+    movement_id, AssetId, ExecutionGraphMetadata, FlowState, GasAccounting, PrimitiveKind,
 };
-use paralens::pnl::balance_simulation::{simulate_peak_capital_at_risk, CapitalAtRisk};
-use paralens::pnl::execution_quality::{compute_execution_quality, ExecutionQuality};
+use paralens::pnl::balance_simulation::simulate_peak_capital_at_risk;
+use paralens::pnl::execution_quality::compute_execution_quality;
 use paralens::pnl::types::{
     AssetPnL, ConfidenceTier, PriceSource, TransactionPnL, ValuationConfidence, ValuationMethod,
 };
 use paralens::registry::{JsonProtocolRegistry, ProtocolRegistry};
 use paralens::{
-    build_response, classify_transaction, run_with_semantic, ExecutionOutcome, Transfer, TxContext,
+    build_response, compute_registry_intent, Direction as RegistryDirection, ExecutionOutcome,
+    RegistryIntent, Transfer,
 };
 
 fn addr(id: u8) -> Address {
@@ -517,7 +517,7 @@ fn api_response_includes_protocol_enrichment() {
         None,
         None,
         0,
-        Some(reg_ref),
+        reg_ref,
         None,
     );
 
@@ -529,4 +529,142 @@ fn api_response_includes_protocol_enrichment() {
     );
     assert_eq!(cp.protocol_name.as_deref(), Some("Uniswap V3"));
     assert_eq!(cp.protocol_category.as_deref(), Some("DexRouter"));
+}
+
+#[test]
+fn registry_intent_detects_aggregator_routing_with_registry_meta() {
+    let reg = JsonProtocolRegistry::load_from_path("config/protocol_registry.json").unwrap();
+    let reg_ref: &dyn ProtocolRegistry = &reg;
+    let initiator = addr(1);
+    let aggregator: Address = "0x111111125421ca6dc452d289314280a0f8842a65"
+        .parse()
+        .unwrap();
+    let usdc: Address = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+        .parse()
+        .unwrap();
+
+    let tx_hash = [0u8; 32];
+    let transfers = vec![
+        Transfer {
+            transfer_id: movement_id(&tx_hash, 0),
+            from: initiator,
+            to: aggregator,
+            asset: AssetId::Erc20(usdc),
+            amount: U256::from(200_000_000u64), // 200 USDC (6 decimals)
+            execution_index: 0,
+            call_depth: 0,
+        },
+        Transfer {
+            transfer_id: movement_id(&tx_hash, 1),
+            from: aggregator,
+            to: initiator,
+            asset: AssetId::NativeEth,
+            amount: U256::from(100_000_000_000_000_000u128), // 0.1 ETH
+            execution_index: 1,
+            call_depth: 0,
+        },
+    ];
+
+    let flow = FlowState {
+        per_address_asset: HashMap::new(),
+        flow_hash: [0u8; 32],
+        conservation_warnings: Vec::new(),
+    };
+
+    let primitives = vec![paralens::Primitive::new(
+        PrimitiveKind::Exchange,
+        vec![initiator, aggregator],
+        vec![AssetId::Erc20(usdc), AssetId::NativeEth],
+        vec![paralens::TransferRef(0), paralens::TransferRef(1)],
+    )];
+
+    let semantic = paralens::SemanticClassification {
+        primitive: PrimitiveKind::Exchange,
+        initiator,
+        semantic_strategy: Some(paralens::SemanticStrategy::SpotTrade),
+        structural_profile: paralens::StrategyClassification {
+            topology: paralens::TopologyKind::PureTransfer,
+            outcome: paralens::OutcomeKind::Neutral,
+            supply: paralens::SupplyEffect::None,
+            regime: paralens::StructuralRegime::General,
+        },
+        execution_graph: ExecutionGraphMetadata {
+            component_count: 1,
+            largest_component_size: 2,
+            has_cycle: false,
+            relay_like_addresses: vec![aggregator],
+        },
+        strategy_result: paralens::StrategyResult {
+            label: Some(paralens::SemanticStrategy::SpotTrade),
+            primary: None,
+            activated: Vec::new(),
+            all_scores: Vec::new(),
+            evidence_breakdown: Vec::new(),
+            composite: false,
+            composite_complexity: paralens::CompositeComplexity::None,
+            hybrid: false,
+            ambiguous: false,
+            confidence: paralens::ClassificationConfidence::High,
+            ambiguity_reasons: Vec::new(),
+        },
+        decision_confidence: paralens::ClassificationConfidence::High,
+        decision_ambiguous: false,
+        decision_ambiguity_reasons: Vec::new(),
+        economic_meta: paralens::EconomicMeta {
+            capital_source: paralens::CapitalSourceKind::Own,
+            debt_lifecycle: paralens::DebtLifecycle::None,
+            market_interaction: paralens::MarketInteraction::SingleVenue,
+            liquidity_interaction: paralens::LiquidityInteraction::None,
+        },
+        counterparty_addresses: vec![aggregator],
+        economic_summary: paralens::EconomicSummary {
+            capital_cycle: false,
+            cycle_assets: Vec::new(),
+            value_conserved: true,
+            asset_conversion_paths: Vec::new(),
+            asset_transformation: None,
+            primary_recipient: Some(initiator),
+            counterparty_roles: vec![(aggregator, paralens::CounterpartyRole::Relay)],
+            initiator_net_delta: HashMap::new(),
+            supply_changes: HashMap::new(),
+        },
+        economic_narrative: paralens::EconomicNarrative {
+            strategy: paralens::StrategyDimensions {
+                core_strategy: paralens::CoreStrategy::Swap,
+                funding_strategy: paralens::FundingStrategy::PreFunded,
+                capital_model: paralens::CapitalModel {
+                    borrowed_capital: false,
+                    external_capital_required: false,
+                    atomic_closure: false,
+                },
+                supply_effect: paralens::NarrativeSupplyEffect::None,
+            },
+            route: Vec::new(),
+            profit: Vec::new(),
+        },
+    };
+
+    let pnl = dummy_pnl_with_assets(vec![(AssetId::Erc20(usdc), 1.0, 6), (AssetId::NativeEth, 2000.0, 18)]);
+
+    let out = compute_registry_intent(
+        reg_ref,
+        &transfers,
+        &flow,
+        initiator,
+        &primitives,
+        &semantic,
+        Some(&pnl),
+    );
+
+    assert!(out.registry_meta.address_count > 0);
+    assert_ne!(out.registry_meta.hash, [0u8; 32]);
+    assert!(out
+        .signals
+        .counterparties
+        .iter()
+        .any(|c| c.direction == RegistryDirection::Both));
+    assert!(out
+        .intents
+        .iter()
+        .any(|i| matches!(i.intent, RegistryIntent::AggregatorRouted)));
 }
