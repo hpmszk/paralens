@@ -3,7 +3,8 @@
 //! Builds EconomicNarrative from flow, economic context, and primitives.
 //! Each dimension (funding, route, profit, capital, supply, core strategy) is computed independently.
 
-use alloy_primitives::{I256, U256};
+use alloy_primitives::{Address, I256, U256};
+use std::collections::HashMap;
 
 use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
 
@@ -12,6 +13,7 @@ use super::narrative_types::{
     CapitalModel, CoreStrategy, EconomicNarrative, FundingStrategy, NarrativeSupplyEffect,
     ProfitSummary, RouteStep, StrategyDimensions,
 };
+use super::types::CounterpartyRole;
 
 /// Build full economic narrative from flow, context, primitives, and optionally transfers (for exact flash loan amounts).
 pub fn build_economic_narrative(
@@ -48,11 +50,76 @@ pub fn build_economic_narrative(
 
 /// Profit = initiator net delta per asset where net > 0.
 fn extract_profit(ctx: &EconomicContext<'_>) -> Vec<ProfitSummary> {
+    // For MEV-style arbitrage cycles, the EOA "initiator" often has ~0 profit
+    // (it only funds the bot contract). In that case, profit should be
+    // attributed to the address that actually holds the net-positive leg.
+    //
+    // We keep the original behavior when the initiator has positives.
     let initiator_nets = match ctx.token_deltas.get(&ctx.initiator) {
         Some(m) => m,
         None => return vec![],
     };
-    let mut profit: Vec<ProfitSummary> = initiator_nets
+
+    let initiator_has_profit = initiator_nets.values().any(|n| *n > I256::ZERO);
+
+    let profit_actor: &HashMap<AssetId, I256> = if initiator_has_profit {
+        initiator_nets
+    } else {
+        // Align with `economic_summary.counterparty_roles`:
+        // "Recipient" = address with any positive nets and no negative nets.
+        let token_contract_addrs: std::collections::HashSet<Address> = ctx
+            .mints
+            .iter()
+            .map(|m| m.recipient)
+            .chain(ctx.burns.iter().map(|b| b.from))
+            .collect();
+
+        let mut recipient_addrs: Vec<Address> = ctx
+            .token_deltas
+            .iter()
+            .filter(|(addr, _)| **addr != ctx.initiator && **addr != Address::ZERO)
+            .filter_map(|(addr, nets)| {
+                let any_positive = nets.values().any(|n| *n > I256::ZERO);
+                let any_negative = nets.values().any(|n| *n < I256::ZERO);
+
+                let role = if token_contract_addrs.contains(addr) {
+                    CounterpartyRole::TokenContract
+                } else if !any_positive && !any_negative {
+                    CounterpartyRole::Relay
+                } else if any_positive && !any_negative {
+                    CounterpartyRole::Recipient
+                } else if any_negative && !any_positive {
+                    CounterpartyRole::Source
+                } else {
+                    CounterpartyRole::Transformer
+                };
+
+                role.eq(&CounterpartyRole::Recipient).then_some(*addr)
+            })
+            .collect();
+
+        recipient_addrs.sort_by_key(|a| a.0);
+
+        if let Some(addr) = recipient_addrs.first() {
+            ctx.token_deltas.get(addr).unwrap_or(initiator_nets)
+        } else {
+            // Fallback: pick actor with max sum of positive token deltas.
+            let mut best_nets: Option<&HashMap<AssetId, I256>> = None;
+            let mut best_score: I256 = I256::ZERO;
+
+            for (_, nets) in &ctx.token_deltas {
+                let score: I256 = nets.values().filter(|n| **n > I256::ZERO).cloned().sum();
+                if score > best_score {
+                    best_score = score;
+                    best_nets = Some(nets);
+                }
+            }
+
+            best_nets.unwrap_or(initiator_nets)
+        }
+    };
+
+    let mut profit: Vec<ProfitSummary> = profit_actor
         .iter()
         .filter(|(_, net)| **net > I256::ZERO)
         .map(|(asset, amount)| ProfitSummary {

@@ -1,4 +1,8 @@
 //! Canonical on-chain addresses, init code hashes, fee tiers, and known-token metadata.
+//!
+//! Stablecoins and their decimals are loaded at init from `config/stablecoins.json`
+//! (relative to CWD). If the file is missing or unparseable, a hardcoded fallback set
+//! is used so the engine never panics on startup.
 
 use alloy_primitives::Address;
 use std::collections::{HashMap, HashSet};
@@ -44,8 +48,17 @@ pub const WBTC: Address = address("0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599");
 pub const QUOTE_TOKENS: [Address; 3] = [USDC, USDT, WETH];
 
 /// Stablecoins pegged 1:1 to USD.
-pub static STABLECOINS: LazyLock<HashSet<Address>> =
-    LazyLock::new(|| [USDC, USDT, DAI, LUSD, FRAX].into_iter().collect());
+/// Loaded from `config/stablecoins.json` at init; falls back to hardcoded set.
+pub static STABLECOINS: LazyLock<HashSet<Address>> = LazyLock::new(|| {
+    let (addrs, _) = load_stablecoins_json();
+    addrs
+});
+
+/// Decimals for stablecoins loaded from JSON (merged into KNOWN_DECIMALS).
+static STABLECOIN_DECIMALS: LazyLock<HashMap<Address, u8>> = LazyLock::new(|| {
+    let (_, decimals) = load_stablecoins_json();
+    decimals
+});
 
 /// Liquid staking tokens pegged to ETH (for peg-pair detection).
 pub static LST_ETH: LazyLock<HashSet<Address>> = LazyLock::new(|| {
@@ -78,6 +91,7 @@ pub enum WrappedMapping {
 }
 
 /// Known token decimals (avoids on-chain call for common tokens).
+/// Merges hardcoded well-known tokens with stablecoin decimals from JSON.
 pub static KNOWN_DECIMALS: LazyLock<HashMap<Address, u8>> = LazyLock::new(|| {
     let mut m = HashMap::new();
     m.insert(WETH, 18);
@@ -98,6 +112,10 @@ pub static KNOWN_DECIMALS: LazyLock<HashMap<Address, u8>> = LazyLock::new(|| {
     m.insert(address("0xba100000625a3754423978a60c9317c58a424e3D"), 18); // BAL
     m.insert(address("0x111111111117dC0aa78b770fA6A738034120C302"), 18); // 1INCH
     m.insert(address("0xc00e94Cb662C3520282E6f5717214004A7f26888"), 18); // COMP
+                                                                         // Merge stablecoin decimals from JSON (JSON wins on conflict).
+    for (addr, dec) in STABLECOIN_DECIMALS.iter() {
+        m.insert(*addr, *dec);
+    }
     m
 });
 
@@ -157,4 +175,65 @@ const fn hex_nibble(c: u8) -> u8 {
         b'A'..=b'F' => c - b'A' + 10,
         _ => panic!("invalid hex"),
     }
+}
+
+// ---------------------------------------------------------------------------
+// Stablecoins JSON loader
+// ---------------------------------------------------------------------------
+
+/// Stablecoin confidence: slightly below 1.0 because depegs are possible.
+pub const STABLECOIN_CONFIDENCE: f64 = 0.95;
+
+#[derive(serde::Deserialize)]
+struct StablecoinsFile {
+    stablecoins: Vec<StablecoinEntry>,
+}
+
+#[derive(serde::Deserialize)]
+struct StablecoinEntry {
+    contract_address: String,
+    #[allow(dead_code)]
+    symbol: String,
+    decimals: u8,
+}
+
+/// Load stablecoins from `config/stablecoins.json` (relative to CWD).
+/// Returns `(address_set, decimals_map)`.
+/// Falls back to hardcoded set if the file is missing or malformed.
+fn load_stablecoins_json() -> (HashSet<Address>, HashMap<Address, u8>) {
+    let fallback = || -> (HashSet<Address>, HashMap<Address, u8>) {
+        let addrs: HashSet<Address> = [USDC, USDT, DAI, LUSD, FRAX].into_iter().collect();
+        let decs: HashMap<Address, u8> = [(USDC, 6), (USDT, 6), (DAI, 18), (LUSD, 18), (FRAX, 18)]
+            .into_iter()
+            .collect();
+        (addrs, decs)
+    };
+
+    let data = match std::fs::read_to_string("config/stablecoins.json") {
+        Ok(d) => d,
+        Err(_) => return fallback(),
+    };
+    let parsed: StablecoinsFile = match serde_json::from_str(&data) {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!(
+                "warning: config/stablecoins.json parse error: {e}; using hardcoded fallback"
+            );
+            return fallback();
+        }
+    };
+
+    let mut addrs = HashSet::new();
+    let mut decs = HashMap::new();
+    for entry in &parsed.stablecoins {
+        if let Ok(addr) = entry.contract_address.parse::<Address>() {
+            addrs.insert(addr);
+            decs.insert(addr, entry.decimals);
+        }
+    }
+
+    if addrs.is_empty() {
+        return fallback();
+    }
+    (addrs, decs)
 }

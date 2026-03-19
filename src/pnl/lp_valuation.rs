@@ -86,10 +86,7 @@ pub async fn value_lp_mint(
         .unwrap_or(I256::ZERO);
     let confidence = min_confidence * 0.80;
     let decimals = match lp_asset {
-        AssetId::Erc20(addr) => constants::KNOWN_DECIMALS
-            .get(addr)
-            .copied()
-            .unwrap_or(18),
+        AssetId::Erc20(addr) => constants::KNOWN_DECIMALS.get(addr).copied().unwrap_or(18),
         _ => 18,
     };
 

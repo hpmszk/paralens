@@ -7,6 +7,7 @@ pub mod dex_v2;
 pub mod dex_v3;
 pub mod eth_anchor;
 pub mod pool_address;
+pub mod pool_depth;
 pub mod resolver;
 pub mod rpc;
 pub mod stablecoin;
@@ -75,6 +76,18 @@ pub trait PriceProvider: Send + Sync {
         asset: &AssetId,
         block_number: u64,
     ) -> Result<PriceQuote, PriceError>;
+}
+
+/// Optional trait for pool depth (liquidity) estimation.
+/// Used by execution quality for liquidity utilization ratio.
+#[async_trait::async_trait]
+pub trait PoolDepthProvider: Send + Sync {
+    async fn pool_depth_usd(
+        &self,
+        token_a: alloy_primitives::Address,
+        token_b: alloy_primitives::Address,
+        block_number: u64,
+    ) -> Option<f64>;
 }
 
 // ---------------------------------------------------------------------------
