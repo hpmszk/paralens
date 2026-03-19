@@ -11,7 +11,8 @@
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    build_product_response, build_response, classify_transaction, ingest,
+    build_product_response, build_response, classify_transaction, fetch_asset_metadata_for_response,
+    ingest,
     query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
     ExecutionOutcome, JsonProtocolRegistry, TxContext,
 };
@@ -451,13 +452,12 @@ async fn main() -> anyhow::Result<()> {
     let bundle_block_number = bundle.block.number.as_ref().map(|n| u64::from(*n));
     let block_timestamp: Option<u64> = None;
 
-    let registry = JsonProtocolRegistry::load_from_path("config/protocol_registry.json").ok();
-    if let Some(ref reg) = registry {
-        log::info!(
-            "Protocol registry loaded: {} addresses",
-            reg.address_count()
-        );
-    }
+    let registry = JsonProtocolRegistry::load_from_path("config/protocol_registry.json")
+        .expect("Protocol registry is required");
+    log::info!(
+        "Protocol registry loaded: {} addresses",
+        registry.address_count()
+    );
 
     let eth_rpc_url = std::env::var("ETH_RPC_URL")
         .ok()
@@ -473,16 +473,16 @@ async fn main() -> anyhow::Result<()> {
             (o, g, m, t, f, p, s, None)
         };
 
-    let execution_quality = if let (Some(ref p), Some(ref rpc_url)) = (pnl.as_ref(), eth_rpc_url) {
+    let execution_quality = if let (Some(ref p), Some(ref rpc_url)) =
+        (pnl.as_ref(), eth_rpc_url.as_ref())
+    {
         let resolver = paralens::LayeredPriceResolver::new(rpc_url);
         Some(
             paralens::compute_execution_quality_async(
                 p,
                 &transfers,
                 semantic.initiator,
-                registry
-                    .as_ref()
-                    .map(|r| r as &dyn paralens::ProtocolRegistry),
+                Some(&registry as &dyn paralens::ProtocolRegistry),
                 Some(&resolver),
                 Some(&resolver),
                 block_number,
@@ -502,6 +502,17 @@ async fn main() -> anyhow::Result<()> {
         is_contract_creation,
     });
 
+    // Best-effort token metadata enrichment (Alchemy-backed when ETH_RPC_URL is set).
+    let asset_metadata_map = fetch_asset_metadata_for_response(
+        eth_rpc_url.as_deref(),
+        &transfers,
+        &flow,
+        &primitives,
+        &semantic,
+        pnl.as_ref(),
+    )
+    .await;
+
     if debug {
         print_debug(
             &tx_hash,
@@ -518,9 +529,7 @@ async fn main() -> anyhow::Result<()> {
         println!("\n{}\n--- API OUTPUT (JSON) ---\n", "=".repeat(80));
     }
 
-    let reg_ref: Option<&dyn paralens::ProtocolRegistry> = registry
-        .as_ref()
-        .map(|r| r as &dyn paralens::ProtocolRegistry);
+    let reg_ref: &dyn paralens::ProtocolRegistry = &registry;
 
     if view_product {
         let product_response = build_product_response(
@@ -536,7 +545,7 @@ async fn main() -> anyhow::Result<()> {
             block_number,
             block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
             "ethereum",
-            reg_ref,
+            Some(reg_ref),
         )?;
         println!("{}", serde_json::to_string_pretty(&product_response)?);
     } else {
@@ -554,6 +563,7 @@ async fn main() -> anyhow::Result<()> {
             block_number,
             reg_ref,
             execution_quality,
+            Some(&asset_metadata_map),
         );
         println!("{}", serde_json::to_string_pretty(&response_json)?);
     }
