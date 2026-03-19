@@ -204,7 +204,7 @@ fn test_validate_value_invariant() {
 
 #[test]
 fn test_validate_summary_length() {
-    let mut response = ProductTxResponse {
+    let response = ProductTxResponse {
         version: "2026-03-18".to_string(),
         tx: TxMeta {
             chain: "ethereum".to_string(),
