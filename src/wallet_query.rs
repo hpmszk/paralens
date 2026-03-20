@@ -16,9 +16,27 @@ use paralens::{
     query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
     ExecutionOutcome, JsonProtocolRegistry, TxContext,
 };
+use serde::Serialize;
+use std::time::Instant;
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const EXAMPLE_TX_HASH: &str = "0xaf6e8e358b9d93ead36b5852c4ebb9127fa88e3f7753f73d8a3f74a552601742";
+
+#[derive(Debug, Serialize)]
+struct TimingStep {
+    name: String,
+    ms: u64,
+}
+
+#[derive(Debug, Serialize)]
+struct TimingReport {
+    total_ms: u64,
+    steps: Vec<TimingStep>,
+}
+
+fn elapsed_ms(start: Instant) -> u64 {
+    start.elapsed().as_millis() as u64
+}
 
 fn asset_display(asset: &AssetId) -> String {
     match asset {
@@ -374,6 +392,7 @@ async fn main() -> anyhow::Result<()> {
 
     let args: Vec<String> = std::env::args().collect();
     let debug = args.iter().any(|a| a == "--debug" || a == "-d");
+    let timings_enabled = args.iter().any(|a| a == "--timings");
     let mut view: Option<&str> = None;
     let mut tx_hash: Option<String> = None;
     let mut i = 1usize;
@@ -426,9 +445,20 @@ async fn main() -> anyhow::Result<()> {
     let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
     let client = Client::builder().url(&url).api_token(api_token).build()?;
 
-    let query = transaction_by_hash_query(&tx_hash)?;
-    let response = client.get(&query).await?;
+    let overall_start = Instant::now();
+    let mut steps: Vec<TimingStep> = Vec::new();
 
+    let query = transaction_by_hash_query(&tx_hash)?;
+    let t = Instant::now();
+    let response = client.get(&query).await?;
+    if timings_enabled {
+        steps.push(TimingStep {
+            name: "hypersync_get".to_string(),
+            ms: elapsed_ms(t),
+        });
+    }
+
+    let t = Instant::now();
     let bundle = match ingest::bundle_from_response(&response, &tx_hash) {
         Some(b) => b,
         None => {
@@ -442,18 +472,52 @@ async fn main() -> anyhow::Result<()> {
                 "hint": "Transaction not found in Hypersync traces. Check chain / network, or try a different endpoint."
             });
             println!("{}", serde_json::to_string_pretty(&not_found)?);
+            if timings_enabled {
+                steps.push(TimingStep {
+                    name: "ingest_bundle_from_response".to_string(),
+                    ms: elapsed_ms(t),
+                });
+                let report = TimingReport {
+                    total_ms: elapsed_ms(overall_start),
+                    steps,
+                };
+                eprintln!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).unwrap_or_default()
+                );
+            }
             return Ok(());
         }
     };
+    if timings_enabled {
+        steps.push(TimingStep {
+            name: "ingest_bundle_from_response".to_string(),
+            ms: elapsed_ms(t),
+        });
+    }
 
+    let t = Instant::now();
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
+    if timings_enabled {
+        steps.push(TimingStep {
+            name: "ingest_raw_transaction_from_bundle".to_string(),
+            ms: elapsed_ms(t),
+        });
+    }
     let is_contract_creation = raw.to.is_none();
     let block_number = raw.block_number;
     let bundle_block_number = bundle.block.number.as_ref().map(|n| u64::from(*n));
     let block_timestamp: Option<u64> = None;
 
+    let t = Instant::now();
     let registry = JsonProtocolRegistry::load_from_path("config/protocol_registry.json")
         .expect("Protocol registry is required");
+    if timings_enabled {
+        steps.push(TimingStep {
+            name: "protocol_registry_load".to_string(),
+            ms: elapsed_ms(t),
+        });
+    }
     log::info!(
         "Protocol registry loaded: {} addresses",
         registry.address_count()
@@ -466,10 +530,24 @@ async fn main() -> anyhow::Result<()> {
     let (outcome, gas, _movements, transfers, flow, primitives, semantic, pnl) =
         if let Some(ref rpc_url) = eth_rpc_url {
             let resolver = paralens::LayeredPriceResolver::new(rpc_url);
+            let t0 = Instant::now();
             let (o, g, m, t, f, p, s, pnl) = run_with_pnl(raw, None, &resolver).await;
+            if timings_enabled {
+                steps.push(TimingStep {
+                    name: "run_with_pnl_L0_L7_compute".to_string(),
+                    ms: elapsed_ms(t0),
+                });
+            }
             (o, g, m, t, f, p, s, Some(pnl))
         } else {
+            let t0 = Instant::now();
             let (o, g, m, t, f, p, s) = run_with_semantic(raw, None);
+            if timings_enabled {
+                steps.push(TimingStep {
+                    name: "run_with_semantic_L0_L6_compute".to_string(),
+                    ms: elapsed_ms(t0),
+                });
+            }
             (o, g, m, t, f, p, s, None)
         };
 
@@ -477,32 +555,46 @@ async fn main() -> anyhow::Result<()> {
         (pnl.as_ref(), eth_rpc_url.as_ref())
     {
         let resolver = paralens::LayeredPriceResolver::new(rpc_url);
-        Some(
-            paralens::compute_execution_quality_async(
-                p,
-                &transfers,
-                semantic.initiator,
-                Some(&registry as &dyn paralens::ProtocolRegistry),
-                Some(&resolver),
-                Some(&resolver),
-                block_number,
-                &primitives,
-                &semantic,
-            )
-            .await,
+        let t = Instant::now();
+        let q = paralens::compute_execution_quality_async(
+            p,
+            &transfers,
+            semantic.initiator,
+            Some(&registry as &dyn paralens::ProtocolRegistry),
+            Some(&resolver),
+            Some(&resolver),
+            block_number,
+            &primitives,
+            &semantic,
         )
+        .await;
+        if timings_enabled {
+            steps.push(TimingStep {
+                name: "compute_execution_quality_async".to_string(),
+                ms: elapsed_ms(t),
+            });
+        }
+        Some(q)
     } else {
         None
     };
 
+    let t = Instant::now();
     let class = classify_transaction(TxContext {
         transfers: &transfers,
         primitives: &primitives,
         deltas: &flow,
         is_contract_creation,
     });
+    if timings_enabled {
+        steps.push(TimingStep {
+            name: "classify_transaction_L5".to_string(),
+            ms: elapsed_ms(t),
+        });
+    }
 
     // Best-effort token metadata enrichment (Alchemy-backed when ETH_RPC_URL is set).
+    let t = Instant::now();
     let asset_metadata_map = fetch_asset_metadata_for_response(
         eth_rpc_url.as_deref(),
         &transfers,
@@ -512,8 +604,15 @@ async fn main() -> anyhow::Result<()> {
         pnl.as_ref(),
     )
     .await;
+    if timings_enabled {
+        steps.push(TimingStep {
+            name: "fetch_asset_metadata_for_response".to_string(),
+            ms: elapsed_ms(t),
+        });
+    }
 
     if debug {
+        let t = Instant::now();
         print_debug(
             &tx_hash,
             bundle_block_number,
@@ -527,11 +626,18 @@ async fn main() -> anyhow::Result<()> {
             pnl.as_ref(),
         );
         println!("\n{}\n--- API OUTPUT (JSON) ---\n", "=".repeat(80));
+        if timings_enabled {
+            steps.push(TimingStep {
+                name: "debug_print".to_string(),
+                ms: elapsed_ms(t),
+            });
+        }
     }
 
     let reg_ref: &dyn paralens::ProtocolRegistry = &registry;
 
     if view_product {
+        let t = Instant::now();
         let product_response = build_product_response(
             &tx_hash,
             &outcome,
@@ -548,7 +654,14 @@ async fn main() -> anyhow::Result<()> {
             Some(reg_ref),
         )?;
         println!("{}", serde_json::to_string_pretty(&product_response)?);
+        if timings_enabled {
+            steps.push(TimingStep {
+                name: "build_product_response_and_serialize".to_string(),
+                ms: elapsed_ms(t),
+            });
+        }
     } else {
+        let t = Instant::now();
         let response_json = build_response(
             &tx_hash,
             &outcome,
@@ -566,6 +679,23 @@ async fn main() -> anyhow::Result<()> {
             Some(&asset_metadata_map),
         );
         println!("{}", serde_json::to_string_pretty(&response_json)?);
+        if timings_enabled {
+            steps.push(TimingStep {
+                name: "build_response_and_serialize".to_string(),
+                ms: elapsed_ms(t),
+            });
+        }
+    }
+
+    if timings_enabled {
+        let report = TimingReport {
+            total_ms: elapsed_ms(overall_start),
+            steps,
+        };
+        eprintln!(
+            "{}",
+            serde_json::to_string_pretty(&report).unwrap_or_default()
+        );
     }
     Ok(())
 }

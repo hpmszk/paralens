@@ -14,3 +14,4 @@ Purpose.txt
 docs/
 labels.csv
 *.txt
+*.ndjson
