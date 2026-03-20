@@ -159,6 +159,17 @@ fn build_risk_flags(
     {
         flags.push("High gas relative to capital".to_string());
     }
+
+    for w in &pnl.valuation_warnings {
+        if w.starts_with("execution_pnl_capped") {
+            flags.push("Valuation capped: execution PnL was sanity-limited due to unreliable token pricing".to_string());
+        } else if w.starts_with("fee_on_transfer_suspected") {
+            flags.push("Fee-on-transfer token suspected: token transfer taxes may distort valuation".to_string());
+        } else if w.starts_with("low_liquidity_token") {
+            flags.push("Low liquidity token: at least one asset priced via low-confidence DEX source".to_string());
+        }
+    }
+
     flags
 }
 
@@ -515,6 +526,7 @@ mod tests {
                 price_source: crate::pnl::types::PriceSource::ChainlinkFeed,
                 confidence: 1.0,
             }],
+            valuation_warnings: vec![],
         }
     }
 

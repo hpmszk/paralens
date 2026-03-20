@@ -163,6 +163,7 @@ fn dummy_pnl_with_assets(assets: Vec<(AssetId, f64, u8)>) -> TransactionPnL {
                 confidence: 1.0,
             })
             .collect(),
+        valuation_warnings: vec![],
     }
 }
 
@@ -224,6 +225,7 @@ fn balance_simulation_no_priced_assets() {
             tier: ConfidenceTier::None,
         },
         per_asset_net: vec![],
+        valuation_warnings: vec![],
     };
     let car = simulate_peak_capital_at_risk(&pnl, &[], initiator);
     assert!(car.peak_capital_at_risk_usd.is_none());
@@ -264,6 +266,7 @@ fn execution_quality_gas_alpha_ratio() {
             price_source: PriceSource::ChainlinkFeed,
             confidence: 1.0,
         }],
+        valuation_warnings: vec![],
     };
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
@@ -309,6 +312,7 @@ fn execution_quality_no_alpha() {
             tier: ConfidenceTier::High,
         },
         per_asset_net: vec![],
+        valuation_warnings: vec![],
     };
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
@@ -346,6 +350,7 @@ fn execution_quality_reason_codes_present() {
             price_source: PriceSource::ChainlinkFeed,
             confidence: 1.0,
         }],
+        valuation_warnings: vec![],
     };
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
@@ -395,6 +400,7 @@ fn balance_simulation_no_initiator_flow() {
             price_source: PriceSource::ChainlinkFeed,
             confidence: 1.0,
         }],
+        valuation_warnings: vec![],
     };
 
     let tx_hash = [0u8; 32];
@@ -519,6 +525,7 @@ fn api_response_includes_protocol_enrichment() {
         0,
         reg_ref,
         None,
+        None
     );
 
     assert!(!response.parties.counterparties.is_empty());

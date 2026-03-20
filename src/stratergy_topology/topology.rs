@@ -20,6 +20,30 @@ fn exchange_count(primitives: &[Primitive]) -> usize {
         .count()
 }
 
+/// Two pool-style Exchange primitives on the same two-asset pair (e.g. two Uniswap legs of one
+/// 1inch route) are one economic swap path, not two independent “venues”.
+fn twin_same_pair_exchanges(primitives: &[Primitive]) -> bool {
+    let ex: Vec<_> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .collect();
+    if ex.len() != 2 {
+        return false;
+    }
+    let a0: HashSet<AssetId> = ex[0].involved_assets.iter().copied().collect();
+    let a1: HashSet<AssetId> = ex[1].involved_assets.iter().copied().collect();
+    a0 == a1 && a0.len() == 2
+}
+
+/// Raw exchange primitive count collapsed for topology / venue-style semantics.
+pub fn collapsed_exchange_count(primitives: &[Primitive], raw: usize) -> usize {
+    if raw == 2 && twin_same_pair_exchanges(primitives) {
+        1
+    } else {
+        raw
+    }
+}
+
 fn has_round_trip(primitives: &[Primitive]) -> bool {
     primitives
         .iter()
@@ -83,7 +107,8 @@ pub fn detect_topology(context: &StrategyContext) -> TopologyKind {
     if has_round_trip(&context.primitives) {
         return TopologyKind::RoundTrip;
     }
-    let ex = exchange_count(&context.primitives);
+    let ex_raw = exchange_count(&context.primitives);
+    let ex = collapsed_exchange_count(&context.primitives, ex_raw);
     if ex >= 2 {
         return TopologyKind::MultiExchange;
     }
@@ -168,6 +193,32 @@ mod tests {
         let flow = flow_from_nets(&[(a, AssetId::NativeEth, I256::ZERO)]);
         let c = ctx(vec![p1, p2], flow);
         assert_eq!(detect_topology(&c), TopologyKind::MultiExchange);
+    }
+
+    #[test]
+    fn twin_pool_same_pair_collapses_to_single_exchange() {
+        let token_a = Address::from([2u8; 20]);
+        let token_b = Address::from([3u8; 20]);
+        let asset_a = AssetId::Erc20(token_a);
+        let asset_b = AssetId::Erc20(token_b);
+        let pool1 = Address::from([4u8; 20]);
+        let pool2 = Address::from([5u8; 20]);
+        let p1 = Primitive::new(
+            PrimitiveKind::Exchange,
+            vec![pool1],
+            vec![asset_a, asset_b],
+            vec![],
+        );
+        let p2 = Primitive::new(
+            PrimitiveKind::Exchange,
+            vec![pool2],
+            vec![asset_a, asset_b],
+            vec![],
+        );
+        let a = Address::ZERO;
+        let flow = flow_from_nets(&[(a, AssetId::NativeEth, I256::ZERO)]);
+        let c = ctx(vec![p1, p2], flow);
+        assert_eq!(detect_topology(&c), TopologyKind::SingleExchange);
     }
 
     #[test]

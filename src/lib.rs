@@ -32,6 +32,7 @@ pub use semantic::{
     build_economic_summary,
     classify_semantic,
     classify_semantic_with_context,
+    compute_routing_arbitrage_evidence,
     infer_strategy_from_economic,
     token_deltas_by_address,
     // SCORE v2 types
@@ -59,6 +60,7 @@ pub use semantic::{
     ProfitSummary,
     ProtocolSemanticEvidence,
     RouteStep,
+    RoutingArbitrageEvidence,
     ScorerConfig,
     ScoringContext,
     SemanticClassification,

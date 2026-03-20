@@ -123,5 +123,19 @@ pub fn check_invariants(
         }
     }
 
+    // 9. Execution PnL divergence: warn when execution_pnl exceeds 1000× nbc.
+    //    This catches post-cap values that are still unusual and flags potential
+    //    valuation-layer issues for investigation.
+    let nbc_ref = pnl.net_balance_change_usd.abs().max(pnl.gas_cost_usd);
+    if nbc_ref > 1e-9 && pnl.execution_pnl_usd.abs() > nbc_ref * 1000.0 {
+        violations.push(InvariantViolation {
+            rule: "execution_pnl divergence",
+            details: format!(
+                "execution_pnl={:.2} diverges >1000× from reference={:.2}",
+                pnl.execution_pnl_usd, nbc_ref
+            ),
+        });
+    }
+
     violations
 }

@@ -14,7 +14,7 @@ use crate::registry_intent::{
     compose_intent_label, compute_registry_intent, CounterpartyCategory, RegistryIntent,
     RegistryIntentOutput, RoutingType,
 };
-use crate::semantic::SemanticClassification;
+use crate::semantic::{compute_routing_arbitrage_evidence, SemanticClassification};
 use crate::stratergy_topology::TransactionClass;
 use alloy_primitives::Address;
 
@@ -166,6 +166,32 @@ pub struct EconomicMetaDto {
     pub liquidity_interaction: String,
 }
 
+/// Structured signals for swap vs arbitrage-style inference (protocol-agnostic).
+#[derive(Serialize)]
+pub struct RoutingEvidenceSignalsDto {
+    pub multi_venue_raw: bool,
+    pub distinct_exchange_hubs: usize,
+    pub route_cycle: bool,
+    pub cycle_product_reliable: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cycle_edge_bps: Option<i64>,
+    pub net_zero_relay_links_exchanges: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub initiator_realized_pnl_positive: Option<bool>,
+}
+
+/// Evidence-backed routing vs arbitrage hypothesis (independent of collapsed topology).
+#[derive(Serialize)]
+pub struct RoutingEvidenceDto {
+    pub hypothesis: String,
+    pub hypothesis_confidence: String,
+    pub arb_likelihood: f64,
+    pub routing_likelihood: f64,
+    pub arb_score: f64,
+    pub routing_score: f64,
+    pub signals: RoutingEvidenceSignalsDto,
+}
+
 #[derive(Serialize)]
 pub struct SemanticDto {
     pub primary_primitive: String,
@@ -175,6 +201,8 @@ pub struct SemanticDto {
     pub confidence: String,
     pub strategy_result: StrategyResultDto,
     pub economic_meta: EconomicMetaDto,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub routing_evidence: Option<RoutingEvidenceDto>,
 }
 
 // ---------------------------------------------------------------------------
@@ -356,6 +384,8 @@ pub struct PnlDto {
     pub contains_new_debt: bool,
     pub valuation_confidence_score: f64,
     pub valuation_confidence_tier: String,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub valuation_warnings: Vec<String>,
     pub per_asset_net: Vec<AssetPnLDto>,
 }
 
@@ -509,6 +539,44 @@ fn classification_dto(class: &TransactionClass) -> ClassificationDto {
             supply: None,
         },
     }
+}
+
+fn routing_evidence_dto(
+    flow_state: &crate::engine::FlowState,
+    primitives: &[Primitive],
+    semantic: &SemanticClassification,
+    pnl: Option<&TransactionPnL>,
+) -> Option<RoutingEvidenceDto> {
+    let ev = compute_routing_arbitrage_evidence(
+        flow_state,
+        primitives,
+        &semantic.economic_narrative.route,
+        semantic.initiator,
+        pnl,
+    )?;
+    let denom = ev.arb_score + ev.routing_score;
+    let routing_likelihood = if denom > 0.0 {
+        (ev.routing_score / denom).clamp(0.0, 1.0)
+    } else {
+        0.5
+    };
+    Some(RoutingEvidenceDto {
+        hypothesis: ev.hypothesis.clone(),
+        hypothesis_confidence: ev.hypothesis_confidence.clone(),
+        arb_likelihood: ev.arb_likelihood,
+        routing_likelihood,
+        arb_score: ev.arb_score,
+        routing_score: ev.routing_score,
+        signals: RoutingEvidenceSignalsDto {
+            multi_venue_raw: ev.multi_venue_raw,
+            distinct_exchange_hubs: ev.distinct_exchange_hubs,
+            route_cycle: ev.route_cycle,
+            cycle_product_reliable: ev.cycle_product_reliable,
+            cycle_edge_bps: ev.cycle_edge_bps,
+            net_zero_relay_links_exchanges: ev.net_zero_relay_links_exchanges,
+            initiator_realized_pnl_positive: ev.initiator_realized_pnl_positive,
+        },
+    })
 }
 
 fn strategy_result_dto(semantic: &SemanticClassification) -> StrategyResultDto {
@@ -678,6 +746,7 @@ pub fn build_response(
             market_interaction: format!("{:?}", semantic.economic_meta.market_interaction),
             liquidity_interaction: format!("{:?}", semantic.economic_meta.liquidity_interaction),
         },
+        routing_evidence: routing_evidence_dto(flow_state, primitives, semantic, pnl),
     };
 
     let en = &semantic.economic_narrative;
@@ -846,6 +915,7 @@ pub fn build_response(
         contains_new_debt: p.contains_new_debt,
         valuation_confidence_score: p.valuation_confidence.score,
         valuation_confidence_tier: format!("{:?}", p.valuation_confidence.tier),
+        valuation_warnings: p.valuation_warnings.clone(),
         per_asset_net: p
             .per_asset_net
             .iter()
