@@ -235,7 +235,7 @@ pub async fn compute_pnl(
     // ---------------------------------------------------------------
     // 6.5 Execution-space edge PnL + cycle capital basis.
     // ---------------------------------------------------------------
-    let (execution_pnl_usd, execution_capital_deployed_usd) = compute_execution_edge_pnl(
+    let (raw_execution_pnl_usd, execution_capital_deployed_usd) = compute_execution_edge_pnl(
         pnl_actor,
         primitives,
         transfers,
@@ -248,6 +248,20 @@ pub async fn compute_pnl(
     // 6. Net balance change in USD.
     // ---------------------------------------------------------------
     let net_balance_change_usd: f64 = per_asset_net.iter().map(|a| a.usd_value).sum();
+
+    // ---------------------------------------------------------------
+    // 6.7 Cross-reference sanity: execution PnL must not diverge wildly
+    //     from the balance-space net change. When the two disagree by
+    //     more than 100× the higher-confidence balance figure, clamp the
+    //     execution figure to the balance figure.  This catches shitcoin
+    //     valuation explosions (huge token integers × fragile DEX price).
+    // ---------------------------------------------------------------
+    let execution_pnl_usd = sanitize_execution_pnl(
+        raw_execution_pnl_usd,
+        net_balance_change_usd,
+        execution_capital_deployed_usd,
+        gas_cost_usd,
+    );
 
     // ---------------------------------------------------------------
     // 7. Strategy-specific PnL rules.
@@ -269,6 +283,16 @@ pub async fn compute_pnl(
     let valuation_confidence = aggregate_confidence(&per_asset_net);
 
     // ---------------------------------------------------------------
+    // 8.5 Build valuation warnings.
+    // ---------------------------------------------------------------
+    let valuation_warnings = build_valuation_warnings(
+        raw_execution_pnl_usd,
+        execution_pnl_usd,
+        &per_asset_net,
+        flow,
+    );
+
+    // ---------------------------------------------------------------
     // 9. Assemble TransactionPnL.
     // ---------------------------------------------------------------
     let pnl = TransactionPnL {
@@ -286,6 +310,7 @@ pub async fn compute_pnl(
         contains_open_exposure: strategy_result.contains_open_exposure,
         contains_new_debt: strategy_result.contains_new_debt,
         valuation_confidence,
+        valuation_warnings,
     };
 
     // ---------------------------------------------------------------
@@ -302,6 +327,78 @@ pub async fn compute_pnl(
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/// Build structured valuation warnings surfaced to the API consumer.
+fn build_valuation_warnings(
+    raw_execution_pnl_usd: f64,
+    clamped_execution_pnl_usd: f64,
+    per_asset_net: &[AssetPnL],
+    flow: &FlowState,
+) -> Vec<String> {
+    let mut warnings = Vec::new();
+
+    if (raw_execution_pnl_usd - clamped_execution_pnl_usd).abs() > 1e-6 {
+        warnings.push(format!(
+            "execution_pnl_capped: raw {:.2} clamped to {:.2}",
+            raw_execution_pnl_usd, clamped_execution_pnl_usd
+        ));
+    }
+
+    let has_low_confidence = per_asset_net
+        .iter()
+        .any(|a| a.confidence > 0.0 && a.confidence < 0.5);
+    if has_low_confidence {
+        warnings.push("low_liquidity_token: at least one asset priced with sub-0.5 confidence".into());
+    }
+
+    if !flow.conservation_warnings.is_empty() {
+        warnings.push("fee_on_transfer_suspected: flow conservation violated".into());
+    }
+
+    warnings
+}
+
+/// Clamp execution PnL when it diverges from the balance-space figure by an
+/// unreasonable factor.  The balance-space figure uses per-asset confidence and
+/// is less susceptible to single-token pricing explosions because it aggregates
+/// across the whole actor position.
+///
+/// Rules:
+///   1. If execution PnL is within 100× of (capital_deployed + |nbc|), keep it.
+///   2. Otherwise clamp to `net_balance_change_usd` (accounting-space fallback).
+///   3. Never let |execution_pnl| exceed 100× gas cost when both nbc and capital
+///      are near-zero (protects "dust trade with garbage pricing" case).
+fn sanitize_execution_pnl(
+    raw: f64,
+    net_balance_change_usd: f64,
+    capital_deployed_usd: f64,
+    gas_cost_usd: f64,
+) -> f64 {
+    const DIVERGENCE_FACTOR: f64 = 100.0;
+
+    let reference_magnitude = net_balance_change_usd
+        .abs()
+        .max(capital_deployed_usd)
+        .max(gas_cost_usd * 10.0);
+
+    if reference_magnitude < 1e-9 {
+        return raw.clamp(-1.0, 1.0);
+    }
+
+    let cap = reference_magnitude * DIVERGENCE_FACTOR;
+    if raw.abs() <= cap {
+        return raw;
+    }
+
+    log::warn!(
+        "L7: execution_pnl_usd sanity clamp: raw={:.2} capped to nbc={:.2} \
+         (ref_magnitude={:.2})",
+        raw,
+        net_balance_change_usd,
+        reference_magnitude,
+    );
+    net_balance_change_usd
+}
 
 /// Aggregate confidence: minimum of all priced-asset confidences.
 /// If all unpriced, confidence = 0.
@@ -336,6 +433,15 @@ fn i256_to_f64_decimals(v: I256, decimals: u8) -> f64 {
     }
 }
 
+/// Per-edge cap: an edge's net PnL contribution cannot exceed this multiple
+/// of the edge's input USD value.  Prevents low-confidence token pricing from
+/// blowing up execution PnL (e.g. meme/tax tokens with fragile DEX TWAP).
+const EDGE_PNL_TO_INPUT_CAP: f64 = 5.0;
+
+/// Global cap: total execution PnL cannot exceed this multiple of the sum of
+/// all edge inputs.  A second safety net for multi-leg explosions.
+const GLOBAL_EXECUTION_PNL_TO_CAPITAL_CAP: f64 = 10.0;
+
 async fn compute_execution_edge_pnl(
     initiator: alloy_primitives::Address,
     primitives: &[Primitive],
@@ -345,9 +451,10 @@ async fn compute_execution_edge_pnl(
 ) -> (f64, f64) {
     use std::collections::HashMap;
 
-    let mut price_cache: HashMap<AssetId, Option<(f64, u8)>> = HashMap::new();
+    let mut price_cache: HashMap<AssetId, Option<(f64, u8, f64)>> = HashMap::new();
     let mut total_execution_pnl_usd: f64 = 0.0;
     let mut max_edge_input_usd: f64 = 0.0;
+    let mut total_edge_input_usd: f64 = 0.0;
 
     for primitive in primitives {
         if primitive.kind != PrimitiveKind::Exchange {
@@ -375,21 +482,25 @@ async fn compute_execution_edge_pnl(
 
         let mut edge_value_in_usd = 0.0;
         let mut edge_value_out_usd = 0.0;
+        let mut has_low_confidence_asset = false;
         for (asset, net_amount) in per_asset_net {
-            let priced = if let Some(cached) = price_cache.get(&asset) {
-                *cached
+            let cached = if let Some(c) = price_cache.get(&asset) {
+                *c
             } else {
                 let fetched = match price_provider.price_at_block(&asset, block_number).await {
-                    Ok(q) => Some((q.price_usd, q.decimals)),
+                    Ok(q) => Some((q.price_usd, q.decimals, q.confidence)),
                     Err(_) => None,
                 };
                 price_cache.insert(asset, fetched);
                 fetched
             };
 
-            let Some((price_usd, decimals)) = priced else {
+            let Some((price_usd, decimals, confidence)) = cached else {
                 continue;
             };
+            if confidence < 0.5 {
+                has_low_confidence_asset = true;
+            }
             let usd = i256_to_f64_decimals(net_amount, decimals) * price_usd;
             if usd > 0.0 {
                 edge_value_out_usd += usd;
@@ -398,8 +509,23 @@ async fn compute_execution_edge_pnl(
             }
         }
 
+        let edge_pnl = edge_value_out_usd - edge_value_in_usd;
+
+        let capped_edge_pnl = if has_low_confidence_asset && edge_value_in_usd > 1e-12 {
+            let cap = edge_value_in_usd * EDGE_PNL_TO_INPUT_CAP;
+            edge_pnl.clamp(-cap, cap)
+        } else {
+            edge_pnl
+        };
+
         max_edge_input_usd = max_edge_input_usd.max(edge_value_in_usd);
-        total_execution_pnl_usd += edge_value_out_usd - edge_value_in_usd;
+        total_edge_input_usd += edge_value_in_usd;
+        total_execution_pnl_usd += capped_edge_pnl;
+    }
+
+    if total_edge_input_usd > 1e-12 {
+        let global_cap = total_edge_input_usd * GLOBAL_EXECUTION_PNL_TO_CAPITAL_CAP;
+        total_execution_pnl_usd = total_execution_pnl_usd.clamp(-global_cap, global_cap);
     }
 
     (total_execution_pnl_usd, max_edge_input_usd)
