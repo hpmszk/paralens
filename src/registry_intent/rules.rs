@@ -61,9 +61,17 @@ fn has_nft_trade_pattern(
         }
     }
 
+    let nft_to_user = transfers.iter().any(|t| {
+        matches!(&t.asset, AssetId::Nft(_, _) | AssetId::Erc1155(_, _)) && t.to == initiator
+    });
+    let nft_from_user = transfers.iter().any(|t| {
+        matches!(&t.asset, AssetId::Nft(_, _) | AssetId::Erc1155(_, _)) && t.from == initiator
+    });
+
     has_nft
-        && fungible_in_usd > NFT_FUNGIBLE_DUST_USD
-        && fungible_out_usd > NFT_FUNGIBLE_DUST_USD
+        && ((fungible_in_usd > NFT_FUNGIBLE_DUST_USD && fungible_out_usd > NFT_FUNGIBLE_DUST_USD)
+            || (nft_to_user && fungible_out_usd > NFT_FUNGIBLE_DUST_USD)
+            || (nft_from_user && fungible_in_usd > NFT_FUNGIBLE_DUST_USD))
 }
 
 #[allow(clippy::too_many_arguments)]
