@@ -10,7 +10,8 @@
 //! Example (Vitalik, last 1000 blocks — set from_block/to_block_excl to your chain tip minus 1000):
 //!   cargo run --bin wallet_batch -- 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 21000000 21001000 > out.jsonl
 
-use hypersync_client::Client;
+use anyhow::Context;
+use hypersync_client::{Client, StreamConfig};
 use paralens::{
     classify_transaction,
     engine::ExecutionOutcome,
@@ -70,7 +71,10 @@ async fn main() -> anyhow::Result<()> {
         address, from_block, to_block_excl
     );
     let scan_start = Instant::now();
-    let response = client.get(&query).await?;
+    let response = client
+        .collect(query, StreamConfig::default())
+        .await
+        .context("hypersync collect (full pagination)")?;
     let fetch_elapsed = scan_start.elapsed();
     let hashes = transaction_hashes_from_response(&response);
     let total_transactions = hashes.len();

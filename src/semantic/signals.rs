@@ -275,6 +275,11 @@ pub fn exchange_count(ctx: &ScoringContext) -> usize {
     ctx.counts.exchange
 }
 
+/// Distinct “venues” for economic meta: collapses twin same-pair pool legs (see Layer 5 topology).
+pub fn exchange_venue_count_for_meta(ctx: &ScoringContext) -> usize {
+    crate::stratergy_topology::collapsed_exchange_count(ctx.primitives, ctx.counts.exchange)
+}
+
 pub fn mint_count(ctx: &ScoringContext) -> usize {
     ctx.counts.mint
 }

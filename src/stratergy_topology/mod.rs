@@ -25,3 +25,4 @@ pub use transaction_class::{
     classify_system, classify_transaction, compute_metadata, is_system_operation,
     SystemOperationKind, TransactionClass, TransactionMetadata, TxContext,
 };
+pub use topology::collapsed_exchange_count;
