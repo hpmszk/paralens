@@ -7,6 +7,7 @@ use alloy_primitives::{Address, I256, U256};
 use std::collections::HashMap;
 
 use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
+use crate::stratergy_topology::collapsed_exchange_count;
 
 use super::economic::EconomicContext;
 use super::narrative_types::{
@@ -196,19 +197,18 @@ fn infer_funding_strategy(
         };
     }
 
-    // Borrow origin: Mint to initiator, RoundTripSameAsset primitive, or pairwise (some other address has negative net in this asset = lent out).
-    let has_lender_in_asset = |asset: AssetId| {
-        flow.per_address_asset
-            .iter()
-            .any(|((addr, a), entry)| *addr != initiator && *a == asset && entry.net < I256::ZERO)
-    };
+    // Borrow origin must be explicit: mint / RoundTripSameAsset primitive, or the same
+    // counterparty lending and being repaid via transfers. A pool with negative net in the
+    // borrowed asset is normal swap flow, not a flash lender.
+    let has_explicit_flash_evidence =
+        |asset: AssetId| {
+            has_mint_to_initiator(asset)
+                || has_round_trip_primitive_for_asset(asset)
+                || transfers.is_some_and(|t| pairwise_flash_amounts(t, initiator, asset).is_some())
+        };
     let with_borrow_origin: Vec<_> = round_trip_assets
         .into_iter()
-        .filter(|(asset, _, _)| {
-            has_mint_to_initiator(*asset)
-                || has_round_trip_primitive_for_asset(*asset)
-                || has_lender_in_asset(*asset)
-        })
+        .filter(|(asset, _, _)| has_explicit_flash_evidence(*asset))
         .collect();
 
     if with_borrow_origin.is_empty() {
@@ -388,10 +388,24 @@ fn infer_core_strategy(
     primitives: &[Primitive],
 ) -> CoreStrategy {
     let initiator_nets = ctx.token_deltas.get(&ctx.initiator);
+    let initiator_net_positive = initiator_nets
+        .map(|m| m.values().any(|n| *n > I256::ZERO))
+        .unwrap_or(false);
+    let initiator_exchanges = primitives
+        .iter()
+        .filter(|p| {
+            p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&ctx.initiator)
+        })
+        .count();
+    let exchange_count_raw = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .count();
+    let exchange_count_eff = collapsed_exchange_count(primitives, exchange_count_raw);
+    let has_mint = primitives.iter().any(|p| p.kind == PrimitiveKind::Mint);
 
-    // Arbitrage: route structurally forms a cycle (some asset appears as both input and
-    // output in the ordered route). This is **purely topological** and does not depend
-    // on where profit is realized or which asset holds dust at the boundary.
+    // Route cycle in *ordered exchange legs* is common for aggregator settlement (WETH→X→WETH
+    // through pools) and is not arbitrage without initiator-level or flash/MEV structure.
     let has_route_cycle = || {
         if route.is_empty() {
             return false;
@@ -402,8 +416,38 @@ fn infer_core_strategy(
         !as_input.is_disjoint(&as_output)
     };
 
+    let initiator_same_asset_cycle = initiator_nets.map_or(false, |nets| {
+        let in_assets: std::collections::HashSet<_> = nets
+            .iter()
+            .filter(|(_, n)| **n < I256::ZERO)
+            .map(|(a, _)| *a)
+            .collect();
+        let out_assets: std::collections::HashSet<_> = nets
+            .iter()
+            .filter(|(_, n)| **n > I256::ZERO)
+            .map(|(a, _)| *a)
+            .collect();
+        !in_assets.is_disjoint(&out_assets)
+    });
+
     if has_route_cycle() {
-        return CoreStrategy::Arbitrage;
+        let relay_routed = initiator_exchanges == 0 && exchange_count_raw >= 2 && !has_mint;
+        if relay_routed && exchange_count_eff <= 1 {
+            return CoreStrategy::Swap;
+        }
+        if relay_routed {
+            return CoreStrategy::MultiHopTrade;
+        }
+        if initiator_same_asset_cycle
+            || (initiator_exchanges >= 2 && initiator_net_positive)
+            || (has_mint
+                && exchange_count_raw >= 2
+                && initiator_exchanges == 0
+                && initiator_net_positive)
+        {
+            return CoreStrategy::Arbitrage;
+        }
+        return CoreStrategy::MultiHopTrade;
     }
 
     // Burn primitive has involved_addresses = [sender, ZERO]; only sender (first) can be "other".
@@ -413,34 +457,16 @@ fn infer_core_strategy(
                 .first()
                 .map_or(false, |a| *a != ctx.initiator)
     });
-    let initiator_net_positive = initiator_nets
-        .map(|m| m.values().any(|n| *n > I256::ZERO))
-        .unwrap_or(false);
-    let initiator_exchanges = primitives
-        .iter()
-        .filter(|p| {
-            p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&ctx.initiator)
-        })
-        .count();
-    let global_exchanges = primitives
-        .iter()
-        .filter(|p| p.kind == PrimitiveKind::Exchange)
-        .count();
-    let is_relay = initiator_exchanges == 0 && global_exchanges >= 2;
+    let is_relay = initiator_exchanges == 0 && exchange_count_raw >= 2;
     if burn_from_other && initiator_net_positive && !is_relay {
         return CoreStrategy::Liquidation;
     }
 
-    let exchange_count = primitives
-        .iter()
-        .filter(|p| p.kind == PrimitiveKind::Exchange)
-        .count();
-    if exchange_count == 1 && route.len() <= 2 {
+    if exchange_count_raw == 1 && route.len() <= 2 {
         return CoreStrategy::Swap;
     }
-    // Multi-hop trade: more than one exchange in a non-cyclic route. All cyclic
-    // multi-exchange paths are classified as Arbitrage above.
-    if exchange_count > 1 && !route.is_empty() {
+    // Multi-hop trade: more than one exchange in a non-cyclic route.
+    if exchange_count_raw > 1 && !route.is_empty() {
         return CoreStrategy::MultiHopTrade;
     }
 
@@ -470,7 +496,7 @@ fn infer_core_strategy(
     let has_inflow = primitives
         .iter()
         .any(|p| p.kind == PrimitiveKind::SingleAssetInflow || p.kind == PrimitiveKind::Exchange);
-    if exchange_count == 0 && (has_outflow || has_inflow) {
+    if exchange_count_raw == 0 && (has_outflow || has_inflow) {
         return CoreStrategy::TransferOnly;
     }
 

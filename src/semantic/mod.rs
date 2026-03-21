@@ -6,6 +6,7 @@ pub mod counterparty;
 mod economic;
 mod narrative;
 mod narrative_types;
+pub mod routing_evidence;
 pub mod scorer;
 pub mod scorers;
 pub mod signals;
@@ -19,6 +20,7 @@ pub use economic::{
     EconomicStrategyDetector, MintEvent,
 };
 pub use narrative::build_economic_narrative;
+pub use routing_evidence::{compute_routing_arbitrage_evidence, RoutingArbitrageEvidence};
 pub use narrative_types::{
     CapitalModel, CoreStrategy, EconomicNarrative, FundingStrategy, NarrativeSupplyEffect,
     ProfitSummary, RouteStep, StrategyDimensions,
