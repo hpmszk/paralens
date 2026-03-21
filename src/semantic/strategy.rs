@@ -115,7 +115,7 @@ fn compute_economic_meta(ctx: &ScoringContext) -> EconomicMeta {
         (false, false) => DebtLifecycle::None,
     };
 
-    let ex = signals::exchange_count(ctx);
+    let ex = signals::exchange_venue_count_for_meta(ctx);
     let market_interaction = match ex {
         0 => MarketInteraction::None,
         1 => MarketInteraction::SingleVenue,

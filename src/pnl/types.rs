@@ -116,4 +116,11 @@ pub struct TransactionPnL {
     pub contains_open_exposure: bool,
     pub contains_new_debt: bool,
     pub valuation_confidence: ValuationConfidence,
+
+    /// Structured warnings from the valuation layer.  Surfaced as risk flags in
+    /// derived metrics and the API response.  Examples:
+    /// - "execution_pnl_capped": raw execution PnL was sanity-clamped
+    /// - "fee_on_transfer_suspected": conservation warnings suggest token taxes
+    /// - "low_liquidity_token": at least one priced asset used a sub-0.5 confidence source
+    pub valuation_warnings: Vec<String>,
 }

@@ -108,6 +108,7 @@ fn dummy_pnl(realized: f64, gas: f64) -> TransactionPnL {
             price_source: paralens::pnl::types::PriceSource::ChainlinkFeed,
             confidence: 0.95,
         }],
+        valuation_warnings: vec![],
     }
 }
 
