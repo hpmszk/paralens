@@ -364,10 +364,12 @@ fn build_valuation_warnings(
 /// across the whole actor position.
 ///
 /// Rules:
-///   1. If execution PnL is within 100× of (capital_deployed + |nbc|), keep it.
-///   2. Otherwise clamp to `net_balance_change_usd` (accounting-space fallback).
-///   3. Never let |execution_pnl| exceed 100× gas cost when both nbc and capital
-///      are near-zero (protects "dust trade with garbage pricing" case).
+///   1. Build `account_like_ref` = max(|nbc|, 10× gas, 5%× execution capital, ε).
+///   2. If |execution_pnl| ≤ 100× `account_like_ref`, keep it.
+///   3. Otherwise clamp to `net_balance_change_usd`.
+///
+/// `execution_capital_deployed` is max edge *input* notional; using it verbatim as
+/// the scale would bless ~10×-global-cap noise as "reasonable" on flat round-trips.
 fn sanitize_execution_pnl(
     raw: f64,
     net_balance_change_usd: f64,
@@ -375,27 +377,36 @@ fn sanitize_execution_pnl(
     gas_cost_usd: f64,
 ) -> f64 {
     const DIVERGENCE_FACTOR: f64 = 100.0;
+    /// Floor scale from leg notional so near-zero `nbc` on profitable arbs is not
+    /// immediately crushed, while round-trips with huge single-leg notionals still
+    /// tie to a small balance move (this tx: ~$499 leg vs ~$0.68 nbc).
+    const CAPITAL_FRACTION_FOR_SCALE: f64 = 0.05;
 
-    let reference_magnitude = net_balance_change_usd
-        .abs()
-        .max(capital_deployed_usd)
-        .max(gas_cost_usd * 10.0);
+    let nbc_abs = net_balance_change_usd.abs();
+    // Prefer accounting + gas over raw `capital_deployed` as the primary trust
+    // anchor: the latter is max edge *input* and can be full swap notional on an
+    // economically flat round-trip, which would let bogus execution PnL pass (10×
+    // global edge cap × 100× here ≈ 1000× leg noise).
+    let account_like_ref = nbc_abs
+        .max(gas_cost_usd * 10.0)
+        .max(capital_deployed_usd * CAPITAL_FRACTION_FOR_SCALE)
+        .max(1e-9);
 
-    if reference_magnitude < 1e-9 {
+    if account_like_ref < 1e-9 {
         return raw.clamp(-1.0, 1.0);
     }
 
-    let cap = reference_magnitude * DIVERGENCE_FACTOR;
+    let cap = account_like_ref * DIVERGENCE_FACTOR;
     if raw.abs() <= cap {
         return raw;
     }
 
     log::warn!(
         "L7: execution_pnl_usd sanity clamp: raw={:.2} capped to nbc={:.2} \
-         (ref_magnitude={:.2})",
+         (account_like_ref={:.2})",
         raw,
         net_balance_change_usd,
-        reference_magnitude,
+        account_like_ref,
     );
     net_balance_change_usd
 }
@@ -509,6 +520,13 @@ async fn compute_execution_edge_pnl(
             }
         }
 
+        // L4 may group transfers into `Exchange` that are not a single swap for this
+        // actor (e.g. WETH in on ref 0 and unrelated JESUS leg on ref 5). One-sided
+        // USD legs make `edge_pnl` look like pure "profit" equal to full notional.
+        if edge_value_in_usd < 1e-12 || edge_value_out_usd < 1e-12 {
+            continue;
+        }
+
         let edge_pnl = edge_value_out_usd - edge_value_in_usd;
 
         let capped_edge_pnl = if has_low_confidence_asset && edge_value_in_usd > 1e-12 {
@@ -529,4 +547,29 @@ async fn compute_execution_edge_pnl(
     }
 
     (total_execution_pnl_usd, max_edge_input_usd)
+}
+
+#[cfg(test)]
+mod valuation_sanity_tests {
+    use super::sanitize_execution_pnl;
+
+    #[test]
+    fn sanitize_clamps_insane_execution_pnl_to_nbc() {
+        let nbc = 0.68;
+        let capital = 499.0;
+        let gas = 0.64;
+        let raw = 3_800_000_000.0;
+        let out = sanitize_execution_pnl(raw, nbc, capital, gas);
+        assert!((out - nbc).abs() < 1e-6, "expected clamp to nbc, got {out}");
+    }
+
+    #[test]
+    fn sanitize_keeps_reasonable_execution_pnl() {
+        let nbc = 10.0;
+        let capital = 1000.0;
+        let gas = 1.0;
+        let raw = 25.0;
+        let out = sanitize_execution_pnl(raw, nbc, capital, gas);
+        assert!((out - raw).abs() < 1e-9);
+    }
 }
