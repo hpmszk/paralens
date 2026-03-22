@@ -119,6 +119,8 @@ struct ReplayTxOut {
     gas_used: String,
     effective_gas_price: String,
     base_fee: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    miner: Option<String>,
     status: u8,
     logs: Vec<ReplayLogOut>,
     traces: Vec<ReplayTraceOut>,
@@ -142,6 +144,14 @@ struct ReplayTraceOut {
     trace_type: Option<String>,
     call_type: Option<String>,
     created_address: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    author: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reward_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    refund_address: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    balance: Option<String>,
 }
 
 fn to_hex_32(b: &[u8; 32]) -> String {
@@ -170,6 +180,7 @@ fn raw_to_replay(raw: &RawTransaction) -> ReplayTxOut {
         gas_used: u256_hex(&raw.gas_used),
         effective_gas_price: u256_hex(&raw.effective_gas_price),
         base_fee: raw.base_fee.as_ref().map(u256_hex),
+        miner: raw.miner.as_ref().map(|a| to_hex_20(&a.0)),
         status: raw.status,
         logs: raw
             .logs
@@ -193,6 +204,10 @@ fn raw_to_replay(raw: &RawTransaction) -> ReplayTxOut {
                 trace_type: t.trace_type.clone(),
                 call_type: t.call_type.clone(),
                 created_address: t.created_address.as_ref().map(|a| to_hex_20(&a.0)),
+                author: t.author.as_ref().map(|a| to_hex_20(&a.0)),
+                reward_type: t.reward_type.clone(),
+                refund_address: t.refund_address.as_ref().map(|a| to_hex_20(&a.0)),
+                balance: t.balance.as_ref().map(u256_hex),
             })
             .collect(),
     }

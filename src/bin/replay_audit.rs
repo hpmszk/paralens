@@ -420,6 +420,8 @@ struct ReplayTxSchema {
     gas_used: String,
     effective_gas_price: String,
     base_fee: Option<String>,
+    #[serde(default)]
+    miner: Option<String>,
     status: u8,
     logs: Vec<ReplayLogSchema>,
     traces: Vec<ReplayTraceSchema>,
@@ -443,6 +445,14 @@ struct ReplayTraceSchema {
     trace_type: Option<String>,
     call_type: Option<String>,
     created_address: Option<String>,
+    #[serde(default)]
+    author: Option<String>,
+    #[serde(default)]
+    reward_type: Option<String>,
+    #[serde(default)]
+    refund_address: Option<String>,
+    #[serde(default)]
+    balance: Option<String>,
 }
 
 fn hex_to_bytes(s: &str) -> Vec<u8> {
@@ -517,6 +527,10 @@ fn replay_tx_to_raw(r: &ReplayTxSchema) -> paralens::engine::RawTransaction {
             trace_type: t.trace_type.clone(),
             call_type: t.call_type.clone(),
             created_address: t.created_address.as_deref().map(|s| to_addr(s)),
+            author: t.author.as_deref().map(|s| to_addr(s)),
+            reward_type: t.reward_type.clone(),
+            refund_address: t.refund_address.as_deref().map(|s| to_addr(s)),
+            balance: t.balance.as_deref().map(|s| to_u256(s)),
         })
         .collect();
     raw_traces.sort_by(|a, b| {
@@ -541,6 +555,7 @@ fn replay_tx_to_raw(r: &ReplayTxSchema) -> paralens::engine::RawTransaction {
         gas_used: to_u256(&r.gas_used),
         effective_gas_price: to_u256(&r.effective_gas_price),
         base_fee: r.base_fee.as_deref().map(|s| to_u256(s)),
+        miner: r.miner.as_deref().map(|s| to_addr(s)),
         status: r.status,
         logs: raw_logs,
         traces: raw_traces,
