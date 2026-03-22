@@ -157,6 +157,20 @@ struct WalletTxRecord {
     pnl_net_balance_change_usd: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pnl_realized_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_gas_cost_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_execution_pnl_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_flash_loan_fees_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_is_closed_cycle: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_valuation_confidence_tier: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_valuation_warnings: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_proposer_payment_usd: Option<f64>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     product: Option<ProductTxResponse>,
@@ -706,6 +720,13 @@ async fn process_one_tx(
                 execution_graph_largest_component: 0,
                 pnl_net_balance_change_usd: None,
                 pnl_realized_usd: None,
+                pnl_gas_cost_usd: None,
+                pnl_execution_pnl_usd: None,
+                pnl_flash_loan_fees_usd: None,
+                pnl_is_closed_cycle: None,
+                pnl_valuation_confidence_tier: None,
+                pnl_valuation_warnings: None,
+                pnl_proposer_payment_usd: None,
                 product: None,
             };
         }
@@ -768,6 +789,13 @@ async fn process_one_tx(
                 execution_graph_largest_component: 0,
                 pnl_net_balance_change_usd: None,
                 pnl_realized_usd: None,
+                pnl_gas_cost_usd: None,
+                pnl_execution_pnl_usd: None,
+                pnl_flash_loan_fees_usd: None,
+                pnl_is_closed_cycle: None,
+                pnl_valuation_confidence_tier: None,
+                pnl_valuation_warnings: None,
+                pnl_proposer_payment_usd: None,
                 product: None,
             };
         }
@@ -852,6 +880,13 @@ async fn process_one_tx(
                 execution_graph_largest_component: 0,
                 pnl_net_balance_change_usd: None,
                 pnl_realized_usd: None,
+                pnl_gas_cost_usd: None,
+                pnl_execution_pnl_usd: None,
+                pnl_flash_loan_fees_usd: None,
+                pnl_is_closed_cycle: None,
+                pnl_valuation_confidence_tier: None,
+                pnl_valuation_warnings: None,
+                pnl_proposer_payment_usd: None,
                 product: None,
             };
         }
@@ -911,6 +946,15 @@ async fn process_one_tx(
 
     let pnl_net = pnl.as_ref().map(|p| p.net_balance_change_usd);
     let pnl_realized = pnl.as_ref().map(|p| p.realized_pnl_usd);
+    let pnl_gas_cost = pnl.as_ref().map(|p| p.gas_cost_usd);
+    let pnl_execution = pnl.as_ref().map(|p| p.execution_pnl_usd);
+    let pnl_flash = pnl.as_ref().map(|p| p.flash_loan_fees_usd);
+    let pnl_closed_cycle = pnl.as_ref().map(|p| p.is_closed_cycle);
+    let pnl_conf_tier = pnl
+        .as_ref()
+        .map(|p| format!("{:?}", p.valuation_confidence.tier));
+    let pnl_warns = pnl.as_ref().map(|p| p.valuation_warnings.clone());
+    let pnl_proposer = pnl.as_ref().map(|p| p.proposer_payment_usd);
 
     let (product, product_error) = if include_product {
         let t_product = Instant::now();
@@ -1002,6 +1046,13 @@ async fn process_one_tx(
             .unwrap_or(u32::MAX),
         pnl_net_balance_change_usd: pnl_net,
         pnl_realized_usd: pnl_realized,
+        pnl_gas_cost_usd: pnl_gas_cost,
+        pnl_execution_pnl_usd: pnl_execution,
+        pnl_flash_loan_fees_usd: pnl_flash,
+        pnl_is_closed_cycle: pnl_closed_cycle,
+        pnl_valuation_confidence_tier: pnl_conf_tier,
+        pnl_valuation_warnings: pnl_warns,
+        pnl_proposer_payment_usd: pnl_proposer,
         product,
     }
 }
