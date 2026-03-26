@@ -40,7 +40,7 @@ pub use types::{
     ValuationMethod,
 };
 
-use alloy_primitives::I256;
+use alloy_primitives::{I256, U256};
 
 use crate::engine::{AssetId, FlowState, GasAccounting, Primitive, PrimitiveKind, Transfer};
 use crate::semantic::{
@@ -115,6 +115,23 @@ pub async fn compute_pnl(
     // 2. Gas cost in USD.
     // ---------------------------------------------------------------
     let gas_cost_usd = gas::u256_to_f64_18dec(gas_accounting.total_cost()) * eth_price_usd;
+
+    let proposer_payment_usd = match semantic.block_miner.filter(|m| !m.is_zero()) {
+        Some(miner) => {
+            let wei: U256 = transfers
+                .iter()
+                .filter(|t| {
+                    matches!(t.asset, AssetId::NativeEth) && t.to == miner && t.from != miner
+                })
+                .fold(U256::ZERO, |acc, t| acc.saturating_add(t.amount));
+            if wei.is_zero() || eth_price_usd <= 0.0 {
+                0.0
+            } else {
+                gas::u256_to_f64_18dec(wei) * eth_price_usd
+            }
+        }
+        None => 0.0,
+    };
 
     let route = &semantic.economic_narrative.route;
     let is_same_asset_start_end = route
@@ -306,6 +323,7 @@ pub async fn compute_pnl(
         is_closed_cycle,
         gas_cost_usd,
         flash_loan_fees_usd,
+        proposer_payment_usd,
         per_asset_net,
         contains_open_exposure: strategy_result.contains_open_exposure,
         contains_new_debt: strategy_result.contains_new_debt,

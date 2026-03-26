@@ -289,6 +289,7 @@ fn print_debug(
                 CounterpartyRole::Source => "Source",
                 CounterpartyRole::TokenContract => "TokenContract",
                 CounterpartyRole::Transformer => "Transformer",
+                CounterpartyRole::BlockProposer => "BlockProposer",
             };
             println!("    {} -> {}", addr_display(addr), role_str);
         }

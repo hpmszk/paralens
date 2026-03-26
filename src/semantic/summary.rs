@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 
 use alloy_primitives::Address;
 
-use crate::engine::{AssetId, FlowState, PrimitiveKind, Transfer};
+use crate::engine::{AssetId, AssetSortKey, FlowState, PrimitiveKind, Transfer};
 
 use super::economic::{capital_cycle, cycle_assets, EconomicContext};
 use super::types::{CounterpartyRole, EconomicSummary, SemanticStrategy};
@@ -30,7 +30,7 @@ pub fn build_economic_summary(
     let initiator_net_delta: HashMap<AssetId, alloy_primitives::I256> = ctx
         .token_deltas
         .get(&ctx.initiator)
-        .cloned()
+        .map(|m| m.iter().map(|(&k, &v)| (k, v)).collect())
         .unwrap_or_default();
 
     let supply_changes = transfers
@@ -79,7 +79,17 @@ fn infer_counterparty_roles(
             .filter(|((a, _), _)| *a == addr)
             .any(|(_, e)| e.net < alloy_primitives::I256::ZERO);
 
-        let role = if token_contract_addrs.contains(&addr) {
+        let proposer_native_in = ctx.block_miner == Some(addr)
+            && flow
+                .per_address_asset
+                .iter()
+                .any(|((a, asset), e)| {
+                    *a == addr && *asset == AssetId::NativeEth && e.net > alloy_primitives::I256::ZERO
+                });
+
+        let role = if proposer_native_in {
+            CounterpartyRole::BlockProposer
+        } else if token_contract_addrs.contains(&addr) {
             CounterpartyRole::TokenContract
         } else if !any_positive && !any_negative {
             CounterpartyRole::Relay
@@ -134,25 +144,13 @@ fn build_asset_conversion_paths(ctx: &EconomicContext<'_>) -> Vec<(AssetId, Asse
     }
 
     let mut out: Vec<(AssetId, AssetId)> = paths.into_iter().collect();
-    out.sort_by_cached_key(|(a, b)| (asset_key(a), asset_key(b)));
+    out.sort_by_key(|(a, b)| {
+        (
+            AssetSortKey::from_asset(a),
+            AssetSortKey::from_asset(b),
+        )
+    });
     out
-}
-
-fn asset_key(a: &AssetId) -> (u8, Vec<u8>) {
-    match a {
-        AssetId::NativeEth => (0, vec![]),
-        AssetId::Erc20(addr) => (1, addr.0.to_vec()),
-        AssetId::Nft(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (2, v)
-        }
-        AssetId::Erc1155(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (3, v)
-        }
-    }
 }
 
 fn infer_asset_transformation_and_recipient(

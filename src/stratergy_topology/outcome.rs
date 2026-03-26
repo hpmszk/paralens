@@ -44,10 +44,10 @@ mod tests {
     use super::*;
     use crate::engine::{AssetId, FlowEntry};
     use alloy_primitives::Address;
-    use std::collections::HashMap;
+    use ahash::AHashMap;
 
     fn flow_from_nets(nets: &[(Address, AssetId, I256)]) -> FlowState {
-        let per_address_asset: HashMap<_, _> = nets
+        let per_address_asset: AHashMap<_, _> = nets
             .iter()
             .map(|&(addr, asset, net)| {
                 let e = FlowEntry {
@@ -75,7 +75,7 @@ mod tests {
     #[test]
     fn neutral_empty() {
         let flow = FlowState {
-            per_address_asset: HashMap::new(),
+            per_address_asset: AHashMap::new(),
             flow_hash: [0u8; 32],
             conservation_warnings: Vec::new(),
         };

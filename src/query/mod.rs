@@ -25,7 +25,15 @@ pub fn wallet_enrichment_query(
         .from_block(from_block)
         .where_transactions(from_filter.or(to_filter))
         .join_mode(JoinMode::JoinAll)
-        .select_block_fields([BlockField::Number, BlockField::Timestamp, BlockField::Hash])
+        .select_block_fields([
+            BlockField::Number,
+            BlockField::Timestamp,
+            BlockField::Hash,
+            BlockField::BaseFeePerGas,
+            BlockField::Miner,
+            BlockField::GasUsed,
+            BlockField::GasLimit,
+        ])
         .select_transaction_fields([
             TransactionField::Hash,
             TransactionField::From,
@@ -70,6 +78,10 @@ pub fn wallet_enrichment_query(
             TraceField::Subtraces,
             TraceField::Address,
             TraceField::Sighash,
+            TraceField::Author,
+            TraceField::RewardType,
+            TraceField::RefundAddress,
+            TraceField::Balance,
         ]);
     if let Some(to) = to_block_excl {
         query = query.to_block_excl(to);
@@ -86,7 +98,15 @@ pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
         .from_block(0)
         .where_transactions(TransactionFilter::all().and_hash([tx_hash])?)
         .join_mode(JoinMode::JoinAll)
-        .select_block_fields([BlockField::Number, BlockField::Timestamp, BlockField::Hash])
+        .select_block_fields([
+            BlockField::Number,
+            BlockField::Timestamp,
+            BlockField::Hash,
+            BlockField::BaseFeePerGas,
+            BlockField::Miner,
+            BlockField::GasUsed,
+            BlockField::GasLimit,
+        ])
         .select_transaction_fields([
             TransactionField::Hash,
             TransactionField::From,
@@ -131,6 +151,10 @@ pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
             TraceField::Subtraces,
             TraceField::Address,
             TraceField::Sighash,
+            TraceField::Author,
+            TraceField::RewardType,
+            TraceField::RefundAddress,
+            TraceField::Balance,
         ]);
     Ok(query)
 }
@@ -149,5 +173,9 @@ pub fn traces_for_block_range_query(from_block: u64, to_block_excl: u64) -> Quer
             TraceField::To,
             TraceField::Value,
             TraceField::TraceAddress,
+            TraceField::Author,
+            TraceField::RewardType,
+            TraceField::RefundAddress,
+            TraceField::Balance,
         ])
 }

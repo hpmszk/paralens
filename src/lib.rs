@@ -17,9 +17,9 @@ pub mod stratergy_topology;
 pub use engine::{
     classification_hash, detect_all, raw_transaction_from_hypersync,
     reconstruct_movements_attempted, run, run_with_primitives, validate_primitive_deltas,
-    BoundaryError, EngineConfig, ExecutionGraphMetadata, ExecutionOutcome, FlowEntry, FlowState,
-    GasAccounting, Movement, Primitive, PrimitiveKind, RawTransaction, Transfer, TransferGraph,
-    TransferRef,
+    AssetSortKey, BoundaryError, EngineConfig, ExecutionGraphMetadata, ExecutionOutcome, FlowEntry,
+    FlowState, GasAccounting, Movement, Primitive, PrimitiveKind, RawBlockMeta, RawTransaction,
+    Transfer, TransferGraph, TransferRef,
 };
 pub use ingest::{
     bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response,
@@ -88,19 +88,21 @@ pub fn run_with_semantic(
     SemanticClassification,
 ) {
     let initiator = raw.from;
+    let block_miner = raw.miner;
     let (outcome, gas, movements, transfers, flow, primitives) = run_with_primitives(raw, config);
     let structural_profile = classify_strategy(&StrategyContext {
         primitives: primitives.clone(),
         deltas: flow.clone(),
     });
     let execution_graph = TransferGraph::build_from_transfers(&transfers).metadata();
-    let semantic = classify_semantic_with_context(
+    let semantic = semantic::classify_semantic_pipeline_owned(
         &flow,
         &primitives,
         initiator,
-        Some(&transfers),
-        Some(structural_profile),
-        Some(execution_graph),
+        &transfers,
+        structural_profile,
+        execution_graph,
+        block_miner,
     );
     (
         outcome, gas, movements, transfers, flow, primitives, semantic,

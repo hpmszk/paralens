@@ -5,6 +5,7 @@ use std::collections::HashSet;
 
 use alloy_primitives::Address;
 
+use crate::engine::asset_sort::AssetSortKey;
 use crate::engine::reconstruction::AssetId;
 
 /// Reference to a transfer in the tx's transfer list (index).
@@ -23,23 +24,6 @@ pub enum PrimitiveKind {
     RoundTripSameAsset,
     /// Transfers that could not be classified into any strict invariant.
     Unclassified,
-}
-
-fn asset_sort_key(a: &AssetId) -> (u8, Vec<u8>) {
-    match a {
-        AssetId::NativeEth => (0, vec![]),
-        AssetId::Erc20(addr) => (1, addr.0.to_vec()),
-        AssetId::Nft(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (2, v)
-        }
-        AssetId::Erc1155(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (3, v)
-        }
-    }
 }
 
 /// One detected primitive: kind, involved addresses/assets, and contributing transfers.
@@ -71,7 +55,7 @@ impl Primitive {
         let involved_assets: Vec<AssetId> = {
             let set: HashSet<AssetId> = involved_assets.into_iter().collect();
             let mut v: Vec<AssetId> = set.into_iter().collect();
-            v.sort_by_key(asset_sort_key);
+            v.sort_by_key(|a| AssetSortKey::from_asset(a));
             v
         };
         Self {

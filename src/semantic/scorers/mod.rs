@@ -6,6 +6,7 @@
 use super::scorer::{GateDecision, ScorerConfig, SignalResult, SignalTier, StrategyScorer};
 use super::signals::{self, CapitalSource, ScoringContext};
 use super::types::SemanticStrategy;
+use crate::engine::AssetId;
 use crate::stratergy_topology::StructuralRegime;
 use alloy_primitives::U256;
 
@@ -61,12 +62,6 @@ impl StrategyScorer for FlashLoanLiquidationScorer {
                 tier: SignalTier::Defining,
                 points: 30,
                 fired: debt_and_collateral,
-            },
-            SignalResult {
-                name: "liquidation_confidence_high",
-                tier: SignalTier::Corroborating,
-                points: 20,
-                fired: signals::liquidation_protocol_confidence_bps(ctx) >= 60,
             },
             SignalResult {
                 name: "has_round_trip",
@@ -291,15 +286,9 @@ impl StrategyScorer for LiquidationScorer {
                 fired: debt_and_collateral,
             },
             SignalResult {
-                name: "liquidation_confidence_high",
-                tier: SignalTier::Corroborating,
-                points: 20,
-                fired: signals::liquidation_protocol_confidence_bps(ctx) >= 60,
-            },
-            SignalResult {
                 name: "capital_source_own",
                 tier: SignalTier::Structural,
-                points: 12,
+                points: 16,
                 fired: signals::capital_source(ctx) == CapitalSource::Own,
             },
             SignalResult {
@@ -311,7 +300,7 @@ impl StrategyScorer for LiquidationScorer {
             SignalResult {
                 name: "has_exchange",
                 tier: SignalTier::Supporting,
-                points: 8,
+                points: 12,
                 fired: signals::has_exchange(ctx),
             },
             SignalResult {
@@ -381,12 +370,6 @@ impl StrategyScorer for ArbitrageScorer {
                 tier: SignalTier::Corroborating,
                 points: 22,
                 fired: signals::initiator_net_positive_count(ctx) >= 1,
-            },
-            SignalResult {
-                name: "topology_multi_exchange",
-                tier: SignalTier::Supporting,
-                points: 10,
-                fired: signals::topology_is_multi_exchange(ctx),
             },
             SignalResult {
                 name: "has_mint_penalty",
@@ -583,6 +566,12 @@ impl StrategyScorer for WrapScorer {
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[StructuralRegime::ExchangeOnly, StructuralRegime::General]
     }
+    fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
+        if !ctx.initiator_deltas.contains_key(&AssetId::NativeEth) {
+            return GateDecision::Blocked("wrap_requires_native_eth");
+        }
+        GateDecision::Allowed
+    }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         let single_in_out = signals::initiator_net_negative_count(ctx) == 1
             && signals::initiator_net_positive_count(ctx) == 1;
@@ -639,6 +628,12 @@ impl StrategyScorer for UnwrapScorer {
     }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[StructuralRegime::ExchangeOnly, StructuralRegime::General]
+    }
+    fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
+        if !ctx.initiator_deltas.contains_key(&AssetId::NativeEth) {
+            return GateDecision::Blocked("unwrap_requires_native_eth");
+        }
+        GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         let single_in_out = signals::initiator_net_negative_count(ctx) == 1
@@ -912,22 +907,101 @@ impl StrategyScorer for OneSidedOutflowScorer {
 // Registry
 // ---------------------------------------------------------------------------
 
-/// All 14 strategy scorers in tiebreak order.
-pub fn all_scorers() -> Vec<Box<dyn StrategyScorer>> {
-    vec![
-        Box::new(FlashLoanLiquidationScorer),
-        Box::new(FlashLoanArbitrageScorer),
-        Box::new(FlashLoanLeverageScorer),
-        Box::new(LiquidationScorer),
-        Box::new(ArbitrageScorer),
-        Box::new(LeverageLoopScorer),
-        Box::new(LiquidityProvisionScorer),
-        Box::new(LiquidityRemovalScorer),
-        Box::new(WrapScorer),
-        Box::new(UnwrapScorer),
-        Box::new(BorrowScorer),
-        Box::new(RepayScorer),
-        Box::new(SpotTradeScorer),
-        Box::new(OneSidedOutflowScorer),
-    ]
+/// All 14 strategy scorers in tiebreak order (zero allocation).
+pub static ALL_SCORERS: &[&dyn StrategyScorer] = &[
+    &FlashLoanLiquidationScorer,
+    &FlashLoanArbitrageScorer,
+    &FlashLoanLeverageScorer,
+    &LiquidationScorer,
+    &ArbitrageScorer,
+    &LeverageLoopScorer,
+    &LiquidityProvisionScorer,
+    &LiquidityRemovalScorer,
+    &WrapScorer,
+    &UnwrapScorer,
+    &BorrowScorer,
+    &RepayScorer,
+    &SpotTradeScorer,
+    &OneSidedOutflowScorer,
+];
+
+/// Backward-compatible accessor (same slice as [`ALL_SCORERS`]).
+pub fn all_scorers() -> &'static [&'static dyn StrategyScorer] {
+    ALL_SCORERS
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::{AssetId, FlowEntry, FlowState, Primitive, PrimitiveKind};
+    use crate::semantic::signals::ScoringContext;
+    use crate::stratergy_topology::StructuralRegime;
+    use alloy_primitives::{Address, I256, U256};
+
+    fn addr(id: u8) -> Address {
+        let mut b = [0u8; 20];
+        b[19] = id;
+        Address::from(b)
+    }
+
+    fn make_flow(entries: Vec<((Address, AssetId), FlowEntry)>) -> FlowState {
+        FlowState {
+            per_address_asset: entries.into_iter().collect(),
+            flow_hash: [0u8; 32],
+            conservation_warnings: vec![],
+        }
+    }
+
+    #[test]
+    fn arbitrage_scorer_no_topology_signal() {
+        let user = addr(1);
+        let pool1 = addr(2);
+        let pool2 = addr(3);
+        let eth = AssetId::NativeEth;
+        let usdc = AssetId::Erc20(addr(0xaa));
+        let flow = make_flow(vec![
+            ((user, eth), FlowEntry { gross_in: U256::from(110u64), gross_out: U256::from(100u64), net: I256::from_raw(U256::from(10u64)) }),
+            ((user, usdc), FlowEntry { gross_in: U256::ZERO, gross_out: U256::ZERO, net: I256::ZERO }),
+            ((pool1, eth), FlowEntry { gross_in: U256::from(100u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(100u64)) }),
+            ((pool1, usdc), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(200u64), net: -I256::from_raw(U256::from(200u64)) }),
+            ((pool2, usdc), FlowEntry { gross_in: U256::from(200u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(200u64)) }),
+            ((pool2, eth), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(110u64), net: -I256::from_raw(U256::from(110u64)) }),
+        ]);
+        let prims = vec![
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool1], vec![eth, usdc], vec![]),
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![usdc, eth], vec![]),
+        ];
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::ExchangeOnly);
+        let signals = ArbitrageScorer.evaluate(&ctx);
+        assert_eq!(signals.len(), 5, "ArbitrageScorer should have 5 signals (topology_multi_exchange removed)");
+        assert!(!signals.iter().any(|s| s.name == "topology_multi_exchange"));
+    }
+
+    #[test]
+    fn wrap_blocked_without_native_eth() {
+        let user = addr(1);
+        let a = AssetId::Erc20(addr(0xaa));
+        let b = AssetId::Erc20(addr(0xbb));
+        let flow = make_flow(vec![
+            ((user, a), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(1000u64), net: -I256::from_raw(U256::from(1000u64)) }),
+            ((user, b), FlowEntry { gross_in: U256::from(1000u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(1000u64)) }),
+        ]);
+        let ctx = ScoringContext::new(&flow, &[], &[], user, StructuralRegime::ExchangeOnly);
+        let gate = WrapScorer.semantic_gate(&ctx);
+        assert_eq!(gate, GateDecision::Blocked("wrap_requires_native_eth"));
+    }
+
+    #[test]
+    fn wrap_allowed_with_native_eth() {
+        let user = addr(1);
+        let eth = AssetId::NativeEth;
+        let weth = AssetId::Erc20(addr(0xbb));
+        let flow = make_flow(vec![
+            ((user, eth), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(1000u64), net: -I256::from_raw(U256::from(1000u64)) }),
+            ((user, weth), FlowEntry { gross_in: U256::from(1000u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(1000u64)) }),
+        ]);
+        let ctx = ScoringContext::new(&flow, &[], &[], user, StructuralRegime::ExchangeOnly);
+        let gate = WrapScorer.semantic_gate(&ctx);
+        assert_eq!(gate, GateDecision::Allowed);
+    }
 }
