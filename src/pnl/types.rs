@@ -110,6 +110,8 @@ pub struct TransactionPnL {
 
     pub gas_cost_usd: f64,
     pub flash_loan_fees_usd: f64,
+    /// Native ETH transferred to the block fee recipient (priced at block), e.g. direct proposer payment.
+    pub proposer_payment_usd: f64,
 
     pub per_asset_net: Vec<AssetPnL>,
 

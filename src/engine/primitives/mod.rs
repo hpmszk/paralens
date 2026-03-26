@@ -22,109 +22,30 @@ use crate::engine::hash;
 use crate::engine::reconstruction::AssetId;
 use crate::engine::transfers::Transfer;
 
-/// Detector trait: one implementation per primitive. Each detector ignores already-claimed
-/// transfers and returns primitives whose transfer_refs are then merged into the claimed set.
-pub trait PrimitiveDetector {
-    fn detect(
-        &self,
-        ctx: &FlowState,
-        transfers: &[Transfer],
-        claimed: &HashSet<usize>,
-    ) -> Vec<Primitive>;
-}
-
-struct MintDetector;
-impl PrimitiveDetector for MintDetector {
-    fn detect(
-        &self,
-        ctx: &FlowState,
-        transfers: &[Transfer],
-        claimed: &HashSet<usize>,
-    ) -> Vec<Primitive> {
-        mint::detect(ctx, transfers, claimed)
-    }
-}
-
-struct BurnDetector;
-impl PrimitiveDetector for BurnDetector {
-    fn detect(
-        &self,
-        ctx: &FlowState,
-        transfers: &[Transfer],
-        claimed: &HashSet<usize>,
-    ) -> Vec<Primitive> {
-        burn::detect(ctx, transfers, claimed)
-    }
-}
-
-struct SingleAssetInflowDetector;
-impl PrimitiveDetector for SingleAssetInflowDetector {
-    fn detect(
-        &self,
-        ctx: &FlowState,
-        transfers: &[Transfer],
-        claimed: &HashSet<usize>,
-    ) -> Vec<Primitive> {
-        single_asset_inflow::detect(ctx, transfers, claimed)
-    }
-}
-
-struct SingleAssetOutflowDetector;
-impl PrimitiveDetector for SingleAssetOutflowDetector {
-    fn detect(
-        &self,
-        ctx: &FlowState,
-        transfers: &[Transfer],
-        claimed: &HashSet<usize>,
-    ) -> Vec<Primitive> {
-        single_asset_outflow::detect(ctx, transfers, claimed)
-    }
-}
-
-struct ExchangeDetector;
-impl PrimitiveDetector for ExchangeDetector {
-    fn detect(
-        &self,
-        ctx: &FlowState,
-        transfers: &[Transfer],
-        claimed: &HashSet<usize>,
-    ) -> Vec<Primitive> {
-        exchange::detect(ctx, transfers, claimed)
-    }
-}
-
-struct RoundTripSameAssetDetector;
-impl PrimitiveDetector for RoundTripSameAssetDetector {
-    fn detect(
-        &self,
-        ctx: &FlowState,
-        transfers: &[Transfer],
-        claimed: &HashSet<usize>,
-    ) -> Vec<Primitive> {
-        round_trip_same_asset::detect(ctx, transfers, claimed)
-    }
-}
+type PrimitiveDetectFn =
+    fn(&FlowState, &[Transfer], &HashSet<usize>) -> Vec<Primitive>;
 
 /// Run all detectors in strict order: 1) Mint 2) Burn 3) Exchange 4) RoundTrip
 /// 5) SingleAssetInflow 6) SingleAssetOutflow 7) Unclassified. Order avoids classification ambiguity.
 /// When `config.external_boundary` is set, each primitive gets `involved_external_addresses`.
+static PRIMITIVE_DETECTORS: &[PrimitiveDetectFn] = &[
+    mint::detect,
+    burn::detect,
+    exchange::detect,
+    round_trip_same_asset::detect,
+    single_asset_inflow::detect,
+    single_asset_outflow::detect,
+];
+
 pub fn detect_all(
     ctx: &FlowState,
     transfers: &[Transfer],
     config: Option<&EngineConfig>,
 ) -> Vec<Primitive> {
     let mut claimed = HashSet::new();
-    let detectors: Vec<&dyn PrimitiveDetector> = vec![
-        &MintDetector,
-        &BurnDetector,
-        &ExchangeDetector,
-        &RoundTripSameAssetDetector,
-        &SingleAssetInflowDetector,
-        &SingleAssetOutflowDetector,
-    ];
     let mut out = Vec::new();
-    for d in detectors {
-        let primitives = d.detect(ctx, transfers, &claimed);
+    for detect_fn in PRIMITIVE_DETECTORS {
+        let primitives = detect_fn(ctx, transfers, &claimed);
         for p in &primitives {
             for r in &p.transfer_refs {
                 claimed.insert(r.0);

@@ -73,6 +73,10 @@ fn trace_to_raw(t: &ReplayTrace) -> RawTrace {
         trace_type: t.trace_type.clone(),
         call_type: t.call_type.clone(),
         created_address: t.created_address.as_deref().map(|s| to_addr(s)),
+        author: t.author.as_deref().map(|s| to_addr(s)),
+        reward_type: t.reward_type.clone(),
+        refund_address: t.refund_address.as_deref().map(|s| to_addr(s)),
+        balance: t.balance.as_deref().map(|s| to_u256(s)),
     }
 }
 
@@ -101,6 +105,7 @@ pub fn replay_tx_to_raw(r: &ReplayTx) -> RawTransaction {
         gas_used: to_u256(&r.gas_used),
         effective_gas_price: to_u256(&r.effective_gas_price),
         base_fee: r.base_fee.as_deref().map(|s| to_u256(s)),
+        miner: r.miner.as_deref().map(|s| to_addr(s)),
         status: r.status,
         logs: raw_logs,
         traces: raw_traces,

@@ -95,18 +95,18 @@ mod tests {
     use crate::engine::{AssetId, FlowEntry, FlowState, PrimitiveKind, Transfer};
     use crate::stratergy_topology::TopologyKind;
     use alloy_primitives::{Address, I256, U256};
-    use std::collections::HashMap;
+    use ahash::AHashMap;
 
     fn empty_flow() -> FlowState {
         FlowState {
-            per_address_asset: HashMap::new(),
+            per_address_asset: AHashMap::new(),
             flow_hash: [0u8; 32],
             conservation_warnings: Vec::new(),
         }
     }
 
     fn flow_from_nets(nets: &[(Address, AssetId, I256)]) -> FlowState {
-        let per_address_asset: HashMap<_, _> = nets
+        let per_address_asset: AHashMap<_, _> = nets
             .iter()
             .map(|&(addr, asset, net)| {
                 (

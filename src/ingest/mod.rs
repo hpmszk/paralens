@@ -1,13 +1,30 @@
 //! HyperSync → engine bridge: extract one transaction and convert to `RawTransaction`.
 
+use alloy_primitives::{Address, U256};
 use hypersync_client::simple_types::{Block, Log, Trace, Transaction};
 use hypersync_client::QueryResponse;
 
 use crate::engine::{
-    raw_transaction_from_hypersync, BoundaryError, RawTransaction as EngineRawTransaction,
+    raw_transaction_from_hypersync, BoundaryError, RawBlockMeta,
+    RawTransaction as EngineRawTransaction,
 };
 
-/// Normalize tx hash for comparison: lowercase, 0x prefix.
+fn slice_addr(b: &[u8]) -> Option<Address> {
+    if b.len() < 20 {
+        return None;
+    }
+    Some(Address::from_slice(&b[b.len() - 20..]))
+}
+
+fn slice_u256_be(b: &[u8]) -> U256 {
+    if b.is_empty() {
+        return U256::ZERO;
+    }
+    let b = if b.len() > 32 { &b[b.len() - 32..] } else { b };
+    U256::from_be_slice(b)
+}
+
+/// Normalize tx hash for comparison: lowercase, 0x prefix (string output paths only).
 fn normalize_hash(s: &str) -> String {
     let s = s.trim().to_lowercase();
     if s.starts_with("0x") {
@@ -15,6 +32,24 @@ fn normalize_hash(s: &str) -> String {
     } else {
         format!("0x{s}")
     }
+}
+
+/// Parse 32-byte tx hash for byte comparisons (no per-row `String` allocations).
+fn want_hash_bytes(tx_hash: &str) -> Option<[u8; 32]> {
+    let s = tx_hash.trim();
+    let s = s
+        .strip_prefix("0x")
+        .or_else(|| s.strip_prefix("0X"))
+        .unwrap_or(s);
+    let bytes = hex::decode(s).ok()?;
+    if bytes.len() != 32 {
+        return None;
+    }
+    Some(bytes.try_into().ok()?)
+}
+
+fn hash_matches(h: &impl AsRef<[u8]>, want: &[u8; 32]) -> bool {
+    h.as_ref() == want.as_slice()
 }
 
 /// Collect all transaction hashes from a wallet (or multi-tx) query response.
@@ -35,7 +70,7 @@ pub fn transaction_hashes_from_response(response: &QueryResponse) -> Vec<String>
 /// its block (by block_number), and all logs/traces with that transaction_hash.
 /// Returns `None` if the transaction is not found or block is missing.
 pub fn bundle_from_response(response: &QueryResponse, tx_hash: &str) -> Option<HypersyncTxBundle> {
-    let want = normalize_hash(tx_hash);
+    let want = want_hash_bytes(tx_hash)?;
     let blocks: Vec<Block> = response.data.blocks.iter().flatten().cloned().collect();
     let transactions: Vec<Transaction> = response
         .data
@@ -48,7 +83,7 @@ pub fn bundle_from_response(response: &QueryResponse, tx_hash: &str) -> Option<H
     let all_traces: Vec<Trace> = response.data.traces.iter().flatten().cloned().collect();
     let tx = transactions
         .into_iter()
-        .find(|t| t.hash.as_ref().map(|h| normalize_hash(&h.to_string())) == Some(want.clone()))?;
+        .find(|t| t.hash.as_ref().map(|h| hash_matches(h, &want)).unwrap_or(false))?;
     let block_number = tx.block_number.as_ref().map(|n| u64::from(*n))?;
     let block = blocks
         .into_iter()
@@ -58,8 +93,8 @@ pub fn bundle_from_response(response: &QueryResponse, tx_hash: &str) -> Option<H
         .filter(|l| {
             l.transaction_hash
                 .as_ref()
-                .map(|h| normalize_hash(&h.to_string()))
-                == Some(want.clone())
+                .map(|h| hash_matches(h, &want))
+                .unwrap_or(false)
         })
         .collect();
     let traces: Vec<Trace> = all_traces
@@ -67,8 +102,8 @@ pub fn bundle_from_response(response: &QueryResponse, tx_hash: &str) -> Option<H
         .filter(|t| {
             t.transaction_hash
                 .as_ref()
-                .map(|h| normalize_hash(&h.to_string()))
-                == Some(want.clone())
+                .map(|h| hash_matches(h, &want))
+                .unwrap_or(false)
         })
         .collect();
     Some(HypersyncTxBundle {
@@ -101,9 +136,22 @@ pub fn raw_transaction_from_bundle(
             v.min(u32::MAX as u64) as u32
         })
         .unwrap_or(0);
+    let block_meta = RawBlockMeta {
+        base_fee_per_gas: bundle
+            .block
+            .base_fee_per_gas
+            .as_ref()
+            .map(|q| slice_u256_be(q.as_ref())),
+        miner: bundle
+            .block
+            .miner
+            .as_ref()
+            .and_then(|a| slice_addr(a.as_ref())),
+    };
     raw_transaction_from_hypersync(
         block_number,
         tx_index,
+        block_meta,
         &bundle.transaction,
         &bundle.logs,
         &bundle.traces,

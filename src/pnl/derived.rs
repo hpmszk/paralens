@@ -495,6 +495,7 @@ mod tests {
                     amount: I256::from_raw(U256::from(1u64)),
                 }],
             },
+            block_miner: None,
         }
     }
 
@@ -510,6 +511,7 @@ mod tests {
             is_closed_cycle: true,
             gas_cost_usd: gas,
             flash_loan_fees_usd: 0.0,
+            proposer_payment_usd: 0.0,
             contains_open_exposure: false,
             contains_new_debt: false,
             valuation_confidence: ValuationConfidence {

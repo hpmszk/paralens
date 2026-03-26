@@ -4,9 +4,8 @@
 //! Each dimension (funding, route, profit, capital, supply, core strategy) is computed independently.
 
 use alloy_primitives::{Address, I256, U256};
-use std::collections::HashMap;
 
-use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
+use crate::engine::{AssetId, AssetSortKey, FlowState, Primitive, PrimitiveKind, Transfer};
 use crate::stratergy_topology::collapsed_exchange_count;
 
 use super::economic::EconomicContext;
@@ -63,7 +62,7 @@ fn extract_profit(ctx: &EconomicContext<'_>) -> Vec<ProfitSummary> {
 
     let initiator_has_profit = initiator_nets.values().any(|n| *n > I256::ZERO);
 
-    let profit_actor: &HashMap<AssetId, I256> = if initiator_has_profit {
+    let profit_actor: &ahash::AHashMap<AssetId, I256> = if initiator_has_profit {
         initiator_nets
     } else {
         // Align with `economic_summary.counterparty_roles`:
@@ -83,7 +82,14 @@ fn extract_profit(ctx: &EconomicContext<'_>) -> Vec<ProfitSummary> {
                 let any_positive = nets.values().any(|n| *n > I256::ZERO);
                 let any_negative = nets.values().any(|n| *n < I256::ZERO);
 
-                let role = if token_contract_addrs.contains(addr) {
+                let proposer_native_in = ctx.block_miner == Some(*addr)
+                    && nets
+                        .get(&AssetId::NativeEth)
+                        .map_or(false, |n| *n > I256::ZERO);
+
+                let role = if proposer_native_in {
+                    CounterpartyRole::BlockProposer
+                } else if token_contract_addrs.contains(addr) {
                     CounterpartyRole::TokenContract
                 } else if !any_positive && !any_negative {
                     CounterpartyRole::Relay
@@ -105,7 +111,7 @@ fn extract_profit(ctx: &EconomicContext<'_>) -> Vec<ProfitSummary> {
             ctx.token_deltas.get(addr).unwrap_or(initiator_nets)
         } else {
             // Fallback: pick actor with max sum of positive token deltas.
-            let mut best_nets: Option<&HashMap<AssetId, I256>> = None;
+            let mut best_nets: Option<&ahash::AHashMap<AssetId, I256>> = None;
             let mut best_score: I256 = I256::ZERO;
 
             for (_, nets) in &ctx.token_deltas {
@@ -128,25 +134,8 @@ fn extract_profit(ctx: &EconomicContext<'_>) -> Vec<ProfitSummary> {
             amount: *amount,
         })
         .collect();
-    profit.sort_by_cached_key(|p| asset_sort_key(&p.asset));
+    profit.sort_by_key(|p| AssetSortKey::from_asset(&p.asset));
     profit
-}
-
-fn asset_sort_key(a: &AssetId) -> (u8, Vec<u8>) {
-    match a {
-        AssetId::NativeEth => (0, vec![]),
-        AssetId::Erc20(addr) => (1, addr.0.to_vec()),
-        AssetId::Nft(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (2, v)
-        }
-        AssetId::Erc1155(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (3, v)
-        }
-    }
 }
 
 /// Flash loan: initiator has I(a) > 0 and O(a) > 0 for some asset a (round-trip); borrow origin ≠ initiator (Mint or round-trip primitive).

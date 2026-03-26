@@ -116,7 +116,7 @@ pub enum ClassificationConfidence {
 }
 
 /// Trait that every strategy scorer implements.
-pub trait StrategyScorer {
+pub trait StrategyScorer: Sync {
     fn strategy(&self) -> SemanticStrategy;
     fn config(&self) -> ScorerConfig;
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult>;
@@ -160,7 +160,40 @@ pub trait StrategyScorer {
             };
         }
         let signals = self.evaluate(ctx);
-        let raw_score: i32 = signals.iter().map(|s| s.contribution()).sum();
+
+        let mut structural_total: i32 = 0;
+        let mut corroborating_total: i32 = 0;
+        let mut supporting_total: i32 = 0;
+        let mut raw_score: i32 = 0;
+
+        for s in &signals {
+            let contrib = s.contribution();
+            if contrib <= 0 {
+                raw_score += contrib;
+                continue;
+            }
+            match s.tier {
+                SignalTier::Structural => {
+                    let capped = contrib.min((35 - structural_total).max(0));
+                    structural_total += capped;
+                    raw_score += capped;
+                }
+                SignalTier::Corroborating => {
+                    let capped = contrib.min((30 - corroborating_total).max(0));
+                    corroborating_total += capped;
+                    raw_score += capped;
+                }
+                SignalTier::Supporting => {
+                    let capped = contrib.min((18 - supporting_total).max(0));
+                    supporting_total += capped;
+                    raw_score += capped;
+                }
+                _ => {
+                    raw_score += contrib;
+                }
+            }
+        }
+
         let score = raw_score.max(0);
         let cfg = self.config();
         let activation_strength = score - cfg.threshold as i32;
@@ -179,8 +212,10 @@ pub trait StrategyScorer {
 
 /// Run all 14 scorers on a transaction and produce the full result.
 pub fn score_all(ctx: &ScoringContext) -> StrategyResult {
-    let scorers = super::scorers::all_scorers();
-    let all_scores: Vec<StrategyScore> = scorers.iter().map(|s| s.score(ctx)).collect();
+    let all_scores: Vec<StrategyScore> = super::scorers::ALL_SCORERS
+        .iter()
+        .map(|s| s.score(ctx))
+        .collect();
 
     let activated: Vec<ActivatedStrategy> = all_scores
         .iter()
@@ -315,5 +350,72 @@ pub fn score_all(ctx: &ScoringContext) -> StrategyResult {
         ambiguous,
         confidence,
         ambiguity_reasons,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::{AssetId, FlowEntry, FlowState, Primitive, PrimitiveKind};
+    use alloy_primitives::{Address, I256, U256};
+
+    fn addr(id: u8) -> Address {
+        let mut b = [0u8; 20];
+        b[19] = id;
+        Address::from(b)
+    }
+
+    fn make_flow(entries: Vec<((Address, AssetId), FlowEntry)>) -> FlowState {
+        FlowState {
+            per_address_asset: entries.into_iter().collect(),
+            flow_hash: [0u8; 32],
+            conservation_warnings: vec![],
+        }
+    }
+
+    #[test]
+    fn structural_cap_limits_stacking() {
+        let user = addr(1);
+        let pool1 = addr(2);
+        let pool2 = addr(3);
+        let eth = AssetId::NativeEth;
+        let usdc = AssetId::Erc20(addr(0xaa));
+        // Two exchanges forming a cycle — ArbitrageScorer will fire both
+        // has_multi_exchange (26 Structural) and route_forms_cycle (24 Structural) = 50
+        // but structural cap is 35, so effective = 35.
+        let flow = make_flow(vec![
+            ((user, eth), FlowEntry { gross_in: U256::from(110u64), gross_out: U256::from(100u64), net: I256::from_raw(U256::from(10u64)) }),
+            ((pool1, eth), FlowEntry { gross_in: U256::from(100u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(100u64)) }),
+            ((pool1, usdc), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(200u64), net: -I256::from_raw(U256::from(200u64)) }),
+            ((pool2, usdc), FlowEntry { gross_in: U256::from(200u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(200u64)) }),
+            ((pool2, eth), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(110u64), net: -I256::from_raw(U256::from(110u64)) }),
+        ]);
+        let prims = vec![
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool1], vec![eth, usdc], vec![]),
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![usdc, eth], vec![]),
+        ];
+        let ctx = crate::semantic::signals::ScoringContext::new(
+            &flow,
+            &prims,
+            &[],
+            user,
+            crate::stratergy_topology::StructuralRegime::ExchangeOnly,
+        );
+
+        let arb_score = crate::semantic::scorers::ArbitrageScorer.score(&ctx);
+        // has_multi_exchange (26) + route_forms_cycle (24) would be 50 uncapped.
+        // With structural cap at 35: only 35 points from structural.
+        // Defining: capital_source_own = 28 (own capital, no round-trip)
+        // Corroborating: initiator_net_positive = 22
+        // Expected total = 28 + 35 + 22 = 85
+        let structural_total: i32 = arb_score
+            .signal_details
+            .iter()
+            .filter(|s| s.tier == SignalTier::Structural && s.fired)
+            .map(|s| s.points)
+            .sum();
+        assert_eq!(structural_total, 50, "raw structural should be 50");
+        assert!(arb_score.score <= 28 + 35 + 22, "capped score should not exceed 85");
+        assert!(arb_score.score < 28 + 50 + 22, "score should be less than uncapped 100");
     }
 }
