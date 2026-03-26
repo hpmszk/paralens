@@ -1,5 +1,6 @@
 //! Deterministic value-flow engine (L0 boundary → L1 reconstruction → L2 transfers → L3 flow → L4 primitives).
 
+mod asset_sort;
 mod boundary;
 mod canonicalization;
 mod config;
@@ -17,7 +18,7 @@ mod engine_tests;
 
 pub use boundary::{
     raw_transaction_from_hypersync, sort_logs_by_index, sort_traces_depth_first, BoundaryError,
-    RawLog, RawTrace, RawTransaction,
+    RawBlockMeta, RawLog, RawTrace, RawTransaction,
 };
 pub use canonicalization::{
     canonicalize_movements, canonicalize_primitives, canonicalize_semantic_inputs,
@@ -32,6 +33,7 @@ pub use primitives::{
     classification_hash, detect_all, validate_primitive_deltas, Primitive, PrimitiveKind,
     TransferRef,
 };
+pub use asset_sort::AssetSortKey;
 pub use reconstruction::{
     reconstruct_movements, reconstruct_movements_attempted, AssetId, Movement, MovementOrigin,
 };
