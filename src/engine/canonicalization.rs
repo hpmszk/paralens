@@ -7,27 +7,11 @@ use std::collections::HashSet;
 
 use alloy_primitives::Address;
 
+use crate::engine::asset_sort::AssetSortKey;
 use crate::engine::flow::{compute_flow_state, FlowState};
 use crate::engine::primitives::{Primitive, PrimitiveKind, TransferRef};
 use crate::engine::reconstruction::{AssetId, Movement};
 use crate::engine::transfers::Transfer;
-
-fn asset_sort_key(a: &AssetId) -> (u8, Vec<u8>) {
-    match a {
-        AssetId::NativeEth => (0, vec![]),
-        AssetId::Erc20(addr) => (1, addr.0.to_vec()),
-        AssetId::Nft(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (2, v)
-        }
-        AssetId::Erc1155(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (3, v)
-        }
-    }
-}
 
 fn primitive_kind_rank(kind: PrimitiveKind) -> u8 {
     match kind {
@@ -50,7 +34,7 @@ pub fn canonicalize_movements(mut movements: Vec<Movement>) -> Vec<Movement> {
             m.call_depth,
             m.from.0,
             m.to.0,
-            asset_sort_key(&m.asset),
+            AssetSortKey::from_asset(&m.asset),
             m.amount,
         )
     });
@@ -66,7 +50,7 @@ pub fn canonicalize_transfers(mut transfers: Vec<Transfer>) -> Vec<Transfer> {
             t.call_depth,
             t.from.0,
             t.to.0,
-            asset_sort_key(&t.asset),
+            AssetSortKey::from_asset(&t.asset),
             t.amount,
             t.transfer_id,
         )
@@ -97,7 +81,7 @@ pub fn canonicalize_primitives(
 
         let mut asset_set: HashSet<AssetId> = p.involved_assets.iter().copied().collect();
         let mut assets: Vec<AssetId> = asset_set.drain().collect();
-        assets.sort_by_cached_key(asset_sort_key);
+        assets.sort_by_key(AssetSortKey::from_asset);
         p.involved_assets = assets;
     }
 
