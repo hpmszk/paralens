@@ -554,6 +554,7 @@ fn routing_evidence_dto(
         &semantic.economic_narrative.route,
         semantic.initiator,
         pnl,
+        |a| crate::pnl::price::constants::KNOWN_DECIMALS.get(a).copied(),
     )?;
     let denom = ev.arb_score + ev.routing_score;
     let routing_likelihood = if denom > 0.0 {
