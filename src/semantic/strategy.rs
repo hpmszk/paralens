@@ -197,6 +197,7 @@ pub fn classify_semantic_with_context(
         structural_profile,
         execution_graph,
         block_miner,
+        None,
     )
 }
 
@@ -210,6 +211,7 @@ pub(crate) fn classify_semantic_pipeline_owned(
     structural_profile: StrategyClassification,
     execution_graph: ExecutionGraphMetadata,
     block_miner: Option<Address>,
+    protocol_intel: Option<&crate::protocol_intelligence::ProtocolIntelligence>,
 ) -> SemanticClassification {
     classify_semantic_core(
         flow,
@@ -219,6 +221,7 @@ pub(crate) fn classify_semantic_pipeline_owned(
         structural_profile,
         execution_graph,
         block_miner,
+        protocol_intel,
     )
 }
 
@@ -230,6 +233,7 @@ fn classify_semantic_core(
     structural_profile: StrategyClassification,
     execution_graph: ExecutionGraphMetadata,
     block_miner: Option<Address>,
+    protocol_intel: Option<&crate::protocol_intelligence::ProtocolIntelligence>,
 ) -> SemanticClassification {
     let token_deltas = token_deltas_by_address(canonical_flow);
     let eff_initiator = effective_initiator_with_deltas(
@@ -247,6 +251,16 @@ fn classify_semantic_core(
     );
 
     let mut strategy_result = score_all(&scoring_ctx);
+
+    // Apply protocol intelligence overrides when available
+    if let Some(intel) = protocol_intel {
+        strategy_result = crate::protocol_intelligence::apply_overrides(
+            strategy_result,
+            intel,
+            &scoring_ctx,
+        );
+    }
+
     let semantic_strategy = strategy_result.label;
     let mut decision_confidence = strategy_result.confidence;
     let decision_ambiguous = strategy_result.ambiguous;
@@ -484,11 +498,14 @@ mod tests {
         // Build a scenario where the scorer selects Liquidation but the narrative
         // infers Swap (no Liquidation). The label should be preserved (not erased)
         // but confidence should be downgraded to Low.
+        // Uses a separate debt_token for the burn (not used in exchange) to model
+        // a real liquidation where the debt receipt is burned separately.
         let initiator = Address::from([9u8; 20]);
         let borrower = Address::from([2u8; 20]);
         let pool = Address::from([3u8; 20]);
         let token = AssetId::Erc20(Address::from([0xaa; 20]));
         let collateral = AssetId::Erc20(Address::from([0xbb; 20]));
+        let debt_token = AssetId::Erc20(Address::from([0xcc; 20]));
 
         let mut per_address_asset = AHashMap::new();
         per_address_asset.insert(
@@ -508,6 +525,14 @@ mod tests {
             },
         );
         per_address_asset.insert(
+            (initiator, debt_token),
+            FlowEntry {
+                gross_in: U256::ZERO,
+                gross_out: U256::ZERO,
+                net: I256::ZERO,
+            },
+        );
+        per_address_asset.insert(
             (pool, token),
             FlowEntry {
                 gross_in: U256::from(100u64),
@@ -524,7 +549,7 @@ mod tests {
             },
         );
         per_address_asset.insert(
-            (borrower, token),
+            (borrower, debt_token),
             FlowEntry {
                 gross_in: U256::ZERO,
                 gross_out: U256::from(80u64),
@@ -546,7 +571,7 @@ mod tests {
             Primitive::new(
                 PrimitiveKind::Burn,
                 vec![borrower, Address::ZERO],
-                vec![token],
+                vec![debt_token],
                 vec![],
             ),
         ];
