@@ -8,6 +8,7 @@ pub mod engine;
 pub mod ingest;
 pub mod pnl;
 pub mod product_api;
+pub mod protocol_intelligence;
 pub mod query;
 pub mod registry;
 pub mod registry_intent;
@@ -89,7 +90,15 @@ pub fn run_with_semantic(
 ) {
     let initiator = raw.from;
     let block_miner = raw.miner;
+
+    // Extract protocol action from tx-level data before consuming it.
+    let tx_action = protocol_intelligence::detect_protocol_action(&raw);
+
     let (outcome, gas, movements, transfers, flow, primitives) = run_with_primitives(raw, config);
+
+    // Build full protocol intelligence with flow data.
+    let intel = protocol_intelligence::ProtocolIntelligence::build(&flow, tx_action);
+
     let structural_profile = classify_strategy(&StrategyContext {
         primitives: primitives.clone(),
         deltas: flow.clone(),
@@ -103,6 +112,7 @@ pub fn run_with_semantic(
         structural_profile,
         execution_graph,
         block_miner,
+        Some(&intel),
     );
     (
         outcome, gas, movements, transfers, flow, primitives, semantic,
@@ -119,6 +129,11 @@ pub use api_response::{build_response, TransactionIntelligenceResponse};
 pub use asset_metadata::{fetch_asset_metadata_for_response, AssetMetadata, AssetMetadataMap};
 pub use product_api::{
     build_product_response, validate_product_response, ProductTxResponse, ValidationError,
+};
+pub use protocol_intelligence::{
+    AddressRole, AddressRoleRegistry, ProtocolAction, ProtocolIntelligence,
+    ReceiptTokenRegistry, apply_overrides, classify_address, detect_protocol_action,
+    is_receipt_token,
 };
 pub use registry::{JsonProtocolRegistry, ProtocolCategory, ProtocolInfo, ProtocolRegistry};
 pub use registry_intent::{
