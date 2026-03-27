@@ -5,11 +5,12 @@
 //!
 //! Labels are used only in Layer 6B (actor attribution) to answer "who did this?", not "what happened?".
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
+use ahash::AHashMap;
 use alloy_primitives::{Address, I256};
 
-use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind};
+use crate::engine::{AssetId, AssetSortKey, FlowState, Primitive, PrimitiveKind};
 
 use super::types::SemanticStrategy;
 
@@ -38,19 +39,21 @@ pub struct EconomicContext<'a> {
     /// All primitives in the tx (for topology: exchange count, mint/burn presence, etc.).
     pub primitives: &'a [Primitive],
     /// Net token deltas per address: `address -> (asset -> net)`.
-    pub token_deltas: HashMap<Address, HashMap<AssetId, I256>>,
+    pub token_deltas: AHashMap<Address, AHashMap<AssetId, I256>>,
     /// Mint events (recipient, asset) derived from Mint primitives.
     pub mints: Vec<MintEvent>,
     /// Burn events (from, asset) derived from Burn primitives.
     pub burns: Vec<BurnEvent>,
     /// tx.from — the only address that can be initiator. Do not derive from flow.
     pub initiator: Address,
+    /// Block proposer / fee recipient (from block header when available).
+    pub block_miner: Option<Address>,
 }
 
 /// Build label-free economic context from flow and primitives. No registry required.
 /// Token deltas per (address, asset) net. Grouped by address. Label-free.
-fn token_deltas_by_address(flow: &FlowState) -> HashMap<Address, HashMap<AssetId, I256>> {
-    let mut by_addr: HashMap<Address, HashMap<AssetId, I256>> = HashMap::new();
+fn token_deltas_by_address(flow: &FlowState) -> AHashMap<Address, AHashMap<AssetId, I256>> {
+    let mut by_addr: AHashMap<Address, AHashMap<AssetId, I256>> = AHashMap::new();
     for ((addr, asset), entry) in &flow.per_address_asset {
         if entry.net == I256::ZERO {
             continue;
@@ -64,8 +67,25 @@ pub fn build_economic_context<'a>(
     flow: &'a FlowState,
     primitives: &'a [Primitive],
     initiator: Address,
+    block_miner: Option<Address>,
 ) -> EconomicContext<'a> {
-    let token_deltas = token_deltas_by_address(flow);
+    build_economic_context_with_token_deltas(
+        flow,
+        primitives,
+        initiator,
+        block_miner,
+        token_deltas_by_address(flow),
+    )
+}
+
+/// Same as [`build_economic_context`] but reuses precomputed `token_deltas` (one flow scan).
+pub(crate) fn build_economic_context_with_token_deltas<'a>(
+    _flow: &'a FlowState,
+    primitives: &'a [Primitive],
+    initiator: Address,
+    block_miner: Option<Address>,
+    token_deltas: AHashMap<Address, AHashMap<AssetId, I256>>,
+) -> EconomicContext<'a> {
     // Mint: involved_addresses = [ZERO, recipient]; only emit event for actual recipient (exclude ZERO).
     let mints = primitives
         .iter()
@@ -106,6 +126,7 @@ pub fn build_economic_context<'a>(
         mints,
         burns,
         initiator,
+        block_miner,
     }
 }
 
@@ -166,25 +187,8 @@ pub fn cycle_assets(ctx: &EconomicContext<'_>) -> Vec<AssetId> {
         }
     }
     let mut out: Vec<AssetId> = assets.into_iter().collect();
-    out.sort_by_cached_key(|a| asset_sort_key(a));
+    out.sort_by_key(|a| AssetSortKey::from_asset(a));
     out
-}
-
-fn asset_sort_key(a: &AssetId) -> (u8, Vec<u8>) {
-    match a {
-        AssetId::NativeEth => (0, vec![]),
-        AssetId::Erc20(addr) => (1, addr.0.to_vec()),
-        AssetId::Nft(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (2, v)
-        }
-        AssetId::Erc1155(addr, id) => {
-            let mut v = addr.0.to_vec();
-            v.extend_from_slice(&id.to_be_bytes::<32>());
-            (3, v)
-        }
-    }
 }
 
 /// True if the same asset is minted to initiator and burned from initiator (flash repay).
@@ -204,43 +208,10 @@ fn initiator_mint_asset_equals_burn_asset(ctx: &EconomicContext<'_>) -> bool {
     minted.iter().any(|a| burned.contains(a))
 }
 
-/// Infer semantic strategy from economic context only. No labels.
-/// Strategy is pattern-based: an ordered list of patterns (required primitives, net signs, asset counts); first matching pattern wins.
-pub fn infer_strategy_from_economic(ctx: &EconomicContext<'_>) -> Option<SemanticStrategy> {
-    for d in strategy_pattern_order().iter() {
-        if let Some(s) = d.detect(ctx) {
-            return Some(s);
-        }
-    }
-    None
-}
-
 /// Detector trait for label-free strategy inference. Operates only on EconomicContext.
 /// Each detector implements one strategy pattern (required primitives, net signs, etc.).
-pub trait EconomicStrategyDetector {
+pub trait EconomicStrategyDetector: Sync {
     fn detect(&self, ctx: &EconomicContext<'_>) -> Option<SemanticStrategy>;
-}
-
-/// Ordered list of strategy patterns. Strict priority per spec: first match wins.
-fn strategy_pattern_order() -> Vec<Box<dyn EconomicStrategyDetector>> {
-    vec![
-        Box::new(FlashLoanLiquidationDetector),
-        Box::new(FlashLoanArbitrageDetector),
-        Box::new(FlashLoanLeverageDetector),
-        Box::new(LiquidationDetector),
-        Box::new(ArbitrageDetector),
-        Box::new(RelayArbitrageDetector),
-        Box::new(LeverageLoopDetector),
-        Box::new(LiquidityProvisionDetector),
-        Box::new(LiquidityRemovalDetector),
-        // Wrap/Unwrap must run before Borrow/Repay to avoid shadowing.
-        Box::new(WrapDetector),
-        Box::new(UnwrapDetector),
-        Box::new(BorrowDetector),
-        Box::new(RepayDetector),
-        Box::new(OneSidedOutflowDetector),
-        Box::new(SpotTradeDetector),
-    ]
 }
 
 // --- Label-free detectors: only token deltas, primitives, mints, burns, topology ---
@@ -252,7 +223,7 @@ impl EconomicStrategyDetector for LiquidationDetector {
         if !has_burn {
             return None;
         }
-        let initiator_net: Option<&HashMap<AssetId, I256>> = ctx.token_deltas.get(&ctx.initiator);
+        let initiator_net: Option<&AHashMap<AssetId, I256>> = ctx.token_deltas.get(&ctx.initiator);
         let initiator_net_positive = initiator_net
             .map(|nets| nets.values().any(|n| *n > I256::ZERO))
             .unwrap_or(false);
@@ -653,4 +624,34 @@ impl EconomicStrategyDetector for SpotTradeDetector {
         }
         None
     }
+}
+
+/// Ordered detectors: strict priority, first match wins (zero allocation).
+static ECONOMIC_STRATEGY_DETECTORS: &[&dyn EconomicStrategyDetector] = &[
+    &FlashLoanLiquidationDetector,
+    &FlashLoanArbitrageDetector,
+    &FlashLoanLeverageDetector,
+    &LiquidationDetector,
+    &ArbitrageDetector,
+    &RelayArbitrageDetector,
+    &LeverageLoopDetector,
+    &LiquidityProvisionDetector,
+    &LiquidityRemovalDetector,
+    &WrapDetector,
+    &UnwrapDetector,
+    &BorrowDetector,
+    &RepayDetector,
+    &OneSidedOutflowDetector,
+    &SpotTradeDetector,
+];
+
+/// Infer semantic strategy from economic context only. No labels.
+/// Strategy is pattern-based: first matching pattern in [`ECONOMIC_STRATEGY_DETECTORS`] wins.
+pub fn infer_strategy_from_economic(ctx: &EconomicContext<'_>) -> Option<SemanticStrategy> {
+    for d in ECONOMIC_STRATEGY_DETECTORS {
+        if let Some(s) = d.detect(ctx) {
+            return Some(s);
+        }
+    }
+    None
 }

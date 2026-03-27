@@ -24,7 +24,7 @@ fn spot_trade_single_exchange_no_mint_burn() {
     ];
 
     let (flow, primitives) = flow_and_primitives(&transfers);
-    let economic_ctx = build_economic_context(&flow, &primitives, initiator);
+    let economic_ctx = build_economic_context(&flow, &primitives, initiator, None);
     let strategy = infer_strategy_from_economic(&economic_ctx);
 
     assert_eq!(

@@ -1,7 +1,9 @@
 //! Transfer graph: build a graph from transfers and partition into connected components.
 //! Used so primitives can be formed per connected subgraph (issue #31) instead of only by net/gross.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
+
+use ahash::AHashMap;
 
 use alloy_primitives::Address;
 
@@ -20,9 +22,9 @@ pub struct TransferEdge {
 
 /// Graph view of transfers: nodes are addresses, edges reference transfer indices.
 #[derive(Clone, Debug)]
-pub struct TransferGraph {
-    /// All transfers in order.
-    pub transfers: Vec<Transfer>,
+pub struct TransferGraph<'a> {
+    /// All transfers in order (borrowed; must outlive this graph).
+    pub transfers: &'a [Transfer],
     /// Edges (transfer index, from, to). Duplicated for from and to as node endpoints.
     edges: Vec<(usize, Address, Address)>,
 }
@@ -36,18 +38,15 @@ pub struct ExecutionGraphMetadata {
     pub relay_like_addresses: Vec<Address>,
 }
 
-impl TransferGraph {
+impl<'a> TransferGraph<'a> {
     /// Build graph from transfers. Nodes = addresses that appear as from or to.
-    pub fn build_from_transfers(transfers: &[Transfer]) -> Self {
+    pub fn build_from_transfers(transfers: &'a [Transfer]) -> Self {
         let edges: Vec<(usize, Address, Address)> = transfers
             .iter()
             .enumerate()
             .map(|(ix, t)| (ix, t.from, t.to))
             .collect();
-        TransferGraph {
-            transfers: transfers.to_vec(),
-            edges,
-        }
+        TransferGraph { transfers, edges }
     }
 
     /// Partition transfer indices into connected components. Two transfers are in the same
@@ -73,7 +72,7 @@ impl TransferGraph {
         }
 
         // Map each address to list of transfer indices touching it.
-        let mut addr_to_ix: HashMap<Address, Vec<usize>> = HashMap::new();
+        let mut addr_to_ix: AHashMap<Address, Vec<usize>> = AHashMap::new();
         for (ix, from, to) in &self.edges {
             addr_to_ix.entry(*from).or_default().push(*ix);
             addr_to_ix.entry(*to).or_default().push(*ix);
@@ -84,7 +83,7 @@ impl TransferGraph {
             }
         }
 
-        let mut root_to_component: HashMap<usize, Vec<usize>> = HashMap::new();
+        let mut root_to_component: AHashMap<usize, Vec<usize>> = AHashMap::new();
         for ix in 0..n {
             let r = find(&mut parent, ix);
             root_to_component.entry(r).or_default().push(ix);
@@ -117,8 +116,8 @@ impl TransferGraph {
             !addrs.is_empty() && indices.len() >= addrs.len()
         });
 
-        let mut in_deg: HashMap<Address, usize> = HashMap::new();
-        let mut out_deg: HashMap<Address, usize> = HashMap::new();
+        let mut in_deg: AHashMap<Address, usize> = AHashMap::new();
+        let mut out_deg: AHashMap<Address, usize> = AHashMap::new();
         for (_, from, to) in &self.edges {
             *out_deg.entry(*from).or_insert(0) += 1;
             *in_deg.entry(*to).or_insert(0) += 1;

@@ -13,6 +13,8 @@ pub struct ReplayTx {
     pub gas_used: String,
     pub effective_gas_price: String,
     pub base_fee: Option<String>,
+    #[serde(default)]
+    pub miner: Option<String>,
     pub status: u8,
     pub logs: Vec<ReplayLog>,
     pub traces: Vec<ReplayTrace>,
@@ -36,4 +38,12 @@ pub struct ReplayTrace {
     pub trace_type: Option<String>,
     pub call_type: Option<String>,
     pub created_address: Option<String>,
+    #[serde(default)]
+    pub author: Option<String>,
+    #[serde(default)]
+    pub reward_type: Option<String>,
+    #[serde(default)]
+    pub refund_address: Option<String>,
+    #[serde(default)]
+    pub balance: Option<String>,
 }

@@ -31,6 +31,7 @@ pub use scorer::{
     StrategyScorer,
 };
 pub use signals::{CapitalSource, ProtocolSemanticEvidence, ScoringContext};
+pub(crate) use strategy::classify_semantic_pipeline_owned;
 pub use strategy::{classify_semantic, classify_semantic_with_context, token_deltas_by_address};
 pub use summary::build_economic_summary;
 pub use types::{

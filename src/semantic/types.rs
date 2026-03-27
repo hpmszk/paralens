@@ -63,6 +63,8 @@ pub enum CounterpartyRole {
     TokenContract,
     /// Mixed positive and negative nets — capital transformer.
     Transformer,
+    /// Block proposer / fee recipient with positive native ETH inflow (e.g. MEV payment).
+    BlockProposer,
 }
 
 // ---------------------------------------------------------------------------
@@ -161,4 +163,6 @@ pub struct SemanticClassification {
     pub economic_summary: EconomicSummary,
     /// Economic causal narrative (strategy dimensions, route, profit).
     pub economic_narrative: super::narrative_types::EconomicNarrative,
+    /// Block fee recipient when joined from HyperSync header (MEV / proposer attribution).
+    pub block_miner: Option<Address>,
 }

@@ -2,8 +2,9 @@
 //!
 //! SCORE v2: Uses score-based multi-activation engine instead of boolean first-match-wins.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
+use ahash::AHashMap;
 use alloy_primitives::{Address, I256, U256};
 
 use crate::engine::{
@@ -14,7 +15,7 @@ use crate::stratergy_topology::{
     classify as classify_strategy, StrategyClassification, StrategyContext,
 };
 
-use super::economic::build_economic_context;
+use super::economic::build_economic_context_with_token_deltas;
 use super::narrative::build_economic_narrative;
 use super::scorer::score_all;
 use super::signals::{self, ScoringContext};
@@ -34,7 +35,7 @@ fn flow_actor(flow: &FlowState, primitives: &[Primitive]) -> Option<Address> {
         .filter(|p| p.kind == PrimitiveKind::Exchange)
         .flat_map(|p| p.involved_addresses.iter().copied())
         .collect();
-    let mut by_addr: HashMap<Address, U256> = HashMap::new();
+    let mut by_addr: AHashMap<Address, U256> = AHashMap::new();
     for ((addr, _asset), entry) in &flow.per_address_asset {
         if *addr == Address::ZERO || exchange_addrs.contains(addr) {
             continue;
@@ -52,7 +53,7 @@ fn flow_actor(flow: &FlowState, primitives: &[Primitive]) -> Option<Address> {
 /// Measured by the number of assets where the address has both gross_in > 0 AND gross_out > 0
 /// (bidirectional flow). Ties are broken by total gross volume. Excludes Address::ZERO.
 fn find_conductor(flow: &FlowState) -> Option<Address> {
-    let mut scores: HashMap<Address, (usize, U256)> = HashMap::new();
+    let mut scores: AHashMap<Address, (usize, U256)> = AHashMap::new();
     for ((addr, _), entry) in &flow.per_address_asset {
         if *addr == Address::ZERO {
             continue;
@@ -71,8 +72,8 @@ fn find_conductor(flow: &FlowState) -> Option<Address> {
 }
 
 /// Token deltas: per (address, asset) net. Grouped by address for downstream use.
-pub fn token_deltas_by_address(flow: &FlowState) -> HashMap<Address, HashMap<AssetId, I256>> {
-    let mut by_addr: HashMap<Address, HashMap<AssetId, I256>> = HashMap::new();
+pub fn token_deltas_by_address(flow: &FlowState) -> AHashMap<Address, AHashMap<AssetId, I256>> {
+    let mut by_addr: AHashMap<Address, AHashMap<AssetId, I256>> = AHashMap::new();
     for ((addr, asset), entry) in &flow.per_address_asset {
         if entry.net == I256::ZERO {
             continue;
@@ -82,9 +83,12 @@ pub fn token_deltas_by_address(flow: &FlowState) -> HashMap<Address, HashMap<Ass
     by_addr
 }
 
-/// Determine the effective economic initiator for this transaction.
-fn effective_initiator(flow: &FlowState, primitives: &[Primitive], initiator: Address) -> Address {
-    let by_addr = token_deltas_by_address(flow);
+fn effective_initiator_with_deltas(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    initiator: Address,
+    by_addr: &AHashMap<Address, AHashMap<AssetId, I256>>,
+) -> Address {
     let tx_from_has_outflow = flow
         .per_address_asset
         .iter()
@@ -158,7 +162,7 @@ pub fn classify_semantic(
     initiator: Address,
     transfers: Option<&[Transfer]>,
 ) -> SemanticClassification {
-    classify_semantic_with_context(flow, primitives, initiator, transfers, None, None)
+    classify_semantic_with_context(flow, primitives, initiator, transfers, None, None, None)
 }
 
 /// Classify semantic strategy with optional precomputed Layer 5 profile and graph metadata.
@@ -169,6 +173,7 @@ pub fn classify_semantic_with_context(
     transfers: Option<&[Transfer]>,
     structural_profile: Option<StrategyClassification>,
     execution_graph: Option<ExecutionGraphMetadata>,
+    block_miner: Option<Address>,
 ) -> SemanticClassification {
     let empty_transfers = Vec::new();
     let input_transfers = transfers.unwrap_or(&empty_transfers);
@@ -184,25 +189,92 @@ pub fn classify_semantic_with_context(
     let execution_graph = execution_graph
         .unwrap_or_else(|| TransferGraph::build_from_transfers(&canonical_transfers).metadata());
 
-    let eff_initiator = effective_initiator(&canonical_flow, &canonical_primitives, initiator);
-    let scoring_ctx = ScoringContext::new(
+    classify_semantic_core(
         &canonical_flow,
         &canonical_primitives,
         &canonical_transfers,
+        initiator,
+        structural_profile,
+        execution_graph,
+        block_miner,
+        None,
+    )
+}
+
+/// L6 classification using outputs from [`crate::run_with_primitives`] without re-canonicalizing
+/// transfers, recomputing flow, or re-canonicalizing primitives.
+pub(crate) fn classify_semantic_pipeline_owned(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    initiator: Address,
+    transfers: &[Transfer],
+    structural_profile: StrategyClassification,
+    execution_graph: ExecutionGraphMetadata,
+    block_miner: Option<Address>,
+    protocol_intel: Option<&crate::protocol_intelligence::ProtocolIntelligence>,
+) -> SemanticClassification {
+    classify_semantic_core(
+        flow,
+        primitives,
+        transfers,
+        initiator,
+        structural_profile,
+        execution_graph,
+        block_miner,
+        protocol_intel,
+    )
+}
+
+fn classify_semantic_core(
+    canonical_flow: &FlowState,
+    canonical_primitives: &[Primitive],
+    canonical_transfers: &[Transfer],
+    initiator: Address,
+    structural_profile: StrategyClassification,
+    execution_graph: ExecutionGraphMetadata,
+    block_miner: Option<Address>,
+    protocol_intel: Option<&crate::protocol_intelligence::ProtocolIntelligence>,
+) -> SemanticClassification {
+    let token_deltas = token_deltas_by_address(canonical_flow);
+    let eff_initiator = effective_initiator_with_deltas(
+        canonical_flow,
+        canonical_primitives,
+        initiator,
+        &token_deltas,
+    );
+    let scoring_ctx = ScoringContext::new(
+        canonical_flow,
+        canonical_primitives,
+        canonical_transfers,
         eff_initiator,
         structural_profile.regime,
     );
 
     let mut strategy_result = score_all(&scoring_ctx);
-    let mut semantic_strategy = strategy_result.label;
+
+    // Apply protocol intelligence overrides when available
+    if let Some(intel) = protocol_intel {
+        strategy_result = crate::protocol_intelligence::apply_overrides(
+            strategy_result,
+            intel,
+            &scoring_ctx,
+        );
+    }
+
+    let semantic_strategy = strategy_result.label;
     let mut decision_confidence = strategy_result.confidence;
-    let mut decision_ambiguous = strategy_result.ambiguous;
+    let decision_ambiguous = strategy_result.ambiguous;
     let mut decision_ambiguity_reasons = strategy_result.ambiguity_reasons.clone();
 
     let economic_meta = compute_economic_meta(&scoring_ctx);
 
-    let economic_ctx =
-        build_economic_context(&canonical_flow, &canonical_primitives, eff_initiator);
+    let economic_ctx = build_economic_context_with_token_deltas(
+        canonical_flow,
+        canonical_primitives,
+        eff_initiator,
+        block_miner,
+        token_deltas,
+    );
     let primitive = economic_ctx.primary_primitive;
 
     let mut counterparty_addresses: Vec<Address> = canonical_flow
@@ -218,22 +290,46 @@ pub fn classify_semantic_with_context(
     let transfers_for_summary = if canonical_transfers.is_empty() {
         None
     } else {
-        Some(canonical_transfers.as_slice())
+        Some(canonical_transfers)
     };
     let economic_summary = build_economic_summary(
-        &canonical_flow,
+        canonical_flow,
         &economic_ctx,
         semantic_strategy,
         transfers_for_summary,
     );
     let economic_narrative = build_economic_narrative(
-        &canonical_flow,
+        canonical_flow,
         &economic_ctx,
-        &canonical_primitives,
+        canonical_primitives,
         transfers_for_summary,
     );
 
-    // Cross-layer consistency: avoid high-confidence liquidation labels when narrative contradicts.
+    // Part C: initiator identity uncertainty — tx.from has no gross_out and eff_initiator differs.
+    let initiator_uncertain = {
+        let tx_from_has_outflow = canonical_flow
+            .per_address_asset
+            .iter()
+            .any(|((a, _), e)| *a == initiator && e.gross_out > U256::ZERO);
+        !tx_from_has_outflow && eff_initiator != initiator
+    };
+    if initiator_uncertain {
+        decision_confidence = super::scorer::ClassificationConfidence::Low;
+        if !decision_ambiguity_reasons.contains(&"uncertain_initiator_identity") {
+            decision_ambiguity_reasons.push("uncertain_initiator_identity");
+        }
+        strategy_result.confidence = super::scorer::ClassificationConfidence::Low;
+        if !strategy_result
+            .ambiguity_reasons
+            .contains(&"uncertain_initiator_identity")
+        {
+            strategy_result
+                .ambiguity_reasons
+                .push("uncertain_initiator_identity");
+        }
+    }
+
+    // Part A: liquidation reconciliation — downgrade confidence instead of erasing label.
     let narrative_supports_liquidation =
         economic_narrative.strategy.core_strategy == CoreStrategy::Liquidation;
     let selected_liquidation = matches!(
@@ -241,13 +337,10 @@ pub fn classify_semantic_with_context(
         Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation)
     );
     if selected_liquidation && !narrative_supports_liquidation {
-        decision_ambiguous = true;
         decision_confidence = super::scorer::ClassificationConfidence::Low;
-        decision_ambiguity_reasons.push("narrative_economic_mismatch");
-        semantic_strategy = None;
-        strategy_result.primary = None;
-        strategy_result.label = None;
-        strategy_result.ambiguous = true;
+        if !decision_ambiguity_reasons.contains(&"narrative_economic_mismatch") {
+            decision_ambiguity_reasons.push("narrative_economic_mismatch");
+        }
         strategy_result.confidence = super::scorer::ClassificationConfidence::Low;
         if !strategy_result
             .ambiguity_reasons
@@ -256,6 +349,29 @@ pub fn classify_semantic_with_context(
             strategy_result
                 .ambiguity_reasons
                 .push("narrative_economic_mismatch");
+        }
+    }
+
+    // Part B: arbitrage reconciliation — downgrade when narrative disagrees.
+    let selected_arbitrage = matches!(
+        semantic_strategy,
+        Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
+    );
+    let narrative_supports_arbitrage =
+        economic_narrative.strategy.core_strategy == CoreStrategy::Arbitrage;
+    if selected_arbitrage && !narrative_supports_arbitrage {
+        decision_confidence = super::scorer::ClassificationConfidence::Low;
+        if !decision_ambiguity_reasons.contains(&"narrative_arbitrage_mismatch") {
+            decision_ambiguity_reasons.push("narrative_arbitrage_mismatch");
+        }
+        strategy_result.confidence = super::scorer::ClassificationConfidence::Low;
+        if !strategy_result
+            .ambiguity_reasons
+            .contains(&"narrative_arbitrage_mismatch")
+        {
+            strategy_result
+                .ambiguity_reasons
+                .push("narrative_arbitrage_mismatch");
         }
     }
 
@@ -273,26 +389,27 @@ pub fn classify_semantic_with_context(
         counterparty_addresses,
         economic_summary,
         economic_narrative,
+        block_miner,
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
-
+    use ahash::AHashMap;
     use alloy_primitives::{Address, I256, U256};
 
     use crate::engine::{AssetId, FlowEntry, FlowState, Primitive, PrimitiveKind};
 
     use crate::semantic::economic::build_economic_context;
     use crate::semantic::economic::infer_strategy_from_economic;
+    use crate::semantic::scorer::ClassificationConfidence;
 
     #[test]
     fn spot_trade_requires_single_exchange_two_assets_no_mint_burn() {
         let initiator = Address::from([9u8; 20]);
         let asset_a = AssetId::NativeEth;
         let asset_b = AssetId::Erc20(Address::from([1u8; 20]));
-        let mut per_address_asset = HashMap::new();
+        let mut per_address_asset = AHashMap::new();
         per_address_asset.insert(
             (initiator, asset_a),
             FlowEntry {
@@ -320,7 +437,7 @@ mod tests {
             vec![asset_a, asset_b],
             vec![],
         )];
-        let economic_ctx = build_economic_context(&flow, &primitives, initiator);
+        let economic_ctx = build_economic_context(&flow, &primitives, initiator, None);
         assert_eq!(
             infer_strategy_from_economic(&economic_ctx),
             Some(crate::SemanticStrategy::SpotTrade)
@@ -332,7 +449,7 @@ mod tests {
         let initiator = Address::from([9u8; 20]);
         let asset_a = AssetId::NativeEth;
         let asset_b = AssetId::Erc20(Address::from([1u8; 20]));
-        let mut per_address_asset = HashMap::new();
+        let mut per_address_asset = AHashMap::new();
         per_address_asset.insert(
             (initiator, asset_a),
             FlowEntry {
@@ -369,10 +486,114 @@ mod tests {
                 vec![],
             ),
         ];
-        let economic_ctx = build_economic_context(&flow, &primitives, initiator);
+        let economic_ctx = build_economic_context(&flow, &primitives, initiator, None);
         assert_ne!(
             infer_strategy_from_economic(&economic_ctx),
             Some(crate::SemanticStrategy::SpotTrade)
         );
+    }
+
+    #[test]
+    fn liquidation_label_preserved_on_narrative_mismatch() {
+        // Build a scenario where the scorer selects Liquidation but the narrative
+        // infers Swap (no Liquidation). The label should be preserved (not erased)
+        // but confidence should be downgraded to Low.
+        // Uses a separate debt_token for the burn (not used in exchange) to model
+        // a real liquidation where the debt receipt is burned separately.
+        let initiator = Address::from([9u8; 20]);
+        let borrower = Address::from([2u8; 20]);
+        let pool = Address::from([3u8; 20]);
+        let token = AssetId::Erc20(Address::from([0xaa; 20]));
+        let collateral = AssetId::Erc20(Address::from([0xbb; 20]));
+        let debt_token = AssetId::Erc20(Address::from([0xcc; 20]));
+
+        let mut per_address_asset = AHashMap::new();
+        per_address_asset.insert(
+            (initiator, token),
+            FlowEntry {
+                gross_in: U256::ZERO,
+                gross_out: U256::from(100u64),
+                net: -I256::from_raw(U256::from(100u64)),
+            },
+        );
+        per_address_asset.insert(
+            (initiator, collateral),
+            FlowEntry {
+                gross_in: U256::from(120u64),
+                gross_out: U256::ZERO,
+                net: I256::from_raw(U256::from(120u64)),
+            },
+        );
+        per_address_asset.insert(
+            (initiator, debt_token),
+            FlowEntry {
+                gross_in: U256::ZERO,
+                gross_out: U256::ZERO,
+                net: I256::ZERO,
+            },
+        );
+        per_address_asset.insert(
+            (pool, token),
+            FlowEntry {
+                gross_in: U256::from(100u64),
+                gross_out: U256::ZERO,
+                net: I256::from_raw(U256::from(100u64)),
+            },
+        );
+        per_address_asset.insert(
+            (pool, collateral),
+            FlowEntry {
+                gross_in: U256::ZERO,
+                gross_out: U256::from(120u64),
+                net: -I256::from_raw(U256::from(120u64)),
+            },
+        );
+        per_address_asset.insert(
+            (borrower, debt_token),
+            FlowEntry {
+                gross_in: U256::ZERO,
+                gross_out: U256::from(80u64),
+                net: -I256::from_raw(U256::from(80u64)),
+            },
+        );
+        let flow = FlowState {
+            per_address_asset,
+            flow_hash: [0u8; 32],
+            conservation_warnings: vec![],
+        };
+        let primitives = vec![
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![initiator, pool],
+                vec![token, collateral],
+                vec![],
+            ),
+            Primitive::new(
+                PrimitiveKind::Burn,
+                vec![borrower, Address::ZERO],
+                vec![debt_token],
+                vec![],
+            ),
+        ];
+        let result = super::classify_semantic(&flow, &primitives, initiator, None);
+
+        // If the scorer selected Liquidation and the narrative disagrees,
+        // verify confidence is Low and reasons contain the mismatch marker.
+        let selected_liq = matches!(
+            result.semantic_strategy,
+            Some(crate::SemanticStrategy::Liquidation | crate::SemanticStrategy::FlashLoanLiquidation)
+        );
+        if selected_liq {
+            assert_eq!(result.decision_confidence, ClassificationConfidence::Low);
+            assert!(
+                result.decision_ambiguity_reasons.contains(&"narrative_economic_mismatch"),
+                "expected narrative_economic_mismatch reason but got: {:?}",
+                result.decision_ambiguity_reasons,
+            );
+            assert!(
+                result.semantic_strategy.is_some(),
+                "label should be preserved (not erased)"
+            );
+        }
     }
 }

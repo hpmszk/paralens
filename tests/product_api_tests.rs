@@ -77,6 +77,7 @@ fn dummy_semantic_simple() -> SemanticClassification {
             route: vec![],
             profit: vec![],
         },
+        block_miner: None,
     }
 }
 
@@ -92,6 +93,7 @@ fn dummy_pnl(realized: f64, gas: f64) -> TransactionPnL {
         is_closed_cycle: false,
         gas_cost_usd: gas,
         flash_loan_fees_usd: 0.0,
+        proposer_payment_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence {

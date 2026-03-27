@@ -25,6 +25,8 @@ pub struct ReplayTx {
     pub gas_used: String,
     pub effective_gas_price: String,
     pub base_fee: Option<String>,
+    #[serde(default)]
+    pub miner: Option<String>,
     pub status: u8,
     pub logs: Vec<ReplayLog>,
     pub traces: Vec<ReplayTrace>,
@@ -48,6 +50,14 @@ pub struct ReplayTrace {
     pub trace_type: Option<String>,
     pub call_type: Option<String>,
     pub created_address: Option<String>,
+    #[serde(default)]
+    pub author: Option<String>,
+    #[serde(default)]
+    pub reward_type: Option<String>,
+    #[serde(default)]
+    pub refund_address: Option<String>,
+    #[serde(default)]
+    pub balance: Option<String>,
 }
 
 fn hex_to_bytes(s: &str) -> Vec<u8> {
@@ -122,6 +132,10 @@ pub fn replay_tx_to_raw(r: &ReplayTx) -> RawTransaction {
             trace_type: t.trace_type.clone(),
             call_type: t.call_type.clone(),
             created_address: t.created_address.as_deref().map(to_addr),
+            author: t.author.as_deref().map(to_addr),
+            reward_type: t.reward_type.clone(),
+            refund_address: t.refund_address.as_deref().map(to_addr),
+            balance: t.balance.as_deref().map(to_u256),
         })
         .collect();
     raw_traces.sort_by(|a, b| {
@@ -145,6 +159,7 @@ pub fn replay_tx_to_raw(r: &ReplayTx) -> RawTransaction {
         gas_used: to_u256(&r.gas_used),
         effective_gas_price: to_u256(&r.effective_gas_price),
         base_fee: r.base_fee.as_deref().map(to_u256),
+        miner: r.miner.as_deref().map(to_addr),
         status: r.status,
         logs: raw_logs,
         traces: raw_traces,

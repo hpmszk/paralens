@@ -8,7 +8,6 @@ use std::collections::HashSet;
 use alloy_primitives::{Address, I256, U256};
 
 use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind};
-use crate::pnl::price::constants::KNOWN_DECIMALS;
 use crate::pnl::types::TransactionPnL;
 
 use super::narrative_types::RouteStep;
@@ -19,7 +18,7 @@ pub struct RoutingArbitrageEvidence {
     pub distinct_exchange_hubs: usize,
     pub multi_venue_raw: bool,
     pub route_cycle: bool,
-    /// True when all assets on the cycle have known decimals (see `KNOWN_DECIMALS` + native 18).
+    /// True when all assets on the cycle have known decimals (via `erc20_decimals` + native 18).
     pub cycle_product_reliable: bool,
     /// Human-normalized round-trip product minus 1, in basis points (positive ⇒ edge).
     pub cycle_edge_bps: Option<i64>,
@@ -35,10 +34,13 @@ pub struct RoutingArbitrageEvidence {
     pub hypothesis_confidence: String,
 }
 
-fn token_decimals(asset: &AssetId) -> Option<u8> {
+fn token_decimals<F>(asset: &AssetId, erc20_decimals: F) -> Option<u8>
+where
+    F: Fn(&Address) -> Option<u8>,
+{
     match asset {
         AssetId::NativeEth => Some(18),
-        AssetId::Erc20(a) => KNOWN_DECIMALS.get(a).copied(),
+        AssetId::Erc20(a) => erc20_decimals(a),
         _ => None,
     }
 }
@@ -159,11 +161,15 @@ fn leg_gross_volumes(
 }
 
 /// Human-space product of leg ratios around the **ordered** route (only meaningful on a cycle).
-fn cycle_human_product(
+fn cycle_human_product<F>(
     flow: &FlowState,
     primitives: &[Primitive],
     route: &[RouteStep],
-) -> (bool, Option<f64>) {
+    erc20_decimals: F,
+) -> (bool, Option<f64>)
+where
+    F: Fn(&Address) -> Option<u8> + Copy,
+{
     if !route_has_cycle(route) {
         return (false, None);
     }
@@ -177,10 +183,10 @@ fn cycle_human_product(
         else {
             return (false, None);
         };
-        let Some(d_in) = token_decimals(&step.input_asset) else {
+        let Some(d_in) = token_decimals(&step.input_asset, erc20_decimals) else {
             return (false, None);
         };
-        let Some(d_out) = token_decimals(&step.output_asset) else {
+        let Some(d_out) = token_decimals(&step.output_asset, erc20_decimals) else {
             return (false, None);
         };
         let in_h = u256_to_f64_lossy(in_raw) / 10_f64.powi(d_in as i32);
@@ -235,13 +241,18 @@ fn confidence_label(
 }
 
 /// Build evidence from **raw** flow + primitives + narrative route + optional L7 PnL.
-pub fn compute_routing_arbitrage_evidence(
+/// `erc20_decimals` supplies decimals for ERC-20 legs (e.g. from registry / price layer); native ETH uses 18.
+pub fn compute_routing_arbitrage_evidence<F>(
     flow: &FlowState,
     primitives: &[Primitive],
     route: &[RouteStep],
     _initiator: Address,
     pnl: Option<&TransactionPnL>,
-) -> Option<RoutingArbitrageEvidence> {
+    erc20_decimals: F,
+) -> Option<RoutingArbitrageEvidence>
+where
+    F: Fn(&Address) -> Option<u8> + Copy,
+{
     let exchange_count = primitives
         .iter()
         .filter(|p| p.kind == PrimitiveKind::Exchange)
@@ -257,7 +268,7 @@ pub fn compute_routing_arbitrage_evidence(
     let net_zero_relay_links_exchanges = relay_links_two_exchanges(flow, primitives);
 
     let (cycle_product_reliable, cycle_product) = if route_cycle && !route.is_empty() {
-        cycle_human_product(flow, primitives, route)
+        cycle_human_product(flow, primitives, route, erc20_decimals)
     } else {
         (false, None)
     };
@@ -342,7 +353,7 @@ pub fn compute_routing_arbitrage_evidence(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashMap;
+    use ahash::AHashMap;
     use crate::engine::{Primitive, TransferRef};
 
     fn addr(b: u8) -> Address {
@@ -354,11 +365,11 @@ mod tests {
     #[test]
     fn no_exchange_returns_none() {
         let flow = FlowState {
-            per_address_asset: HashMap::new(),
+            per_address_asset: AHashMap::new(),
             flow_hash: [0u8; 32],
             conservation_warnings: vec![],
         };
-        let out = compute_routing_arbitrage_evidence(&flow, &[], &[], addr(1), None);
+        let out = compute_routing_arbitrage_evidence(&flow, &[], &[], addr(1), None, |_: &_| None);
         assert!(out.is_none());
     }
 
@@ -369,7 +380,7 @@ mod tests {
         let p1 = addr(0x10);
         let p2 = addr(0x20);
         let flow = FlowState {
-            per_address_asset: HashMap::new(),
+            per_address_asset: AHashMap::new(),
             flow_hash: [0u8; 32],
             conservation_warnings: vec![],
         };
@@ -385,7 +396,15 @@ mod tests {
             vec![weth, usdc],
             vec![TransferRef(1)],
         );
-        let ev = compute_routing_arbitrage_evidence(&flow, &[ex1, ex2], &[], addr(1), None).unwrap();
+        let ev = compute_routing_arbitrage_evidence(
+            &flow,
+            &[ex1, ex2],
+            &[],
+            addr(1),
+            None,
+            |_: &_| None,
+        )
+        .unwrap();
         assert_eq!(ev.distinct_exchange_hubs, 2);
         assert!(ev.multi_venue_raw);
     }

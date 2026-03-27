@@ -139,6 +139,7 @@ impl<'a> ScoringContext<'a> {
             initiator,
             &initiator_deltas,
             &structural,
+            flow,
         );
         Self {
             flow,
@@ -160,6 +161,7 @@ fn build_protocol_semantic_evidence(
     initiator: Address,
     initiator_deltas: &HashMap<AssetId, I256>,
     structural: &StructuralEvidence,
+    flow: &FlowState,
 ) -> ProtocolSemanticEvidence {
     let mut minted_to_initiator: HashSet<AssetId> = HashSet::new();
     let mut burned_from_initiator: HashSet<AssetId> = HashSet::new();
@@ -199,13 +201,35 @@ fn build_protocol_semantic_evidence(
     let initiator_touched_assets: HashSet<AssetId> = initiator_deltas.keys().copied().collect();
     let liquidation_asset_linked_to_initiator =
         !burned_from_non_initiator_assets.is_disjoint(&initiator_touched_assets);
-    let lender_paired_flash = has_lender_paired_flash_transfer(transfers, initiator);
-    // ABI/event-level evidence is not always available in this layer; keep explicit placeholder.
-    let liquidation_call_detected = false;
-    let debt_close_detected = burn_from_non_initiator && liquidation_asset_linked_to_initiator;
+    let lender_paired_flash = has_lender_paired_flash_transfer(transfers, initiator, flow);
+    let exchange_assets: HashSet<AssetId> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .flat_map(|p| p.involved_assets.iter().copied())
+        .collect();
+    let burned_asset_used_in_exchange =
+        !burned_from_non_initiator_assets.is_disjoint(&exchange_assets);
+
+    let has_three_asset_exchange = primitives
+        .iter()
+        .any(|p| p.kind == PrimitiveKind::Exchange && p.involved_assets.len() >= 3);
+
+    // ABI/event-level evidence is not always available in this layer; synthesize
+    // a strong protocol-like marker from high-confidence liquidation structure.
+    let liquidation_call_detected = burn_from_non_initiator
+        && liquidation_asset_linked_to_initiator
+        && has_exchange
+        && (!burned_asset_used_in_exchange || has_three_asset_exchange);
+    // Guard LP-removal-like patterns (burned asset reused in 2-asset exchange), while
+    // still allowing richer liquidation shapes where debt flows appear in broader exchanges.
+    let debt_close_detected = burn_from_non_initiator
+        && liquidation_asset_linked_to_initiator
+        && (!burned_asset_used_in_exchange || has_three_asset_exchange);
     let collateral_seizure_detected = has_exchange && structural.initiator_net_positive_count >= 1;
-    let liquidation_candidate =
-        burn_from_non_initiator && has_exchange && liquidation_asset_linked_to_initiator;
+    let liquidation_candidate = burn_from_non_initiator
+        && has_exchange
+        && liquidation_asset_linked_to_initiator
+        && (!burned_asset_used_in_exchange || has_three_asset_exchange);
 
     // Weighted confidence: protocol semantics dominate; structural hints are supportive.
     let mut liquidation_confidence_bps: u16 = 0;
@@ -247,24 +271,58 @@ fn build_protocol_semantic_evidence(
     }
 }
 
-fn has_lender_paired_flash_transfer(transfers: &[Transfer], initiator: Address) -> bool {
-    use std::collections::HashMap;
+fn has_lender_paired_flash_transfer(
+    transfers: &[Transfer],
+    initiator: Address,
+    flow: &FlowState,
+) -> bool {
+    // Track (lender, asset) → (total_borrowed, earliest_borrow_index)
+    let mut borrows: HashMap<(Address, AssetId), (U256, u32)> = HashMap::new();
+    // Track (lender, asset) → (total_repaid, latest_repay_index)
+    let mut repays: HashMap<(Address, AssetId), (U256, u32)> = HashMap::new();
 
-    let mut in_from: HashMap<(Address, AssetId), U256> = HashMap::new();
-    let mut out_to: HashMap<(Address, AssetId), U256> = HashMap::new();
     for t in transfers {
-        if t.to == initiator {
-            *in_from.entry((t.from, t.asset)).or_insert(U256::ZERO) += t.amount;
+        if t.to == initiator && t.from != Address::ZERO {
+            let e = borrows
+                .entry((t.from, t.asset))
+                .or_insert((U256::ZERO, u32::MAX));
+            e.0 += t.amount;
+            e.1 = e.1.min(t.execution_index);
         }
-        if t.from == initiator {
-            *out_to.entry((t.to, t.asset)).or_insert(U256::ZERO) += t.amount;
+        if t.from == initiator && t.to != Address::ZERO {
+            let e = repays
+                .entry((t.to, t.asset))
+                .or_insert((U256::ZERO, 0));
+            e.0 += t.amount;
+            e.1 = e.1.max(t.execution_index);
         }
     }
-    in_from.into_iter().any(|(pair, borrowed)| {
-        out_to
-            .get(&pair)
-            .map_or(false, |repaid| *repaid >= borrowed && borrowed > U256::ZERO)
-    })
+
+    borrows
+        .into_iter()
+        .any(|((lender, asset), (borrowed, borrow_idx))| {
+            if borrowed == U256::ZERO {
+                return false;
+            }
+            let lender_in_flow = flow
+                .per_address_asset
+                .iter()
+                .any(|((a, _), _)| *a == lender);
+            let is_router = lender_in_flow
+                && flow
+                    .per_address_asset
+                    .iter()
+                    .filter(|((a, _), _)| *a == lender)
+                    .all(|(_, e)| e.net == I256::ZERO);
+            if is_router {
+                return false;
+            }
+            repays
+                .get(&(lender, asset))
+                .map_or(false, |(repaid, repay_idx)| {
+                    *repaid >= borrowed && *repay_idx > borrow_idx
+                })
+        })
 }
 
 // ---------------------------------------------------------------------------
@@ -313,26 +371,90 @@ pub fn has_multi_exchange(ctx: &ScoringContext) -> bool {
 }
 
 /// Exchange route returns to the same asset the initiator started with.
-/// Builds a directed asset graph from exchange primitives and checks for cycles
-/// reachable from any initiator outflow asset.
+/// Builds a directed asset graph from exchange primitives (pool flow direction)
+/// and BFS-checks whether any node can reach itself.
 pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
-    let out_assets: HashSet<AssetId> = ctx
-        .initiator_deltas
-        .iter()
-        .filter(|(_, n)| **n < I256::ZERO)
-        .map(|(a, _)| *a)
-        .collect();
-    let in_assets: HashSet<AssetId> = ctx
-        .initiator_deltas
-        .iter()
-        .filter(|(_, n)| **n > I256::ZERO)
-        .map(|(a, _)| *a)
-        .collect();
-    if out_assets.is_empty() || in_assets.is_empty() {
+    let mut adj: HashMap<AssetId, Vec<AssetId>> = HashMap::new();
+
+    for p in ctx.primitives {
+        if p.kind != PrimitiveKind::Exchange {
+            continue;
+        }
+        let mut candidates: Vec<Address> = p
+            .involved_addresses
+            .iter()
+            .copied()
+            .filter(|a| *a != ctx.initiator)
+            .collect();
+        if candidates.is_empty() {
+            candidates.extend(p.involved_addresses.iter().copied());
+        }
+
+        let mut primitive_added_edge = false;
+        for addr in candidates {
+            let mut pool_received = Vec::new();
+            let mut pool_sent = Vec::new();
+            for asset in &p.involved_assets {
+                if let Some(entry) = ctx.flow.per_address_asset.get(&(addr, *asset)) {
+                    if entry.net > I256::ZERO {
+                        pool_received.push(*asset);
+                    } else if entry.net < I256::ZERO {
+                        pool_sent.push(*asset);
+                    }
+                }
+            }
+            if !pool_received.is_empty() && !pool_sent.is_empty() {
+                for &in_a in &pool_received {
+                    for &out_a in &pool_sent {
+                        adj.entry(in_a).or_default().push(out_a);
+                    }
+                }
+                primitive_added_edge = true;
+                break;
+            }
+        }
+        if !primitive_added_edge && p.involved_assets.len() >= 2 {
+            let in_a = p.involved_assets[0];
+            let out_a = p.involved_assets[1];
+            if in_a != out_a {
+                adj.entry(in_a).or_default().push(out_a);
+            }
+        }
+    }
+
+    if adj.is_empty() {
         return false;
     }
-    // Cycle = initiator sends and receives the same asset
-    !out_assets.is_disjoint(&in_assets)
+
+    let all_nodes: HashSet<AssetId> = adj
+        .keys()
+        .chain(adj.values().flatten())
+        .copied()
+        .collect();
+
+    for start in &all_nodes {
+        let mut visited = HashSet::new();
+        let mut queue = std::collections::VecDeque::new();
+        if let Some(neighbors) = adj.get(start) {
+            for n in neighbors {
+                queue.push_back(*n);
+            }
+        }
+        while let Some(node) = queue.pop_front() {
+            if node == *start {
+                return true;
+            }
+            if visited.insert(node) {
+                if let Some(neighbors) = adj.get(&node) {
+                    for n in neighbors {
+                        queue.push_back(*n);
+                    }
+                }
+            }
+        }
+    }
+
+    false
 }
 
 // ---------------------------------------------------------------------------
@@ -447,7 +569,7 @@ pub fn strongly_not_equal_raw_amounts(ctx: &ScoringContext, bps: u32) -> bool {
             let threshold = larger.saturating_mul(U256::from(bps));
             scaled_diff >= threshold
         }
-        _ => true,
+        _ => false,
     }
 }
 
@@ -463,11 +585,22 @@ pub fn topology_is_multi_exchange(ctx: &ScoringContext) -> bool {
 // Derived signals
 // ---------------------------------------------------------------------------
 
-/// Detect capital source from round-trip presence.
-/// Flash = round-trip exists (asset borrowed and returned atomically).
-/// Own = no round-trip (own capital deployed).
+/// True flash loan: same asset borrowed and repaid to same counterparty with borrow→repay ordering.
+/// Receipt token round-trips (vault deposit/withdraw) are excluded.
+pub fn is_true_flash_loan(ctx: &ScoringContext) -> bool {
+    if !has_round_trip(ctx) {
+        return false;
+    }
+    // High-assurance requirement: only transfer-backed lender pairing qualifies as flash.
+    // A structural round-trip alone is common in routing and vault flows.
+    ctx.evidence.lender_paired_flash
+}
+
+/// Detect capital source from flash loan evidence.
+/// Flash = true flash loan detected (lender-paired borrow→repay).
+/// Own = no flash loan evidence (own capital deployed).
 pub fn capital_source(ctx: &ScoringContext) -> CapitalSource {
-    if has_round_trip(ctx) && flash_pair_evidence(ctx) {
+    if is_true_flash_loan(ctx) {
         CapitalSource::Flash
     } else {
         CapitalSource::Own
@@ -495,7 +628,6 @@ pub fn liquidation_protocol_confidence_bps(ctx: &ScoringContext) -> u16 {
 pub fn liquidation_protocol_confirmed(ctx: &ScoringContext) -> bool {
     ctx.evidence.liquidation_call_detected
         || (ctx.evidence.debt_close_detected && ctx.evidence.collateral_seizure_detected)
-        || ctx.evidence.liquidation_confidence_bps >= 60
 }
 
 pub fn liquidation_candidate_only(ctx: &ScoringContext) -> bool {
@@ -585,16 +717,54 @@ mod tests {
     }
 
     #[test]
-    fn capital_source_flash_when_round_trip() {
+    fn capital_source_flash_when_lender_pair_evidence() {
+        let user = addr(1);
+        let lender = addr(7);
+        let token = AssetId::Erc20(addr(0xaa));
+        let transfers = vec![
+            Transfer {
+                transfer_id: 1,
+                from: lender,
+                to: user,
+                asset: token,
+                amount: U256::from(1_000u64),
+                execution_index: 0,
+                call_depth: 0,
+            },
+            Transfer {
+                transfer_id: 2,
+                from: user,
+                to: lender,
+                asset: token,
+                amount: U256::from(1_001u64),
+                execution_index: 1,
+                call_depth: 0,
+            },
+        ];
         let prims = vec![Primitive::new(
             PrimitiveKind::RoundTripSameAsset,
-            vec![addr(1)],
-            vec![],
+            vec![user, lender],
+            vec![token],
             vec![],
         )];
         let flow = make_flow(vec![]);
-        let ctx = simple_ctx(&flow, &prims, &[], addr(1));
+        let ctx = simple_ctx(&flow, &prims, &transfers, user);
         assert_eq!(capital_source(&ctx), CapitalSource::Flash);
+    }
+
+    #[test]
+    fn capital_source_own_when_only_structural_round_trip() {
+        let user = addr(1);
+        let token = AssetId::Erc20(addr(0xaa));
+        let prims = vec![Primitive::new(
+            PrimitiveKind::RoundTripSameAsset,
+            vec![user],
+            vec![token],
+            vec![],
+        )];
+        let flow = make_flow(vec![]);
+        let ctx = simple_ctx(&flow, &prims, &[], user);
+        assert_eq!(capital_source(&ctx), CapitalSource::Own);
     }
 
     #[test]
@@ -796,6 +966,88 @@ mod tests {
 
     #[test]
     fn liquidation_evidence_detected_for_non_initiator_burn_plus_exchange() {
+        // True liquidation: debt token burned is NOT used in the exchange.
+        // Initiator repays debt (token outflow), receives collateral via exchange,
+        // and the borrower's debt receipt token is burned separately.
+        // The initiator has a small positive in the debt_token (e.g. aToken credit).
+        let user = addr(1);
+        let borrower = addr(2);
+        let pool = addr(3);
+        let collateral = AssetId::Erc20(addr(0xbb));
+        let token = AssetId::Erc20(addr(0xaa));
+        let debt_token = AssetId::Erc20(addr(0xcc));
+        let flow = make_flow(vec![
+            (
+                (user, token),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(100u64),
+                    net: -I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (user, collateral),
+                FlowEntry {
+                    gross_in: U256::from(120u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(120u64)),
+                },
+            ),
+            (
+                (user, debt_token),
+                FlowEntry {
+                    gross_in: U256::from(10u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(10u64)),
+                },
+            ),
+            (
+                (pool, token),
+                FlowEntry {
+                    gross_in: U256::from(100u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (pool, collateral),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(120u64),
+                    net: -I256::from_raw(U256::from(120u64)),
+                },
+            ),
+            (
+                (borrower, debt_token),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(80u64),
+                    net: -I256::from_raw(U256::from(80u64)),
+                },
+            ),
+        ]);
+        let prims = vec![
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![user, pool],
+                vec![token, collateral],
+                vec![],
+            ),
+            Primitive::new(
+                PrimitiveKind::Burn,
+                vec![borrower, Address::ZERO],
+                vec![debt_token],
+                vec![],
+            ),
+        ];
+        let ctx = simple_ctx(&flow, &prims, &[], user);
+        assert!(liquidation_semantic_evidence(&ctx));
+        assert!(!redeem_like_semantic_evidence(&ctx));
+    }
+
+    #[test]
+    fn lp_removal_burn_not_detected_as_liquidation() {
+        // LP removal: burn asset IS used in the exchange — should NOT be liquidation.
         let user = addr(1);
         let borrower = addr(2);
         let pool = addr(3);
@@ -853,13 +1105,12 @@ mod tests {
             Primitive::new(
                 PrimitiveKind::Burn,
                 vec![borrower, Address::ZERO],
-                vec![token],
+                vec![token], // same asset as exchange — LP removal, not liquidation
                 vec![],
             ),
         ];
         let ctx = simple_ctx(&flow, &prims, &[], user);
-        assert!(liquidation_semantic_evidence(&ctx));
-        assert!(!redeem_like_semantic_evidence(&ctx));
+        assert!(!liquidation_semantic_evidence(&ctx), "LP removal burn should NOT be liquidation");
     }
 
     #[test]
@@ -942,5 +1193,123 @@ mod tests {
         let flow = make_flow(vec![]);
         let ctx = simple_ctx(&flow, &[], &transfers, user);
         assert!(flash_pair_evidence(&ctx));
+    }
+
+    // -----------------------------------------------------------------------
+    // Fix 1: cycle detection from exchange-graph
+    // -----------------------------------------------------------------------
+
+    #[test]
+    fn route_cycle_detected_from_exchange_graph() {
+        let user = addr(1);
+        let pool1 = addr(2);
+        let pool2 = addr(3);
+        let eth = AssetId::NativeEth;
+        let usdc = AssetId::Erc20(addr(0xaa));
+        let flow = make_flow(vec![
+            // Pool1 receives ETH (net > 0), sends USDC (net < 0)
+            ((pool1, eth), FlowEntry { gross_in: U256::from(100u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(100u64)) }),
+            ((pool1, usdc), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(200u64), net: -I256::from_raw(U256::from(200u64)) }),
+            // Pool2 receives USDC (net > 0), sends ETH (net < 0)
+            ((pool2, usdc), FlowEntry { gross_in: U256::from(200u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(200u64)) }),
+            ((pool2, eth), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(110u64), net: -I256::from_raw(U256::from(110u64)) }),
+        ]);
+        let prims = vec![
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool1], vec![eth, usdc], vec![]),
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![usdc, eth], vec![]),
+        ];
+        let ctx = simple_ctx(&flow, &prims, &[], user);
+        assert!(route_forms_cycle(&ctx));
+    }
+
+    #[test]
+    fn route_no_cycle_single_exchange() {
+        let user = addr(1);
+        let pool = addr(2);
+        let eth = AssetId::NativeEth;
+        let usdc = AssetId::Erc20(addr(0xaa));
+        let flow = make_flow(vec![
+            ((pool, eth), FlowEntry { gross_in: U256::from(100u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(100u64)) }),
+            ((pool, usdc), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(200u64), net: -I256::from_raw(U256::from(200u64)) }),
+        ]);
+        let prims = vec![
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool], vec![eth, usdc], vec![]),
+        ];
+        let ctx = simple_ctx(&flow, &prims, &[], user);
+        assert!(!route_forms_cycle(&ctx));
+    }
+
+    #[test]
+    fn route_no_cycle_multi_hop_linear() {
+        let user = addr(1);
+        let pool1 = addr(2);
+        let pool2 = addr(3);
+        let a = AssetId::NativeEth;
+        let b = AssetId::Erc20(addr(0xaa));
+        let c = AssetId::Erc20(addr(0xbb));
+        let flow = make_flow(vec![
+            ((pool1, a), FlowEntry { gross_in: U256::from(100u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(100u64)) }),
+            ((pool1, b), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(200u64), net: -I256::from_raw(U256::from(200u64)) }),
+            ((pool2, b), FlowEntry { gross_in: U256::from(200u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(200u64)) }),
+            ((pool2, c), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(300u64), net: -I256::from_raw(U256::from(300u64)) }),
+        ]);
+        let prims = vec![
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool1], vec![a, b], vec![]),
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![b, c], vec![]),
+        ];
+        let ctx = simple_ctx(&flow, &prims, &[], user);
+        assert!(!route_forms_cycle(&ctx));
+    }
+
+    // -----------------------------------------------------------------------
+    // Fix 3: flash loan ordering + router exclusion
+    // -----------------------------------------------------------------------
+
+    #[test]
+    fn flash_pair_rejected_when_repay_before_borrow() {
+        let user = addr(1);
+        let lender = addr(7);
+        let token = AssetId::Erc20(addr(0xaa));
+        let transfers = vec![
+            Transfer { transfer_id: 1, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 2, call_depth: 0 },
+            Transfer { transfer_id: 2, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 5, call_depth: 0 },
+        ];
+        let flow = make_flow(vec![
+            ((lender, token), FlowEntry { gross_in: U256::from(1_001u64), gross_out: U256::from(1_000u64), net: I256::from_raw(U256::from(1u64)) }),
+        ]);
+        let result = has_lender_paired_flash_transfer(&transfers, user, &flow);
+        assert!(!result, "repay before borrow should not match flash loan");
+    }
+
+    #[test]
+    fn flash_pair_rejected_for_router() {
+        let user = addr(1);
+        let router = addr(7);
+        let token = AssetId::Erc20(addr(0xaa));
+        let transfers = vec![
+            Transfer { transfer_id: 1, from: router, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0 },
+            Transfer { transfer_id: 2, from: user, to: router, asset: token, amount: U256::from(1_000u64), execution_index: 1, call_depth: 0 },
+        ];
+        let flow = make_flow(vec![
+            ((router, token), FlowEntry { gross_in: U256::from(1_000u64), gross_out: U256::from(1_000u64), net: I256::ZERO }),
+        ]);
+        let result = has_lender_paired_flash_transfer(&transfers, user, &flow);
+        assert!(!result, "net-zero router should not match flash loan");
+    }
+
+    #[test]
+    fn flash_pair_accepted_for_non_router_with_ordering() {
+        let user = addr(1);
+        let lender = addr(7);
+        let token = AssetId::Erc20(addr(0xaa));
+        let transfers = vec![
+            Transfer { transfer_id: 1, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0 },
+            Transfer { transfer_id: 2, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 5, call_depth: 0 },
+        ];
+        let flow = make_flow(vec![
+            ((lender, token), FlowEntry { gross_in: U256::from(1_001u64), gross_out: U256::from(1_000u64), net: I256::from_raw(U256::from(1u64)) }),
+        ]);
+        let result = has_lender_paired_flash_transfer(&transfers, user, &flow);
+        assert!(result, "non-router lender with correct ordering should match");
     }
 }
