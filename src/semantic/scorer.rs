@@ -380,9 +380,9 @@ mod tests {
         let pool2 = addr(3);
         let eth = AssetId::NativeEth;
         let usdc = AssetId::Erc20(addr(0xaa));
-        // Two exchanges forming a cycle — ArbitrageScorer will fire both
-        // has_multi_exchange (26 Structural) and route_forms_cycle (24 Structural) = 50
-        // but structural cap is 35, so effective = 35.
+        // Two exchanges forming a cycle — ArbitrageScorer fires:
+        // route_forms_cycle (30 Defining) + has_multi_exchange (10 Structural)
+        // + capital_source_own (28 Defining) + initiator_net_positive (22 Corroborating)
         let flow = make_flow(vec![
             ((user, eth), FlowEntry { gross_in: U256::from(110u64), gross_out: U256::from(100u64), net: I256::from_raw(U256::from(10u64)) }),
             ((pool1, eth), FlowEntry { gross_in: U256::from(100u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(100u64)) }),
@@ -403,19 +403,18 @@ mod tests {
         );
 
         let arb_score = crate::semantic::scorers::ArbitrageScorer.score(&ctx);
-        // has_multi_exchange (26) + route_forms_cycle (24) would be 50 uncapped.
-        // With structural cap at 35: only 35 points from structural.
-        // Defining: capital_source_own = 28 (own capital, no round-trip)
-        // Corroborating: initiator_net_positive = 22
-        // Expected total = 28 + 35 + 22 = 85
+        // has_multi_exchange = 10 Structural, route_forms_cycle = 30 Defining
+        // capital_source_own = 28 Defining, initiator_net_positive = 22 Corroborating
+        // Structural cap at 35: only 10 from structural (within cap).
+        // Expected total = 28 + 30 + 10 + 22 = 90
         let structural_total: i32 = arb_score
             .signal_details
             .iter()
             .filter(|s| s.tier == SignalTier::Structural && s.fired)
             .map(|s| s.points)
             .sum();
-        assert_eq!(structural_total, 50, "raw structural should be 50");
-        assert!(arb_score.score <= 28 + 35 + 22, "capped score should not exceed 85");
-        assert!(arb_score.score < 28 + 50 + 22, "score should be less than uncapped 100");
+        assert_eq!(structural_total, 10, "raw structural should be 10 (has_multi_exchange)");
+        assert!(arb_score.eligible, "ArbitrageScorer should activate with cycle");
+        assert_eq!(arb_score.score, 90, "expected 28+30+10+22=90");
     }
 }

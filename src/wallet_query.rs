@@ -4,6 +4,7 @@
 //! Usage:
 //!   wallet_query <tx_hash>              — print product API JSON (compact, tiered).
 //!   wallet_query --view debug <tx_hash> — print full debug API JSON (internal representation).
+//!   wallet_query --view analyst <tx_hash> — print full JSON + complete output field inventory.
 //!   wallet_query --debug <tx_hash>      — print debug logs then product JSON.
 //!
 //! Requires `ENVIO_API_TOKEN`. Optional: `HYPERSYNC_URL`, `ETH_RPC_URL` (enables L7 PnL).
@@ -57,6 +58,77 @@ fn asset_display(asset: &AssetId) -> String {
 
 fn addr_display(addr: &alloy_primitives::Address) -> String {
     format!("0x{}", hex::encode(addr.as_slice()))
+}
+
+fn collect_json_field_paths(
+    value: &serde_json::Value,
+    prefix: &str,
+    out: &mut Vec<(String, String)>,
+) {
+    match value {
+        serde_json::Value::Object(map) => {
+            let mut keys: Vec<_> = map.keys().cloned().collect();
+            keys.sort();
+            for key in keys {
+                let path = if prefix.is_empty() {
+                    key.clone()
+                } else {
+                    format!("{prefix}.{key}")
+                };
+                if let Some(next) = map.get(&key) {
+                    collect_json_field_paths(next, &path, out);
+                }
+            }
+        }
+        serde_json::Value::Array(items) => {
+            let array_path = format!("{prefix}[*]");
+            if items.is_empty() {
+                out.push((array_path, "empty_array".to_string()));
+                return;
+            }
+            let first = &items[0];
+            match first {
+                serde_json::Value::Object(_) | serde_json::Value::Array(_) => {
+                    collect_json_field_paths(first, &array_path, out);
+                }
+                _ => {
+                    out.push((array_path, json_value_preview(first)));
+                }
+            }
+        }
+        _ => {
+            out.push((prefix.to_string(), json_value_preview(value)));
+        }
+    }
+}
+
+fn json_value_preview(v: &serde_json::Value) -> String {
+    match v {
+        serde_json::Value::Null => "null".to_string(),
+        serde_json::Value::Bool(b) => format!("bool({b})"),
+        serde_json::Value::Number(n) => format!("number({n})"),
+        serde_json::Value::String(s) => {
+            if s.len() > 80 {
+                format!("string({} chars)", s.len())
+            } else {
+                format!("string(\"{s}\")")
+            }
+        }
+        serde_json::Value::Array(a) => format!("array(len={})", a.len()),
+        serde_json::Value::Object(o) => format!("object(len={})", o.len()),
+    }
+}
+
+fn print_analyst_output_inventory(response_value: &serde_json::Value) {
+    let mut paths = Vec::new();
+    collect_json_field_paths(response_value, "", &mut paths);
+    paths.sort_by(|a, b| a.0.cmp(&b.0));
+
+    println!("\n{}\nANALYST OUTPUT INVENTORY", "=".repeat(80));
+    println!("total_paths={}", paths.len());
+    for (path, sample) in paths {
+        println!("  {path} => {sample}");
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -404,9 +476,10 @@ async fn main() -> anyhow::Result<()> {
             // Backwards-compatible behavior:
             // - `--view debug <hash>` (explicit)
             // - `--view product <hash>` (explicit)
+            // - `--view analyst <hash>` (explicit)
             // - `--view <hash>` (treat as debug view, old behavior people used)
             match next {
-                Some("debug") | Some("product") => {
+                Some("debug") | Some("product") | Some("analyst") => {
                     view = next;
                     i += 2;
                 }
@@ -437,7 +510,8 @@ async fn main() -> anyhow::Result<()> {
     }
     let tx_hash = tx_hash.unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
     let view_debug = matches!(view, Some("debug"));
-    let view_product = !view_debug; // default product
+    let view_analyst = matches!(view, Some("analyst"));
+    let view_product = !view_debug && !view_analyst; // default product
 
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
@@ -680,6 +754,10 @@ async fn main() -> anyhow::Result<()> {
             Some(&asset_metadata_map),
         );
         println!("{}", serde_json::to_string_pretty(&response_json)?);
+        if view_analyst {
+            let response_value = serde_json::to_value(&response_json)?;
+            print_analyst_output_inventory(&response_value);
+        }
         if timings_enabled {
             steps.push(TimingStep {
                 name: "build_response_and_serialize".to_string(),

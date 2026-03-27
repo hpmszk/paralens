@@ -161,12 +161,6 @@ impl StrategyScorer for FlashLoanArbitrageScorer {
                 points: -12,
                 fired: signals::has_mint(ctx),
             },
-            SignalResult {
-                name: "redeem_like_bonus",
-                tier: SignalTier::Separating,
-                points: 16,
-                fired: signals::redeem_like_semantic_evidence(ctx),
-            },
         ]
     }
 }
@@ -340,9 +334,9 @@ impl StrategyScorer for ArbitrageScorer {
         if signals::no_initiator_exchange(ctx) {
             return GateDecision::Blocked("relay_exchange_without_initiator");
         }
-        // Arbitrage is a structural pattern (cycle / multi-exchange) independent of where
-        // profit ends up. Require only that the initiator participates in exchanges; let
-        // structural signals below drive activation strength.
+        if !signals::route_forms_cycle(ctx) {
+            return GateDecision::Blocked("no_arbitrage_cycle_detected");
+        }
         GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
@@ -354,16 +348,16 @@ impl StrategyScorer for ArbitrageScorer {
                 fired: signals::capital_source(ctx) == CapitalSource::Own,
             },
             SignalResult {
-                name: "has_multi_exchange",
-                tier: SignalTier::Structural,
-                points: 26,
-                fired: signals::has_multi_exchange(ctx),
+                name: "route_forms_cycle",
+                tier: SignalTier::Defining,
+                points: 30,
+                fired: signals::route_forms_cycle(ctx),
             },
             SignalResult {
-                name: "route_forms_cycle",
+                name: "has_multi_exchange",
                 tier: SignalTier::Structural,
-                points: 24,
-                fired: signals::route_forms_cycle(ctx),
+                points: 10,
+                fired: signals::has_multi_exchange(ctx),
             },
             SignalResult {
                 name: "initiator_net_positive",
@@ -716,7 +710,7 @@ impl StrategyScorer for BorrowScorer {
                 name: "single_outflow_asset",
                 tier: SignalTier::Supporting,
                 points: 12,
-                fired: signals::initiator_net_negative_count(ctx) <= 1,
+                fired: signals::initiator_net_negative_count(ctx) == 1,
             },
             SignalResult {
                 name: "mint_and_exchange_penalty",
@@ -750,6 +744,17 @@ impl StrategyScorer for RepayScorer {
             StructuralRegime::LiquidationLike,
             StructuralRegime::General,
         ]
+    }
+    fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
+        // LP removal can resemble repay (burn + own-capital + no exchange), but when
+        // initiator receives multiple assets it should be handled by LiquidityRemoval.
+        if signals::has_burn(ctx)
+            && !signals::has_exchange(ctx)
+            && signals::initiator_inflow_asset_count(ctx) >= 2
+        {
+            return GateDecision::Blocked("lp_removal_like_not_repay");
+        }
+        GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
@@ -953,7 +958,7 @@ mod tests {
     }
 
     #[test]
-    fn arbitrage_scorer_no_topology_signal() {
+    fn arbitrage_scorer_cycle_required() {
         let user = addr(1);
         let pool1 = addr(2);
         let pool2 = addr(3);
@@ -972,9 +977,10 @@ mod tests {
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![usdc, eth], vec![]),
         ];
         let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::ExchangeOnly);
+        let gate = ArbitrageScorer.semantic_gate(&ctx);
+        assert_eq!(gate, GateDecision::Allowed, "cycle should allow ArbitrageScorer");
         let signals = ArbitrageScorer.evaluate(&ctx);
-        assert_eq!(signals.len(), 5, "ArbitrageScorer should have 5 signals (topology_multi_exchange removed)");
-        assert!(!signals.iter().any(|s| s.name == "topology_multi_exchange"));
+        assert_eq!(signals.len(), 5, "ArbitrageScorer should have 5 signals");
     }
 
     #[test]

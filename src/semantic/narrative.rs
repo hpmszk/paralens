@@ -161,19 +161,6 @@ fn infer_funding_strategy(
         round_trip_assets.push((*asset, borrowed, repaid));
     }
 
-    let has_mint_to_initiator = |asset: AssetId| {
-        ctx.mints
-            .iter()
-            .any(|m| m.recipient == initiator && m.asset == asset)
-    };
-    let has_round_trip_primitive_for_asset = |asset: AssetId| {
-        ctx.primitives.iter().any(|p| {
-            p.kind == PrimitiveKind::RoundTripSameAsset
-                && p.involved_addresses.contains(&initiator)
-                && p.involved_assets.contains(&asset)
-        })
-    };
-
     if round_trip_assets.is_empty() {
         let any_inflow = flow
             .per_address_asset
@@ -186,15 +173,12 @@ fn infer_funding_strategy(
         };
     }
 
-    // Borrow origin must be explicit: mint / RoundTripSameAsset primitive, or the same
-    // counterparty lending and being repaid via transfers. A pool with negative net in the
-    // borrowed asset is normal swap flow, not a flash lender.
-    let has_explicit_flash_evidence =
-        |asset: AssetId| {
-            has_mint_to_initiator(asset)
-                || has_round_trip_primitive_for_asset(asset)
-                || transfers.is_some_and(|t| pairwise_flash_amounts(t, initiator, asset).is_some())
-        };
+    // Borrow origin must be transfer-backed: same lender sends the asset to initiator and is
+    // repaid later in execution. Structural round-trip/mint evidence alone can appear in
+    // non-flash paths and is therefore not sufficient for flash attribution.
+    let has_explicit_flash_evidence = |asset: AssetId| {
+        transfers.is_some_and(|t| pairwise_flash_amounts(t, initiator, asset).is_some())
+    };
     let with_borrow_origin: Vec<_> = round_trip_assets
         .into_iter()
         .filter(|(asset, _, _)| has_explicit_flash_evidence(*asset))
@@ -226,7 +210,9 @@ fn infer_funding_strategy(
     }
 }
 
-/// From transfers: for asset A, find lender L with L→initiator and initiator→L; return (borrowed, repaid) for the dominant such pair (max borrowed with repaid >= borrowed).
+/// From transfers: for asset A, find lender L with L→initiator and initiator→L; return
+/// (borrowed, repaid) for the dominant such pair (max borrowed with repaid >= borrowed).
+/// Enforces causal ordering: borrow transfer must occur before repayment transfer.
 fn pairwise_flash_amounts(
     transfers: &[Transfer],
     initiator: alloy_primitives::Address,
@@ -234,30 +220,76 @@ fn pairwise_flash_amounts(
 ) -> Option<(U256, U256)> {
     use std::collections::HashMap;
     type Addr = alloy_primitives::Address;
-    let mut in_from: HashMap<Addr, U256> = HashMap::new();
-    let mut out_to: HashMap<Addr, U256> = HashMap::new();
+    let mut in_from: HashMap<Addr, (U256, u32)> = HashMap::new();
+    let mut out_to: HashMap<Addr, (U256, u32)> = HashMap::new();
     for t in transfers {
         if t.asset != asset {
             continue;
         }
         if t.to == initiator {
-            *in_from.entry(t.from).or_insert(U256::ZERO) += t.amount;
+            let e = in_from.entry(t.from).or_insert((U256::ZERO, u32::MAX));
+            e.0 += t.amount;
+            e.1 = e.1.min(t.execution_index);
         }
         if t.from == initiator {
-            *out_to.entry(t.to).or_insert(U256::ZERO) += t.amount;
+            let e = out_to.entry(t.to).or_insert((U256::ZERO, 0));
+            e.0 += t.amount;
+            e.1 = e.1.max(t.execution_index);
         }
     }
     let mut best: Option<(U256, U256)> = None;
-    for (lender, &borrowed) in &in_from {
-        if let Some(&repaid) = out_to.get(lender) {
-            if repaid >= borrowed {
-                if best.map(|(b, _)| borrowed > b).unwrap_or(true) {
-                    best = Some((borrowed, repaid));
+    for (lender, (borrowed, borrow_idx)) in &in_from {
+        if let Some((repaid, repay_idx)) = out_to.get(lender) {
+            if *repaid >= *borrowed && *repay_idx > *borrow_idx {
+                if best.map(|(b, _)| *borrowed > b).unwrap_or(true) {
+                    best = Some((*borrowed, *repaid));
                 }
             }
         }
     }
     best
+}
+
+fn has_directed_route_cycle(route: &[RouteStep]) -> bool {
+    use std::collections::{HashMap, HashSet, VecDeque};
+
+    let mut adj: HashMap<AssetId, Vec<AssetId>> = HashMap::new();
+    for step in route {
+        if step.input_asset != step.output_asset {
+            adj.entry(step.input_asset).or_default().push(step.output_asset);
+        }
+    }
+    if adj.is_empty() {
+        return false;
+    }
+
+    let all_nodes: HashSet<AssetId> = adj
+        .keys()
+        .chain(adj.values().flatten())
+        .copied()
+        .collect();
+    for start in &all_nodes {
+        let mut visited = HashSet::new();
+        let mut queue = VecDeque::new();
+        if let Some(neighbors) = adj.get(start) {
+            for n in neighbors {
+                queue.push_back(*n);
+            }
+        }
+        while let Some(node) = queue.pop_front() {
+            if node == *start {
+                return true;
+            }
+            if visited.insert(node) {
+                if let Some(neighbors) = adj.get(&node) {
+                    for n in neighbors {
+                        queue.push_back(*n);
+                    }
+                }
+            }
+        }
+    }
+    false
 }
 
 /// Route: Exchange primitives → (input_asset, output_asset) per step, ordered by execution_order then capital continuity.
@@ -395,15 +427,7 @@ fn infer_core_strategy(
 
     // Route cycle in *ordered exchange legs* is common for aggregator settlement (WETH→X→WETH
     // through pools) and is not arbitrage without initiator-level or flash/MEV structure.
-    let has_route_cycle = || {
-        if route.is_empty() {
-            return false;
-        }
-        let as_input: std::collections::HashSet<_> = route.iter().map(|s| s.input_asset).collect();
-        let as_output: std::collections::HashSet<_> =
-            route.iter().map(|s| s.output_asset).collect();
-        !as_input.is_disjoint(&as_output)
-    };
+    let has_route_cycle = || has_directed_route_cycle(route);
 
     let initiator_same_asset_cycle = initiator_nets.map_or(false, |nets| {
         let in_assets: std::collections::HashSet<_> = nets
@@ -490,4 +514,156 @@ fn infer_core_strategy(
     }
 
     CoreStrategy::Unknown
+}
+
+#[cfg(test)]
+mod tests {
+    use ahash::AHashMap;
+    use alloy_primitives::{Address, I256, U256};
+
+    use crate::engine::{AssetId, FlowEntry, FlowState, Primitive, PrimitiveKind, Transfer};
+
+    use super::*;
+
+    fn addr(id: u8) -> Address {
+        let mut b = [0u8; 20];
+        b[19] = id;
+        Address::from(b)
+    }
+
+    #[test]
+    fn directed_cycle_requires_return_path_not_asset_overlap() {
+        let a = AssetId::NativeEth;
+        let b = AssetId::Erc20(addr(0xaa));
+        let c = AssetId::Erc20(addr(0xbb));
+        let linear = vec![
+            RouteStep {
+                input_asset: a,
+                output_asset: b,
+            },
+            RouteStep {
+                input_asset: b,
+                output_asset: c,
+            },
+        ];
+        assert!(!has_directed_route_cycle(&linear));
+
+        let cyc = vec![
+            RouteStep {
+                input_asset: a,
+                output_asset: b,
+            },
+            RouteStep {
+                input_asset: b,
+                output_asset: a,
+            },
+        ];
+        assert!(has_directed_route_cycle(&cyc));
+    }
+
+    #[test]
+    fn multihop_with_overlap_not_classified_as_arbitrage() {
+        let initiator = addr(1);
+        let pool1 = addr(2);
+        let pool2 = addr(3);
+        let a = AssetId::NativeEth;
+        let b = AssetId::Erc20(addr(0xaa));
+        let c = AssetId::Erc20(addr(0xbb));
+
+        let route = vec![
+            RouteStep {
+                input_asset: a,
+                output_asset: b,
+            },
+            RouteStep {
+                input_asset: b,
+                output_asset: c,
+            },
+        ];
+
+        let primitives = vec![
+            Primitive::new(PrimitiveKind::Exchange, vec![initiator, pool1], vec![a, b], vec![]),
+            Primitive::new(PrimitiveKind::Exchange, vec![initiator, pool2], vec![b, c], vec![]),
+        ];
+
+        let mut token_deltas = AHashMap::new();
+        let mut initiator_nets = AHashMap::new();
+        initiator_nets.insert(a, -I256::from_raw(U256::from(100u64)));
+        initiator_nets.insert(c, I256::from_raw(U256::from(105u64)));
+        token_deltas.insert(initiator, initiator_nets);
+
+        let ctx = EconomicContext {
+            primary_primitive: PrimitiveKind::Exchange,
+            primitives: &primitives,
+            token_deltas,
+            mints: vec![],
+            burns: vec![],
+            initiator,
+            block_miner: None,
+        };
+
+        let core = infer_core_strategy(&route, &ctx, &primitives);
+        assert_eq!(core, CoreStrategy::MultiHopTrade);
+    }
+
+    #[test]
+    fn funding_requires_transfer_backed_lender_pair() {
+        let initiator = addr(1);
+        let lender = addr(7);
+        let token = AssetId::Erc20(addr(0xaa));
+
+        let mut per_address_asset = AHashMap::new();
+        per_address_asset.insert(
+            (initiator, token),
+            FlowEntry {
+                gross_in: U256::from(1_000u64),
+                gross_out: U256::from(1_001u64),
+                net: -I256::from_raw(U256::from(1u64)),
+            },
+        );
+        let flow = FlowState {
+            per_address_asset,
+            flow_hash: [0u8; 32],
+            conservation_warnings: vec![],
+        };
+        let primitives = vec![Primitive::new(
+            PrimitiveKind::RoundTripSameAsset,
+            vec![initiator, lender],
+            vec![token],
+            vec![],
+        )];
+        let ctx = crate::semantic::economic::build_economic_context(&flow, &primitives, initiator, None);
+
+        assert_eq!(infer_funding_strategy(&flow, &ctx, None), FundingStrategy::PreFunded);
+
+        let transfers = vec![
+            Transfer {
+                transfer_id: 1,
+                from: lender,
+                to: initiator,
+                asset: token,
+                amount: U256::from(1_000u64),
+                execution_index: 0,
+                call_depth: 0,
+            },
+            Transfer {
+                transfer_id: 2,
+                from: initiator,
+                to: lender,
+                asset: token,
+                amount: U256::from(1_001u64),
+                execution_index: 2,
+                call_depth: 0,
+            },
+        ];
+        assert_eq!(
+            infer_funding_strategy(&flow, &ctx, Some(&transfers)),
+            FundingStrategy::FlashLoan {
+                asset: token,
+                borrowed: U256::from(1_000u64),
+                repaid: U256::from(1_001u64),
+                fee: U256::from(1u64),
+            }
+        );
+    }
 }
