@@ -380,6 +380,7 @@ pub struct PnlDto {
     pub is_closed_cycle: bool,
     pub gas_cost_usd: f64,
     pub flash_loan_fees_usd: f64,
+    pub proposer_payment_usd: f64,
     pub contains_open_exposure: bool,
     pub contains_new_debt: bool,
     pub valuation_confidence_score: f64,
@@ -553,6 +554,7 @@ fn routing_evidence_dto(
         &semantic.economic_narrative.route,
         semantic.initiator,
         pnl,
+        |a| crate::pnl::price::constants::KNOWN_DECIMALS.get(a).copied(),
     )?;
     let denom = ev.arb_score + ev.routing_score;
     let routing_likelihood = if denom > 0.0 {
@@ -911,6 +913,7 @@ pub fn build_response(
         is_closed_cycle: p.is_closed_cycle,
         gas_cost_usd: p.gas_cost_usd,
         flash_loan_fees_usd: p.flash_loan_fees_usd,
+        proposer_payment_usd: p.proposer_payment_usd,
         contains_open_exposure: p.contains_open_exposure,
         contains_new_debt: p.contains_new_debt,
         valuation_confidence_score: p.valuation_confidence.score,

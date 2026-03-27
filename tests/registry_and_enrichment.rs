@@ -3,6 +3,8 @@
 
 use std::collections::HashMap;
 
+use ahash::AHashMap;
+
 use alloy_primitives::{Address, I256, U256};
 use paralens::engine::{
     movement_id, AssetId, ExecutionGraphMetadata, FlowState, GasAccounting, PrimitiveKind,
@@ -144,6 +146,7 @@ fn dummy_pnl_with_assets(assets: Vec<(AssetId, f64, u8)>) -> TransactionPnL {
         is_closed_cycle: false,
         gas_cost_usd: 0.0,
         flash_loan_fees_usd: 0.0,
+        proposer_payment_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence {
@@ -218,6 +221,7 @@ fn balance_simulation_no_priced_assets() {
         is_closed_cycle: false,
         gas_cost_usd: 0.0,
         flash_loan_fees_usd: 0.0,
+        proposer_payment_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence {
@@ -250,6 +254,7 @@ fn execution_quality_gas_alpha_ratio() {
         is_closed_cycle: false,
         gas_cost_usd: 10.0,
         flash_loan_fees_usd: 0.0,
+        proposer_payment_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence {
@@ -305,6 +310,7 @@ fn execution_quality_no_alpha() {
         is_closed_cycle: false,
         gas_cost_usd: 5.0,
         flash_loan_fees_usd: 0.0,
+        proposer_payment_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence {
@@ -334,6 +340,7 @@ fn execution_quality_reason_codes_present() {
         is_closed_cycle: false,
         gas_cost_usd: 10.0,
         flash_loan_fees_usd: 0.0,
+        proposer_payment_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence {
@@ -384,6 +391,7 @@ fn balance_simulation_no_initiator_flow() {
         is_closed_cycle: false,
         gas_cost_usd: 0.0,
         flash_loan_fees_usd: 0.0,
+        proposer_payment_usd: 0.0,
         contains_open_exposure: false,
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence {
@@ -436,7 +444,7 @@ fn api_response_includes_protocol_enrichment() {
         gas_used: U256::ZERO,
     };
     let flow = FlowState {
-        per_address_asset: HashMap::new(),
+        per_address_asset: AHashMap::new(),
         flow_hash: [0u8; 32],
         conservation_warnings: Vec::new(),
     };
@@ -509,6 +517,7 @@ fn api_response_includes_protocol_enrichment() {
             route: Vec::new(),
             profit: Vec::new(),
         },
+        block_miner: None,
     };
 
     let response = build_response(
@@ -573,7 +582,7 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
     ];
 
     let flow = FlowState {
-        per_address_asset: HashMap::new(),
+        per_address_asset: AHashMap::new(),
         flow_hash: [0u8; 32],
         conservation_warnings: Vec::new(),
     };
@@ -649,6 +658,7 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
             route: Vec::new(),
             profit: Vec::new(),
         },
+        block_miner: None,
     };
 
     let pnl = dummy_pnl_with_assets(vec![(AssetId::Erc20(usdc), 1.0, 6), (AssetId::NativeEth, 2000.0, 18)]);

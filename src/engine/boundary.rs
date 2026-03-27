@@ -3,6 +3,13 @@ use alloy_primitives::{Address, B256, U256};
 use std::cmp::Ordering;
 use thiserror::Error;
 
+/// Block header fields from HyperSync `Block`, when joined to the transaction.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RawBlockMeta {
+    pub base_fee_per_gas: Option<U256>,
+    pub miner: Option<Address>,
+}
+
 #[derive(Clone, Debug)]
 pub struct RawTransaction {
     pub hash: B256,
@@ -16,6 +23,8 @@ pub struct RawTransaction {
     pub effective_gas_price: U256,
     /// Block base fee (EIP-1559). When set, used to split proposer_reward vs burned_base_fee.
     pub base_fee: Option<U256>,
+    /// Block fee recipient (PoW miner / PoS proposer). Used for MEV / proposer payment attribution.
+    pub miner: Option<Address>,
     pub status: u8,
     pub logs: Vec<RawLog>,
     pub traces: Vec<RawTrace>,
@@ -39,6 +48,12 @@ pub struct RawTrace {
     pub trace_type: Option<String>,
     pub call_type: Option<String>,
     pub created_address: Option<Address>,
+    /// Reward trace beneficiary (block/uncle reward).
+    pub author: Option<Address>,
+    pub reward_type: Option<String>,
+    pub refund_address: Option<Address>,
+    /// Trace-reported balance (e.g. selfdestruct).
+    pub balance: Option<U256>,
 }
 
 #[derive(Error, Debug)]
@@ -87,6 +102,7 @@ pub fn sort_logs_by_index(logs: &mut [RawLog]) {
 pub fn raw_transaction_from_hypersync(
     block_number: u64,
     tx_index: u32,
+    block_meta: RawBlockMeta,
     tx: &hypersync_client::simple_types::Transaction,
     logs: &[hypersync_client::simple_types::Log],
     traces: &[hypersync_client::simple_types::Trace],
@@ -172,6 +188,16 @@ pub fn raw_transaction_from_hypersync(
             let trace_type = t.type_.as_ref().map(|s| s.to_string());
             let call_type = t.call_type.as_ref().map(|s| s.to_string());
             let created_address = t.address.as_ref().and_then(|a| addr20(a.as_ref()));
+            let author = t.author.as_ref().and_then(|a| addr20(a.as_ref()));
+            let reward_type = t.reward_type.as_ref().map(|s| s.to_string());
+            let refund_address = t
+                .refund_address
+                .as_ref()
+                .and_then(|a| addr20(a.as_ref()));
+            let balance = t
+                .balance
+                .as_ref()
+                .map(|q| u256_be(q.as_ref()));
             Some(RawTrace {
                 from,
                 to,
@@ -181,6 +207,10 @@ pub fn raw_transaction_from_hypersync(
                 trace_type,
                 call_type,
                 created_address,
+                author,
+                reward_type,
+                refund_address,
+                balance,
             })
         })
         .collect();
@@ -194,7 +224,8 @@ pub fn raw_transaction_from_hypersync(
         value,
         gas_used,
         effective_gas_price,
-        base_fee: None,
+        base_fee: block_meta.base_fee_per_gas,
+        miner: block_meta.miner,
         status,
         logs: raw_logs,
         traces: raw_traces,

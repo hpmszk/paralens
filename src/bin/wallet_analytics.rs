@@ -5,14 +5,15 @@
 //! Usage:
 //!   cargo run --bin wallet_analytics -- <address> -o report.json
 //!
-//! Options: `--from-block`, `--to-block-excl`, `--registry`, `--no-product`, `--max-txs N`
+//! Options: `--from-block`, `--to-block-excl`, `--registry`, `--no-product`, `--max-txs N`,
+//! `--jobs`, `--hs-concurrency`
 //!
 //! Environment: `ENVIO_API_TOKEN`, optional `HYPERSYNC_URL`, optional `ETH_RPC_URL` (enables PnL).
 
 use alloy_primitives::Address;
 use anyhow::Context;
 use chrono::{SecondsFormat, Utc};
-use hypersync_client::{Client, StreamConfig};
+use hypersync_client::{Client, QueryResponse, StreamConfig};
 use hypersync_format::Quantity;
 use paralens::{
     build_product_response,
@@ -21,7 +22,7 @@ use paralens::{
     pnl::compute_pnl,
     query::wallet_enrichment_query,
     run_with_semantic,
-    FundingStrategy, JsonProtocolRegistry, LayeredPriceResolver, ProductTxResponse, ProtocolRegistry,
+    FundingStrategy, JsonProtocolRegistry, LayeredPriceResolver, ProductTxResponse,
     SemanticStrategy, TransactionClass, TxContext,
 };
 use serde::Serialize;
@@ -30,6 +31,7 @@ use std::fs::File;
 use std::io::BufWriter;
 use std::io::Write;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Instant;
 
 const SCHEMA_VERSION: u32 = 1;
@@ -157,6 +159,20 @@ struct WalletTxRecord {
     pnl_net_balance_change_usd: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pnl_realized_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_gas_cost_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_execution_pnl_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_flash_loan_fees_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_is_closed_cycle: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_valuation_confidence_tier: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_valuation_warnings: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pnl_proposer_payment_usd: Option<f64>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     product: Option<ProductTxResponse>,
@@ -219,6 +235,67 @@ fn bump(map: &mut BTreeMap<String, u64>, key: String) {
     *map.entry(key).or_insert(0) += 1;
 }
 
+/// Update running aggregates from one classified row (same rules as sequential path).
+fn merge_tx_into_aggregates(cli: &Cli, aggregates: &mut WalletAggregates, rec: &WalletTxRecord) {
+    if rec.pipeline_error.is_none() && rec.ingest_error.is_none() {
+        aggregates.pipeline_ok += 1;
+    } else if rec
+        .pipeline_error
+        .as_deref()
+        .is_some_and(|s| s.contains("panic"))
+    {
+        aggregates.pipeline_panic += 1;
+    } else if rec.ingest_error.is_some() {
+        aggregates.pipeline_ingest_error += 1;
+    }
+
+    if rec.execution_success {
+        aggregates.execution_success += 1;
+    } else if rec.pipeline_error.is_none() && rec.ingest_error.is_none() {
+        aggregates.execution_failed += 1;
+    }
+
+    if rec.wallet_is_initiator {
+        aggregates.wallet_initiated_txs += 1;
+    } else if rec.ingest_error.is_none() && rec.pipeline_error.is_none() {
+        aggregates.wallet_not_initiator += 1;
+    }
+
+    if let Some(ref t) = rec.l5_topology {
+        bump(&mut aggregates.by_l5_topology, t.clone());
+    }
+    if let Some(ref s) = rec.l6_primary_scorer_strategy {
+        bump(&mut aggregates.by_l6_primary_scorer, s.clone());
+    } else {
+        bump(
+            &mut aggregates.by_l6_primary_scorer,
+            "(no_primary)".to_string(),
+        );
+    }
+
+    if let Some(ref p) = rec.product {
+        bump(
+            &mut aggregates.by_product_tx_type,
+            format!("{:?}", p.tx_type),
+        );
+        bump(
+            &mut aggregates.by_product_intent,
+            format!("{:?}", p.intent),
+        );
+        aggregates.product_build_ok += 1;
+    } else if cli.include_product && rec.ingest_error.is_none() && rec.pipeline_error.is_none() {
+        aggregates.product_build_err += 1;
+    }
+
+    update_range(aggregates, rec.block_number);
+}
+
+fn default_classification_jobs() -> usize {
+    std::thread::available_parallelism()
+        .map(|n| n.get().clamp(4, 32))
+        .unwrap_or(8)
+}
+
 // ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
@@ -233,6 +310,10 @@ struct Cli {
     max_txs: Option<usize>,
     debug_hash: Option<String>,
     log_every: usize,
+    /// Concurrent tx pipelines per HyperSync chunk.
+    jobs: usize,
+    /// HyperSync stream parallel range fetches.
+    hs_concurrency: u32,
 }
 
 fn print_usage() {
@@ -251,7 +332,9 @@ Options:
   --no-product            Omit ProductTxResponse (smaller files; keep compact fields only)
   --max-txs <n>           Stop after N transactions (debug / sampling)
   --debug-hash <hash>    Enable verbose per-step logs for one tx hash
-  --log-every <n>        Progress log interval (default: 200)
+  --log-every <n>        Progress log interval (default: 50)
+  --jobs <n>             Concurrent pipelines per chunk (default: host CPUs, clamped 4–32)
+  --hs-concurrency <n>   HyperSync stream parallel fetches (default: 6)
 
 Environment:
   ENVIO_API_TOKEN   Required
@@ -276,6 +359,8 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
     let mut max_txs: Option<usize> = None;
     let mut debug_hash: Option<String> = None;
     let mut log_every: usize = 50;
+    let mut jobs: Option<usize> = None;
+    let mut hs_concurrency: Option<u32> = None;
     let mut positionals: Vec<String> = Vec::new();
 
     let mut i = 0usize;
@@ -349,6 +434,32 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
                     .map_err(|_| anyhow::anyhow!("--log-every: invalid integer"))?;
                 i += 2;
             }
+            "--jobs" => {
+                let v = args
+                    .get(i + 1)
+                    .ok_or_else(|| anyhow::anyhow!("--jobs requires a number"))?;
+                let n: usize = v
+                    .parse()
+                    .map_err(|_| anyhow::anyhow!("--jobs: invalid integer"))?;
+                if n < 1 {
+                    anyhow::bail!("--jobs must be >= 1");
+                }
+                jobs = Some(n);
+                i += 2;
+            }
+            "--hs-concurrency" => {
+                let v = args
+                    .get(i + 1)
+                    .ok_or_else(|| anyhow::anyhow!("--hs-concurrency requires a number"))?;
+                let n: u32 = v
+                    .parse()
+                    .map_err(|_| anyhow::anyhow!("--hs-concurrency: invalid integer"))?;
+                if n < 1 {
+                    anyhow::bail!("--hs-concurrency must be >= 1");
+                }
+                hs_concurrency = Some(n);
+                i += 2;
+            }
             a if a.starts_with('-') => {
                 anyhow::bail!("unknown option {a:?} (try --help)");
             }
@@ -387,6 +498,8 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
         max_txs,
         debug_hash,
         log_every,
+        jobs: jobs.unwrap_or_else(default_classification_jobs),
+        hs_concurrency: hs_concurrency.unwrap_or(6),
     }))
 }
 
@@ -425,13 +538,19 @@ async fn main() -> anyhow::Result<()> {
         .ok()
         .filter(|u| u.starts_with("http://") || u.starts_with("https://"));
 
-    let registry = JsonProtocolRegistry::load_from_path(&cli.registry_path).map_err(|e| {
-        anyhow::anyhow!(
-            "load protocol registry from {:?} (cwd matters; use --registry): {e}",
-            cli.registry_path
-        )
-    })?;
-    let reg_ref: &dyn ProtocolRegistry = &registry;
+    let registry = Arc::new(
+        JsonProtocolRegistry::load_from_path(&cli.registry_path).map_err(|e| {
+            anyhow::anyhow!(
+                "load protocol registry from {:?} (cwd matters; use --registry): {e}",
+                cli.registry_path
+            )
+        })?,
+    );
+
+    let price_resolver: Option<Arc<LayeredPriceResolver>> =
+        eth_rpc_url
+            .as_ref()
+            .map(|url| Arc::new(LayeredPriceResolver::new(url.as_str())));
 
     let query = wallet_enrichment_query(
         vec![cli.address.clone()],
@@ -446,7 +565,7 @@ async fn main() -> anyhow::Result<()> {
     // Stream instead of collecting: avoids timeouts and avoids holding the entire QueryResponse
     // (blocks/txs/logs/traces) in memory for long wallet histories.
     let stream_cfg = StreamConfig {
-        concurrency: 2,
+        concurrency: cli.hs_concurrency as usize,
         batch_size: 500,
         max_batch_size: 20_000,
         min_batch_size: 200,
@@ -479,10 +598,11 @@ async fn main() -> anyhow::Result<()> {
     );
 
     eprintln!(
-        "wallet_analytics: streaming HyperSync data (concurrency={}, batch_size={}, response_bytes_ceiling={})…",
+        "wallet_analytics: streaming HyperSync data (hs_concurrency={}, batch_size={}, response_bytes_ceiling={}); per-chunk jobs={}",
         stream_cfg.concurrency,
         stream_cfg.batch_size,
-        stream_cfg.response_bytes_ceiling
+        stream_cfg.response_bytes_ceiling,
+        cli.jobs
     );
 
     let mut receiver = client
@@ -491,6 +611,7 @@ async fn main() -> anyhow::Result<()> {
         .context("hypersync stream")?;
 
     let mut chunk_idx: u64 = 0;
+    let sem = Arc::new(tokio::sync::Semaphore::new(cli.jobs));
     'outer: while let Some(resp) = receiver.recv().await {
         let hs_response = resp.context("hypersync stream response")?;
         chunk_idx += 1;
@@ -507,93 +628,84 @@ async fn main() -> anyhow::Result<()> {
         );
 
         let mut chunk_hashes = transaction_hashes_from_response(&hs_response);
-        // Ensure deterministic iteration order for progress logs (and easier debugging).
         chunk_hashes.sort();
 
-        for tx_hash in chunk_hashes {
-            if !processed_hashes.insert(tx_hash.clone()) {
-                continue;
-            }
-
-            let rec = process_one_tx(
-                tx_hash.as_str(),
-                &hs_response,
-                wallet_addr,
-                eth_rpc_url.as_deref(),
-                cli.include_product,
-                reg_ref,
-                cli.debug_hash.as_deref(),
-            )
-            .await;
-
-        if rec.pipeline_error.is_none() && rec.ingest_error.is_none() {
-            aggregates.pipeline_ok += 1;
-        } else if rec
-            .pipeline_error
-            .as_deref()
-            .is_some_and(|s| s.contains("panic"))
-        {
-            aggregates.pipeline_panic += 1;
-        } else if rec.ingest_error.is_some() {
-            aggregates.pipeline_ingest_error += 1;
-        }
-
-        if rec.execution_success {
-            aggregates.execution_success += 1;
-        } else if rec.pipeline_error.is_none() && rec.ingest_error.is_none() {
-            aggregates.execution_failed += 1;
-        }
-
-        if rec.wallet_is_initiator {
-            aggregates.wallet_initiated_txs += 1;
-        } else if rec.ingest_error.is_none() && rec.pipeline_error.is_none() {
-            aggregates.wallet_not_initiator += 1;
-        }
-
-        if let Some(ref t) = rec.l5_topology {
-            bump(&mut aggregates.by_l5_topology, t.clone());
-        }
-        if let Some(ref s) = rec.l6_primary_scorer_strategy {
-            bump(&mut aggregates.by_l6_primary_scorer, s.clone());
-        } else {
-            bump(
-                &mut aggregates.by_l6_primary_scorer,
-                "(no_primary)".to_string(),
-            );
-        }
-
-        if let Some(ref p) = rec.product {
-            bump(
-                &mut aggregates.by_product_tx_type,
-                format!("{:?}", p.tx_type),
-            );
-            bump(
-                &mut aggregates.by_product_intent,
-                format!("{:?}", p.intent),
-            );
-            aggregates.product_build_ok += 1;
-        } else if cli.include_product
-            && rec.ingest_error.is_none()
-            && rec.pipeline_error.is_none()
-        {
-            aggregates.product_build_err += 1;
-        }
-
-        update_range(&mut aggregates, rec.block_number);
-
-        serde_json::to_writer(&mut tx_writer, &rec).context("serialize tx record")?;
-        tx_writer.write_all(b"\n").context("write newline")?;
-
-        processed_count += 1;
-        aggregates.transaction_count = processed_count;
-
-        if processed_count % cli.log_every == 0 {
+        let room = match cli.max_txs {
+            Some(lim) => lim.saturating_sub(processed_count),
+            None => usize::MAX,
+        };
+        if room == 0 {
             eprintln!(
-                "wallet_analytics: classified {} txs so far (elapsed_class_ms={})",
-                processed_count,
-                t_class.elapsed().as_millis() as u64
+                "wallet_analytics: reached --max-txs={} (stopping before chunk processing).",
+                cli.max_txs.unwrap_or(0)
             );
+            break 'outer;
         }
+
+        let new_hashes: Vec<String> = chunk_hashes
+            .into_iter()
+            .filter(|h| processed_hashes.insert(h.clone()))
+            .take(room)
+            .collect();
+
+        if new_hashes.is_empty() {
+            continue;
+        }
+
+        let hs_arc = Arc::new(hs_response);
+        let mut handles = Vec::with_capacity(new_hashes.len());
+        for (ord, tx_hash) in new_hashes.into_iter().enumerate() {
+            let permit = sem
+                .clone()
+                .acquire_owned()
+                .await
+                .expect("classification semaphore");
+            let hs = Arc::clone(&hs_arc);
+            let resolver = price_resolver.clone();
+            let registry = Arc::clone(&registry);
+            let include_product = cli.include_product;
+            let debug_hash = cli.debug_hash.clone();
+            handles.push(tokio::spawn(async move {
+                let _permit = permit;
+                let rec = process_one_tx(
+                    tx_hash,
+                    hs,
+                    wallet_addr,
+                    resolver,
+                    include_product,
+                    registry,
+                    debug_hash,
+                )
+                .await;
+                (ord, rec)
+            }));
+        }
+
+        let mut batch: Vec<(usize, WalletTxRecord)> = Vec::with_capacity(handles.len());
+        for h in handles {
+            let pair = h
+                .await
+                .map_err(|e| anyhow::anyhow!("classification task join: {e}"))?;
+            batch.push(pair);
+        }
+        batch.sort_by_key(|(ord, _)| *ord);
+
+        for (_, rec) in batch {
+            merge_tx_into_aggregates(&cli, &mut aggregates, &rec);
+
+            serde_json::to_writer(&mut tx_writer, &rec).context("serialize tx record")?;
+            tx_writer.write_all(b"\n").context("write newline")?;
+
+            processed_count += 1;
+            aggregates.transaction_count = processed_count;
+
+            if processed_count % cli.log_every == 0 {
+                eprintln!(
+                    "wallet_analytics: classified {} txs so far (elapsed_class_ms={})",
+                    processed_count,
+                    t_class.elapsed().as_millis() as u64
+                );
+            }
 
             if let Some(limit) = cli.max_txs {
                 if processed_count >= limit {
@@ -652,25 +764,28 @@ async fn main() -> anyhow::Result<()> {
 }
 
 async fn process_one_tx(
-    tx_hash: &str,
-    hs_response: &hypersync_client::QueryResponse,
+    tx_hash: String,
+    hs_response: Arc<QueryResponse>,
     wallet_addr: Address,
-    eth_rpc_url: Option<&str>,
+    price_resolver: Option<Arc<LayeredPriceResolver>>,
     include_product: bool,
-    registry: &dyn ProtocolRegistry,
-    debug_hash: Option<&str>,
+    registry: Arc<JsonProtocolRegistry>,
+    debug_hash: Option<String>,
 ) -> WalletTxRecord {
-    let debug_this = debug_hash.is_some_and(|h| h.eq_ignore_ascii_case(tx_hash));
+    let debug_this =
+        debug_hash
+            .as_ref()
+            .is_some_and(|h| h.eq_ignore_ascii_case(tx_hash.as_str()));
     if debug_this {
         eprintln!("wallet_analytics DEBUG: tx_hash={}", tx_hash);
     }
 
     let t_bundle = Instant::now();
-    let bundle = match bundle_from_response(hs_response, tx_hash) {
+    let bundle = match bundle_from_response(hs_response.as_ref(), tx_hash.as_str()) {
         Some(b) => b,
         None => {
             return WalletTxRecord {
-                tx_hash: tx_hash.to_string(),
+                tx_hash,
                 block_number: None,
                 block_timestamp: None,
                 transaction_index: None,
@@ -706,6 +821,13 @@ async fn process_one_tx(
                 execution_graph_largest_component: 0,
                 pnl_net_balance_change_usd: None,
                 pnl_realized_usd: None,
+                pnl_gas_cost_usd: None,
+                pnl_execution_pnl_usd: None,
+                pnl_flash_loan_fees_usd: None,
+                pnl_is_closed_cycle: None,
+                pnl_valuation_confidence_tier: None,
+                pnl_valuation_warnings: None,
+                pnl_proposer_payment_usd: None,
                 product: None,
             };
         }
@@ -732,7 +854,7 @@ async fn process_one_tx(
         Ok(r) => r,
         Err(e) => {
             return WalletTxRecord {
-                tx_hash: tx_hash.to_string(),
+                tx_hash,
                 block_number,
                 block_timestamp,
                 transaction_index,
@@ -768,6 +890,13 @@ async fn process_one_tx(
                 execution_graph_largest_component: 0,
                 pnl_net_balance_change_usd: None,
                 pnl_realized_usd: None,
+                pnl_gas_cost_usd: None,
+                pnl_execution_pnl_usd: None,
+                pnl_flash_loan_fees_usd: None,
+                pnl_is_closed_cycle: None,
+                pnl_valuation_confidence_tier: None,
+                pnl_valuation_warnings: None,
+                pnl_proposer_payment_usd: None,
                 product: None,
             };
         }
@@ -777,25 +906,20 @@ async fn process_one_tx(
     let block_number_u64 = raw.block_number;
 
     let t_sem = Instant::now();
-    let pipeline = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let (outcome, gas, _mov, transfers, flow, primitives, semantic) =
-            run_with_semantic(raw, None);
-        let class = classify_transaction(TxContext {
-            transfers: &transfers,
-            primitives: &primitives,
-            deltas: &flow,
-            is_contract_creation,
-        });
-        (
-            outcome,
-            gas,
-            transfers,
-            flow,
-            primitives,
-            semantic,
-            class,
-        )
-    }));
+    let pipeline_join = tokio::task::spawn_blocking(move || {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let (outcome, gas, _mov, transfers, flow, primitives, semantic) =
+                run_with_semantic(raw, None);
+            let class = classify_transaction(TxContext {
+                transfers: &transfers,
+                primitives: &primitives,
+                deltas: &flow,
+                is_contract_creation,
+            });
+            (outcome, gas, transfers, flow, primitives, semantic, class)
+        }))
+    })
+    .await;
 
     let (
         outcome,
@@ -806,9 +930,56 @@ async fn process_one_tx(
         semantic,
         class,
         pipeline_error,
-    ) = match pipeline {
-        Ok((o, g, t, f, p, s, c)) => (o, g, t, f, p, s, c, None),
-        Err(_) => {
+    ) = match pipeline_join {
+        Err(e) => {
+            return WalletTxRecord {
+                tx_hash,
+                block_number,
+                block_timestamp,
+                transaction_index,
+                ingest_error: None,
+                pipeline_error: Some(format!("engine spawn_blocking join: {e}")),
+                product_error: None,
+                execution_success: false,
+                gas_used: 0,
+                wallet_is_initiator: false,
+                l5_root_class: String::new(),
+                l5_topology: None,
+                l5_outcome: None,
+                l5_supply_effect: None,
+                l5_system_kind: None,
+                l6_primitive: String::new(),
+                l6_initiator: String::new(),
+                l6_semantic_strategy_label: None,
+                l6_primary_scorer_strategy: None,
+                l6_primary_scorer_score: None,
+                l6_composite: false,
+                l6_composite_complexity: String::new(),
+                l6_core_strategy: String::new(),
+                l6_funding_strategy: String::new(),
+                l6_capital_source: String::new(),
+                l6_debt_lifecycle: String::new(),
+                l6_route_len: 0,
+                l6_activated_strategy_count: 0,
+                l6_counterparty_count: 0,
+                l6_value_conserved: false,
+                l6_capital_cycle: false,
+                transfer_count: 0,
+                primitive_count: 0,
+                execution_graph_largest_component: 0,
+                pnl_net_balance_change_usd: None,
+                pnl_realized_usd: None,
+                pnl_gas_cost_usd: None,
+                pnl_execution_pnl_usd: None,
+                pnl_flash_loan_fees_usd: None,
+                pnl_is_closed_cycle: None,
+                pnl_valuation_confidence_tier: None,
+                pnl_valuation_warnings: None,
+                pnl_proposer_payment_usd: None,
+                product: None,
+            };
+        }
+        Ok(Err(_panic)) => {
             if debug_this {
                 eprintln!(
                     "wallet_analytics DEBUG: run_with_semantic+classify panicked after {} ms",
@@ -816,7 +987,7 @@ async fn process_one_tx(
                 );
             }
             return WalletTxRecord {
-                tx_hash: tx_hash.to_string(),
+                tx_hash,
                 block_number,
                 block_timestamp,
                 transaction_index,
@@ -852,8 +1023,19 @@ async fn process_one_tx(
                 execution_graph_largest_component: 0,
                 pnl_net_balance_change_usd: None,
                 pnl_realized_usd: None,
+                pnl_gas_cost_usd: None,
+                pnl_execution_pnl_usd: None,
+                pnl_flash_loan_fees_usd: None,
+                pnl_is_closed_cycle: None,
+                pnl_valuation_confidence_tier: None,
+                pnl_valuation_warnings: None,
+                pnl_proposer_payment_usd: None,
                 product: None,
             };
+        }
+        Ok(Ok(tup)) => {
+            let (o, g, t, f, p, s, c) = tup;
+            (o, g, t, f, p, s, c, None)
         }
     };
 
@@ -885,8 +1067,7 @@ async fn process_one_tx(
         .map(|p| (Some(format!("{:?}", p.strategy)), Some(p.score)))
         .unwrap_or((None, None));
 
-    let pnl = if let Some(rpc) = eth_rpc_url {
-        let resolver = LayeredPriceResolver::new(rpc);
+    let pnl = if let Some(ref resolver) = price_resolver {
         let t_pnl = Instant::now();
         let out = compute_pnl(
             block_number_u64,
@@ -895,7 +1076,7 @@ async fn process_one_tx(
             &primitives,
             &semantic,
             &gas,
-            &resolver,
+            resolver.as_ref(),
         )
         .await;
         if debug_this {
@@ -911,11 +1092,20 @@ async fn process_one_tx(
 
     let pnl_net = pnl.as_ref().map(|p| p.net_balance_change_usd);
     let pnl_realized = pnl.as_ref().map(|p| p.realized_pnl_usd);
+    let pnl_gas_cost = pnl.as_ref().map(|p| p.gas_cost_usd);
+    let pnl_execution = pnl.as_ref().map(|p| p.execution_pnl_usd);
+    let pnl_flash = pnl.as_ref().map(|p| p.flash_loan_fees_usd);
+    let pnl_closed_cycle = pnl.as_ref().map(|p| p.is_closed_cycle);
+    let pnl_conf_tier = pnl
+        .as_ref()
+        .map(|p| format!("{:?}", p.valuation_confidence.tier));
+    let pnl_warns = pnl.as_ref().map(|p| p.valuation_warnings.clone());
+    let pnl_proposer = pnl.as_ref().map(|p| p.proposer_payment_usd);
 
     let (product, product_error) = if include_product {
         let t_product = Instant::now();
         match build_product_response(
-            tx_hash,
+            tx_hash.as_str(),
             &outcome,
             &gas,
             &transfers,
@@ -927,7 +1117,7 @@ async fn process_one_tx(
             block_number_u64,
             block_timestamp,
             "ethereum",
-            Some(registry),
+            Some(registry.as_ref()),
         ) {
             Ok(p) => {
                 if debug_this {
@@ -961,7 +1151,7 @@ async fn process_one_tx(
     }
 
     WalletTxRecord {
-        tx_hash: tx_hash.to_string(),
+        tx_hash,
         block_number,
         block_timestamp,
         transaction_index,
@@ -1002,6 +1192,13 @@ async fn process_one_tx(
             .unwrap_or(u32::MAX),
         pnl_net_balance_change_usd: pnl_net,
         pnl_realized_usd: pnl_realized,
+        pnl_gas_cost_usd: pnl_gas_cost,
+        pnl_execution_pnl_usd: pnl_execution,
+        pnl_flash_loan_fees_usd: pnl_flash,
+        pnl_is_closed_cycle: pnl_closed_cycle,
+        pnl_valuation_confidence_tier: pnl_conf_tier,
+        pnl_valuation_warnings: pnl_warns,
+        pnl_proposer_payment_usd: pnl_proposer,
         product,
     }
 }

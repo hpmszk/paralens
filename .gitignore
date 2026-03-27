@@ -16,3 +16,4 @@ labels.csv
 *.txt
 *.ndjson
 *.json
+*.md

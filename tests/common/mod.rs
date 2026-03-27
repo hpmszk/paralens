@@ -55,6 +55,7 @@ pub fn raw_tx(
         gas_used: U256::ZERO,
         effective_gas_price: U256::ZERO,
         base_fee: None,
+        miner: None,
         status: 1,
         logs,
         traces,
@@ -115,6 +116,10 @@ pub fn trace_call(from: Address, to: Address, value: u128, trace_address: Vec<u3
         trace_type: Some("call".to_string()),
         call_type: Some("call".to_string()),
         created_address: None,
+        author: None,
+        reward_type: None,
+        refund_address: None,
+        balance: None,
     }
 }
 

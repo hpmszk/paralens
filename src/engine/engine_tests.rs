@@ -87,6 +87,7 @@ fn raw_tx(
         gas_used: U256::ZERO,
         effective_gas_price: U256::ZERO,
         base_fee: None,
+        miner: None,
         status: 1,
         logs,
         traces,
@@ -116,6 +117,10 @@ fn trace_call(from: Address, to: Address, value: u128, trace_address: Vec<u32>) 
         trace_type: Some("call".to_string()),
         call_type: Some("call".to_string()),
         created_address: None,
+        author: None,
+        reward_type: None,
+        refund_address: None,
+        balance: None,
     }
 }
 
@@ -135,6 +140,10 @@ fn trace_create(
         trace_type: Some("create".to_string()),
         call_type: None,
         created_address: Some(created_address),
+        author: None,
+        reward_type: None,
+        refund_address: None,
+        balance: None,
     }
 }
 
@@ -154,6 +163,10 @@ fn trace_selfdestruct(
         trace_type: Some("selfdestruct".to_string()),
         call_type: None,
         created_address: None,
+        author: None,
+        reward_type: None,
+        refund_address: None,
+        balance: None,
     }
 }
 
