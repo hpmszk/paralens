@@ -4,6 +4,7 @@
 pub mod api_response;
 pub mod asset_metadata;
 pub mod block_context;
+pub mod decision;
 pub mod engine;
 pub mod ingest;
 pub mod pnl;
@@ -127,6 +128,12 @@ pub use pnl::{
 
 pub use api_response::{build_response, TransactionIntelligenceResponse};
 pub use asset_metadata::{fetch_asset_metadata_for_response, AssetMetadata, AssetMetadataMap};
+pub use decision::{
+    build_decision_view, ActionType, CanonicalIntent, DecisionCalibrationConfig, DecisionSignal,
+    DecisionViewObservability, EconomicVerdict, EdgeClass, FailureMode, FinalDecision, FlowPattern,
+    PersonaClassification, ProtocolIdentity, RankedSignals, StrategyClass, TxDecisionView, TxScores,
+    WalletPersona,
+};
 pub use product_api::{
     build_product_response, validate_product_response, ProductTxResponse, ValidationError,
 };
