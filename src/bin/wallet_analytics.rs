@@ -538,8 +538,24 @@ async fn main() -> anyhow::Result<()> {
         .ok()
         .filter(|u| u.starts_with("http://") || u.starts_with("https://"));
 
+    let labels_fallback_path = {
+        let local = PathBuf::from("labels.csv");
+        if local.exists() {
+            Some(local)
+        } else {
+            cli.registry_path
+                .parent()
+                .and_then(|p| p.parent())
+                .map(|p| p.join("labels.csv"))
+                .filter(|p| p.exists())
+        }
+    };
     let registry = Arc::new(
-        JsonProtocolRegistry::load_from_path(&cli.registry_path).map_err(|e| {
+        JsonProtocolRegistry::load_from_path_with_labels(
+            &cli.registry_path,
+            labels_fallback_path.as_ref(),
+        )
+        .map_err(|e| {
             anyhow::anyhow!(
                 "load protocol registry from {:?} (cwd matters; use --registry): {e}",
                 cli.registry_path
