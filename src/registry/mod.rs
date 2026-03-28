@@ -111,6 +111,16 @@ struct JsonRegistry {
     protocols: Vec<JsonProtocol>,
 }
 
+#[derive(Deserialize)]
+struct CsvLabelRecord {
+    address: String,
+    #[serde(rename = "chainId")]
+    chain_id: Option<u64>,
+    label: String,
+    #[serde(rename = "nameTag")]
+    name_tag: Option<String>,
+}
+
 /// In-memory registry loaded from a JSON file.
 #[derive(Clone, Debug, Default)]
 pub struct JsonProtocolRegistry {
@@ -173,41 +183,124 @@ impl JsonProtocolRegistry {
         crate::engine::keccak256(&bytes)
     }
 
-    /// Load registry from a JSON file at the given path.
-    pub fn load_from_path<P: AsRef<Path>>(path: P) -> Result<Self, String> {
-        let data = fs::read_to_string(path.as_ref())
-            .map_err(|e| format!("failed to read protocol registry: {e}"))?;
-        let parsed: JsonRegistry =
-            serde_json::from_str(&data).map_err(|e| format!("invalid registry JSON: {e}"))?;
+    fn normalize_protocol_key(input: &str) -> String {
+        input
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric())
+            .flat_map(|c| c.to_lowercase())
+            .collect()
+    }
 
+    fn add_protocol_info(
+        by_address: &mut HashMap<Address, ProtocolInfo>,
+        addr_str: &str,
+        info: ProtocolInfo,
+    ) {
+        if let Ok(addr) = addr_str.parse::<Address>() {
+            match by_address.get(&addr) {
+                Some(existing) if !Self::should_replace(existing, &info) => {}
+                _ => {
+                    by_address.insert(addr, info);
+                }
+            }
+        }
+    }
+
+    fn merge_csv_labels<L: AsRef<Path>>(
+        labels_csv_path: L,
+        by_address: &mut HashMap<Address, ProtocolInfo>,
+        protocol_aliases: &HashMap<String, (ProtocolId, String, ProtocolCategory)>,
+    ) -> Result<(), String> {
+        let mut reader = csv::ReaderBuilder::new()
+            .trim(csv::Trim::All)
+            .from_path(labels_csv_path.as_ref())
+            .map_err(|e| format!("failed to open labels.csv fallback: {e}"))?;
+        for row in reader.deserialize::<CsvLabelRecord>() {
+            let record = row.map_err(|e| format!("invalid labels.csv row: {e}"))?;
+            // Registry currently models Ethereum protocol identities.
+            if record.chain_id.unwrap_or(1) != 1 {
+                continue;
+            }
+
+            let normalized_key = Self::normalize_protocol_key(&record.label);
+            let (id, name, category) = protocol_aliases
+                .get(&normalized_key)
+                .cloned()
+                .unwrap_or_else(|| {
+                    let inferred_name = if record.label.trim().is_empty() {
+                        "Unknown".to_string()
+                    } else {
+                        record.label.clone()
+                    };
+                    (
+                        ProtocolId(format!("csv_{}", normalized_key)),
+                        inferred_name,
+                        ProtocolCategory::Unknown,
+                    )
+                });
+
+            let info = ProtocolInfo {
+                id,
+                name,
+                category,
+                contract_label: record.name_tag.clone(),
+            };
+            Self::add_protocol_info(by_address, &record.address, info);
+        }
+        Ok(())
+    }
+
+    fn from_parsed_registry<R: AsRef<Path>, L: AsRef<Path>>(
+        parsed: JsonRegistry,
+        labels_csv_path: Option<L>,
+        _registry_path: R,
+    ) -> Result<Self, String> {
         let mut by_address = HashMap::new();
-        // Build reverse label map: address_hex -> label_text.
+        let mut protocol_aliases: HashMap<String, (ProtocolId, String, ProtocolCategory)> =
+            HashMap::new();
         for p in &parsed.protocols {
             let category = ProtocolCategory::from_str(&p.category);
             let id = ProtocolId(p.id.clone());
 
+            // Build reverse label map: address_hex -> label_text.
             let mut addr_to_label: HashMap<String, String> = HashMap::new();
             for (label_text, addr_hex) in &p.labels {
                 addr_to_label.insert(addr_hex.to_lowercase(), label_text.clone());
             }
 
+            let alias_value = (id.clone(), p.name.clone(), category);
+            protocol_aliases
+                .entry(Self::normalize_protocol_key(&p.id))
+                .or_insert_with(|| alias_value.clone());
+            protocol_aliases
+                .entry(Self::normalize_protocol_key(&p.name))
+                .or_insert(alias_value);
+
             for addr_str in &p.contracts {
-                if let Ok(addr) = addr_str.parse::<Address>() {
-                    let contract_label = addr_to_label.get(&addr_str.to_lowercase()).cloned();
-                    let info = ProtocolInfo {
-                        id: id.clone(),
-                        name: p.name.clone(),
-                        category,
-                        contract_label,
-                    };
-                    match by_address.get(&addr) {
-                        Some(existing) if !Self::should_replace(existing, &info) => {}
-                        _ => {
-                            by_address.insert(addr, info);
-                        }
-                    }
-                }
+                let contract_label = addr_to_label.get(&addr_str.to_lowercase()).cloned();
+                let info = ProtocolInfo {
+                    id: id.clone(),
+                    name: p.name.clone(),
+                    category,
+                    contract_label,
+                };
+                Self::add_protocol_info(&mut by_address, addr_str, info);
             }
+
+            // Also ingest addresses that appear only in labels map and are missing from contracts.
+            for (label_text, addr_str) in &p.labels {
+                let info = ProtocolInfo {
+                    id: id.clone(),
+                    name: p.name.clone(),
+                    category,
+                    contract_label: Some(label_text.clone()),
+                };
+                Self::add_protocol_info(&mut by_address, addr_str, info);
+            }
+        }
+
+        if let Some(labels_path) = labels_csv_path {
+            Self::merge_csv_labels(labels_path, &mut by_address, &protocol_aliases)?;
         }
 
         let hash = Self::compute_hash_for_map(&by_address);
@@ -216,6 +309,27 @@ impl JsonProtocolRegistry {
             version: parsed.version.unwrap_or_else(|| "unknown".to_string()),
             hash,
         })
+    }
+
+    /// Load registry from a JSON file at the given path.
+    pub fn load_from_path<P: AsRef<Path>>(path: P) -> Result<Self, String> {
+        let data = fs::read_to_string(path.as_ref())
+            .map_err(|e| format!("failed to read protocol registry: {e}"))?;
+        let parsed: JsonRegistry =
+            serde_json::from_str(&data).map_err(|e| format!("invalid registry JSON: {e}"))?;
+        Self::from_parsed_registry(parsed, Option::<&Path>::None, path)
+    }
+
+    /// Load registry from JSON and optionally merge supplemental address labels from CSV.
+    pub fn load_from_path_with_labels<R: AsRef<Path>, L: AsRef<Path>>(
+        registry_path: R,
+        labels_csv_path: Option<L>,
+    ) -> Result<Self, String> {
+        let data = fs::read_to_string(registry_path.as_ref())
+            .map_err(|e| format!("failed to read protocol registry: {e}"))?;
+        let parsed: JsonRegistry =
+            serde_json::from_str(&data).map_err(|e| format!("invalid registry JSON: {e}"))?;
+        Self::from_parsed_registry(parsed, labels_csv_path, registry_path)
     }
 
     pub fn stats(&self) -> RegistryStats {
@@ -242,6 +356,88 @@ impl JsonProtocolRegistry {
 
     pub fn version(&self) -> String {
         self.version.clone()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn unique_test_path(name: &str, ext: &str) -> std::path::PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        std::env::temp_dir().join(format!("paralens_{name}_{nanos}.{ext}"))
+    }
+
+    #[test]
+    fn load_from_path_includes_json_label_only_addresses() {
+        let registry_path = unique_test_path("registry_labels_only", "json");
+        let json = r#"{
+  "version": "test",
+  "protocols": [
+    {
+      "id": "oneinch",
+      "name": "1inch Network",
+      "category": "Aggregator",
+      "contracts": [],
+      "labels": {
+        "1inch: Aggregation Executor 5": "0x990636ecb3ff04d33d92e970d3d588bf5cd8d086"
+      }
+    }
+  ]
+}"#;
+        fs::write(&registry_path, json).unwrap();
+
+        let registry = JsonProtocolRegistry::load_from_path(&registry_path).unwrap();
+        let addr: Address = "0x990636ecb3ff04d33d92e970d3d588bf5cd8d086"
+            .parse()
+            .unwrap();
+        let info = registry.lookup_protocol(&addr).expect("address should exist");
+        assert_eq!(info.name, "1inch Network");
+        assert_eq!(info.category, ProtocolCategory::Aggregator);
+
+        let _ = fs::remove_file(registry_path);
+    }
+
+    #[test]
+    fn load_from_path_with_labels_merges_missing_addresses() {
+        let registry_path = unique_test_path("registry_base", "json");
+        let labels_path = unique_test_path("labels_fallback", "csv");
+        let json = r#"{
+  "version": "test",
+  "protocols": [
+    {
+      "id": "1inch",
+      "name": "1inch Network",
+      "category": "Aggregator",
+      "contracts": ["0x111111125421ca6dc452d289314280a0f8842a65"],
+      "labels": {}
+    }
+  ]
+}"#;
+        let csv = "address,chainId,label,nameTag\n\"0x990636ecb3ff04d33d92e970d3d588bf5cd8d086\",1,\"1inch\",\"1inch: Aggregation Executor 5\"\n";
+        fs::write(&registry_path, json).unwrap();
+        fs::write(&labels_path, csv).unwrap();
+
+        let registry =
+            JsonProtocolRegistry::load_from_path_with_labels(&registry_path, Some(&labels_path))
+                .unwrap();
+        let addr: Address = "0x990636ecb3ff04d33d92e970d3d588bf5cd8d086"
+            .parse()
+            .unwrap();
+        let info = registry.lookup_protocol(&addr).expect("csv address should exist");
+        assert_eq!(info.name, "1inch Network");
+        assert_eq!(info.category, ProtocolCategory::Aggregator);
+        assert_eq!(
+            info.contract_label.as_deref(),
+            Some("1inch: Aggregation Executor 5")
+        );
+
+        let _ = fs::remove_file(registry_path);
+        let _ = fs::remove_file(labels_path);
     }
 }
 
