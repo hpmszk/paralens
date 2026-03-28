@@ -5,6 +5,7 @@
 //!   wallet_query <tx_hash>              — print product API JSON (compact, tiered).
 //!   wallet_query --view debug <tx_hash> — print full debug API JSON (internal representation).
 //!   wallet_query --view analyst <tx_hash> — print full JSON + complete output field inventory.
+//!   wallet_query --view decision <tx_hash> — print decision-engine JSON (phase-1).
 //!   wallet_query --debug <tx_hash>      — print debug logs then product JSON.
 //!
 //! Requires `ENVIO_API_TOKEN`. Optional: `HYPERSYNC_URL`, `ETH_RPC_URL` (enables L7 PnL).
@@ -12,12 +13,13 @@
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    build_product_response, build_response, classify_transaction, fetch_asset_metadata_for_response,
-    ingest,
+    build_decision_view, build_product_response, build_response, classify_transaction,
+    fetch_asset_metadata_for_response, ingest,
     query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
-    ExecutionOutcome, JsonProtocolRegistry, TxContext,
+    DecisionCalibrationConfig, ExecutionOutcome, JsonProtocolRegistry, TxContext,
 };
 use serde::Serialize;
+use std::path::Path;
 use std::time::Instant;
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
@@ -477,9 +479,10 @@ async fn main() -> anyhow::Result<()> {
             // - `--view debug <hash>` (explicit)
             // - `--view product <hash>` (explicit)
             // - `--view analyst <hash>` (explicit)
+            // - `--view decision <hash>` (explicit)
             // - `--view <hash>` (treat as debug view, old behavior people used)
             match next {
-                Some("debug") | Some("product") | Some("analyst") => {
+                Some("debug") | Some("product") | Some("analyst") | Some("decision") => {
                     view = next;
                     i += 2;
                 }
@@ -511,7 +514,8 @@ async fn main() -> anyhow::Result<()> {
     let tx_hash = tx_hash.unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
     let view_debug = matches!(view, Some("debug"));
     let view_analyst = matches!(view, Some("analyst"));
-    let view_product = !view_debug && !view_analyst; // default product
+    let view_decision = matches!(view, Some("decision"));
+    let view_product = !view_debug && !view_analyst && !view_decision; // default product
 
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
@@ -585,8 +589,13 @@ async fn main() -> anyhow::Result<()> {
     let block_timestamp: Option<u64> = None;
 
     let t = Instant::now();
-    let registry = JsonProtocolRegistry::load_from_path("config/protocol_registry.json")
-        .expect("Protocol registry is required");
+    let labels_path = Path::new("labels.csv");
+    let labels_fallback = labels_path.exists().then_some(labels_path);
+    let registry = JsonProtocolRegistry::load_from_path_with_labels(
+        "config/protocol_registry.json",
+        labels_fallback,
+    )
+    .expect("Protocol registry is required");
     if timings_enabled {
         steps.push(TimingStep {
             name: "protocol_registry_load".to_string(),
@@ -602,6 +611,7 @@ async fn main() -> anyhow::Result<()> {
         .ok()
         .filter(|u| u.starts_with("http://") || u.starts_with("https://"));
 
+    let tx_action = paralens::detect_protocol_action(&raw);
     let (outcome, gas, _movements, transfers, flow, primitives, semantic, pnl) =
         if let Some(ref rpc_url) = eth_rpc_url {
             let resolver = paralens::LayeredPriceResolver::new(rpc_url);
@@ -625,6 +635,7 @@ async fn main() -> anyhow::Result<()> {
             }
             (o, g, m, t, f, p, s, None)
         };
+    let protocol_intel = paralens::ProtocolIntelligence::build(&flow, tx_action);
 
     let execution_quality = if let (Some(ref p), Some(ref rpc_url)) =
         (pnl.as_ref(), eth_rpc_url.as_ref())
@@ -732,6 +743,30 @@ async fn main() -> anyhow::Result<()> {
         if timings_enabled {
             steps.push(TimingStep {
                 name: "build_product_response_and_serialize".to_string(),
+                ms: elapsed_ms(t),
+            });
+        }
+    } else if view_decision {
+        let t = Instant::now();
+        let derived = pnl
+            .as_ref()
+            .map(|p| paralens::pnl::derived::compute_derived(p, &semantic, &gas, &outcome));
+        let calibration = DecisionCalibrationConfig::from_env();
+        let decision_response = build_decision_view(
+            &semantic,
+            derived.as_ref(),
+            pnl.as_ref(),
+            &flow,
+            &transfers,
+            &primitives,
+            &protocol_intel,
+            reg_ref,
+            &calibration,
+        );
+        println!("{}", serde_json::to_string_pretty(&decision_response)?);
+        if timings_enabled {
+            steps.push(TimingStep {
+                name: "build_decision_view_and_serialize".to_string(),
                 ms: elapsed_ms(t),
             });
         }
