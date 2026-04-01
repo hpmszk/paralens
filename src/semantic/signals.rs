@@ -68,6 +68,8 @@ pub struct PrimitiveCounts {
     pub round_trip: usize,
     pub single_asset_inflow: usize,
     pub single_asset_outflow: usize,
+    pub multi_asset_inflow: usize,
+    pub multi_asset_outflow: usize,
     pub unclassified: usize,
 }
 
@@ -82,6 +84,8 @@ impl PrimitiveCounts {
                 PrimitiveKind::RoundTripSameAsset => counts.round_trip += 1,
                 PrimitiveKind::SingleAssetInflow => counts.single_asset_inflow += 1,
                 PrimitiveKind::SingleAssetOutflow => counts.single_asset_outflow += 1,
+                PrimitiveKind::MultiAssetInflow => counts.multi_asset_inflow += 1,
+                PrimitiveKind::MultiAssetOutflow => counts.multi_asset_outflow += 1,
                 PrimitiveKind::Unclassified => counts.unclassified += 1,
             }
         }
@@ -96,8 +100,10 @@ pub struct ScoringContext<'a> {
     pub primitives: &'a [Primitive],
     pub transfers: &'a [Transfer],
     pub initiator: Address,
+    pub user_boundary: Address,
     pub structural_regime: StructuralRegime,
     pub initiator_deltas: HashMap<AssetId, I256>,
+    pub user_boundary_deltas: HashMap<AssetId, I256>,
     pub counts: PrimitiveCounts,
     pub structural: StructuralEvidence,
     pub evidence: ProtocolSemanticEvidence,
@@ -109,12 +115,17 @@ impl<'a> ScoringContext<'a> {
         primitives: &'a [Primitive],
         transfers: &'a [Transfer],
         initiator: Address,
+        user_boundary: Address,
         structural_regime: StructuralRegime,
     ) -> Self {
         let mut initiator_deltas = HashMap::new();
+        let mut user_boundary_deltas = HashMap::new();
         for ((addr, asset), entry) in &flow.per_address_asset {
             if *addr == initiator && entry.net != I256::ZERO {
                 initiator_deltas.insert(*asset, entry.net);
+            }
+            if *addr == user_boundary && entry.net != I256::ZERO {
+                user_boundary_deltas.insert(*asset, entry.net);
             }
         }
         let counts = PrimitiveCounts::from_primitives(primitives);
@@ -146,8 +157,10 @@ impl<'a> ScoringContext<'a> {
             primitives,
             transfers,
             initiator,
+            user_boundary,
             structural_regime,
             initiator_deltas,
+            user_boundary_deltas,
             counts,
             structural,
             evidence,
@@ -490,6 +503,24 @@ pub fn initiator_inflow_asset_count(ctx: &ScoringContext) -> usize {
     initiator_net_positive_count(ctx)
 }
 
+pub fn user_boundary_net_positive_count(ctx: &ScoringContext) -> usize {
+    ctx.user_boundary_deltas
+        .values()
+        .filter(|n| **n > I256::ZERO)
+        .count()
+}
+
+pub fn user_boundary_net_negative_count(ctx: &ScoringContext) -> usize {
+    ctx.user_boundary_deltas
+        .values()
+        .filter(|n| **n < I256::ZERO)
+        .count()
+}
+
+pub fn user_boundary_shows_swap_shape(ctx: &ScoringContext) -> bool {
+    user_boundary_net_positive_count(ctx) >= 1 && user_boundary_net_negative_count(ctx) >= 1
+}
+
 // ---------------------------------------------------------------------------
 // Native ETH predicates
 // ---------------------------------------------------------------------------
@@ -658,7 +689,11 @@ pub fn flash_pair_evidence(ctx: &ScoringContext) -> bool {
 pub fn no_initiator_exchange(ctx: &ScoringContext) -> bool {
     !ctx.primitives
         .iter()
-        .any(|p| p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&ctx.initiator))
+        .any(|p| {
+            p.kind == PrimitiveKind::Exchange
+                && (p.involved_addresses.contains(&ctx.initiator)
+                    || p.involved_addresses.contains(&ctx.user_boundary))
+        })
 }
 
 #[cfg(test)]
@@ -693,6 +728,7 @@ mod tests {
             flow,
             primitives,
             transfers,
+            initiator,
             initiator,
             crate::stratergy_topology::StructuralRegime::General,
         )

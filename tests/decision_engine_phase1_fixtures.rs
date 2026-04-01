@@ -117,6 +117,7 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
         block_number: 0,
         block_timestamp: 0,
         net_balance_change_usd: realized_pnl_usd,
+        net_flow_usd: realized_pnl_usd,
         realized_pnl_usd,
         execution_pnl_usd: realized_pnl_usd,
         unrealized_pnl_usd: 0.0,
@@ -139,6 +140,8 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence::from_score(0.95),
         valuation_warnings: vec![],
+        trusted_flow_usd: realized_pnl_usd,
+        untrusted_flow_usd: 0.0,
     }
 }
 
@@ -387,7 +390,7 @@ fn fixture_regression_matrix_basic_archetypes() {
             Some(150_000_u64),
             ActionType::RiskAlert,
             DecisionMode::FullContext,
-            EdgeClass::None,
+            EdgeClass::Weak,
         ),
     ];
 
