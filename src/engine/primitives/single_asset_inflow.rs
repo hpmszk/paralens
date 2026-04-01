@@ -1,5 +1,6 @@
 //! SingleAssetInflow: address A has net > 0 in exactly one asset and gross_out == 0 for that asset.
-//! Transfers: all t where t.to == A for that asset. Run after MultiAssetInflow so multi-asset case is claimed first.
+//! Transfers: all t where t.to == A for that asset. Run before MultiAssetInflow so strict
+//! single-asset patterns are claimed first.
 
 use std::collections::HashSet;
 
@@ -8,7 +9,7 @@ use crate::engine::primitives::types::{Primitive, PrimitiveKind, TransferRef};
 use crate::engine::transfers::Transfer;
 
 /// For (A, asset): net(A, asset) > 0 and gross_out(A, asset) == 0. Emit only when A has exactly
-/// one asset with that property (otherwise MultiAssetInflow would have claimed). Only unclaimed transfers.
+/// one asset with that property. Only unclaimed transfers.
 pub fn detect(ctx: &FlowState, transfers: &[Transfer], claimed: &HashSet<usize>) -> Vec<Primitive> {
     let zero_u = alloy_primitives::U256::ZERO;
     let mut by_addr: std::collections::HashMap<

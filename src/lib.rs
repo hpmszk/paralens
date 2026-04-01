@@ -2,6 +2,7 @@
 //! with optional L7 valuation & PnL.
 
 pub mod api_response;
+pub mod api_views;
 pub mod asset_metadata;
 pub mod block_context;
 pub mod decision;
@@ -127,6 +128,10 @@ pub use pnl::{
 };
 
 pub use api_response::{build_response, TransactionIntelligenceResponse};
+pub use api_views::{
+    build_analyst_api_response, build_decision_api_response, build_evidence_api_response,
+    AnalystApiResponse, DecisionApiResponse, EvidenceApiResponse,
+};
 pub use asset_metadata::{fetch_asset_metadata_for_response, AssetMetadata, AssetMetadataMap};
 pub use decision::{
     build_decision_view, ActionType, CanonicalIntent, DecisionCalibrationConfig, DecisionSignal,

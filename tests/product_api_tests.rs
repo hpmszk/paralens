@@ -86,6 +86,7 @@ fn dummy_pnl(realized: f64, gas: f64) -> TransactionPnL {
         block_number: 0,
         block_timestamp: 0,
         net_balance_change_usd: realized,
+        net_flow_usd: realized,
         realized_pnl_usd: realized,
         execution_pnl_usd: realized,
         unrealized_pnl_usd: 0.0,
@@ -111,6 +112,8 @@ fn dummy_pnl(realized: f64, gas: f64) -> TransactionPnL {
             confidence: 0.95,
         }],
         valuation_warnings: vec![],
+        trusted_flow_usd: realized,
+        untrusted_flow_usd: 0.0,
     }
 }
 

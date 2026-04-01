@@ -5,6 +5,8 @@
 mod burn;
 mod exchange;
 mod mint;
+mod multi_asset_inflow;
+mod multi_asset_outflow;
 mod round_trip_same_asset;
 mod single_asset_inflow;
 mod single_asset_outflow;
@@ -26,7 +28,8 @@ type PrimitiveDetectFn =
     fn(&FlowState, &[Transfer], &HashSet<usize>) -> Vec<Primitive>;
 
 /// Run all detectors in strict order: 1) Mint 2) Burn 3) Exchange 4) RoundTrip
-/// 5) SingleAssetInflow 6) SingleAssetOutflow 7) Unclassified. Order avoids classification ambiguity.
+/// 5) SingleAssetInflow 6) SingleAssetOutflow 7) MultiAssetInflow 8) MultiAssetOutflow 9) Unclassified.
+/// Order avoids classification ambiguity.
 /// When `config.external_boundary` is set, each primitive gets `involved_external_addresses`.
 static PRIMITIVE_DETECTORS: &[PrimitiveDetectFn] = &[
     mint::detect,
@@ -35,6 +38,8 @@ static PRIMITIVE_DETECTORS: &[PrimitiveDetectFn] = &[
     round_trip_same_asset::detect,
     single_asset_inflow::detect,
     single_asset_outflow::detect,
+    multi_asset_inflow::detect,
+    multi_asset_outflow::detect,
 ];
 
 pub fn detect_all(
@@ -241,9 +246,11 @@ fn primitive_kind_byte(k: &PrimitiveKind) -> u8 {
         Burn => 1,
         SingleAssetInflow => 2,
         SingleAssetOutflow => 3,
-        Exchange => 4,
-        RoundTripSameAsset => 5,
-        Unclassified => 6,
+        MultiAssetInflow => 4,
+        MultiAssetOutflow => 5,
+        Exchange => 6,
+        RoundTripSameAsset => 7,
+        Unclassified => 8,
     }
 }
 

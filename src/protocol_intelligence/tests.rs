@@ -55,7 +55,7 @@ mod tests {
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool1], vec![a, b], vec![]),
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![b, c], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::ExchangeOnly);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::ExchangeOnly);
 
         // ArbitrageScorer should be BLOCKED — no cycle
         let gate = ArbitrageScorer.semantic_gate(&ctx);
@@ -95,7 +95,7 @@ mod tests {
             Primitive::new(PrimitiveKind::Mint, vec![Address::ZERO, user], vec![receipt], vec![]),
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool], vec![deposit_token, reward_token], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::General);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::General);
         let result = score_all(&ctx);
 
         assert_ne!(result.label, Some(SemanticStrategy::FlashLoanArbitrage),
@@ -131,7 +131,7 @@ mod tests {
             Primitive::new(PrimitiveKind::Burn, vec![user, Address::ZERO], vec![lp_token], vec![]),
             Primitive::new(PrimitiveKind::Exchange, vec![user, swap_pool], vec![token_a, token_b], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::LiquidationLike);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::LiquidationLike);
         let result = score_all(&ctx);
 
         assert_ne!(result.label, Some(SemanticStrategy::Liquidation),
@@ -161,7 +161,7 @@ mod tests {
         let prims = vec![
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool], vec![a, b], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::ExchangeOnly);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::ExchangeOnly);
         let result = score_all(&ctx);
 
         // Protocol intelligence says this is a liquidation
@@ -198,7 +198,7 @@ mod tests {
         let prims = vec![
             Primitive::new(PrimitiveKind::Mint, vec![Address::ZERO, user], vec![minted_token], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::SupplyExpansion);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::SupplyExpansion);
 
         // BorrowScorer's `single_outflow_asset` now requires exactly 1 outflow.
         // With zero outflows, this should not fire.
@@ -241,7 +241,7 @@ mod tests {
             Primitive::new(PrimitiveKind::Burn, vec![user, Address::ZERO], vec![receipt], vec![]),
             Primitive::new(PrimitiveKind::Exchange, vec![user, vault], vec![underlying, receipt], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::FlashLike);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::FlashLike);
 
         // mint_burn_same_asset_initiator should suppress flash loan
         assert!(ctx.evidence.mint_burn_same_asset_initiator,
@@ -275,7 +275,7 @@ mod tests {
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool1], vec![eth, usdc], vec![]),
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![usdc, eth], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::ExchangeOnly);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::ExchangeOnly);
         let result = score_all(&ctx);
 
         // Simulate a router being present
@@ -314,7 +314,7 @@ mod tests {
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool1], vec![eth, usdc], vec![]),
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![usdc, eth], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::ExchangeOnly);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::ExchangeOnly);
         let result = score_all(&ctx);
 
         // Include a router plus a lending pool role; this must NOT trigger router-only normalization.
@@ -364,7 +364,7 @@ mod tests {
                 net: I256::from_raw(U256::from(1000u64)),
             }),
         ]);
-        let ctx = ScoringContext::new(&flow, &[], &[], user, StructuralRegime::General);
+        let ctx = ScoringContext::new(&flow, &[], &[], user, user, StructuralRegime::General);
         assert!(!signals::strongly_not_equal_raw_amounts(&ctx, 100),
             "single-sided delta should return false (fixed from true)");
     }
@@ -430,7 +430,7 @@ mod tests {
         let prims = vec![
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool], vec![fee_token, other], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::ExchangeOnly);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::ExchangeOnly);
         let result = score_all(&ctx);
 
         // Should still activate — the initiator has clear 1-in/1-out exchange pattern

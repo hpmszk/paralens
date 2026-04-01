@@ -573,7 +573,9 @@ impl EconomicStrategyDetector for LiquidityRemovalDetector {
         let has_outflow = ctx.primitives.iter().any(|p| {
             matches!(
                 p.kind,
-                PrimitiveKind::SingleAssetOutflow | PrimitiveKind::Exchange
+                PrimitiveKind::SingleAssetOutflow
+                    | PrimitiveKind::MultiAssetOutflow
+                    | PrimitiveKind::Exchange
             )
         });
         if burn_from_initiator && has_outflow {
@@ -591,7 +593,10 @@ impl EconomicStrategyDetector for OneSidedOutflowDetector {
         let has_outflow = ctx
             .primitives
             .iter()
-            .any(|p| p.kind == PrimitiveKind::SingleAssetOutflow);
+            .any(|p| {
+                p.kind == PrimitiveKind::SingleAssetOutflow
+                    || p.kind == PrimitiveKind::MultiAssetOutflow
+            });
         let initiator_net = ctx.token_deltas.get(&ctx.initiator);
         let initiator_net_negative = initiator_net
             .map(|nets| nets.values().any(|n| *n < I256::ZERO))
