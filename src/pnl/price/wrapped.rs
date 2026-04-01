@@ -43,5 +43,6 @@ pub async fn try_wrapped_price(
             PriceSource::WrappedParity,
         ),
         decimals,
+        decimals_assumed: false,
     })
 }
