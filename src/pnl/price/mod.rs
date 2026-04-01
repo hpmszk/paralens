@@ -36,6 +36,7 @@ pub struct PriceQuote {
     /// keccak256(asset || block || price_bytes || source) — guarantees reproducibility.
     pub snapshot_hash: [u8; 32],
     pub decimals: u8,
+    pub decimals_assumed: bool,
 }
 
 // ---------------------------------------------------------------------------

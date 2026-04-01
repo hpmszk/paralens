@@ -82,8 +82,9 @@ pub async fn price_v2(
             continue;
         }
 
-        // Lower confidence if we had to assume decimals.
-        let confidence = if token_decimals.is_some() { 0.70 } else { 0.50 };
+        let decimals_assumed = token_decimals.is_none();
+        // Lower confidence significantly when decimals are assumed.
+        let confidence = if decimals_assumed { 0.30 } else { 0.70 };
 
         let asset = AssetId::Erc20(token);
         return Ok(PriceQuote {
@@ -100,6 +101,7 @@ pub async fn price_v2(
                 PriceSource::UniswapV2Reserves,
             ),
             decimals: td,
+            decimals_assumed,
         });
     }
 
