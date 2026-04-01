@@ -125,4 +125,13 @@ pub struct TransactionPnL {
     /// - "fee_on_transfer_suspected": conservation warnings suggest token taxes
     /// - "low_liquidity_token": at least one priced asset used a sub-0.5 confidence source
     pub valuation_warnings: Vec<String>,
+
+    /// Net USD flow attributed to the PnL actor. Mirrors `net_balance_change_usd` but is kept
+    /// distinct from `realized_pnl_usd` so consumers can reason about inventory movement vs profit.
+    pub net_flow_usd: f64,
+
+    /// Portion of `net_flow_usd` coming from reasonably valued, high-confidence assets.
+    pub trusted_flow_usd: f64,
+    /// Portion of `net_flow_usd` coming from low-confidence or obviously insane valuations.
+    pub untrusted_flow_usd: f64,
 }
