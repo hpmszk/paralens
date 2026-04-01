@@ -28,6 +28,7 @@ pub fn try_stable_price(
         block_timestamp,
         snapshot_hash: build_snapshot_hash(&asset, block_number, 1.0, PriceSource::StablePeg),
         decimals,
+        decimals_assumed: false,
     })
 }
 
