@@ -26,6 +26,151 @@ use super::types::{
 };
 use super::{CoreStrategy, SemanticStrategy};
 
+const USER_BOUNDARY_RELAY_DUST_THRESHOLD: U256 = U256::from_limbs([1_000u64, 0, 0, 0]);
+const USER_BOUNDARY_SIGNER_OUTFLOW_THRESHOLD: U256 = U256::from_limbs([1_000_000_000u64, 0, 0, 0]);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UserBoundaryDerivation {
+    SignerIsActor,
+    DelegatedActor,
+    ConductorFallback,
+}
+
+#[derive(Clone, Debug)]
+pub struct UserBoundary {
+    pub address: Address,
+    pub net_flows: AHashMap<AssetId, I256>,
+    pub confidence: f64,
+    pub derivation: UserBoundaryDerivation,
+}
+
+fn merge_eth_equivalent_deltas(deltas: &AHashMap<AssetId, I256>) -> AHashMap<AssetId, I256> {
+    let mut merged: AHashMap<AssetId, I256> = AHashMap::new();
+    for (asset, delta) in deltas {
+        if *delta == I256::ZERO {
+            continue;
+        }
+        let normalized = match asset {
+            AssetId::NativeEth => AssetId::NativeEth,
+            AssetId::Erc20(addr) => {
+                if crate::pnl::price::constants::WRAPPED_PARITY.contains_key(addr) {
+                    AssetId::NativeEth
+                } else {
+                    *asset
+                }
+            }
+            _ => *asset,
+        };
+        *merged.entry(normalized).or_insert(I256::ZERO) += *delta;
+    }
+    merged.retain(|_, v| *v != I256::ZERO);
+    merged
+}
+
+fn sum_abs_delta(deltas: &AHashMap<AssetId, I256>) -> U256 {
+    deltas.values().fold(U256::ZERO, |acc, d| acc + d.unsigned_abs())
+}
+
+fn has_swap_shape(deltas: &AHashMap<AssetId, I256>) -> bool {
+    let has_pos = deltas.values().any(|v| *v > I256::ZERO);
+    let has_neg = deltas.values().any(|v| *v < I256::ZERO);
+    has_pos && has_neg
+}
+
+fn compute_user_boundary(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    initiator: Address,
+    by_addr: &AHashMap<Address, AHashMap<AssetId, I256>>,
+) -> UserBoundary {
+    let exchange_addrs: HashSet<Address> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .flat_map(|p| p.involved_addresses.iter().copied())
+        .collect();
+
+    let mut merged_by_addr: AHashMap<Address, AHashMap<AssetId, I256>> = AHashMap::new();
+    for (addr, deltas) in by_addr {
+        let merged = merge_eth_equivalent_deltas(deltas);
+        if !merged.is_empty() {
+            merged_by_addr.insert(*addr, merged);
+        }
+    }
+
+    let mut gross_out_by_addr: AHashMap<Address, U256> = AHashMap::new();
+    for ((addr, _), entry) in &flow.per_address_asset {
+        *gross_out_by_addr.entry(*addr).or_insert(U256::ZERO) += entry.gross_out;
+    }
+
+    let relay_like: HashSet<Address> = merged_by_addr
+        .iter()
+        .filter_map(|(addr, deltas)| {
+            let is_relay = sum_abs_delta(deltas) <= USER_BOUNDARY_RELAY_DUST_THRESHOLD;
+            if is_relay {
+                Some(*addr)
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    let is_infra = |addr: &Address| {
+        *addr == Address::ZERO
+            || *addr == crate::pnl::price::constants::WETH
+            || exchange_addrs.contains(addr)
+    };
+
+    let signer_gross_out = gross_out_by_addr
+        .get(&initiator)
+        .copied()
+        .unwrap_or(U256::ZERO);
+    if signer_gross_out >= USER_BOUNDARY_SIGNER_OUTFLOW_THRESHOLD {
+        let net_flows = merged_by_addr.get(&initiator).cloned().unwrap_or_default();
+        return UserBoundary {
+            address: initiator,
+            net_flows,
+            confidence: 0.9,
+            derivation: UserBoundaryDerivation::SignerIsActor,
+        };
+    }
+
+    let pick_actor = |require_swap_shape: bool| {
+        merged_by_addr
+            .iter()
+            .filter(|(addr, deltas)| {
+                !is_infra(addr)
+                    && !relay_like.contains(*addr)
+                    && (!require_swap_shape || has_swap_shape(deltas))
+            })
+            .max_by_key(|(_, deltas)| sum_abs_delta(deltas))
+            .map(|(addr, _)| *addr)
+    };
+
+    if let Some(actor) = pick_actor(true).or_else(|| pick_actor(false)) {
+        let derivation = if actor == initiator {
+            UserBoundaryDerivation::SignerIsActor
+        } else {
+            UserBoundaryDerivation::DelegatedActor
+        };
+        return UserBoundary {
+            address: actor,
+            net_flows: merged_by_addr.get(&actor).cloned().unwrap_or_default(),
+            confidence: if actor == initiator { 0.8 } else { 0.65 },
+            derivation,
+        };
+    }
+
+    let fallback = find_conductor(flow)
+        .or_else(|| flow_actor(flow, primitives))
+        .unwrap_or(initiator);
+    UserBoundary {
+        address: fallback,
+        net_flows: merged_by_addr.get(&fallback).cloned().unwrap_or_default(),
+        confidence: 0.45,
+        derivation: UserBoundaryDerivation::ConductorFallback,
+    }
+}
+
 /// Address with the largest total absolute net flow (by asset), excluding addresses that are
 /// the subject of an Exchange primitive (pools). Used as strategy subject when tx.from has
 /// no flow (relay/aggregator txs).
@@ -99,6 +244,38 @@ fn effective_initiator_with_deltas(
         find_conductor(flow).unwrap_or(initiator)
     } else {
         flow_actor(flow, primitives).unwrap_or(initiator)
+    }
+}
+
+fn fallback_strategy_from_context(
+    current: Option<SemanticStrategy>,
+    narrative_core: CoreStrategy,
+    user_boundary: &UserBoundary,
+) -> Option<SemanticStrategy> {
+    if current.is_some() {
+        return current;
+    }
+    let has_pos = user_boundary.net_flows.values().any(|v| *v > I256::ZERO);
+    let has_neg = user_boundary.net_flows.values().any(|v| *v < I256::ZERO);
+    if has_pos && has_neg {
+        return Some(SemanticStrategy::SpotTrade);
+    }
+    match narrative_core {
+        CoreStrategy::Swap | CoreStrategy::MultiHopTrade => Some(SemanticStrategy::SpotTrade),
+        CoreStrategy::Arbitrage => Some(SemanticStrategy::Arbitrage),
+        CoreStrategy::Liquidation => Some(SemanticStrategy::Liquidation),
+        CoreStrategy::BorrowOnly => Some(SemanticStrategy::Borrow),
+        CoreStrategy::RepayOnly => Some(SemanticStrategy::Repay),
+        CoreStrategy::TransferOnly => Some(SemanticStrategy::OneSidedOutflow),
+        CoreStrategy::Unknown => {
+            if has_pos && !has_neg {
+                Some(SemanticStrategy::OneSidedOutflow)
+            } else if has_neg {
+                Some(SemanticStrategy::OneSidedOutflow)
+            } else {
+                None
+            }
+        }
     }
 }
 
@@ -242,16 +419,22 @@ fn classify_semantic_core(
         initiator,
         &token_deltas,
     );
+    let user_boundary = compute_user_boundary(
+        canonical_flow,
+        canonical_primitives,
+        initiator,
+        &token_deltas,
+    );
     let scoring_ctx = ScoringContext::new(
         canonical_flow,
         canonical_primitives,
         canonical_transfers,
         eff_initiator,
+        user_boundary.address,
         structural_profile.regime,
     );
 
     let mut strategy_result = score_all(&scoring_ctx);
-
     // Apply protocol intelligence overrides when available
     if let Some(intel) = protocol_intel {
         strategy_result = crate::protocol_intelligence::apply_overrides(
@@ -260,8 +443,7 @@ fn classify_semantic_core(
             &scoring_ctx,
         );
     }
-
-    let semantic_strategy = strategy_result.label;
+    let mut semantic_strategy = strategy_result.label;
     let mut decision_confidence = strategy_result.confidence;
     let decision_ambiguous = strategy_result.ambiguous;
     let mut decision_ambiguity_reasons = strategy_result.ambiguity_reasons.clone();
@@ -304,6 +486,24 @@ fn classify_semantic_core(
         canonical_primitives,
         transfers_for_summary,
     );
+    semantic_strategy =
+        fallback_strategy_from_context(semantic_strategy, economic_narrative.strategy.core_strategy, &user_boundary);
+    if semantic_strategy.is_some() && strategy_result.label.is_none() {
+        strategy_result.label = semantic_strategy;
+        if strategy_result.primary.is_none() {
+            if let Some(best) = strategy_result
+                .all_scores
+                .iter()
+                .max_by_key(|s| s.score)
+            {
+                strategy_result.primary = Some(super::scorer::ActivatedStrategy {
+                    strategy: semantic_strategy.expect("checked is_some"),
+                    score: best.score,
+                    activation_strength: best.activation_strength,
+                });
+            }
+        }
+    }
 
     // Part C: initiator identity uncertainty — tx.from has no gross_out and eff_initiator differs.
     let initiator_uncertain = {
