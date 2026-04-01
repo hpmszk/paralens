@@ -120,6 +120,14 @@ pub trait StrategyScorer: Sync {
     fn strategy(&self) -> SemanticStrategy;
     fn config(&self) -> ScorerConfig;
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult>;
+    fn regime_penalty(&self, regime: StructuralRegime) -> i32 {
+        let allowed = self.allowed_regimes();
+        if allowed.is_empty() || allowed.contains(&regime) {
+            0
+        } else {
+            -25
+        }
+    }
     fn allowed_regimes(&self) -> &'static [StructuralRegime] {
         &[]
     }
@@ -131,40 +139,21 @@ pub trait StrategyScorer: Sync {
     }
 
     fn score(&self, ctx: &ScoringContext) -> StrategyScore {
-        let allowed = self.allowed_regimes();
-        if !allowed.is_empty() && !allowed.contains(&ctx.structural_regime) {
-            let cfg = self.config();
-            return StrategyScore {
-                strategy: self.strategy(),
-                score: 0,
-                threshold: cfg.threshold,
-                activation_strength: -(cfg.threshold as i32),
-                eligible: false,
-                tiebreak_rank: cfg.tiebreak_rank,
-                gate_decision: GateDecision::Blocked(self.gate_reason()),
-                signal_details: Vec::new(),
-            };
-        }
         let semantic_gate = self.semantic_gate(ctx);
-        if semantic_gate != GateDecision::Allowed {
-            let cfg = self.config();
-            return StrategyScore {
-                strategy: self.strategy(),
-                score: 0,
-                threshold: cfg.threshold,
-                activation_strength: -(cfg.threshold as i32),
-                eligible: false,
-                tiebreak_rank: cfg.tiebreak_rank,
-                gate_decision: semantic_gate,
-                signal_details: Vec::new(),
-            };
+        let mut signals = self.evaluate(ctx);
+        if let GateDecision::Blocked(reason) = semantic_gate {
+            signals.push(SignalResult {
+                name: reason,
+                tier: SignalTier::Penalty,
+                points: -25,
+                fired: true,
+            });
         }
-        let signals = self.evaluate(ctx);
 
         let mut structural_total: i32 = 0;
         let mut corroborating_total: i32 = 0;
         let mut supporting_total: i32 = 0;
-        let mut raw_score: i32 = 0;
+        let mut raw_score: i32 = self.regime_penalty(ctx.structural_regime);
 
         for s in &signals {
             let contrib = s.contribution();
@@ -204,7 +193,7 @@ pub trait StrategyScorer: Sync {
             activation_strength,
             eligible: score >= cfg.threshold as i32,
             tiebreak_rank: cfg.tiebreak_rank,
-            gate_decision: GateDecision::Allowed,
+            gate_decision: semantic_gate,
             signal_details: signals,
         }
     }
@@ -324,7 +313,7 @@ pub fn score_all(ctx: &ScoringContext) -> StrategyResult {
             None => ClassificationConfidence::Low,
         }
     };
-    let primary = if ambiguous { None } else { ranked_primary };
+    let primary = ranked_primary;
     let label = primary.as_ref().map(|a| a.strategy);
     let evidence_breakdown = all_scores
         .iter()
@@ -398,6 +387,7 @@ mod tests {
             &flow,
             &prims,
             &[],
+            user,
             user,
             crate::stratergy_topology::StructuralRegime::ExchangeOnly,
         );
