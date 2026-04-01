@@ -36,7 +36,7 @@ fn sctx<'a>(flow: &'a FlowState, prims: &'a [Primitive], initiator: Address) -> 
         primitives: prims.to_vec(),
         deltas: flow.clone(),
     });
-    ScoringContext::new(flow, prims, &[], initiator, profile.regime)
+    ScoringContext::new(flow, prims, &[], initiator, initiator, profile.regime)
 }
 fn assert_winner(scores: &[StrategyScore], expected: SemanticStrategy) {
     let a: Vec<_> = scores.iter().filter(|s| s.eligible).collect();

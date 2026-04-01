@@ -826,6 +826,12 @@ impl StrategyScorer for SpotTradeScorer {
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
         vec![
             SignalResult {
+                name: "user_boundary_cross_asset_exchange",
+                tier: SignalTier::Defining,
+                points: 35,
+                fired: signals::user_boundary_shows_swap_shape(ctx),
+            },
+            SignalResult {
                 name: "has_exchange",
                 tier: SignalTier::Defining,
                 points: 28,
@@ -835,13 +841,13 @@ impl StrategyScorer for SpotTradeScorer {
                 name: "initiator_net_negative_one",
                 tier: SignalTier::Corroborating,
                 points: 22,
-                fired: signals::initiator_net_negative_count(ctx) == 1,
+                fired: signals::user_boundary_net_negative_count(ctx) == 1,
             },
             SignalResult {
                 name: "initiator_net_positive_one",
                 tier: SignalTier::Corroborating,
                 points: 22,
-                fired: signals::initiator_net_positive_count(ctx) == 1,
+                fired: signals::user_boundary_net_positive_count(ctx) == 1,
             },
             SignalResult {
                 name: "no_round_trip",
@@ -976,7 +982,7 @@ mod tests {
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool1], vec![eth, usdc], vec![]),
             Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![usdc, eth], vec![]),
         ];
-        let ctx = ScoringContext::new(&flow, &prims, &[], user, StructuralRegime::ExchangeOnly);
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::ExchangeOnly);
         let gate = ArbitrageScorer.semantic_gate(&ctx);
         assert_eq!(gate, GateDecision::Allowed, "cycle should allow ArbitrageScorer");
         let signals = ArbitrageScorer.evaluate(&ctx);
@@ -992,7 +998,7 @@ mod tests {
             ((user, a), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(1000u64), net: -I256::from_raw(U256::from(1000u64)) }),
             ((user, b), FlowEntry { gross_in: U256::from(1000u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(1000u64)) }),
         ]);
-        let ctx = ScoringContext::new(&flow, &[], &[], user, StructuralRegime::ExchangeOnly);
+        let ctx = ScoringContext::new(&flow, &[], &[], user, user, StructuralRegime::ExchangeOnly);
         let gate = WrapScorer.semantic_gate(&ctx);
         assert_eq!(gate, GateDecision::Blocked("wrap_requires_native_eth"));
     }
@@ -1006,7 +1012,7 @@ mod tests {
             ((user, eth), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(1000u64), net: -I256::from_raw(U256::from(1000u64)) }),
             ((user, weth), FlowEntry { gross_in: U256::from(1000u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(1000u64)) }),
         ]);
-        let ctx = ScoringContext::new(&flow, &[], &[], user, StructuralRegime::ExchangeOnly);
+        let ctx = ScoringContext::new(&flow, &[], &[], user, user, StructuralRegime::ExchangeOnly);
         let gate = WrapScorer.semantic_gate(&ctx);
         assert_eq!(gate, GateDecision::Allowed);
     }
