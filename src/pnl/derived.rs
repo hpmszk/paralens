@@ -120,6 +120,7 @@ fn format_asset_short(asset: &AssetId) -> String {
 
 /// Threshold: gas cost / capital_deployed above this ratio flags "High gas relative to capital".
 const GAS_VS_CAPITAL_RATIO_THRESHOLD: f64 = 0.5;
+const MIN_CAPITAL_USD: f64 = 0.01;
 
 /// Build risk_flags from data we have only (no "High Slippage" or "MEV Contest").
 fn build_risk_flags(
@@ -168,6 +169,16 @@ fn build_risk_flags(
         } else if w.starts_with("low_liquidity_token") {
             flags.push("Low liquidity token: at least one asset priced via low-confidence DEX source".to_string());
         }
+    }
+
+    if capital_deployed_usd < MIN_CAPITAL_USD {
+        flags.push("ROI undefined: zero or undefined capital basis".to_string());
+        if pnl.net_flow_usd.abs() > 1e-6 {
+            flags.push("Capital estimate: zero capital but non-zero net USD flow; treat ROI and sizing as low-confidence".to_string());
+        }
+    }
+    if pnl.valuation_confidence.score < 0.5 {
+        flags.push("ROI low confidence: insufficient valuation confidence".to_string());
     }
 
     flags
@@ -269,6 +280,19 @@ pub fn compute_derived(
     let route = &narrative.route;
     let eg = &semantic.execution_graph;
 
+    // Sanity: structural round-trip topology should generally align with a closed-cycle PnL view.
+    if matches!(
+        semantic.structural_profile.topology,
+        crate::TopologyKind::RoundTrip
+    ) && !pnl.is_closed_cycle
+    {
+        log::warn!(
+            "L8: topology=RoundTrip but pnl.is_closed_cycle=false; \
+             check execution graph vs PnL alignment for tx at block {}",
+            pnl.block_number
+        );
+    }
+
     // `TransactionPnL::realized_pnl_usd` is already net of gas and (when applicable)
     // flash-loan fees. Do not subtract costs again here.
     let net_pnl_after_gas_usd = pnl.realized_pnl_usd;
@@ -290,19 +314,36 @@ pub fn compute_derived(
             Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
         ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Arbitrage)
             || (eg.has_cycle && sr.ambiguous);
-    let uses_execution_capital = is_arbitrage_like && pnl.is_closed_cycle;
+
+    // Any closed-cycle route (round trips, aggregators, arbitrage) can have near-zero
+    // net balance change while still using substantial intra-tx capital. For such cases
+    // prefer execution-space capital over balance-space estimates.
+    let uses_execution_capital = pnl.is_closed_cycle;
 
     let balance_capital_deployed_usd: f64 = pnl
         .per_asset_net
         .iter()
         .map(|a| (-a.usd_value).max(0.0))
         .sum();
-    let capital_deployed_usd = if uses_execution_capital && pnl.execution_capital_deployed_usd > 0.0
+    let mut capital_deployed_usd =
+        if uses_execution_capital && pnl.execution_capital_deployed_usd > 0.0 {
+            pnl.execution_capital_deployed_usd
+        } else {
+            balance_capital_deployed_usd
+        };
+
+    // Clamp obviously insane capital figures when valuation confidence is low or none.
+    if capital_deployed_usd > 1_000_000_000.0
+        && matches!(
+            pnl.valuation_confidence.tier,
+            ConfidenceTier::Low | ConfidenceTier::None
+        )
     {
-        pnl.execution_capital_deployed_usd
-    } else {
-        balance_capital_deployed_usd
-    };
+        capital_deployed_usd = 0.0;
+    }
+    if capital_deployed_usd > 0.0 {
+        capital_deployed_usd = capital_deployed_usd.max(MIN_CAPITAL_USD);
+    }
 
     let is_flashloan_backed = matches!(
         narrative.strategy.funding_strategy,
@@ -313,7 +354,9 @@ pub fn compute_derived(
     // from net deltas is near-zero (flash amount nets out). ROI is mathematically undefined.
     let roi_decimal = if is_flashloan_backed {
         0.0
-    } else if capital_deployed_usd > 0.0 {
+    } else if capital_deployed_usd >= MIN_CAPITAL_USD
+        && pnl.valuation_confidence.score >= 0.5
+    {
         net_after_all_costs_usd / capital_deployed_usd
     } else {
         0.0
@@ -504,6 +547,7 @@ mod tests {
             block_number: 0,
             block_timestamp: 0,
             net_balance_change_usd: realized,
+        net_flow_usd: realized,
             realized_pnl_usd: realized,
             execution_pnl_usd: realized,
             unrealized_pnl_usd: 0.0,
@@ -529,6 +573,8 @@ mod tests {
                 confidence: 1.0,
             }],
             valuation_warnings: vec![],
+            trusted_flow_usd: realized,
+            untrusted_flow_usd: 0.0,
         }
     }
 

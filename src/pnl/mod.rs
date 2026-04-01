@@ -12,7 +12,7 @@
 //!
 //! **Policy decision:** Use a **reference_price baseline** (Chainlink, TWAP, or previous-block mid)
 //! and compute **price improvement vs reference** for both arb profit attribution and execution
-//! quality. See roadmap Phase 3.
+//! quality.
 
 pub mod derived;
 pub mod execution_pricing;
@@ -183,6 +183,17 @@ pub async fn compute_pnl(
         let (price_used, usd_value, method, source, confidence, decimals) =
             match price_provider.price_at_block(asset, block_number).await {
                 Ok(q) => {
+                    // Hard sanity: discard obviously insane spot prices; treat as unpriced.
+                    if q.price_usd > 1_000_000.0 {
+                        (
+                            0.0,
+                            0.0,
+                            ValuationMethod::Unpriced,
+                            PriceSource::None,
+                            0.0,
+                            q.decimals,
+                        )
+                    } else {
                     let amt_f64 = i256_to_f64_decimals(net_amount, q.decimals);
                     let usd = amt_f64 * q.price_usd;
                     (
@@ -193,6 +204,7 @@ pub async fn compute_pnl(
                         q.confidence,
                         q.decimals,
                     )
+                    }
                 }
                 Err(e) => {
                     log::debug!("L7: pricing failed for {:?}: {e}", asset);
@@ -266,6 +278,17 @@ pub async fn compute_pnl(
     // ---------------------------------------------------------------
     let net_balance_change_usd: f64 = per_asset_net.iter().map(|a| a.usd_value).sum();
 
+    // Trusted vs untrusted flow decomposition for downstream consumers.
+    let mut trusted_flow_usd = 0.0;
+    let mut untrusted_flow_usd = 0.0;
+    for a in &per_asset_net {
+        if a.confidence < 0.8 || a.usd_value.abs() > 1_000_000_000_000.0 {
+            untrusted_flow_usd += a.usd_value;
+        } else {
+            trusted_flow_usd += a.usd_value;
+        }
+    }
+
     // ---------------------------------------------------------------
     // 6.7 Cross-reference sanity: execution PnL must not diverge wildly
     //     from the balance-space net change. When the two disagree by
@@ -329,6 +352,9 @@ pub async fn compute_pnl(
         contains_new_debt: strategy_result.contains_new_debt,
         valuation_confidence,
         valuation_warnings,
+        net_flow_usd: net_balance_change_usd,
+        trusted_flow_usd,
+        untrusted_flow_usd,
     };
 
     // ---------------------------------------------------------------
@@ -479,7 +505,6 @@ async fn compute_execution_edge_pnl(
     price_provider: &dyn PriceProvider,
 ) -> (f64, f64) {
     use std::collections::HashMap;
-
     let mut price_cache: HashMap<AssetId, Option<(f64, u8, f64)>> = HashMap::new();
     let mut total_execution_pnl_usd: f64 = 0.0;
     let mut max_edge_input_usd: f64 = 0.0;
@@ -504,11 +529,9 @@ async fn compute_execution_edge_pnl(
                     I256::from_raw(transfer.amount);
             }
         }
-
         if per_asset_net.is_empty() {
             continue;
         }
-
         let mut edge_value_in_usd = 0.0;
         let mut edge_value_out_usd = 0.0;
         let mut has_low_confidence_asset = false;
