@@ -146,6 +146,7 @@ fn infer_funding_strategy(
     ctx: &EconomicContext<'_>,
     transfers: Option<&[Transfer]>,
 ) -> FundingStrategy {
+    dbg!(flow,ctx,transfers);
     let initiator = ctx.initiator;
     let mut round_trip_assets: Vec<(AssetId, U256, U256)> = Vec::new();
 
@@ -160,7 +161,7 @@ fn infer_funding_strategy(
         let repaid = entry.gross_out;
         round_trip_assets.push((*asset, borrowed, repaid));
     }
-
+    dbg!(&round_trip_assets);
     if round_trip_assets.is_empty() {
         let any_inflow = flow
             .per_address_asset
@@ -503,13 +504,17 @@ fn infer_core_strategy(
         return CoreStrategy::RepayOnly;
     }
 
-    let has_outflow = primitives
-        .iter()
-        .any(|p| p.kind == PrimitiveKind::SingleAssetOutflow || p.kind == PrimitiveKind::Exchange);
-    let has_inflow = primitives
-        .iter()
-        .any(|p| p.kind == PrimitiveKind::SingleAssetInflow || p.kind == PrimitiveKind::Exchange);
-    if exchange_count_raw == 0 && (has_outflow || has_inflow) {
+    // Pure transfer-style core: no exchanges, but initiator has any net in/out position,
+    // or the primitive layer detected explicit multi-asset one-sided transfer behavior.
+    let has_multi_asset_transfer = primitives.iter().any(|p| {
+        matches!(
+            p.kind,
+            PrimitiveKind::MultiAssetInflow | PrimitiveKind::MultiAssetOutflow
+        )
+    });
+    if exchange_count_raw == 0
+        && (initiator_positive || initiator_negative || has_multi_asset_transfer)
+    {
         return CoreStrategy::TransferOnly;
     }
 

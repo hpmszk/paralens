@@ -22,9 +22,10 @@ pub fn apply_strategy_rules(
     let strategy = match strategy {
         Some(s) => s,
         None => {
-            // No strategy identified — fall back to pure accounting minus gas.
+            // No strategy identified — we cannot attribute realized PnL.
+            // Preserve accounting separately via `TransactionPnL::net_balance_change_usd`.
             return StrategyPnLResult {
-                realized_pnl_usd: net_balance_change_usd - gas_cost_usd,
+                realized_pnl_usd: 0.0,
                 unrealized_pnl_usd: 0.0,
                 contains_open_exposure: false,
                 contains_new_debt: has_new_debt(economic_meta),

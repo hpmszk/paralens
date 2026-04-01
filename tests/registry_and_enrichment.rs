@@ -139,6 +139,7 @@ fn dummy_pnl_with_assets(assets: Vec<(AssetId, f64, u8)>) -> TransactionPnL {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 0.0,
+        net_flow_usd: 0.0,
         realized_pnl_usd: 0.0,
         execution_pnl_usd: 0.0,
         unrealized_pnl_usd: 0.0,
@@ -167,6 +168,8 @@ fn dummy_pnl_with_assets(assets: Vec<(AssetId, f64, u8)>) -> TransactionPnL {
             })
             .collect(),
         valuation_warnings: vec![],
+        trusted_flow_usd: 0.0,
+        untrusted_flow_usd: 0.0,
     }
 }
 
@@ -214,6 +217,7 @@ fn balance_simulation_no_priced_assets() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 0.0,
+        net_flow_usd: 0.0,
         realized_pnl_usd: 0.0,
         execution_pnl_usd: 0.0,
         unrealized_pnl_usd: 0.0,
@@ -230,6 +234,8 @@ fn balance_simulation_no_priced_assets() {
         },
         per_asset_net: vec![],
         valuation_warnings: vec![],
+        trusted_flow_usd: 0.0,
+        untrusted_flow_usd: 0.0,
     };
     let car = simulate_peak_capital_at_risk(&pnl, &[], initiator);
     assert!(car.peak_capital_at_risk_usd.is_none());
@@ -247,6 +253,7 @@ fn execution_quality_gas_alpha_ratio() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 100.0,
+        net_flow_usd: 100.0,
         realized_pnl_usd: 100.0,
         execution_pnl_usd: 100.0,
         unrealized_pnl_usd: 0.0,
@@ -272,6 +279,8 @@ fn execution_quality_gas_alpha_ratio() {
             confidence: 1.0,
         }],
         valuation_warnings: vec![],
+        trusted_flow_usd: 100.0,
+        untrusted_flow_usd: 0.0,
     };
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
@@ -303,6 +312,7 @@ fn execution_quality_no_alpha() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: -5.0,
+        net_flow_usd: -5.0,
         realized_pnl_usd: -5.0,
         execution_pnl_usd: -5.0,
         unrealized_pnl_usd: 0.0,
@@ -319,6 +329,8 @@ fn execution_quality_no_alpha() {
         },
         per_asset_net: vec![],
         valuation_warnings: vec![],
+        trusted_flow_usd: -5.0,
+        untrusted_flow_usd: 0.0,
     };
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
@@ -333,6 +345,7 @@ fn execution_quality_reason_codes_present() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 100.0,
+        net_flow_usd: 100.0,
         realized_pnl_usd: 100.0,
         execution_pnl_usd: 100.0,
         unrealized_pnl_usd: 0.0,
@@ -358,6 +371,8 @@ fn execution_quality_reason_codes_present() {
             confidence: 1.0,
         }],
         valuation_warnings: vec![],
+        trusted_flow_usd: 100.0,
+        untrusted_flow_usd: 0.0,
     };
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
@@ -384,6 +399,7 @@ fn balance_simulation_no_initiator_flow() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 0.0,
+        net_flow_usd: 0.0,
         realized_pnl_usd: 0.0,
         execution_pnl_usd: 0.0,
         unrealized_pnl_usd: 0.0,
@@ -409,6 +425,8 @@ fn balance_simulation_no_initiator_flow() {
             confidence: 1.0,
         }],
         valuation_warnings: vec![],
+        trusted_flow_usd: 0.0,
+        untrusted_flow_usd: 0.0,
     };
 
     let tx_hash = [0u8; 32];

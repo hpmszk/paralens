@@ -2,19 +2,19 @@
 //! and output the Transaction Intelligence API response as JSON.
 //!
 //! Usage:
-//!   wallet_query <tx_hash>              — print product API JSON (compact, tiered).
-//!   wallet_query --view debug <tx_hash> — print full debug API JSON (internal representation).
-//!   wallet_query --view analyst <tx_hash> — print full JSON + complete output field inventory.
-//!   wallet_query --view decision <tx_hash> — print decision-engine JSON (phase-1).
-//!   wallet_query --debug <tx_hash>      — print debug logs then product JSON.
+//!   wallet_query <tx_hash>                 — print decision view JSON (default).
+//!   wallet_query --view analyst <tx_hash>  — print analyst view JSON.
+//!   wallet_query --view evidence <tx_hash> — print evidence view JSON.
+//!   wallet_query --view debug <tx_hash>    — print internal debug logs.
+//!   wallet_query --debug <tx_hash>         — print debug logs + requested JSON.
 //!
 //! Requires `ENVIO_API_TOKEN`. Optional: `HYPERSYNC_URL`, `ETH_RPC_URL` (enables L7 PnL).
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    build_decision_view, build_product_response, build_response, classify_transaction,
-    fetch_asset_metadata_for_response, ingest,
+    build_analyst_api_response, build_decision_api_response, build_decision_view,
+    build_evidence_api_response, classify_transaction, ingest,
     query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
     DecisionCalibrationConfig, ExecutionOutcome, JsonProtocolRegistry, TxContext,
 };
@@ -60,77 +60,6 @@ fn asset_display(asset: &AssetId) -> String {
 
 fn addr_display(addr: &alloy_primitives::Address) -> String {
     format!("0x{}", hex::encode(addr.as_slice()))
-}
-
-fn collect_json_field_paths(
-    value: &serde_json::Value,
-    prefix: &str,
-    out: &mut Vec<(String, String)>,
-) {
-    match value {
-        serde_json::Value::Object(map) => {
-            let mut keys: Vec<_> = map.keys().cloned().collect();
-            keys.sort();
-            for key in keys {
-                let path = if prefix.is_empty() {
-                    key.clone()
-                } else {
-                    format!("{prefix}.{key}")
-                };
-                if let Some(next) = map.get(&key) {
-                    collect_json_field_paths(next, &path, out);
-                }
-            }
-        }
-        serde_json::Value::Array(items) => {
-            let array_path = format!("{prefix}[*]");
-            if items.is_empty() {
-                out.push((array_path, "empty_array".to_string()));
-                return;
-            }
-            let first = &items[0];
-            match first {
-                serde_json::Value::Object(_) | serde_json::Value::Array(_) => {
-                    collect_json_field_paths(first, &array_path, out);
-                }
-                _ => {
-                    out.push((array_path, json_value_preview(first)));
-                }
-            }
-        }
-        _ => {
-            out.push((prefix.to_string(), json_value_preview(value)));
-        }
-    }
-}
-
-fn json_value_preview(v: &serde_json::Value) -> String {
-    match v {
-        serde_json::Value::Null => "null".to_string(),
-        serde_json::Value::Bool(b) => format!("bool({b})"),
-        serde_json::Value::Number(n) => format!("number({n})"),
-        serde_json::Value::String(s) => {
-            if s.len() > 80 {
-                format!("string({} chars)", s.len())
-            } else {
-                format!("string(\"{s}\")")
-            }
-        }
-        serde_json::Value::Array(a) => format!("array(len={})", a.len()),
-        serde_json::Value::Object(o) => format!("object(len={})", o.len()),
-    }
-}
-
-fn print_analyst_output_inventory(response_value: &serde_json::Value) {
-    let mut paths = Vec::new();
-    collect_json_field_paths(response_value, "", &mut paths);
-    paths.sort_by(|a, b| a.0.cmp(&b.0));
-
-    println!("\n{}\nANALYST OUTPUT INVENTORY", "=".repeat(80));
-    println!("total_paths={}", paths.len());
-    for (path, sample) in paths {
-        println!("  {path} => {sample}");
-    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -477,12 +406,13 @@ async fn main() -> anyhow::Result<()> {
             let next = args.get(i + 1).map(|s| s.as_str());
             // Backwards-compatible behavior:
             // - `--view debug <hash>` (explicit)
-            // - `--view product <hash>` (explicit)
             // - `--view analyst <hash>` (explicit)
             // - `--view decision <hash>` (explicit)
+            // - `--view evidence <hash>` (explicit)
             // - `--view <hash>` (treat as debug view, old behavior people used)
             match next {
-                Some("debug") | Some("product") | Some("analyst") | Some("decision") => {
+                Some("debug") | Some("analyst") | Some("decision") | Some("evidence")
+                | Some("product") => {
                     view = next;
                     i += 2;
                 }
@@ -512,10 +442,11 @@ async fn main() -> anyhow::Result<()> {
         break;
     }
     let tx_hash = tx_hash.unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
-    let view_debug = matches!(view, Some("debug"));
     let view_analyst = matches!(view, Some("analyst"));
     let view_decision = matches!(view, Some("decision"));
-    let view_product = !view_debug && !view_analyst && !view_decision; // default product
+    let view_evidence = matches!(view, Some("evidence"));
+    // `product` is kept as legacy alias for decision.
+    let view_default_or_product = view.is_none() || matches!(view, Some("product"));
 
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
@@ -679,24 +610,6 @@ async fn main() -> anyhow::Result<()> {
         });
     }
 
-    // Best-effort token metadata enrichment (Alchemy-backed when ETH_RPC_URL is set).
-    let t = Instant::now();
-    let asset_metadata_map = fetch_asset_metadata_for_response(
-        eth_rpc_url.as_deref(),
-        &transfers,
-        &flow,
-        &primitives,
-        &semantic,
-        pnl.as_ref(),
-    )
-    .await;
-    if timings_enabled {
-        steps.push(TimingStep {
-            name: "fetch_asset_metadata_for_response".to_string(),
-            ms: elapsed_ms(t),
-        });
-    }
-
     if debug {
         let t = Instant::now();
         print_debug(
@@ -722,31 +635,45 @@ async fn main() -> anyhow::Result<()> {
 
     let reg_ref: &dyn paralens::ProtocolRegistry = &registry;
 
-    if view_product {
+    if view_decision || view_default_or_product {
         let t = Instant::now();
-        let product_response = build_product_response(
-            &tx_hash,
-            &outcome,
-            &gas,
-            &transfers,
-            &flow,
-            &primitives,
+        let derived = pnl
+            .as_ref()
+            .map(|p| paralens::pnl::derived::compute_derived(p, &semantic, &gas, &outcome));
+        let calibration = DecisionCalibrationConfig::from_env();
+        //todo: optimize this into one
+        let decision_response = build_decision_view(
             &semantic,
+            derived.as_ref(),
             pnl.as_ref(),
-            &class,
+            &flow,
+            &transfers,
+            &primitives,
+            &protocol_intel,
+            reg_ref,
+            &calibration,
+        );
+        let api_response = build_decision_api_response(
+            &tx_hash,
+            "ethereum",
             block_number,
             block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
-            "ethereum",
-            Some(reg_ref),
-        )?;
-        println!("{}", serde_json::to_string_pretty(&product_response)?);
+            &outcome,
+            &semantic,
+            &class,
+            pnl.as_ref(),
+            derived.as_ref(),
+            &decision_response,
+            reg_ref,
+        );
+        println!("{}", serde_json::to_string_pretty(&api_response)?);
         if timings_enabled {
             steps.push(TimingStep {
-                name: "build_product_response_and_serialize".to_string(),
+                name: "build_decision_api_response_and_serialize".to_string(),
                 ms: elapsed_ms(t),
             });
         }
-    } else if view_decision {
+    } else if view_analyst {
         let t = Instant::now();
         let derived = pnl
             .as_ref()
@@ -763,42 +690,42 @@ async fn main() -> anyhow::Result<()> {
             reg_ref,
             &calibration,
         );
-        println!("{}", serde_json::to_string_pretty(&decision_response)?);
+        let analyst_response = build_analyst_api_response(
+            &semantic,
+            &flow,
+            &transfers,
+            pnl.as_ref(),
+            derived.as_ref(),
+            &decision_response,
+            execution_quality.as_ref(),
+        );
+        println!("{}", serde_json::to_string_pretty(&analyst_response)?);
         if timings_enabled {
             steps.push(TimingStep {
-                name: "build_decision_view_and_serialize".to_string(),
+                name: "build_analyst_api_response_and_serialize".to_string(),
+                ms: elapsed_ms(t),
+            });
+        }
+    } else if view_evidence {
+        let t = Instant::now();
+        let evidence_response = build_evidence_api_response(
+            &gas,
+            &transfers,
+            &primitives,
+            &semantic,
+            &flow,
+            pnl.as_ref(),
+            reg_ref,
+        );
+        println!("{}", serde_json::to_string_pretty(&evidence_response)?);
+        if timings_enabled {
+            steps.push(TimingStep {
+                name: "build_evidence_api_response_and_serialize".to_string(),
                 ms: elapsed_ms(t),
             });
         }
     } else {
-        let t = Instant::now();
-        let response_json = build_response(
-            &tx_hash,
-            &outcome,
-            &gas,
-            &transfers,
-            &flow,
-            &primitives,
-            &semantic,
-            &class,
-            block_timestamp,
-            pnl.as_ref(),
-            block_number,
-            reg_ref,
-            execution_quality,
-            Some(&asset_metadata_map),
-        );
-        println!("{}", serde_json::to_string_pretty(&response_json)?);
-        if view_analyst {
-            let response_value = serde_json::to_value(&response_json)?;
-            print_analyst_output_inventory(&response_value);
-        }
-        if timings_enabled {
-            steps.push(TimingStep {
-                name: "build_response_and_serialize".to_string(),
-                ms: elapsed_ms(t),
-            });
-        }
+        anyhow::bail!("unknown view. expected one of: decision, analyst, evidence, debug");
     }
 
     if timings_enabled {

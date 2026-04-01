@@ -21,7 +21,9 @@ fn primitive_kind_rank(kind: PrimitiveKind) -> u8 {
         PrimitiveKind::RoundTripSameAsset => 3,
         PrimitiveKind::SingleAssetInflow => 4,
         PrimitiveKind::SingleAssetOutflow => 5,
-        PrimitiveKind::Unclassified => 6,
+        PrimitiveKind::MultiAssetInflow => 6,
+        PrimitiveKind::MultiAssetOutflow => 7,
+        PrimitiveKind::Unclassified => 8,
     }
 }
 
