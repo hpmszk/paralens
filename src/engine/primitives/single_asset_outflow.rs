@@ -1,6 +1,6 @@
 //! SingleAssetOutflow: address A has net < 0 in exactly one asset and gross_out > 0 for that asset.
 //! Transfers: all t where t.from == A for that asset (outflow leg only; refunds may exist).
-//! Run after MultiAssetOutflow so multi-asset case is claimed first.
+//! Run before MultiAssetOutflow so strict single-asset patterns are claimed first.
 
 use std::collections::HashSet;
 
@@ -9,7 +9,7 @@ use crate::engine::primitives::types::{Primitive, PrimitiveKind, TransferRef};
 use crate::engine::transfers::Transfer;
 
 /// For (A, asset): net(A, asset) < 0 and gross_out(A, asset) > 0. Emit only when A has exactly
-/// one asset with that property (otherwise MultiAssetOutflow would have claimed). Only unclaimed transfers.
+/// one asset with that property. Only unclaimed transfers.
 /// Allows refunds (gross_in > 0) so e.g. WETH swap with partial ETH refund still yields initiator outflow.
 pub fn detect(ctx: &FlowState, transfers: &[Transfer], claimed: &HashSet<usize>) -> Vec<Primitive> {
     let zero_u = alloy_primitives::U256::ZERO;
