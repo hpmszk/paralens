@@ -11,4 +11,4 @@ pub mod view;
 pub use calibration::DecisionCalibrationConfig;
 pub use decision_engine::derive_final_decision;
 pub use types::*;
-pub use view::build_decision_view;
+pub use view::{build_decision_view, build_decision_view_from_analysis};
