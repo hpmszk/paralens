@@ -32,6 +32,14 @@ path = "src/bin/wallet_tx_fetch.rs"
 name = "wallet_analytics"
 path = "src/bin/wallet_analytics.rs"
 
+[[bin]]
+name = "wallet_batch"
+path = "src/bin/wallet_batch.rs"
+
+[[bin]]
+name = "fetch_replay_txs"
+path = "src/bin/fetch_replay_txs.rs"
+
 [dependencies]
 anyhow = "1.0"
 async-trait = "0.1"
