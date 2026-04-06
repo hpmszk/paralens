@@ -4,7 +4,8 @@
 //! Signal tables, point values, and thresholds are from SCORE v2 Section 5.
 
 use super::scorer::{GateDecision, ScorerConfig, SignalResult, SignalTier, StrategyScorer};
-use super::signals::{self, CapitalSource, ScoringContext};
+use super::signals::{self, ScoringContext};
+use super::types::CapitalSourceKind;
 use super::types::SemanticStrategy;
 use crate::engine::AssetId;
 use crate::stratergy_topology::StructuralRegime;
@@ -120,7 +121,9 @@ impl StrategyScorer for FlashLoanArbitrageScorer {
         if !signals::flash_pair_evidence(ctx) {
             return GateDecision::Blocked("missing_flash_pair_evidence");
         }
-        if signals::no_initiator_exchange(ctx) {
+        // Relay-style arb: initiator routes through pools without being in Exchange
+        // primitives. Allow when a route cycle exists (the cycle is the arb evidence).
+        if signals::no_initiator_exchange(ctx) && !signals::route_forms_cycle(ctx) {
             return GateDecision::Blocked("relay_exchange_without_initiator");
         }
         if !signals::has_multi_exchange(ctx) && !signals::route_forms_cycle(ctx) {
@@ -283,7 +286,7 @@ impl StrategyScorer for LiquidationScorer {
                 name: "capital_source_own",
                 tier: SignalTier::Structural,
                 points: 16,
-                fired: signals::capital_source(ctx) == CapitalSource::Own,
+                fired: signals::capital_source(ctx) == CapitalSourceKind::Own,
             },
             SignalResult {
                 name: "initiator_meaningful_positive",
@@ -331,12 +334,19 @@ impl StrategyScorer for ArbitrageScorer {
         ]
     }
     fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
-        if signals::no_initiator_exchange(ctx) {
-            return GateDecision::Blocked("relay_exchange_without_initiator");
-        }
         if !signals::route_forms_cycle(ctx) {
             return GateDecision::Blocked("no_arbitrage_cycle_detected");
         }
+        // 2) Need at least two Exchange primitives (multi-venue or multi-leg).
+        if !signals::has_multi_exchange(ctx) {
+            return GateDecision::Blocked("no_multi_exchange_for_arbitrage");
+        }
+        // 3) Require the economic actor to end with some positive net in at least
+        // one asset; pure one-sided outflows / churn are not arbitrage.
+        if signals::initiator_net_positive_count(ctx) == 0 {
+            return GateDecision::Blocked("no_initiator_positive_net_for_arbitrage");
+        }
+        
         GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
@@ -345,7 +355,7 @@ impl StrategyScorer for ArbitrageScorer {
                 name: "capital_source_own",
                 tier: SignalTier::Defining,
                 points: 28,
-                fired: signals::capital_source(ctx) == CapitalSource::Own,
+                fired: signals::capital_source(ctx) == CapitalSourceKind::Own,
             },
             SignalResult {
                 name: "route_forms_cycle",
@@ -409,7 +419,7 @@ impl StrategyScorer for LeverageLoopScorer {
                 name: "capital_source_own",
                 tier: SignalTier::Defining,
                 points: 30,
-                fired: signals::capital_source(ctx) == CapitalSource::Own,
+                fired: signals::capital_source(ctx) == CapitalSourceKind::Own,
             },
             SignalResult {
                 name: "has_multi_exchange",
@@ -704,7 +714,7 @@ impl StrategyScorer for BorrowScorer {
                 name: "capital_source_own",
                 tier: SignalTier::Separating,
                 points: 15,
-                fired: signals::capital_source(ctx) == CapitalSource::Own,
+                fired: signals::capital_source(ctx) == CapitalSourceKind::Own,
             },
             SignalResult {
                 name: "single_outflow_asset",
@@ -780,7 +790,7 @@ impl StrategyScorer for RepayScorer {
                 name: "capital_source_own",
                 tier: SignalTier::Separating,
                 points: 15,
-                fired: signals::capital_source(ctx) == CapitalSource::Own,
+                fired: signals::capital_source(ctx) == CapitalSourceKind::Own,
             },
             SignalResult {
                 name: "single_inflow_asset_or_zero",
@@ -820,6 +830,12 @@ impl StrategyScorer for SpotTradeScorer {
     fn semantic_gate(&self, ctx: &ScoringContext) -> GateDecision {
         if signals::no_initiator_exchange(ctx) {
             return GateDecision::Blocked("relay_exchange_without_initiator");
+        }
+        // Multiple exchange legs plus either a closed asset loop or flash round-trip — not single-venue spot.
+        if signals::has_multi_exchange(ctx)
+            && (signals::route_forms_cycle(ctx) || ctx.structural.has_round_trip)
+        {
+            return GateDecision::Blocked("multi_exchange_cycle_not_spot_trade");
         }
         GateDecision::Allowed
     }
@@ -935,11 +951,6 @@ pub static ALL_SCORERS: &[&dyn StrategyScorer] = &[
     &SpotTradeScorer,
     &OneSidedOutflowScorer,
 ];
-
-/// Backward-compatible accessor (same slice as [`ALL_SCORERS`]).
-pub fn all_scorers() -> &'static [&'static dyn StrategyScorer] {
-    ALL_SCORERS
-}
 
 #[cfg(test)]
 mod tests {

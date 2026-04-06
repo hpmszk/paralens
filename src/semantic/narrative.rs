@@ -1,7 +1,7 @@
 //! Layer 6A — Economic causal narrative builder (registry-free).
 //!
 //! Builds EconomicNarrative from flow, economic context, and primitives.
-//! Each dimension (funding, route, profit, capital, supply, core strategy) is computed independently.
+//! Each dimension (funding, route, profit, capital, supply) is computed independently.
 
 use alloy_primitives::{Address, I256, U256};
 
@@ -10,10 +10,92 @@ use crate::stratergy_topology::collapsed_exchange_count;
 
 use super::economic::EconomicContext;
 use super::narrative_types::{
-    CapitalModel, CoreStrategy, EconomicNarrative, FundingStrategy, NarrativeSupplyEffect,
-    ProfitSummary, RouteStep, StrategyDimensions,
+    CapitalModel, EconomicNarrative, FundingStrategy, NarrativeSupplyEffect, ProfitSummary, RouteStep,
+    StrategyDimensions,
 };
-use super::types::CounterpartyRole;
+use super::types::{CounterpartyRole, SemanticStrategy};
+
+/// Internal narrative shape for pipeline hints (not exposed as a public API enum).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum NarrativeCore {
+    Arbitrage,
+    Swap,
+    Liquidation,
+    BorrowOnly,
+    RepayOnly,
+    TransferOnly,
+    MultiHopTrade,
+    Unknown,
+}
+
+/// Semantic hint from narrative shape only (for PnL fallback when scorer label is `None`).
+pub(crate) fn narrative_fallback_hint_for_ctx(
+    route: &[RouteStep],
+    ctx: &EconomicContext<'_>,
+    primitives: &[Primitive],
+) -> Option<SemanticStrategy> {
+    narrative_core_to_fallback_hint(classify_narrative_core(route, ctx, primitives))
+}
+
+fn narrative_core_to_fallback_hint(core: NarrativeCore) -> Option<SemanticStrategy> {
+    match core {
+        NarrativeCore::Arbitrage => Some(SemanticStrategy::Arbitrage),
+        NarrativeCore::Liquidation => Some(SemanticStrategy::Liquidation),
+        NarrativeCore::Swap | NarrativeCore::MultiHopTrade => Some(SemanticStrategy::SpotTrade),
+        NarrativeCore::BorrowOnly => Some(SemanticStrategy::Borrow),
+        NarrativeCore::RepayOnly => Some(SemanticStrategy::Repay),
+        NarrativeCore::TransferOnly => Some(SemanticStrategy::OneSidedOutflow),
+        NarrativeCore::Unknown => None,
+    }
+}
+
+/// Hints derived alongside [`EconomicNarrative`] for scorer fallback and reconciliation (single `NarrativeCore` classify).
+#[derive(Clone, Debug)]
+pub(crate) struct NarrativePipelineHints {
+    pub fallback_hint: Option<SemanticStrategy>,
+    pub supports_liquidation: bool,
+    pub supports_arbitrage: bool,
+}
+
+/// Build economic narrative plus pipeline hints (preferred internal entry).
+pub(crate) fn build_economic_narrative_with_hints(
+    flow: &FlowState,
+    ctx: &EconomicContext<'_>,
+    primitives: &[Primitive],
+    transfers: Option<&[Transfer]>,
+) -> (EconomicNarrative, NarrativePipelineHints) {
+    let funding_strategy = infer_funding_strategy(flow, ctx, transfers);
+    let route = build_route(flow, primitives);
+    let core = classify_narrative_core(&route, ctx, primitives);
+    // Only report profit for Arbitrage (cycle + gain). For Swap/MultiHopTrade, positive nets are swap outputs, not profit.
+    let profit = if matches!(core, NarrativeCore::Arbitrage) {
+        extract_profit(ctx)
+    } else {
+        vec![]
+    };
+    let liquidation_shaped = matches!(core, NarrativeCore::Liquidation);
+    let hints = NarrativePipelineHints {
+        fallback_hint: narrative_core_to_fallback_hint(core),
+        supports_liquidation: liquidation_shaped,
+        supports_arbitrage: matches!(core, NarrativeCore::Arbitrage),
+    };
+    let capital_model = infer_capital_model(&funding_strategy, ctx);
+    let supply_effect = infer_supply_effect(primitives);
+
+    let strategy = StrategyDimensions {
+        funding_strategy,
+        capital_model,
+        supply_effect,
+    };
+
+    let narrative = EconomicNarrative {
+        strategy,
+        route,
+        profit,
+        liquidation_shaped,
+    };
+    (narrative, hints)
+}
 
 /// Build full economic narrative from flow, context, primitives, and optionally transfers (for exact flash loan amounts).
 pub fn build_economic_narrative(
@@ -22,30 +104,7 @@ pub fn build_economic_narrative(
     primitives: &[Primitive],
     transfers: Option<&[Transfer]>,
 ) -> EconomicNarrative {
-    let funding_strategy = infer_funding_strategy(flow, ctx, transfers);
-    let route = build_route(flow, primitives);
-    let core_strategy = infer_core_strategy(&route, ctx, primitives);
-    // Only report profit for Arbitrage (cycle + gain). For Swap/MultiHopTrade, positive nets are swap outputs, not profit.
-    let profit = if core_strategy == CoreStrategy::Arbitrage {
-        extract_profit(ctx)
-    } else {
-        vec![]
-    };
-    let capital_model = infer_capital_model(&funding_strategy, ctx);
-    let supply_effect = infer_supply_effect(primitives);
-
-    let strategy = StrategyDimensions {
-        core_strategy,
-        funding_strategy,
-        capital_model,
-        supply_effect,
-    };
-
-    EconomicNarrative {
-        strategy,
-        route,
-        profit,
-    }
+    build_economic_narrative_with_hints(flow, ctx, primitives, transfers).0
 }
 
 /// Profit = initiator net delta per asset where net > 0.
@@ -146,7 +205,6 @@ fn infer_funding_strategy(
     ctx: &EconomicContext<'_>,
     transfers: Option<&[Transfer]>,
 ) -> FundingStrategy {
-    dbg!(flow,ctx,transfers);
     let initiator = ctx.initiator;
     let mut round_trip_assets: Vec<(AssetId, U256, U256)> = Vec::new();
 
@@ -161,7 +219,6 @@ fn infer_funding_strategy(
         let repaid = entry.gross_out;
         round_trip_assets.push((*asset, borrowed, repaid));
     }
-    dbg!(&round_trip_assets);
     if round_trip_assets.is_empty() {
         let any_inflow = flow
             .per_address_asset
@@ -404,11 +461,11 @@ fn infer_supply_effect(primitives: &[Primitive]) -> NarrativeSupplyEffect {
     }
 }
 
-fn infer_core_strategy(
+fn classify_narrative_core(
     route: &[RouteStep],
     ctx: &EconomicContext<'_>,
     primitives: &[Primitive],
-) -> CoreStrategy {
+) -> NarrativeCore {
     let initiator_nets = ctx.token_deltas.get(&ctx.initiator);
     let initiator_net_positive = initiator_nets
         .map(|m| m.values().any(|n| *n > I256::ZERO))
@@ -447,10 +504,13 @@ fn infer_core_strategy(
     if has_route_cycle() {
         let relay_routed = initiator_exchanges == 0 && exchange_count_raw >= 2 && !has_mint;
         if relay_routed && exchange_count_eff <= 1 {
-            return CoreStrategy::Swap;
+            return NarrativeCore::Swap;
         }
         if relay_routed {
-            return CoreStrategy::MultiHopTrade;
+            if initiator_net_positive {
+                return NarrativeCore::Arbitrage;
+            }
+            return NarrativeCore::MultiHopTrade;
         }
         if initiator_same_asset_cycle
             || (initiator_exchanges >= 2 && initiator_net_positive)
@@ -459,9 +519,9 @@ fn infer_core_strategy(
                 && initiator_exchanges == 0
                 && initiator_net_positive)
         {
-            return CoreStrategy::Arbitrage;
+            return NarrativeCore::Arbitrage;
         }
-        return CoreStrategy::MultiHopTrade;
+        return NarrativeCore::MultiHopTrade;
     }
 
     // Burn primitive has involved_addresses = [sender, ZERO]; only sender (first) can be "other".
@@ -473,15 +533,15 @@ fn infer_core_strategy(
     });
     let is_relay = initiator_exchanges == 0 && exchange_count_raw >= 2;
     if burn_from_other && initiator_net_positive && !is_relay {
-        return CoreStrategy::Liquidation;
+        return NarrativeCore::Liquidation;
     }
 
     if exchange_count_raw == 1 && route.len() <= 2 {
-        return CoreStrategy::Swap;
+        return NarrativeCore::Swap;
     }
     // Multi-hop trade: more than one exchange in a non-cyclic route.
     if exchange_count_raw > 1 && !route.is_empty() {
-        return CoreStrategy::MultiHopTrade;
+        return NarrativeCore::MultiHopTrade;
     }
 
     let mint_to_initiator = primitives
@@ -498,10 +558,10 @@ fn infer_core_strategy(
         .unwrap_or(false);
 
     if mint_to_initiator && initiator_positive && initiator_negative {
-        return CoreStrategy::BorrowOnly;
+        return NarrativeCore::BorrowOnly;
     }
     if burn_from_initiator && initiator_negative {
-        return CoreStrategy::RepayOnly;
+        return NarrativeCore::RepayOnly;
     }
 
     // Pure transfer-style core: no exchanges, but initiator has any net in/out position,
@@ -515,10 +575,10 @@ fn infer_core_strategy(
     if exchange_count_raw == 0
         && (initiator_positive || initiator_negative || has_multi_asset_transfer)
     {
-        return CoreStrategy::TransferOnly;
+        return NarrativeCore::TransferOnly;
     }
 
-    CoreStrategy::Unknown
+    NarrativeCore::Unknown
 }
 
 #[cfg(test)]
@@ -607,8 +667,8 @@ mod tests {
             block_miner: None,
         };
 
-        let core = infer_core_strategy(&route, &ctx, &primitives);
-        assert_eq!(core, CoreStrategy::MultiHopTrade);
+        let core = classify_narrative_core(&route, &ctx, &primitives);
+        assert_eq!(core, NarrativeCore::MultiHopTrade);
     }
 
     #[test]
