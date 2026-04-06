@@ -407,7 +407,6 @@ pub fn build_decision_api_response(
     let verdict = match decision_view.economic_verdict.failure_mode {
         FailureMode::NoAlpha => "no_alpha",
         FailureMode::GasLoss => "gas_loss",
-        FailureMode::SlippageBleed => "slippage_bleed",
         FailureMode::ValuationUncertain => "valuation_uncertain",
         FailureMode::None => "edge_detected",
     };
@@ -461,8 +460,8 @@ pub fn build_decision_api_response(
         },
         signals,
         persona: DecisionPersona {
-            persona_type: format!("{:?}", decision_view.persona.persona).to_lowercase(),
-            confidence: decision_view.persona.confidence,
+            persona_type: "unspecified".to_string(),
+            confidence: semantic.intent_confidence,
         },
     }
 }

@@ -17,11 +17,30 @@
 use hypersync_client::Client;
 use paralens::{
     ingest, query::transaction_by_hash_query, run_with_semantic, ExecutionOutcome, FundingStrategy,
+    SemanticClassification, TopologyKind,
 };
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
+
+/// Compact narrative shape label (replaces removed `CoreStrategy` debug in CSV output).
+fn narrative_shape_label(semantic: &SemanticClassification) -> String {
+    let en = &semantic.economic_narrative;
+    if en.liquidation_shaped {
+        "Liquidation".to_string()
+    } else if !en.profit.is_empty() {
+        "Arbitrage".to_string()
+    } else if !en.route.is_empty() {
+        "Swap".to_string()
+    } else {
+        match semantic.structural_profile.topology {
+            TopologyKind::SingleExchange | TopologyKind::MultiExchange => "Swap".to_string(),
+            TopologyKind::PureTransfer | TopologyKind::MultiTransfer => "TransferOnly".to_string(),
+            TopologyKind::RoundTrip | TopologyKind::Complex => "MultiHopTrade".to_string(),
+        }
+    }
+}
 
 /// One row from the benchmark CSV (minimal schema). chain/protocol_hint/notes are for debugging only.
 #[allow(dead_code)]
@@ -133,7 +152,7 @@ fn run_one(
     expected_funding: Option<&str>,
 ) -> BenchmarkResult {
     let hash_hex = format!("0x{}", hex::encode(raw.hash.0));
-    let (outcome, _gas, _movements, transfers, flow, primitives, semantic) =
+    let (outcome, _gas, _movements, transfers, flow, primitives, semantic, _) =
         run_with_semantic(raw.clone(), None);
 
     let outcome_str = match outcome {
@@ -142,7 +161,7 @@ fn run_one(
     };
     let primitive_kinds: Vec<String> = primitives.iter().map(|p| format!("{:?}", p.kind)).collect();
     let semantic_strategy = semantic.semantic_strategy.map(|s| format!("{:?}", s));
-    let core_strategy = format!("{:?}", semantic.economic_narrative.strategy.core_strategy);
+    let core_strategy = narrative_shape_label(&semantic);
     let funding = match &semantic.economic_narrative.strategy.funding_strategy {
         FundingStrategy::None => "None",
         FundingStrategy::FlashLoan { .. } => "FlashLoan",

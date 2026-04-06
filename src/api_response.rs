@@ -15,7 +15,7 @@ use crate::registry_intent::{
     RegistryIntentOutput, RoutingType,
 };
 use crate::semantic::{compute_routing_arbitrage_evidence, SemanticClassification};
-use crate::stratergy_topology::TransactionClass;
+use crate::stratergy_topology::{TopologyKind, TransactionClass};
 use alloy_primitives::Address;
 
 fn addr_hex(a: &Address) -> String {
@@ -45,6 +45,22 @@ fn i256_str(i: &alloy_primitives::I256) -> String {
 
 fn hash_hex(hash: [u8; 32]) -> String {
     format!("0x{}", hex::encode(hash))
+}
+
+/// Serialized under `core_strategy` for API stability; values approximate the removed narrative `CoreStrategy` enum.
+fn economic_narrative_core_strategy_label(semantic: &SemanticClassification) -> String {
+    let en = &semantic.economic_narrative;
+    if en.liquidation_shaped {
+        "Liquidation".to_string()
+    } else if !en.profit.is_empty() {
+        "Arbitrage".to_string()
+    } else {
+        match semantic.structural_profile.topology {
+            TopologyKind::SingleExchange | TopologyKind::MultiExchange => "Swap".to_string(),
+            TopologyKind::PureTransfer | TopologyKind::MultiTransfer => "TransferOnly".to_string(),
+            TopologyKind::RoundTrip | TopologyKind::Complex => "MultiHopTrade".to_string(),
+        }
+    }
 }
 
 fn asset_metadata(
@@ -753,7 +769,7 @@ pub fn build_response(
 
     let en = &semantic.economic_narrative;
     let economic_narrative = EconomicNarrativeDto {
-        core_strategy: format!("{:?}", en.strategy.core_strategy),
+        core_strategy: economic_narrative_core_strategy_label(semantic),
         funding_strategy: funding_strategy_string(&en.strategy.funding_strategy),
         capital_model: CapitalModelDto {
             borrowed_capital: en.strategy.capital_model.borrowed_capital,
