@@ -15,7 +15,7 @@ use chrono::{SecondsFormat, Utc};
 use hypersync_client::{Client, QueryResponse, StreamConfig};
 use hypersync_format::Quantity;
 use paralens::{
-    build_decision_api_response, build_decision_view,
+    build_decision_api_response, build_decision_view_from_analysis,
     ingest::{bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response},
     pnl::compute_pnl,
     pnl::derived::compute_derived,
@@ -24,7 +24,7 @@ use paralens::{
     recompute_intent_with_context,
     run_with_semantic,
     DecisionApiResponse, DecisionCalibrationConfig, JsonProtocolRegistry, LayeredPriceResolver,
-    PriceProvider, ProtocolRegistry,
+    PriceProvider, ProtocolRegistry, TxAnalysis,
 };
 use serde::Serialize;
 use std::collections::{BTreeMap, HashSet};
@@ -761,6 +761,7 @@ async fn process_one_tx(
             );
         }
     };
+    let raw_for_analysis = raw.clone();
 
     let block_number_u64 = raw.block_number;
     let tx_action = paralens::detect_protocol_action(&raw);
@@ -848,19 +849,21 @@ async fn process_one_tx(
         pnl.as_ref(),
     );
 
+    let analysis = TxAnalysis::assemble(
+        &raw_for_analysis,
+        &outcome,
+        &class,
+        &semantic,
+        pnl.as_ref(),
+    );
     let derived = pnl
         .as_ref()
         .map(|p| compute_derived(p, &semantic, &gas, &outcome));
     let calibration = DecisionCalibrationConfig::from_env();
     let reg_ref: &dyn ProtocolRegistry = registry.as_ref();
-    let decision_view = build_decision_view(
-        &class,
-        &semantic,
+    let decision_view = build_decision_view_from_analysis(
+        &analysis,
         derived.as_ref(),
-        pnl.as_ref(),
-        &flow,
-        &transfers,
-        &primitives,
         &protocol_intel,
         reg_ref,
         &calibration,
