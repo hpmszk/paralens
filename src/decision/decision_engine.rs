@@ -1,16 +1,12 @@
 use super::calibration::DecisionCalibrationConfig;
-use super::types::{
-    ActionType, CanonicalIntent, EconomicVerdict, FinalDecision, PersonaClassification, RankedSignals,
-    TxScores,
-};
+use super::types::{ActionType, EconomicVerdict, FinalDecision, RankedSignals, TxScores};
 
 pub fn derive_final_decision(
     scores: &TxScores,
     economic_verdict: &EconomicVerdict,
     signals: &RankedSignals,
-    persona: &PersonaClassification,
+    intent_confidence: f64,
     alpha_strength: f64,
-    _intent: CanonicalIntent,
     capital_deployed_usd: f64,
     calibration: &DecisionCalibrationConfig,
 ) -> FinalDecision {
@@ -56,7 +52,7 @@ pub fn derive_final_decision(
         return FinalDecision {
             action: ActionType::Monitor,
             confidence: apply_confidence_bounds(
-                (0.6 * scores.adjusted_opportunity + 0.25 * alpha_strength + 0.15 * persona.confidence)
+                (0.6 * scores.adjusted_opportunity + 0.25 * alpha_strength + 0.15 * intent_confidence)
                     * (1.0 - scores.confidence_penalty),
                 scores,
                 calibration,
