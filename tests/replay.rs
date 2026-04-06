@@ -53,7 +53,7 @@ fn replay_mainnet_fixture_no_crash_invariant_holds() {
 #[test]
 fn replay_fixture_semantic_no_crash() {
     let raw = complex_realistic_tx_fixture();
-    let (outcome, _gas, _movements, transfers, _flow, primitives, semantic) =
+    let (outcome, _gas, _movements, transfers, _flow, primitives, semantic, _tx_class) =
         run_with_semantic(raw.clone(), None);
     assert!(outcome.is_success());
     assert!(!transfers.is_empty());
@@ -70,7 +70,7 @@ fn replay_mainnet_fixture_semantic_no_crash() {
     }
     let cap = txs.len().min(REPLAY_CAP);
     for raw in txs.into_iter().take(cap) {
-        let (_outcome, _gas, _movements, _transfers, _flow, _primitives, semantic) =
+        let (_outcome, _gas, _movements, _transfers, _flow, _primitives, semantic, _tx_class) =
             run_with_semantic(raw, None);
         // Ensure semantic classification is produced (initiator = tx.from is set by pipeline)
         let _ = semantic.primitive;

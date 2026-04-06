@@ -523,7 +523,6 @@ fn api_response_includes_protocol_enrichment() {
         },
         economic_narrative: paralens::EconomicNarrative {
             strategy: paralens::StrategyDimensions {
-                core_strategy: paralens::CoreStrategy::Unknown,
                 funding_strategy: paralens::FundingStrategy::None,
                 capital_model: paralens::CapitalModel {
                     borrowed_capital: false,
@@ -534,8 +533,11 @@ fn api_response_includes_protocol_enrichment() {
             },
             route: Vec::new(),
             profit: Vec::new(),
+            liquidation_shaped: false,
         },
         block_miner: None,
+        intent: paralens::Intent::Unknown,
+        intent_confidence: 1.0,
     };
 
     let response = build_response(
@@ -664,7 +666,6 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
         },
         economic_narrative: paralens::EconomicNarrative {
             strategy: paralens::StrategyDimensions {
-                core_strategy: paralens::CoreStrategy::Swap,
                 funding_strategy: paralens::FundingStrategy::PreFunded,
                 capital_model: paralens::CapitalModel {
                     borrowed_capital: false,
@@ -675,8 +676,11 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
             },
             route: Vec::new(),
             profit: Vec::new(),
+            liquidation_shaped: false,
         },
         block_miner: None,
+        intent: paralens::Intent::Swap,
+        intent_confidence: 0.95,
     };
 
     let pnl = dummy_pnl_with_assets(vec![(AssetId::Erc20(usdc), 1.0, 6), (AssetId::NativeEth, 2000.0, 18)]);

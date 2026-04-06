@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use paralens::{
-    CapitalSourceKind, CompositeComplexity, CoreStrategy, DebtLifecycle, EconomicMeta,
+    CapitalSourceKind, CompositeComplexity, DebtLifecycle, EconomicMeta,
     EconomicNarrative, EconomicSummary, FundingStrategy, MarketInteraction, SemanticClassification,
     SemanticStrategy, SignalTier, StrategyResult,
 };
@@ -206,11 +206,10 @@ pub fn assert_has_conversion_paths(summary: &EconomicSummary) {
 // Narrative
 // ---------------------------------------------------------------------------
 
-pub fn assert_core_strategy(narrative: &EconomicNarrative, expected: CoreStrategy) {
-    assert_eq!(
-        narrative.strategy.core_strategy, expected,
-        "Expected core strategy {:?}, got {:?}",
-        expected, narrative.strategy.core_strategy
+pub fn assert_liquidation_shaped(narrative: &EconomicNarrative) {
+    assert!(
+        narrative.liquidation_shaped,
+        "Expected liquidation-shaped narrative"
     );
 }
 
@@ -268,8 +267,8 @@ pub fn assert_composite_complexity(result: &StrategyResult, expected: CompositeC
 
 /// Run the pipeline twice on the same input and assert identical output.
 pub fn assert_deterministic(raw: &paralens::engine::RawTransaction) {
-    let (_, _, _, _, flow1, _, sem1) = paralens::run_with_semantic(raw.clone(), None);
-    let (_, _, _, _, flow2, _, sem2) = paralens::run_with_semantic(raw.clone(), None);
+    let (_, _, _, _, flow1, _, sem1, _) = paralens::run_with_semantic(raw.clone(), None);
+    let (_, _, _, _, flow2, _, sem2, _) = paralens::run_with_semantic(raw.clone(), None);
 
     assert_eq!(
         flow1.flow_hash, flow2.flow_hash,
