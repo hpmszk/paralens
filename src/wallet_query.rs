@@ -14,10 +14,10 @@
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    build_analyst_api_response, build_decision_api_response, build_decision_view,
+    build_analyst_api_response, build_decision_api_response, build_decision_view_from_analysis,
     build_evidence_api_response, ingest,
     query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
-    DecisionCalibrationConfig, ExecutionOutcome, JsonProtocolRegistry,
+    DecisionCalibrationConfig, ExecutionOutcome, JsonProtocolRegistry, TxAnalysis,
 };
 use serde::Serialize;
 use std::path::Path;
@@ -522,6 +522,7 @@ async fn main() -> anyhow::Result<()> {
 
     let t = Instant::now();
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
+    let raw_for_analysis = raw.clone();
     if timings_enabled {
         steps.push(TimingStep {
             name: "ingest_raw_transaction_from_bundle".to_string(),
@@ -560,7 +561,7 @@ async fn main() -> anyhow::Result<()> {
         if let Some(ref rpc_url) = eth_rpc_url {
             let resolver = paralens::LayeredPriceResolver::new(rpc_url);
             let t0 = Instant::now();
-            let (o, g, m, t, f, p, s, c, pnl, _analysis) =
+            let (o, g, m, t, f, p, s, c, pnl, _) =
                 run_with_pnl(raw, None, &resolver).await;
             if timings_enabled {
                 steps.push(TimingStep {
@@ -586,6 +587,13 @@ async fn main() -> anyhow::Result<()> {
         &transfers,
         &flow,
         &primitives,
+        pnl.as_ref(),
+    );
+    let analysis = TxAnalysis::assemble(
+        &raw_for_analysis,
+        &outcome,
+        &class,
+        &semantic,
         pnl.as_ref(),
     );
     let protocol_intel = paralens::ProtocolIntelligence::build(&flow, tx_action);
@@ -653,14 +661,9 @@ async fn main() -> anyhow::Result<()> {
             .as_ref()
             .map(|p| paralens::pnl::derived::compute_derived(p, &semantic, &gas, &outcome));
         let calibration = DecisionCalibrationConfig::from_env();
-        let decision_response = build_decision_view(
-            &class,
-            &semantic,
+        let decision_response = build_decision_view_from_analysis(
+            &analysis,
             derived.as_ref(),
-            pnl.as_ref(),
-            &flow,
-            &transfers,
-            &primitives,
             &protocol_intel,
             reg_ref,
             &calibration,
@@ -712,14 +715,9 @@ async fn main() -> anyhow::Result<()> {
             .map(|p| paralens::pnl::derived::compute_derived(p, &semantic, &gas, &outcome));
         let calibration = DecisionCalibrationConfig::from_env();
         //todo: optimize this into one
-        let decision_response = build_decision_view(
-            &class,
-            &semantic,
+        let decision_response = build_decision_view_from_analysis(
+            &analysis,
             derived.as_ref(),
-            pnl.as_ref(),
-            &flow,
-            &transfers,
-            &primitives,
             &protocol_intel,
             reg_ref,
             &calibration,
@@ -750,14 +748,9 @@ async fn main() -> anyhow::Result<()> {
             .as_ref()
             .map(|p| paralens::pnl::derived::compute_derived(p, &semantic, &gas, &outcome));
         let calibration = DecisionCalibrationConfig::from_env();
-        let decision_response = build_decision_view(
-            &class,
-            &semantic,
+        let decision_response = build_decision_view_from_analysis(
+            &analysis,
             derived.as_ref(),
-            pnl.as_ref(),
-            &flow,
-            &transfers,
-            &primitives,
             &protocol_intel,
             reg_ref,
             &calibration,
