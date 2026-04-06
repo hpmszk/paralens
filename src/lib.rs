@@ -193,7 +193,8 @@ pub use api_views::{
 };
 pub use asset_metadata::{fetch_asset_metadata_for_response, AssetMetadata, AssetMetadataMap};
 pub use decision::{
-    build_decision_view, ActionType, CanonicalIntent, DecisionCalibrationConfig, DecisionSignal,
+    build_decision_view, build_decision_view_from_analysis, ActionType, CanonicalIntent,
+    DecisionCalibrationConfig, DecisionSignal,
     DecisionViewObservability, EconomicVerdict, EdgeClass, FailureMode, FinalDecision, ProtocolIdentity,
     RankedSignals, TxDecisionView, TxScores,
 };
