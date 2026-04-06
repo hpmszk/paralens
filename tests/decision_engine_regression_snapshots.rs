@@ -6,11 +6,16 @@ use paralens::pnl::types::{AssetPnL, PriceSource, TransactionPnL, ValuationConfi
 use paralens::registry::{ProtocolCategory, ProtocolId, ProtocolInfo, ProtocolRegistry};
 use paralens::{
     build_decision_view, CapitalModel, CapitalSourceKind, ClassificationConfidence, CompositeComplexity,
-    CoreStrategy, DebtLifecycle, DecisionCalibrationConfig, EconomicMeta, EconomicNarrative,
+    DebtLifecycle, DecisionCalibrationConfig, EconomicMeta, EconomicNarrative,
     EconomicSummary, ExecutionGraphMetadata, FundingStrategy, GasAccounting, LiquidityInteraction,
     MarketInteraction, NarrativeSupplyEffect, PrimitiveKind, ProtocolIntelligence, SemanticClassification,
     StrategyClassification, StrategyDimensions, StrategyResult, StructuralRegime, SupplyEffect, TopologyKind,
+    TransactionClass,
 };
+
+fn tx_class_economic(semantic: &SemanticClassification) -> TransactionClass {
+    TransactionClass::EconomicStrategy(semantic.structural_profile.clone())
+}
 
 struct FixtureRegistry {
     by_address: std::collections::HashMap<Address, ProtocolInfo>,
@@ -40,7 +45,32 @@ impl ProtocolRegistry for FixtureRegistry {
     }
 }
 
+fn dummy_intent_from_strategy(strategy: Option<paralens::SemanticStrategy>) -> (paralens::Intent, f64) {
+    use paralens::SemanticStrategy;
+    match strategy {
+        None => (paralens::Intent::Unknown, 0.7),
+        Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage) => {
+            (paralens::Intent::Extract, 0.95)
+        }
+        Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation) => {
+            (paralens::Intent::Extract, 0.95)
+        }
+        Some(SemanticStrategy::FlashLoanLeverage | SemanticStrategy::LeverageLoop) => {
+            (paralens::Intent::PositionManage, 0.95)
+        }
+        Some(SemanticStrategy::SpotTrade | SemanticStrategy::Wrap | SemanticStrategy::Unwrap) => {
+            (paralens::Intent::Swap, 0.95)
+        }
+        Some(SemanticStrategy::LiquidityProvision) => (paralens::Intent::ProvideLiquidity, 0.95),
+        Some(SemanticStrategy::LiquidityRemoval) => (paralens::Intent::WithdrawLiquidity, 0.95),
+        Some(SemanticStrategy::Borrow) => (paralens::Intent::Borrow, 0.95),
+        Some(SemanticStrategy::Repay) => (paralens::Intent::Repay, 0.95),
+        Some(SemanticStrategy::OneSidedOutflow) => (paralens::Intent::Transfer, 0.95),
+    }
+}
+
 fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClassification {
+    let (intent, intent_confidence) = dummy_intent_from_strategy(strategy);
     SemanticClassification {
         primitive: PrimitiveKind::SingleAssetOutflow,
         initiator: Address::from([0x11; 20]),
@@ -83,7 +113,6 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
         economic_summary: EconomicSummary::default(),
         economic_narrative: EconomicNarrative {
             strategy: StrategyDimensions {
-                core_strategy: CoreStrategy::TransferOnly,
                 funding_strategy: FundingStrategy::None,
                 capital_model: CapitalModel {
                     borrowed_capital: false,
@@ -94,8 +123,11 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
             },
             route: vec![],
             profit: vec![],
+            liquidation_shaped: false,
         },
         block_miner: None,
+        intent,
+        intent_confidence,
     }
 }
 
@@ -168,7 +200,6 @@ fn decision_snapshot_matrix_is_stable() {
     let registry = FixtureRegistry::new(vec![(dex, ProtocolCategory::DexRouter, "Uniswap")]);
     let mut semantic = dummy_semantic(Some(paralens::SemanticStrategy::SpotTrade));
     semantic.structural_profile.topology = TopologyKind::SingleExchange;
-    semantic.economic_narrative.strategy.core_strategy = CoreStrategy::Swap;
 
     let pnl = dummy_pnl(120.0, 20_000.0);
     let derived = compute_derived(
@@ -180,6 +211,7 @@ fn decision_snapshot_matrix_is_stable() {
         },
     );
     let response = build_decision_view(
+        &tx_class_economic(&semantic),
         &semantic,
         Some(&derived),
         Some(&pnl),

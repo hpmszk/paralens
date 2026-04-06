@@ -7,11 +7,16 @@ use paralens::pnl::types::{AssetPnL, PriceSource, TransactionPnL, ValuationConfi
 use paralens::registry::{ProtocolCategory, ProtocolId, ProtocolInfo, ProtocolRegistry};
 use paralens::{
     build_decision_view, CapitalModel, CapitalSourceKind, ClassificationConfidence, CompositeComplexity,
-    CoreStrategy, DebtLifecycle, DecisionCalibrationConfig, EconomicMeta, EconomicNarrative,
+    DebtLifecycle, DecisionCalibrationConfig, EconomicMeta, EconomicNarrative,
     EconomicSummary, ExecutionGraphMetadata, FundingStrategy, GasAccounting, LiquidityInteraction,
     MarketInteraction, NarrativeSupplyEffect, PrimitiveKind, ProtocolIntelligence, SemanticClassification,
     StrategyClassification, StrategyDimensions, StrategyResult, StructuralRegime, SupplyEffect, TopologyKind,
+    TransactionClass,
 };
+
+fn tx_class_economic(semantic: &SemanticClassification) -> TransactionClass {
+    TransactionClass::EconomicStrategy(semantic.structural_profile.clone())
+}
 
 struct FixtureRegistry {
     by_address: std::collections::HashMap<Address, ProtocolInfo>,
@@ -41,7 +46,32 @@ impl ProtocolRegistry for FixtureRegistry {
     }
 }
 
+fn dummy_intent_from_strategy(strategy: Option<paralens::SemanticStrategy>) -> (paralens::Intent, f64) {
+    use paralens::SemanticStrategy;
+    match strategy {
+        None => (paralens::Intent::Unknown, 0.7),
+        Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage) => {
+            (paralens::Intent::Extract, 0.95)
+        }
+        Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation) => {
+            (paralens::Intent::Extract, 0.95)
+        }
+        Some(SemanticStrategy::FlashLoanLeverage | SemanticStrategy::LeverageLoop) => {
+            (paralens::Intent::PositionManage, 0.95)
+        }
+        Some(SemanticStrategy::SpotTrade | SemanticStrategy::Wrap | SemanticStrategy::Unwrap) => {
+            (paralens::Intent::Swap, 0.95)
+        }
+        Some(SemanticStrategy::LiquidityProvision) => (paralens::Intent::ProvideLiquidity, 0.95),
+        Some(SemanticStrategy::LiquidityRemoval) => (paralens::Intent::WithdrawLiquidity, 0.95),
+        Some(SemanticStrategy::Borrow) => (paralens::Intent::Borrow, 0.95),
+        Some(SemanticStrategy::Repay) => (paralens::Intent::Repay, 0.95),
+        Some(SemanticStrategy::OneSidedOutflow) => (paralens::Intent::Transfer, 0.95),
+    }
+}
+
 fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClassification {
+    let (intent, intent_confidence) = dummy_intent_from_strategy(strategy);
     SemanticClassification {
         primitive: PrimitiveKind::SingleAssetOutflow,
         initiator: Address::from([0x11; 20]),
@@ -84,7 +114,6 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
         economic_summary: EconomicSummary::default(),
         economic_narrative: EconomicNarrative {
             strategy: StrategyDimensions {
-                core_strategy: CoreStrategy::TransferOnly,
                 funding_strategy: FundingStrategy::None,
                 capital_model: CapitalModel {
                     borrowed_capital: false,
@@ -95,8 +124,11 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
             },
             route: vec![],
             profit: vec![],
+            liquidation_shaped: false,
         },
         block_miner: None,
+        intent,
+        intent_confidence,
     }
 }
 
@@ -170,6 +202,7 @@ fn fixture_semantic_only_transfer_is_stable() {
     let flow = empty_flow();
     let transfers = vec![dummy_transfer(semantic.initiator, Address::from([0x22; 20]), 1)];
     let response = build_decision_view(
+        &tx_class_economic(&semantic),
         &semantic,
         None,
         None,
@@ -192,7 +225,6 @@ fn fixture_swap_with_context_monitors() {
     let registry = FixtureRegistry::new(vec![(dex, ProtocolCategory::DexRouter, "Uniswap")]);
     let mut semantic = dummy_semantic(Some(paralens::SemanticStrategy::SpotTrade));
     semantic.structural_profile.topology = TopologyKind::SingleExchange;
-    semantic.economic_narrative.strategy.core_strategy = CoreStrategy::Swap;
 
     let flow = empty_flow();
     let transfers = vec![dummy_transfer(semantic.initiator, dex, 20_000)];
@@ -206,6 +238,7 @@ fn fixture_swap_with_context_monitors() {
         },
     );
     let response = build_decision_view(
+        &tx_class_economic(&semantic),
         &semantic,
         Some(&derived),
         Some(&pnl),
@@ -233,7 +266,6 @@ fn fixture_borrow_risk_alert() {
     semantic.strategy_result.ambiguous = true;
     semantic.decision_ambiguous = true;
     semantic.structural_profile.topology = TopologyKind::Complex;
-    semantic.economic_narrative.strategy.core_strategy = CoreStrategy::BorrowOnly;
 
     let flow = empty_flow();
     let transfers = vec![dummy_transfer(semantic.initiator, lending, 150_000)];
@@ -249,6 +281,7 @@ fn fixture_borrow_risk_alert() {
         },
     );
     let response = build_decision_view(
+        &tx_class_economic(&semantic),
         &semantic,
         Some(&derived),
         Some(&pnl),
@@ -272,7 +305,6 @@ fn fixture_roundtrip_gas_loss_reports_no_edge() {
     semantic.structural_profile.topology = TopologyKind::RoundTrip;
     semantic.economic_summary.capital_cycle = true;
     semantic.execution_graph.has_cycle = true;
-    semantic.economic_narrative.strategy.core_strategy = CoreStrategy::Swap;
     semantic.economic_narrative.route = vec![];
 
     let flow = empty_flow();
@@ -287,6 +319,7 @@ fn fixture_roundtrip_gas_loss_reports_no_edge() {
         },
     );
     let response = build_decision_view(
+        &tx_class_economic(&semantic),
         &semantic,
         Some(&derived),
         Some(&pnl),
@@ -311,7 +344,6 @@ fn fixture_unknown_identity_forces_partial_context() {
     let registry = FixtureRegistry::new(vec![]);
     let mut semantic = dummy_semantic(Some(paralens::SemanticStrategy::SpotTrade));
     semantic.structural_profile.topology = TopologyKind::SingleExchange;
-    semantic.economic_narrative.strategy.core_strategy = CoreStrategy::Swap;
     semantic.economic_narrative.route = vec![];
     semantic.economic_summary.counterparty_roles.clear();
 
@@ -327,6 +359,7 @@ fn fixture_unknown_identity_forces_partial_context() {
         },
     );
     let response = build_decision_view(
+        &tx_class_economic(&semantic),
         &semantic,
         Some(&derived),
         Some(&pnl),
@@ -367,7 +400,6 @@ fn fixture_regression_matrix_basic_archetypes() {
             {
                 let mut semantic = dummy_semantic(Some(paralens::SemanticStrategy::SpotTrade));
                 semantic.structural_profile.topology = TopologyKind::SingleExchange;
-                semantic.economic_narrative.strategy.core_strategy = CoreStrategy::Swap;
                 semantic
             },
             Some(dummy_pnl(120.0, 20_000.0)),
@@ -383,14 +415,14 @@ fn fixture_regression_matrix_basic_archetypes() {
                 semantic.strategy_result.ambiguous = true;
                 semantic.decision_ambiguous = true;
                 semantic.structural_profile.topology = TopologyKind::Complex;
-                semantic.economic_narrative.strategy.core_strategy = CoreStrategy::BorrowOnly;
                 semantic
             },
             Some(dummy_pnl(-2000.0, 150_000.0)),
             Some(150_000_u64),
             ActionType::RiskAlert,
             DecisionMode::FullContext,
-            EdgeClass::Weak,
+            // No persona-driven followability boost: negative net + opportunity below edge min ⇒ no priced edge, but risk still alerts.
+            EdgeClass::None,
         ),
     ];
 
@@ -412,6 +444,7 @@ fn fixture_regression_matrix_basic_archetypes() {
             )
         });
         let response = build_decision_view(
+            &tx_class_economic(&semantic),
             &semantic,
             derived.as_ref(),
             pnl_opt.as_ref(),
