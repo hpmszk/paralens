@@ -44,7 +44,8 @@ use alloy_primitives::{I256, U256};
 
 use crate::engine::{AssetId, FlowState, GasAccounting, Primitive, PrimitiveKind, Transfer};
 use crate::semantic::{
-    CoreStrategy, CounterpartyRole, FundingStrategy, SemanticClassification, SemanticStrategy,
+    build_economic_context, narrative_fallback_hint_for_ctx, CounterpartyRole, FundingStrategy,
+    SemanticClassification, SemanticStrategy,
 };
 
 /// Compute Layer 7 PnL for a single transaction.
@@ -74,27 +75,33 @@ pub async fn compute_pnl(
     // For PnL we still want a concrete rule-set for cycle/arbitrage txs.
     let strategy: Option<SemanticStrategy> = match semantic.semantic_strategy {
         Some(s) => Some(s),
-        None => match semantic.economic_narrative.strategy.core_strategy {
-            CoreStrategy::Arbitrage => {
-                match semantic.economic_narrative.strategy.funding_strategy {
-                    FundingStrategy::FlashLoan { .. } => Some(SemanticStrategy::FlashLoanArbitrage),
-                    _ => Some(SemanticStrategy::Arbitrage),
-                }
-            }
-            CoreStrategy::Liquidation => {
-                match semantic.economic_narrative.strategy.funding_strategy {
-                    FundingStrategy::FlashLoan { .. } => {
-                        Some(SemanticStrategy::FlashLoanLiquidation)
+        None => {
+            let ctx = build_economic_context(flow, primitives, initiator, semantic.block_miner);
+            let hint = narrative_fallback_hint_for_ctx(
+                &semantic.economic_narrative.route,
+                &ctx,
+                primitives,
+            );
+            match hint {
+                Some(SemanticStrategy::Arbitrage) => {
+                    match semantic.economic_narrative.strategy.funding_strategy {
+                        FundingStrategy::FlashLoan { .. } => {
+                            Some(SemanticStrategy::FlashLoanArbitrage)
+                        }
+                        _ => Some(SemanticStrategy::Arbitrage),
                     }
-                    _ => Some(SemanticStrategy::Liquidation),
                 }
+                Some(SemanticStrategy::Liquidation) => {
+                    match semantic.economic_narrative.strategy.funding_strategy {
+                        FundingStrategy::FlashLoan { .. } => {
+                            Some(SemanticStrategy::FlashLoanLiquidation)
+                        }
+                        _ => Some(SemanticStrategy::Liquidation),
+                    }
+                }
+                other => other,
             }
-            CoreStrategy::Swap | CoreStrategy::MultiHopTrade => Some(SemanticStrategy::SpotTrade),
-            CoreStrategy::BorrowOnly => Some(SemanticStrategy::Borrow),
-            CoreStrategy::RepayOnly => Some(SemanticStrategy::Repay),
-            CoreStrategy::TransferOnly => Some(SemanticStrategy::OneSidedOutflow),
-            CoreStrategy::Unknown => None,
-        },
+        }
     };
 
     // ---------------------------------------------------------------

@@ -17,6 +17,12 @@ pub mod registry_intent;
 pub mod semantic;
 pub mod stratergy_topology;
 
+pub use stratergy_topology::{
+    classify as classify_strategy, classify_system, classify_transaction, compute_metadata,
+    is_system_operation, OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime,
+    SupplyEffect, SystemOperationKind, TopologyKind, TransactionClass, TransactionMetadata, TxContext,
+};
+
 pub use engine::{
     classification_hash, detect_all, raw_transaction_from_hypersync,
     reconstruct_movements_attempted, run, run_with_primitives, validate_primitive_deltas,
@@ -36,26 +42,24 @@ pub use semantic::{
     classify_semantic,
     classify_semantic_with_context,
     compute_routing_arbitrage_evidence,
-    infer_strategy_from_economic,
+    recompute_intent_with_context,
     token_deltas_by_address,
     // SCORE v2 types
     ActivatedStrategy,
     BurnEvent,
     CapitalModel,
-    CapitalSource,
     CapitalSourceKind,
     ClassificationConfidence,
     CompositeComplexity,
-    CoreStrategy,
     CounterpartyRole,
     DebtLifecycle,
     EconomicContext,
     EconomicMeta,
     EconomicNarrative,
-    EconomicStrategyDetector,
     EconomicSummary,
     FundingStrategy,
     GateDecision,
+    Intent,
     LiquidityInteraction,
     MarketInteraction,
     MintEvent,
@@ -89,14 +93,23 @@ pub fn run_with_semantic(
     FlowState,
     Vec<Primitive>,
     SemanticClassification,
+    TransactionClass,
 ) {
     let initiator = raw.from;
     let block_miner = raw.miner;
+    let is_contract_creation = raw.to.is_none();
 
     // Extract protocol action from tx-level data before consuming it.
     let tx_action = protocol_intelligence::detect_protocol_action(&raw);
 
     let (outcome, gas, movements, transfers, flow, primitives) = run_with_primitives(raw, config);
+
+    let tx_class = classify_transaction(TxContext {
+        transfers: &transfers,
+        primitives: &primitives,
+        deltas: &flow,
+        is_contract_creation,
+    });
 
     // Build full protocol intelligence with flow data.
     let intel = protocol_intelligence::ProtocolIntelligence::build(&flow, tx_action);
@@ -115,9 +128,18 @@ pub fn run_with_semantic(
         execution_graph,
         block_miner,
         Some(&intel),
+        None,
+        None,
     );
     (
-        outcome, gas, movements, transfers, flow, primitives, semantic,
+        outcome,
+        gas,
+        movements,
+        transfers,
+        flow,
+        primitives,
+        semantic,
+        tx_class,
     )
 }
 
@@ -135,9 +157,8 @@ pub use api_views::{
 pub use asset_metadata::{fetch_asset_metadata_for_response, AssetMetadata, AssetMetadataMap};
 pub use decision::{
     build_decision_view, ActionType, CanonicalIntent, DecisionCalibrationConfig, DecisionSignal,
-    DecisionViewObservability, EconomicVerdict, EdgeClass, FailureMode, FinalDecision, FlowPattern,
-    PersonaClassification, ProtocolIdentity, RankedSignals, StrategyClass, TxDecisionView, TxScores,
-    WalletPersona,
+    DecisionViewObservability, EconomicVerdict, EdgeClass, FailureMode, FinalDecision, ProtocolIdentity,
+    RankedSignals, TxDecisionView, TxScores,
 };
 pub use product_api::{
     build_product_response, validate_product_response, ProductTxResponse, ValidationError,
@@ -152,12 +173,6 @@ pub use registry_intent::{
     compose_intent_label, compute_registry_intent, CategoryFlow, CounterpartyCategory, Direction,
     EnrichedCounterparty, RegistryIntent, RegistryIntentOutput, RegistryIntentScore, RegistryMeta,
     RegistrySignals, RoutingType,
-};
-pub use stratergy_topology::{
-    classify as classify_strategy, classify_system, classify_transaction, compute_metadata,
-    is_system_operation, OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime,
-    SupplyEffect, SystemOperationKind, TopologyKind, TransactionClass, TransactionMetadata,
-    TxContext,
 };
 
 /// Run the full pipeline through Layer 7: L0–L6 plus valuation & PnL.
@@ -176,10 +191,11 @@ pub async fn run_with_pnl(
     FlowState,
     Vec<Primitive>,
     SemanticClassification,
+    TransactionClass,
     TransactionPnL,
 ) {
     let block_number = raw.block_number;
-    let (outcome, gas, movements, transfers, flow, primitives, semantic) =
+    let (outcome, gas, movements, transfers, flow, primitives, semantic, tx_class) =
         run_with_semantic(raw, config);
     let pnl = pnl::compute_pnl(
         block_number,
@@ -192,6 +208,14 @@ pub async fn run_with_pnl(
     )
     .await;
     (
-        outcome, gas, movements, transfers, flow, primitives, semantic, pnl,
+        outcome,
+        gas,
+        movements,
+        transfers,
+        flow,
+        primitives,
+        semantic,
+        tx_class,
+        pnl,
     )
 }
