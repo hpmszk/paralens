@@ -3,16 +3,33 @@
 use std::collections::HashMap;
 
 use alloy_primitives::Address;
+use serde::Serialize;
 
 use crate::engine::{AssetId, ExecutionGraphMetadata, PrimitiveKind};
 use crate::stratergy_topology::StrategyClassification;
+
+/// Canonical user intent (coarse “what was this tx trying to do?”), computed once at L6.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Intent {
+    Transfer,
+    Swap,
+    Bridge,
+    ProvideLiquidity,
+    WithdrawLiquidity,
+    Borrow,
+    Repay,
+    PositionManage,
+    Extract,
+    Unknown,
+}
 
 /// Behavioral **strategy (intent)** axis inferred from primitive pattern + flow (Layer 6A).
 ///
 /// This is the user-facing “what was this transaction trying to do?” dimension in the
 /// `(strategy, funding, outcome)` model:
 ///
-/// - Strategy (intent): `SemanticStrategy` + `CoreStrategy` (from `narrative_types`) describe
+/// - Strategy (intent): `SemanticStrategy` (L6 scorer) + economic narrative (route/profit) describe
 ///   the behavioral and structural pattern (Arbitrage, Liquidation, FlashLoanArbitrage, etc.).
 /// - Funding (mechanism): `FundingStrategy` + `EconomicMeta.capital_source` describe how capital
 ///   was sourced (Flash, Own, Mixed) and whether it was borrowed.
@@ -165,4 +182,8 @@ pub struct SemanticClassification {
     pub economic_narrative: super::narrative_types::EconomicNarrative,
     /// Block fee recipient when joined from HyperSync header (MEV / proposer attribution).
     pub block_miner: Option<Address>,
+    /// Final canonical intent (L6); not re-derived in decision/API.
+    pub intent: Intent,
+    /// Confidence for [`Self::intent`] in \[0, 1\], from scorer tier and ambiguity.
+    pub intent_confidence: f64,
 }

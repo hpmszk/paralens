@@ -186,12 +186,14 @@ pub trait StrategyScorer: Sync {
         let score = raw_score.max(0);
         let cfg = self.config();
         let activation_strength = score - cfg.threshold as i32;
+        let eligible = matches!(semantic_gate, GateDecision::Allowed)
+            && score >= cfg.threshold as i32;
         StrategyScore {
             strategy: self.strategy(),
             score,
             threshold: cfg.threshold,
             activation_strength,
-            eligible: score >= cfg.threshold as i32,
+            eligible,
             tiebreak_rank: cfg.tiebreak_rank,
             gate_decision: semantic_gate,
             signal_details: signals,
@@ -215,7 +217,6 @@ pub fn score_all(ctx: &ScoringContext) -> StrategyResult {
             activation_strength: s.activation_strength,
         })
         .collect();
-
     let ranked_primary = activated
         .iter()
         .max_by(|a, b| {

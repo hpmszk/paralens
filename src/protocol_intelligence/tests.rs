@@ -248,7 +248,7 @@ mod tests {
             "receipt token pattern should trigger mint_burn_same_asset_initiator");
         assert!(!signals::is_true_flash_loan(&ctx),
             "receipt token round-trip should NOT be classified as true flash loan");
-        assert_eq!(signals::capital_source(&ctx), signals::CapitalSource::Own,
+        assert_eq!(signals::capital_source(&ctx), crate::CapitalSourceKind::Own,
             "receipt token pattern should classify as Own capital");
     }
 

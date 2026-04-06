@@ -10,13 +10,7 @@ use alloy_primitives::{Address, I256, U256};
 use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
 use crate::stratergy_topology::StructuralRegime;
 
-/// Capital funding architecture detected from flow topology.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum CapitalSource {
-    Flash,
-    Own,
-    Mixed,
-}
+use super::types::CapitalSourceKind;
 
 /// Layer 6.5 deterministic semantic evidence used to separate lookalike patterns.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -317,6 +311,14 @@ fn has_lender_paired_flash_transfer(
             if borrowed == U256::ZERO {
                 return false;
             }
+            let repay_match = repays
+                .get(&(lender, asset))
+                .filter(|(repaid, repay_idx)| *repaid >= borrowed && *repay_idx > borrow_idx);
+            let (_, repay_idx) = match repay_match {
+                Some(v) => *v,
+                None => return false,
+            };
+
             let lender_in_flow = flow
                 .per_address_asset
                 .iter()
@@ -327,14 +329,15 @@ fn has_lender_paired_flash_transfer(
                     .iter()
                     .filter(|((a, _), _)| *a == lender)
                     .all(|(_, e)| e.net == I256::ZERO);
+
             if is_router {
-                return false;
+                // Net-zero addresses could be routers OR vault-based flash providers
+                // (e.g. Balancer vault). Distinguish by execution gap: flash loans have
+                // significant activity between borrow and repay, while adjacent routing
+                // transfers are nearly consecutive.
+                return repay_idx > borrow_idx + 1;
             }
-            repays
-                .get(&(lender, asset))
-                .map_or(false, |(repaid, repay_idx)| {
-                    *repaid >= borrowed && *repay_idx > borrow_idx
-                })
+            true
         })
 }
 
@@ -630,11 +633,11 @@ pub fn is_true_flash_loan(ctx: &ScoringContext) -> bool {
 /// Detect capital source from flash loan evidence.
 /// Flash = true flash loan detected (lender-paired borrow→repay).
 /// Own = no flash loan evidence (own capital deployed).
-pub fn capital_source(ctx: &ScoringContext) -> CapitalSource {
+pub fn capital_source(ctx: &ScoringContext) -> CapitalSourceKind {
     if is_true_flash_loan(ctx) {
-        CapitalSource::Flash
+        CapitalSourceKind::Flash
     } else {
-        CapitalSource::Own
+        CapitalSourceKind::Own
     }
 }
 
@@ -785,7 +788,7 @@ mod tests {
         )];
         let flow = make_flow(vec![]);
         let ctx = simple_ctx(&flow, &prims, &transfers, user);
-        assert_eq!(capital_source(&ctx), CapitalSource::Flash);
+        assert_eq!(capital_source(&ctx), CapitalSourceKind::Flash);
     }
 
     #[test]
@@ -800,7 +803,7 @@ mod tests {
         )];
         let flow = make_flow(vec![]);
         let ctx = simple_ctx(&flow, &prims, &[], user);
-        assert_eq!(capital_source(&ctx), CapitalSource::Own);
+        assert_eq!(capital_source(&ctx), CapitalSourceKind::Own);
     }
 
     #[test]
@@ -813,7 +816,7 @@ mod tests {
         )];
         let flow = make_flow(vec![]);
         let ctx = simple_ctx(&flow, &prims, &[], addr(1));
-        assert_eq!(capital_source(&ctx), CapitalSource::Own);
+        assert_eq!(capital_source(&ctx), CapitalSourceKind::Own);
     }
 
     #[test]
