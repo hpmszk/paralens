@@ -16,15 +16,15 @@ use hypersync_client::{Client, QueryResponse, StreamConfig};
 use hypersync_format::Quantity;
 use paralens::{
     build_decision_api_response, build_decision_view,
-    classify_transaction,
     ingest::{bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response},
     pnl::compute_pnl,
     pnl::derived::compute_derived,
     protocol_intelligence::ProtocolIntelligence,
     query::wallet_enrichment_query,
+    recompute_intent_with_context,
     run_with_semantic,
     DecisionApiResponse, DecisionCalibrationConfig, JsonProtocolRegistry, LayeredPriceResolver,
-    PriceProvider, ProtocolRegistry, TxContext,
+    PriceProvider, ProtocolRegistry,
 };
 use serde::Serialize;
 use std::collections::{BTreeMap, HashSet};
@@ -762,21 +762,14 @@ async fn process_one_tx(
         }
     };
 
-    let is_contract_creation = raw.to.is_none();
     let block_number_u64 = raw.block_number;
     let tx_action = paralens::detect_protocol_action(&raw);
 
     let t_sem = Instant::now();
     let pipeline_join = tokio::task::spawn_blocking(move || {
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            let (outcome, gas, _mov, transfers, flow, primitives, semantic) =
+            let (outcome, gas, _mov, transfers, flow, primitives, semantic, class) =
                 run_with_semantic(raw, None);
-            let class = classify_transaction(TxContext {
-                transfers: &transfers,
-                primitives: &primitives,
-                deltas: &flow,
-                is_contract_creation,
-            });
             (outcome, gas, transfers, flow, primitives, semantic, class)
         }))
     })
@@ -846,12 +839,22 @@ async fn process_one_tx(
         None
     };
 
+    let semantic = recompute_intent_with_context(
+        semantic,
+        Some(registry.as_ref() as &dyn ProtocolRegistry),
+        &transfers,
+        &flow,
+        &primitives,
+        pnl.as_ref(),
+    );
+
     let derived = pnl
         .as_ref()
         .map(|p| compute_derived(p, &semantic, &gas, &outcome));
     let calibration = DecisionCalibrationConfig::from_env();
     let reg_ref: &dyn ProtocolRegistry = registry.as_ref();
     let decision_view = build_decision_view(
+        &class,
         &semantic,
         derived.as_ref(),
         pnl.as_ref(),
