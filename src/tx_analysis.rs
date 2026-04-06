@@ -1,0 +1,169 @@
+//! Canonical assembled view of a processed transaction (Phase 5).
+//!
+//! This module performs **pure data assembly** only: it slots existing L6/L7 outputs into one
+//! struct. It does not classify, score, or price. The shape follows the `TxAnalysis` direction in
+//! `issues/5.md`; fields still use today's `SemanticClassification` / `TransactionClass` types until
+//! those are narrowed in later phases.
+
+use alloy_primitives::{Address, B256};
+
+use crate::engine::{ExecutionOutcome, RawTransaction};
+use crate::pnl::TransactionPnL;
+use crate::semantic::SemanticClassification;
+use crate::stratergy_topology::TransactionClass;
+
+/// Identity and block context for a transaction.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TxIdentity {
+    pub tx_hash: B256,
+    pub block_number: u64,
+    pub initiator: Address,
+    /// Set when the ingest path provides chain id (e.g. future `RawTransaction` field).
+    pub chain_id: Option<u64>,
+    /// Wall-clock block time when known from L7 pricing metadata.
+    pub block_timestamp: Option<u64>,
+}
+
+/// Single bundle passed toward decision and API layers.
+#[derive(Clone, Debug)]
+pub struct TxAnalysis {
+    pub identity: TxIdentity,
+    pub outcome: ExecutionOutcome,
+    pub tx_class: TransactionClass,
+    pub semantic: SemanticClassification,
+    /// Present after the async L7 path; `None` for L6-only assembly.
+    pub pnl: Option<TransactionPnL>,
+}
+
+impl TxAnalysis {
+    /// Build from raw tx + pipeline outputs. No logic beyond copying fields.
+    ///
+    /// `block_timestamp` is taken from `pnl` when it is non-zero.
+    pub fn assemble(
+        raw: &RawTransaction,
+        outcome: &ExecutionOutcome,
+        tx_class: &TransactionClass,
+        semantic: &SemanticClassification,
+        pnl: Option<&TransactionPnL>,
+    ) -> Self {
+        let block_timestamp = pnl
+            .map(|p| p.block_timestamp)
+            .filter(|&t| t != 0);
+        Self {
+            identity: TxIdentity {
+                tx_hash: raw.hash,
+                block_number: raw.block_number,
+                initiator: raw.from,
+                chain_id: None,
+                block_timestamp,
+            },
+            outcome: outcome.clone(),
+            tx_class: tx_class.clone(),
+            semantic: semantic.clone(),
+            pnl: pnl.cloned(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::PrimitiveKind;
+    use crate::semantic::{
+        EconomicMeta, EconomicSummary, Intent, SemanticClassification, StrategyResult,
+    };
+    use crate::{
+        ClassificationConfidence, CompositeComplexity, ExecutionGraphMetadata, StrategyClassification,
+        StructuralRegime, SupplyEffect, TopologyKind,
+    };
+    use alloy_primitives::Address;
+
+    #[test]
+    fn assemble_round_trip_identity() {
+        let raw = RawTransaction {
+            hash: B256::from([7u8; 32]),
+            block_number: 12_345,
+            tx_index: 0,
+            from: Address::from([1u8; 20]),
+            to: None,
+            value: alloy_primitives::U256::ZERO,
+            gas_used: alloy_primitives::U256::ZERO,
+            effective_gas_price: alloy_primitives::U256::ZERO,
+            base_fee: None,
+            miner: None,
+            status: 1,
+            logs: vec![],
+            traces: vec![],
+        };
+        let outcome = ExecutionOutcome::Success {
+            gas_used: alloy_primitives::U256::ZERO,
+        };
+        let tx_class = TransactionClass::SystemOperation(
+            crate::SystemOperationKind::EmptyCall,
+        );
+        let semantic = SemanticClassification {
+            primitive: PrimitiveKind::Unclassified,
+            initiator: raw.from,
+            semantic_strategy: None,
+            structural_profile: StrategyClassification {
+                topology: TopologyKind::PureTransfer,
+                outcome: crate::OutcomeKind::Neutral,
+                supply: SupplyEffect::None,
+                regime: StructuralRegime::General,
+            },
+            execution_graph: ExecutionGraphMetadata {
+                component_count: 0,
+                largest_component_size: 0,
+                has_cycle: false,
+                relay_like_addresses: vec![],
+            },
+            strategy_result: StrategyResult {
+                label: None,
+                primary: None,
+                activated: vec![],
+                all_scores: vec![],
+                evidence_breakdown: vec![],
+                composite: false,
+                composite_complexity: CompositeComplexity::None,
+                hybrid: false,
+                ambiguous: false,
+                confidence: ClassificationConfidence::High,
+                ambiguity_reasons: vec![],
+            },
+            decision_confidence: ClassificationConfidence::High,
+            decision_ambiguous: false,
+            decision_ambiguity_reasons: vec![],
+            economic_meta: EconomicMeta {
+                capital_source: crate::CapitalSourceKind::Own,
+                debt_lifecycle: crate::DebtLifecycle::None,
+                market_interaction: crate::MarketInteraction::None,
+                liquidity_interaction: crate::LiquidityInteraction::None,
+            },
+            counterparty_addresses: vec![],
+            economic_summary: EconomicSummary::default(),
+            economic_narrative: crate::EconomicNarrative {
+                strategy: crate::StrategyDimensions {
+                    funding_strategy: crate::FundingStrategy::None,
+                    capital_model: crate::CapitalModel {
+                        borrowed_capital: false,
+                        external_capital_required: false,
+                        atomic_closure: false,
+                    },
+                    supply_effect: crate::NarrativeSupplyEffect::None,
+                },
+                route: vec![],
+                profit: vec![],
+                liquidation_shaped: false,
+            },
+            block_miner: None,
+            intent: Intent::Unknown,
+            intent_confidence: 0.0,
+        };
+        let a = TxAnalysis::assemble(&raw, &outcome, &tx_class, &semantic, None);
+        assert_eq!(a.identity.tx_hash, raw.hash);
+        assert_eq!(a.identity.block_number, 12_345);
+        assert_eq!(a.identity.initiator, raw.from);
+        assert!(a.pnl.is_none());
+        assert_eq!(a.semantic.intent, Intent::Unknown);
+    }
+}

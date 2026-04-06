@@ -560,7 +560,8 @@ async fn main() -> anyhow::Result<()> {
         if let Some(ref rpc_url) = eth_rpc_url {
             let resolver = paralens::LayeredPriceResolver::new(rpc_url);
             let t0 = Instant::now();
-            let (o, g, m, t, f, p, s, c, pnl) = run_with_pnl(raw, None, &resolver).await;
+            let (o, g, m, t, f, p, s, c, pnl, _analysis) =
+                run_with_pnl(raw, None, &resolver).await;
             if timings_enabled {
                 steps.push(TimingStep {
                     name: "run_with_pnl_L0_L7_compute".to_string(),

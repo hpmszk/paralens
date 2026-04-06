@@ -16,12 +16,14 @@ pub mod registry;
 pub mod registry_intent;
 pub mod semantic;
 pub mod stratergy_topology;
+pub mod tx_analysis;
 
 pub use stratergy_topology::{
     classify as classify_strategy, classify_system, classify_transaction, compute_metadata,
     is_system_operation, OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime,
     SupplyEffect, SystemOperationKind, TopologyKind, TransactionClass, TransactionMetadata, TxContext,
 };
+pub use tx_analysis::{TxAnalysis, TxIdentity};
 
 pub use engine::{
     classification_hash, detect_all, raw_transaction_from_hypersync,
@@ -143,6 +145,41 @@ pub fn run_with_semantic(
     )
 }
 
+/// Same as [`run_with_semantic`], plus a bundled [`TxAnalysis`] for the decision/API track (Phase 5).
+///
+/// The analysis clones semantic state once into the bundle; returned `SemanticClassification` is
+/// unchanged so existing call sites keep working.
+pub fn run_with_tx_analysis(
+    raw: RawTransaction,
+    config: Option<&EngineConfig>,
+) -> (
+    ExecutionOutcome,
+    GasAccounting,
+    Vec<Movement>,
+    Vec<Transfer>,
+    FlowState,
+    Vec<Primitive>,
+    SemanticClassification,
+    TransactionClass,
+    TxAnalysis,
+) {
+    let raw_id = raw.clone();
+    let (outcome, gas, movements, transfers, flow, primitives, semantic, tx_class) =
+        run_with_semantic(raw, config);
+    let analysis = TxAnalysis::assemble(&raw_id, &outcome, &tx_class, &semantic, None);
+    (
+        outcome,
+        gas,
+        movements,
+        transfers,
+        flow,
+        primitives,
+        semantic,
+        tx_class,
+        analysis,
+    )
+}
+
 pub use pnl::{
     compute_execution_quality_async, AssetPnL, ConfidenceTier, ExecutionQuality,
     LayeredPriceResolver, PriceError, PriceProvider, PriceQuote, PriceSource, TransactionPnL,
@@ -193,7 +230,9 @@ pub async fn run_with_pnl(
     SemanticClassification,
     TransactionClass,
     TransactionPnL,
+    TxAnalysis,
 ) {
+    let raw_id = raw.clone();
     let block_number = raw.block_number;
     let (outcome, gas, movements, transfers, flow, primitives, semantic, tx_class) =
         run_with_semantic(raw, config);
@@ -207,6 +246,7 @@ pub async fn run_with_pnl(
         price_provider,
     )
     .await;
+    let analysis = TxAnalysis::assemble(&raw_id, &outcome, &tx_class, &semantic, Some(&pnl));
     (
         outcome,
         gas,
@@ -217,5 +257,6 @@ pub async fn run_with_pnl(
         semantic,
         tx_class,
         pnl,
+        analysis,
     )
 }
