@@ -2,10 +2,10 @@ use crate::pnl::derived::DerivedMetrics;
 use crate::pnl::types::TransactionPnL;
 
 use super::calibration::DecisionCalibrationConfig;
-use super::types::{EconomicVerdict, EdgeClass, FailureMode, FlowPattern, TxScores};
+use super::types::{EconomicVerdict, EdgeClass, FailureMode, TxScores};
 
 pub fn compute_economic_verdict(
-    flow_pattern: FlowPattern,
+    capital_cycle: bool,
     derived: Option<&DerivedMetrics>,
     pnl: Option<&TransactionPnL>,
     scores: &TxScores,
@@ -37,7 +37,7 @@ pub fn compute_economic_verdict(
         evidence.push("valuation_warning:execution_pnl_capped".to_string());
     }
 
-    let no_edge = matches!(flow_pattern, FlowPattern::RoundTrip)
+    let no_edge = capital_cycle
         && net_after_costs <= 0.0
         && alpha_strength < calibration.edge_alpha_min;
     if no_edge {
