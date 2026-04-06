@@ -1,4 +1,4 @@
-//! Regression: arbitrage_sample.csv — expect Arbitrage core strategy.
+//! Regression: arbitrage_sample.csv — expect Arbitrage semantic / narrative shape.
 
 use std::path::PathBuf;
 
@@ -29,13 +29,13 @@ fn arbitrage_benchmark_regression() {
             Some(r) => r,
             None => continue,
         };
-        let (semantic, core, funding) = run_engine(raw);
+        let (semantic, shape, funding) = run_engine(raw);
         assert!(
-            expected.matches(semantic, core, &funding),
-            "tx {}: semantic={:?} core={:?} funding={}; expected arbitrage",
+            expected.matches(semantic, &shape, &funding),
+            "tx {}: semantic={:?} narrative_shape={} funding={}; expected arbitrage",
             hash,
             semantic,
-            core,
+            shape,
             funding
         );
     }

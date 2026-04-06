@@ -15,10 +15,10 @@ use paralens::{
     },
 };
 use paralens::{
-    CapitalModel, ClassificationConfidence, CompositeComplexity, CoreStrategy,
-    ExecutionGraphMetadata, FundingStrategy, NarrativeSupplyEffect, OutcomeKind, PrimitiveKind,
-    StrategyClassification, StrategyResult, StructuralRegime, SupplyEffect, TopologyKind,
-    TransactionClass,
+    CapitalModel, ClassificationConfidence, CompositeComplexity, ExecutionGraphMetadata,
+    FundingStrategy, Intent, NarrativeSupplyEffect, OutcomeKind,
+    PrimitiveKind, StrategyClassification, StrategyResult, StructuralRegime, SupplyEffect,
+    TopologyKind, TransactionClass,
 };
 
 fn dummy_semantic_simple() -> SemanticClassification {
@@ -65,7 +65,6 @@ fn dummy_semantic_simple() -> SemanticClassification {
         economic_summary: EconomicSummary::default(),
         economic_narrative: EconomicNarrative {
             strategy: StrategyDimensions {
-                core_strategy: CoreStrategy::TransferOnly,
                 funding_strategy: FundingStrategy::None,
                 capital_model: CapitalModel {
                     borrowed_capital: false,
@@ -76,8 +75,11 @@ fn dummy_semantic_simple() -> SemanticClassification {
             },
             route: vec![],
             profit: vec![],
+            liquidation_shaped: false,
         },
         block_miner: None,
+        intent: Intent::Transfer,
+        intent_confidence: 0.95,
     }
 }
 

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use paralens::engine::RawTransaction;
-use paralens::{run_with_semantic, CoreStrategy, FundingStrategy, SemanticStrategy};
+use paralens::{run_with_semantic, FundingStrategy, SemanticClassification, SemanticStrategy};
 
 use crate::replay_fixture::load_replay_txs;
 
@@ -15,6 +15,30 @@ pub fn normalize_hash(h: &str) -> String {
         format!("0x{}", h.to_lowercase())
     } else {
         format!("0x{}", h)
+    }
+}
+
+/// Approximate legacy `core_strategy` / narrative shape for benchmark manifests.
+pub fn narrative_shape_label(semantic: &SemanticClassification) -> String {
+    let en = &semantic.economic_narrative;
+    if en.liquidation_shaped {
+        "Liquidation".to_string()
+    } else if !en.profit.is_empty() {
+        "Arbitrage".to_string()
+    } else if !en.route.is_empty() {
+        "Swap".to_string()
+    } else {
+        match semantic.structural_profile.topology {
+            paralens::TopologyKind::SingleExchange | paralens::TopologyKind::MultiExchange => {
+                "Swap".to_string()
+            }
+            paralens::TopologyKind::PureTransfer | paralens::TopologyKind::MultiTransfer => {
+                "TransferOnly".to_string()
+            }
+            paralens::TopologyKind::RoundTrip | paralens::TopologyKind::Complex => {
+                "MultiHopTrade".to_string()
+            }
+        }
     }
 }
 
@@ -53,11 +77,11 @@ pub fn replay_map(path_override: Option<&Path>) -> HashMap<String, RawTransactio
         .collect()
 }
 
-/// Run engine on one raw tx; return (semantic_strategy, core_strategy, funding).
-pub fn run_engine(raw: &RawTransaction) -> (Option<SemanticStrategy>, CoreStrategy, String) {
-    let (_outcome, _gas, _movements, _transfers, _flow, _primitives, semantic) =
+/// Run engine on one raw tx; return (semantic_strategy, narrative_shape, funding).
+pub fn run_engine(raw: &RawTransaction) -> (Option<SemanticStrategy>, String, String) {
+    let (_outcome, _gas, _movements, _transfers, _flow, _primitives, semantic, _) =
         run_with_semantic(raw.clone(), None);
-    let core = semantic.economic_narrative.strategy.core_strategy;
+    let shape = narrative_shape_label(&semantic);
     let funding = match &semantic.economic_narrative.strategy.funding_strategy {
         FundingStrategy::None => "None",
         FundingStrategy::FlashLoan { .. } => "FlashLoan",
@@ -65,7 +89,7 @@ pub fn run_engine(raw: &RawTransaction) -> (Option<SemanticStrategy>, CoreStrate
         FundingStrategy::Mixed => "Mixed",
     }
     .to_string();
-    (semantic.semantic_strategy, core, funding)
+    (semantic.semantic_strategy, shape, funding)
 }
 
 /// Expected semantics for a benchmark category (by file name).
@@ -73,8 +97,8 @@ pub fn run_engine(raw: &RawTransaction) -> (Option<SemanticStrategy>, CoreStrate
 pub struct ExpectedSemantics {
     /// Allowed semantic strategies (any match passes).
     pub semantic_strategies: Vec<SemanticStrategy>,
-    /// Allowed core strategies (any match passes).
-    pub core_strategies: Vec<CoreStrategy>,
+    /// Allowed narrative shape labels (see [`narrative_shape_label`]).
+    pub narrative_shapes: Vec<&'static str>,
     /// If true, funding must be FlashLoan.
     pub funding_flash_loan: bool,
 }
@@ -88,7 +112,7 @@ impl ExpectedSemantics {
                 SemanticStrategy::FlashLoanLeverage,
                 SemanticStrategy::Arbitrage,
             ],
-            core_strategies: vec![CoreStrategy::Arbitrage],
+            narrative_shapes: vec!["Arbitrage"],
             funding_flash_loan: true,
         }
     }
@@ -99,7 +123,7 @@ impl ExpectedSemantics {
                 SemanticStrategy::Arbitrage,
                 SemanticStrategy::FlashLoanArbitrage,
             ],
-            core_strategies: vec![CoreStrategy::Arbitrage],
+            narrative_shapes: vec!["Arbitrage"],
             funding_flash_loan: false,
         }
     }
@@ -107,7 +131,7 @@ impl ExpectedSemantics {
     pub fn simple_swap() -> Self {
         Self {
             semantic_strategies: vec![SemanticStrategy::SpotTrade],
-            core_strategies: vec![CoreStrategy::Swap],
+            narrative_shapes: vec!["Swap"],
             funding_flash_loan: false,
         }
     }
@@ -115,7 +139,7 @@ impl ExpectedSemantics {
     pub fn multihop_swap() -> Self {
         Self {
             semantic_strategies: vec![SemanticStrategy::SpotTrade], // or MultiHop if we add
-            core_strategies: vec![CoreStrategy::MultiHopTrade, CoreStrategy::Swap],
+            narrative_shapes: vec!["MultiHopTrade", "Swap"],
             funding_flash_loan: false,
         }
     }
@@ -126,7 +150,7 @@ impl ExpectedSemantics {
                 SemanticStrategy::LiquidityProvision,
                 SemanticStrategy::LiquidityRemoval,
             ],
-            core_strategies: vec![], // narrative may not map LP to a CoreStrategy
+            narrative_shapes: vec![], // LP narrative shape varies; rely on semantic
             funding_flash_loan: false,
         }
     }
@@ -137,23 +161,19 @@ impl ExpectedSemantics {
                 SemanticStrategy::Liquidation,
                 SemanticStrategy::FlashLoanLiquidation,
             ],
-            core_strategies: vec![CoreStrategy::Liquidation],
+            narrative_shapes: vec!["Liquidation"],
             funding_flash_loan: false,
         }
     }
 
-    pub fn matches(
-        &self,
-        semantic: Option<SemanticStrategy>,
-        core: CoreStrategy,
-        funding: &str,
-    ) -> bool {
+    pub fn matches(&self, semantic: Option<SemanticStrategy>, shape: &str, funding: &str) -> bool {
         let sem_ok = self.semantic_strategies.is_empty()
             || semantic
                 .map(|s| self.semantic_strategies.contains(&s))
                 .unwrap_or(false);
-        let core_ok = self.core_strategies.is_empty() || self.core_strategies.contains(&core);
+        let shape_ok =
+            self.narrative_shapes.is_empty() || self.narrative_shapes.contains(&shape);
         let fund_ok = !self.funding_flash_loan || funding == "FlashLoan";
-        sem_ok && core_ok && fund_ok
+        sem_ok && shape_ok && fund_ok
     }
 }
