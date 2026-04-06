@@ -5,6 +5,7 @@ use crate::protocol_intelligence::ProtocolIntelligence;
 use crate::registry::ProtocolRegistry;
 use crate::stratergy_topology::{SystemOperationKind, TransactionClass};
 use crate::SemanticClassification;
+use crate::TxAnalysis;
 
 use super::alpha::{compute_alpha_strength, compute_followability, compute_timing_edge};
 use super::calibration::DecisionCalibrationConfig;
@@ -93,6 +94,36 @@ pub fn build_decision_view(
         final_decision,
         observability,
     }
+}
+
+/// [`build_decision_view`] over a Phase-5 [`TxAnalysis`] bundle.
+///
+/// Flow / transfers / primitives are not used by the decision path today; callers may omit them
+/// from the bundle until `TxAnalysis` grows those fields.
+pub fn build_decision_view_from_analysis(
+    analysis: &TxAnalysis,
+    derived: Option<&DerivedMetrics>,
+    protocol_intel: &ProtocolIntelligence,
+    registry: &dyn ProtocolRegistry,
+    calibration: &DecisionCalibrationConfig,
+) -> TxDecisionView {
+    let empty_flow = FlowState {
+        per_address_asset: Default::default(),
+        flow_hash: [0u8; 32],
+        conservation_warnings: Vec::new(),
+    };
+    build_decision_view(
+        &analysis.tx_class,
+        &analysis.semantic,
+        derived,
+        analysis.pnl.as_ref(),
+        &empty_flow,
+        &[],
+        &[],
+        protocol_intel,
+        registry,
+        calibration,
+    )
 }
 
 fn system_operation_reason(kind: SystemOperationKind) -> String {
