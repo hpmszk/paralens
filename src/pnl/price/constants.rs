@@ -77,9 +77,14 @@ pub static LST_ETH: LazyLock<HashSet<Address>> = LazyLock::new(|| {
 pub static WRAPPED_PARITY: LazyLock<HashMap<Address, WrappedMapping>> = LazyLock::new(|| {
     let mut m = HashMap::new();
     m.insert(WETH, WrappedMapping::NativeEth);
-    // stETH treated as 1:1 ETH for MVP
+    // stETH treated as 1:1 ETH
     m.insert(
         address("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"),
+        WrappedMapping::NativeEth,
+    );
+    // wstETH (wrapped stETH) treated as 1:1 ETH
+    m.insert(
+        address("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"),
         WrappedMapping::NativeEth,
     );
     m

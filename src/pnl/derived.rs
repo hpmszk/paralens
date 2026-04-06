@@ -6,8 +6,7 @@
 use crate::engine::{AssetId, ExecutionOutcome, GasAccounting};
 use crate::pnl::types::{ConfidenceTier, TransactionPnL};
 use crate::{
-    CompositeComplexity, CoreStrategy, FundingStrategy, SemanticClassification, SemanticStrategy,
-    StrategyResult,
+    CompositeComplexity, FundingStrategy, SemanticClassification, SemanticStrategy, StrategyResult,
 };
 use std::fmt;
 
@@ -312,7 +311,7 @@ pub fn compute_derived(
         matches!(
             semantic.semantic_strategy,
             Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
-        ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Arbitrage)
+        ) || !narrative.profit.is_empty()
             || (eg.has_cycle && sr.ambiguous);
 
     // Any closed-cycle route (round trips, aggregators, arbitrage) can have near-zero
@@ -418,7 +417,7 @@ pub fn compute_derived(
         matches!(
             semantic.semantic_strategy,
             Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation)
-        ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Liquidation);
+        ) || narrative.liquidation_shaped;
     let is_failed_attempt = (is_arbitrage_like || is_liquidation_like)
         && matches!(
             execution_result,
@@ -520,7 +519,6 @@ mod tests {
             },
             economic_narrative: EconomicNarrative {
                 strategy: StrategyDimensions {
-                    core_strategy: CoreStrategy::Arbitrage,
                     funding_strategy: FundingStrategy::PreFunded,
                     capital_model: CapitalModel {
                         borrowed_capital: false,
@@ -537,8 +535,11 @@ mod tests {
                     asset: AssetId::NativeEth,
                     amount: I256::from_raw(U256::from(1u64)),
                 }],
+                liquidation_shaped: false,
             },
             block_miner: None,
+            intent: crate::Intent::Extract,
+            intent_confidence: 0.95,
         }
     }
 
