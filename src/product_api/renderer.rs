@@ -6,7 +6,7 @@ use crate::engine::{AssetId, ExecutionOutcome, FlowState, GasAccounting, Primiti
 use crate::pnl::derived::{compute_derived, ComplexityTier, DerivedMetrics};
 use crate::pnl::types::TransactionPnL;
 use crate::registry::ProtocolRegistry;
-use crate::semantic::{CoreStrategy, SemanticClassification, SemanticStrategy};
+use crate::semantic::{SemanticClassification, SemanticStrategy};
 use crate::stratergy_topology::TransactionClass;
 use crate::FundingStrategy;
 
@@ -92,16 +92,15 @@ fn resolve_tx_type(
 ) -> (TxType, ConfidenceTier) {
     let sr = &semantic.strategy_result;
     let narrative = &semantic.economic_narrative;
-    let core = narrative.strategy.core_strategy;
     let sem = semantic.semantic_strategy;
 
     // Contradiction guardrail: if semantic and narrative disagree materially, downgrade.
-    let narrative_arb = core == CoreStrategy::Arbitrage;
+    let narrative_arb = !narrative.profit.is_empty();
     let semantic_arb = matches!(
         sem,
         Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
     );
-    let narrative_liq = core == CoreStrategy::Liquidation;
+    let narrative_liq = narrative.liquidation_shaped;
     let semantic_liq = matches!(
         sem,
         Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation)
@@ -125,17 +124,14 @@ fn resolve_tx_type(
         sem
     } else {
         sem.or_else(|| {
-            // Fallback from narrative core
-            match core {
-                CoreStrategy::Arbitrage => Some(SemanticStrategy::Arbitrage),
-                CoreStrategy::Swap | CoreStrategy::MultiHopTrade => {
-                    Some(SemanticStrategy::SpotTrade)
-                }
-                CoreStrategy::Liquidation => Some(SemanticStrategy::Liquidation),
-                CoreStrategy::BorrowOnly => Some(SemanticStrategy::Borrow),
-                CoreStrategy::RepayOnly => Some(SemanticStrategy::Repay),
-                CoreStrategy::TransferOnly => Some(SemanticStrategy::OneSidedOutflow),
-                CoreStrategy::Unknown => None,
+            if narrative_liq {
+                Some(SemanticStrategy::Liquidation)
+            } else if narrative_arb {
+                Some(SemanticStrategy::Arbitrage)
+            } else if !narrative.route.is_empty() {
+                Some(SemanticStrategy::SpotTrade)
+            } else {
+                None
             }
         })
     };
@@ -157,11 +153,11 @@ fn resolve_tx_type(
         | Some(SemanticStrategy::FlashLoanLeverage) => TxType::Strategy,
         Some(SemanticStrategy::OneSidedOutflow) => TxType::Transfer,
         None => {
-            if core == CoreStrategy::TransferOnly || transfers_only(semantic) {
+            if transfers_only(semantic) {
                 TxType::Transfer
-            } else if core == CoreStrategy::Swap || core == CoreStrategy::MultiHopTrade {
+            } else if !narrative.route.is_empty() {
                 TxType::Swap
-            } else if core == CoreStrategy::Arbitrage {
+            } else if narrative_arb {
                 TxType::Strategy
             } else {
                 TxType::Transfer // safe fallback
@@ -184,18 +180,19 @@ fn transfers_only(semantic: &SemanticClassification) -> bool {
             .borrowed_capital
 }
 
-/// Resolve intent from type + flow.
-fn resolve_intent(
-    tx_type: TxType,
+/// Map L6 canonical [`crate::semantic::types::Intent`] to product vocabulary (no parallel resolution).
+fn product_intent_from_semantic(
     semantic: &SemanticClassification,
     transfers: &[Transfer],
 ) -> (Intent, IntentSource) {
+    use crate::Intent as L6Intent;
+
     let initiator = semantic.initiator;
     let has_outflow = transfers.iter().any(|t| t.from == initiator);
     let has_inflow = transfers.iter().any(|t| t.to == initiator);
 
-    match tx_type {
-        TxType::Transfer => {
+    match semantic.intent {
+        L6Intent::Transfer => {
             if has_outflow && !has_inflow {
                 (Intent::Send, IntentSource::User)
             } else if has_inflow && !has_outflow {
@@ -204,15 +201,16 @@ fn resolve_intent(
                 (Intent::Unknown, IntentSource::ContractInferred)
             }
         }
-        TxType::Swap => (Intent::Swap, IntentSource::ContractInferred),
-        TxType::Borrow => (Intent::Borrow, IntentSource::ContractInferred),
-        TxType::Repay => (Intent::Repay, IntentSource::ContractInferred),
-        TxType::Stake | TxType::AddLiquidity => (Intent::Deposit, IntentSource::ContractInferred),
-        TxType::Unstake | TxType::RemoveLiquidity => {
-            (Intent::Withdraw, IntentSource::ContractInferred)
+        L6Intent::Swap => (Intent::Swap, IntentSource::ContractInferred),
+        L6Intent::Bridge => (Intent::Bridge, IntentSource::ContractInferred),
+        L6Intent::ProvideLiquidity => (Intent::AddLiquidity, IntentSource::ContractInferred),
+        L6Intent::WithdrawLiquidity => (Intent::RemoveLiquidity, IntentSource::ContractInferred),
+        L6Intent::Borrow => (Intent::Borrow, IntentSource::ContractInferred),
+        L6Intent::Repay => (Intent::Repay, IntentSource::ContractInferred),
+        L6Intent::PositionManage | L6Intent::Extract => {
+            (Intent::ManagePosition, IntentSource::ContractInferred)
         }
-        TxType::Strategy => (Intent::ManagePosition, IntentSource::ContractInferred),
-        _ => (Intent::Unknown, IntentSource::ContractInferred),
+        L6Intent::Unknown => (Intent::Unknown, IntentSource::ContractInferred),
     }
 }
 
@@ -531,8 +529,7 @@ pub fn build_product_response(
 
     // Tier override: if the narrative/derived says arbitrage-like, force Tier4.
     // This prevents “cycle/arbitrage” transactions from being rendered as Tier3 swaps.
-    let narrative_core = semantic.economic_narrative.strategy.core_strategy;
-    let arbitrage_like = matches!(narrative_core, CoreStrategy::Arbitrage)
+    let arbitrage_like = !semantic.economic_narrative.profit.is_empty()
         || derived.as_ref().is_some_and(|d| d.is_arbitrage_like);
     if arbitrage_like {
         product_tier_num = 4;
@@ -540,7 +537,7 @@ pub fn build_product_response(
     }
 
     let (mut tx_type, intent_confidence) = resolve_tx_type(semantic, derived.as_ref());
-    let (mut intent, mut intent_source) = resolve_intent(tx_type, semantic, transfers);
+    let (mut intent, mut intent_source) = product_intent_from_semantic(semantic, transfers);
 
     // Guardrail: Tier4 is always a strategy surface (avoid type=swap with Tier4 details).
     if product_tier_num == 4 {
@@ -888,19 +885,18 @@ fn build_tier_details(
                 })
                 .collect();
 
-            let strategy_label = match (
-                semantic.semantic_strategy,
-                semantic.economic_narrative.strategy.core_strategy,
-            ) {
-                (Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage), _)
-                | (_, CoreStrategy::Arbitrage) => "arbitrage",
-                (
-                    Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation),
-                    _,
-                )
-                | (_, CoreStrategy::Liquidation) => "liquidation",
-                (Some(SemanticStrategy::FlashLoanLeverage), _) => "flashloan_leverage",
-                (Some(SemanticStrategy::LeverageLoop), _) => "leverage_loop",
+            let en = &semantic.economic_narrative;
+            let strategy_label = match semantic.semantic_strategy {
+                Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage) => {
+                    "arbitrage"
+                }
+                Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation) => {
+                    "liquidation"
+                }
+                _ if !en.profit.is_empty() => "arbitrage",
+                _ if en.liquidation_shaped => "liquidation",
+                Some(SemanticStrategy::FlashLoanLeverage) => "flashloan_leverage",
+                Some(SemanticStrategy::LeverageLoop) => "leverage_loop",
                 _ => "strategy",
             };
 
