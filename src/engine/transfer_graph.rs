@@ -7,18 +7,7 @@ use ahash::AHashMap;
 
 use alloy_primitives::Address;
 
-use crate::engine::reconstruction::AssetId;
 use crate::engine::transfers::Transfer;
-
-/// Directed edge: from, to, transfer index, asset, amount (for reference).
-#[derive(Clone, Debug)]
-pub struct TransferEdge {
-    pub from: Address,
-    pub to: Address,
-    pub transfer_index: usize,
-    pub asset: AssetId,
-    pub amount: alloy_primitives::U256,
-}
 
 /// Graph view of transfers: nodes are addresses, edges reference transfer indices.
 #[derive(Clone, Debug)]
@@ -148,6 +137,7 @@ impl<'a> TransferGraph<'a> {
 mod tests {
     use super::*;
     use crate::engine::hash::movement_id;
+    use crate::engine::reconstruction::AssetId;
     use alloy_primitives::{B256, U256};
 
     fn addr(id: u8) -> Address {

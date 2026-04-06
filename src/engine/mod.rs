@@ -37,7 +37,7 @@ pub use asset_sort::AssetSortKey;
 pub use reconstruction::{
     reconstruct_movements, reconstruct_movements_attempted, AssetId, Movement, MovementOrigin,
 };
-pub use transfer_graph::{ExecutionGraphMetadata, TransferEdge, TransferGraph};
+pub use transfer_graph::{ExecutionGraphMetadata, TransferGraph};
 pub use transfers::{movements_to_transfers, Transfer};
 
 const TX_STATUS_SUCCESS: u8 = 1;
