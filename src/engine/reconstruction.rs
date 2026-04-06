@@ -33,7 +33,6 @@ pub enum MovementOrigin {
     Erc20TransferLog,
     Erc721TransferLog,
     Erc1155TransferLog,
-    GasBurn,
 }
 
 #[derive(Clone, Debug)]
