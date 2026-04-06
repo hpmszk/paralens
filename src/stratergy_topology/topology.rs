@@ -101,7 +101,7 @@ fn is_pure_transfer(context: &StrategyContext) -> bool {
 /// Detection order: 0) empty flow → Complex; 1) RoundTrip 2) MultiExchange 3) SingleExchange 4) PureTransfer / MultiTransfer 5) Complex.
 pub fn detect_topology(context: &StrategyContext) -> TopologyKind {
     if context.deltas.per_address_asset.is_empty() {
-        // move this to a meaningfull topologykind - empty/reverted: no flow at all
+        //Todo move this to a meaningfull topologykind - empty/reverted: no flow at all
         return TopologyKind::Complex;
     }
     if has_round_trip(&context.primitives) {
