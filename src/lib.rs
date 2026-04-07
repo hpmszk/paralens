@@ -166,7 +166,17 @@ pub fn run_with_tx_analysis(
     let raw_id = raw.clone();
     let (outcome, gas, movements, transfers, flow, primitives, semantic, tx_class) =
         run_with_semantic(raw, config);
-    let analysis = TxAnalysis::assemble(&raw_id, &outcome, &tx_class, &semantic, None);
+    let analysis = TxAnalysis::assemble(
+        &raw_id,
+        &outcome,
+        &gas,
+        &tx_class,
+        &semantic,
+        None,
+        &flow,
+        &transfers,
+        &primitives,
+    );
     (
         outcome,
         gas,
@@ -188,8 +198,10 @@ pub use pnl::{
 
 pub use api_response::{build_response, TransactionIntelligenceResponse};
 pub use api_views::{
-    build_analyst_api_response, build_decision_api_response, build_evidence_api_response,
-    AnalystApiResponse, DecisionApiResponse, EvidenceApiResponse,
+    build_analyst_api_response, build_analyst_api_response_from_analysis,
+    build_decision_api_response, build_decision_api_response_from_analysis,
+    build_evidence_api_response, build_evidence_api_response_from_analysis, AnalystApiResponse,
+    DecisionApiResponse, EvidenceApiResponse,
 };
 pub use asset_metadata::{fetch_asset_metadata_for_response, AssetMetadata, AssetMetadataMap};
 pub use decision::{
@@ -247,7 +259,17 @@ pub async fn run_with_pnl(
         price_provider,
     )
     .await;
-    let analysis = TxAnalysis::assemble(&raw_id, &outcome, &tx_class, &semantic, Some(&pnl));
+    let analysis = TxAnalysis::assemble(
+        &raw_id,
+        &outcome,
+        &gas,
+        &tx_class,
+        &semantic,
+        Some(&pnl),
+        &flow,
+        &transfers,
+        &primitives,
+    );
     (
         outcome,
         gas,

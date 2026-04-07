@@ -15,7 +15,7 @@ use chrono::{SecondsFormat, Utc};
 use hypersync_client::{Client, QueryResponse, StreamConfig};
 use hypersync_format::Quantity;
 use paralens::{
-    build_decision_api_response, build_decision_view_from_analysis,
+    build_decision_api_response_from_analysis, build_decision_view_from_analysis,
     ingest::{bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response},
     pnl::compute_pnl,
     pnl::derived::compute_derived,
@@ -852,13 +852,17 @@ async fn process_one_tx(
     let analysis = TxAnalysis::assemble(
         &raw_for_analysis,
         &outcome,
+        &gas,
         &class,
         &semantic,
         pnl.as_ref(),
+        &flow,
+        &transfers,
+        &primitives,
     );
     let derived = pnl
         .as_ref()
-        .map(|p| compute_derived(p, &semantic, &gas, &outcome));
+        .map(|p| compute_derived(p, &analysis.semantic, &analysis.gas, &analysis.outcome));
     let calibration = DecisionCalibrationConfig::from_env();
     let reg_ref: &dyn ProtocolRegistry = registry.as_ref();
     let decision_view = build_decision_view_from_analysis(
@@ -868,17 +872,12 @@ async fn process_one_tx(
         reg_ref,
         &calibration,
     );
-    let decision = build_decision_api_response(
-        tx_hash.as_str(),
+    let decision = build_decision_api_response_from_analysis(
         "ethereum",
-        block_number_u64,
         block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
-        &outcome,
-        &semantic,
-        &class,
-        pnl.as_ref(),
         derived.as_ref(),
         &decision_view,
+        &analysis,
         reg_ref,
     );
 
