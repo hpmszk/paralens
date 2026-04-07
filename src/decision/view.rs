@@ -97,9 +97,6 @@ pub fn build_decision_view(
 }
 
 /// [`build_decision_view`] over a Phase-5 [`TxAnalysis`] bundle.
-///
-/// Flow / transfers / primitives are not used by the decision path today; callers may omit them
-/// from the bundle until `TxAnalysis` grows those fields.
 pub fn build_decision_view_from_analysis(
     analysis: &TxAnalysis,
     derived: Option<&DerivedMetrics>,
@@ -107,19 +104,14 @@ pub fn build_decision_view_from_analysis(
     registry: &dyn ProtocolRegistry,
     calibration: &DecisionCalibrationConfig,
 ) -> TxDecisionView {
-    let empty_flow = FlowState {
-        per_address_asset: Default::default(),
-        flow_hash: [0u8; 32],
-        conservation_warnings: Vec::new(),
-    };
     build_decision_view(
         &analysis.tx_class,
         &analysis.semantic,
         derived,
         analysis.pnl.as_ref(),
-        &empty_flow,
-        &[],
-        &[],
+        &analysis.flow,
+        &analysis.transfers,
+        &analysis.primitives,
         protocol_intel,
         registry,
         calibration,

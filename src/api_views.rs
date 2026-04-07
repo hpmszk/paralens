@@ -3,6 +3,7 @@ use serde::Serialize;
 
 use crate::decision::{ActionType, EdgeClass, FailureMode, TxDecisionView};
 use crate::engine::{AssetId, ExecutionOutcome, FlowState, GasAccounting, Primitive, Transfer};
+use crate::TxAnalysis;
 use crate::pnl::derived::DerivedMetrics;
 use crate::pnl::types::TransactionPnL;
 use crate::registry::ProtocolRegistry;
@@ -632,4 +633,63 @@ pub fn build_evidence_api_response(
             categories_hit,
         },
     }
+}
+
+/// [`build_decision_api_response`] with tx identity and pipeline slices read from [`TxAnalysis`].
+pub fn build_decision_api_response_from_analysis(
+    chain: &str,
+    block_timestamp: Option<u64>,
+    derived: Option<&DerivedMetrics>,
+    decision_view: &TxDecisionView,
+    analysis: &TxAnalysis,
+    registry: &dyn ProtocolRegistry,
+) -> DecisionApiResponse {
+    let tx_hash = format!("0x{}", hex::encode(analysis.identity.tx_hash.as_slice()));
+    build_decision_api_response(
+        &tx_hash,
+        chain,
+        analysis.identity.block_number,
+        block_timestamp.or_else(|| analysis.pnl.as_ref().map(|p| p.block_timestamp)),
+        &analysis.outcome,
+        &analysis.semantic,
+        &analysis.tx_class,
+        analysis.pnl.as_ref(),
+        derived,
+        decision_view,
+        registry,
+    )
+}
+
+/// [`build_analyst_api_response`] using flow / transfers / PnL from [`TxAnalysis`].
+pub fn build_analyst_api_response_from_analysis(
+    derived: Option<&DerivedMetrics>,
+    decision_view: &TxDecisionView,
+    execution_quality: Option<&crate::pnl::ExecutionQuality>,
+    analysis: &TxAnalysis,
+) -> AnalystApiResponse {
+    build_analyst_api_response(
+        &analysis.semantic,
+        &analysis.flow,
+        &analysis.transfers,
+        analysis.pnl.as_ref(),
+        derived,
+        decision_view,
+        execution_quality,
+    )
+}
+
+/// [`build_evidence_api_response`] using gas, transfers, primitives, flow, semantic, and PnL from [`TxAnalysis`].
+pub fn build_evidence_api_response_from_analysis(
+    analysis: &TxAnalysis,
+    registry: &dyn ProtocolRegistry,
+) -> EvidenceApiResponse {
+    build_evidence_api_response(
+        &analysis.gas,
+        &analysis.transfers,
+        &analysis.primitives,
+        &analysis.semantic,
+        &analysis.flow,
+        analysis.pnl.as_ref(),
+        registry,
+    )
 }

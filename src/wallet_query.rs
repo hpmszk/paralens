@@ -14,8 +14,8 @@
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    build_analyst_api_response, build_decision_api_response, build_decision_view_from_analysis,
-    build_evidence_api_response, ingest,
+    build_analyst_api_response_from_analysis, build_decision_api_response_from_analysis,
+    build_decision_view_from_analysis, build_evidence_api_response_from_analysis, ingest,
     query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
     DecisionCalibrationConfig, ExecutionOutcome, JsonProtocolRegistry, TxAnalysis,
 };
@@ -592,9 +592,13 @@ async fn main() -> anyhow::Result<()> {
     let analysis = TxAnalysis::assemble(
         &raw_for_analysis,
         &outcome,
+        &gas,
         &class,
         &semantic,
         pnl.as_ref(),
+        &flow,
+        &transfers,
+        &primitives,
     );
     let protocol_intel = paralens::ProtocolIntelligence::build(&flow, tx_action);
 
@@ -657,9 +661,9 @@ async fn main() -> anyhow::Result<()> {
 
     if view_debug {
         let t = Instant::now();
-        let derived = pnl
-            .as_ref()
-            .map(|p| paralens::pnl::derived::compute_derived(p, &semantic, &gas, &outcome));
+        let derived = pnl.as_ref().map(|p| {
+            paralens::pnl::derived::compute_derived(p, &analysis.semantic, &analysis.gas, &analysis.outcome)
+        });
         let calibration = DecisionCalibrationConfig::from_env();
         let decision_response = build_decision_view_from_analysis(
             &analysis,
@@ -668,37 +672,21 @@ async fn main() -> anyhow::Result<()> {
             reg_ref,
             &calibration,
         );
-        let decision_api = build_decision_api_response(
-            &tx_hash,
+        let decision_api = build_decision_api_response_from_analysis(
             "ethereum",
-            block_number,
             block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
-            &outcome,
-            &semantic,
-            &class,
-            pnl.as_ref(),
             derived.as_ref(),
             &decision_response,
+            &analysis,
             reg_ref,
         );
-        let analyst_api = build_analyst_api_response(
-            &semantic,
-            &flow,
-            &transfers,
-            pnl.as_ref(),
+        let analyst_api = build_analyst_api_response_from_analysis(
             derived.as_ref(),
             &decision_response,
             execution_quality.as_ref(),
+            &analysis,
         );
-        let evidence_api = build_evidence_api_response(
-            &gas,
-            &transfers,
-            &primitives,
-            &semantic,
-            &flow,
-            pnl.as_ref(),
-            reg_ref,
-        );
+        let evidence_api = build_evidence_api_response_from_analysis(&analysis, reg_ref);
         print_json_section("DECISION API (JSON)", &decision_api)?;
         print_json_section("ANALYST API (JSON)", &analyst_api)?;
         print_json_section("EVIDENCE API (JSON)", &evidence_api)?;
@@ -710,9 +698,9 @@ async fn main() -> anyhow::Result<()> {
         }
     } else if view_decision || view_default_or_product {
         let t = Instant::now();
-        let derived = pnl
-            .as_ref()
-            .map(|p| paralens::pnl::derived::compute_derived(p, &semantic, &gas, &outcome));
+        let derived = pnl.as_ref().map(|p| {
+            paralens::pnl::derived::compute_derived(p, &analysis.semantic, &analysis.gas, &analysis.outcome)
+        });
         let calibration = DecisionCalibrationConfig::from_env();
         //todo: optimize this into one
         let decision_response = build_decision_view_from_analysis(
@@ -722,17 +710,12 @@ async fn main() -> anyhow::Result<()> {
             reg_ref,
             &calibration,
         );
-        let api_response = build_decision_api_response(
-            &tx_hash,
+        let api_response = build_decision_api_response_from_analysis(
             "ethereum",
-            block_number,
             block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
-            &outcome,
-            &semantic,
-            &class,
-            pnl.as_ref(),
             derived.as_ref(),
             &decision_response,
+            &analysis,
             reg_ref,
         );
         println!("{}", serde_json::to_string_pretty(&api_response)?);
@@ -744,9 +727,9 @@ async fn main() -> anyhow::Result<()> {
         }
     } else if view_analyst {
         let t = Instant::now();
-        let derived = pnl
-            .as_ref()
-            .map(|p| paralens::pnl::derived::compute_derived(p, &semantic, &gas, &outcome));
+        let derived = pnl.as_ref().map(|p| {
+            paralens::pnl::derived::compute_derived(p, &analysis.semantic, &analysis.gas, &analysis.outcome)
+        });
         let calibration = DecisionCalibrationConfig::from_env();
         let decision_response = build_decision_view_from_analysis(
             &analysis,
@@ -755,14 +738,11 @@ async fn main() -> anyhow::Result<()> {
             reg_ref,
             &calibration,
         );
-        let analyst_response = build_analyst_api_response(
-            &semantic,
-            &flow,
-            &transfers,
-            pnl.as_ref(),
+        let analyst_response = build_analyst_api_response_from_analysis(
             derived.as_ref(),
             &decision_response,
             execution_quality.as_ref(),
+            &analysis,
         );
         println!("{}", serde_json::to_string_pretty(&analyst_response)?);
         if timings_enabled {
@@ -773,15 +753,7 @@ async fn main() -> anyhow::Result<()> {
         }
     } else if view_evidence {
         let t = Instant::now();
-        let evidence_response = build_evidence_api_response(
-            &gas,
-            &transfers,
-            &primitives,
-            &semantic,
-            &flow,
-            pnl.as_ref(),
-            reg_ref,
-        );
+        let evidence_response = build_evidence_api_response_from_analysis(&analysis, reg_ref);
         println!("{}", serde_json::to_string_pretty(&evidence_response)?);
         if timings_enabled {
             steps.push(TimingStep {

@@ -7,7 +7,9 @@
 
 use alloy_primitives::{Address, B256};
 
-use crate::engine::{ExecutionOutcome, RawTransaction};
+use crate::engine::{
+    ExecutionOutcome, FlowState, GasAccounting, Primitive, RawTransaction, Transfer,
+};
 use crate::pnl::TransactionPnL;
 use crate::semantic::SemanticClassification;
 use crate::stratergy_topology::TransactionClass;
@@ -29,10 +31,15 @@ pub struct TxIdentity {
 pub struct TxAnalysis {
     pub identity: TxIdentity,
     pub outcome: ExecutionOutcome,
+    /// L1 gas metadata (not part of value-flow); used by PnL, derived metrics, evidence API.
+    pub gas: GasAccounting,
     pub tx_class: TransactionClass,
     pub semantic: SemanticClassification,
     /// Present after the async L7 path; `None` for L6-only assembly.
     pub pnl: Option<TransactionPnL>,
+    pub flow: FlowState,
+    pub transfers: Vec<Transfer>,
+    pub primitives: Vec<Primitive>,
 }
 
 impl TxAnalysis {
@@ -42,9 +49,13 @@ impl TxAnalysis {
     pub fn assemble(
         raw: &RawTransaction,
         outcome: &ExecutionOutcome,
+        gas: &GasAccounting,
         tx_class: &TransactionClass,
         semantic: &SemanticClassification,
         pnl: Option<&TransactionPnL>,
+        flow: &FlowState,
+        transfers: &[Transfer],
+        primitives: &[Primitive],
     ) -> Self {
         let block_timestamp = pnl
             .map(|p| p.block_timestamp)
@@ -58,9 +69,13 @@ impl TxAnalysis {
                 block_timestamp,
             },
             outcome: outcome.clone(),
+            gas: gas.clone(),
             tx_class: tx_class.clone(),
             semantic: semantic.clone(),
             pnl: pnl.cloned(),
+            flow: flow.clone(),
+            transfers: transfers.to_vec(),
+            primitives: primitives.to_vec(),
         }
     }
 }
@@ -68,7 +83,7 @@ impl TxAnalysis {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine::PrimitiveKind;
+    use crate::engine::{FlowState, GasAccounting, PrimitiveKind};
     use crate::semantic::{
         EconomicMeta, EconomicSummary, Intent, SemanticClassification, StrategyResult,
     };
@@ -159,7 +174,22 @@ mod tests {
             intent: Intent::Unknown,
             intent_confidence: 0.0,
         };
-        let a = TxAnalysis::assemble(&raw, &outcome, &tx_class, &semantic, None);
+        let empty_flow = FlowState {
+            per_address_asset: Default::default(),
+            flow_hash: [0u8; 32],
+            conservation_warnings: Vec::new(),
+        };
+        let a = TxAnalysis::assemble(
+            &raw,
+            &outcome,
+            &GasAccounting::default(),
+            &tx_class,
+            &semantic,
+            None,
+            &empty_flow,
+            &[],
+            &[],
+        );
         assert_eq!(a.identity.tx_hash, raw.hash);
         assert_eq!(a.identity.block_number, 12_345);
         assert_eq!(a.identity.initiator, raw.from);
