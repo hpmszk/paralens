@@ -1,8 +1,8 @@
 //! Paralens: deterministic L1–L6 value-flow and semantic engine,
 //! with optional L7 valuation & PnL.
 
+pub mod api;
 pub mod api_response;
-pub mod api_views;
 pub mod asset_metadata;
 pub mod block_context;
 pub mod decision;
@@ -197,11 +197,12 @@ pub use pnl::{
 };
 
 pub use api_response::{build_response, TransactionIntelligenceResponse};
-pub use api_views::{
-    build_analyst_api_response, build_analyst_api_response_from_analysis,
-    build_decision_api_response, build_decision_api_response_from_analysis,
-    build_evidence_api_response, build_evidence_api_response_from_analysis, AnalystApiResponse,
-    DecisionApiResponse, EvidenceApiResponse,
+pub use api::{
+    all_decision_signals, serialize_analytics, serialize_decision, serialize_evidence, Action,
+    AnalyticsResponse, AssetItem, CounterpartyItem, DecisionCategory, DecisionResponse, EconSummary,
+    EvidenceExecutionGraph, EvidenceGas, EvidencePnl, EvidencePrimitive, EvidenceRegistryIntent,
+    EvidenceResponse, EvidenceTransfer, ExecutionQualityBlock, FullEconomics, GasDetail, RouteItem,
+    SignalItem, SignalKindLabel, StructuralDetail, TxClassLabel, TxStatus,
 };
 pub use asset_metadata::{fetch_asset_metadata_for_response, AssetMetadata, AssetMetadataMap};
 pub use decision::{

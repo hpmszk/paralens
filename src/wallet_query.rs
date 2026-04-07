@@ -2,10 +2,11 @@
 //! and output the Transaction Intelligence API response as JSON.
 //!
 //! Usage:
-//!   wallet_query <tx_hash>                 — print decision view JSON (default).
-//!   wallet_query --view analyst <tx_hash>  — print analyst view JSON.
-//!   wallet_query --view evidence <tx_hash> — print evidence view JSON.
-//!   wallet_query --view debug <tx_hash>    — print full pipeline dump, then decision, analyst,
+//!   wallet_query <tx_hash>                 — print decision JSON ([`paralens::DecisionResponse`], default).
+//!   wallet_query --view decision_v2 <hash> — same decision shape (explicit alias).
+//!   wallet_query --view analyst <tx_hash>  — print analytics JSON ([`paralens::AnalyticsResponse`]).
+//!   wallet_query --view evidence <tx_hash> — print evidence JSON ([`paralens::EvidenceResponse`]).
+//!   wallet_query --view debug <tx_hash>    — print full pipeline dump, then decision, analytics,
 //!                                            and evidence JSON (all views for debugging).
 //!   wallet_query --debug <tx_hash>         — print pipeline dump + decision JSON (default view).
 //!
@@ -14,8 +15,8 @@
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    build_analyst_api_response_from_analysis, build_decision_api_response_from_analysis,
-    build_decision_view_from_analysis, build_evidence_api_response_from_analysis, ingest,
+    build_decision_view_from_analysis, ingest, serialize_analytics, serialize_decision,
+    serialize_evidence,
     query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
     DecisionCalibrationConfig, ExecutionOutcome, JsonProtocolRegistry, TxAnalysis,
 };
@@ -420,12 +421,12 @@ async fn main() -> anyhow::Result<()> {
             // Backwards-compatible behavior:
             // - `--view debug <hash>` (explicit)
             // - `--view analyst <hash>` (explicit)
-            // - `--view decision <hash>` (explicit)
+            // - `--view decision` / `decision_v2` / `product` <hash> (explicit)
             // - `--view evidence <hash>` (explicit)
             // - `--view <hash>` (treat as debug view, old behavior people used)
             match next {
-                Some("debug") | Some("analyst") | Some("decision") | Some("evidence")
-                | Some("product") => {
+                Some("debug") | Some("analyst") | Some("decision") | Some("decision_v2")
+                | Some("evidence") | Some("product") => {
                     view = next;
                     i += 2;
                 }
@@ -457,7 +458,7 @@ async fn main() -> anyhow::Result<()> {
     let tx_hash = tx_hash.unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
     let view_debug = matches!(view, Some("debug"));
     let view_analyst = matches!(view, Some("analyst"));
-    let view_decision = matches!(view, Some("decision"));
+    let view_decision = matches!(view, Some("decision") | Some("decision_v2"));
     let view_evidence = matches!(view, Some("evidence"));
     // `product` is kept as legacy alias for decision.
     let view_default_or_product = view.is_none() || matches!(view, Some("product"));
@@ -531,7 +532,6 @@ async fn main() -> anyhow::Result<()> {
     }
     let block_number = raw.block_number;
     let bundle_block_number = bundle.block.number.as_ref().map(|n| u64::from(*n));
-    let block_timestamp: Option<u64> = None;
 
     let t = Instant::now();
     let labels_path = Path::new("labels.csv");
@@ -661,9 +661,7 @@ async fn main() -> anyhow::Result<()> {
 
     if view_debug {
         let t = Instant::now();
-        let derived = pnl.as_ref().map(|p| {
-            paralens::pnl::derived::compute_derived(p, &analysis.semantic, &analysis.gas, &analysis.outcome)
-        });
+        let derived = analysis.derived_metrics();
         let calibration = DecisionCalibrationConfig::from_env();
         let decision_response = build_decision_view_from_analysis(
             &analysis,
@@ -672,37 +670,27 @@ async fn main() -> anyhow::Result<()> {
             reg_ref,
             &calibration,
         );
-        let decision_api = build_decision_api_response_from_analysis(
-            "ethereum",
-            block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
-            derived.as_ref(),
-            &decision_response,
+        let decision_json = serialize_decision(&analysis, &decision_response);
+        let analyst_json = serialize_analytics(
             &analysis,
+            &decision_response,
             reg_ref,
-        );
-        let analyst_api = build_analyst_api_response_from_analysis(
-            derived.as_ref(),
-            &decision_response,
             execution_quality.as_ref(),
-            &analysis,
         );
-        let evidence_api = build_evidence_api_response_from_analysis(&analysis, reg_ref);
-        print_json_section("DECISION API (JSON)", &decision_api)?;
-        print_json_section("ANALYST API (JSON)", &analyst_api)?;
-        print_json_section("EVIDENCE API (JSON)", &evidence_api)?;
+        let evidence_json = serialize_evidence(&analysis, reg_ref);
+        print_json_section("DECISION (JSON)", &decision_json)?;
+        print_json_section("ANALYTICS (JSON)", &analyst_json)?;
+        print_json_section("EVIDENCE (JSON)", &evidence_json)?;
         if timings_enabled {
             steps.push(TimingStep {
-                name: "build_debug_all_api_views_and_serialize".to_string(),
+                name: "serialize_all_api_layers".to_string(),
                 ms: elapsed_ms(t),
             });
         }
     } else if view_decision || view_default_or_product {
         let t = Instant::now();
-        let derived = pnl.as_ref().map(|p| {
-            paralens::pnl::derived::compute_derived(p, &analysis.semantic, &analysis.gas, &analysis.outcome)
-        });
+        let derived = analysis.derived_metrics();
         let calibration = DecisionCalibrationConfig::from_env();
-        //todo: optimize this into one
         let decision_response = build_decision_view_from_analysis(
             &analysis,
             derived.as_ref(),
@@ -710,26 +698,17 @@ async fn main() -> anyhow::Result<()> {
             reg_ref,
             &calibration,
         );
-        let api_response = build_decision_api_response_from_analysis(
-            "ethereum",
-            block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
-            derived.as_ref(),
-            &decision_response,
-            &analysis,
-            reg_ref,
-        );
+        let api_response = serialize_decision(&analysis, &decision_response);
         println!("{}", serde_json::to_string_pretty(&api_response)?);
         if timings_enabled {
             steps.push(TimingStep {
-                name: "build_decision_api_response_and_serialize".to_string(),
+                name: "serialize_decision".to_string(),
                 ms: elapsed_ms(t),
             });
         }
     } else if view_analyst {
         let t = Instant::now();
-        let derived = pnl.as_ref().map(|p| {
-            paralens::pnl::derived::compute_derived(p, &analysis.semantic, &analysis.gas, &analysis.outcome)
-        });
+        let derived = analysis.derived_metrics();
         let calibration = DecisionCalibrationConfig::from_env();
         let decision_response = build_decision_view_from_analysis(
             &analysis,
@@ -738,32 +717,32 @@ async fn main() -> anyhow::Result<()> {
             reg_ref,
             &calibration,
         );
-        let analyst_response = build_analyst_api_response_from_analysis(
-            derived.as_ref(),
-            &decision_response,
-            execution_quality.as_ref(),
+        let analyst_response = serialize_analytics(
             &analysis,
+            &decision_response,
+            reg_ref,
+            execution_quality.as_ref(),
         );
         println!("{}", serde_json::to_string_pretty(&analyst_response)?);
         if timings_enabled {
             steps.push(TimingStep {
-                name: "build_analyst_api_response_and_serialize".to_string(),
+                name: "serialize_analytics".to_string(),
                 ms: elapsed_ms(t),
             });
         }
     } else if view_evidence {
         let t = Instant::now();
-        let evidence_response = build_evidence_api_response_from_analysis(&analysis, reg_ref);
+        let evidence_response = serialize_evidence(&analysis, reg_ref);
         println!("{}", serde_json::to_string_pretty(&evidence_response)?);
         if timings_enabled {
             steps.push(TimingStep {
-                name: "build_evidence_api_response_and_serialize".to_string(),
+                name: "serialize_evidence".to_string(),
                 ms: elapsed_ms(t),
             });
         }
     } else {
         anyhow::bail!(
-            "unknown view {:?}. expected one of: decision, analyst, evidence, debug, product",
+            "unknown view {:?}. expected one of: decision, decision_v2, analyst, evidence, debug, product",
             view
         );
     }
