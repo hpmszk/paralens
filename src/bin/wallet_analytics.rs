@@ -1,8 +1,8 @@
 //! Wallet-wide decision exporter.
 //!
 //! Streams all transactions for a wallet from HyperSync, runs the engine pipeline per transaction,
-//! builds the same API shape as `wallet_query --view decision`, and stores all results in one JSON
-//! file.
+//! builds [`paralens::DecisionResponse`] per tx (same as `wallet_query` default / `--view decision`),
+//! and stores all results in one JSON file (`schema_version` 2).
 //!
 //! Usage:
 //!   cargo run --bin wallet_analytics -- <address> -o decision_wallet.json [--view decision]
@@ -15,16 +15,15 @@ use chrono::{SecondsFormat, Utc};
 use hypersync_client::{Client, QueryResponse, StreamConfig};
 use hypersync_format::Quantity;
 use paralens::{
-    build_decision_api_response_from_analysis, build_decision_view_from_analysis,
+    build_decision_view_from_analysis, serialize_decision, Action, DecisionCategory, DecisionResponse,
     ingest::{bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response},
     pnl::compute_pnl,
-    pnl::derived::compute_derived,
     protocol_intelligence::ProtocolIntelligence,
     query::wallet_enrichment_query,
     recompute_intent_with_context,
     run_with_semantic,
-    DecisionApiResponse, DecisionCalibrationConfig, JsonProtocolRegistry, LayeredPriceResolver,
-    PriceProvider, ProtocolRegistry, TxAnalysis,
+    DecisionCalibrationConfig, JsonProtocolRegistry, LayeredPriceResolver,
+    PriceProvider, ProtocolRegistry, TxAnalysis, TxStatus,
 };
 use serde::Serialize;
 use std::collections::{BTreeMap, HashSet};
@@ -34,7 +33,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
 
-const SCHEMA_VERSION: u32 = 1;
+const SCHEMA_VERSION: u32 = 2;
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const DEFAULT_REGISTRY: &str = "config/protocol_registry.json";
 
@@ -118,7 +117,7 @@ struct WalletAnalyticsSummary {
     meta: ReportMeta,
     aggregates: WalletAggregates,
     decisions_count: usize,
-    decisions: Vec<DecisionApiResponse>,
+    decisions: Vec<DecisionResponse>,
     errors: Vec<WalletDecisionError>,
 }
 
@@ -160,23 +159,36 @@ fn as_price_provider(resolver: &LayeredPriceResolver) -> &dyn PriceProvider {
 
 fn merge_decision_into_aggregates(
     aggregates: &mut WalletAggregates,
-    decision: Option<&DecisionApiResponse>,
+    decision: Option<&DecisionResponse>,
     error: Option<&WalletDecisionError>,
 ) {
     if let Some(d) = decision {
         aggregates.pipeline_ok += 1;
         aggregates.decision_build_ok += 1;
-        if d.tx.status == "success" {
+        if matches!(d.status, TxStatus::Success) {
             aggregates.execution_success += 1;
         } else {
             aggregates.execution_failed += 1;
         }
-        bump(&mut aggregates.by_action, d.decision.action.clone());
-        bump(&mut aggregates.by_verdict, d.decision.verdict.clone());
-        bump(&mut aggregates.by_intent, d.classification.intent.clone());
-        bump(&mut aggregates.by_strategy, d.classification.strategy.clone());
-        bump(&mut aggregates.by_topology, d.classification.topology.clone());
-        update_range(aggregates, Some(d.tx.block));
+        let action = match d.action {
+            Action::Ignore => "ignore",
+            Action::Monitor => "monitor",
+            Action::Alert => "alert",
+        }
+        .to_string();
+        let category = match d.category {
+            DecisionCategory::Risk => "risk",
+            DecisionCategory::Opportunity => "opportunity",
+            DecisionCategory::Neutral => "neutral",
+        }
+        .to_string();
+        bump(&mut aggregates.by_action, action);
+        bump(&mut aggregates.by_verdict, category);
+        bump(&mut aggregates.by_intent, d.intent.clone());
+        let strat = d.strategy.clone().unwrap_or_else(|| "none".to_string());
+        bump(&mut aggregates.by_strategy, strat);
+        bump(&mut aggregates.by_topology, d.topology.clone());
+        update_range(aggregates, Some(d.block_number));
         return;
     }
 
@@ -509,7 +521,7 @@ async fn main() -> anyhow::Result<()> {
     let mut processed_hashes: HashSet<String> = HashSet::new();
     let mut processed_count: usize = 0;
 
-    let mut decisions: Vec<DecisionApiResponse> = Vec::new();
+    let mut decisions: Vec<DecisionResponse> = Vec::new();
     let mut errors: Vec<WalletDecisionError> = Vec::new();
 
     eprintln!(
@@ -688,7 +700,7 @@ async fn main() -> anyhow::Result<()> {
 }
 
 enum TxDecisionResult {
-    Success(DecisionApiResponse),
+    Success(DecisionResponse),
     Error(WalletDecisionError),
 }
 
@@ -860,9 +872,7 @@ async fn process_one_tx(
         &transfers,
         &primitives,
     );
-    let derived = pnl
-        .as_ref()
-        .map(|p| compute_derived(p, &analysis.semantic, &analysis.gas, &analysis.outcome));
+    let derived = analysis.derived_metrics();
     let calibration = DecisionCalibrationConfig::from_env();
     let reg_ref: &dyn ProtocolRegistry = registry.as_ref();
     let decision_view = build_decision_view_from_analysis(
@@ -872,14 +882,7 @@ async fn process_one_tx(
         reg_ref,
         &calibration,
     );
-    let decision = build_decision_api_response_from_analysis(
-        "ethereum",
-        block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
-        derived.as_ref(),
-        &decision_view,
-        &analysis,
-        reg_ref,
-    );
+    let decision = serialize_decision(&analysis, &decision_view);
 
     if debug_this {
         eprintln!(

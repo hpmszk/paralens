@@ -10,6 +10,7 @@ use alloy_primitives::{Address, B256};
 use crate::engine::{
     ExecutionOutcome, FlowState, GasAccounting, Primitive, RawTransaction, Transfer,
 };
+use crate::pnl::derived::{compute_derived, DerivedMetrics};
 use crate::pnl::TransactionPnL;
 use crate::semantic::SemanticClassification;
 use crate::stratergy_topology::TransactionClass;
@@ -77,6 +78,12 @@ impl TxAnalysis {
             transfers: transfers.to_vec(),
             primitives: primitives.to_vec(),
         }
+    }
+
+    /// Layer 8 derived metrics when L7 [`TransactionPnL`] is present; otherwise `None`.
+    #[inline]
+    pub fn derived_metrics(&self) -> Option<DerivedMetrics> {
+        self.pnl.as_ref().map(|p| compute_derived(p, &self.semantic, &self.gas, &self.outcome))
     }
 }
 
@@ -195,5 +202,6 @@ mod tests {
         assert_eq!(a.identity.initiator, raw.from);
         assert!(a.pnl.is_none());
         assert_eq!(a.semantic.intent, Intent::Unknown);
+        assert!(a.derived_metrics().is_none());
     }
 }
