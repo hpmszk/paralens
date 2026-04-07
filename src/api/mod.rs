@@ -6,12 +6,17 @@
 
 mod analytics;
 mod decision;
+mod evidence;
 
 pub use analytics::{
-    serialize_analytics, AnalyticsResponse, AssetItem, CounterpartyItem, FullEconomics, GasDetail,
-    RouteItem, StructuralDetail,
+    serialize_analytics, AnalyticsResponse, AssetItem, CounterpartyItem, ExecutionQualityBlock,
+    FullEconomics, GasDetail, RouteItem, StructuralDetail,
 };
 pub use decision::{
     all_decision_signals, serialize_decision, Action, DecisionCategory, DecisionResponse,
     EconSummary, SignalItem, SignalKindLabel, TxClassLabel, TxStatus,
+};
+pub use evidence::{
+    serialize_evidence, EvidenceExecutionGraph, EvidenceGas, EvidencePnl, EvidencePrimitive,
+    EvidenceRegistryIntent, EvidenceResponse, EvidenceTransfer,
 };
