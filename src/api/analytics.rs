@@ -5,7 +5,7 @@ use serde::Serialize;
 
 use crate::decision::TxDecisionView;
 use crate::engine::{AssetId, PrimitiveKind};
-use crate::pnl::ConfidenceTier;
+use crate::pnl::{ConfidenceTier, ExecutionQuality};
 use crate::registry::ProtocolRegistry;
 use crate::semantic::CounterpartyRole;
 use crate::stratergy_topology::collapsed_exchange_count;
@@ -42,6 +42,33 @@ pub struct AnalyticsResponse {
     pub route: Vec<RouteItem>,
     pub signals: Vec<super::decision::SignalItem>,
     pub gas: GasDetail,
+    /// L7 execution-quality metrics when RPC pricing path computed them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub execution_quality: Option<ExecutionQualityBlock>,
+}
+
+/// Mirrors roadmap execution-quality fields (subset serializable to JSON).
+#[derive(Clone, Debug, Serialize)]
+pub struct ExecutionQualityBlock {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_improvement_bps: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub realized_slippage_bps: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub liquidity_utilization_ratio: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub venue_concentration_hhi: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gas_to_gross_alpha_ratio: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub net_alpha_retention_pct: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub capital_efficiency: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub peak_capital_at_risk_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gas_competitiveness_percentile: Option<f64>,
+    pub reason_codes: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -151,6 +178,21 @@ fn exchange_count_effective(primitives: &[crate::engine::Primitive]) -> u32 {
     collapsed_exchange_count(primitives, raw) as u32
 }
 
+fn execution_quality_block(eq: Option<&ExecutionQuality>) -> Option<ExecutionQualityBlock> {
+    eq.map(|q| ExecutionQualityBlock {
+        price_improvement_bps: q.price_improvement_bps,
+        realized_slippage_bps: q.realized_slippage_bps,
+        liquidity_utilization_ratio: q.liquidity_utilization_ratio,
+        venue_concentration_hhi: q.venue_concentration_hhi,
+        gas_to_gross_alpha_ratio: q.gas_to_gross_alpha_ratio,
+        net_alpha_retention_pct: q.net_alpha_retention_pct,
+        capital_efficiency: q.capital_efficiency,
+        peak_capital_at_risk_usd: q.peak_capital_at_risk_usd,
+        gas_competitiveness_percentile: q.gas_competitiveness_percentile,
+        reason_codes: q.reason_codes.clone(),
+    })
+}
+
 fn funding_label(analysis: &TxAnalysis) -> Option<String> {
     match &analysis.tx_class {
         TransactionClass::SystemOperation(_) => None,
@@ -162,13 +204,13 @@ fn funding_label(analysis: &TxAnalysis) -> Option<String> {
     }
 }
 
-/// §5 analytics DTO: full signal list (non-context), assets, route, registry-backed counterparties.
-///
-/// Reserved for later: thread [`crate::pnl::ExecutionQuality`] into a dedicated `execution_quality` block.
+/// §5 analytics DTO: full signal list (non-context), assets, route, registry-backed counterparties,
+/// optional execution-quality metrics.
 pub fn serialize_analytics(
     analysis: &TxAnalysis,
     view: &TxDecisionView,
     registry: &dyn ProtocolRegistry,
+    execution_quality: Option<&ExecutionQuality>,
 ) -> AnalyticsResponse {
     let s = &analysis.semantic;
     let (tx_class, economics_full) = match &analysis.tx_class {
@@ -259,6 +301,7 @@ pub fn serialize_analytics(
         .collect();
 
     let signals = all_decision_signals(&view.signals);
+    let execution_quality = execution_quality_block(execution_quality);
 
     AnalyticsResponse {
         tx_hash: tx_hash_hex(analysis.identity.tx_hash),
@@ -294,5 +337,6 @@ pub fn serialize_analytics(
             ),
             gas_cost_usd: analysis.pnl.as_ref().map(|p| p.gas_cost_usd).unwrap_or(0.0),
         },
+        execution_quality,
     }
 }
