@@ -12,6 +12,7 @@ mod primitives;
 mod reconstruction;
 mod transfer_graph;
 mod transfers;
+mod wrapped_parity;
 
 #[cfg(test)]
 mod engine_tests;
@@ -39,6 +40,9 @@ pub use reconstruction::{
 };
 pub use transfer_graph::{ExecutionGraphMetadata, TransferGraph};
 pub use transfers::{movements_to_transfers, Transfer};
+pub use wrapped_parity::{
+    WrappedMapping, MAINNET_USDC, MAINNET_WETH, WRAPPED_PARITY,
+};
 
 const TX_STATUS_SUCCESS: u8 = 1;
 
