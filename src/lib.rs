@@ -62,6 +62,7 @@ pub use semantic::{
     FundingStrategy,
     GateDecision,
     Intent,
+    L7Hints,
     LiquidityInteraction,
     MarketInteraction,
     MintEvent,
