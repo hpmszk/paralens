@@ -17,7 +17,7 @@ use paralens::pnl::types::{
 use paralens::registry::{JsonProtocolRegistry, ProtocolRegistry};
 use paralens::{
     build_response, compute_registry_intent, Direction as RegistryDirection, ExecutionOutcome,
-    RegistryIntent, Transfer,
+    L7Hints, RegistryIntent, Transfer,
 };
 
 fn addr(id: u8) -> Address {
@@ -685,6 +685,7 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
 
     let pnl = dummy_pnl_with_assets(vec![(AssetId::Erc20(usdc), 1.0, 6), (AssetId::NativeEth, 2000.0, 18)]);
 
+    let l7 = L7Hints::from(&pnl);
     let out = compute_registry_intent(
         reg_ref,
         &transfers,
@@ -692,7 +693,7 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
         initiator,
         &primitives,
         &semantic,
-        Some(&pnl),
+        Some(&l7),
     );
 
     assert!(out.registry_meta.address_count > 0);
