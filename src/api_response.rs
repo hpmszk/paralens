@@ -14,7 +14,7 @@ use crate::registry_intent::{
     compose_intent_label, compute_registry_intent, CounterpartyCategory, RegistryIntent,
     RegistryIntentOutput, RoutingType,
 };
-use crate::semantic::{compute_routing_arbitrage_evidence, SemanticClassification};
+use crate::semantic::{compute_routing_arbitrage_evidence, L7Hints, SemanticClassification};
 use crate::stratergy_topology::{TopologyKind, TransactionClass};
 use alloy_primitives::Address;
 
@@ -569,7 +569,7 @@ fn routing_evidence_dto(
         primitives,
         &semantic.economic_narrative.route,
         semantic.initiator,
-        pnl,
+        pnl.map(|p| p.realized_pnl_usd > 1e-9),
         |a| crate::pnl::price::constants::KNOWN_DECIMALS.get(a).copied(),
     )?;
     let denom = ev.arb_score + ev.routing_score;
@@ -979,6 +979,7 @@ pub fn build_response(
         }
     });
 
+    let l7_for_intent = pnl.map(L7Hints::from);
     let registry_intent_output: RegistryIntentOutput = compute_registry_intent(
         registry,
         transfers,
@@ -986,7 +987,7 @@ pub fn build_response(
         semantic.initiator,
         primitives,
         semantic,
-        pnl,
+        l7_for_intent.as_ref(),
     );
     let mut categories_hit: Vec<String> = registry_intent_output
         .signals
