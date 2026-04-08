@@ -135,3 +135,16 @@ pub struct TransactionPnL {
     /// Portion of `net_flow_usd` coming from low-confidence or obviously insane valuations.
     pub untrusted_flow_usd: f64,
 }
+
+impl From<&TransactionPnL> for crate::semantic::L7Hints {
+    fn from(p: &TransactionPnL) -> Self {
+        crate::semantic::L7Hints {
+            asset_prices: p
+                .per_asset_net
+                .iter()
+                .filter(|a| a.price_used > 0.0)
+                .map(|a| (a.asset, (a.price_used, a.decimals)))
+                .collect(),
+        }
+    }
+}
