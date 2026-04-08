@@ -6,7 +6,7 @@ use crate::engine::{AssetId, GasAccounting, Primitive, Transfer};
 use crate::pnl::types::TransactionPnL;
 use crate::registry::ProtocolRegistry;
 use crate::registry_intent::compute_registry_intent;
-use crate::semantic::SemanticClassification;
+use crate::semantic::{L7Hints, SemanticClassification};
 use crate::TxAnalysis;
 
 fn addr_hex(a: &alloy_primitives::Address) -> String {
@@ -92,6 +92,7 @@ fn build_inner(
     pnl: Option<&TransactionPnL>,
     registry: &dyn ProtocolRegistry,
 ) -> EvidenceResponse {
+    let l7_for_intent = pnl.map(L7Hints::from);
     let registry_output = compute_registry_intent(
         registry,
         transfers,
@@ -99,7 +100,7 @@ fn build_inner(
         semantic.initiator,
         primitives,
         semantic,
-        pnl,
+        l7_for_intent.as_ref(),
     );
     let mut categories_hit: Vec<String> = registry_output
         .signals
