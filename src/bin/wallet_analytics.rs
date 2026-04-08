@@ -852,13 +852,14 @@ async fn process_one_tx(
         None
     };
 
+    let l7 = pnl.as_ref().map(paralens::L7Hints::from);
     let semantic = recompute_intent_with_context(
         semantic,
         Some(registry.as_ref() as &dyn ProtocolRegistry),
         &transfers,
         &flow,
         &primitives,
-        pnl.as_ref(),
+        l7.as_ref(),
     );
 
     let analysis = TxAnalysis::assemble(
