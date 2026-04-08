@@ -38,5 +38,5 @@ pub use strategy::{
 pub use summary::build_economic_summary;
 pub use types::{
     CapitalSourceKind, CounterpartyRole, DebtLifecycle, EconomicMeta, EconomicSummary, Intent,
-    LiquidityInteraction, MarketInteraction, SemanticClassification, SemanticStrategy,
+    L7Hints, LiquidityInteraction, MarketInteraction, SemanticClassification, SemanticStrategy,
 };

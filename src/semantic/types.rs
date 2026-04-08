@@ -24,6 +24,15 @@ pub enum Intent {
     Unknown,
 }
 
+/// Optional Layer 7 facts that Layer 6 may use **without** importing [`crate::pnl::types::TransactionPnL`].
+///
+/// Built from PnL output at pipeline boundaries (`From<&TransactionPnL>` in the `pnl` crate).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct L7Hints {
+    /// Per-asset USD price (whole token) and decimals from L7 valuation (`price_used` / `decimals`).
+    pub asset_prices: HashMap<AssetId, (f64, u8)>,
+}
+
 /// Behavioral **strategy (intent)** axis inferred from primitive pattern + flow (Layer 6A).
 ///
 /// This is the user-facing “what was this transaction trying to do?” dimension in the

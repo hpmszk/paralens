@@ -57,7 +57,7 @@ fn merge_eth_equivalent_deltas(deltas: &AHashMap<AssetId, I256>) -> AHashMap<Ass
         let normalized = match asset {
             AssetId::NativeEth => AssetId::NativeEth,
             AssetId::Erc20(addr) => {
-                if crate::pnl::price::constants::WRAPPED_PARITY.contains_key(addr) {
+                if crate::engine::WRAPPED_PARITY.contains_key(addr) {
                     AssetId::NativeEth
                 } else {
                     *asset
@@ -120,7 +120,7 @@ fn compute_user_boundary(
 
     let is_infra = |addr: &Address| {
         *addr == Address::ZERO
-            || *addr == crate::pnl::price::constants::WETH
+            || *addr == crate::engine::MAINNET_WETH
             || exchange_addrs.contains(addr)
     };
 
@@ -410,7 +410,7 @@ fn attach_intent_to_semantic(
     transfers: &[Transfer],
     flow: &FlowState,
     primitives: &[Primitive],
-    pnl: Option<&crate::pnl::types::TransactionPnL>,
+    l7: Option<&super::types::L7Hints>,
 ) -> SemanticClassification {
     let registry_output = registry.map(|reg| {
         crate::registry_intent::compute_registry_intent(
@@ -420,7 +420,7 @@ fn attach_intent_to_semantic(
             semantic.initiator,
             primitives,
             &semantic,
-            pnl,
+            l7,
         )
     });
     let empty_flow_no_activity = transfers.is_empty() && primitives.is_empty();
@@ -444,9 +444,9 @@ pub fn recompute_intent_with_context(
     transfers: &[Transfer],
     flow: &FlowState,
     primitives: &[Primitive],
-    pnl: Option<&crate::pnl::types::TransactionPnL>,
+    l7: Option<&super::types::L7Hints>,
 ) -> SemanticClassification {
-    attach_intent_to_semantic(semantic, registry, transfers, flow, primitives, pnl)
+    attach_intent_to_semantic(semantic, registry, transfers, flow, primitives, l7)
 }
 
 /// Layer 6A classification using SCORE v2 multi-activation engine.
@@ -474,7 +474,7 @@ pub fn classify_semantic_with_context(
     execution_graph: Option<ExecutionGraphMetadata>,
     block_miner: Option<Address>,
     registry: Option<&dyn crate::registry::ProtocolRegistry>,
-    pnl: Option<&crate::pnl::types::TransactionPnL>,
+    l7: Option<&super::types::L7Hints>,
 ) -> SemanticClassification {
     let empty_transfers = Vec::new();
     let input_transfers = transfers.unwrap_or(&empty_transfers);
@@ -500,7 +500,7 @@ pub fn classify_semantic_with_context(
         block_miner,
         None,
         registry,
-        pnl,
+        l7,
     )
 }
 
@@ -516,7 +516,7 @@ pub(crate) fn classify_semantic_pipeline_owned(
     block_miner: Option<Address>,
     protocol_intel: Option<&crate::protocol_intelligence::ProtocolIntelligence>,
     registry: Option<&dyn crate::registry::ProtocolRegistry>,
-    pnl: Option<&crate::pnl::types::TransactionPnL>,
+    l7: Option<&super::types::L7Hints>,
 ) -> SemanticClassification {
     classify_semantic_core(
         flow,
@@ -528,7 +528,7 @@ pub(crate) fn classify_semantic_pipeline_owned(
         block_miner,
         protocol_intel,
         registry,
-        pnl,
+        l7,
     )
 }
 
@@ -582,7 +582,7 @@ fn validate_classification_invariants(
         let normalized = match asset {
             AssetId::NativeEth => AssetId::NativeEth,
             AssetId::Erc20(addr) => {
-                if crate::pnl::price::constants::WRAPPED_PARITY.contains_key(addr) {
+                if crate::engine::WRAPPED_PARITY.contains_key(addr) {
                     AssetId::NativeEth
                 } else {
                     *asset
@@ -623,7 +623,7 @@ fn classify_semantic_core(
     block_miner: Option<Address>,
     protocol_intel: Option<&crate::protocol_intelligence::ProtocolIntelligence>,
     registry: Option<&dyn crate::registry::ProtocolRegistry>,
-    pnl: Option<&crate::pnl::types::TransactionPnL>,
+    l7: Option<&super::types::L7Hints>,
 ) -> SemanticClassification {
     let token_deltas = token_deltas_by_address(canonical_flow);
     let eff_initiator = effective_initiator_with_deltas(
@@ -851,7 +851,7 @@ fn classify_semantic_core(
         canonical_transfers,
         canonical_flow,
         canonical_primitives,
-        pnl,
+        l7,
     )
 }
 

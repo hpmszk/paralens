@@ -8,7 +8,6 @@ use std::collections::HashSet;
 use alloy_primitives::{Address, I256, U256};
 
 use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind};
-use crate::pnl::types::TransactionPnL;
 
 use super::narrative_types::RouteStep;
 
@@ -240,14 +239,15 @@ fn confidence_label(
     }
 }
 
-/// Build evidence from **raw** flow + primitives + narrative route + optional L7 PnL.
+/// Build evidence from **raw** flow + primitives + narrative route + optional L7 outcome.
+/// `initiator_realized_pnl_positive` is `Some(true/false)` when L7 ran (`realized_pnl_usd` sign known); `None` if no PnL.
 /// `erc20_decimals` supplies decimals for ERC-20 legs (e.g. from registry / price layer); native ETH uses 18.
 pub fn compute_routing_arbitrage_evidence<F>(
     flow: &FlowState,
     primitives: &[Primitive],
     route: &[RouteStep],
     _initiator: Address,
-    pnl: Option<&TransactionPnL>,
+    initiator_realized_pnl_positive: Option<bool>,
     erc20_decimals: F,
 ) -> Option<RoutingArbitrageEvidence>
 where
@@ -283,8 +283,6 @@ where
         && cycle_edge_bps.map_or(false, |b| b > EDGE_BPS_THRESHOLD);
     let rate_favors_routing = cycle_product_reliable
         && cycle_edge_bps.map_or(false, |b| b < -EDGE_BPS_THRESHOLD);
-
-    let initiator_realized_pnl_positive = pnl.map(|p| p.realized_pnl_usd > 1e-9);
 
     let mut arb_score = 0.0_f64;
     let mut routing_score = 0.0_f64;
@@ -330,7 +328,7 @@ where
         arb_likelihood,
         distinct_exchange_hubs,
         cycle_product_reliable,
-        pnl.is_some(),
+        initiator_realized_pnl_positive.is_some(),
     )
     .to_string();
 
@@ -375,8 +373,8 @@ mod tests {
 
     #[test]
     fn two_distinct_hubs_is_multi_venue_raw() {
-        let weth = AssetId::Erc20(crate::pnl::price::constants::WETH);
-        let usdc = AssetId::Erc20(crate::pnl::price::constants::USDC);
+        let weth = AssetId::Erc20(crate::engine::MAINNET_WETH);
+        let usdc = AssetId::Erc20(crate::engine::MAINNET_USDC);
         let p1 = addr(0x10);
         let p2 = addr(0x20);
         let flow = FlowState {
