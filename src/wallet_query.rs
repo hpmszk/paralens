@@ -581,13 +581,14 @@ async fn main() -> anyhow::Result<()> {
             }
             (o, g, m, t, f, p, s, c, None)
         };
+    let l7 = pnl.as_ref().map(paralens::L7Hints::from);
     let semantic = paralens::recompute_intent_with_context(
         semantic,
         Some(&registry as &dyn paralens::ProtocolRegistry),
         &transfers,
         &flow,
         &primitives,
-        pnl.as_ref(),
+        l7.as_ref(),
     );
     let analysis = TxAnalysis::assemble(
         &raw_for_analysis,
