@@ -381,7 +381,7 @@ fn resolve_intent_internal_impl(
             Intent::Extract
         }
         Some(SemanticStrategy::FlashLoanLeverage | SemanticStrategy::LeverageLoop) => {
-            Intent::PositionManage
+            Intent::ManagePosition
         }
         Some(SemanticStrategy::SpotTrade | SemanticStrategy::Wrap | SemanticStrategy::Unwrap) => {
             Intent::Swap
@@ -394,8 +394,8 @@ fn resolve_intent_internal_impl(
         None => match topology {
             TopologyKind::PureTransfer => resolve_intent_onesided(registry_signals),
             TopologyKind::SingleExchange | TopologyKind::MultiExchange => Intent::Swap,
-            TopologyKind::RoundTrip => Intent::PositionManage,
-            TopologyKind::Complex => Intent::PositionManage,
+            TopologyKind::RoundTrip => Intent::ManagePosition,
+            TopologyKind::Complex => Intent::ManagePosition,
             TopologyKind::MultiTransfer => Intent::Transfer,
         },
     };
