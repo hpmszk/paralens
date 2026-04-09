@@ -19,7 +19,7 @@ pub enum Intent {
     WithdrawLiquidity,
     Borrow,
     Repay,
-    PositionManage,
+    ManagePosition,
     Extract,
     Unknown,
 }
@@ -103,6 +103,17 @@ pub enum CapitalSourceKind {
     Flash,
     Own,
     Mixed,
+}
+
+impl CapitalSourceKind {
+    /// Stable API / analytics snake_case label (not `Debug`).
+    pub const fn as_api_snake_case(self) -> &'static str {
+        match self {
+            Self::Flash => "flash",
+            Self::Own => "own",
+            Self::Mixed => "mixed",
+        }
+    }
 }
 
 /// Debt lifecycle within the transaction.
