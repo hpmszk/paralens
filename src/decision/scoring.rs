@@ -4,10 +4,11 @@ use crate::SemanticClassification;
 use crate::SemanticStrategy;
 
 use super::alpha::{apply_opportunity_adjustment, compute_followability, compute_timing_edge};
-use super::types::{CanonicalIntent, ProtocolIdentity, ProtocolRoleEntry, TxScores};
+use super::types::{ProtocolIdentity, ProtocolRoleEntry, TxScores};
+use crate::Intent;
 
 pub struct ScoringInput<'a> {
-    pub intent: CanonicalIntent,
+    pub intent: Intent,
     pub semantic: &'a SemanticClassification,
     pub derived: Option<&'a DerivedMetrics>,
     pub pnl: Option<&'a TransactionPnL>,
@@ -99,7 +100,7 @@ fn score_risk(input: &ScoringInput<'_>) -> f64 {
     if input.semantic.strategy_result.ambiguous {
         risk += 0.2;
     }
-    if matches!(input.intent, CanonicalIntent::Borrow | CanonicalIntent::PositionManage) {
+    if matches!(input.intent, Intent::Borrow | Intent::ManagePosition) {
         risk += 0.15;
     }
     if let Some(pnl) = input.pnl {
@@ -117,9 +118,9 @@ fn score_risk(input: &ScoringInput<'_>) -> f64 {
 
 fn score_raw_opportunity(input: &ScoringInput<'_>) -> f64 {
     let mut opportunity = match input.intent {
-        CanonicalIntent::Extract => 0.70,
-        CanonicalIntent::Swap => 0.45,
-        CanonicalIntent::ProvideLiquidity | CanonicalIntent::WithdrawLiquidity => 0.40,
+        Intent::Extract => 0.70,
+        Intent::Swap => 0.45,
+        Intent::ProvideLiquidity | Intent::WithdrawLiquidity => 0.40,
         _ => 0.25,
     };
     if semantic_position_management_bucket(input.semantic, input.derived) {
@@ -157,7 +158,6 @@ fn sigmoid(value: f64, steepness: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::decision::types::CanonicalIntent;
     use crate::{
         CapitalModel, CapitalSourceKind, ClassificationConfidence, CompositeComplexity,
         DebtLifecycle, EconomicMeta, EconomicNarrative, EconomicSummary, ExecutionGraphMetadata,
@@ -232,7 +232,7 @@ mod tests {
     fn scoring_contract_keeps_raw_and_adjusted_distinct() {
         let semantic = dummy_semantic();
         let input = ScoringInput {
-            intent: CanonicalIntent::Swap,
+            intent: Intent::Swap,
             semantic: &semantic,
             derived: None,
             pnl: None,
@@ -248,7 +248,7 @@ mod tests {
     fn scoring_marks_missing_inputs_as_degraded() {
         let semantic = dummy_semantic();
         let input = ScoringInput {
-            intent: CanonicalIntent::Transfer,
+            intent: Intent::Transfer,
             semantic: &semantic,
             derived: None,
             pnl: None,

@@ -1,4 +1,3 @@
-use crate::engine::{FlowState, Primitive, Transfer};
 use crate::pnl::derived::DerivedMetrics;
 use crate::pnl::types::TransactionPnL;
 use crate::protocol_intelligence::ProtocolIntelligence;
@@ -24,9 +23,6 @@ pub fn build_decision_view(
     semantic: &SemanticClassification,
     derived: Option<&DerivedMetrics>,
     pnl: Option<&TransactionPnL>,
-    _flow: &FlowState,
-    _transfers: &[Transfer],
-    _primitives: &[Primitive],
     protocol_intel: &ProtocolIntelligence,
     registry: &dyn ProtocolRegistry,
     calibration: &DecisionCalibrationConfig,
@@ -109,9 +105,6 @@ pub fn build_decision_view_from_analysis(
         &analysis.semantic,
         derived,
         analysis.pnl.as_ref(),
-        &analysis.flow,
-        &analysis.transfers,
-        &analysis.primitives,
         protocol_intel,
         registry,
         calibration,
@@ -126,19 +119,7 @@ fn system_operation_reason(kind: SystemOperationKind) -> String {
         SystemOperationKind::EmptyCall => {
             "System operation (empty call); no economic activity.".to_string()
         }
-        SystemOperationKind::ContractCall => {
-            "System operation (contract call); no economic activity.".to_string()
-        }
-        SystemOperationKind::GovernanceCall => {
-            "System operation (governance call); no economic activity.".to_string()
-        }
-        SystemOperationKind::MetadataUpdate => {
-            "System operation (metadata update); no economic activity.".to_string()
-        }
-        SystemOperationKind::CodeExecution => {
-            "System operation (code execution); no economic activity.".to_string()
-        }
-        SystemOperationKind::UnknownSystemEvent => {
+        SystemOperationKind::Other => {
             "System operation; no economic activity.".to_string()
         }
     }
@@ -146,9 +127,10 @@ fn system_operation_reason(kind: SystemOperationKind) -> String {
 
 fn build_decision_view_system_operation(kind: SystemOperationKind) -> TxDecisionView {
     use super::types::{
-        ActionType, CanonicalIntent, DecisionMode, DecisionSignal, EconomicVerdict, FinalDecision,
-        RankedSignals, ScoreBand, SignalKind, TxScores,
+        ActionType, DecisionMode, DecisionSignal, EconomicVerdict, FinalDecision, RankedSignals,
+        ScoreBand, SignalKind, TxScores,
     };
+    use crate::Intent;
 
     let scores = TxScores {
         risk: 0.0,
@@ -183,7 +165,7 @@ fn build_decision_view_system_operation(kind: SystemOperationKind) -> TxDecision
     };
 
     TxDecisionView {
-        intent: CanonicalIntent::Unknown,
+        intent: Intent::Unknown,
         protocol_roles: Vec::new(),
         scores,
         alpha_strength: 0.0,

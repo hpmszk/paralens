@@ -8,7 +8,7 @@ pub fn compute_followability(semantic: &SemanticClassification) -> f64 {
     let mut base = match semantic.intent {
         Intent::Extract => 0.78,
         Intent::Swap | Intent::Bridge => 0.55,
-        Intent::PositionManage | Intent::ProvideLiquidity | Intent::WithdrawLiquidity => 0.65,
+        Intent::ManagePosition | Intent::ProvideLiquidity | Intent::WithdrawLiquidity => 0.65,
         Intent::Borrow | Intent::Repay => 0.50,
         Intent::Transfer => 0.45,
         Intent::Unknown => 0.40,

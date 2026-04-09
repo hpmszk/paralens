@@ -1,8 +1,7 @@
 use alloy_primitives::Address;
 use serde::Serialize;
 
-/// L6-authored intent; single definition lives in [`crate::semantic::types::Intent`].
-pub type CanonicalIntent = crate::Intent;
+use crate::Intent;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -142,7 +141,7 @@ pub struct EconomicVerdict {
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct TxDecisionView {
-    pub intent: CanonicalIntent,
+    pub intent: Intent,
     pub protocol_roles: Vec<ProtocolRoleEntry>,
     pub scores: TxScores,
     pub alpha_strength: f64,
@@ -161,8 +160,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn canonical_intent_serializes_snake_case() {
-        let json = serde_json::to_string(&CanonicalIntent::ProvideLiquidity).unwrap();
+    fn intent_serializes_snake_case() {
+        let json = serde_json::to_string(&Intent::ProvideLiquidity).unwrap();
         assert_eq!(json, "\"provide_liquidity\"");
     }
 
