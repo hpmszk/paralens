@@ -197,7 +197,12 @@ pub use pnl::{
     ValuationConfidence, ValuationMethod,
 };
 
+#[deprecated(note = "Use crate::api::serialize_decision and crate::api::serialize_analytics instead")]
 pub use api_response::{build_response, TransactionIntelligenceResponse};
+#[deprecated(note = "Use crate::api::* instead of crate::product_api::*")]
+pub use product_api::{
+    build_product_response, validate_product_response, ProductTxResponse, ValidationError,
+};
 pub use api::{
     all_decision_signals, serialize_analytics, serialize_decision, serialize_evidence, Action,
     AnalyticsResponse, AssetItem, CounterpartyItem, DecisionCategory, DecisionResponse, EconSummary,
@@ -211,9 +216,6 @@ pub use decision::{
     DecisionCalibrationConfig, DecisionSignal,
     DecisionViewObservability, EconomicVerdict, EdgeClass, FailureMode, FinalDecision, ProtocolIdentity,
     RankedSignals, TxDecisionView, TxScores,
-};
-pub use product_api::{
-    build_product_response, validate_product_response, ProductTxResponse, ValidationError,
 };
 pub use protocol_intelligence::{
     AddressRole, AddressRoleRegistry, ProtocolAction, ProtocolIntelligence,
