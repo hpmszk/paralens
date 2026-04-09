@@ -66,7 +66,7 @@ impl TxAnalysis {
                 tx_hash: raw.hash,
                 block_number: raw.block_number,
                 initiator: raw.from,
-                chain_id: None,
+                chain_id: Some(1), // Default to mainnet
                 block_timestamp,
             },
             outcome: outcome.clone(),
@@ -85,7 +85,87 @@ impl TxAnalysis {
     pub fn derived_metrics(&self) -> Option<DerivedMetrics> {
         self.pnl.as_ref().map(|p| compute_derived(p, &self.semantic, &self.gas, &self.outcome))
     }
+
+    /// Get canonical strategy unifying semantic_strategy, capital_source, and composite flag.
+    pub fn strategy(&self) -> Option<Strategy> {
+        self.semantic
+            .semantic_strategy
+            .as_ref()
+            .map(|label| Strategy {
+                label: *label,
+                funding: self.semantic.economic_meta.capital_source,
+                is_composite: self.semantic.strategy_result.composite,
+            })
+    }
+
+    /// Get canonical confidence unifying intent_confidence, strategy_confidence, and decision_ambiguous.
+    pub fn confidence(&self) -> Confidence {
+        Confidence {
+            score: self.semantic.intent_confidence,
+            tier: match self.semantic.strategy_result.confidence {
+                crate::ClassificationConfidence::High => ConfidenceTier::High,
+                crate::ClassificationConfidence::Medium => ConfidenceTier::Medium,
+                crate::ClassificationConfidence::Low => ConfidenceTier::Low,
+            },
+            degraded: self.semantic.decision_ambiguous,
+        }
+    }
+
+    /// Get canonical economics unifying PnL fields with computed net_usd.
+    pub fn economics(&self) -> Option<Economics> {
+        self.pnl.as_ref().map(|p| Economics {
+            realized_pnl_usd: p.realized_pnl_usd,
+            gas_cost_usd: p.gas_cost_usd,
+            flash_fees_usd: p.flash_loan_fees_usd,
+            net_usd: p.realized_pnl_usd - p.gas_cost_usd - p.flash_loan_fees_usd,
+            roi: self
+                .derived_metrics()
+                .and_then(|d| if d.roi_decimal.is_finite() { Some(d.roi_decimal) } else { None }),
+            capital_efficiency: self
+                .derived_metrics()
+                .and_then(|d| if d.gas_efficiency_ratio.is_finite() { Some(d.gas_efficiency_ratio) } else { None }),
+            execution_quality: None, // Will be populated if available
+        })
+    }
 }
+
+/// Canonical strategy type unifying intent, funding source, and composition.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Strategy {
+    pub label: crate::SemanticStrategy,
+    pub funding: crate::CapitalSourceKind,
+    pub is_composite: bool,
+}
+
+/// Canonical confidence type unifying intent, strategy, and ambiguity state.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Confidence {
+    pub score: f64,
+    pub tier: ConfidenceTier,
+    pub degraded: bool,
+}
+
+/// Canonical economics type with computed net_usd and efficiency metrics.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Economics {
+    pub realized_pnl_usd: f64,
+    pub gas_cost_usd: f64,
+    pub flash_fees_usd: f64,
+    /// net_usd = realized_pnl - gas - flash_fees
+    pub net_usd: f64,
+    pub roi: Option<f64>,
+    pub capital_efficiency: Option<f64>,
+    pub execution_quality: Option<f64>,
+}
+
+/// Confidence tier for canonical type.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ConfidenceTier {
+    High,
+    Medium,
+    Low,
+}
+
 
 #[cfg(test)]
 mod tests {
@@ -203,5 +283,150 @@ mod tests {
         assert!(a.pnl.is_none());
         assert_eq!(a.semantic.intent, Intent::Unknown);
         assert!(a.derived_metrics().is_none());
+    }
+
+    #[test]
+    fn tx_analysis_canonical_helpers_compute_expected_values() {
+        let raw = RawTransaction {
+            hash: B256::from([7u8; 32]),
+            block_number: 12_345,
+            tx_index: 0,
+            from: Address::from([1u8; 20]),
+            to: None,
+            value: alloy_primitives::U256::ZERO,
+            gas_used: alloy_primitives::U256::ZERO,
+            effective_gas_price: alloy_primitives::U256::ZERO,
+            base_fee: None,
+            miner: None,
+            status: 1,
+            logs: vec![],
+            traces: vec![],
+        };
+        let outcome = ExecutionOutcome::Success {
+            gas_used: alloy_primitives::U256::ZERO,
+        };
+        let gas = GasAccounting {
+            gas_used: alloy_primitives::U256::ZERO,
+            base_fee: None,
+            priority_fee_per_gas: alloy_primitives::U256::ZERO,
+            proposer_reward: alloy_primitives::U256::ZERO,
+            burned_base_fee: alloy_primitives::U256::ZERO,
+        };
+
+        let semantic = SemanticClassification {
+            primitive: PrimitiveKind::Unclassified,
+            initiator: raw.from,
+            semantic_strategy: Some(crate::SemanticStrategy::FlashLoanArbitrage),
+            structural_profile: StrategyClassification {
+                topology: TopologyKind::PureTransfer,
+                outcome: crate::OutcomeKind::Neutral,
+                supply: SupplyEffect::None,
+                regime: StructuralRegime::General,
+            },
+            execution_graph: ExecutionGraphMetadata {
+                component_count: 0,
+                largest_component_size: 0,
+                has_cycle: false,
+                relay_like_addresses: vec![],
+            },
+            strategy_result: StrategyResult {
+                label: None,
+                primary: None,
+                activated: vec![],
+                all_scores: vec![],
+                evidence_breakdown: vec![],
+                composite: true,
+                composite_complexity: CompositeComplexity::None,
+                hybrid: false,
+                ambiguous: false,
+                confidence: ClassificationConfidence::High,
+                ambiguity_reasons: vec![],
+            },
+            decision_confidence: ClassificationConfidence::High,
+            decision_ambiguous: true,
+            decision_ambiguity_reasons: vec![],
+            economic_meta: EconomicMeta {
+                capital_source: crate::CapitalSourceKind::Flash,
+                debt_lifecycle: crate::DebtLifecycle::None,
+                market_interaction: crate::MarketInteraction::None,
+                liquidity_interaction: crate::LiquidityInteraction::None,
+            },
+            counterparty_addresses: vec![],
+            economic_summary: EconomicSummary::default(),
+            economic_narrative: crate::EconomicNarrative {
+                strategy: crate::StrategyDimensions {
+                    funding_strategy: crate::FundingStrategy::None,
+                    capital_model: crate::CapitalModel {
+                        borrowed_capital: false,
+                        external_capital_required: false,
+                        atomic_closure: false,
+                    },
+                    supply_effect: crate::NarrativeSupplyEffect::None,
+                },
+                route: vec![],
+                profit: vec![],
+                liquidation_shaped: false,
+            },
+            block_miner: None,
+            intent: Intent::Unknown,
+            intent_confidence: 0.85,
+        };
+
+        let pnl = crate::pnl::types::TransactionPnL {
+            block_number: 12_345,
+            block_timestamp: 1_700_000_000,
+            net_balance_change_usd: 0.0,
+            realized_pnl_usd: 100.0,
+            execution_pnl_usd: 0.0,
+            unrealized_pnl_usd: 0.0,
+            execution_capital_deployed_usd: 200.0,
+            is_closed_cycle: true,
+            gas_cost_usd: 5.0,
+            flash_loan_fees_usd: 1.0,
+            proposer_payment_usd: 0.0,
+            per_asset_net: vec![],
+            contains_open_exposure: false,
+            contains_new_debt: false,
+            valuation_confidence: crate::pnl::types::ValuationConfidence {
+                tier: crate::pnl::types::ConfidenceTier::High,
+                score: 0.95,
+            },
+            valuation_warnings: vec![],
+            net_flow_usd: 0.0,
+            trusted_flow_usd: 0.0,
+            untrusted_flow_usd: 0.0,
+        };
+        let flow = FlowState {
+            per_address_asset: Default::default(),
+            flow_hash: [0u8; 32],
+            conservation_warnings: Vec::new(),
+        };
+
+        let analysis = TxAnalysis::assemble(
+            &raw,
+            &outcome,
+            &gas,
+            &crate::TransactionClass::SystemOperation(crate::SystemOperationKind::UnknownSystemEvent),
+            &semantic,
+            Some(&pnl),
+            &flow,
+            &[],
+            &[],
+        );
+
+        assert_eq!(analysis.identity.chain_id, Some(1));
+
+        let strategy = analysis.strategy().expect("expected strategy");
+        assert_eq!(strategy.label, crate::SemanticStrategy::FlashLoanArbitrage);
+        assert_eq!(strategy.funding, crate::CapitalSourceKind::Flash);
+        assert!(strategy.is_composite);
+
+        let confidence = analysis.confidence();
+        assert_eq!(confidence.score, 0.85);
+        assert_eq!(confidence.tier, ConfidenceTier::High);
+        assert!(confidence.degraded);
+
+        let economics = analysis.economics().expect("expected economics");
+        assert_eq!(economics.net_usd, 94.0);
     }
 }
