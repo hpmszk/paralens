@@ -30,12 +30,9 @@ pub enum TransactionClass {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SystemOperationKind {
     ContractCreation,
-    ContractCall,
-    GovernanceCall,
-    MetadataUpdate,
-    CodeExecution,
     EmptyCall,
-    UnknownSystemEvent,
+    /// All other system-only distinctions (legacy contract/governance/metadata/code/unknown).
+    Other,
 }
 
 /// Full context for transaction classification: L2/L3/L4 outputs + EVM flag.

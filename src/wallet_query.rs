@@ -18,7 +18,7 @@ use paralens::{
     build_decision_view_from_analysis, ingest, serialize_analytics, serialize_decision,
     serialize_evidence,
     query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
-    DecisionCalibrationConfig, ExecutionOutcome, JsonProtocolRegistry, TxAnalysis,
+    DecisionCalibrationConfig, EngineOutput, ExecutionOutcome, JsonProtocolRegistry, TxAnalysis,
 };
 use serde::Serialize;
 use std::path::Path;
@@ -597,11 +597,9 @@ async fn main() -> anyhow::Result<()> {
         &class,
         &semantic,
         pnl.as_ref(),
-        &flow,
-        &transfers,
-        &primitives,
     );
-    let protocol_intel = paralens::ProtocolIntelligence::build(&flow, tx_action);
+    let engine = EngineOutput::new(flow, transfers, primitives);
+    let protocol_intel = paralens::ProtocolIntelligence::build(&engine.flow, tx_action);
 
     let execution_quality = if let (Some(ref p), Some(ref rpc_url)) =
         (pnl.as_ref(), eth_rpc_url.as_ref())
@@ -610,13 +608,13 @@ async fn main() -> anyhow::Result<()> {
         let t = Instant::now();
         let q = paralens::compute_execution_quality_async(
             p,
-            &transfers,
+            &engine.transfers,
             semantic.initiator,
             Some(&registry as &dyn paralens::ProtocolRegistry),
             Some(&resolver),
             Some(&resolver),
             block_number,
-            &primitives,
+            &engine.primitives,
             &semantic,
         )
         .await;
@@ -638,9 +636,9 @@ async fn main() -> anyhow::Result<()> {
             bundle_block_number,
             &outcome,
             &gas,
-            &transfers,
-            &flow,
-            &primitives,
+            &engine.transfers,
+            &engine.flow,
+            &engine.primitives,
             &semantic,
             &class,
             pnl.as_ref(),
@@ -674,11 +672,12 @@ async fn main() -> anyhow::Result<()> {
         let decision_json = serialize_decision(&analysis, &decision_response);
         let analyst_json = serialize_analytics(
             &analysis,
+            &engine,
             &decision_response,
             reg_ref,
             execution_quality.as_ref(),
         );
-        let evidence_json = serialize_evidence(&analysis, reg_ref);
+        let evidence_json = serialize_evidence(&analysis, &engine, reg_ref);
         print_json_section("DECISION (JSON)", &decision_json)?;
         print_json_section("ANALYTICS (JSON)", &analyst_json)?;
         print_json_section("EVIDENCE (JSON)", &evidence_json)?;
@@ -720,6 +719,7 @@ async fn main() -> anyhow::Result<()> {
         );
         let analyst_response = serialize_analytics(
             &analysis,
+            &engine,
             &decision_response,
             reg_ref,
             execution_quality.as_ref(),
@@ -733,7 +733,7 @@ async fn main() -> anyhow::Result<()> {
         }
     } else if view_evidence {
         let t = Instant::now();
-        let evidence_response = serialize_evidence(&analysis, reg_ref);
+        let evidence_response = serialize_evidence(&analysis, &engine, reg_ref);
         println!("{}", serde_json::to_string_pretty(&evidence_response)?);
         if timings_enabled {
             steps.push(TimingStep {
