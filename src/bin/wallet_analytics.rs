@@ -869,9 +869,6 @@ async fn process_one_tx(
         &class,
         &semantic,
         pnl.as_ref(),
-        &flow,
-        &transfers,
-        &primitives,
     );
     let derived = analysis.derived_metrics();
     let calibration = DecisionCalibrationConfig::from_env();
