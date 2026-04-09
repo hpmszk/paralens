@@ -27,6 +27,25 @@ pub struct TxIdentity {
     pub block_timestamp: Option<u64>,
 }
 
+/// L0–L4 engine artifacts. Passed **with** [`TxAnalysis`] to analytics/evidence serializers; not part
+/// of the narrowed analysis bundle.
+#[derive(Clone, Debug)]
+pub struct EngineOutput {
+    pub flow: FlowState,
+    pub transfers: Vec<Transfer>,
+    pub primitives: Vec<Primitive>,
+}
+
+impl EngineOutput {
+    pub fn new(flow: FlowState, transfers: Vec<Transfer>, primitives: Vec<Primitive>) -> Self {
+        Self {
+            flow,
+            transfers,
+            primitives,
+        }
+    }
+}
+
 /// Single bundle passed toward decision and API layers.
 #[derive(Clone, Debug)]
 pub struct TxAnalysis {
@@ -38,9 +57,6 @@ pub struct TxAnalysis {
     pub semantic: SemanticClassification,
     /// Present after the async L7 path; `None` for L6-only assembly.
     pub pnl: Option<TransactionPnL>,
-    pub flow: FlowState,
-    pub transfers: Vec<Transfer>,
-    pub primitives: Vec<Primitive>,
 }
 
 impl TxAnalysis {
@@ -54,9 +70,6 @@ impl TxAnalysis {
         tx_class: &TransactionClass,
         semantic: &SemanticClassification,
         pnl: Option<&TransactionPnL>,
-        flow: &FlowState,
-        transfers: &[Transfer],
-        primitives: &[Primitive],
     ) -> Self {
         let block_timestamp = pnl
             .map(|p| p.block_timestamp)
@@ -74,9 +87,6 @@ impl TxAnalysis {
             tx_class: tx_class.clone(),
             semantic: semantic.clone(),
             pnl: pnl.cloned(),
-            flow: flow.clone(),
-            transfers: transfers.to_vec(),
-            primitives: primitives.to_vec(),
         }
     }
 
@@ -113,18 +123,26 @@ impl TxAnalysis {
 
     /// Get canonical economics unifying PnL fields with computed net_usd.
     pub fn economics(&self) -> Option<Economics> {
-        self.pnl.as_ref().map(|p| Economics {
+        let p = self.pnl.as_ref()?;
+        let derived = self.derived_metrics()?;
+        let roi = if derived.roi_decimal.is_finite() {
+            Some(derived.roi_decimal)
+        } else {
+            None
+        };
+        let capital_efficiency = if derived.gas_efficiency_ratio.is_finite() {
+            Some(derived.gas_efficiency_ratio)
+        } else {
+            None
+        };
+        Some(Economics {
             realized_pnl_usd: p.realized_pnl_usd,
             gas_cost_usd: p.gas_cost_usd,
             flash_fees_usd: p.flash_loan_fees_usd,
             net_usd: p.realized_pnl_usd - p.gas_cost_usd - p.flash_loan_fees_usd,
-            roi: self
-                .derived_metrics()
-                .and_then(|d| if d.roi_decimal.is_finite() { Some(d.roi_decimal) } else { None }),
-            capital_efficiency: self
-                .derived_metrics()
-                .and_then(|d| if d.gas_efficiency_ratio.is_finite() { Some(d.gas_efficiency_ratio) } else { None }),
-            execution_quality: None, // Will be populated if available
+            roi,
+            capital_efficiency,
+            execution_quality: None,
         })
     }
 }
@@ -170,7 +188,7 @@ pub enum ConfidenceTier {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine::{FlowState, GasAccounting, PrimitiveKind};
+    use crate::engine::{GasAccounting, PrimitiveKind};
     use crate::semantic::{
         EconomicMeta, EconomicSummary, Intent, SemanticClassification, StrategyResult,
     };
@@ -261,11 +279,6 @@ mod tests {
             intent: Intent::Unknown,
             intent_confidence: 0.0,
         };
-        let empty_flow = FlowState {
-            per_address_asset: Default::default(),
-            flow_hash: [0u8; 32],
-            conservation_warnings: Vec::new(),
-        };
         let a = TxAnalysis::assemble(
             &raw,
             &outcome,
@@ -273,9 +286,6 @@ mod tests {
             &tx_class,
             &semantic,
             None,
-            &empty_flow,
-            &[],
-            &[],
         );
         assert_eq!(a.identity.tx_hash, raw.hash);
         assert_eq!(a.identity.block_number, 12_345);
@@ -396,22 +406,14 @@ mod tests {
             trusted_flow_usd: 0.0,
             untrusted_flow_usd: 0.0,
         };
-        let flow = FlowState {
-            per_address_asset: Default::default(),
-            flow_hash: [0u8; 32],
-            conservation_warnings: Vec::new(),
-        };
 
         let analysis = TxAnalysis::assemble(
             &raw,
             &outcome,
             &gas,
-            &crate::TransactionClass::SystemOperation(crate::SystemOperationKind::UnknownSystemEvent),
+            &crate::TransactionClass::SystemOperation(crate::SystemOperationKind::Other),
             &semantic,
             Some(&pnl),
-            &flow,
-            &[],
-            &[],
         );
 
         assert_eq!(analysis.identity.chain_id, Some(1));
