@@ -98,7 +98,7 @@ pub(crate) fn intent_label(i: Intent) -> &'static str {
         Intent::WithdrawLiquidity => "withdraw_liquidity",
         Intent::Borrow => "borrow",
         Intent::Repay => "repay",
-        Intent::PositionManage => "position_manage",
+        Intent::ManagePosition => "manage_position",
         Intent::Extract => "extract",
         Intent::Unknown => "unknown",
     }

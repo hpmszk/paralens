@@ -2,25 +2,15 @@
 
 use serde::Serialize;
 
-use crate::engine::{AssetId, GasAccounting, Primitive, Transfer};
+use crate::engine::{GasAccounting, Primitive, Transfer};
 use crate::pnl::types::TransactionPnL;
 use crate::registry::ProtocolRegistry;
 use crate::registry_intent::compute_registry_intent;
 use crate::semantic::{L7Hints, SemanticClassification};
+use crate::tx_analysis::EngineOutput;
 use crate::TxAnalysis;
 
-fn addr_hex(a: &alloy_primitives::Address) -> String {
-    format!("0x{}", hex::encode(a.as_slice()))
-}
-
-fn asset_symbol(asset: &AssetId) -> String {
-    match asset {
-        AssetId::NativeEth => "ETH".to_string(),
-        AssetId::Erc20(addr) => format!("0x{}", hex::encode(addr.as_slice())),
-        AssetId::Nft(addr, id) => format!("0x{}#{}", hex::encode(addr.as_slice()), id),
-        AssetId::Erc1155(addr, id) => format!("0x{}#{}", hex::encode(addr.as_slice()), id),
-    }
-}
+use super::fmt::{addr_hex, asset_symbol};
 
 #[derive(Serialize)]
 pub struct EvidenceResponse {
@@ -163,14 +153,18 @@ fn build_inner(
     }
 }
 
-/// Pure projection from [`TxAnalysis`] + registry (same payload as legacy `api_views` evidence).
-pub fn serialize_evidence(analysis: &TxAnalysis, registry: &dyn ProtocolRegistry) -> EvidenceResponse {
+/// Pure projection from [`TxAnalysis`] + [`EngineOutput`] + registry.
+pub fn serialize_evidence(
+    analysis: &TxAnalysis,
+    engine: &EngineOutput,
+    registry: &dyn ProtocolRegistry,
+) -> EvidenceResponse {
     build_inner(
         &analysis.gas,
-        &analysis.transfers,
-        &analysis.primitives,
+        &engine.transfers,
+        &engine.primitives,
         &analysis.semantic,
-        &analysis.flow,
+        &engine.flow,
         analysis.pnl.as_ref(),
         registry,
     )

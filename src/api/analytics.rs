@@ -4,12 +4,13 @@
 use serde::Serialize;
 
 use crate::decision::TxDecisionView;
-use crate::engine::{AssetId, PrimitiveKind};
+use crate::engine::PrimitiveKind;
 use crate::pnl::{ConfidenceTier, ExecutionQuality};
 use crate::registry::ProtocolRegistry;
 use crate::semantic::CounterpartyRole;
 use crate::stratergy_topology::collapsed_exchange_count;
 use crate::stratergy_topology::TransactionClass;
+use crate::tx_analysis::EngineOutput;
 use crate::TxAnalysis;
 
 use super::decision::{
@@ -123,27 +124,7 @@ pub struct GasDetail {
     pub gas_cost_usd: f64,
 }
 
-fn addr_hex(a: &alloy_primitives::Address) -> String {
-    format!("0x{}", hex::encode(a.as_slice()))
-}
-
-fn asset_symbol(asset: &AssetId) -> String {
-    match asset {
-        AssetId::NativeEth => "ETH".to_string(),
-        AssetId::Erc20(addr) => format!("0x{}", hex::encode(addr.as_slice())),
-        AssetId::Nft(addr, id) => format!("0x{}#{}", hex::encode(addr.as_slice()), id),
-        AssetId::Erc1155(addr, id) => format!("0x{}#{}", hex::encode(addr.as_slice()), id),
-    }
-}
-
-fn asset_addr(asset: &AssetId) -> String {
-    match asset {
-        AssetId::NativeEth => "native".to_string(),
-        AssetId::Erc20(addr) | AssetId::Nft(addr, _) | AssetId::Erc1155(addr, _) => {
-            format!("0x{}", hex::encode(addr.as_slice()))
-        }
-    }
-}
+use super::fmt::{addr_hex, asset_addr, asset_symbol};
 
 fn tier_label(t: ConfidenceTier) -> &'static str {
     match t {
@@ -196,11 +177,14 @@ fn execution_quality_block(eq: Option<&ExecutionQuality>) -> Option<ExecutionQua
 fn funding_label(analysis: &TxAnalysis) -> Option<String> {
     match &analysis.tx_class {
         TransactionClass::SystemOperation(_) => None,
-        TransactionClass::EconomicStrategy(_) => {
-            let mut x = format!("{:?}", analysis.semantic.economic_meta.capital_source);
-            x.make_ascii_lowercase();
-            Some(x)
-        }
+        TransactionClass::EconomicStrategy(_) => Some(
+            analysis
+                .semantic
+                .economic_meta
+                .capital_source
+                .as_api_snake_case()
+                .to_string(),
+        ),
     }
 }
 
@@ -208,6 +192,7 @@ fn funding_label(analysis: &TxAnalysis) -> Option<String> {
 /// optional execution-quality metrics.
 pub fn serialize_analytics(
     analysis: &TxAnalysis,
+    engine: &EngineOutput,
     view: &TxDecisionView,
     registry: &dyn ProtocolRegistry,
     execution_quality: Option<&ExecutionQuality>,
@@ -242,7 +227,7 @@ pub fn serialize_analytics(
     let structural = StructuralDetail {
         regime: format!("{:?}", s.structural_profile.regime).to_lowercase(),
         supply_effect: format!("{:?}", s.structural_profile.supply).to_lowercase(),
-        exchange_count: exchange_count_effective(&analysis.primitives),
+        exchange_count: exchange_count_effective(&engine.primitives),
         has_round_trip: matches!(
             s.structural_profile.topology,
             crate::TopologyKind::RoundTrip

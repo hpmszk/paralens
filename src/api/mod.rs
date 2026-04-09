@@ -1,11 +1,12 @@
 //! Thin HTTP-style DTOs and serializers (`issues/5.md` §4–5). Pure projection from [`crate::TxAnalysis`]
 //! plus existing decision output where needed — no new classification.
 //!
-//! **Intent strings** follow [`crate::semantic::Intent`] snake_case (e.g. `provide_liquidity`, `position_manage`).
+//! **Intent strings** follow [`crate::semantic::Intent`] snake_case (e.g. `provide_liquidity`, `manage_position`).
 
 mod analytics;
 mod decision;
 mod evidence;
+mod fmt;
 
 pub use analytics::{
     serialize_analytics, AnalyticsResponse, AssetItem, CounterpartyItem, ExecutionQualityBlock,
