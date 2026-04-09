@@ -216,30 +216,28 @@ pub fn serialize_analytics(
     let (tx_class, economics_full) = match &analysis.tx_class {
         TransactionClass::SystemOperation(_) => (super::decision::TxClassLabel::SystemOperation, None),
         TransactionClass::EconomicStrategy(_) => {
-            let fe = analysis.pnl.as_ref().map(|p| {
-                let roi_bps = analysis
-                    .derived_metrics()
-                    .map(|d| d.roi_decimal * 10_000.0)
-                    .unwrap_or(0.0);
+            let fe = analysis.economics().map(|e| {
+                let roi_bps = e.roi.map(|r| r * 10_000.0).unwrap_or(0.0);
                 FullEconomics {
-                    capital_deployed_usd: p.execution_capital_deployed_usd,
-                    realized_pnl_usd: p.realized_pnl_usd,
-                    gas_usd: p.gas_cost_usd,
-                    flash_loan_fees_usd: p.flash_loan_fees_usd,
-                    net_usd: p.realized_pnl_usd,
+                    capital_deployed_usd: analysis.pnl.as_ref().map(|p| p.execution_capital_deployed_usd).unwrap_or(0.0),
+                    realized_pnl_usd: e.realized_pnl_usd,
+                    gas_usd: e.gas_cost_usd,
+                    flash_loan_fees_usd: e.flash_fees_usd,
+                    net_usd: e.net_usd,
                     roi_bps,
-                    is_closed_cycle: p.is_closed_cycle,
-                    valuation_confidence: tier_label(p.valuation_confidence.tier).to_string(),
+                    is_closed_cycle: analysis.pnl.as_ref().map(|p| p.is_closed_cycle).unwrap_or(false),
+                    valuation_confidence: analysis.pnl.as_ref()
+                        .map(|p| tier_label(p.valuation_confidence.tier).to_string())
+                        .unwrap_or_else(|| "Unknown".to_string()),
                 }
             });
             (super::decision::TxClassLabel::Economic, fe)
         }
     };
 
-    let strategy = s
-        .semantic_strategy
-        .map(strategy_label)
-        .map(|x| x.to_string());
+    let strategy = analysis
+        .strategy()
+        .map(|s| strategy_label(s.label).to_string());
 
     let structural = StructuralDetail {
         regime: format!("{:?}", s.structural_profile.regime).to_lowercase(),
@@ -305,7 +303,7 @@ pub fn serialize_analytics(
 
     AnalyticsResponse {
         tx_hash: tx_hash_hex(analysis.identity.tx_hash),
-        chain_id: analysis.identity.chain_id.unwrap_or(0),
+        chain_id: analysis.identity.chain_id.unwrap_or(1),
         block_number: analysis.identity.block_number,
         block_timestamp: analysis.identity.block_timestamp,
         status: if analysis.outcome.is_success() {
@@ -318,9 +316,9 @@ pub fn serialize_analytics(
         intent: intent_label(s.intent).to_string(),
         strategy,
         topology: topology_label(&analysis.tx_class),
-        confidence: s.intent_confidence,
+        confidence: analysis.confidence().score,
         funding: funding_label(analysis),
-        is_composite: s.strategy_result.composite,
+        is_composite: analysis.strategy().map(|s| s.is_composite).unwrap_or(false),
         economics: economics_full,
         structural,
         counterparties,
