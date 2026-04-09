@@ -216,25 +216,23 @@ pub fn serialize_decision(analysis: &TxAnalysis, view: &TxDecisionView) -> Decis
             (TxClassLabel::SystemOperation, None)
         }
         TransactionClass::EconomicStrategy(_) => {
-            let econ = analysis.pnl.as_ref().map(|p| EconSummary {
-                capital_deployed_usd: p.execution_capital_deployed_usd,
-                realized_pnl_usd: p.realized_pnl_usd,
-                gas_usd: p.gas_cost_usd,
-                net_usd: p.realized_pnl_usd,
+            let econ = analysis.economics().map(|e| EconSummary {
+                capital_deployed_usd: analysis.pnl.as_ref().map(|p| p.execution_capital_deployed_usd).unwrap_or(0.0),
+                realized_pnl_usd: e.realized_pnl_usd,
+                gas_usd: e.gas_cost_usd,
+                net_usd: e.net_usd,
             });
             (TxClassLabel::Economic, econ)
         }
     };
 
     let strategy = analysis
-        .semantic
-        .semantic_strategy
-        .map(strategy_label)
-        .map(|s| s.to_string());
+        .strategy()
+        .map(|s| strategy_label(s.label).to_string());
 
     DecisionResponse {
         tx_hash: tx_hash_hex(analysis.identity.tx_hash),
-        chain_id: analysis.identity.chain_id.unwrap_or(0),
+        chain_id: analysis.identity.chain_id.unwrap_or(1),
         block_number: analysis.identity.block_number,
         block_timestamp: analysis.identity.block_timestamp,
         status: if analysis.outcome.is_success() {
@@ -246,7 +244,7 @@ pub fn serialize_decision(analysis: &TxAnalysis, view: &TxDecisionView) -> Decis
         intent: intent_label(analysis.semantic.intent).to_string(),
         strategy,
         topology: topology_label(&analysis.tx_class),
-        confidence: analysis.semantic.intent_confidence,
+        confidence: analysis.confidence().score,
         economics,
         action: map_action(view.final_decision.action),
         category: decision_category(&view.signals),
