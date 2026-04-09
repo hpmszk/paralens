@@ -16,8 +16,10 @@ use paralens::pnl::types::{
 };
 use paralens::registry::{JsonProtocolRegistry, ProtocolRegistry};
 use paralens::{
-    build_response, compute_registry_intent, Direction as RegistryDirection, ExecutionOutcome,
-    L7Hints, RegistryIntent, Transfer,
+    build_decision_view_from_analysis, compute_registry_intent,
+    serialize_analytics, DecisionCalibrationConfig, Direction as RegistryDirection, EngineOutput,
+    ExecutionOutcome, L7Hints, ProtocolIntelligence, RawTransaction, RegistryIntent, Transfer,
+    TxAnalysis,
 };
 
 fn addr(id: u8) -> Address {
@@ -453,7 +455,7 @@ fn balance_simulation_no_initiator_flow() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn api_response_includes_protocol_enrichment() {
+fn analytics_response_includes_protocol_enrichment() {
     let reg = JsonProtocolRegistry::load_from_path("config/protocol_registry.json").unwrap();
     let reg_ref: &dyn ProtocolRegistry = &reg;
 
@@ -540,25 +542,43 @@ fn api_response_includes_protocol_enrichment() {
         intent_confidence: 1.0,
     };
 
-    let response = build_response(
-        "0xdeadbeef",
+    let raw = RawTransaction {
+        hash: alloy_primitives::B256::ZERO,
+        block_number: 0,
+        tx_index: 0,
+        from: Address::ZERO,
+        to: None,
+        value: alloy_primitives::U256::ZERO,
+        gas_used: alloy_primitives::U256::ZERO,
+        effective_gas_price: alloy_primitives::U256::ZERO,
+        base_fee: None,
+        miner: None,
+        status: 1,
+        logs: Vec::new(),
+        traces: Vec::new(),
+    };
+
+    let analysis = TxAnalysis::assemble(
+        &raw,
         &outcome,
         &gas,
-        &[],
-        &flow,
-        &[],
-        &sem,
         &class,
+        &sem,
         None,
-        None,
-        0,
-        reg_ref,
-        None,
-        None
     );
+    let engine = EngineOutput::new(flow, vec![], vec![]);
+    let protocol_intel = ProtocolIntelligence::default();
+    let decision_view = build_decision_view_from_analysis(
+        &analysis,
+        analysis.derived_metrics().as_ref(),
+        &protocol_intel,
+        reg_ref,
+        &DecisionCalibrationConfig::default(),
+    );
+    let response = serialize_analytics(&analysis, &engine, &decision_view, reg_ref, None);
 
-    assert!(!response.parties.counterparties.is_empty());
-    let cp = &response.parties.counterparties[0];
+    assert!(!response.counterparties.is_empty());
+    let cp = &response.counterparties[0];
     assert!(
         cp.protocol_name.is_some(),
         "Expected protocol name for Uniswap router"

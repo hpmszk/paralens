@@ -1,7 +1,6 @@
-use ahash::AHashMap;
 use alloy_primitives::{Address, I256, U256};
 use paralens::decision::types::{ActionType, DecisionMode, EdgeClass, FailureMode, ProtocolIdentity};
-use paralens::engine::{AssetId, ExecutionOutcome, FlowState, Primitive, Transfer};
+use paralens::engine::{AssetId, ExecutionOutcome};
 use paralens::pnl::derived::compute_derived;
 use paralens::pnl::types::{AssetPnL, PriceSource, TransactionPnL, ValuationConfidence, ValuationMethod};
 use paralens::registry::{ProtocolCategory, ProtocolId, ProtocolInfo, ProtocolRegistry};
@@ -57,7 +56,7 @@ fn dummy_intent_from_strategy(strategy: Option<paralens::SemanticStrategy>) -> (
             (paralens::Intent::Extract, 0.95)
         }
         Some(SemanticStrategy::FlashLoanLeverage | SemanticStrategy::LeverageLoop) => {
-            (paralens::Intent::PositionManage, 0.95)
+            (paralens::Intent::ManagePosition, 0.95)
         }
         Some(SemanticStrategy::SpotTrade | SemanticStrategy::Wrap | SemanticStrategy::Unwrap) => {
             (paralens::Intent::Swap, 0.95)
@@ -132,18 +131,6 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
     }
 }
 
-fn dummy_transfer(from: Address, to: Address, usd_amount: u64) -> Transfer {
-    Transfer {
-        transfer_id: 1,
-        from,
-        to,
-        asset: AssetId::NativeEth,
-        amount: U256::from(usd_amount) * U256::from(10u64).pow(U256::from(18u64)),
-        execution_index: 0,
-        call_depth: 0,
-    }
-}
-
 fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
     TransactionPnL {
         block_number: 0,
@@ -177,14 +164,6 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
     }
 }
 
-fn empty_flow() -> FlowState {
-    FlowState {
-        per_address_asset: AHashMap::new(),
-        flow_hash: [0u8; 32],
-        conservation_warnings: vec![],
-    }
-}
-
 fn zero_gas() -> GasAccounting {
     GasAccounting {
         gas_used: U256::ZERO,
@@ -199,16 +178,11 @@ fn zero_gas() -> GasAccounting {
 fn fixture_semantic_only_transfer_is_stable() {
     let registry = FixtureRegistry::new(vec![]);
     let semantic = dummy_semantic(Some(paralens::SemanticStrategy::OneSidedOutflow));
-    let flow = empty_flow();
-    let transfers = vec![dummy_transfer(semantic.initiator, Address::from([0x22; 20]), 1)];
     let response = build_decision_view(
         &tx_class_economic(&semantic),
         &semantic,
         None,
         None,
-        &flow,
-        &transfers,
-        &Vec::<Primitive>::new(),
         &ProtocolIntelligence::default(),
         &registry,
         &DecisionCalibrationConfig::default(),
@@ -226,8 +200,6 @@ fn fixture_swap_with_context_monitors() {
     let mut semantic = dummy_semantic(Some(paralens::SemanticStrategy::SpotTrade));
     semantic.structural_profile.topology = TopologyKind::SingleExchange;
 
-    let flow = empty_flow();
-    let transfers = vec![dummy_transfer(semantic.initiator, dex, 20_000)];
     let pnl = dummy_pnl(120.0, 20_000.0);
     let derived = compute_derived(
         &pnl,
@@ -242,9 +214,6 @@ fn fixture_swap_with_context_monitors() {
         &semantic,
         Some(&derived),
         Some(&pnl),
-        &flow,
-        &transfers,
-        &Vec::<Primitive>::new(),
         &ProtocolIntelligence::default(),
         &registry,
         &DecisionCalibrationConfig::default(),
@@ -267,8 +236,6 @@ fn fixture_borrow_risk_alert() {
     semantic.decision_ambiguous = true;
     semantic.structural_profile.topology = TopologyKind::Complex;
 
-    let flow = empty_flow();
-    let transfers = vec![dummy_transfer(semantic.initiator, lending, 150_000)];
     let pnl = dummy_pnl(-2000.0, 150_000.0);
     let mut calibration = DecisionCalibrationConfig::default();
     calibration.risk_alert_threshold = 0.60;
@@ -285,9 +252,6 @@ fn fixture_borrow_risk_alert() {
         &semantic,
         Some(&derived),
         Some(&pnl),
-        &flow,
-        &transfers,
-        &Vec::<Primitive>::new(),
         &ProtocolIntelligence::default(),
         &registry,
         &calibration,
@@ -307,8 +271,6 @@ fn fixture_roundtrip_gas_loss_reports_no_edge() {
     semantic.execution_graph.has_cycle = true;
     semantic.economic_narrative.route = vec![];
 
-    let flow = empty_flow();
-    let transfers = vec![dummy_transfer(semantic.initiator, dex, 5_000)];
     let pnl = dummy_pnl(-5.0, 5_000.0);
     let derived = compute_derived(
         &pnl,
@@ -323,9 +285,6 @@ fn fixture_roundtrip_gas_loss_reports_no_edge() {
         &semantic,
         Some(&derived),
         Some(&pnl),
-        &flow,
-        &transfers,
-        &Vec::<Primitive>::new(),
         &ProtocolIntelligence::default(),
         &registry,
         &DecisionCalibrationConfig::default(),
@@ -347,8 +306,6 @@ fn fixture_unknown_identity_forces_partial_context() {
     semantic.economic_narrative.route = vec![];
     semantic.economic_summary.counterparty_roles.clear();
 
-    let flow = empty_flow();
-    let transfers = vec![dummy_transfer(semantic.initiator, Address::from([0x22; 20]), 12_000)];
     let pnl = dummy_pnl(50.0, 12_000.0);
     let derived = compute_derived(
         &pnl,
@@ -363,9 +320,6 @@ fn fixture_unknown_identity_forces_partial_context() {
         &semantic,
         Some(&derived),
         Some(&pnl),
-        &flow,
-        &transfers,
-        &Vec::<Primitive>::new(),
         &ProtocolIntelligence::default(),
         &registry,
         &DecisionCalibrationConfig::default(),
@@ -426,13 +380,7 @@ fn fixture_regression_matrix_basic_archetypes() {
         ),
     ];
 
-    for (name, semantic, pnl_opt, capital_opt, expected_action, expected_mode, expected_edge) in scenarios {
-        let flow = empty_flow();
-        let transfers = vec![dummy_transfer(
-            semantic.initiator,
-            Address::from([0x22; 20]),
-            capital_opt.unwrap_or(1),
-        )];
+    for (name, semantic, pnl_opt, _capital_opt, expected_action, expected_mode, expected_edge) in scenarios {
         let derived = pnl_opt.as_ref().map(|pnl| {
             compute_derived(
                 pnl,
@@ -448,9 +396,6 @@ fn fixture_regression_matrix_basic_archetypes() {
             &semantic,
             derived.as_ref(),
             pnl_opt.as_ref(),
-            &flow,
-            &transfers,
-            &Vec::<Primitive>::new(),
             &ProtocolIntelligence::default(),
             &registry,
             &calibration,

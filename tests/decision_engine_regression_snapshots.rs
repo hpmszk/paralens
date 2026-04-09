@@ -1,6 +1,5 @@
-use ahash::AHashMap;
 use alloy_primitives::{Address, I256, U256};
-use paralens::engine::{AssetId, ExecutionOutcome, FlowState, Primitive, Transfer};
+use paralens::engine::{AssetId, ExecutionOutcome};
 use paralens::pnl::derived::compute_derived;
 use paralens::pnl::types::{AssetPnL, PriceSource, TransactionPnL, ValuationConfidence, ValuationMethod};
 use paralens::registry::{ProtocolCategory, ProtocolId, ProtocolInfo, ProtocolRegistry};
@@ -56,7 +55,7 @@ fn dummy_intent_from_strategy(strategy: Option<paralens::SemanticStrategy>) -> (
             (paralens::Intent::Extract, 0.95)
         }
         Some(SemanticStrategy::FlashLoanLeverage | SemanticStrategy::LeverageLoop) => {
-            (paralens::Intent::PositionManage, 0.95)
+            (paralens::Intent::ManagePosition, 0.95)
         }
         Some(SemanticStrategy::SpotTrade | SemanticStrategy::Wrap | SemanticStrategy::Unwrap) => {
             (paralens::Intent::Swap, 0.95)
@@ -131,18 +130,6 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
     }
 }
 
-fn dummy_transfer(from: Address, to: Address, usd_amount: u64) -> Transfer {
-    Transfer {
-        transfer_id: 1,
-        from,
-        to,
-        asset: AssetId::NativeEth,
-        amount: U256::from(usd_amount) * U256::from(10u64).pow(U256::from(18u64)),
-        execution_index: 0,
-        call_depth: 0,
-    }
-}
-
 fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
     TransactionPnL {
         block_number: 0,
@@ -173,14 +160,6 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
         valuation_warnings: vec![],
         trusted_flow_usd: realized_pnl_usd,
         untrusted_flow_usd: 0.0,
-    }
-}
-
-fn empty_flow() -> FlowState {
-    FlowState {
-        per_address_asset: AHashMap::new(),
-        flow_hash: [0u8; 32],
-        conservation_warnings: vec![],
     }
 }
 
@@ -215,9 +194,6 @@ fn decision_snapshot_matrix_is_stable() {
         &semantic,
         Some(&derived),
         Some(&pnl),
-        &empty_flow(),
-        &[dummy_transfer(semantic.initiator, dex, 20_000)],
-        &Vec::<Primitive>::new(),
         &ProtocolIntelligence::default(),
         &registry,
         &DecisionCalibrationConfig::default(),
