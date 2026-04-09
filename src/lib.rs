@@ -2,14 +2,12 @@
 //! with optional L7 valuation & PnL.
 
 pub mod api;
-pub mod api_response;
 pub mod asset_metadata;
 pub mod block_context;
 pub mod decision;
 pub mod engine;
 pub mod ingest;
 pub mod pnl;
-pub mod product_api;
 pub mod protocol_intelligence;
 pub mod query;
 pub mod registry;
@@ -23,7 +21,7 @@ pub use stratergy_topology::{
     is_system_operation, OutcomeKind, StrategyClassification, StrategyContext, StructuralRegime,
     SupplyEffect, SystemOperationKind, TopologyKind, TransactionClass, TransactionMetadata, TxContext,
 };
-pub use tx_analysis::{TxAnalysis, TxIdentity};
+pub use tx_analysis::{EngineOutput, TxAnalysis, TxIdentity};
 
 pub use engine::{
     classification_hash, detect_all, raw_transaction_from_hypersync,
@@ -174,9 +172,6 @@ pub fn run_with_tx_analysis(
         &tx_class,
         &semantic,
         None,
-        &flow,
-        &transfers,
-        &primitives,
     );
     (
         outcome,
@@ -197,12 +192,6 @@ pub use pnl::{
     ValuationConfidence, ValuationMethod,
 };
 
-#[deprecated(note = "Use crate::api::serialize_decision and crate::api::serialize_analytics instead")]
-pub use api_response::{build_response, TransactionIntelligenceResponse};
-#[deprecated(note = "Use crate::api::* instead of crate::product_api::*")]
-pub use product_api::{
-    build_product_response, validate_product_response, ProductTxResponse, ValidationError,
-};
 pub use api::{
     all_decision_signals, serialize_analytics, serialize_decision, serialize_evidence, Action,
     AnalyticsResponse, AssetItem, CounterpartyItem, DecisionCategory, DecisionResponse, EconSummary,
@@ -212,10 +201,9 @@ pub use api::{
 };
 pub use asset_metadata::{fetch_asset_metadata_for_response, AssetMetadata, AssetMetadataMap};
 pub use decision::{
-    build_decision_view, build_decision_view_from_analysis, ActionType, CanonicalIntent,
-    DecisionCalibrationConfig, DecisionSignal,
-    DecisionViewObservability, EconomicVerdict, EdgeClass, FailureMode, FinalDecision, ProtocolIdentity,
-    RankedSignals, TxDecisionView, TxScores,
+    build_decision_view, build_decision_view_from_analysis, ActionType, DecisionCalibrationConfig,
+    DecisionSignal, DecisionViewObservability, EconomicVerdict, EdgeClass, FailureMode, FinalDecision,
+    ProtocolIdentity, RankedSignals, TxDecisionView, TxScores,
 };
 pub use protocol_intelligence::{
     AddressRole, AddressRoleRegistry, ProtocolAction, ProtocolIntelligence,
@@ -270,9 +258,6 @@ pub async fn run_with_pnl(
         &tx_class,
         &semantic,
         Some(&pnl),
-        &flow,
-        &transfers,
-        &primitives,
     );
     (
         outcome,
