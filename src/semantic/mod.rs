@@ -6,6 +6,7 @@ mod economic;
 mod narrative;
 mod narrative_types;
 pub mod routing_evidence;
+pub mod arbitration;
 pub mod scorer;
 pub mod scorers;
 pub mod signals;
@@ -38,5 +39,6 @@ pub use strategy::{
 pub use summary::build_economic_summary;
 pub use types::{
     CapitalSourceKind, CounterpartyRole, DebtLifecycle, EconomicMeta, EconomicSummary, Intent,
-    L7Hints, LiquidityInteraction, MarketInteraction, SemanticClassification, SemanticStrategy,
+    L7Hints, LabelAgreement, LabelSource, LiquidityInteraction, MarketInteraction,
+    SemanticClassification, SemanticStrategy, UserBoundaryDerivationKind,
 };
