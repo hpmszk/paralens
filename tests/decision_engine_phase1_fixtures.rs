@@ -74,6 +74,10 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
     SemanticClassification {
         primitive: PrimitiveKind::SingleAssetOutflow,
         initiator: Address::from([0x11; 20]),
+        effective_initiator: Address::from([0x11; 20]),
+        user_boundary_address: Address::from([0x11; 20]),
+        user_boundary_confidence: 1.0,
+        user_boundary_derivation: paralens::UserBoundaryDerivationKind::SignerIsActor,
         semantic_strategy: strategy,
         structural_profile: StrategyClassification {
             topology: TopologyKind::PureTransfer,
@@ -128,6 +132,12 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
         block_miner: None,
         intent,
         intent_confidence,
+        label_source: paralens::LabelSource::Scorer,
+        state_score_agreement: paralens::LabelAgreement::Neither,
+        economic_state_strategy: None,
+        scorer_strategy: strategy,
+        economic_state_confidence: 0.0,
+        arbitration_reason_codes: vec![],
     }
 }
 

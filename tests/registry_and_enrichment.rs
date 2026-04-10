@@ -474,6 +474,10 @@ fn analytics_response_includes_protocol_enrichment() {
     let sem = paralens::SemanticClassification {
         primitive: PrimitiveKind::Unclassified,
         initiator: addr(1),
+        effective_initiator: addr(1),
+        user_boundary_address: addr(1),
+        user_boundary_confidence: 1.0,
+        user_boundary_derivation: paralens::UserBoundaryDerivationKind::SignerIsActor,
         semantic_strategy: None,
         structural_profile: paralens::StrategyClassification {
             topology: paralens::TopologyKind::PureTransfer,
@@ -540,6 +544,12 @@ fn analytics_response_includes_protocol_enrichment() {
         block_miner: None,
         intent: paralens::Intent::Unknown,
         intent_confidence: 1.0,
+        label_source: paralens::LabelSource::Scorer,
+        state_score_agreement: paralens::LabelAgreement::Neither,
+        economic_state_strategy: None,
+        scorer_strategy: None,
+        economic_state_confidence: 0.0,
+        arbitration_reason_codes: vec![],
     };
 
     let raw = RawTransaction {
@@ -637,6 +647,10 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
     let semantic = paralens::SemanticClassification {
         primitive: PrimitiveKind::Exchange,
         initiator,
+        effective_initiator: initiator,
+        user_boundary_address: initiator,
+        user_boundary_confidence: 1.0,
+        user_boundary_derivation: paralens::UserBoundaryDerivationKind::SignerIsActor,
         semantic_strategy: Some(paralens::SemanticStrategy::SpotTrade),
         structural_profile: paralens::StrategyClassification {
             topology: paralens::TopologyKind::PureTransfer,
@@ -701,6 +715,12 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
         block_miner: None,
         intent: paralens::Intent::Swap,
         intent_confidence: 0.95,
+        label_source: paralens::LabelSource::Scorer,
+        state_score_agreement: paralens::LabelAgreement::Neither,
+        economic_state_strategy: None,
+        scorer_strategy: Some(paralens::SemanticStrategy::SpotTrade),
+        economic_state_confidence: 0.0,
+        arbitration_reason_codes: vec![],
     };
 
     let pnl = dummy_pnl_with_assets(vec![(AssetId::Erc20(usdc), 1.0, 6), (AssetId::NativeEth, 2000.0, 18)]);
