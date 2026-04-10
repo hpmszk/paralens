@@ -21,6 +21,7 @@ pub struct EvidenceResponse {
     pub pnl: Option<EvidencePnl>,
     pub gas: EvidenceGas,
     pub registry_intent: EvidenceRegistryIntent,
+    pub semantic_authority: EvidenceSemanticAuthority,
 }
 
 #[derive(Serialize)]
@@ -71,6 +72,14 @@ pub struct EvidenceGas {
 pub struct EvidenceRegistryIntent {
     pub composed_intent: String,
     pub categories_hit: Vec<String>,
+}
+
+#[derive(Serialize)]
+pub struct EvidenceSemanticAuthority {
+    pub label_source: String,
+    pub state_score_agreement: String,
+    pub economic_state_confidence: f64,
+    pub arbitration_reason_codes: Vec<String>,
 }
 
 fn build_inner(
@@ -149,6 +158,22 @@ fn build_inner(
                 &registry_output.intents,
             ),
             categories_hit,
+        },
+        semantic_authority: EvidenceSemanticAuthority {
+            label_source: match semantic.label_source {
+                crate::LabelSource::Scorer => "scorer".to_string(),
+                crate::LabelSource::EconomicState => "economic_state".to_string(),
+                crate::LabelSource::ScorerFallback => "scorer_fallback".to_string(),
+            },
+            state_score_agreement: match semantic.state_score_agreement {
+                crate::LabelAgreement::Match => "match".to_string(),
+                crate::LabelAgreement::Conflict => "conflict".to_string(),
+                crate::LabelAgreement::StateOnly => "state_only".to_string(),
+                crate::LabelAgreement::ScorerOnly => "scorer_only".to_string(),
+                crate::LabelAgreement::Neither => "neither".to_string(),
+            },
+            economic_state_confidence: semantic.economic_state_confidence,
+            arbitration_reason_codes: semantic.arbitration_reason_codes.clone(),
         },
     }
 }
