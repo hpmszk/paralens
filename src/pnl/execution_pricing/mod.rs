@@ -39,7 +39,11 @@ pub fn derive_execution_context(
     price_map: &HashMap<AssetId, (f64, u8)>,
 ) -> ExecutionPricingContext {
     let route = &semantic.economic_narrative.route;
-    let initiator = semantic.initiator;
+    let initiator = if semantic.user_boundary_address.is_zero() {
+        semantic.effective_initiator
+    } else {
+        semantic.user_boundary_address
+    };
 
     if route.is_empty() {
         return infer_from_exchange_primitives(transfers, primitives, initiator, price_map);

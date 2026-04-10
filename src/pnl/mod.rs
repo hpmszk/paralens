@@ -47,6 +47,7 @@ use crate::semantic::{
     build_economic_context, narrative_fallback_hint_for_ctx, CounterpartyRole, FundingStrategy,
     SemanticClassification, SemanticStrategy,
 };
+use crate::economic_state::build_economic_state;
 
 /// Compute Layer 7 PnL for a single transaction.
 ///
@@ -70,6 +71,8 @@ pub async fn compute_pnl(
     price_provider: &dyn PriceProvider,
 ) -> TransactionPnL {
     let initiator = semantic.initiator;
+    let effective_initiator = semantic.effective_initiator;
+    let user_boundary_actor = semantic.user_boundary_address;
     // Narrative core strategy fallback:
     // when the classifier is low-confidence, `semantic.semantic_strategy` can be `None`.
     // For PnL we still want a concrete rule-set for cycle/arbitrage txs.
@@ -149,19 +152,44 @@ pub async fn compute_pnl(
     let is_closed_cycle = semantic.execution_graph.has_cycle && is_same_asset_start_end;
 
     // Decide which address we attribute the PnL to.
-    // For many MEV/arbitrage transactions, the EOA initiator only funds a bot
-    // contract; the contract is the actor that traverses the swap cycle.
-    let pnl_actor = if is_closed_cycle {
-        semantic
-            .economic_summary
-            .counterparty_roles
-            .iter()
-            .find(|(_, role)| *role == CounterpartyRole::Recipient)
-            .map(|(addr, _)| *addr)
-            .unwrap_or(initiator)
+    // Primary source is the semantic actor boundary inferred at L6. This avoids
+    // re-deriving actor identity with L7-local heuristics.
+    let state_actor = build_economic_state(
+        flow,
+        primitives,
+        initiator,
+        user_boundary_actor,
+        semantic.user_boundary_confidence,
+    )
+    .actor
+    .primary;
+    let state_confident = semantic.economic_state_confidence >= 0.7;
+    let pnl_actor = if state_confident && !state_actor.is_zero() {
+        state_actor
+    } else if user_boundary_actor.is_zero() {
+        if is_closed_cycle {
+            semantic
+                .economic_summary
+                .counterparty_roles
+                .iter()
+                .find(|(_, role)| *role == CounterpartyRole::Recipient)
+                .map(|(addr, _)| *addr)
+                .unwrap_or(effective_initiator)
+        } else {
+            effective_initiator
+        }
     } else {
-        initiator
+        user_boundary_actor
     };
+    if pnl_actor != semantic.user_boundary_address
+        && semantic.economic_state_confidence >= 0.7
+    {
+        log::warn!(
+            "L7 attribution mismatch: semantic user_boundary={:?} pnl_actor={:?}",
+            semantic.user_boundary_address,
+            pnl_actor
+        );
+    }
 
     // ---------------------------------------------------------------
     // 3. Price each asset in pnl_actor net deltas (from flow).
@@ -271,14 +299,9 @@ pub async fn compute_pnl(
     // ---------------------------------------------------------------
     // 6.5 Execution-space edge PnL + cycle capital basis.
     // ---------------------------------------------------------------
-    let (raw_execution_pnl_usd, execution_capital_deployed_usd) = compute_execution_edge_pnl(
-        pnl_actor,
-        primitives,
-        transfers,
-        block_number,
-        price_provider,
-    )
-    .await;
+    let (raw_execution_pnl_usd, execution_capital_deployed_usd) =
+        compute_execution_edge_pnl(pnl_actor, primitives, transfers, block_number, price_provider)
+            .await;
 
     // ---------------------------------------------------------------
     // 6. Net balance change in USD.
