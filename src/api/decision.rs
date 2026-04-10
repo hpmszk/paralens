@@ -24,6 +24,14 @@ pub struct DecisionResponse {
     pub topology: String,
     pub confidence: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub label_source: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub state_score_agreement: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub actor_attribution_confidence: Option<f64>,
+    #[serde(skip_serializing_if = "Vec::is_empty", default)]
+    pub arbitration_reason_codes: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub economics: Option<EconSummary>,
     pub action: Action,
     pub category: DecisionCategory,
@@ -245,6 +253,22 @@ pub fn serialize_decision(analysis: &TxAnalysis, view: &TxDecisionView) -> Decis
         strategy,
         topology: topology_label(&analysis.tx_class),
         confidence: analysis.confidence().score,
+        label_source: Some(match analysis.semantic.label_source {
+            crate::LabelSource::Scorer => "scorer",
+            crate::LabelSource::EconomicState => "economic_state",
+            crate::LabelSource::ScorerFallback => "scorer_fallback",
+        }
+        .to_string()),
+        state_score_agreement: Some(match analysis.semantic.state_score_agreement {
+            crate::LabelAgreement::Match => "match",
+            crate::LabelAgreement::Conflict => "conflict",
+            crate::LabelAgreement::StateOnly => "state_only",
+            crate::LabelAgreement::ScorerOnly => "scorer_only",
+            crate::LabelAgreement::Neither => "neither",
+        }
+        .to_string()),
+        actor_attribution_confidence: Some(analysis.semantic.user_boundary_confidence),
+        arbitration_reason_codes: analysis.semantic.arbitration_reason_codes.clone(),
         economics,
         action: map_action(view.final_decision.action),
         category: decision_category(&view.signals),
