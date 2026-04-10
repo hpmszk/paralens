@@ -177,14 +177,42 @@ fn print_debug(
     } else {
         println!("  semantic_strategy: (none)");
     }
+    println!(
+        "  authority: source={:?} agreement={:?} state_confidence={:.3}",
+        semantic.label_source, semantic.state_score_agreement, semantic.economic_state_confidence
+    );
+    if !semantic.arbitration_reason_codes.is_empty() {
+        println!(
+            "  arbitration_reason_codes: {:?}",
+            semantic.arbitration_reason_codes
+        );
+    }
 
     let sr = &semantic.strategy_result;
     println!("\n  --- SCORE v2 Multi-Activation Engine ---");
     if let Some(ref primary) = sr.primary {
-        println!(
-            "  PRIMARY: {:?}  (score={}, threshold reached, activation_strength={})",
-            primary.strategy, primary.score, primary.activation_strength
-        );
+        let details = sr.all_scores.iter().find(|s| s.strategy == primary.strategy);
+        if let Some(s) = details {
+            let activation_state = if s.eligible {
+                "threshold reached"
+            } else {
+                "below threshold (fallback/override)"
+            };
+            println!(
+                "  PRIMARY: {:?}  (score={}, threshold={}, {}, activation_strength={}, gate={:?})",
+                primary.strategy,
+                primary.score,
+                s.threshold,
+                activation_state,
+                primary.activation_strength,
+                s.gate_decision
+            );
+        } else {
+            println!(
+                "  PRIMARY: {:?}  (score={}, activation_strength={})",
+                primary.strategy, primary.score, primary.activation_strength
+            );
+        }
     } else {
         println!("  PRIMARY: (none — no strategy reached threshold)");
     }

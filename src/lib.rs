@@ -5,6 +5,7 @@ pub mod api;
 pub mod asset_metadata;
 pub mod block_context;
 pub mod decision;
+pub mod economic_state;
 pub mod engine;
 pub mod ingest;
 pub mod pnl;
@@ -61,6 +62,8 @@ pub use semantic::{
     GateDecision,
     Intent,
     L7Hints,
+    LabelAgreement,
+    LabelSource,
     LiquidityInteraction,
     MarketInteraction,
     MintEvent,
@@ -73,6 +76,7 @@ pub use semantic::{
     ScoringContext,
     SemanticClassification,
     SemanticStrategy,
+    UserBoundaryDerivationKind,
     SignalResult,
     SignalTier,
     StrategyDimensions,
@@ -81,6 +85,10 @@ pub use semantic::{
     StrategyScore,
     StrategyScorer,
 };
+pub use economic_state::{
+    build_economic_state, ActorAttribution, EconomicClosure, EconomicEvidence, EconomicState, NetDeltaVector,
+};
+pub use economic_state::derive::{derive_from_economic_state, EconomicStateDerivation};
 
 /// Run the full pipeline through Layer 6A: L0–L4 plus semantic classification (no registry).
 pub fn run_with_semantic(
