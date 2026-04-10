@@ -11,6 +11,7 @@ use crate::engine::{
     canonicalize_semantic_inputs, AssetId, ExecutionGraphMetadata, FlowState, Primitive,
     PrimitiveKind, Transfer, TransferGraph,
 };
+use crate::economic_state::{build_economic_state, derive::derive_from_economic_state};
 use crate::registry::ProtocolCategory;
 use crate::registry_intent::RegistrySignals;
 use crate::stratergy_topology::{
@@ -19,15 +20,30 @@ use crate::stratergy_topology::{
 };
 
 use super::economic::build_economic_context_with_token_deltas;
+use super::arbitration::{arbitrate_label, ArbitrationInput};
 use super::narrative::build_economic_narrative_with_hints;
 use super::scorer::score_all;
 use super::signals::{self, ScoringContext};
 use super::summary::build_economic_summary;
 use super::types::{
     DebtLifecycle, EconomicMeta, Intent, LiquidityInteraction, MarketInteraction,
-    SemanticClassification,
+    SemanticClassification, UserBoundaryDerivationKind,
 };
 use super::SemanticStrategy;
+
+fn migration_shadow_enabled() -> bool {
+    std::env::var("ECONOMIC_STATE_SHADOW_ENABLED")
+        .ok()
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(true)
+}
+
+fn migration_authoritative_enabled() -> bool {
+    std::env::var("ECONOMIC_STATE_AUTHORITATIVE_ENABLED")
+        .ok()
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
 
 const USER_BOUNDARY_RELAY_DUST_THRESHOLD: U256 = U256::from_limbs([1_000u64, 0, 0, 0]);
 const USER_BOUNDARY_SIGNER_OUTFLOW_THRESHOLD: U256 = U256::from_limbs([1_000_000_000u64, 0, 0, 0]);
@@ -272,6 +288,7 @@ fn fallback_strategy_from_context(
     current: Option<SemanticStrategy>,
     narrative_hint: Option<SemanticStrategy>,
     user_boundary: &UserBoundary,
+    delegated_route_shape: bool,
 ) -> Option<SemanticStrategy> {
     if current.is_some() {
         return current;
@@ -279,6 +296,9 @@ fn fallback_strategy_from_context(
     let has_pos = user_boundary.net_flows.values().any(|v| *v > I256::ZERO);
     let has_neg = user_boundary.net_flows.values().any(|v| *v < I256::ZERO);
     if has_pos && has_neg {
+        if delegated_route_shape {
+            return narrative_hint;
+        }
         return Some(SemanticStrategy::SpotTrade);
     }
     if let Some(s) = narrative_hint {
@@ -703,22 +723,10 @@ fn classify_semantic_core(
         semantic_strategy,
         narrative_hints.fallback_hint,
         &user_boundary,
+        signals::delegated_multi_venue_route(&scoring_ctx),
     );
     if semantic_strategy.is_some() && strategy_result.label.is_none() {
         strategy_result.label = semantic_strategy;
-        if strategy_result.primary.is_none() {
-            if let Some(best) = strategy_result
-                .all_scores
-                .iter()
-                .max_by_key(|s| s.score)
-            {
-                strategy_result.primary = Some(super::scorer::ActivatedStrategy {
-                    strategy: semantic_strategy.expect("checked is_some"),
-                    score: best.score,
-                    activation_strength: best.activation_strength,
-                });
-            }
-        }
     }
 
     // Part C: initiator identity uncertainty — tx.from has no gross_out and eff_initiator differs.
@@ -827,9 +835,64 @@ fn classify_semantic_core(
         }
     }
 
+    let shadow_enabled = migration_shadow_enabled();
+    let authoritative_enabled = migration_authoritative_enabled();
+    let economic_state = build_economic_state(
+        canonical_flow,
+        canonical_primitives,
+        initiator,
+        user_boundary.address,
+        user_boundary.confidence,
+    );
+    let state_derived = derive_from_economic_state(&economic_state);
+    let arbitration = arbitrate_label(ArbitrationInput {
+        scorer_label: semantic_strategy,
+        state_label: if shadow_enabled {
+            state_derived.strategy
+        } else {
+            None
+        },
+        state_confidence: state_derived.confidence,
+        state_authoritative_enabled: authoritative_enabled,
+    });
+    semantic_strategy = arbitration.final_label;
+    if arbitration.agreement == super::types::LabelAgreement::Conflict {
+        log::warn!(
+            "L6 arbitration conflict: scorer={:?} state={:?} authoritative={} state_confidence={:.3}",
+            strategy_result.label,
+            state_derived.strategy,
+            authoritative_enabled,
+            state_derived.confidence
+        );
+    } else if shadow_enabled {
+        log::debug!(
+            "L6 arbitration: scorer={:?} state={:?} source={:?}",
+            strategy_result.label,
+            state_derived.strategy,
+            arbitration.label_source
+        );
+    }
+    if matches!(arbitration.label_source, super::types::LabelSource::EconomicState)
+        && arbitration.agreement == super::types::LabelAgreement::Conflict
+    {
+        decision_confidence = super::scorer::ClassificationConfidence::Low;
+        decision_ambiguity_reasons.push("economic_state_overrode_scorer");
+    }
+
+    let scorer_strategy = strategy_result.label;
     let sem = SemanticClassification {
         primitive,
         initiator,
+        effective_initiator: eff_initiator,
+        user_boundary_address: user_boundary.address,
+        user_boundary_confidence: user_boundary.confidence,
+        user_boundary_derivation: match user_boundary.derivation {
+            UserBoundaryDerivation::SignerIsActor => UserBoundaryDerivationKind::SignerIsActor,
+            UserBoundaryDerivation::DelegatedActor => UserBoundaryDerivationKind::DelegatedActor,
+            UserBoundaryDerivation::ConductorFallback => {
+                UserBoundaryDerivationKind::ConductorFallback
+            }
+        },
         semantic_strategy,
         structural_profile,
         execution_graph,
@@ -844,6 +907,27 @@ fn classify_semantic_core(
         block_miner,
         intent: Intent::Unknown,
         intent_confidence: 0.0,
+        label_source: arbitration.label_source,
+        state_score_agreement: arbitration.agreement,
+        economic_state_strategy: if shadow_enabled {
+            state_derived.strategy
+        } else {
+            None
+        },
+        scorer_strategy,
+        economic_state_confidence: if shadow_enabled {
+            state_derived.confidence
+        } else {
+            0.0
+        },
+        arbitration_reason_codes: {
+            let mut out = arbitration.reason_codes;
+            if shadow_enabled {
+                out.extend(state_derived.reason_codes);
+                out.extend(economic_state.evidence.reasons.clone());
+            }
+            out
+        },
     };
     attach_intent_to_semantic(
         sem,
@@ -900,6 +984,13 @@ mod tests {
         )];
         let sem = classify_semantic(&flow, &primitives, initiator, None);
         assert_eq!(sem.semantic_strategy, Some(crate::SemanticStrategy::SpotTrade));
+        assert_eq!(sem.label_source, crate::LabelSource::Scorer);
+        assert_eq!(sem.state_score_agreement, crate::LabelAgreement::Match);
+        assert_eq!(sem.scorer_strategy, Some(crate::SemanticStrategy::SpotTrade));
+        assert_eq!(
+            sem.economic_state_strategy,
+            Some(crate::SemanticStrategy::SpotTrade)
+        );
     }
 
     #[test]
@@ -1484,5 +1575,44 @@ mod tests {
         );
         assert_eq!(label, None);
         assert!(reasons.is_empty());
+    }
+
+    #[test]
+    fn economic_state_shadow_metadata_is_populated() {
+        let initiator = Address::from([9u8; 20]);
+        let asset_a = AssetId::NativeEth;
+        let asset_b = AssetId::Erc20(Address::from([1u8; 20]));
+        let mut per_address_asset = AHashMap::new();
+        per_address_asset.insert(
+            (initiator, asset_a),
+            FlowEntry {
+                gross_in: U256::ZERO,
+                gross_out: U256::from(100),
+                net: (-I256::from_raw(U256::from(100u128))),
+            },
+        );
+        per_address_asset.insert(
+            (initiator, asset_b),
+            FlowEntry {
+                gross_in: U256::from(50),
+                gross_out: U256::ZERO,
+                net: I256::from_raw(U256::from(50)),
+            },
+        );
+        let flow = FlowState {
+            per_address_asset,
+            flow_hash: [0u8; 32],
+            conservation_warnings: vec![],
+        };
+        let primitives = vec![Primitive::new(
+            PrimitiveKind::Exchange,
+            vec![initiator],
+            vec![asset_a, asset_b],
+            vec![],
+        )];
+        let sem = classify_semantic(&flow, &primitives, initiator, None);
+        assert!(sem.economic_state_confidence > 0.0);
+        assert!(!sem.arbitration_reason_codes.is_empty());
+        assert!(sem.economic_state_strategy.is_some());
     }
 }

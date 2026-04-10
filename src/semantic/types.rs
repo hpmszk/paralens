@@ -76,6 +76,32 @@ impl std::fmt::Display for SemanticStrategy {
     }
 }
 
+/// How the economic actor boundary was inferred.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum UserBoundaryDerivationKind {
+    SignerIsActor,
+    DelegatedActor,
+    ConductorFallback,
+}
+
+/// Source of authority for final semantic strategy label.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum LabelSource {
+    Scorer,
+    EconomicState,
+    ScorerFallback,
+}
+
+/// Agreement status between scorer-derived and economic-state-derived labels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum LabelAgreement {
+    Match,
+    Conflict,
+    StateOnly,
+    ScorerOnly,
+    Neither,
+}
+
 /// Structural role of a counterparty address (no registry; from flow + mints/burns only).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CounterpartyRole {
@@ -179,6 +205,14 @@ pub struct EconomicSummary {
 pub struct SemanticClassification {
     pub primitive: PrimitiveKind,
     pub initiator: Address,
+    /// Effective actor used by semantic scoring and invariants.
+    pub effective_initiator: Address,
+    /// User boundary actor used to attribute delegated routing behavior.
+    pub user_boundary_address: Address,
+    /// Confidence score for [`Self::user_boundary_address`] in [0, 1].
+    pub user_boundary_confidence: f64,
+    /// Derivation source for user boundary inference.
+    pub user_boundary_derivation: UserBoundaryDerivationKind,
     pub semantic_strategy: Option<SemanticStrategy>,
     /// Layer 5 structural profile used to gate scorer competition.
     pub structural_profile: StrategyClassification,
@@ -206,4 +240,16 @@ pub struct SemanticClassification {
     pub intent: Intent,
     /// Confidence for [`Self::intent`] in \[0, 1\], from scorer tier and ambiguity.
     pub intent_confidence: f64,
+    /// Authority source for `semantic_strategy`.
+    pub label_source: LabelSource,
+    /// State/scorer agreement snapshot for observability.
+    pub state_score_agreement: LabelAgreement,
+    /// Economic-state candidate strategy (shadow/telemetry).
+    pub economic_state_strategy: Option<SemanticStrategy>,
+    /// Scorer candidate strategy before arbitration (shadow/telemetry).
+    pub scorer_strategy: Option<SemanticStrategy>,
+    /// Economic-state confidence used by arbitration.
+    pub economic_state_confidence: f64,
+    /// Machine-readable reasons describing arbitration/authority conflicts.
+    pub arbitration_reason_codes: Vec<String>,
 }

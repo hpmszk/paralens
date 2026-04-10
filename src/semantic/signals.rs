@@ -699,6 +699,18 @@ pub fn no_initiator_exchange(ctx: &ScoringContext) -> bool {
         })
 }
 
+/// Delegated routed execution shape:
+/// - actor is not directly present in exchange primitives,
+/// - transaction spans multiple exchange legs,
+/// - user boundary shows swap-like (+/-) net pattern,
+/// - effective initiator ends positive in at least one asset.
+pub fn delegated_multi_venue_route(ctx: &ScoringContext) -> bool {
+    no_initiator_exchange(ctx)
+        && has_multi_exchange(ctx)
+        && user_boundary_shows_swap_shape(ctx)
+        && initiator_net_positive_count(ctx) >= 1
+}
+
 #[cfg(test)]
 mod tests {
     use alloy_primitives::{Address, I256, U256};
@@ -1350,5 +1362,188 @@ mod tests {
         ]);
         let result = has_lender_paired_flash_transfer(&transfers, user, &flow);
         assert!(result, "non-router lender with correct ordering should match");
+    }
+
+    #[test]
+    fn delegated_multi_venue_route_detected() {
+        let signer = addr(1);
+        let actor = addr(2);
+        let pool1 = addr(3);
+        let pool2 = addr(4);
+        let eth = AssetId::NativeEth;
+        let usdc = AssetId::Erc20(addr(0xaa));
+        let wbtc = AssetId::Erc20(addr(0xbb));
+        let flow = make_flow(vec![
+            (
+                (signer, eth),
+                FlowEntry {
+                    gross_in: U256::from(110u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(110u64)),
+                },
+            ),
+            (
+                (actor, eth),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(100u64),
+                    net: -I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (actor, usdc),
+                FlowEntry {
+                    gross_in: U256::from(200u64),
+                    gross_out: U256::from(200u64),
+                    net: I256::ZERO,
+                },
+            ),
+            (
+                (actor, wbtc),
+                FlowEntry {
+                    gross_in: U256::from(120u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(120u64)),
+                },
+            ),
+            (
+                (pool1, eth),
+                FlowEntry {
+                    gross_in: U256::from(100u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (pool1, usdc),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(200u64),
+                    net: -I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool2, usdc),
+                FlowEntry {
+                    gross_in: U256::from(200u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool2, wbtc),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(120u64),
+                    net: -I256::from_raw(U256::from(120u64)),
+                },
+            ),
+        ]);
+        let prims = vec![
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![pool1],
+                vec![eth, usdc],
+                vec![],
+            ),
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![pool2],
+                vec![usdc, wbtc],
+                vec![],
+            ),
+        ];
+        let ctx = ScoringContext::new(
+            &flow,
+            &prims,
+            &[],
+            signer,
+            actor,
+            crate::stratergy_topology::StructuralRegime::ExchangeOnly,
+        );
+        assert!(delegated_multi_venue_route(&ctx));
+    }
+
+    #[test]
+    fn delegated_multi_venue_route_requires_positive_initiator_net() {
+        let signer = addr(1);
+        let actor = addr(2);
+        let pool1 = addr(3);
+        let pool2 = addr(4);
+        let eth = AssetId::NativeEth;
+        let usdc = AssetId::Erc20(addr(0xaa));
+        let flow = make_flow(vec![
+            (
+                (actor, eth),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(100u64),
+                    net: -I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (actor, usdc),
+                FlowEntry {
+                    gross_in: U256::from(200u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool1, eth),
+                FlowEntry {
+                    gross_in: U256::from(100u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (pool1, usdc),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(200u64),
+                    net: -I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool2, usdc),
+                FlowEntry {
+                    gross_in: U256::from(200u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool2, eth),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(190u64),
+                    net: -I256::from_raw(U256::from(190u64)),
+                },
+            ),
+        ]);
+        let prims = vec![
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![pool1],
+                vec![eth, usdc],
+                vec![],
+            ),
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![pool2],
+                vec![usdc, eth],
+                vec![],
+            ),
+        ];
+        let ctx = ScoringContext::new(
+            &flow,
+            &prims,
+            &[],
+            signer,
+            actor,
+            crate::stratergy_topology::StructuralRegime::ExchangeOnly,
+        );
+        assert!(!delegated_multi_venue_route(&ctx));
     }
 }
