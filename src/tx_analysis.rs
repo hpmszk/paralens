@@ -224,6 +224,10 @@ mod tests {
         let semantic = SemanticClassification {
             primitive: PrimitiveKind::Unclassified,
             initiator: raw.from,
+            effective_initiator: raw.from,
+            user_boundary_address: raw.from,
+            user_boundary_confidence: 1.0,
+            user_boundary_derivation: crate::semantic::UserBoundaryDerivationKind::SignerIsActor,
             semantic_strategy: None,
             structural_profile: StrategyClassification {
                 topology: TopologyKind::PureTransfer,
@@ -278,6 +282,12 @@ mod tests {
             block_miner: None,
             intent: Intent::Unknown,
             intent_confidence: 0.0,
+            label_source: crate::LabelSource::Scorer,
+            state_score_agreement: crate::LabelAgreement::Neither,
+            economic_state_strategy: None,
+            scorer_strategy: None,
+            economic_state_confidence: 0.0,
+            arbitration_reason_codes: vec![],
         };
         let a = TxAnalysis::assemble(
             &raw,
@@ -326,6 +336,10 @@ mod tests {
         let semantic = SemanticClassification {
             primitive: PrimitiveKind::Unclassified,
             initiator: raw.from,
+            effective_initiator: raw.from,
+            user_boundary_address: raw.from,
+            user_boundary_confidence: 1.0,
+            user_boundary_derivation: crate::semantic::UserBoundaryDerivationKind::SignerIsActor,
             semantic_strategy: Some(crate::SemanticStrategy::FlashLoanArbitrage),
             structural_profile: StrategyClassification {
                 topology: TopologyKind::PureTransfer,
@@ -380,6 +394,12 @@ mod tests {
             block_miner: None,
             intent: Intent::Unknown,
             intent_confidence: 0.85,
+            label_source: crate::LabelSource::Scorer,
+            state_score_agreement: crate::LabelAgreement::Neither,
+            economic_state_strategy: None,
+            scorer_strategy: Some(crate::SemanticStrategy::FlashLoanArbitrage),
+            economic_state_confidence: 0.0,
+            arbitration_reason_codes: vec![],
         };
 
         let pnl = crate::pnl::types::TransactionPnL {
