@@ -56,6 +56,7 @@ pub fn build_decision_view(
         pnl,
         &scores,
         alpha_strength,
+        semantic,
         calibration,
     );
     let signals = rank_signals(&scores);

@@ -11,6 +11,7 @@ pub fn derive_final_decision(
     calibration: &DecisionCalibrationConfig,
 ) -> FinalDecision {
     if !economic_verdict.has_edge
+        && economic_verdict.failure_mode != super::types::FailureMode::ValuationUncertain
         && scores.risk < calibration.risk_alert_threshold
         && scores.anomaly < 0.7
     {
@@ -42,6 +43,22 @@ pub fn derive_final_decision(
                 "Elevated risk ({:.2}); primary signal {}.",
                 scores.risk, signals.primary.title
             ),
+        };
+    }
+
+    if !economic_verdict.has_edge
+        && economic_verdict.failure_mode == super::types::FailureMode::ValuationUncertain
+    {
+        return FinalDecision {
+            action: ActionType::Monitor,
+            confidence: apply_confidence_bounds(
+                0.52 * (1.0 - scores.confidence_penalty),
+                scores,
+                calibration,
+            ),
+            priority: 42,
+            reasoning: "Valuation incomplete; monitoring instead of suppressing as NoAlpha."
+                .to_string(),
         };
     }
 

@@ -74,6 +74,12 @@ pub fn compute_scores(input: &ScoringInput<'_>) -> TxScores {
     {
         degraded_reasons.push("low_confidence_protocol_roles".to_string());
     }
+    if input.semantic.state_score_agreement == crate::LabelAgreement::Conflict {
+        degraded_reasons.push("state_score_conflict".to_string());
+    }
+    if input.semantic.economic_state_confidence < 0.5 {
+        degraded_reasons.push("low_economic_state_confidence".to_string());
+    }
 
     let confidence_penalty = (degraded_reasons.len() as f64 * 0.08).clamp(0.0, 0.35);
 
@@ -99,6 +105,9 @@ fn score_risk(input: &ScoringInput<'_>) -> f64 {
     let mut risk = 0.2;
     if input.semantic.strategy_result.ambiguous {
         risk += 0.2;
+    }
+    if input.semantic.state_score_agreement == crate::LabelAgreement::Conflict {
+        risk += 0.15;
     }
     if matches!(input.intent, Intent::Borrow | Intent::ManagePosition) {
         risk += 0.15;
@@ -171,6 +180,10 @@ mod tests {
         SemanticClassification {
             primitive: PrimitiveKind::SingleAssetOutflow,
             initiator: Address::ZERO,
+            effective_initiator: Address::ZERO,
+            user_boundary_address: Address::ZERO,
+            user_boundary_confidence: 1.0,
+            user_boundary_derivation: crate::semantic::UserBoundaryDerivationKind::SignerIsActor,
             semantic_strategy: None,
             structural_profile: StrategyClassification {
                 topology: TopologyKind::PureTransfer,
@@ -225,6 +238,12 @@ mod tests {
             block_miner: None,
             intent: Intent::Transfer,
             intent_confidence: 0.7,
+            label_source: crate::LabelSource::Scorer,
+            state_score_agreement: crate::LabelAgreement::Neither,
+            economic_state_strategy: None,
+            scorer_strategy: None,
+            economic_state_confidence: 0.0,
+            arbitration_reason_codes: vec![],
         }
     }
 
