@@ -37,12 +37,22 @@ pub fn apply_strategy_rules(
         // ---------------------------------------------------------------
         // SpotTrade: no position close tracking at single-tx level.
         // ---------------------------------------------------------------
-        SemanticStrategy::SpotTrade => StrategyPnLResult {
-            realized_pnl_usd: -gas_cost_usd,
-            unrealized_pnl_usd: 0.0,
-            contains_open_exposure: false,
-            contains_new_debt: false,
-        },
+        SemanticStrategy::SpotTrade => {
+            let has_priced_assets = per_asset_net
+                .iter()
+                .any(|a| a.valuation_method != ValuationMethod::Unpriced);
+            let realized_base = if has_priced_assets {
+                net_balance_change_usd
+            } else {
+                0.0
+            };
+            StrategyPnLResult {
+                realized_pnl_usd: realized_base - gas_cost_usd,
+                unrealized_pnl_usd: 0.0,
+                contains_open_exposure: false,
+                contains_new_debt: false,
+            }
+        }
 
         // ---------------------------------------------------------------
         // Arbitrage: for closed same-asset cycles, execution-space PnL is the
@@ -216,4 +226,74 @@ fn has_new_debt(meta: &EconomicMeta) -> bool {
         meta.debt_lifecycle,
         DebtLifecycle::Opened | DebtLifecycle::OpenedAndClosed
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::AssetId;
+    use crate::pnl::types::PriceSource;
+    use alloy_primitives::{Address, I256, U256};
+
+    fn dummy_meta() -> EconomicMeta {
+        EconomicMeta {
+            capital_source: crate::semantic::CapitalSourceKind::Own,
+            debt_lifecycle: DebtLifecycle::None,
+            market_interaction: crate::semantic::MarketInteraction::SingleVenue,
+            liquidity_interaction: crate::semantic::LiquidityInteraction::None,
+        }
+    }
+
+    fn priced_asset(value: f64) -> AssetPnL {
+        AssetPnL {
+            asset: AssetId::Erc20(Address::from([1u8; 20])),
+            net_amount: I256::from_raw(U256::from(1u64)),
+            decimals: 18,
+            price_used: 1.0,
+            usd_value: value,
+            valuation_method: ValuationMethod::DirectOracle,
+            price_source: PriceSource::ChainlinkFeed,
+            confidence: 1.0,
+        }
+    }
+
+    fn unpriced_asset() -> AssetPnL {
+        AssetPnL {
+            valuation_method: ValuationMethod::Unpriced,
+            price_used: 0.0,
+            usd_value: 0.0,
+            confidence: 0.0,
+            ..priced_asset(0.0)
+        }
+    }
+
+    #[test]
+    fn spot_trade_uses_priced_net_balance_change_when_available() {
+        let result = apply_strategy_rules(
+            Some(SemanticStrategy::SpotTrade),
+            &dummy_meta(),
+            &[priced_asset(5.0)],
+            5.0,
+            0.0,
+            false,
+            1.0,
+            0.0,
+        );
+        assert!((result.realized_pnl_usd - 4.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn spot_trade_falls_back_to_gas_only_when_unpriced() {
+        let result = apply_strategy_rules(
+            Some(SemanticStrategy::SpotTrade),
+            &dummy_meta(),
+            &[unpriced_asset()],
+            9.0,
+            0.0,
+            false,
+            1.25,
+            0.0,
+        );
+        assert!((result.realized_pnl_usd + 1.25).abs() < 1e-9);
+    }
 }

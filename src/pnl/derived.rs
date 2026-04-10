@@ -470,6 +470,10 @@ mod tests {
         SemanticClassification {
             primitive: PrimitiveKind::Exchange,
             initiator,
+            effective_initiator: initiator,
+            user_boundary_address: initiator,
+            user_boundary_confidence: 1.0,
+            user_boundary_derivation: crate::semantic::UserBoundaryDerivationKind::SignerIsActor,
             semantic_strategy: strategy,
             structural_profile: StrategyClassification {
                 topology: TopologyKind::MultiExchange,
@@ -540,6 +544,12 @@ mod tests {
             block_miner: None,
             intent: crate::Intent::Extract,
             intent_confidence: 0.95,
+            label_source: crate::LabelSource::Scorer,
+            state_score_agreement: crate::LabelAgreement::Neither,
+            economic_state_strategy: None,
+            scorer_strategy: strategy,
+            economic_state_confidence: 0.0,
+            arbitration_reason_codes: vec![],
         }
     }
 
