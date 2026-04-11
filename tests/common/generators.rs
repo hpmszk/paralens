@@ -7,7 +7,7 @@ use rand::seq::SliceRandom;
 use rand::Rng;
 use rand::SeedableRng;
 
-use paralens::engine::{movement_id, AssetId, Transfer};
+use paralens::engine::{movement_id_synthetic, AssetId, MovementSource, Transfer};
 
 fn addr(id: u8) -> Address {
     let mut b = [0u8; 20];
@@ -42,13 +42,17 @@ pub fn generate_random_tx_pattern(
         let token = *tokens.choose(&mut rng).unwrap();
         let amount = rng.gen_range(1..=1000u64);
         transfers.push(Transfer {
-            transfer_id: movement_id(&tx_hash, ix),
+            transfer_id: movement_id_synthetic(&tx_hash, ix),
             from: zero,
             to,
             asset: AssetId::Erc20(token),
             amount: alloy_primitives::U256::from(amount),
             execution_index: ix,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         });
         ix += 1;
     }
@@ -58,13 +62,17 @@ pub fn generate_random_tx_pattern(
         let token = *tokens.choose(&mut rng).unwrap();
         let amount = rng.gen_range(1..=500u64);
         transfers.push(Transfer {
-            transfer_id: movement_id(&tx_hash, ix),
+            transfer_id: movement_id_synthetic(&tx_hash, ix),
             from,
             to: zero,
             asset: AssetId::Erc20(token),
             amount: alloy_primitives::U256::from(amount),
             execution_index: ix,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         });
         ix += 1;
     }
@@ -76,23 +84,31 @@ pub fn generate_random_tx_pattern(
         let amt_a = rng.gen_range(1..=200u64);
         let amt_b = rng.gen_range(1..=400u64);
         transfers.push(Transfer {
-            transfer_id: movement_id(&tx_hash, ix),
+            transfer_id: movement_id_synthetic(&tx_hash, ix),
             from: user,
             to: pool,
             asset: AssetId::Erc20(ta),
             amount: alloy_primitives::U256::from(amt_a),
             execution_index: ix,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         });
         ix += 1;
         transfers.push(Transfer {
-            transfer_id: movement_id(&tx_hash, ix),
+            transfer_id: movement_id_synthetic(&tx_hash, ix),
             from: pool,
             to: user,
             asset: AssetId::Erc20(tb),
             amount: alloy_primitives::U256::from(amt_b),
             execution_index: ix,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         });
         ix += 1;
     }
@@ -103,23 +119,31 @@ pub fn generate_random_tx_pattern(
         let token = *tokens.choose(&mut rng).unwrap();
         let amount = rng.gen_range(1..=1000u64);
         transfers.push(Transfer {
-            transfer_id: movement_id(&tx_hash, ix),
+            transfer_id: movement_id_synthetic(&tx_hash, ix),
             from: pool,
             to: user,
             asset: AssetId::Erc20(token),
             amount: alloy_primitives::U256::from(amount),
             execution_index: ix,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         });
         ix += 1;
         transfers.push(Transfer {
-            transfer_id: movement_id(&tx_hash, ix),
+            transfer_id: movement_id_synthetic(&tx_hash, ix),
             from: user,
             to: pool,
             asset: AssetId::Erc20(token),
             amount: alloy_primitives::U256::from(amount),
             execution_index: ix,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         });
         ix += 1;
     }
@@ -130,13 +154,17 @@ pub fn generate_random_tx_pattern(
         let token = *tokens.choose(&mut rng).unwrap();
         let amount = rng.gen_range(1..=300u64);
         transfers.push(Transfer {
-            transfer_id: movement_id(&tx_hash, ix),
+            transfer_id: movement_id_synthetic(&tx_hash, ix),
             from,
             to,
             asset: AssetId::Erc20(token),
             amount: alloy_primitives::U256::from(amount),
             execution_index: ix,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         });
         ix += 1;
     }
@@ -154,12 +182,16 @@ pub fn random_transfer(rng: &mut StdRng, tx_hash: [u8; 32], ix: u32) -> Transfer
     let token = addr(rng.gen_range(0xa0..=0xaf));
     let amount = rng.gen_range(0..=10000u64);
     Transfer {
-        transfer_id: movement_id(&tx_hash, ix),
+        transfer_id: movement_id_synthetic(&tx_hash, ix),
         from,
         to,
         asset: AssetId::Erc20(token),
         amount: alloy_primitives::U256::from(amount),
         execution_index: ix,
         call_depth: 0,
+        log_index: None,
+        trace_raw_index: None,
+        movement_source: MovementSource::Trace,
+        host_trace_depth: 0,
     }
 }

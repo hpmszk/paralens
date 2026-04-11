@@ -17,7 +17,8 @@ mod swap;
 use alloy_primitives::{Address, I256, U256};
 use paralens::detect_all;
 use paralens::engine::{
-    compute_flow_state, movement_id, run_with_primitives, validate_primitive_deltas, AssetId,
+    compute_flow_state, movement_id_synthetic, run_with_primitives, validate_primitive_deltas,
+    AssetId,
     FlowState, Primitive, RawTransaction, Transfer,
 };
 
@@ -38,13 +39,17 @@ pub(crate) fn transfer(
     tx_hash: &[u8; 32],
 ) -> Transfer {
     Transfer {
-        transfer_id: movement_id(tx_hash, ix),
+        transfer_id: movement_id_synthetic(tx_hash, ix),
         from,
         to,
         asset,
         amount: U256::from(amount),
         execution_index: ix,
         call_depth: 0,
+        log_index: None,
+        trace_raw_index: None,
+        movement_source: crate::engine::MovementSource::Trace,
+        host_trace_depth: 0,
     }
 }
 
