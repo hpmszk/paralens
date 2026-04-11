@@ -190,7 +190,7 @@ mod tests {
     use alloy_primitives::{Address, U256};
 
     use crate::{
-        engine::{AssetId, Primitive, PrimitiveKind, Transfer, TransferRef},
+        engine::{AssetId, MovementSource, Primitive, PrimitiveKind, Transfer, TransferRef},
         registry::ProtocolCategory,
         registry_intent::{
             CategoryFlow, CounterpartyCategory, Direction, EnrichedCounterparty, RegistryIntent,
@@ -302,6 +302,10 @@ mod tests {
                 amount: U256::from(1u64),
                 execution_index: 0,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
             Transfer {
                 transfer_id: 2,
@@ -311,6 +315,10 @@ mod tests {
                 amount: U256::from(2_000_000u64), // 2 USDC with 6 decimals
                 execution_index: 1,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
         ];
 
