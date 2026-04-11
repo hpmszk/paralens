@@ -141,14 +141,14 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
     }
 }
 
-fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
+fn dummy_pnl(strategy_net: f64, capital_usd: f64) -> TransactionPnL {
     TransactionPnL {
         block_number: 0,
         block_timestamp: 0,
-        net_balance_change_usd: realized_pnl_usd,
-        net_flow_usd: realized_pnl_usd,
-        realized_pnl_usd,
-        execution_pnl_usd: realized_pnl_usd,
+        net_balance_change_usd: strategy_net,
+        strategy_net_after_costs_usd: strategy_net,
+        atomic_profit_usd: None,
+        execution_pnl_usd: strategy_net,
         unrealized_pnl_usd: 0.0,
         execution_capital_deployed_usd: capital_usd,
         is_closed_cycle: true,
@@ -160,7 +160,7 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
             net_amount: I256::ZERO,
             decimals: 18,
             price_used: 2000.0,
-            usd_value: realized_pnl_usd,
+            usd_value: strategy_net,
             valuation_method: ValuationMethod::DirectOracle,
             price_source: PriceSource::ChainlinkFeed,
             confidence: 0.95,
@@ -169,7 +169,8 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence::from_score(0.95),
         valuation_warnings: vec![],
-        trusted_flow_usd: realized_pnl_usd,
+        net_flow_usd: strategy_net,
+        trusted_flow_usd: strategy_net,
         untrusted_flow_usd: 0.0,
     }
 }
@@ -203,8 +204,10 @@ fn fixture_semantic_only_transfer_is_stable() {
     assert_eq!(response.economic_verdict.edge_class, EdgeClass::None);
 }
 
+/// Known DEX + full L7 context, but SpotTrade has no `atomic_profit_usd` — strategy net alone must not
+/// imply an economic edge, so policy deprioritizes to Ignore.
 #[test]
-fn fixture_swap_with_context_monitors() {
+fn fixture_swap_with_context_known_protocol_no_atomic_profit_ignores() {
     let dex = Address::from([0x22; 20]);
     let registry = FixtureRegistry::new(vec![(dex, ProtocolCategory::DexRouter, "Uniswap")]);
     let mut semantic = dummy_semantic(Some(paralens::SemanticStrategy::SpotTrade));
@@ -230,7 +233,7 @@ fn fixture_swap_with_context_monitors() {
     );
 
     assert_eq!(response.observability.mode, DecisionMode::FullContext);
-    assert_eq!(response.final_decision.action, ActionType::Monitor);
+    assert_eq!(response.final_decision.action, ActionType::Ignore);
     assert!(response
         .protocol_roles
         .iter()
@@ -360,7 +363,7 @@ fn fixture_regression_matrix_basic_archetypes() {
             EdgeClass::None,
         ),
         (
-            "profitable_swap",
+            "swap_high_strategy_net_without_atomic_profit",
             {
                 let mut semantic = dummy_semantic(Some(paralens::SemanticStrategy::SpotTrade));
                 semantic.structural_profile.topology = TopologyKind::SingleExchange;
@@ -368,9 +371,9 @@ fn fixture_regression_matrix_basic_archetypes() {
             },
             Some(dummy_pnl(120.0, 20_000.0)),
             Some(20_000_u64),
-            ActionType::Monitor,
+            ActionType::Ignore,
             DecisionMode::FullContext,
-            EdgeClass::Weak,
+            EdgeClass::None,
         ),
         (
             "ambiguous_borrow",
