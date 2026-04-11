@@ -89,7 +89,7 @@ pub fn classify_transaction(ctx: TxContext<'_>) -> TransactionClass {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine::{AssetId, FlowEntry, FlowState, PrimitiveKind, Transfer};
+    use crate::engine::{AssetId, FlowEntry, FlowState, MovementSource, PrimitiveKind, Transfer};
     use crate::stratergy_topology::TopologyKind;
     use alloy_primitives::{Address, I256, U256};
     use ahash::AHashMap;
@@ -212,6 +212,10 @@ mod tests {
             amount: U256::from(100u128),
             execution_index: 0,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         };
         let transfers = [t];
         let primitives = [p];

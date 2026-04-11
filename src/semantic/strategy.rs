@@ -1215,6 +1215,10 @@ mod tests {
                 amount: U256::from(100u64),
                 execution_index: 0,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 1,
@@ -1224,6 +1228,10 @@ mod tests {
                 amount: U256::from(120u64),
                 execution_index: 1,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
         ];
 
@@ -1295,6 +1303,10 @@ mod tests {
                 amount: U256::from(100u64),
                 execution_index: 0,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 1,
@@ -1304,6 +1316,10 @@ mod tests {
                 amount: U256::from(120u64),
                 execution_index: 1,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 2,
@@ -1313,6 +1329,10 @@ mod tests {
                 amount: U256::from(120u64),
                 execution_index: 2,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 3,
@@ -1322,6 +1342,10 @@ mod tests {
                 amount: U256::from(105u64),
                 execution_index: 3,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
         ];
 
@@ -1403,6 +1427,10 @@ mod tests {
                 amount: U256::from(100u64),
                 execution_index: 0,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 1,
@@ -1412,6 +1440,10 @@ mod tests {
                 amount: U256::from(80u64),
                 execution_index: 1,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 2,
@@ -1421,6 +1453,10 @@ mod tests {
                 amount: U256::from(80u64),
                 execution_index: 2,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 3,
@@ -1430,6 +1466,10 @@ mod tests {
                 amount: U256::from(90u64),
                 execution_index: 3,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
         ];
 
@@ -1501,6 +1541,10 @@ mod tests {
                 amount: U256::from(100u64),
                 execution_index: 0,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 1,
@@ -1510,6 +1554,10 @@ mod tests {
                 amount: U256::from(120u64),
                 execution_index: 1,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 2,
@@ -1519,6 +1567,10 @@ mod tests {
                 amount: U256::from(120u64),
                 execution_index: 2,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
             crate::engine::Transfer {
                 transfer_id: 3,
@@ -1528,6 +1580,10 @@ mod tests {
                 amount: U256::from(105u64),
                 execution_index: 3,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: crate::engine::MovementSource::Trace,
+                host_trace_depth: 0,
             },
         ];
 
