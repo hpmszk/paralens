@@ -16,9 +16,14 @@ pub fn compute_economic_verdict(
     let mut evidence = Vec::new();
     let mut failure_mode = FailureMode::None;
 
-    let net_after_costs = derived
-        .map(|d| d.net_after_all_costs_usd)
-        .unwrap_or_else(|| pnl.map(|p| p.realized_pnl_usd).unwrap_or(0.0));
+    // Edge signal: prefer L7 atomic profit; otherwise suppress positive swap residuals but keep losses.
+    // When PnL is missing, fall back to derived `net_after_all_costs_usd`.
+    let net_after_costs = pnl
+        .map(|p| match p.atomic_profit_usd {
+            Some(a) => a,
+            None => p.strategy_net_after_costs_usd.min(0.0),
+        })
+        .unwrap_or_else(|| derived.map(|d| d.net_after_all_costs_usd).unwrap_or(0.0));
     evidence.push(format!("net_after_costs:{net_after_costs:.4}"));
     evidence.push(format!("alpha_strength:{alpha_strength:.4}"));
     evidence.push(format!(
