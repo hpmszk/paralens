@@ -28,7 +28,8 @@ pub use engine::{
     classification_hash, detect_all, raw_transaction_from_hypersync,
     reconstruct_movements_attempted, run, run_with_primitives, validate_primitive_deltas,
     AssetSortKey, BoundaryError, EngineConfig, ExecutionGraphMetadata, ExecutionOutcome, FlowEntry,
-    FlowState, GasAccounting, Movement, Primitive, PrimitiveKind, RawBlockMeta, RawTransaction,
+    FlowState, GasAccounting, Movement, MovementSource, Primitive, PrimitiveKind, RawBlockMeta,
+    RawTransaction,
     Transfer, TransferGraph, TransferRef,
 };
 pub use ingest::{
