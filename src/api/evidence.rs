@@ -2,7 +2,7 @@
 
 use serde::Serialize;
 
-use crate::engine::{GasAccounting, Primitive, Transfer};
+use crate::engine::{GasAccounting, MovementSource, Primitive, Transfer};
 use crate::pnl::types::TransactionPnL;
 use crate::registry::ProtocolRegistry;
 use crate::registry_intent::compute_registry_intent;
@@ -31,6 +31,12 @@ pub struct EvidenceTransfer {
     pub asset: String,
     pub amount: String,
     pub execution_index: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub log_index: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trace_raw_index: Option<u32>,
+    pub movement_source: String,
+    pub host_trace_depth: u32,
 }
 
 #[derive(Serialize)]
@@ -120,6 +126,13 @@ fn build_inner(
             asset: asset_symbol(&t.asset),
             amount: t.amount.to_string(),
             execution_index: t.execution_index,
+            log_index: t.log_index,
+            trace_raw_index: t.trace_raw_index,
+            movement_source: match t.movement_source {
+                MovementSource::Trace => "trace".to_string(),
+                MovementSource::Log => "log".to_string(),
+            },
+            host_trace_depth: t.host_trace_depth,
         })
         .collect();
     let primitive_items = primitives
