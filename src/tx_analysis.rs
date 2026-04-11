@@ -136,10 +136,11 @@ impl TxAnalysis {
             None
         };
         Some(Economics {
-            realized_pnl_usd: p.realized_pnl_usd,
+            strategy_net_after_costs_usd: p.strategy_net_after_costs_usd,
+            atomic_profit_usd: p.atomic_profit_usd,
             gas_cost_usd: p.gas_cost_usd,
             flash_fees_usd: p.flash_loan_fees_usd,
-            net_usd: p.realized_pnl_usd - p.gas_cost_usd - p.flash_loan_fees_usd,
+            net_usd: p.strategy_net_after_costs_usd,
             roi,
             capital_efficiency,
             execution_quality: None,
@@ -166,10 +167,13 @@ pub struct Confidence {
 /// Canonical economics type with computed net_usd and efficiency metrics.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Economics {
-    pub realized_pnl_usd: f64,
+    /// L7 strategy net after gas and (when applicable) flash fees.
+    pub strategy_net_after_costs_usd: f64,
+    /// Atomic / closed-loop surplus when meaningful; `None` for typical swaps and position changes.
+    pub atomic_profit_usd: Option<f64>,
     pub gas_cost_usd: f64,
     pub flash_fees_usd: f64,
-    /// net_usd = realized_pnl - gas - flash_fees
+    /// Same as `strategy_net_after_costs_usd` (costs already netted in L7).
     pub net_usd: f64,
     pub roi: Option<f64>,
     pub capital_efficiency: Option<f64>,
@@ -406,7 +410,8 @@ mod tests {
             block_number: 12_345,
             block_timestamp: 1_700_000_000,
             net_balance_change_usd: 0.0,
-            realized_pnl_usd: 100.0,
+            strategy_net_after_costs_usd: 94.0,
+            atomic_profit_usd: Some(94.0),
             execution_pnl_usd: 0.0,
             unrealized_pnl_usd: 0.0,
             execution_capital_deployed_usd: 200.0,
