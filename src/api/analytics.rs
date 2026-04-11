@@ -75,7 +75,9 @@ pub struct ExecutionQualityBlock {
 #[derive(Clone, Debug, Serialize)]
 pub struct FullEconomics {
     pub capital_deployed_usd: f64,
-    pub realized_pnl_usd: f64,
+    pub strategy_net_after_costs_usd: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub atomic_profit_usd: Option<f64>,
     pub gas_usd: f64,
     pub flash_loan_fees_usd: f64,
     pub net_usd: f64,
@@ -205,7 +207,8 @@ pub fn serialize_analytics(
                 let roi_bps = e.roi.map(|r| r * 10_000.0).unwrap_or(0.0);
                 FullEconomics {
                     capital_deployed_usd: analysis.pnl.as_ref().map(|p| p.execution_capital_deployed_usd).unwrap_or(0.0),
-                    realized_pnl_usd: e.realized_pnl_usd,
+                    strategy_net_after_costs_usd: e.strategy_net_after_costs_usd,
+                    atomic_profit_usd: e.atomic_profit_usd,
                     gas_usd: e.gas_cost_usd,
                     flash_loan_fees_usd: e.flash_fees_usd,
                     net_usd: e.net_usd,

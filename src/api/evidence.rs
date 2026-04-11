@@ -51,10 +51,13 @@ pub struct EvidenceExecutionGraph {
 #[derive(Serialize)]
 pub struct EvidencePnl {
     pub net_balance_change_usd: f64,
-    pub realized_pnl_usd: f64,
+    pub strategy_net_after_costs_usd: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub atomic_profit_usd: Option<f64>,
     pub execution_pnl_usd: f64,
     pub unrealized_pnl_usd: f64,
     pub execution_capital_deployed_usd: f64,
+    pub is_closed_cycle: bool,
     pub gas_cost_usd: f64,
     pub flash_loan_fees_usd: f64,
 }
@@ -139,10 +142,12 @@ fn build_inner(
         },
         pnl: pnl.map(|p| EvidencePnl {
             net_balance_change_usd: p.net_balance_change_usd,
-            realized_pnl_usd: p.realized_pnl_usd,
+            strategy_net_after_costs_usd: p.strategy_net_after_costs_usd,
+            atomic_profit_usd: p.atomic_profit_usd,
             execution_pnl_usd: p.execution_pnl_usd,
             unrealized_pnl_usd: p.unrealized_pnl_usd,
             execution_capital_deployed_usd: p.execution_capital_deployed_usd,
+            is_closed_cycle: p.is_closed_cycle,
             gas_cost_usd: p.gas_cost_usd,
             flash_loan_fees_usd: p.flash_loan_fees_usd,
         }),
