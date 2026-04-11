@@ -586,7 +586,9 @@ mod tests {
     use ahash::AHashMap;
     use alloy_primitives::{Address, I256, U256};
 
-    use crate::engine::{AssetId, FlowEntry, FlowState, Primitive, PrimitiveKind, Transfer};
+    use crate::engine::{
+        AssetId, FlowEntry, FlowState, MovementSource, Primitive, PrimitiveKind, Transfer,
+    };
 
     use super::*;
 
@@ -710,6 +712,10 @@ mod tests {
                 amount: U256::from(1_000u64),
                 execution_index: 0,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
             Transfer {
                 transfer_id: 2,
@@ -719,6 +725,10 @@ mod tests {
                 amount: U256::from(1_001u64),
                 execution_index: 2,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
         ];
         assert_eq!(
