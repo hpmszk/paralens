@@ -1,6 +1,5 @@
 //! Layer 2: Canonical transfers.
-use crate::engine::hash;
-use crate::engine::reconstruction::{AssetId, Movement};
+use crate::engine::reconstruction::{AssetId, Movement, MovementSource};
 use alloy_primitives::{Address, B256, U256};
 
 #[derive(Clone, Debug)]
@@ -10,8 +9,15 @@ pub struct Transfer {
     pub to: Address,
     pub asset: AssetId,
     pub amount: U256,
+    /// Dense causal rank after unified trace+log merge.
     pub execution_index: u32,
     pub call_depth: u16,
+    /// Receipt `log_index` for log-sourced transfers.
+    pub log_index: Option<u32>,
+    /// Source trace row index in `RawTransaction.traces` (evidence only).
+    pub trace_raw_index: Option<u32>,
+    pub movement_source: MovementSource,
+    pub host_trace_depth: u32,
 }
 
 pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Transfer> {
@@ -21,13 +27,17 @@ pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Tran
         // Self-transfers carry no economic signal and only inflate gross flow metrics.
         .filter(|m| m.from != m.to)
         .map(|m| Transfer {
-            transfer_id: hash::movement_id(&h, m.execution_index),
+            transfer_id: m.movement_id,
             from: m.from,
             to: m.to,
             asset: m.asset,
             amount: m.amount,
             execution_index: m.execution_index,
             call_depth: m.call_depth,
+            log_index: m.log_index,
+            trace_raw_index: m.trace_raw_index,
+            movement_source: m.movement_source,
+            host_trace_depth: m.host_trace_depth,
         })
         .collect()
 }

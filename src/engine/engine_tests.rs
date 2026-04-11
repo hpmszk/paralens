@@ -8,8 +8,9 @@ use alloy_primitives::{Address, B256, I256, U256};
 use proptest::prelude::*;
 
 use crate::engine::{
-    reconstruct_movements_attempted, run, AssetId, ExecutionOutcome, FlowState, RawLog, RawTrace,
-    RawTransaction, Transfer,
+    canonicalize_movements, reconstruct_movements, reconstruct_movements_attempted, run, AssetId,
+    ExecutionOutcome, FlowState, Movement, MovementSource, RawLog, RawTrace, RawTransaction,
+    Transfer,
 };
 
 // --- ERC20 Transfer(address,address,uint256) topic0 ---
@@ -291,6 +292,14 @@ mod weth_unwrap {
         assert_eq!(native_out[0].amount, U256::from(amount));
         assert_eq!(erc20_out[0].from, user);
         assert_eq!(erc20_out[0].to, zero);
+        let eth_t = native_out[0];
+        let burn_t = erc20_out[0];
+        assert!(
+            eth_t.execution_index < burn_t.execution_index,
+            "ETH trace leg should sort before hosted WETH burn log in unified timeline"
+        );
+        assert!(eth_t.trace_raw_index.is_some());
+        assert_eq!(burn_t.log_index, Some(0));
     }
 
     #[test]
@@ -361,6 +370,108 @@ mod weth_unwrap {
             transfers.len(),
             2,
             "Partial unwrap: one ETH trace + one ERC20 burn"
+        );
+    }
+}
+
+/// Documents that merge walks **trace index order** (native leg then hosted logs per row), not two global phases.
+#[cfg(test)]
+mod execution_timeline_merge {
+    use super::*;
+
+    /// True when some log-sourced movement appears before some trace-sourced movement and vice versa.
+    fn ordering_interleaves_trace_and_log(movements: &[Movement]) -> bool {
+        let trace_ix: Vec<usize> = movements
+            .iter()
+            .enumerate()
+            .filter(|(_, m)| m.movement_source == MovementSource::Trace)
+            .map(|(i, _)| i)
+            .collect();
+        let log_ix: Vec<usize> = movements
+            .iter()
+            .enumerate()
+            .filter(|(_, m)| m.movement_source == MovementSource::Log)
+            .map(|(i, _)| i)
+            .collect();
+        if trace_ix.is_empty() || log_ix.is_empty() {
+            return false;
+        }
+        let min_t = *trace_ix.iter().min().unwrap();
+        let max_t = *trace_ix.iter().max().unwrap();
+        let min_l = *log_ix.iter().min().unwrap();
+        let max_l = *log_ix.iter().max().unwrap();
+        min_l < max_t && min_t < max_l
+    }
+
+    #[test]
+    fn log_at_early_trace_row_precedes_native_at_later_row() {
+        let user = addr(1);
+        let token = addr(0xaa);
+        let pool = addr(10);
+        // Index 0: call token with 0 ETH → no movement; one ERC20 log hosted here.
+        // Index 1: pool → user native transfer (value-bearing row later in array).
+        let raw = raw_tx(
+            tx_hash(0x7e),
+            user,
+            Some(token),
+            0,
+            vec![erc20_log(token, user, pool, 50, 0)],
+            vec![
+                trace_call(user, token, 0, vec![0]),
+                trace_call(pool, user, 100, vec![1]),
+            ],
+        );
+        let (_, transfers, _) = run_and_assert_invariants(raw);
+        assert_eq!(transfers.len(), 2);
+        let erc20_t = transfers
+            .iter()
+            .find(|t| t.asset == AssetId::Erc20(token))
+            .unwrap();
+        let eth_t = transfers
+            .iter()
+            .find(|t| t.asset == AssetId::NativeEth)
+            .unwrap();
+        assert!(
+            erc20_t.execution_index < eth_t.execution_index,
+            "expected per-row walk: row-0 logs before row-1 native (not 'all traces then all logs')"
+        );
+    }
+
+    /// Two trace rows each emit native then hosted ERC-20 → merged order must be T,L,T,L (not two global buckets).
+    #[test]
+    fn merged_stream_interleaves_trace_and_log_sources() {
+        let user = addr(1);
+        let t1 = addr(0xa1);
+        let t2 = addr(0xa2);
+        let raw = raw_tx(
+            tx_hash(0x80),
+            user,
+            Some(t1),
+            0,
+            vec![
+                erc20_log(t1, user, addr(5), 50, 0),
+                erc20_log(t2, user, addr(6), 60, 1),
+            ],
+            vec![
+                trace_call(user, t1, 10, vec![0]),
+                trace_call(user, t2, 20, vec![1]),
+            ],
+        );
+        let movements = canonicalize_movements(reconstruct_movements(&raw));
+        assert_eq!(movements.len(), 4);
+        assert!(
+            ordering_interleaves_trace_and_log(&movements),
+            "expected trace and log sources to interleave in merged order"
+        );
+        let sources: Vec<MovementSource> = movements.iter().map(|m| m.movement_source).collect();
+        assert_eq!(
+            sources,
+            vec![
+                MovementSource::Trace,
+                MovementSource::Log,
+                MovementSource::Trace,
+                MovementSource::Log,
+            ]
         );
     }
 }
