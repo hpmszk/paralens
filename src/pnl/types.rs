@@ -82,7 +82,11 @@ pub struct AssetPnL {
 /// Intermediate result from strategy-specific PnL rules.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StrategyPnLResult {
-    pub realized_pnl_usd: f64,
+    /// Strategy-scoped USD net after applying gas (and flash fees when applicable) per L7 rules.
+    pub strategy_net_after_costs_usd: f64,
+    /// Surplus interpretable without portfolio cost basis (closed-cycle arb, liquidation, etc.).
+    /// `None` for swaps, borrows, LP add/remove as position changes, and other non-atomic-profit cases.
+    pub atomic_profit_usd: Option<f64>,
     pub unrealized_pnl_usd: f64,
     pub contains_open_exposure: bool,
     pub contains_new_debt: bool,
@@ -94,11 +98,15 @@ pub struct TransactionPnL {
     pub block_number: u64,
     pub block_timestamp: u64,
 
-    /// Pure accounting delta: sum of all per-asset USD net changes.
+    /// Pure accounting delta: sum of all per-asset USD net changes for the PnL actor (token flows;
+    /// gas is tracked separately in `gas_cost_usd`).
     pub net_balance_change_usd: f64,
 
-    /// Real economic profit from closed cycles only.
-    pub realized_pnl_usd: f64,
+    /// Strategy-scoped USD net after gas and (when applicable) flash-loan fees, per [`crate::pnl::strategy_rules`].
+    /// This is **not** portfolio “realized P&L” (cost basis); use `atomic_profit_usd` for profit-without-basis.
+    pub strategy_net_after_costs_usd: f64,
+    /// When `Some`, USD surplus from an atomic / closed economic interpretation (arb, liquidation, …).
+    pub atomic_profit_usd: Option<f64>,
     /// Execution-space PnL derived from exchange edges (value_out - value_in).
     pub execution_pnl_usd: f64,
     /// Mark-to-market of newly opened exposure (0.0 at single-tx level).
@@ -127,7 +135,7 @@ pub struct TransactionPnL {
     pub valuation_warnings: Vec<String>,
 
     /// Net USD flow attributed to the PnL actor. Mirrors `net_balance_change_usd` but is kept
-    /// distinct from `realized_pnl_usd` so consumers can reason about inventory movement vs profit.
+    /// distinct from `strategy_net_after_costs_usd` so consumers can reason about inventory movement vs strategy net.
     pub net_flow_usd: f64,
 
     /// Portion of `net_flow_usd` coming from reasonably valued, high-confidence assets.

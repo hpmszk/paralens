@@ -146,17 +146,16 @@ fn compute_execution_quality_inner(
         reasons.push("venue_concentration: no_registry_or_no_protocol_matches".to_string());
     }
 
-    // Metric 7: Gas-to-gross-alpha ratio.
-    let gross_alpha = pnl.realized_pnl_usd.max(0.0);
+    // Metric 7: Gas-to-gross-alpha ratio (atomic surplus only — not swap residual).
+    let gross_alpha = pnl.atomic_profit_usd.unwrap_or(0.0).max(0.0);
     if gross_alpha > 1e-12 {
         eq.gas_to_gross_alpha_ratio = Some(pnl.gas_cost_usd / gross_alpha);
     } else {
         reasons.push("gas_to_alpha: no_positive_alpha".to_string());
     }
 
-    // Metric 8: Net alpha retention.
-    let total_costs = pnl.gas_cost_usd + pnl.flash_loan_fees_usd;
-    let net_after_costs = pnl.realized_pnl_usd - total_costs;
+    // Metric 8: Net alpha retention. `strategy_net_after_costs_usd` is already net of gas + flash.
+    let net_after_costs = pnl.strategy_net_after_costs_usd;
     if gross_alpha > 1e-12 {
         eq.net_alpha_retention_pct = Some((net_after_costs / gross_alpha) * 100.0);
     } else {
