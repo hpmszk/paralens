@@ -140,14 +140,14 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
     }
 }
 
-fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
+fn dummy_pnl(strategy_net: f64, capital_usd: f64) -> TransactionPnL {
     TransactionPnL {
         block_number: 0,
         block_timestamp: 0,
-        net_balance_change_usd: realized_pnl_usd,
-        net_flow_usd: realized_pnl_usd,
-        realized_pnl_usd,
-        execution_pnl_usd: realized_pnl_usd,
+        net_balance_change_usd: strategy_net,
+        strategy_net_after_costs_usd: strategy_net,
+        atomic_profit_usd: None,
+        execution_pnl_usd: strategy_net,
         unrealized_pnl_usd: 0.0,
         execution_capital_deployed_usd: capital_usd,
         is_closed_cycle: true,
@@ -159,7 +159,7 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
             net_amount: I256::ZERO,
             decimals: 18,
             price_used: 2000.0,
-            usd_value: realized_pnl_usd,
+            usd_value: strategy_net,
             valuation_method: ValuationMethod::DirectOracle,
             price_source: PriceSource::ChainlinkFeed,
             confidence: 0.95,
@@ -168,7 +168,8 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence::from_score(0.95),
         valuation_warnings: vec![],
-        trusted_flow_usd: realized_pnl_usd,
+        net_flow_usd: strategy_net,
+        trusted_flow_usd: strategy_net,
         untrusted_flow_usd: 0.0,
     }
 }
@@ -216,10 +217,10 @@ fn decision_snapshot_matrix_is_stable() {
         "identity": response.protocol_roles[0].identity,
     });
     let expected = serde_json::json!({
-        "action": "monitor",
+        "action": "ignore",
         "mode": "full_context",
-        "edge_class": "weak",
-        "has_edge": true,
+        "edge_class": "none",
+        "has_edge": false,
         "identity": "known",
     });
     assert_eq!(snapshot, expected);
