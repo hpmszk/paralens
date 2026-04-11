@@ -237,12 +237,23 @@ fn build_short_description(
         .map(|s| format!("{s}"))
         .unwrap_or_else(|| "Unknown".to_string());
 
-    let profit_line = if pnl.realized_pnl_usd > 0.0 {
-        format!("Net +${:.2}", pnl.realized_pnl_usd)
-    } else if pnl.realized_pnl_usd < 0.0 {
-        format!("Net ${:.2}", pnl.realized_pnl_usd)
+    let profit_line = if let Some(a) = pnl.atomic_profit_usd {
+        if a > 0.0 {
+            format!("Atomic profit +${:.2}", a)
+        } else if a < 0.0 {
+            format!("Atomic profit ${:.2}", a)
+        } else {
+            "Atomic profit $0.00".to_string()
+        }
     } else {
-        "Net $0.00".to_string()
+        let nbc = pnl.net_balance_change_usd;
+        if nbc > 0.0 {
+            format!("Net wallet +${:.2}", nbc)
+        } else if nbc < 0.0 {
+            format!("Net wallet ${:.2}", nbc)
+        } else {
+            "Net wallet $0.00".to_string()
+        }
     };
 
     if route_path.is_empty() {
@@ -292,15 +303,16 @@ pub fn compute_derived(
         );
     }
 
-    // `TransactionPnL::realized_pnl_usd` is already net of gas and (when applicable)
-    // flash-loan fees. Do not subtract costs again here.
-    let net_pnl_after_gas_usd = pnl.realized_pnl_usd;
-    let profitable_after_gas = pnl.realized_pnl_usd > 0.0;
+    // `strategy_net_after_costs_usd` is already net of gas and (when applicable) flash-loan fees.
+    let net_pnl_after_gas_usd = pnl.strategy_net_after_costs_usd;
+    let profitable_after_gas = pnl
+        .atomic_profit_usd
+        .is_some_and(|a| a > 0.0);
 
     let total_cost_usd = pnl.gas_cost_usd + pnl.flash_loan_fees_usd;
-    let net_after_all_costs_usd = pnl.realized_pnl_usd;
+    let net_after_all_costs_usd = pnl.strategy_net_after_costs_usd;
 
-    let gross_profit = pnl.realized_pnl_usd.max(0.0);
+    let gross_profit = pnl.atomic_profit_usd.unwrap_or(0.0).max(0.0);
     let gas_efficiency_ratio = if pnl.gas_cost_usd > 0.0 {
         gross_profit / pnl.gas_cost_usd
     } else {
@@ -367,10 +379,10 @@ pub fn compute_derived(
         None
     };
 
-    // Classify based on "gross alpha before costs":
-    // gross_alpha = realized + gas + flash_fees
-    let gross_alpha_before_costs_usd =
-        pnl.realized_pnl_usd + pnl.gas_cost_usd + pnl.flash_loan_fees_usd;
+    // Reconstruct pre-fee/gas strategy base from L7 strategy net.
+    let gross_alpha_before_costs_usd = pnl.strategy_net_after_costs_usd
+        + pnl.gas_cost_usd
+        + pnl.flash_loan_fees_usd;
 
     let execution_result = if !outcome.is_success() {
         ExecutionResult::Loss
@@ -378,7 +390,7 @@ pub fn compute_derived(
         ExecutionResult::Profit
     } else if gross_alpha_before_costs_usd < -1e-9 {
         ExecutionResult::Loss
-    } else if pnl.realized_pnl_usd < -1e-9 {
+    } else if pnl.strategy_net_after_costs_usd < -1e-9 {
         ExecutionResult::GasLoss
     } else {
         ExecutionResult::Neutral
@@ -553,14 +565,14 @@ mod tests {
         }
     }
 
-    fn dummy_pnl(realized: f64, gas: f64) -> TransactionPnL {
+    fn dummy_pnl(strategy_net: f64, gas: f64) -> TransactionPnL {
         TransactionPnL {
             block_number: 0,
             block_timestamp: 0,
-            net_balance_change_usd: realized,
-        net_flow_usd: realized,
-            realized_pnl_usd: realized,
-            execution_pnl_usd: realized,
+            net_balance_change_usd: strategy_net,
+            strategy_net_after_costs_usd: strategy_net,
+            atomic_profit_usd: Some(strategy_net),
+            execution_pnl_usd: strategy_net,
             unrealized_pnl_usd: 0.0,
             execution_capital_deployed_usd: 0.0,
             is_closed_cycle: true,
@@ -578,13 +590,14 @@ mod tests {
                 net_amount: I256::ZERO,
                 decimals: 18,
                 price_used: 1.0,
-                usd_value: realized,
+                usd_value: strategy_net,
                 valuation_method: crate::pnl::types::ValuationMethod::DirectOracle,
                 price_source: crate::pnl::types::PriceSource::ChainlinkFeed,
                 confidence: 1.0,
             }],
             valuation_warnings: vec![],
-            trusted_flow_usd: realized,
+            net_flow_usd: strategy_net,
+            trusted_flow_usd: strategy_net,
             untrusted_flow_usd: 0.0,
         }
     }
@@ -620,8 +633,8 @@ mod tests {
         let success = ExecutionOutcome::Success {
             gas_used: U256::ZERO,
         };
-        // `realized_pnl_usd` is already net-of-costs, so a pure gas burn
-        // should show up as realized ≈ -gas_cost_usd.
+        // `strategy_net_after_costs_usd` is net-of-costs, so a pure gas burn
+        // should show up as strategy_net ≈ -gas_cost_usd.
         let pnl = dummy_pnl(-5.0, 5.0);
         let d = compute_derived(&pnl, &semantic, &zero_gas(), &success);
         assert_eq!(d.execution_result, ExecutionResult::GasLoss);

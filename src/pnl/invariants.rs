@@ -32,66 +32,81 @@ pub fn check_invariants(
             Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
         );
 
-    // 1. realized_pnl_usd <= net_balance_change_usd (not valid for closed-cycle arbitrage)
-    if !is_cycle_arb && all_priced && pnl.realized_pnl_usd > pnl.net_balance_change_usd + eps {
+    // 1. strategy_net <= net_balance_change (not valid for closed-cycle arbitrage)
+    if !is_cycle_arb
+        && all_priced
+        && pnl.strategy_net_after_costs_usd > pnl.net_balance_change_usd + eps
+    {
         violations.push(InvariantViolation {
-            rule: "realized <= nbc",
+            rule: "strategy_net <= nbc",
             details: format!(
-                "realized={:.6} > nbc={:.6}",
-                pnl.realized_pnl_usd, pnl.net_balance_change_usd
+                "strategy_net={:.6} > nbc={:.6}",
+                pnl.strategy_net_after_costs_usd, pnl.net_balance_change_usd
             ),
         });
     }
 
     // 2. When no debt and no open exposure and all assets priced:
-    //    realized_pnl == nbc - gas
-    if !is_cycle_arb && !pnl.contains_new_debt && !pnl.contains_open_exposure && all_priced {
+    //    strategy_net == nbc - gas (flash-funded strategies subtract fees separately).
+    let flash_fees_in_strategy = matches!(
+        strategy,
+        Some(SemanticStrategy::FlashLoanArbitrage | SemanticStrategy::FlashLoanLiquidation)
+    );
+    if !is_cycle_arb
+        && !pnl.contains_new_debt
+        && !pnl.contains_open_exposure
+        && all_priced
+        && !flash_fees_in_strategy
+    {
         let expected = pnl.net_balance_change_usd - pnl.gas_cost_usd;
-        if (pnl.realized_pnl_usd - expected).abs() > eps {
+        if (pnl.strategy_net_after_costs_usd - expected).abs() > eps {
             violations.push(InvariantViolation {
-                rule: "realized == nbc - gas (no debt/exposure)",
+                rule: "strategy_net == nbc - gas (no debt/exposure)",
                 details: format!(
-                    "realized={:.6} expected={:.6} (nbc={:.6} gas={:.6})",
-                    pnl.realized_pnl_usd, expected, pnl.net_balance_change_usd, pnl.gas_cost_usd
+                    "strategy_net={:.6} expected={:.6} (nbc={:.6} gas={:.6})",
+                    pnl.strategy_net_after_costs_usd,
+                    expected,
+                    pnl.net_balance_change_usd,
+                    pnl.gas_cost_usd
                 ),
             });
         }
     }
 
-    // 3. Borrow tx must never produce positive realized_pnl.
-    if strategy == Some(SemanticStrategy::Borrow) && pnl.realized_pnl_usd > eps {
+    // 3. Borrow tx must never produce positive strategy_net.
+    if strategy == Some(SemanticStrategy::Borrow) && pnl.strategy_net_after_costs_usd > eps {
         violations.push(InvariantViolation {
-            rule: "borrow realized <= 0",
-            details: format!("realized={:.6}", pnl.realized_pnl_usd),
+            rule: "borrow strategy_net <= 0",
+            details: format!("strategy_net={:.6}", pnl.strategy_net_after_costs_usd),
         });
     }
 
-    // 4. Wrap/Unwrap must never produce positive realized_pnl.
+    // 4. Wrap/Unwrap must never produce positive strategy_net.
     if matches!(
         strategy,
         Some(SemanticStrategy::Wrap) | Some(SemanticStrategy::Unwrap)
-    ) && pnl.realized_pnl_usd > eps
+    ) && pnl.strategy_net_after_costs_usd > eps
     {
         violations.push(InvariantViolation {
-            rule: "wrap/unwrap realized <= 0",
-            details: format!("realized={:.6}", pnl.realized_pnl_usd),
+            rule: "wrap/unwrap strategy_net <= 0",
+            details: format!("strategy_net={:.6}", pnl.strategy_net_after_costs_usd),
         });
     }
 
     // 5. Flash principal exclusion — verified by net delta logic (structural).
     //    No runtime check needed; principal cancels in FlowState.
 
-    // 6. Gas always reduces PnL: realized <= nbc - gas (when all priced).
-    //    Skip for closed-cycle arbitrage because realized is execution-based.
+    // 6. Gas always reduces PnL: strategy_net <= nbc - gas (when all priced).
+    //    Skip for closed-cycle arbitrage because strategy net is execution-based.
     if !is_cycle_arb
         && all_priced
-        && pnl.realized_pnl_usd > pnl.net_balance_change_usd - pnl.gas_cost_usd + eps
+        && pnl.strategy_net_after_costs_usd > pnl.net_balance_change_usd - pnl.gas_cost_usd + eps
     {
         violations.push(InvariantViolation {
             rule: "gas reduces pnl",
             details: format!(
-                "realized={:.6} > nbc-gas={:.6}",
-                pnl.realized_pnl_usd,
+                "strategy_net={:.6} > nbc-gas={:.6}",
+                pnl.strategy_net_after_costs_usd,
                 pnl.net_balance_change_usd - pnl.gas_cost_usd
             ),
         });
