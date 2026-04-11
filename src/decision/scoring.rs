@@ -113,7 +113,7 @@ fn score_risk(input: &ScoringInput<'_>) -> f64 {
         risk += 0.15;
     }
     if let Some(pnl) = input.pnl {
-        if pnl.realized_pnl_usd < -1000.0 {
+        if pnl.strategy_net_after_costs_usd < -1000.0 {
             risk += 0.15;
         }
         if pnl.contains_new_debt {
