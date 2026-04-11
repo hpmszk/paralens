@@ -101,8 +101,8 @@ fn print_debug(
     println!("\nTransfers (L2): {}", transfers.len());
     for t in transfers {
         println!(
-            "  from={:?} to={:?} asset={:?} amount={}",
-            t.from, t.to, t.asset, t.amount
+            "  from={:?} to={:?} asset={:?} amount={} index={}" ,
+            t.from, t.to, t.asset, t.amount , t.execution_index
         );
     }
 
@@ -389,7 +389,14 @@ fn print_debug(
             "  net_balance_change_usd: {:.6}",
             pnl.net_balance_change_usd
         );
-        println!("  realized_pnl_usd:       {:.6}", pnl.realized_pnl_usd);
+        println!(
+            "  strategy_net_after_costs_usd: {:.6}",
+            pnl.strategy_net_after_costs_usd
+        );
+        println!(
+            "  atomic_profit_usd:            {:?}",
+            pnl.atomic_profit_usd
+        );
         println!("  execution_pnl_usd:      {:.6}", pnl.execution_pnl_usd);
         println!("  unrealized_pnl_usd:     {:.6}", pnl.unrealized_pnl_usd);
         println!(
