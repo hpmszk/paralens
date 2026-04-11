@@ -4,6 +4,7 @@ mod asset_sort;
 mod boundary;
 mod canonicalization;
 mod config;
+mod execution_timeline;
 mod flow;
 mod gas_accounting;
 mod hash;
@@ -28,7 +29,7 @@ pub use canonicalization::{
 pub use config::EngineConfig;
 pub use flow::{compute_flow_state, FlowEntry, FlowState};
 pub use gas_accounting::GasAccounting;
-pub use hash::{keccak256, movement_id};
+pub use hash::{keccak256, movement_id, movement_id_synthetic, MOVEMENT_ID_ABSENT};
 pub use outcome::ExecutionOutcome;
 pub use primitives::{
     classification_hash, detect_all, validate_primitive_deltas, Primitive, PrimitiveKind,
@@ -37,6 +38,7 @@ pub use primitives::{
 pub use asset_sort::AssetSortKey;
 pub use reconstruction::{
     reconstruct_movements, reconstruct_movements_attempted, AssetId, Movement, MovementOrigin,
+    MovementSource,
 };
 pub use transfer_graph::{ExecutionGraphMetadata, TransferGraph};
 pub use transfers::{movements_to_transfers, Transfer};
