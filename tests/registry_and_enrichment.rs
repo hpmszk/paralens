@@ -7,7 +7,8 @@ use ahash::AHashMap;
 
 use alloy_primitives::{Address, I256, U256};
 use paralens::engine::{
-    movement_id, AssetId, ExecutionGraphMetadata, FlowState, GasAccounting, PrimitiveKind,
+    movement_id_synthetic, AssetId, ExecutionGraphMetadata, FlowState, GasAccounting, MovementSource,
+    PrimitiveKind,
 };
 use paralens::pnl::balance_simulation::simulate_peak_capital_at_risk;
 use paralens::pnl::execution_quality::compute_execution_quality;
@@ -184,22 +185,30 @@ fn balance_simulation_simple_outflow_then_inflow() {
 
     let transfers = vec![
         Transfer {
-            transfer_id: movement_id(&tx_hash, 0),
+            transfer_id: movement_id_synthetic(&tx_hash, 0),
             from: initiator,
             to: pool,
             asset: AssetId::NativeEth,
             amount: U256::from(1_000_000_000_000_000_000u128), // 1 ETH
             execution_index: 0,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         },
         Transfer {
-            transfer_id: movement_id(&tx_hash, 1),
+            transfer_id: movement_id_synthetic(&tx_hash, 1),
             from: pool,
             to: initiator,
             asset: AssetId::NativeEth,
             amount: U256::from(1_010_000_000_000_000_000u128), // 1.01 ETH
             execution_index: 1,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         },
     ];
 
@@ -439,13 +448,17 @@ fn balance_simulation_no_initiator_flow() {
 
     let tx_hash = [0u8; 32];
     let transfers = vec![Transfer {
-        transfer_id: movement_id(&tx_hash, 0),
+        transfer_id: movement_id_synthetic(&tx_hash, 0),
         from: other,
         to: addr(3),
         asset: AssetId::NativeEth,
         amount: U256::from(1_000_000_000_000_000_000u128),
         execution_index: 0,
         call_depth: 0,
+        log_index: None,
+        trace_raw_index: None,
+        movement_source: MovementSource::Trace,
+        host_trace_depth: 0,
     }];
 
     let car = simulate_peak_capital_at_risk(&pnl, &transfers, initiator);
@@ -618,22 +631,30 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
     let tx_hash = [0u8; 32];
     let transfers = vec![
         Transfer {
-            transfer_id: movement_id(&tx_hash, 0),
+            transfer_id: movement_id_synthetic(&tx_hash, 0),
             from: initiator,
             to: aggregator,
             asset: AssetId::Erc20(usdc),
             amount: U256::from(200_000_000u64), // 200 USDC (6 decimals)
             execution_index: 0,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         },
         Transfer {
-            transfer_id: movement_id(&tx_hash, 1),
+            transfer_id: movement_id_synthetic(&tx_hash, 1),
             from: aggregator,
             to: initiator,
             asset: AssetId::NativeEth,
             amount: U256::from(100_000_000_000_000_000u128), // 0.1 ETH
             execution_index: 1,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         },
     ];
 
