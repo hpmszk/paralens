@@ -240,7 +240,8 @@ fn confidence_label(
 }
 
 /// Build evidence from **raw** flow + primitives + narrative route + optional L7 outcome.
-/// `initiator_realized_pnl_positive` is `Some(true/false)` when L7 ran (`realized_pnl_usd` sign known); `None` if no PnL.
+/// `initiator_realized_pnl_positive` is `Some(true/false)` when L7 ran and `atomic_profit_usd` sign is known;
+/// `None` if no PnL or atomic profit is undefined.
 /// `erc20_decimals` supplies decimals for ERC-20 legs (e.g. from registry / price layer); native ETH uses 18.
 pub fn compute_routing_arbitrage_evidence<F>(
     flow: &FlowState,
