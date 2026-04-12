@@ -138,6 +138,7 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
         scorer_strategy: strategy,
         economic_state_confidence: 0.0,
         arbitration_reason_codes: vec![],
+        tx_roles: paralens::TransactionRoles::fallback(Address::from([0x11; 20])),
     }
 }
 
