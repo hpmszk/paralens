@@ -145,6 +145,7 @@ fn counterparty_role_label(r: CounterpartyRole) -> &'static str {
         CounterpartyRole::TokenContract => "token_contract",
         CounterpartyRole::Transformer => "transformer",
         CounterpartyRole::BlockProposer => "block_proposer",
+        CounterpartyRole::ProtocolFee => "protocol_fee",
     }
 }
 
