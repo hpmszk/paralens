@@ -16,6 +16,10 @@ pub mod registry_intent;
 pub mod semantic;
 pub mod stratergy_topology;
 pub mod tx_analysis;
+pub mod actor;
+pub use actor::{
+    AddressRoleClassifier, EconomicRole, TransactionRoles, PROFIT_DUST_THRESHOLD_USD,
+};
 
 pub use stratergy_topology::{
     classify as classify_strategy, classify_system, classify_transaction, compute_metadata,
@@ -70,6 +74,7 @@ pub use semantic::{
     MintEvent,
     NarrativeSupplyEffect,
     ProfitSummary,
+    PriceHintContext,
     ProtocolSemanticEvidence,
     RouteStep,
     RoutingArbitrageEvidence,
