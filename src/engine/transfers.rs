@@ -21,7 +21,7 @@ pub struct Transfer {
 }
 
 pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Transfer> {
-    let h: [u8; 32] = tx_hash.0;
+    let _ = tx_hash;
     movements
         .iter()
         // Self-transfers carry no economic signal and only inflate gross flow metrics.
