@@ -13,12 +13,24 @@
 //! Correct sort position = just before the first log anywhere inside that call's
 //! execution subtree.
 //!
-//! | Source | primary_key | secondary_key |
-//! |--------|-------------|---------------|
-//! | TxValue | `0` | `0` |
-//! | Log | `log_index << 1` (even) | `log_index` |
-//! | Trace (has subtree logs) | `(min_subtree_log << 1).saturating_sub(1)` (odd) | `trace_raw_index` |
-//! | Trace (no subtree logs) | `(left_sibling_max_log << 1) + 1` (odd) | `trace_raw_index` |
+//! ### Sort keys (explicit total order — no `2m−1` on unsigned line)
+//!
+//! Events are ordered by `(anchor_log_index, phase, tie_break)`:
+//!
+//! | Kind | anchor | phase | tie_break |
+//! |------|--------|-------|-----------|
+//! | Top-level tx value | — | (prepended; always `execution_index` 0) | — |
+//! | Trace: first subtree log at `m` | `m` | `0` | `trace_raw_index` |
+//! | Log | `log_index` | `1` | `0` |
+//! | Trace: no subtree logs; after left siblings through `M` | `M` | `2` | `trace_raw_index` |
+//!
+//! At the same `anchor`, phase order is `0 < 1 < 2`, so trace-at-entry always sorts
+//! before the log at `m` (including **`m == 0`**, which the old `2m−1` encoding could not represent).
+//!
+//! **Caller-contract logs:** When a value trace is `from=C, to=…` but a related ERC-20 log has
+//! `log.address=C` (unwrap / burn on `C`), host assignment may not attach that log to the trace
+//! row (callee ≠ `C`). We still take `min(log_index | log.address == trace.from)` as a lower bound
+//! so the native leg sorts before those logs.
 //!
 //! ## Two-pass host assignment
 //!
@@ -47,7 +59,7 @@ use super::reconstruction::{
 fn dump_execution_streams_enabled() -> bool {
     std::env::var("PARALENS_DUMP_EXECUTION_TIMELINE")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(true)
+        .unwrap_or(false)
 }
 
 fn dump_execution_streams(raw: &RawTransaction, movements: &[Movement]) {
@@ -196,79 +208,82 @@ fn compute_subtree_bounds(
     (sub_min, sub_max)
 }
 
-// ── trace sort keys ───────────────────────────────────────────────────────────
+// ── trace / log sort keys ─────────────────────────────────────────────────────
 
-/// For each trace index, compute the primary sort key for its native ETH transfer.
-///
-/// Algorithm:
-/// 1. Initial host assignment (address match only).
-/// 2. Compute initial subtree_min/max from those hosts.
-/// 3. Refined host assignment (address match + log_index in window).
-/// 4. Recompute subtree_min/max with refined hosts.
-/// 5. For each trace:
-///    - If subtree has logs → key = `(subtree_min << 1).saturating_sub(1)` (place just before first subtree log)
-///    - Otherwise → key = `(left_sibling_max << 1) + 1` (place just after last completed-sibling log)
-///
-/// "Left sibling" of trace[i] = any trace[j] with j < i where j is NOT an ancestor of i.
-pub fn build_trace_entry_sort_keys(raw_logs: &[RawLog], traces: &[RawTrace]) -> Vec<u64> {
-    let n = traces.len();
-    if n == 0 { return Vec::new(); }
+/// Phase at a given `anchor` log index. Ordering: `TRACE_BEFORE < LOG < TRACE_AFTER_SIBLING`.
+const PHASE_TRACE_BEFORE_SUBTREE_LOG: u8 = 0;
+const PHASE_LOG: u8 = 1;
+const PHASE_TRACE_AFTER_LEFT_SUBTREE: u8 = 2;
 
-    // Pass 1: initial host assignment
-    let hosts_p1: Vec<Option<usize>> = raw_logs.iter()
+type SortTriple = (u32, u8, u32);
+
+/// Refined `(subtree_min_log, subtree_max_log)` per trace after two-pass host assignment.
+fn subtree_bounds_refined(raw_logs: &[RawLog], traces: &[RawTrace]) -> (Vec<Option<u32>>, Vec<Option<u32>>) {
+    let hosts_p1: Vec<Option<usize>> = raw_logs
+        .iter()
         .map(|log| host_raw_trace_index(log, traces))
         .collect();
-
-    // Subtree bounds from pass-1 hosts
     let (sub_min_p1, sub_max_p1) = compute_subtree_bounds(raw_logs, &hosts_p1, traces);
-
-    // Pass 2: refined host assignment using execution windows
-    let hosts_p2: Vec<Option<usize>> = raw_logs.iter()
+    let hosts_p2: Vec<Option<usize>> = raw_logs
+        .iter()
         .map(|log| host_raw_trace_index_windowed(log, traces, &sub_min_p1, &sub_max_p1))
         .collect();
+    compute_subtree_bounds(raw_logs, &hosts_p2, traces)
+}
 
-    // Final subtree bounds from pass-2 hosts
-    let (sub_min, sub_max) = compute_subtree_bounds(raw_logs, &hosts_p2, traces);
+/// Logs emitted by `traces[i].from` (e.g. WETH `Withdrawal`: native trace is `from=WETH,to=user` but the
+/// burn `Transfer` has `log.address=WETH` and may not host to that trace row). Still causally after frame entry.
+fn min_log_index_for_contract(traces: &[RawTrace], raw_logs: &[RawLog], i: usize) -> Option<u32> {
+    let from_c = traces.get(i)?.from;
+    if from_c.is_zero() {
+        return None;
+    }
+    raw_logs
+        .iter()
+        .filter(|l| l.address == from_c)
+        .map(|l| l.log_index)
+        .min()
+}
 
-    // Global max log_index (fallback for traces with no logs anywhere)
-    let global_max = raw_logs.iter().map(|l| l.log_index).max();
-    let global_fallback: u64 = match global_max {
-        Some(m) => ((m as u64) << 1) + 1,
-        None => 1,
+/// Sort triple for trace `i`'s value-bearing frame: before first subtree log, or after left siblings.
+fn trace_sort_triple(
+    i: usize,
+    traces: &[RawTrace],
+    raw_logs: &[RawLog],
+    sub_min: &[Option<u32>],
+    sub_max: &[Option<u32>],
+    global_max_log: Option<u32>,
+) -> SortTriple {
+    let tie = i as u32;
+    let hosted_min = sub_min[i];
+    let contract_log_min = min_log_index_for_contract(traces, raw_logs, i);
+    let first_in_frame = match (hosted_min, contract_log_min) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (Some(a), None) => Some(a),
+        (None, Some(b)) => Some(b),
+        (None, None) => None,
     };
-
-    let mut sort_keys = vec![global_fallback; n];
-
-    for i in 0..n {
-        if let Some(min_log) = sub_min[i] {
-            // Trace[i]'s ETH transfer fires at frame entry — BEFORE any log in the subtree.
-            // Odd key sitting just below the first log's even key.
-            sort_keys[i] = ((min_log as u64) << 1).saturating_sub(1);
-        } else {
-            // No logs anywhere in trace[i]'s subtree.
-            // Place after all "left sibling" traces that have already completed.
-            // Left sibling j: j < i AND trace[i].trace_address does NOT start with trace[j].trace_address
-            // (i.e., j is not an ancestor of i).
-            let i_addr = traces[i].trace_address.as_slice();
-            let mut left_sib_max: Option<u32> = None;
-            for j in 0..i {
-                let j_addr = traces[j].trace_address.as_slice();
-                let j_is_ancestor = i_addr.len() > j_addr.len() && i_addr.starts_with(j_addr);
-                if !j_is_ancestor {
-                    // j completed before i started; include its entire subtree max
-                    if let Some(m) = sub_max[j] {
-                        left_sib_max = Some(left_sib_max.map_or(m, |cur| cur.max(m)));
-                    }
-                }
+    if let Some(m) = first_in_frame {
+        return (m, PHASE_TRACE_BEFORE_SUBTREE_LOG, tie);
+    }
+    let i_addr = traces[i].trace_address.as_slice();
+    let mut left_sib_max: Option<u32> = None;
+    for j in 0..i {
+        let j_addr = traces[j].trace_address.as_slice();
+        let j_is_ancestor = i_addr.len() > j_addr.len() && i_addr.starts_with(j_addr);
+        if !j_is_ancestor {
+            if let Some(m) = sub_max[j] {
+                left_sib_max = Some(left_sib_max.map_or(m, |cur| cur.max(m)));
             }
-            sort_keys[i] = match left_sib_max {
-                Some(m) => ((m as u64) << 1) + 1,
-                None => global_fallback,
-            };
         }
     }
-
-    sort_keys
+    if let Some(m) = left_sib_max {
+        (m, PHASE_TRACE_AFTER_LEFT_SUBTREE, tie)
+    } else if let Some(gmax) = global_max_log {
+        (gmax, PHASE_TRACE_AFTER_LEFT_SUBTREE, tie)
+    } else {
+        (0, PHASE_TRACE_BEFORE_SUBTREE_LOG, tie)
+    }
 }
 
 // ── movement constructors ─────────────────────────────────────────────────────
@@ -376,77 +391,119 @@ pub fn rebuild_movements(raw: &RawTransaction, require_success: bool) -> Vec<Mov
     if require_success && raw.status != TX_STATUS_SUCCESS {
         return Vec::new();
     }
-    let h: [u8; 32] = raw.hash.0;
+    let tx_hash_bytes: [u8; 32] = raw.hash.0;
     let traces = &raw.traces;
 
-    // Compute precise entry-time sort keys for all trace frames
-    let trace_sort_keys = build_trace_entry_sort_keys(&raw.logs, traces);
+    let (sub_min, sub_max) = subtree_bounds_refined(&raw.logs, traces);
+    let global_max_log = raw.logs.iter().map(|l| l.log_index).max();
 
-    let mut pending: Vec<(u64, u32, PendingMovement)> = Vec::new();
-
-    // TxValue: fires at tx entry, before any call frame (key = 0)
+    let mut tx_value: Option<PendingMovement> = None;
     if raw.value > U256::ZERO {
         if let Some(to) = raw.to {
             if !raw.from.is_zero() && !to.is_zero() {
-                pending.push((0, 0, PendingMovement {
-                    from: raw.from, to,
-                    asset: AssetId::NativeEth, amount: raw.value,
-                    call_depth: 0, origin: MovementOrigin::TxValue,
-                    log_index: None, trace_raw_index: None,
+                tx_value = Some(PendingMovement {
+                    from: raw.from,
+                    to,
+                    asset: AssetId::NativeEth,
+                    amount: raw.value,
+                    call_depth: 0,
+                    origin: MovementOrigin::TxValue,
+                    log_index: None,
+                    trace_raw_index: None,
                     trace_path_for_id: Vec::new(),
-                }));
+                });
             }
         }
     }
 
-    // Log movements: primary key = log_index << 1 (even — authoritative EVM order).
-    // Unanchored logs (no host trace) fall through naturally; their log_index
-    // places them correctly in the global stream without special-casing.
+    let mut pending: Vec<(SortTriple, PendingMovement)> = Vec::new();
+
     for log in &raw.logs {
         if let Some((pm, _host)) = try_log_movement(log, traces) {
             let li = pm.log_index.unwrap_or(0);
-            pending.push(((li as u64) << 1, li, pm));
+            pending.push(((li, PHASE_LOG, 0), pm));
         }
     }
 
-    // Trace movements: primary key = frame entry position in log-space (odd).
     for (i, trace) in traces.iter().enumerate() {
         if let Some(pm) = try_trace_movement(trace, i) {
-            pending.push((trace_sort_keys[i], i as u32, pm));
+            let key = trace_sort_triple(i, traces, &raw.logs, &sub_min, &sub_max, global_max_log);
+            pending.push((key, pm));
         }
     }
 
-    // Stable sort: primary key → secondary key (ties broken deterministically)
-    pending.sort_by(|(pk1, sk1, _), (pk2, sk2, _)| pk1.cmp(pk2).then(sk1.cmp(sk2)));
+    pending.sort_by(|(a, _), (b, _)| a.cmp(b));
 
-    let movements: Vec<Movement> = pending
-        .into_iter()
-        .enumerate()
-        .map(|(execution_index, (_, _, pm))| {
-            let wire = encode_asset_wire(&pm.asset);
-            let log_ix = pm.log_index.unwrap_or(MOVEMENT_ID_ABSENT);
-            let path_wire = trace_path_wire(&pm.trace_path_for_id);
-            let movement_id = hash::movement_id(
-                &h, pm.origin.to_u8(), log_ix, &path_wire,
-                pm.from, pm.to, &wire, pm.amount,
-            );
-            Movement {
-                movement_id,
-                from: pm.from, to: pm.to,
-                asset: pm.asset, amount: pm.amount,
-                execution_index: execution_index as u32,
-                call_depth: pm.call_depth,
-                origin: pm.origin,
-                log_index: pm.log_index,
-                trace_raw_index: pm.trace_raw_index,
-                movement_source: MovementSource::from(pm.origin),
-                host_trace_depth: pm.call_depth as u32,
-            }
-        })
-        .collect();
+    fn finish_movement(
+        tx_hash_bytes: &[u8; 32],
+        execution_index: u32,
+        pm: PendingMovement,
+    ) -> Movement {
+        let wire = encode_asset_wire(&pm.asset);
+        let log_ix = pm.log_index.unwrap_or(MOVEMENT_ID_ABSENT);
+        let path_wire = trace_path_wire(&pm.trace_path_for_id);
+        let movement_id = hash::movement_id(
+            tx_hash_bytes,
+            pm.origin.to_u8(),
+            log_ix,
+            &path_wire,
+            pm.from,
+            pm.to,
+            &wire,
+            pm.amount,
+        );
+        Movement {
+            movement_id,
+            from: pm.from,
+            to: pm.to,
+            asset: pm.asset,
+            amount: pm.amount,
+            execution_index,
+            call_depth: pm.call_depth,
+            origin: pm.origin,
+            log_index: pm.log_index,
+            trace_raw_index: pm.trace_raw_index,
+            movement_source: MovementSource::from(pm.origin),
+            host_trace_depth: pm.call_depth as u32,
+        }
+    }
+
+    let cap = tx_value.is_some() as usize + pending.len();
+    let mut movements: Vec<Movement> = Vec::with_capacity(cap);
+    let mut next_ex: u32 = 0;
+    if let Some(pm) = tx_value {
+        movements.push(finish_movement(&tx_hash_bytes, next_ex, pm));
+        next_ex += 1;
+    }
+    for (_, pm) in pending {
+        movements.push(finish_movement(&tx_hash_bytes, next_ex, pm));
+        next_ex += 1;
+    }
 
     if dump_execution_streams_enabled() {
         dump_execution_streams(raw, &movements);
     }
     movements
+}
+
+#[cfg(test)]
+mod timeline_sort_tests {
+    use super::*;
+
+    #[test]
+    fn sort_triple_orders_trace_before_log_at_anchor_zero() {
+        assert!((0u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 0u32) < (0u32, PHASE_LOG, 0u32));
+    }
+
+    #[test]
+    fn sort_triple_interleaves_trace_log_at_nonzero_anchor() {
+        assert!((1u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 0u32) < (1u32, PHASE_LOG, 0u32));
+        assert!((1u32, PHASE_LOG, 0u32) < (2u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 1u32));
+    }
+
+    #[test]
+    fn trace_after_left_subtree_sorts_after_log_at_same_anchor() {
+        assert!((3u32, PHASE_LOG, 0u32) < (3u32, PHASE_TRACE_AFTER_LEFT_SUBTREE, 0u32));
+        assert!((3u32, PHASE_TRACE_AFTER_LEFT_SUBTREE, 0u32) < (4u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 1u32));
+    }
 }
