@@ -244,6 +244,7 @@ mod tests {
             scorer_strategy: None,
             economic_state_confidence: 0.0,
             arbitration_reason_codes: vec![],
+            tx_roles: crate::TransactionRoles::fallback(Address::ZERO),
         }
     }
 
