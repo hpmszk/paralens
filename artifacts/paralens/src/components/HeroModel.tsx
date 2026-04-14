@@ -315,7 +315,7 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
   }, []);
 
   return (
-    <div className="relative h-screen min-h-[100dvh] w-full overflow-hidden bg-[var(--hero-surface)]">
+    <div className="relative h-full w-full overflow-hidden bg-[var(--hero-surface)]">
       <div
         ref={canvasHostRef}
         className="pointer-events-none absolute inset-0 z-0"
@@ -326,7 +326,7 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
         style={{ background: "var(--hero-vignette)" }}
       />
       {children != null ? (
-        <div className="relative z-[3] flex h-full min-h-[100dvh] flex-col">
+        <div className="relative z-[3] flex h-full flex-col">
           {children}
         </div>
       ) : null}

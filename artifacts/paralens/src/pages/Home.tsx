@@ -8,14 +8,23 @@ import { Footer } from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="bg-background min-h-screen">
+    <main className="bg-background">
       <NavBar />
-      <HeroSection />
-      <CapabilitiesSection />
-      <TechnicalSection />
-      <ApiSection />
-      <CtaSection />
-      <Footer />
+
+      {/* Hero stays pinned — subsequent sections scroll over it */}
+      <div className="sticky top-0 z-0 h-screen overflow-hidden">
+        <HeroSection />
+      </div>
+
+      {/* Everything below has a solid background and higher z-index,
+          so they physically slide up and cover the hero */}
+      <div className="relative z-10 bg-background">
+        <CapabilitiesSection />
+        <TechnicalSection />
+        <ApiSection />
+        <CtaSection />
+        <Footer />
+      </div>
     </main>
   );
 }
