@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
@@ -37,11 +37,12 @@ export function CapabilitiesSection() {
   const leftPanelRef = useRef<HTMLDivElement>(null);
   const rightPanelRef = useRef<HTMLDivElement>(null);
 
+  const [activeIndex, setActiveIndex] = useState(0);
+
   useEffect(() => {
-    if (!containerRef.current || !leftPanelRef.current || !rightPanelRef.current) return;
+    if (!containerRef.current) return;
 
     const sections = gsap.utils.toArray<HTMLElement>(".cap-step");
-    const titles = gsap.utils.toArray<HTMLElement>(".cap-title");
 
     ScrollTrigger.create({
       trigger: containerRef.current,
@@ -52,14 +53,14 @@ export function CapabilitiesSection() {
       onUpdate: (self) => {
         const progress = self.progress;
         const index = Math.min(Math.floor(progress * sections.length), sections.length - 1);
-        
+
+        setActiveIndex(index);
+
         sections.forEach((sec, i) => {
           if (i === index) {
             gsap.to(sec, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" });
-            gsap.to(titles[i], { color: "hsl(var(--primary))", duration: 0.2 });
           } else {
             gsap.to(sec, { autoAlpha: 0, y: 40, duration: 0.4, ease: "power2.out" });
-            gsap.to(titles[i], { color: "hsl(var(--muted-foreground))", duration: 0.2 });
           }
         });
       }
@@ -81,7 +82,12 @@ export function CapabilitiesSection() {
         <div ref={leftPanelRef} className="w-[40%] h-full flex flex-col justify-center px-12 border-r border-border">
           <div className="space-y-8">
             {capabilities.map((cap, i) => (
-              <div key={cap.id} className="cap-title text-2xl font-semibold text-muted-foreground transition-colors">
+              <div
+                key={cap.id}
+                className={`cap-title text-2xl font-semibold transition-colors duration-300 ${
+                  i === activeIndex ? "text-white" : "text-[#666666]"
+                }`}
+              >
                 {cap.title}
               </div>
             ))}
