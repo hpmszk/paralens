@@ -1,0 +1,228 @@
+# Paralens Landing Page — Full Design & Build Spec
+
+## Objective
+
+Design and build a **high-end, infrastructure-grade landing page** for Paralens.
+
+This is not a marketing site.
+This is a **system interface presented as a landing page**.
+
+It should feel:
+
+* Serious
+* Precise
+* Controlled
+* Inevitable
+
+---
+
+## Core Principle
+
+> The interface should feel like it already exists as a product — not something trying to sell itself.
+
+---
+
+## Visual Direction
+
+### Color System
+
+* Strict black / white / grayscale
+* No gradients, no glow, no neon
+* Use contrast and spacing, not color, to create hierarchy
+
+---
+
+### Typography
+
+* Clean, modern sans-serif (Inter / SF style)
+* Large, confident headings
+* Tight, dense body text
+* No decorative styling
+
+---
+
+### Layout
+
+* Grid-based
+* Minimal
+* Heavy use of negative space
+* Every element must have purpose
+
+---
+
+## Hero Section (Primary Identity)
+
+### Background Animation
+
+* Use the **hero model (provided)** as a continuous background system
+* It must feel like:
+
+  * A **live system**
+  * Not a decorative animation
+
+### Animation Rules
+
+* Built with GSAP
+* Smooth, slow, precise motion
+* No looping gimmicks
+* No flashy effects
+
+Motion should feel:
+
+* Ambient
+* Intelligent
+* Non-distracting
+
+---
+
+### Hero Content
+
+* Minimal:
+
+  * One strong statement
+  * One supporting line
+* No clutter
+
+---
+
+## Core Interaction — Magnetic Page Transition
+
+### Behavior
+
+Scrolling from hero does NOT behave normally.
+
+Instead:
+
+* Scroll triggers a **magnetic transition**
+* Capabilities section **pulls up from bottom**
+* Snaps into place like a new page
+
+### Feel
+
+* Slight acceleration → smooth settle
+* Controlled (not user-dragged)
+* Binary state:
+
+  * Hero
+  * Capabilities
+
+### Technical
+
+* GSAP + ScrollTrigger
+* No scrub-based animation
+* Scroll is temporarily captured during transition
+
+---
+
+## Capabilities Section (System Mode)
+
+### Layout
+
+Full viewport takeover:
+
+* Left (40%) — Sticky navigation
+
+  * Transaction Intelligence
+  * Wallet Intelligence
+  * Execution Reconstruction
+
+* Right (60%) — Active content
+
+  * Description
+  * Key points
+  * API example
+  * “Try it” button
+
+---
+
+### Behavior
+
+* Content switches **step-by-step on scroll**
+* Not free scrolling — controlled progression
+* Each section replaces the previous one
+
+---
+
+### Motion
+
+* Subtle fade + vertical shift only
+* Fast transitions (200–400ms)
+* No dramatic animation
+
+---
+
+## API Presentation
+
+* Terminal-style blocks
+* Monochrome
+* Must feel real and production-ready
+
+---
+
+## Interaction Quality
+
+All motion must feel:
+
+* Intentional
+* Fast
+* Precise
+
+If animation is noticeable → it’s too much
+
+---
+
+## Performance Requirements
+
+* Smooth on mid-tier devices
+* No scroll lag
+* GPU-friendly transforms only
+* No layout shifts
+
+---
+
+## Anti-Patterns (Strictly Forbidden)
+
+* No gradients
+* No glowing effects
+* No glassmorphism
+* No floating cards everywhere
+* No Web3 clichés
+* No over-animation
+* No “AI aesthetic” tropes
+
+---
+
+## Tone & Content
+
+* Direct
+* Technical
+* No buzzwords
+
+Write like:
+
+* Documentation
+* System specification
+
+Not:
+
+* Marketing copy
+
+---
+
+## Final Experience Goal
+
+The user should feel:
+
+> “This is not a website. This is an interface to a system.”
+
+---
+
+## Final Test
+
+Before shipping, validate:
+
+* Does it feel like a **controlled system**, not a scrolling page?
+* Does motion feel **inevitable**, not decorative?
+* Would a serious engineer trust this immediately?
+
+If not → simplify and refine.
