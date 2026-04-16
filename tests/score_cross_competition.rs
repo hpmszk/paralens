@@ -4,7 +4,8 @@ use alloy_primitives::{Address, I256, U256};
 use paralens::engine::{AssetId, FlowEntry, FlowState, Primitive, PrimitiveKind};
 use paralens::semantic::scorer::score_all;
 use paralens::{
-    classify_strategy, ScoringContext, SemanticStrategy, StrategyContext, StrategyScore,
+    classify_semantic, classify_strategy, ScoringContext, SemanticStrategy, StrategyContext,
+    StrategyScore,
 };
 
 fn addr(id: u8) -> Address {
@@ -282,6 +283,37 @@ fn arbitrage_wins() {
         &score_all(&sctx(&flow, &prims, u)).all_scores,
         SemanticStrategy::Arbitrage,
     );
+}
+
+/// Fee-style sink with large swap-correlated inflow must not dominate `profit_actor` on a cycle.
+#[test]
+fn fee_vault_positive_net_is_not_profit_actor_on_multi_exchange_cycle() {
+    let u = addr(1);
+    let p1 = addr(10);
+    let p2 = addr(11);
+    let vault = addr(99);
+    let a = AssetId::NativeEth;
+    let b = AssetId::Erc20(addr(0xaa));
+    let flow = make_flow(vec![
+        ((u, a), fe(1100, 1000)),
+        ((u, b), fe(500, 600)),
+        ((p1, a), fe(1000, 0)),
+        ((p1, b), fe(0, 500)),
+        ((p2, a), fe(0, 1100)),
+        ((p2, b), fe(600, 0)),
+        ((vault, b), fe(1_000_000, 0)),
+    ]);
+    let prims = vec![
+        Primitive::new(PrimitiveKind::Exchange, vec![u, p1], vec![a, b], vec![]),
+        Primitive::new(PrimitiveKind::Exchange, vec![u, p2], vec![a, b], vec![]),
+    ];
+    let ctx = sctx(&flow, &prims, u);
+    assert_eq!(ctx.profit_actor, Some(u));
+    assert_ne!(ctx.profit_actor, Some(vault));
+
+    let sem = classify_semantic(&flow, &prims, u, None);
+    assert_eq!(sem.tx_roles.profit_actor, Some(u));
+    assert_ne!(sem.tx_roles.profit_actor, Some(vault));
 }
 #[test]
 fn flash_arb_wins() {
