@@ -569,6 +569,7 @@ fn analytics_response_includes_protocol_enrichment() {
         scorer_strategy: None,
         economic_state_confidence: 0.0,
         arbitration_reason_codes: vec![],
+        tx_roles: paralens::TransactionRoles::fallback(addr(1)),
     };
 
     let raw = RawTransaction {
@@ -748,6 +749,7 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
         scorer_strategy: Some(paralens::SemanticStrategy::SpotTrade),
         economic_state_confidence: 0.0,
         arbitration_reason_codes: vec![],
+        tx_roles: paralens::TransactionRoles::fallback(initiator),
     };
 
     let pnl = dummy_pnl_with_assets(vec![(AssetId::Erc20(usdc), 1.0, 6), (AssetId::NativeEth, 2000.0, 18)]);
