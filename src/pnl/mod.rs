@@ -44,11 +44,9 @@ use alloy_primitives::{I256, U256};
 
 use crate::engine::{AssetId, FlowState, GasAccounting, Primitive, PrimitiveKind, Transfer};
 use crate::semantic::{
-    build_economic_context, narrative_fallback_hint_for_ctx, CounterpartyRole, FundingStrategy,
-    SemanticClassification, SemanticStrategy,
+    build_economic_context, narrative_fallback_hint_for_ctx, FundingStrategy, SemanticClassification,
+    SemanticStrategy,
 };
-use crate::economic_state::build_economic_state;
-
 /// Compute Layer 7 PnL for a single transaction.
 ///
 /// Inputs:
@@ -70,16 +68,18 @@ pub async fn compute_pnl(
     gas_accounting: &GasAccounting,
     price_provider: &dyn PriceProvider,
 ) -> TransactionPnL {
-    let initiator = semantic.initiator;
-    let effective_initiator = semantic.effective_initiator;
-    let user_boundary_actor = semantic.user_boundary_address;
     // Narrative core strategy fallback:
     // when the classifier is low-confidence, `semantic.semantic_strategy` can be `None`.
     // For PnL we still want a concrete rule-set for cycle/arbitrage txs.
     let strategy: Option<SemanticStrategy> = match semantic.semantic_strategy {
         Some(s) => Some(s),
         None => {
-            let ctx = build_economic_context(flow, primitives, initiator, semantic.block_miner);
+            let ctx = build_economic_context(
+                flow,
+                primitives,
+                semantic.tx_roles.scoring_actor,
+                semantic.block_miner,
+            );
             let hint = narrative_fallback_hint_for_ctx(
                 &semantic.economic_narrative.route,
                 &ctx,
@@ -151,36 +151,7 @@ pub async fn compute_pnl(
         .unwrap_or(false);
     let is_closed_cycle = semantic.execution_graph.has_cycle && is_same_asset_start_end;
 
-    // Decide which address we attribute the PnL to.
-    // Primary source is the semantic actor boundary inferred at L6. This avoids
-    // re-deriving actor identity with L7-local heuristics.
-    let state_actor = build_economic_state(
-        flow,
-        primitives,
-        initiator,
-        user_boundary_actor,
-        semantic.user_boundary_confidence,
-    )
-    .actor
-    .primary;
-    let state_confident = semantic.economic_state_confidence >= 0.7;
-    let pnl_actor = if state_confident && !state_actor.is_zero() {
-        state_actor
-    } else if user_boundary_actor.is_zero() {
-        if is_closed_cycle {
-            semantic
-                .economic_summary
-                .counterparty_roles
-                .iter()
-                .find(|(_, role)| *role == CounterpartyRole::Recipient)
-                .map(|(addr, _)| *addr)
-                .unwrap_or(effective_initiator)
-        } else {
-            effective_initiator
-        }
-    } else {
-        user_boundary_actor
-    };
+    let pnl_actor = semantic.tx_roles.scoring_actor;
     if pnl_actor != semantic.user_boundary_address
         && semantic.economic_state_confidence >= 0.7
     {

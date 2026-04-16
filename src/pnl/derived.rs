@@ -562,6 +562,7 @@ mod tests {
             scorer_strategy: strategy,
             economic_state_confidence: 0.0,
             arbitration_reason_codes: vec![],
+            tx_roles: crate::TransactionRoles::fallback(initiator),
         }
     }
 
