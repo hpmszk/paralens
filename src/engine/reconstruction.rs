@@ -82,6 +82,8 @@ pub struct Movement {
     pub amount: U256,
     /// Dense causal rank after trace+log merge (0..N-1).
     pub execution_index: u32,
+    /// the contract that is currently executing when the transfer happens
+    pub execution_caller: Address,
     pub call_depth: u16,
     pub origin: MovementOrigin,
     /// Receipt `log_index` when this movement came from a log; `None` for tx value / trace.

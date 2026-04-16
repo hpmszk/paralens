@@ -14,7 +14,7 @@ mod reconstruction;
 mod transfer_graph;
 mod transfers;
 mod wrapped_parity;
-
+mod execution_cluster;
 #[cfg(test)]
 mod engine_tests;
 
@@ -45,6 +45,8 @@ pub use transfers::{movements_to_transfers, Transfer};
 pub use wrapped_parity::{
     WrappedMapping, MAINNET_USDC, MAINNET_WETH, WRAPPED_PARITY,
 };
+
+// use crate::engine::execution_cluster::build_cluster;
 
 const TX_STATUS_SUCCESS: u8 = 1;
 
@@ -92,6 +94,7 @@ pub fn run_with_primitives(
     Vec<Primitive>,
 ) {
     let (outcome, gas, movements, transfers, flow) = run(raw, config);
+    crate::engine::execution_cluster::build_cluster(&transfers);
     let graph = TransferGraph::build_from_transfers(&transfers);
     let components = graph.connected_components();
     let mut all_primitives = Vec::new();
