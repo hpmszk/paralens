@@ -341,12 +341,6 @@ impl StrategyScorer for ArbitrageScorer {
         if !signals::has_multi_exchange(ctx) {
             return GateDecision::Blocked("no_multi_exchange_for_arbitrage");
         }
-        // 3) Require the economic actor to end with some positive net in at least
-        // one asset; pure one-sided outflows / churn are not arbitrage.
-        if signals::initiator_net_positive_count(ctx) == 0 {
-            return GateDecision::Blocked("no_initiator_positive_net_for_arbitrage");
-        }
-        
         GateDecision::Allowed
     }
     fn evaluate(&self, ctx: &ScoringContext) -> Vec<SignalResult> {
@@ -376,10 +370,10 @@ impl StrategyScorer for ArbitrageScorer {
                 fired: signals::has_multi_exchange(ctx),
             },
             SignalResult {
-                name: "initiator_net_positive",
+                name: "surplus_corroboration",
                 tier: SignalTier::Corroborating,
                 points: 22,
-                fired: signals::initiator_net_positive_count(ctx) >= 1,
+                fired: signals::surplus_corroboration(ctx),
             },
             SignalResult {
                 name: "has_mint_penalty",
@@ -1004,6 +998,43 @@ mod tests {
         assert_eq!(gate, GateDecision::Allowed, "cycle should allow ArbitrageScorer");
         let _signals = ArbitrageScorer.evaluate(&ctx);
         // assert_eq!(signals.len(), 5, "ArbitrageScorer should have 5 signals");
+    }
+
+    /// Failed / flat cyclic arb: no positive net on the actor, but multi-venue cycle exists (issues/8).
+    #[test]
+    fn arbitrage_scorer_allows_zero_net_actor_on_cycle() {
+        let user = addr(1);
+        let pool1 = addr(2);
+        let pool2 = addr(3);
+        let eth = AssetId::NativeEth;
+        let usdc = AssetId::Erc20(addr(0xaa));
+        let flow = make_flow(vec![
+            ((user, eth), FlowEntry { gross_in: U256::from(100u64), gross_out: U256::from(100u64), net: I256::ZERO }),
+            ((user, usdc), FlowEntry { gross_in: U256::from(200u64), gross_out: U256::from(200u64), net: I256::ZERO }),
+            ((pool1, eth), FlowEntry { gross_in: U256::from(100u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(100u64)) }),
+            ((pool1, usdc), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(200u64), net: -I256::from_raw(U256::from(200u64)) }),
+            ((pool2, usdc), FlowEntry { gross_in: U256::from(200u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(200u64)) }),
+            ((pool2, eth), FlowEntry { gross_in: U256::ZERO, gross_out: U256::from(100u64), net: -I256::from_raw(U256::from(100u64)) }),
+        ]);
+        let prims = vec![
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool1], vec![eth, usdc], vec![]),
+            Primitive::new(PrimitiveKind::Exchange, vec![user, pool2], vec![usdc, eth], vec![]),
+        ];
+        let ctx = ScoringContext::new(&flow, &prims, &[], user, user, StructuralRegime::ExchangeOnly);
+        assert_eq!(
+            ArbitrageScorer.semantic_gate(&ctx),
+            GateDecision::Allowed,
+            "structural arb attempt must not be hard-blocked on initiator surplus"
+        );
+        let details = ArbitrageScorer.evaluate(&ctx);
+        let surplus = details
+            .iter()
+            .find(|s| s.name == "surplus_corroboration")
+            .expect("surplus_corroboration signal");
+        assert!(
+            !surplus.fired,
+            "flat actor should not fire surplus corroboration"
+        );
     }
 
     #[test]

@@ -42,7 +42,8 @@ pub struct EconomicContext<'a> {
     pub mints: Vec<MintEvent>,
     /// Burn events (from, asset) derived from Burn primitives.
     pub burns: Vec<BurnEvent>,
-    /// tx.from — the only address that can be initiator. Do not derive from flow.
+    /// Primary economic actor for this context: typically [`crate::actor::TransactionRoles::scoring_actor`]
+    /// from Layer 6 classification, not necessarily raw `tx.from`.
     pub initiator: Address,
     /// Block proposer / fee recipient (from block header when available).
     pub block_miner: Option<Address>,

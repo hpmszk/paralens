@@ -162,7 +162,11 @@ fn compute_user_boundary(
                     && !relay_like.contains(*addr)
                     && (!require_swap_shape || has_swap_shape(deltas))
             })
-            .max_by_key(|(_, deltas)| sum_abs_delta(deltas))
+            .max_by(|(a_addr, a_d), (b_addr, b_d)| {
+                sum_abs_delta(a_d)
+                    .cmp(&sum_abs_delta(b_d))
+                    .then_with(|| b_addr.cmp(a_addr))
+            })
             .map(|(addr, _)| *addr)
     };
 
@@ -180,8 +184,8 @@ fn compute_user_boundary(
         };
     }
 
-    let fallback = find_conductor(flow)
-        .or_else(|| flow_actor(flow, primitives))
+    let fallback = crate::actor::find_conductor(flow)
+        .or_else(|| crate::actor::flow_actor(flow, primitives))
         .unwrap_or(initiator);
     UserBoundary {
         address: fallback,
@@ -189,51 +193,6 @@ fn compute_user_boundary(
         confidence: 0.45,
         derivation: UserBoundaryDerivation::ConductorFallback,
     }
-}
-
-/// Address with the largest total absolute net flow (by asset), excluding addresses that are
-/// the subject of an Exchange primitive (pools). Used as strategy subject when tx.from has
-/// no flow (relay/aggregator txs).
-fn flow_actor(flow: &FlowState, primitives: &[Primitive]) -> Option<Address> {
-    let exchange_addrs: HashSet<Address> = primitives
-        .iter()
-        .filter(|p| p.kind == PrimitiveKind::Exchange)
-        .flat_map(|p| p.involved_addresses.iter().copied())
-        .collect();
-    let mut by_addr: AHashMap<Address, U256> = AHashMap::new();
-    for ((addr, _asset), entry) in &flow.per_address_asset {
-        if *addr == Address::ZERO || exchange_addrs.contains(addr) {
-            continue;
-        }
-        let abs = entry.net.unsigned_abs();
-        *by_addr.entry(*addr).or_insert(U256::ZERO) += abs;
-    }
-    by_addr
-        .into_iter()
-        .max_by_key(|(_, sum)| *sum)
-        .map(|(a, _)| a)
-}
-
-/// Find the economic conductor: the address that actively intermediates the most assets.
-/// Measured by the number of assets where the address has both gross_in > 0 AND gross_out > 0
-/// (bidirectional flow). Ties are broken by total gross volume. Excludes Address::ZERO.
-fn find_conductor(flow: &FlowState) -> Option<Address> {
-    let mut scores: AHashMap<Address, (usize, U256)> = AHashMap::new();
-    for ((addr, _), entry) in &flow.per_address_asset {
-        if *addr == Address::ZERO {
-            continue;
-        }
-        let e = scores.entry(*addr).or_insert((0, U256::ZERO));
-        if entry.gross_in > U256::ZERO && entry.gross_out > U256::ZERO {
-            e.0 += 1;
-        }
-        e.1 += entry.gross_in + entry.gross_out;
-    }
-    scores
-        .into_iter()
-        .filter(|(_, (bidir, _))| *bidir > 0)
-        .max_by_key(|(_, (bidir, gross))| (*bidir, *gross))
-        .map(|(addr, _)| addr)
 }
 
 /// Token deltas: per (address, asset) net. Grouped by address for downstream use.
@@ -271,16 +230,16 @@ fn effective_initiator_with_deltas(
         if has_meaningful_activity {
             return initiator;
         }
-        if let Some(conductor) = find_conductor(flow) {
+        if let Some(conductor) = crate::actor::find_conductor(flow) {
             return conductor;
         }
         return initiator;
     }
 
     if by_addr.contains_key(&initiator) {
-        find_conductor(flow).unwrap_or(initiator)
+        crate::actor::find_conductor(flow).unwrap_or(initiator)
     } else {
-        flow_actor(flow, primitives).unwrap_or(initiator)
+        crate::actor::flow_actor(flow, primitives).unwrap_or(initiator)
     }
 }
 
@@ -558,7 +517,8 @@ pub(crate) fn classify_semantic_pipeline_owned(
 /// Returns the (potentially overridden) strategy and any reasons for override.
 fn validate_classification_invariants(
     label: Option<SemanticStrategy>,
-    eff_initiator: Address,
+    scoring_actor: Address,
+    cycle_anchor: Address,
     canonical_flow: &FlowState,
     canonical_primitives: &[Primitive],
     canonical_transfers: &[Transfer],
@@ -596,7 +556,7 @@ fn validate_classification_invariants(
     let mut domain_gross_out: AHashMap<AssetId, U256> = AHashMap::new();
     let mut domain_net: AHashMap<AssetId, I256> = AHashMap::new();
     for ((a, asset), e) in &canonical_flow.per_address_asset {
-        if *a != eff_initiator {
+        if *a != scoring_actor {
             continue;
         }
         let normalized = match asset {
@@ -625,8 +585,17 @@ fn validate_classification_invariants(
                 && domain_gross_out.get(domain).copied().unwrap_or(U256::ZERO) > U256::ZERO
         });
         if !has_profitable_domain_cycling {
-            reasons.push("inv1_directional_delta_not_arbitrage");
-            return (Some(SemanticStrategy::SpotTrade), reasons);
+            // Structural multi-venue cycle (intent) can be arbitrage even when the effective
+            // actor ends flat or without same-domain cycling surplus (failed attempt, profit elsewhere).
+            let structural_arb_shape = signals::route_forms_cycle_from(
+                canonical_flow,
+                canonical_primitives,
+                cycle_anchor,
+            ) && eff_exchange_count >= 2;
+            if !structural_arb_shape {
+                reasons.push("inv1_directional_delta_not_arbitrage");
+                return (Some(SemanticStrategy::SpotTrade), reasons);
+            }
         }
     }
 
@@ -658,13 +627,30 @@ fn classify_semantic_core(
         initiator,
         &token_deltas,
     );
-    let scoring_ctx = ScoringContext::new(
+    let user_boundary_swap_shape = has_swap_shape(&user_boundary.net_flows);
+    let px = l7
+        .map(|h| signals::PriceHintContext {
+            asset_prices: h.asset_prices.clone(),
+        })
+        .unwrap_or_default();
+    let clf = crate::actor::AddressRoleClassifier {
+        flow: canonical_flow,
+        primitives: canonical_primitives,
+        prices: &px,
+        signer: initiator,
+        cycle_anchor: eff_initiator,
+        block_miner,
+    };
+    let tx_roles = clf.resolve(user_boundary.address, user_boundary_swap_shape);
+
+    let scoring_ctx = ScoringContext::new_with_transaction_roles(
         canonical_flow,
         canonical_primitives,
         canonical_transfers,
-        eff_initiator,
+        tx_roles.scoring_actor,
         user_boundary.address,
         structural_profile.regime,
+        &tx_roles,
     );
 
     let mut strategy_result = score_all(&scoring_ctx);
@@ -686,7 +672,7 @@ fn classify_semantic_core(
     let economic_ctx = build_economic_context_with_token_deltas(
         canonical_flow,
         canonical_primitives,
-        eff_initiator,
+        tx_roles.scoring_actor,
         block_miner,
         token_deltas,
     );
@@ -718,6 +704,7 @@ fn classify_semantic_core(
         &economic_ctx,
         canonical_primitives,
         transfers_for_summary,
+        Some(&tx_roles),
     );
     semantic_strategy = fallback_strategy_from_context(
         semantic_strategy,
@@ -729,13 +716,13 @@ fn classify_semantic_core(
         strategy_result.label = semantic_strategy;
     }
 
-    // Part C: initiator identity uncertainty — tx.from has no gross_out and eff_initiator differs.
+    // Part C: initiator identity uncertainty — tx.from has no gross_out and scoring_actor differs.
     let initiator_uncertain = {
         let tx_from_has_outflow = canonical_flow
             .per_address_asset
             .iter()
             .any(|((a, _), e)| *a == initiator && e.gross_out > U256::ZERO);
-        !tx_from_has_outflow && eff_initiator != initiator
+        !tx_from_has_outflow && tx_roles.scoring_actor != initiator
     };
     if initiator_uncertain {
         decision_confidence = super::scorer::ClassificationConfidence::Low;
@@ -800,6 +787,7 @@ fn classify_semantic_core(
     // Layer 3 — Invariant enforcement (hard vetoes).
     let (vetted_strategy, invariant_reasons) = validate_classification_invariants(
         semantic_strategy,
+        tx_roles.scoring_actor,
         eff_initiator,
         canonical_flow,
         canonical_primitives,
@@ -883,7 +871,7 @@ fn classify_semantic_core(
     let sem = SemanticClassification {
         primitive,
         initiator,
-        effective_initiator: eff_initiator,
+        effective_initiator: tx_roles.scoring_actor,
         user_boundary_address: user_boundary.address,
         user_boundary_confidence: user_boundary.confidence,
         user_boundary_derivation: match user_boundary.derivation {
@@ -928,6 +916,7 @@ fn classify_semantic_core(
             }
             out
         },
+        tx_roles,
     };
     attach_intent_to_semantic(
         sem,
@@ -1239,6 +1228,7 @@ mod tests {
         let (new_label, reasons) = validate_classification_invariants(
             Some(crate::SemanticStrategy::Arbitrage),
             actor,
+            actor,
             &flow,
             &primitives,
             &transfers,
@@ -1352,6 +1342,7 @@ mod tests {
         // 2 exchanges + 4 transfers => INV-8 should NOT fire
         let (new_label, reasons) = validate_classification_invariants(
             Some(crate::SemanticStrategy::Arbitrage),
+            actor,
             actor,
             &flow,
             &primitives,
@@ -1477,6 +1468,7 @@ mod tests {
         let (new_label, reasons) = validate_classification_invariants(
             Some(crate::SemanticStrategy::Arbitrage),
             actor,
+            actor,
             &flow,
             &primitives,
             &transfers,
@@ -1591,6 +1583,7 @@ mod tests {
         let (new_label, reasons) = validate_classification_invariants(
             Some(crate::SemanticStrategy::Arbitrage),
             actor,
+            actor,
             &flow,
             &primitives,
             &transfers,
@@ -1615,6 +1608,7 @@ mod tests {
         let (label, reasons) = validate_classification_invariants(
             Some(crate::SemanticStrategy::SpotTrade),
             actor,
+            actor,
             &flow,
             &primitives,
             &transfers,
@@ -1624,6 +1618,7 @@ mod tests {
 
         let (label, reasons) = validate_classification_invariants(
             None,
+            actor,
             actor,
             &flow,
             &primitives,

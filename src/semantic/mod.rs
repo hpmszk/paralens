@@ -30,7 +30,7 @@ pub use scorer::{
     SignalResult, SignalTier, StrategyEvidenceBreakdown, StrategyResult, StrategyScore,
     StrategyScorer,
 };
-pub use signals::{ProtocolSemanticEvidence, ScoringContext};
+pub use signals::{PriceHintContext, ProtocolSemanticEvidence, ScoringContext};
 pub(crate) use strategy::classify_semantic_pipeline_owned;
 pub use strategy::{
     classify_semantic, classify_semantic_with_context, recompute_intent_with_context,
