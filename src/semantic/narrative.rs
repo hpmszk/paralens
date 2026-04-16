@@ -3,12 +3,15 @@
 //! Builds EconomicNarrative from flow, economic context, and primitives.
 //! Each dimension (funding, route, profit, capital, supply) is computed independently.
 
+use std::collections::HashSet;
+
 use alloy_primitives::{Address, I256, U256};
 
 use crate::engine::{AssetId, AssetSortKey, FlowState, Primitive, PrimitiveKind, Transfer};
 use crate::stratergy_topology::collapsed_exchange_count;
 
 use super::economic::EconomicContext;
+use super::signals::is_protocol_fee_candidate;
 use super::narrative_types::{
     CapitalModel, EconomicNarrative, FundingStrategy, NarrativeSupplyEffect, ProfitSummary, RouteStep,
     StrategyDimensions,
@@ -63,13 +66,14 @@ pub(crate) fn build_economic_narrative_with_hints(
     ctx: &EconomicContext<'_>,
     primitives: &[Primitive],
     transfers: Option<&[Transfer]>,
+    tx_roles: Option<&crate::actor::TransactionRoles>,
 ) -> (EconomicNarrative, NarrativePipelineHints) {
     let funding_strategy = infer_funding_strategy(flow, ctx, transfers);
     let route = build_route(flow, primitives);
     let core = classify_narrative_core(&route, ctx, primitives);
     // Only report profit for Arbitrage (cycle + gain). For Swap/MultiHopTrade, positive nets are swap outputs, not profit.
     let profit = if matches!(core, NarrativeCore::Arbitrage) {
-        extract_profit(ctx)
+        extract_profit(flow, ctx, primitives, tx_roles)
     } else {
         vec![]
     };
@@ -104,29 +108,53 @@ pub fn build_economic_narrative(
     primitives: &[Primitive],
     transfers: Option<&[Transfer]>,
 ) -> EconomicNarrative {
-    build_economic_narrative_with_hints(flow, ctx, primitives, transfers).0
+    build_economic_narrative_with_hints(flow, ctx, primitives, transfers, None).0
 }
 
-/// Profit = initiator net delta per asset where net > 0.
-fn extract_profit(ctx: &EconomicContext<'_>) -> Vec<ProfitSummary> {
-    // For MEV-style arbitrage cycles, the EOA "initiator" often has ~0 profit
-    // (it only funds the bot contract). In that case, profit should be
-    // attributed to the address that actually holds the net-positive leg.
-    //
-    // We keep the original behavior when the initiator has positives.
-    let initiator_nets = match ctx.token_deltas.get(&ctx.initiator) {
+fn profit_summaries_from_nets(nets: &ahash::AHashMap<AssetId, I256>) -> Vec<ProfitSummary> {
+    let mut profit: Vec<ProfitSummary> = nets
+        .iter()
+        .filter(|(_, net)| **net > I256::ZERO)
+        .map(|(asset, amount)| ProfitSummary {
+            asset: *asset,
+            amount: *amount,
+        })
+        .collect();
+    profit.sort_by_key(|p| AssetSortKey::from_asset(&p.asset));
+    profit
+}
+
+/// Profit = net delta per asset where net > 0 for the canonical profit / scoring actor.
+fn extract_profit(
+    flow: &FlowState,
+    ctx: &EconomicContext<'_>,
+    primitives: &[Primitive],
+    tx_roles: Option<&crate::actor::TransactionRoles>,
+) -> Vec<ProfitSummary> {
+    let scoring = tx_roles.map(|r| r.scoring_actor).unwrap_or(ctx.initiator);
+    let fee_sinks: HashSet<Address> = tx_roles
+        .map(|r| r.fee_sinks.iter().copied().collect())
+        .unwrap_or_default();
+
+    if let Some(roles) = tx_roles {
+        if let Some(pa) = roles.profit_actor {
+            if let Some(nets) = ctx.token_deltas.get(&pa) {
+                return profit_summaries_from_nets(nets);
+            }
+        }
+    }
+
+    let initiator_nets = match ctx.token_deltas.get(&scoring) {
         Some(m) => m,
         None => return vec![],
     };
 
-    let initiator_has_profit = initiator_nets.values().any(|n| *n > I256::ZERO);
+    let scoring_has_profit = initiator_nets.values().any(|n| *n > I256::ZERO);
 
-    let profit_actor: &ahash::AHashMap<AssetId, I256> = if initiator_has_profit {
+    let profit_actor: &ahash::AHashMap<AssetId, I256> = if scoring_has_profit {
         initiator_nets
     } else {
-        // Align with `economic_summary.counterparty_roles`:
-        // "Recipient" = address with any positive nets and no negative nets.
-        let token_contract_addrs: std::collections::HashSet<Address> = ctx
+        let token_contract_addrs: HashSet<Address> = ctx
             .mints
             .iter()
             .map(|m| m.recipient)
@@ -136,8 +164,13 @@ fn extract_profit(ctx: &EconomicContext<'_>) -> Vec<ProfitSummary> {
         let mut recipient_addrs: Vec<Address> = ctx
             .token_deltas
             .iter()
-            .filter(|(addr, _)| **addr != ctx.initiator && **addr != Address::ZERO)
+            .filter(|(addr, _)| {
+                **addr != scoring && **addr != Address::ZERO && !fee_sinks.contains(*addr)
+            })
             .filter_map(|(addr, nets)| {
+                if is_protocol_fee_candidate(flow, primitives, *addr) {
+                    return None;
+                }
                 let any_positive = nets.values().any(|n| *n > I256::ZERO);
                 let any_negative = nets.values().any(|n| *n < I256::ZERO);
 
@@ -169,11 +202,16 @@ fn extract_profit(ctx: &EconomicContext<'_>) -> Vec<ProfitSummary> {
         if let Some(addr) = recipient_addrs.first() {
             ctx.token_deltas.get(addr).unwrap_or(initiator_nets)
         } else {
-            // Fallback: pick actor with max sum of positive token deltas.
             let mut best_nets: Option<&ahash::AHashMap<AssetId, I256>> = None;
             let mut best_score: I256 = I256::ZERO;
 
-            for (_, nets) in &ctx.token_deltas {
+            for (addr, nets) in &ctx.token_deltas {
+                if *addr == scoring || fee_sinks.contains(addr) {
+                    continue;
+                }
+                if is_protocol_fee_candidate(flow, primitives, *addr) {
+                    continue;
+                }
                 let score: I256 = nets.values().filter(|n| **n > I256::ZERO).cloned().sum();
                 if score > best_score {
                     best_score = score;
@@ -185,16 +223,7 @@ fn extract_profit(ctx: &EconomicContext<'_>) -> Vec<ProfitSummary> {
         }
     };
 
-    let mut profit: Vec<ProfitSummary> = profit_actor
-        .iter()
-        .filter(|(_, net)| **net > I256::ZERO)
-        .map(|(asset, amount)| ProfitSummary {
-            asset: *asset,
-            amount: *amount,
-        })
-        .collect();
-    profit.sort_by_key(|p| AssetSortKey::from_asset(&p.asset));
-    profit
+    profit_summaries_from_nets(profit_actor)
 }
 
 /// Flash loan: initiator has I(a) > 0 and O(a) > 0 for some asset a (round-trip); borrow origin ≠ initiator (Mint or round-trip primitive).
@@ -507,13 +536,12 @@ fn classify_narrative_core(
             return NarrativeCore::Swap;
         }
         if relay_routed {
-            if initiator_net_positive {
-                return NarrativeCore::Arbitrage;
-            }
-            return NarrativeCore::MultiHopTrade;
+            // Multi-venue relay with a route cycle is arbitrage-shaped intent (incl. failed attempts).
+            return NarrativeCore::Arbitrage;
         }
         if initiator_same_asset_cycle
-            || (initiator_exchanges >= 2 && initiator_net_positive)
+            || (initiator_exchanges >= 2
+                && (initiator_net_positive || exchange_count_eff >= 2))
             || (has_mint
                 && exchange_count_raw >= 2
                 && initiator_exchanges == 0

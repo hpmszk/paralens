@@ -53,6 +53,13 @@ pub struct StructuralEvidence {
     pub initiator_net_negative_count: usize,
 }
 
+/// USD price hints for address-role classification (optional; empty ⇒ no USD-based ProfitActor).
+#[derive(Clone, Debug, Default)]
+pub struct PriceHintContext {
+    /// Per-asset whole-token USD price and token decimals (same convention as [`super::types::L7Hints`]).
+    pub asset_prices: HashMap<AssetId, (f64, u8)>,
+}
+
 /// Pre-computed primitive counts to avoid repeated iteration.
 #[derive(Clone, Debug, Default)]
 pub struct PrimitiveCounts {
@@ -101,6 +108,8 @@ pub struct ScoringContext<'a> {
     pub counts: PrimitiveCounts,
     pub structural: StructuralEvidence,
     pub evidence: ProtocolSemanticEvidence,
+    /// Best-effort surplus holder on a cyclic multi-exchange route (excludes typical one-leg pool books).
+    pub profit_actor: Option<Address>,
 }
 
 impl<'a> ScoringContext<'a> {
@@ -111,6 +120,48 @@ impl<'a> ScoringContext<'a> {
         initiator: Address,
         user_boundary: Address,
         structural_regime: StructuralRegime,
+    ) -> Self {
+        let profit_actor = infer_profit_actor_address(flow, primitives, initiator);
+        Self::from_parts(
+            flow,
+            primitives,
+            transfers,
+            initiator,
+            user_boundary,
+            structural_regime,
+            profit_actor,
+        )
+    }
+
+    /// Scoring context using canonical [`crate::actor::TransactionRoles`] (single profit_actor source).
+    pub fn new_with_transaction_roles(
+        flow: &'a FlowState,
+        primitives: &'a [Primitive],
+        transfers: &'a [Transfer],
+        scoring_actor: Address,
+        user_boundary: Address,
+        structural_regime: StructuralRegime,
+        roles: &crate::actor::TransactionRoles,
+    ) -> Self {
+        Self::from_parts(
+            flow,
+            primitives,
+            transfers,
+            scoring_actor,
+            user_boundary,
+            structural_regime,
+            roles.profit_actor,
+        )
+    }
+
+    fn from_parts(
+        flow: &'a FlowState,
+        primitives: &'a [Primitive],
+        transfers: &'a [Transfer],
+        initiator: Address,
+        user_boundary: Address,
+        structural_regime: StructuralRegime,
+        profit_actor: Option<Address>,
     ) -> Self {
         let mut initiator_deltas = HashMap::new();
         let mut user_boundary_deltas = HashMap::new();
@@ -158,6 +209,7 @@ impl<'a> ScoringContext<'a> {
             counts,
             structural,
             evidence,
+            profit_actor,
         }
     }
 }
@@ -390,9 +442,14 @@ pub fn has_multi_exchange(ctx: &ScoringContext) -> bool {
 /// Builds a directed asset graph from exchange primitives (pool flow direction)
 /// and BFS-checks whether any node can reach itself.
 pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
+    route_forms_cycle_from(ctx.flow, ctx.primitives, ctx.initiator)
+}
+
+/// Same logic as [`route_forms_cycle`] but without a full [`ScoringContext`].
+pub fn route_forms_cycle_from(flow: &FlowState, primitives: &[Primitive], initiator: Address) -> bool {
     let mut adj: HashMap<AssetId, Vec<AssetId>> = HashMap::new();
 
-    for p in ctx.primitives {
+    for p in primitives {
         if p.kind != PrimitiveKind::Exchange {
             continue;
         }
@@ -400,7 +457,7 @@ pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
             .involved_addresses
             .iter()
             .copied()
-            .filter(|a| *a != ctx.initiator)
+            .filter(|a| *a != initiator)
             .collect();
         if candidates.is_empty() {
             candidates.extend(p.involved_addresses.iter().copied());
@@ -411,7 +468,7 @@ pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
             let mut pool_received = Vec::new();
             let mut pool_sent = Vec::new();
             for asset in &p.involved_assets {
-                if let Some(entry) = ctx.flow.per_address_asset.get(&(addr, *asset)) {
+                if let Some(entry) = flow.per_address_asset.get(&(addr, *asset)) {
                     if entry.net > I256::ZERO {
                         pool_received.push(*asset);
                     } else if entry.net < I256::ZERO {
@@ -471,6 +528,124 @@ pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
     }
 
     false
+}
+
+/// Lightweight protocol-fee sink candidate: only gross in, not an Exchange hub, inflow asset
+/// overlaps swap assets (see issues/9.md).
+pub fn is_protocol_fee_candidate(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    addr: Address,
+) -> bool {
+    let only_inflow = flow
+        .per_address_asset
+        .iter()
+        .filter(|((a, _), _)| *a == addr)
+        .all(|(_, e)| e.gross_out == U256::ZERO)
+        && flow
+            .per_address_asset
+            .iter()
+            .any(|((a, _), e)| *a == addr && e.gross_in > U256::ZERO);
+    if !only_inflow {
+        return false;
+    }
+    let in_exchange = primitives.iter().any(|p| {
+        p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&addr)
+    });
+    if in_exchange {
+        return false;
+    }
+    let exchange_assets: HashSet<AssetId> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .flat_map(|p| p.involved_assets.iter().copied())
+        .collect();
+    flow.per_address_asset.iter().any(|((a, asset), e)| {
+        *a == addr && e.gross_in > U256::ZERO && exchange_assets.contains(asset)
+    })
+}
+
+fn exchange_primitive_involvement_count(primitives: &[Primitive], addr: Address) -> usize {
+    primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&addr))
+        .count()
+}
+
+/// One-leg pool-style book: both send and receive on the same exchange primitive's assets.
+fn looks_like_one_leg_pool_book(flow: &FlowState, primitives: &[Primitive], addr: Address) -> bool {
+    for p in primitives {
+        if p.kind != PrimitiveKind::Exchange || !p.involved_addresses.contains(&addr) {
+            continue;
+        }
+        let mut has_pos = false;
+        let mut has_neg = false;
+        for asset in &p.involved_assets {
+            if let Some(entry) = flow.per_address_asset.get(&(addr, *asset)) {
+                if entry.net > I256::ZERO {
+                    has_pos = true;
+                }
+                if entry.net < I256::ZERO {
+                    has_neg = true;
+                }
+            }
+        }
+        if has_pos && has_neg {
+            return true;
+        }
+    }
+    false
+}
+
+/// On a cyclic route, the address holding the largest **extractable** positive net on an
+/// exchange asset, excluding typical single-leg AMM pool books.
+pub fn infer_profit_actor_address(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    initiator: Address,
+) -> Option<Address> {
+    if !route_forms_cycle_from(flow, primitives, initiator) {
+        return None;
+    }
+    let exchange_assets: HashSet<AssetId> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .flat_map(|p| p.involved_assets.iter().copied())
+        .collect();
+    let mut best: Option<(Address, U256)> = None;
+    for ((addr, asset), entry) in &flow.per_address_asset {
+        if *addr == Address::ZERO || !exchange_assets.contains(asset) {
+            continue;
+        }
+        if entry.net <= I256::ZERO {
+            continue;
+        }
+        if is_protocol_fee_candidate(flow, primitives, *addr) {
+            continue;
+        }
+        let legs = exchange_primitive_involvement_count(primitives, *addr);
+        if legs == 1 && looks_like_one_leg_pool_book(flow, primitives, *addr) {
+            continue;
+        }
+        let v = entry.net.unsigned_abs();
+        best = Some(match best {
+            None => (*addr, v),
+            Some((_ba, bu)) if v > bu => (*addr, v),
+            Some((ba, bu)) if v == bu && *addr < ba => (*addr, v),
+            Some(b) => b,
+        });
+    }
+    best.map(|(a, _)| a)
+}
+
+/// True when the effective initiator **or** user boundary shows at least one positive net asset.
+pub fn economic_boundary_net_positive(ctx: &ScoringContext) -> bool {
+    initiator_net_positive_count(ctx) >= 1 || user_boundary_net_positive_count(ctx) >= 1
+}
+
+/// True when any corroborating surplus holder exists (economic boundary or inferred cyclic profit sink).
+pub fn surplus_corroboration(ctx: &ScoringContext) -> bool {
+    economic_boundary_net_positive(ctx) || ctx.profit_actor.is_some()
 }
 
 // ---------------------------------------------------------------------------
@@ -703,12 +878,12 @@ pub fn no_initiator_exchange(ctx: &ScoringContext) -> bool {
 /// - actor is not directly present in exchange primitives,
 /// - transaction spans multiple exchange legs,
 /// - user boundary shows swap-like (+/-) net pattern,
-/// - effective initiator ends positive in at least one asset.
+/// - surplus appears on the economic boundary (initiator or user boundary) or a cyclic profit sink.
 pub fn delegated_multi_venue_route(ctx: &ScoringContext) -> bool {
     no_initiator_exchange(ctx)
         && has_multi_exchange(ctx)
         && user_boundary_shows_swap_shape(ctx)
-        && initiator_net_positive_count(ctx) >= 1
+        && surplus_corroboration(ctx)
 }
 
 #[cfg(test)]
@@ -1487,7 +1662,7 @@ mod tests {
     }
 
     #[test]
-    fn delegated_multi_venue_route_requires_positive_initiator_net() {
+    fn delegated_multi_venue_route_false_when_initiator_in_exchange_primitive() {
         let signer = addr(1);
         let actor = addr(2);
         let pool1 = addr(3);
@@ -1547,7 +1722,7 @@ mod tests {
         let prims = vec![
             Primitive::new(
                 PrimitiveKind::Exchange,
-                vec![pool1],
+                vec![signer, pool1],
                 vec![eth, usdc],
                 vec![],
             ),

@@ -48,7 +48,7 @@ pub struct L7Hints {
 /// This file owns only the **strategy/intent axis**; funding and outcome live in
 /// `semantic::narrative_types`, `semantic::EconomicMeta`, `stratergy_topology::OutcomeKind`,
 /// and L7/L8 PnL/derived types.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum SemanticStrategy {
     SpotTrade,
     LiquidityProvision,
@@ -117,6 +117,8 @@ pub enum CounterpartyRole {
     Transformer,
     /// Block proposer / fee recipient with positive native ETH inflow (e.g. MEV payment).
     BlockProposer,
+    /// Protocol / pool fee treasury: only inflow on swap-correlated assets, not an Exchange hub.
+    ProtocolFee,
 }
 
 // ---------------------------------------------------------------------------
@@ -252,4 +254,6 @@ pub struct SemanticClassification {
     pub economic_state_confidence: f64,
     /// Machine-readable reasons describing arbitration/authority conflicts.
     pub arbitration_reason_codes: Vec<String>,
+    /// Canonical actor attribution (roles, scoring actor, profit actor, fee sinks).
+    pub tx_roles: crate::actor::TransactionRoles,
 }

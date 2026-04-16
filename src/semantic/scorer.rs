@@ -235,6 +235,7 @@ pub fn score_all(ctx: &ScoringContext) -> StrategyResult {
                         .unwrap_or(u8::MAX);
                     rank_b.cmp(&rank_a)
                 })
+                .then_with(|| a.strategy.cmp(&b.strategy))
         })
         .cloned();
 
@@ -263,6 +264,7 @@ pub fn score_all(ctx: &ScoringContext) -> StrategyResult {
                     .unwrap_or(u8::MAX);
                 rank_a.cmp(&rank_b)
             })
+            .then_with(|| a.strategy.cmp(&b.strategy))
     });
 
     let margin = match (sorted_activated.first(), sorted_activated.get(1)) {
@@ -372,7 +374,7 @@ mod tests {
         let usdc = AssetId::Erc20(addr(0xaa));
         // Two exchanges forming a cycle — ArbitrageScorer fires:
         // route_forms_cycle (30 Defining) + has_multi_exchange (10 Structural)
-        // + capital_source_own (28 Defining) + initiator_net_positive (22 Corroborating)
+        // + capital_source_own (28 Defining) + surplus_corroboration (22 Corroborating)
         let flow = make_flow(vec![
             ((user, eth), FlowEntry { gross_in: U256::from(110u64), gross_out: U256::from(100u64), net: I256::from_raw(U256::from(10u64)) }),
             ((pool1, eth), FlowEntry { gross_in: U256::from(100u64), gross_out: U256::ZERO, net: I256::from_raw(U256::from(100u64)) }),
@@ -395,7 +397,7 @@ mod tests {
 
         let arb_score = crate::semantic::scorers::ArbitrageScorer.score(&ctx);
         // has_multi_exchange = 10 Structural, route_forms_cycle = 30 Defining
-        // capital_source_own = 28 Defining, initiator_net_positive = 22 Corroborating
+        // capital_source_own = 28 Defining, surplus_corroboration = 22 Corroborating
         // Structural cap at 35: only 10 from structural (within cap).
         // Expected total = 28 + 30 + 10 + 22 = 90
         let structural_total: i32 = arb_score
