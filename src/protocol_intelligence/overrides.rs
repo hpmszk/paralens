@@ -148,7 +148,11 @@ fn apply_receipt_token_fix(mut result: StrategyResult, ctx: &ScoringContext) -> 
                         | SemanticStrategy::FlashLoanLiquidation
                 )
             })
-            .max_by_key(|a| a.activation_strength)
+            .max_by(|a, b| {
+                a.activation_strength
+                    .cmp(&b.activation_strength)
+                    .then_with(|| a.strategy.cmp(&b.strategy))
+            })
             .cloned();
 
         if let Some(fb) = fallback {
