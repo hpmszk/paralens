@@ -331,6 +331,7 @@ fn print_debug(
                 CounterpartyRole::TokenContract => "TokenContract",
                 CounterpartyRole::Transformer => "Transformer",
                 CounterpartyRole::BlockProposer => "BlockProposer",
+                CounterpartyRole::ProtocolFee => "ProtocolFee",
             };
             println!("    {} -> {}", addr_display(addr), role_str);
         }
@@ -549,6 +550,7 @@ async fn main() -> anyhow::Result<()> {
             return Ok(());
         }
     };
+    dbg!(&bundle);
     if timings_enabled {
         steps.push(TimingStep {
             name: "ingest_bundle_from_response".to_string(),
