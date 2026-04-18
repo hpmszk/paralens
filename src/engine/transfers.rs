@@ -18,6 +18,7 @@ pub struct Transfer {
     pub trace_raw_index: Option<u32>,
     pub movement_source: MovementSource,
     pub host_trace_depth: u32,
+    pub execution_caller:Address
 }
 
 pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Transfer> {
@@ -38,6 +39,7 @@ pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Tran
             trace_raw_index: m.trace_raw_index,
             movement_source: m.movement_source,
             host_trace_depth: m.host_trace_depth,
+            execution_caller:m.execution_caller
         })
         .collect()
 }

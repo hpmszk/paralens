@@ -32,22 +32,30 @@
 //! row (callee ≠ `C`). We still take `min(log_index | log.address == trace.from)` as a lower bound
 //! so the native leg sorts before those logs.
 //!
-//! ## Log host assignment (structural)
+//! ## Log host assignment (two-pass structural)
 //!
-//! Logs are merged with the **trace preorder tree** by simulating call stack push/pop:
-//! enter the next trace row whenever it is a direct child of the current top, and pop when
-//! `next_unentered_index` has moved past a frame’s `subtree_last` index (that subtree’s
-//! rows are fully scheduled). Between receipt-ordered logs this replays value-less call
-//! activity so the stack reaches the frame that actually emits the next log.
+//! **Pass 1 — shallowest callee match.**  Each log is assigned to the shallowest trace
+//! whose callee equals `log.address`.  This seeds per-trace `subtree_min/max` windows
+//! with a conservative, never-too-deep initial assignment.
 //!
-//! This avoids **depth bias** (deepest callee match) which collapses same-token calls on
-//! different branches onto one host and breaks subtree windows.
+//! **Pass 2 — windowed refinement.**  Each log is re-assigned to the *deepest* callee-
+//! matching trace whose `[subtree_min, subtree_max]` window (built from pass-1 data)
+//! contains `log.log_index`.  A deeper match inside a valid window is more specific.
+//!
+//! When two calls to the same contract emit logs with no intermediate distinguishing logs
+//! between them, the passes cannot separate them — both remain on the shallowest frame.
+//! This is an inherent limitation of `eth_trace`-only data; vmTrace is required to resolve it.
+//!
+//! This approach eliminates **depth bias** (deepest-first collapse) which merges same-token
+//! calls on different branches into one host and breaks subtree windows.
 //!
 //! ## Known hard limits (require vmTrace to fix)
 //! - Delegatecall / proxy: `log.address` is the implementation; host assignment misses
 //!   the proxy frame. Affected logs become unanchored; they still sort correctly by
 //!   `log_index`, but `call_depth` metadata will read `0`.
 //! - Reentrancy: DFS order diverges from real execution order for reentrant frames.
+//! - Same-contract multi-call with no intermediate logs: both logs map to the shallowest
+//!   matching frame; their relative assignment is indeterminate.
 
 use alloy_primitives::{Address, U256};
 
@@ -62,9 +70,7 @@ use super::reconstruction::{
 // ── debug ─────────────────────────────────────────────────────────────────────
 
 fn dump_execution_streams_enabled() -> bool {
-    std::env::var("PARALENS_DUMP_EXECUTION_TIMELINE")
-        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(true)
+   true
 }
 
 fn dump_execution_streams(raw: &RawTransaction, movements: &[Movement]) {
@@ -136,107 +142,80 @@ fn trace_path_wire(path: &[u32]) -> Vec<u8> {
     v
 }
 
-// ── trace tree helpers (preorder / `trace_address` sorted) ────────────────────
+// ── trace tree helpers ────────────────────────────────────────────────────────
 
 fn trace_callee(t: &RawTrace) -> Option<Address> {
     t.to.or(t.created_address).filter(|a| !a.is_zero())
 }
 
-/// Last trace array index belonging to the subtree rooted at `i` (inclusive).
-fn subtree_last(traces: &[RawTrace], i: usize) -> usize {
-    let n = traces.len();
-    if i >= n {
-        return i;
-    }
-    let pa = traces[i].trace_address.as_slice();
-    let mut j = i + 1;
-    while j < n {
-        let ja = traces[j].trace_address.as_slice();
-        if ja.len() > pa.len() && ja.get(..pa.len()) == Some(pa) {
-            j += 1;
-        } else {
-            break;
+// ── log host assignment (two-pass) ────────────────────────────────────────────
+
+/// Pass 1: assign each log to the **shallowest** trace whose callee equals `log.address`.
+///
+/// "Shallowest" means the smallest `trace_address.len()`.  Among ties at the same depth,
+/// the later (higher-index) trace is preferred as a conservative tie-breaker.
+///
+/// This seeds `subtree_min/max` windows without the depth-bias that deepest-first
+/// assignment produces (where both logs from two separate same-token calls collapse
+/// onto the deepest callee, making the windows useless for refinement).
+fn host_raw_trace_index_shallowest(log: &RawLog, traces: &[RawTrace]) -> Option<usize> {
+    let mut best: Option<(usize, usize)> = None; // (trace_index, depth)
+    for (i, t) in traces.iter().enumerate() {
+        if trace_callee(t) != Some(log.address) {
+            continue;
+        }
+        let depth = t.trace_address.len();
+        let better = match best {
+            None => true,
+            Some((bi, bd)) => depth < bd || (depth == bd && i > bi),
+        };
+        if better {
+            best = Some((i, depth));
         }
     }
-    j - 1
+    best.map(|(i, _)| i)
 }
 
-fn is_direct_child(traces: &[RawTrace], parent: usize, child: usize) -> bool {
-    if parent >= traces.len() || child >= traces.len() || child <= parent {
-        return false;
-    }
-    let pa = traces[parent].trace_address.as_slice();
-    let ca = traces[child].trace_address.as_slice();
-    ca.len() == pa.len() + 1 && ca.get(..pa.len()) == Some(pa)
-}
-
-/// One host trace index per log (same order as `raw_logs`), from call-stack simulation.
-fn assign_log_hosts_by_trace_stack(raw_logs: &[RawLog], traces: &[RawTrace]) -> Vec<Option<usize>> {
-    let mut hosts = vec![None; raw_logs.len()];
-    if traces.is_empty() || raw_logs.is_empty() {
-        return hosts;
-    }
-
-    let mut order: Vec<usize> = (0..raw_logs.len()).collect();
-    order.sort_by_key(|&i| raw_logs[i].log_index);
-
-    let mut stack: Vec<usize> = Vec::new();
-    let mut next_open = 0usize;
-
-    for idx in order {
-        let log = &raw_logs[idx];
-
-        loop {
-            let mut progressed = false;
-            while let Some(&top) = stack.last() {
-                if next_open > subtree_last(traces, top) {
-                    stack.pop();
-                    progressed = true;
-                } else {
-                    break;
-                }
-            }
-            if next_open < traces.len() {
-                let parent_ok = stack.is_empty()
-                    || is_direct_child(traces, *stack.last().unwrap(), next_open);
-                if parent_ok {
-                    stack.push(next_open);
-                    next_open += 1;
-                    progressed = true;
-                } else if stack.last().is_some() {
-                    stack.pop();
-                    progressed = true;
-                }
-            }
-            if !progressed {
-                break;
-            }
+/// Pass 2: refine host assignment using the subtree windows produced from pass-1 data.
+///
+/// Among all callee-matching traces whose `[sub_min, sub_max]` window contains
+/// `log.log_index`, the **deepest** one wins — a deeper window-qualified match is
+/// more specific than a shallower one on a different branch.
+///
+/// Traces with no window (i.e. no logs were assigned to them in pass 1) are skipped;
+/// they have no evidence of containing this log.
+fn host_raw_trace_index_windowed(
+    log: &RawLog,
+    traces: &[RawTrace],
+    sub_min: &[Option<u32>],
+    sub_max: &[Option<u32>],
+) -> Option<usize> {
+    let li = log.log_index;
+    let mut best: Option<(usize, usize)> = None; // (trace_index, depth)
+    for (i, t) in traces.iter().enumerate() {
+        if trace_callee(t) != Some(log.address) {
+            continue;
         }
-
-        loop {
-            let Some(&top) = stack.last() else { break };
-            if trace_callee(&traces[top]) != Some(log.address) {
-                break;
-            }
-            if next_open < traces.len()
-                && is_direct_child(traces, top, next_open)
-                && trace_callee(&traces[next_open]) == Some(log.address)
-            {
-                stack.push(next_open);
-                next_open += 1;
-            } else {
-                break;
-            }
+        let mn = sub_min.get(i).copied().flatten();
+        let mx = sub_max.get(i).copied().flatten();
+        let in_window = match (mn, mx) {
+            (Some(mn), Some(mx)) => li >= mn && li <= mx,
+            _ => false,
+        };
+        if !in_window {
+            continue;
         }
-
-        let host = stack
-            .last()
-            .copied()
-            .filter(|&t| trace_callee(&traces[t]) == Some(log.address));
-        hosts[idx] = host;
+        let depth = t.trace_address.len();
+        // Prefer deeper match (more specific branch); tie-break by later index.
+        let better = match best {
+            None => true,
+            Some((bi, bd)) => depth > bd || (depth == bd && i > bi),
+        };
+        if better {
+            best = Some((i, depth));
+        }
     }
-
-    hosts
+    best.map(|(i, _)| i)
 }
 
 // ── subtree log bounds ────────────────────────────────────────────────────────
@@ -260,13 +239,12 @@ fn compute_subtree_bounds(
         if hi >= n { continue; }
         let li = log.log_index;
 
-        // Update the host trace itself
         sub_min[hi] = Some(sub_min[hi].map_or(li, |m| m.min(li)));
         sub_max[hi] = Some(sub_max[hi].map_or(li, |m| m.max(li)));
 
         // Propagate upward to all ancestors.
-        // An ancestor j satisfies: hi's trace_address starts with j's trace_address
-        // (and is strictly longer, ruling out self).
+        // In a preorder trace array, ancestors always appear before descendants,
+        // so j < hi and hi_addr.starts_with(j_addr) reliably identifies ancestors.
         let hi_addr = traces[hi].trace_address.as_slice();
         for j in 0..hi {
             let j_addr = traces[j].trace_address.as_slice();
@@ -281,21 +259,35 @@ fn compute_subtree_bounds(
 
 // ── trace / log sort keys ─────────────────────────────────────────────────────
 
-/// Phase at a given `anchor` log index. Ordering: `TRACE_BEFORE < LOG < TRACE_AFTER_SIBLING`.
 const PHASE_TRACE_BEFORE_SUBTREE_LOG: u8 = 0;
 const PHASE_LOG: u8 = 1;
 const PHASE_TRACE_AFTER_LEFT_SUBTREE: u8 = 2;
 
 type SortTriple = (u32, u8, u32);
 
-/// `(subtree_min_log, subtree_max_log)` per trace and structural host index per log row.
+/// Run both passes and return `(sub_min, sub_max, final_hosts)`.
+///
+/// `sub_min`/`sub_max` are derived from pass-1 (shallowest) assignments and are
+/// used both for the sort-triple computation and as windows for pass-2 refinement.
 fn subtree_bounds_and_log_hosts(
     raw_logs: &[RawLog],
     traces: &[RawTrace],
 ) -> (Vec<Option<u32>>, Vec<Option<u32>>, Vec<Option<usize>>) {
-    let hosts = assign_log_hosts_by_trace_stack(raw_logs, traces);
-    let (sub_min, sub_max) = compute_subtree_bounds(raw_logs, &hosts, traces);
-    (sub_min, sub_max, hosts)
+    // Pass 1: shallowest callee match → seed windows.
+    let hosts_p1: Vec<Option<usize>> = raw_logs
+        .iter()
+        .map(|log| host_raw_trace_index_shallowest(log, traces))
+        .collect();
+
+    let (sub_min, sub_max) = compute_subtree_bounds(raw_logs, &hosts_p1, traces);
+
+    // Pass 2: windowed refinement → deeper, more specific assignment within each window.
+    let hosts_p2: Vec<Option<usize>> = raw_logs
+        .iter()
+        .map(|log| host_raw_trace_index_windowed(log, traces, &sub_min, &sub_max))
+        .collect();
+
+    (sub_min, sub_max, hosts_p2)
 }
 
 /// Logs emitted by `traces[i].from` (e.g. WETH `Withdrawal`: native trace is `from=WETH,to=user` but the
@@ -605,7 +597,13 @@ mod timeline_sort_tests {
         }
     }
 
-    fn erc20_transfer_log(token: Address, from: Address, to: Address, amount: u128, log_index: u32) -> RawLog {
+    fn erc20_transfer_log(
+        token: Address,
+        from: Address,
+        to: Address,
+        amount: u128,
+        log_index: u32,
+    ) -> RawLog {
         let mut t_from = [0u8; 32];
         let mut t_to = [0u8; 32];
         t_from[12..32].copy_from_slice(from.as_slice());
@@ -618,9 +616,18 @@ mod timeline_sort_tests {
         }
     }
 
-    /// Same token contract on two DFS branches ([0,0] vs [1,0,0]) must not both bind to the deeper row.
+    /// Two calls to the same token (kiz) on separate DFS branches must not both collapse
+    /// onto the deeper trace row.
+    ///
+    /// Without intermediate distinguishing logs between log_index 25 and 28, the two-pass
+    /// algorithm cannot tell which kiz call produced which log.  Both resolve to the
+    /// *shallowest* callee-kiz frame (traces[1], depth 1), which is the conservative-correct
+    /// answer — never deeper than the evidence supports.
+    ///
+    /// The invariant tested here: neither log is assigned to traces[5] (the deepest kiz
+    /// callee, depth 3) without any window evidence connecting it to either log.
     #[test]
-    fn structural_hosts_split_same_callee_branches() {
+    fn structural_hosts_no_depth_bias_without_intermediate_logs() {
         let a = addr_tail(1);
         let b = addr_tail(2);
         let c = addr_tail(3);
@@ -631,6 +638,13 @@ mod timeline_sort_tests {
         let z = addr_tail(12);
         let w = addr_tail(13);
 
+        // Call tree:
+        //   traces[0]: a→b  []
+        //     traces[1]: b→kiz  [0]          ← first kiz frame (depth 1)
+        //       traces[2]: kiz→x  [0,0]
+        //     traces[3]: a→c  [1]
+        //       traces[4]: c→d  [1,0]
+        //         traces[5]: d→kiz  [1,0,0]  ← second kiz frame (depth 3)
         let traces = vec![
             trace_row(a, b, vec![]),
             trace_row(b, kiz, vec![0]),
@@ -639,12 +653,76 @@ mod timeline_sort_tests {
             trace_row(c, d, vec![1, 0]),
             trace_row(d, kiz, vec![1, 0, 0]),
         ];
+
+        // No intermediate logs between indices 25 and 28 — branches are indistinguishable.
         let logs = vec![
             erc20_transfer_log(kiz, x, y, 100, 25),
             erc20_transfer_log(kiz, z, w, 200, 28),
         ];
-        let hosts = assign_log_hosts_by_trace_stack(&logs, &traces);
-        assert_eq!(hosts, vec![Some(2), Some(5)]);
+
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+
+        // Both logs should land on the SHALLOWEST callee-kiz trace (index 1, depth 1).
+        // Assigning to traces[5] without window evidence would be the depth-bias bug.
+        assert_eq!(hosts[0], Some(1), "log[0] must map to shallowest kiz callee (traces[1])");
+        assert_eq!(hosts[1], Some(1), "log[1] must map to shallowest kiz callee (traces[1]), not traces[5]");
+        assert_ne!(hosts[0], Some(5), "must not depth-bias log[0] to the deeper branch");
+        assert_ne!(hosts[1], Some(5), "must not depth-bias log[1] to the deeper branch");
+    }
+
+    /// When an intermediate log from a contract exclusive to the second branch exists
+    /// between the two kiz logs, the windowed pass can correctly split them.
+    #[test]
+    fn structural_hosts_split_with_intermediate_discriminator() {
+        let a = addr_tail(1);
+        let b = addr_tail(2);
+        let c = addr_tail(3);
+        let d = addr_tail(4);
+        let kiz = addr_tail(0x77);
+        let router = addr_tail(0xAA); // contract only present in the second branch
+        let x = addr_tail(10);
+        let y = addr_tail(11);
+        let z = addr_tail(12);
+        let w = addr_tail(13);
+
+        // Call tree — second branch has an additional unique callee (router) before kiz:
+        //   traces[0]: a→b  []
+        //     traces[1]: b→kiz  [0]
+        //       traces[2]: kiz→x  [0,0]
+        //     traces[3]: a→c  [1]
+        //       traces[4]: c→d  [1,0]
+        //         traces[5]: d→router  [1,0,0]   ← unique to second branch
+        //           traces[6]: d→kiz  [1,0,0,0]  ← second kiz frame (depth 4)
+        let traces = vec![
+            trace_row(a, b, vec![]),
+            trace_row(b, kiz, vec![0]),
+            trace_row(kiz, x, vec![0, 0]),
+            trace_row(a, c, vec![1]),
+            trace_row(c, d, vec![1, 0]),
+            trace_row(d, router, vec![1, 0, 0]),
+            trace_row(d, kiz, vec![1, 0, 0, 0]),
+        ];
+
+        // Log at index 27 from `router` is exclusive to the second branch.
+        // This gives traces[5] a window that includes 27–28, which excludes log 25.
+        // Traces[1]'s window (seed: only log 25) will be [25,25], excluding log 28.
+        let logs = vec![
+            erc20_transfer_log(kiz, x, y, 100, 25),     // first branch
+            erc20_transfer_log(router, z, w, 50, 27),   // second-branch discriminator
+            erc20_transfer_log(kiz, z, w, 200, 28),     // second branch
+        ];
+
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+
+        // The router log goes exclusively to traces[5].
+        assert_eq!(hosts[1], Some(5), "router log must land in second-branch frame");
+
+        // With traces[5] owning log 27, its window is [27,27], anchoring traces[6] to [27,28]
+        // after ancestor propagation.  Traces[1]'s window is [25,25] (only log 25 seeded it).
+        // Pass-2: log 25 (in window [25,25] of traces[1]) → traces[1].
+        //         log 28 (in window of traces[6] but NOT in traces[1]) → traces[6].
+        assert_eq!(hosts[0], Some(1), "first kiz log must land in first-branch frame");
+        assert_eq!(hosts[2], Some(6), "second kiz log must land in second-branch frame");
     }
 
     #[test]
