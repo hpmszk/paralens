@@ -21,7 +21,9 @@ fn primitive_kind_rank(kind: PrimitiveKind) -> u8 {
         PrimitiveKind::RoundTripSameAsset => 3,
         PrimitiveKind::SingleAssetInflow => 4,
         PrimitiveKind::SingleAssetOutflow => 5,
-        PrimitiveKind::Unclassified => 6,
+        PrimitiveKind::MultiAssetInflow => 6,
+        PrimitiveKind::MultiAssetOutflow => 7,
+        PrimitiveKind::Unclassified => 8,
     }
 }
 
@@ -32,6 +34,8 @@ pub fn canonicalize_movements(mut movements: Vec<Movement>) -> Vec<Movement> {
         (
             m.execution_index,
             m.call_depth,
+            m.log_index.unwrap_or(u32::MAX),
+            m.trace_raw_index.unwrap_or(u32::MAX),
             m.from.0,
             m.to.0,
             AssetSortKey::from_asset(&m.asset),
@@ -48,6 +52,8 @@ pub fn canonicalize_transfers(mut transfers: Vec<Transfer>) -> Vec<Transfer> {
         (
             t.execution_index,
             t.call_depth,
+            t.log_index.unwrap_or(u32::MAX),
+            t.trace_raw_index.unwrap_or(u32::MAX),
             t.from.0,
             t.to.0,
             AssetSortKey::from_asset(&t.asset),
@@ -115,7 +121,8 @@ pub fn canonicalize_semantic_inputs(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine::hash::movement_id;
+    use crate::engine::hash::movement_id_synthetic;
+    use crate::engine::MovementSource;
     use alloy_primitives::{B256, U256};
 
     fn addr(id: u8) -> Address {
@@ -130,31 +137,43 @@ mod tests {
         let token = AssetId::Erc20(addr(0xaa));
         let t = vec![
             Transfer {
-                transfer_id: movement_id(&h.0, 2),
+                transfer_id: movement_id_synthetic(&h.0, 2),
                 from: addr(1),
                 to: addr(2),
                 asset: token,
                 amount: U256::from(10u64),
                 execution_index: 2,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
             Transfer {
-                transfer_id: movement_id(&h.0, 1),
+                transfer_id: movement_id_synthetic(&h.0, 1),
                 from: addr(3),
                 to: addr(3),
                 asset: token,
                 amount: U256::from(99u64),
                 execution_index: 1,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
             Transfer {
-                transfer_id: movement_id(&h.0, 0),
+                transfer_id: movement_id_synthetic(&h.0, 0),
                 from: addr(2),
                 to: addr(1),
                 asset: token,
                 amount: U256::ZERO,
                 execution_index: 0,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
         ];
         let out = canonicalize_transfers(t);

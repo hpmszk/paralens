@@ -7,7 +7,8 @@ use ahash::AHashMap;
 
 use alloy_primitives::{Address, I256, U256};
 use paralens::engine::{
-    movement_id, AssetId, ExecutionGraphMetadata, FlowState, GasAccounting, PrimitiveKind,
+    movement_id_synthetic, AssetId, ExecutionGraphMetadata, FlowState, GasAccounting, MovementSource,
+    PrimitiveKind,
 };
 use paralens::pnl::balance_simulation::simulate_peak_capital_at_risk;
 use paralens::pnl::execution_quality::compute_execution_quality;
@@ -16,8 +17,10 @@ use paralens::pnl::types::{
 };
 use paralens::registry::{JsonProtocolRegistry, ProtocolRegistry};
 use paralens::{
-    build_response, compute_registry_intent, Direction as RegistryDirection, ExecutionOutcome,
-    RegistryIntent, Transfer,
+    build_decision_view_from_analysis, compute_registry_intent,
+    serialize_analytics, DecisionCalibrationConfig, Direction as RegistryDirection, EngineOutput,
+    ExecutionOutcome, L7Hints, ProtocolIntelligence, RawTransaction, RegistryIntent, Transfer,
+    TxAnalysis,
 };
 
 fn addr(id: u8) -> Address {
@@ -139,7 +142,8 @@ fn dummy_pnl_with_assets(assets: Vec<(AssetId, f64, u8)>) -> TransactionPnL {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 0.0,
-        realized_pnl_usd: 0.0,
+        strategy_net_after_costs_usd: 0.0,
+        atomic_profit_usd: None,
         execution_pnl_usd: 0.0,
         unrealized_pnl_usd: 0.0,
         execution_capital_deployed_usd: 0.0,
@@ -167,6 +171,9 @@ fn dummy_pnl_with_assets(assets: Vec<(AssetId, f64, u8)>) -> TransactionPnL {
             })
             .collect(),
         valuation_warnings: vec![],
+        net_flow_usd: 0.0,
+        trusted_flow_usd: 0.0,
+        untrusted_flow_usd: 0.0,
     }
 }
 
@@ -178,22 +185,30 @@ fn balance_simulation_simple_outflow_then_inflow() {
 
     let transfers = vec![
         Transfer {
-            transfer_id: movement_id(&tx_hash, 0),
+            transfer_id: movement_id_synthetic(&tx_hash, 0),
             from: initiator,
             to: pool,
             asset: AssetId::NativeEth,
             amount: U256::from(1_000_000_000_000_000_000u128), // 1 ETH
             execution_index: 0,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         },
         Transfer {
-            transfer_id: movement_id(&tx_hash, 1),
+            transfer_id: movement_id_synthetic(&tx_hash, 1),
             from: pool,
             to: initiator,
             asset: AssetId::NativeEth,
             amount: U256::from(1_010_000_000_000_000_000u128), // 1.01 ETH
             execution_index: 1,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         },
     ];
 
@@ -214,7 +229,8 @@ fn balance_simulation_no_priced_assets() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 0.0,
-        realized_pnl_usd: 0.0,
+        strategy_net_after_costs_usd: 0.0,
+        atomic_profit_usd: None,
         execution_pnl_usd: 0.0,
         unrealized_pnl_usd: 0.0,
         execution_capital_deployed_usd: 0.0,
@@ -230,6 +246,9 @@ fn balance_simulation_no_priced_assets() {
         },
         per_asset_net: vec![],
         valuation_warnings: vec![],
+        net_flow_usd: 0.0,
+        trusted_flow_usd: 0.0,
+        untrusted_flow_usd: 0.0,
     };
     let car = simulate_peak_capital_at_risk(&pnl, &[], initiator);
     assert!(car.peak_capital_at_risk_usd.is_none());
@@ -247,7 +266,8 @@ fn execution_quality_gas_alpha_ratio() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 100.0,
-        realized_pnl_usd: 100.0,
+        strategy_net_after_costs_usd: 90.0,
+        atomic_profit_usd: Some(100.0),
         execution_pnl_usd: 100.0,
         unrealized_pnl_usd: 0.0,
         execution_capital_deployed_usd: 0.0,
@@ -272,6 +292,9 @@ fn execution_quality_gas_alpha_ratio() {
             confidence: 1.0,
         }],
         valuation_warnings: vec![],
+        net_flow_usd: 100.0,
+        trusted_flow_usd: 100.0,
+        untrusted_flow_usd: 0.0,
     };
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
@@ -303,7 +326,8 @@ fn execution_quality_no_alpha() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: -5.0,
-        realized_pnl_usd: -5.0,
+        strategy_net_after_costs_usd: -5.0,
+        atomic_profit_usd: None,
         execution_pnl_usd: -5.0,
         unrealized_pnl_usd: 0.0,
         execution_capital_deployed_usd: 0.0,
@@ -319,6 +343,9 @@ fn execution_quality_no_alpha() {
         },
         per_asset_net: vec![],
         valuation_warnings: vec![],
+        net_flow_usd: -5.0,
+        trusted_flow_usd: -5.0,
+        untrusted_flow_usd: 0.0,
     };
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
@@ -333,7 +360,8 @@ fn execution_quality_reason_codes_present() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 100.0,
-        realized_pnl_usd: 100.0,
+        strategy_net_after_costs_usd: 90.0,
+        atomic_profit_usd: Some(100.0),
         execution_pnl_usd: 100.0,
         unrealized_pnl_usd: 0.0,
         execution_capital_deployed_usd: 0.0,
@@ -358,6 +386,9 @@ fn execution_quality_reason_codes_present() {
             confidence: 1.0,
         }],
         valuation_warnings: vec![],
+        net_flow_usd: 100.0,
+        trusted_flow_usd: 100.0,
+        untrusted_flow_usd: 0.0,
     };
 
     let eq = compute_execution_quality(&pnl, &[], initiator, None);
@@ -384,7 +415,8 @@ fn balance_simulation_no_initiator_flow() {
         block_number: 1,
         block_timestamp: 1000,
         net_balance_change_usd: 0.0,
-        realized_pnl_usd: 0.0,
+        strategy_net_after_costs_usd: 0.0,
+        atomic_profit_usd: None,
         execution_pnl_usd: 0.0,
         unrealized_pnl_usd: 0.0,
         execution_capital_deployed_usd: 0.0,
@@ -409,17 +441,24 @@ fn balance_simulation_no_initiator_flow() {
             confidence: 1.0,
         }],
         valuation_warnings: vec![],
+        net_flow_usd: 0.0,
+        trusted_flow_usd: 0.0,
+        untrusted_flow_usd: 0.0,
     };
 
     let tx_hash = [0u8; 32];
     let transfers = vec![Transfer {
-        transfer_id: movement_id(&tx_hash, 0),
+        transfer_id: movement_id_synthetic(&tx_hash, 0),
         from: other,
         to: addr(3),
         asset: AssetId::NativeEth,
         amount: U256::from(1_000_000_000_000_000_000u128),
         execution_index: 0,
         call_depth: 0,
+        log_index: None,
+        trace_raw_index: None,
+        movement_source: MovementSource::Trace,
+        host_trace_depth: 0,
     }];
 
     let car = simulate_peak_capital_at_risk(&pnl, &transfers, initiator);
@@ -435,7 +474,7 @@ fn balance_simulation_no_initiator_flow() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn api_response_includes_protocol_enrichment() {
+fn analytics_response_includes_protocol_enrichment() {
     let reg = JsonProtocolRegistry::load_from_path("config/protocol_registry.json").unwrap();
     let reg_ref: &dyn ProtocolRegistry = &reg;
 
@@ -454,6 +493,10 @@ fn api_response_includes_protocol_enrichment() {
     let sem = paralens::SemanticClassification {
         primitive: PrimitiveKind::Unclassified,
         initiator: addr(1),
+        effective_initiator: addr(1),
+        user_boundary_address: addr(1),
+        user_boundary_confidence: 1.0,
+        user_boundary_derivation: paralens::UserBoundaryDerivationKind::SignerIsActor,
         semantic_strategy: None,
         structural_profile: paralens::StrategyClassification {
             topology: paralens::TopologyKind::PureTransfer,
@@ -505,7 +548,6 @@ fn api_response_includes_protocol_enrichment() {
         },
         economic_narrative: paralens::EconomicNarrative {
             strategy: paralens::StrategyDimensions {
-                core_strategy: paralens::CoreStrategy::Unknown,
                 funding_strategy: paralens::FundingStrategy::None,
                 capital_model: paralens::CapitalModel {
                     borrowed_capital: false,
@@ -516,29 +558,57 @@ fn api_response_includes_protocol_enrichment() {
             },
             route: Vec::new(),
             profit: Vec::new(),
+            liquidation_shaped: false,
         },
         block_miner: None,
+        intent: paralens::Intent::Unknown,
+        intent_confidence: 1.0,
+        label_source: paralens::LabelSource::Scorer,
+        state_score_agreement: paralens::LabelAgreement::Neither,
+        economic_state_strategy: None,
+        scorer_strategy: None,
+        economic_state_confidence: 0.0,
+        arbitration_reason_codes: vec![],
+        tx_roles: paralens::TransactionRoles::fallback(addr(1)),
     };
 
-    let response = build_response(
-        "0xdeadbeef",
+    let raw = RawTransaction {
+        hash: alloy_primitives::B256::ZERO,
+        block_number: 0,
+        tx_index: 0,
+        from: Address::ZERO,
+        to: None,
+        value: alloy_primitives::U256::ZERO,
+        gas_used: alloy_primitives::U256::ZERO,
+        effective_gas_price: alloy_primitives::U256::ZERO,
+        base_fee: None,
+        miner: None,
+        status: 1,
+        logs: Vec::new(),
+        traces: Vec::new(),
+    };
+
+    let analysis = TxAnalysis::assemble(
+        &raw,
         &outcome,
         &gas,
-        &[],
-        &flow,
-        &[],
-        &sem,
         &class,
+        &sem,
         None,
-        None,
-        0,
-        reg_ref,
-        None,
-        None
     );
+    let engine = EngineOutput::new(flow, vec![], vec![]);
+    let protocol_intel = ProtocolIntelligence::default();
+    let decision_view = build_decision_view_from_analysis(
+        &analysis,
+        analysis.derived_metrics().as_ref(),
+        &protocol_intel,
+        reg_ref,
+        &DecisionCalibrationConfig::default(),
+    );
+    let response = serialize_analytics(&analysis, &engine, &decision_view, reg_ref, None);
 
-    assert!(!response.parties.counterparties.is_empty());
-    let cp = &response.parties.counterparties[0];
+    assert!(!response.counterparties.is_empty());
+    let cp = &response.counterparties[0];
     assert!(
         cp.protocol_name.is_some(),
         "Expected protocol name for Uniswap router"
@@ -562,22 +632,30 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
     let tx_hash = [0u8; 32];
     let transfers = vec![
         Transfer {
-            transfer_id: movement_id(&tx_hash, 0),
+            transfer_id: movement_id_synthetic(&tx_hash, 0),
             from: initiator,
             to: aggregator,
             asset: AssetId::Erc20(usdc),
             amount: U256::from(200_000_000u64), // 200 USDC (6 decimals)
             execution_index: 0,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         },
         Transfer {
-            transfer_id: movement_id(&tx_hash, 1),
+            transfer_id: movement_id_synthetic(&tx_hash, 1),
             from: aggregator,
             to: initiator,
             asset: AssetId::NativeEth,
             amount: U256::from(100_000_000_000_000_000u128), // 0.1 ETH
             execution_index: 1,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         },
     ];
 
@@ -597,6 +675,10 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
     let semantic = paralens::SemanticClassification {
         primitive: PrimitiveKind::Exchange,
         initiator,
+        effective_initiator: initiator,
+        user_boundary_address: initiator,
+        user_boundary_confidence: 1.0,
+        user_boundary_derivation: paralens::UserBoundaryDerivationKind::SignerIsActor,
         semantic_strategy: Some(paralens::SemanticStrategy::SpotTrade),
         structural_profile: paralens::StrategyClassification {
             topology: paralens::TopologyKind::PureTransfer,
@@ -646,7 +728,6 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
         },
         economic_narrative: paralens::EconomicNarrative {
             strategy: paralens::StrategyDimensions {
-                core_strategy: paralens::CoreStrategy::Swap,
                 funding_strategy: paralens::FundingStrategy::PreFunded,
                 capital_model: paralens::CapitalModel {
                     borrowed_capital: false,
@@ -657,12 +738,23 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
             },
             route: Vec::new(),
             profit: Vec::new(),
+            liquidation_shaped: false,
         },
         block_miner: None,
+        intent: paralens::Intent::Swap,
+        intent_confidence: 0.95,
+        label_source: paralens::LabelSource::Scorer,
+        state_score_agreement: paralens::LabelAgreement::Neither,
+        economic_state_strategy: None,
+        scorer_strategy: Some(paralens::SemanticStrategy::SpotTrade),
+        economic_state_confidence: 0.0,
+        arbitration_reason_codes: vec![],
+        tx_roles: paralens::TransactionRoles::fallback(initiator),
     };
 
     let pnl = dummy_pnl_with_assets(vec![(AssetId::Erc20(usdc), 1.0, 6), (AssetId::NativeEth, 2000.0, 18)]);
 
+    let l7 = L7Hints::from(&pnl);
     let out = compute_registry_intent(
         reg_ref,
         &transfers,
@@ -670,7 +762,7 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
         initiator,
         &primitives,
         &semantic,
-        Some(&pnl),
+        Some(&l7),
     );
 
     assert!(out.registry_meta.address_count > 0);

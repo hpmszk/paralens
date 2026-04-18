@@ -88,11 +88,8 @@ pub async fn price_v3(
         return Err(PriceError::Unpriced);
     }
 
-    let confidence = if token_decimals_opt.is_some() {
-        0.90
-    } else {
-        0.70
-    };
+    let decimals_assumed = token_decimals_opt.is_none();
+    let confidence = if decimals_assumed { 0.30 } else { 0.90 };
 
     let asset = AssetId::Erc20(token);
     Ok(PriceQuote {
@@ -109,6 +106,7 @@ pub async fn price_v3(
             PriceSource::UniswapV3Twap,
         ),
         decimals: token_decimals,
+        decimals_assumed,
     })
 }
 

@@ -1,7 +1,8 @@
 //! Wrapped-asset parity resolver: WETH -> ETH price, stETH -> ETH price.
 
 use super::cache::PriceCache;
-use super::constants::{self, WrappedMapping};
+use super::constants;
+use crate::engine::WrappedMapping;
 use super::eth_anchor;
 use super::rpc::RpcClient;
 use super::{build_snapshot_hash, PriceQuote};
@@ -43,5 +44,6 @@ pub async fn try_wrapped_price(
             PriceSource::WrappedParity,
         ),
         decimals,
+        decimals_assumed: false,
     })
 }

@@ -1,7 +1,9 @@
 //! Shared helpers for adversarial tests: build transfers, run classifier, assert invariant.
 
 use alloy_primitives::Address;
-use paralens::engine::{compute_flow_state, movement_id, AssetId, FlowState, Primitive, Transfer};
+use paralens::engine::{
+    compute_flow_state, movement_id_synthetic, AssetId, FlowState, MovementSource, Primitive, Transfer,
+};
 use paralens::{detect_all, validate_primitive_deltas};
 
 pub fn addr(id: u8) -> Address {
@@ -19,13 +21,17 @@ pub fn transfer(
     tx_hash: &[u8; 32],
 ) -> Transfer {
     Transfer {
-        transfer_id: movement_id(tx_hash, ix),
+        transfer_id: movement_id_synthetic(tx_hash, ix),
         from,
         to,
         asset,
         amount: alloy_primitives::U256::from(amount),
         execution_index: ix,
         call_depth: 0,
+        log_index: None,
+        trace_raw_index: None,
+        movement_source: MovementSource::Trace,
+        host_trace_depth: 0,
     }
 }
 

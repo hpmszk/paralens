@@ -10,13 +10,7 @@ use alloy_primitives::{Address, I256, U256};
 use crate::engine::{AssetId, FlowState, Primitive, PrimitiveKind, Transfer};
 use crate::stratergy_topology::StructuralRegime;
 
-/// Capital funding architecture detected from flow topology.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum CapitalSource {
-    Flash,
-    Own,
-    Mixed,
-}
+use super::types::CapitalSourceKind;
 
 /// Layer 6.5 deterministic semantic evidence used to separate lookalike patterns.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -59,6 +53,13 @@ pub struct StructuralEvidence {
     pub initiator_net_negative_count: usize,
 }
 
+/// USD price hints for address-role classification (optional; empty ⇒ no USD-based ProfitActor).
+#[derive(Clone, Debug, Default)]
+pub struct PriceHintContext {
+    /// Per-asset whole-token USD price and token decimals (same convention as [`super::types::L7Hints`]).
+    pub asset_prices: HashMap<AssetId, (f64, u8)>,
+}
+
 /// Pre-computed primitive counts to avoid repeated iteration.
 #[derive(Clone, Debug, Default)]
 pub struct PrimitiveCounts {
@@ -68,6 +69,8 @@ pub struct PrimitiveCounts {
     pub round_trip: usize,
     pub single_asset_inflow: usize,
     pub single_asset_outflow: usize,
+    pub multi_asset_inflow: usize,
+    pub multi_asset_outflow: usize,
     pub unclassified: usize,
 }
 
@@ -82,6 +85,8 @@ impl PrimitiveCounts {
                 PrimitiveKind::RoundTripSameAsset => counts.round_trip += 1,
                 PrimitiveKind::SingleAssetInflow => counts.single_asset_inflow += 1,
                 PrimitiveKind::SingleAssetOutflow => counts.single_asset_outflow += 1,
+                PrimitiveKind::MultiAssetInflow => counts.multi_asset_inflow += 1,
+                PrimitiveKind::MultiAssetOutflow => counts.multi_asset_outflow += 1,
                 PrimitiveKind::Unclassified => counts.unclassified += 1,
             }
         }
@@ -96,11 +101,15 @@ pub struct ScoringContext<'a> {
     pub primitives: &'a [Primitive],
     pub transfers: &'a [Transfer],
     pub initiator: Address,
+    pub user_boundary: Address,
     pub structural_regime: StructuralRegime,
     pub initiator_deltas: HashMap<AssetId, I256>,
+    pub user_boundary_deltas: HashMap<AssetId, I256>,
     pub counts: PrimitiveCounts,
     pub structural: StructuralEvidence,
     pub evidence: ProtocolSemanticEvidence,
+    /// Best-effort surplus holder on a cyclic multi-exchange route (excludes typical one-leg pool books).
+    pub profit_actor: Option<Address>,
 }
 
 impl<'a> ScoringContext<'a> {
@@ -109,12 +118,59 @@ impl<'a> ScoringContext<'a> {
         primitives: &'a [Primitive],
         transfers: &'a [Transfer],
         initiator: Address,
+        user_boundary: Address,
         structural_regime: StructuralRegime,
     ) -> Self {
+        let profit_actor = infer_profit_actor_address(flow, primitives, initiator);
+        Self::from_parts(
+            flow,
+            primitives,
+            transfers,
+            initiator,
+            user_boundary,
+            structural_regime,
+            profit_actor,
+        )
+    }
+
+    /// Scoring context using canonical [`crate::actor::TransactionRoles`] (single profit_actor source).
+    pub fn new_with_transaction_roles(
+        flow: &'a FlowState,
+        primitives: &'a [Primitive],
+        transfers: &'a [Transfer],
+        scoring_actor: Address,
+        user_boundary: Address,
+        structural_regime: StructuralRegime,
+        roles: &crate::actor::TransactionRoles,
+    ) -> Self {
+        Self::from_parts(
+            flow,
+            primitives,
+            transfers,
+            scoring_actor,
+            user_boundary,
+            structural_regime,
+            roles.profit_actor,
+        )
+    }
+
+    fn from_parts(
+        flow: &'a FlowState,
+        primitives: &'a [Primitive],
+        transfers: &'a [Transfer],
+        initiator: Address,
+        user_boundary: Address,
+        structural_regime: StructuralRegime,
+        profit_actor: Option<Address>,
+    ) -> Self {
         let mut initiator_deltas = HashMap::new();
+        let mut user_boundary_deltas = HashMap::new();
         for ((addr, asset), entry) in &flow.per_address_asset {
             if *addr == initiator && entry.net != I256::ZERO {
                 initiator_deltas.insert(*asset, entry.net);
+            }
+            if *addr == user_boundary && entry.net != I256::ZERO {
+                user_boundary_deltas.insert(*asset, entry.net);
             }
         }
         let counts = PrimitiveCounts::from_primitives(primitives);
@@ -146,11 +202,14 @@ impl<'a> ScoringContext<'a> {
             primitives,
             transfers,
             initiator,
+            user_boundary,
             structural_regime,
             initiator_deltas,
+            user_boundary_deltas,
             counts,
             structural,
             evidence,
+            profit_actor,
         }
     }
 }
@@ -304,6 +363,14 @@ fn has_lender_paired_flash_transfer(
             if borrowed == U256::ZERO {
                 return false;
             }
+            let repay_match = repays
+                .get(&(lender, asset))
+                .filter(|(repaid, repay_idx)| *repaid >= borrowed && *repay_idx > borrow_idx);
+            let (_, repay_idx) = match repay_match {
+                Some(v) => *v,
+                None => return false,
+            };
+
             let lender_in_flow = flow
                 .per_address_asset
                 .iter()
@@ -314,14 +381,15 @@ fn has_lender_paired_flash_transfer(
                     .iter()
                     .filter(|((a, _), _)| *a == lender)
                     .all(|(_, e)| e.net == I256::ZERO);
+
             if is_router {
-                return false;
+                // Net-zero addresses could be routers OR vault-based flash providers
+                // (e.g. Balancer vault). Distinguish by execution gap: flash loans have
+                // significant activity between borrow and repay, while adjacent routing
+                // transfers are nearly consecutive.
+                return repay_idx > borrow_idx + 1;
             }
-            repays
-                .get(&(lender, asset))
-                .map_or(false, |(repaid, repay_idx)| {
-                    *repaid >= borrowed && *repay_idx > borrow_idx
-                })
+            true
         })
 }
 
@@ -374,9 +442,14 @@ pub fn has_multi_exchange(ctx: &ScoringContext) -> bool {
 /// Builds a directed asset graph from exchange primitives (pool flow direction)
 /// and BFS-checks whether any node can reach itself.
 pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
+    route_forms_cycle_from(ctx.flow, ctx.primitives, ctx.initiator)
+}
+
+/// Same logic as [`route_forms_cycle`] but without a full [`ScoringContext`].
+pub fn route_forms_cycle_from(flow: &FlowState, primitives: &[Primitive], initiator: Address) -> bool {
     let mut adj: HashMap<AssetId, Vec<AssetId>> = HashMap::new();
 
-    for p in ctx.primitives {
+    for p in primitives {
         if p.kind != PrimitiveKind::Exchange {
             continue;
         }
@@ -384,7 +457,7 @@ pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
             .involved_addresses
             .iter()
             .copied()
-            .filter(|a| *a != ctx.initiator)
+            .filter(|a| *a != initiator)
             .collect();
         if candidates.is_empty() {
             candidates.extend(p.involved_addresses.iter().copied());
@@ -395,7 +468,7 @@ pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
             let mut pool_received = Vec::new();
             let mut pool_sent = Vec::new();
             for asset in &p.involved_assets {
-                if let Some(entry) = ctx.flow.per_address_asset.get(&(addr, *asset)) {
+                if let Some(entry) = flow.per_address_asset.get(&(addr, *asset)) {
                     if entry.net > I256::ZERO {
                         pool_received.push(*asset);
                     } else if entry.net < I256::ZERO {
@@ -457,6 +530,124 @@ pub fn route_forms_cycle(ctx: &ScoringContext) -> bool {
     false
 }
 
+/// Lightweight protocol-fee sink candidate: only gross in, not an Exchange hub, inflow asset
+/// overlaps swap assets (see issues/9.md).
+pub fn is_protocol_fee_candidate(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    addr: Address,
+) -> bool {
+    let only_inflow = flow
+        .per_address_asset
+        .iter()
+        .filter(|((a, _), _)| *a == addr)
+        .all(|(_, e)| e.gross_out == U256::ZERO)
+        && flow
+            .per_address_asset
+            .iter()
+            .any(|((a, _), e)| *a == addr && e.gross_in > U256::ZERO);
+    if !only_inflow {
+        return false;
+    }
+    let in_exchange = primitives.iter().any(|p| {
+        p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&addr)
+    });
+    if in_exchange {
+        return false;
+    }
+    let exchange_assets: HashSet<AssetId> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .flat_map(|p| p.involved_assets.iter().copied())
+        .collect();
+    flow.per_address_asset.iter().any(|((a, asset), e)| {
+        *a == addr && e.gross_in > U256::ZERO && exchange_assets.contains(asset)
+    })
+}
+
+fn exchange_primitive_involvement_count(primitives: &[Primitive], addr: Address) -> usize {
+    primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&addr))
+        .count()
+}
+
+/// One-leg pool-style book: both send and receive on the same exchange primitive's assets.
+fn looks_like_one_leg_pool_book(flow: &FlowState, primitives: &[Primitive], addr: Address) -> bool {
+    for p in primitives {
+        if p.kind != PrimitiveKind::Exchange || !p.involved_addresses.contains(&addr) {
+            continue;
+        }
+        let mut has_pos = false;
+        let mut has_neg = false;
+        for asset in &p.involved_assets {
+            if let Some(entry) = flow.per_address_asset.get(&(addr, *asset)) {
+                if entry.net > I256::ZERO {
+                    has_pos = true;
+                }
+                if entry.net < I256::ZERO {
+                    has_neg = true;
+                }
+            }
+        }
+        if has_pos && has_neg {
+            return true;
+        }
+    }
+    false
+}
+
+/// On a cyclic route, the address holding the largest **extractable** positive net on an
+/// exchange asset, excluding typical single-leg AMM pool books.
+pub fn infer_profit_actor_address(
+    flow: &FlowState,
+    primitives: &[Primitive],
+    initiator: Address,
+) -> Option<Address> {
+    if !route_forms_cycle_from(flow, primitives, initiator) {
+        return None;
+    }
+    let exchange_assets: HashSet<AssetId> = primitives
+        .iter()
+        .filter(|p| p.kind == PrimitiveKind::Exchange)
+        .flat_map(|p| p.involved_assets.iter().copied())
+        .collect();
+    let mut best: Option<(Address, U256)> = None;
+    for ((addr, asset), entry) in &flow.per_address_asset {
+        if *addr == Address::ZERO || !exchange_assets.contains(asset) {
+            continue;
+        }
+        if entry.net <= I256::ZERO {
+            continue;
+        }
+        if is_protocol_fee_candidate(flow, primitives, *addr) {
+            continue;
+        }
+        let legs = exchange_primitive_involvement_count(primitives, *addr);
+        if legs == 1 && looks_like_one_leg_pool_book(flow, primitives, *addr) {
+            continue;
+        }
+        let v = entry.net.unsigned_abs();
+        best = Some(match best {
+            None => (*addr, v),
+            Some((_ba, bu)) if v > bu => (*addr, v),
+            Some((ba, bu)) if v == bu && *addr < ba => (*addr, v),
+            Some(b) => b,
+        });
+    }
+    best.map(|(a, _)| a)
+}
+
+/// True when the effective initiator **or** user boundary shows at least one positive net asset.
+pub fn economic_boundary_net_positive(ctx: &ScoringContext) -> bool {
+    initiator_net_positive_count(ctx) >= 1 || user_boundary_net_positive_count(ctx) >= 1
+}
+
+/// True when any corroborating surplus holder exists (economic boundary or inferred cyclic profit sink).
+pub fn surplus_corroboration(ctx: &ScoringContext) -> bool {
+    economic_boundary_net_positive(ctx) || ctx.profit_actor.is_some()
+}
+
 // ---------------------------------------------------------------------------
 // Initiator-scoped flow queries
 // ---------------------------------------------------------------------------
@@ -488,6 +679,24 @@ pub fn initiator_outflow_asset_count(ctx: &ScoringContext) -> usize {
 /// Distinct assets where initiator has net inflow (net > 0).
 pub fn initiator_inflow_asset_count(ctx: &ScoringContext) -> usize {
     initiator_net_positive_count(ctx)
+}
+
+pub fn user_boundary_net_positive_count(ctx: &ScoringContext) -> usize {
+    ctx.user_boundary_deltas
+        .values()
+        .filter(|n| **n > I256::ZERO)
+        .count()
+}
+
+pub fn user_boundary_net_negative_count(ctx: &ScoringContext) -> usize {
+    ctx.user_boundary_deltas
+        .values()
+        .filter(|n| **n < I256::ZERO)
+        .count()
+}
+
+pub fn user_boundary_shows_swap_shape(ctx: &ScoringContext) -> bool {
+    user_boundary_net_positive_count(ctx) >= 1 && user_boundary_net_negative_count(ctx) >= 1
 }
 
 // ---------------------------------------------------------------------------
@@ -599,11 +808,11 @@ pub fn is_true_flash_loan(ctx: &ScoringContext) -> bool {
 /// Detect capital source from flash loan evidence.
 /// Flash = true flash loan detected (lender-paired borrow→repay).
 /// Own = no flash loan evidence (own capital deployed).
-pub fn capital_source(ctx: &ScoringContext) -> CapitalSource {
+pub fn capital_source(ctx: &ScoringContext) -> CapitalSourceKind {
     if is_true_flash_loan(ctx) {
-        CapitalSource::Flash
+        CapitalSourceKind::Flash
     } else {
-        CapitalSource::Own
+        CapitalSourceKind::Own
     }
 }
 
@@ -658,14 +867,32 @@ pub fn flash_pair_evidence(ctx: &ScoringContext) -> bool {
 pub fn no_initiator_exchange(ctx: &ScoringContext) -> bool {
     !ctx.primitives
         .iter()
-        .any(|p| p.kind == PrimitiveKind::Exchange && p.involved_addresses.contains(&ctx.initiator))
+        .any(|p| {
+            p.kind == PrimitiveKind::Exchange
+                && (p.involved_addresses.contains(&ctx.initiator)
+                    || p.involved_addresses.contains(&ctx.user_boundary))
+        })
+}
+
+/// Delegated routed execution shape:
+/// - actor is not directly present in exchange primitives,
+/// - transaction spans multiple exchange legs,
+/// - user boundary shows swap-like (+/-) net pattern,
+/// - surplus appears on the economic boundary (initiator or user boundary) or a cyclic profit sink.
+pub fn delegated_multi_venue_route(ctx: &ScoringContext) -> bool {
+    no_initiator_exchange(ctx)
+        && has_multi_exchange(ctx)
+        && user_boundary_shows_swap_shape(ctx)
+        && surplus_corroboration(ctx)
 }
 
 #[cfg(test)]
 mod tests {
     use alloy_primitives::{Address, I256, U256};
 
-    use crate::engine::{AssetId, FlowEntry, FlowState, Primitive, PrimitiveKind, Transfer};
+    use crate::engine::{
+        AssetId, FlowEntry, FlowState, MovementSource, Primitive, PrimitiveKind, Transfer,
+    };
 
     use super::*;
 
@@ -693,6 +920,7 @@ mod tests {
             flow,
             primitives,
             transfers,
+            initiator,
             initiator,
             crate::stratergy_topology::StructuralRegime::General,
         )
@@ -730,6 +958,10 @@ mod tests {
                 amount: U256::from(1_000u64),
                 execution_index: 0,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
             Transfer {
                 transfer_id: 2,
@@ -739,6 +971,10 @@ mod tests {
                 amount: U256::from(1_001u64),
                 execution_index: 1,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
         ];
         let prims = vec![Primitive::new(
@@ -749,7 +985,7 @@ mod tests {
         )];
         let flow = make_flow(vec![]);
         let ctx = simple_ctx(&flow, &prims, &transfers, user);
-        assert_eq!(capital_source(&ctx), CapitalSource::Flash);
+        assert_eq!(capital_source(&ctx), CapitalSourceKind::Flash);
     }
 
     #[test]
@@ -764,7 +1000,7 @@ mod tests {
         )];
         let flow = make_flow(vec![]);
         let ctx = simple_ctx(&flow, &prims, &[], user);
-        assert_eq!(capital_source(&ctx), CapitalSource::Own);
+        assert_eq!(capital_source(&ctx), CapitalSourceKind::Own);
     }
 
     #[test]
@@ -777,7 +1013,7 @@ mod tests {
         )];
         let flow = make_flow(vec![]);
         let ctx = simple_ctx(&flow, &prims, &[], addr(1));
-        assert_eq!(capital_source(&ctx), CapitalSource::Own);
+        assert_eq!(capital_source(&ctx), CapitalSourceKind::Own);
     }
 
     #[test]
@@ -1170,6 +1406,10 @@ mod tests {
                 amount: U256::from(1_000u64),
                 execution_index: 0,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
             Transfer {
                 transfer_id: 3,
@@ -1179,6 +1419,10 @@ mod tests {
                 amount: U256::from(1_001u64),
                 execution_index: 1,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
             Transfer {
                 transfer_id: 4,
@@ -1188,6 +1432,10 @@ mod tests {
                 amount: U256::from(5u64),
                 execution_index: 2,
                 call_depth: 0,
+                log_index: None,
+                trace_raw_index: None,
+                movement_source: MovementSource::Trace,
+                host_trace_depth: 0,
             },
         ];
         let flow = make_flow(vec![]);
@@ -1271,8 +1519,8 @@ mod tests {
         let lender = addr(7);
         let token = AssetId::Erc20(addr(0xaa));
         let transfers = vec![
-            Transfer { transfer_id: 1, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 2, call_depth: 0 },
-            Transfer { transfer_id: 2, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 5, call_depth: 0 },
+            Transfer { transfer_id: 1, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 2, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
+            Transfer { transfer_id: 2, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 5, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
         ];
         let flow = make_flow(vec![
             ((lender, token), FlowEntry { gross_in: U256::from(1_001u64), gross_out: U256::from(1_000u64), net: I256::from_raw(U256::from(1u64)) }),
@@ -1287,8 +1535,8 @@ mod tests {
         let router = addr(7);
         let token = AssetId::Erc20(addr(0xaa));
         let transfers = vec![
-            Transfer { transfer_id: 1, from: router, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0 },
-            Transfer { transfer_id: 2, from: user, to: router, asset: token, amount: U256::from(1_000u64), execution_index: 1, call_depth: 0 },
+            Transfer { transfer_id: 1, from: router, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
+            Transfer { transfer_id: 2, from: user, to: router, asset: token, amount: U256::from(1_000u64), execution_index: 1, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
         ];
         let flow = make_flow(vec![
             ((router, token), FlowEntry { gross_in: U256::from(1_000u64), gross_out: U256::from(1_000u64), net: I256::ZERO }),
@@ -1303,13 +1551,196 @@ mod tests {
         let lender = addr(7);
         let token = AssetId::Erc20(addr(0xaa));
         let transfers = vec![
-            Transfer { transfer_id: 1, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0 },
-            Transfer { transfer_id: 2, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 5, call_depth: 0 },
+            Transfer { transfer_id: 1, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
+            Transfer { transfer_id: 2, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 5, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
         ];
         let flow = make_flow(vec![
             ((lender, token), FlowEntry { gross_in: U256::from(1_001u64), gross_out: U256::from(1_000u64), net: I256::from_raw(U256::from(1u64)) }),
         ]);
         let result = has_lender_paired_flash_transfer(&transfers, user, &flow);
         assert!(result, "non-router lender with correct ordering should match");
+    }
+
+    #[test]
+    fn delegated_multi_venue_route_detected() {
+        let signer = addr(1);
+        let actor = addr(2);
+        let pool1 = addr(3);
+        let pool2 = addr(4);
+        let eth = AssetId::NativeEth;
+        let usdc = AssetId::Erc20(addr(0xaa));
+        let wbtc = AssetId::Erc20(addr(0xbb));
+        let flow = make_flow(vec![
+            (
+                (signer, eth),
+                FlowEntry {
+                    gross_in: U256::from(110u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(110u64)),
+                },
+            ),
+            (
+                (actor, eth),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(100u64),
+                    net: -I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (actor, usdc),
+                FlowEntry {
+                    gross_in: U256::from(200u64),
+                    gross_out: U256::from(200u64),
+                    net: I256::ZERO,
+                },
+            ),
+            (
+                (actor, wbtc),
+                FlowEntry {
+                    gross_in: U256::from(120u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(120u64)),
+                },
+            ),
+            (
+                (pool1, eth),
+                FlowEntry {
+                    gross_in: U256::from(100u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (pool1, usdc),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(200u64),
+                    net: -I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool2, usdc),
+                FlowEntry {
+                    gross_in: U256::from(200u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool2, wbtc),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(120u64),
+                    net: -I256::from_raw(U256::from(120u64)),
+                },
+            ),
+        ]);
+        let prims = vec![
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![pool1],
+                vec![eth, usdc],
+                vec![],
+            ),
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![pool2],
+                vec![usdc, wbtc],
+                vec![],
+            ),
+        ];
+        let ctx = ScoringContext::new(
+            &flow,
+            &prims,
+            &[],
+            signer,
+            actor,
+            crate::stratergy_topology::StructuralRegime::ExchangeOnly,
+        );
+        assert!(delegated_multi_venue_route(&ctx));
+    }
+
+    #[test]
+    fn delegated_multi_venue_route_false_when_initiator_in_exchange_primitive() {
+        let signer = addr(1);
+        let actor = addr(2);
+        let pool1 = addr(3);
+        let pool2 = addr(4);
+        let eth = AssetId::NativeEth;
+        let usdc = AssetId::Erc20(addr(0xaa));
+        let flow = make_flow(vec![
+            (
+                (actor, eth),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(100u64),
+                    net: -I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (actor, usdc),
+                FlowEntry {
+                    gross_in: U256::from(200u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool1, eth),
+                FlowEntry {
+                    gross_in: U256::from(100u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(100u64)),
+                },
+            ),
+            (
+                (pool1, usdc),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(200u64),
+                    net: -I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool2, usdc),
+                FlowEntry {
+                    gross_in: U256::from(200u64),
+                    gross_out: U256::ZERO,
+                    net: I256::from_raw(U256::from(200u64)),
+                },
+            ),
+            (
+                (pool2, eth),
+                FlowEntry {
+                    gross_in: U256::ZERO,
+                    gross_out: U256::from(190u64),
+                    net: -I256::from_raw(U256::from(190u64)),
+                },
+            ),
+        ]);
+        let prims = vec![
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![signer, pool1],
+                vec![eth, usdc],
+                vec![],
+            ),
+            Primitive::new(
+                PrimitiveKind::Exchange,
+                vec![pool2],
+                vec![usdc, eth],
+                vec![],
+            ),
+        ];
+        let ctx = ScoringContext::new(
+            &flow,
+            &prims,
+            &[],
+            signer,
+            actor,
+            crate::stratergy_topology::StructuralRegime::ExchangeOnly,
+        );
+        assert!(!delegated_multi_venue_route(&ctx));
     }
 }

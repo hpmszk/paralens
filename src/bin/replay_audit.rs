@@ -111,7 +111,7 @@ async fn audit_one_fetch(client: &Client, hash: &str, expected: Option<&str>) ->
         Err(e) => return error_row(hash, expected, format!("boundary: {}", e)),
     };
 
-    let (outcome, _gas, _movements, transfers, flow, primitives, semantic) =
+    let (outcome, _gas, _movements, transfers, flow, primitives, semantic, _) =
         run_with_semantic(raw, None);
 
     let outcome_str = match outcome {
@@ -165,7 +165,7 @@ async fn audit_one_fetch(client: &Client, hash: &str, expected: Option<&str>) ->
 }
 
 fn audit_one_replay(raw: &paralens::engine::RawTransaction) -> AuditRow {
-    let (outcome, _gas, _movements, transfers, flow, primitives, semantic) =
+    let (outcome, _gas, _movements, transfers, flow, primitives, semantic, _) =
         run_with_semantic(raw.clone(), None);
 
     let outcome_str = match outcome {

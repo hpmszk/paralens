@@ -1,0 +1,744 @@
+//! Execution-ordered movement reconstruction.
+//!
+//! ## Ordering guarantees
+//!
+//! Every `Movement` receives an `execution_index` matching EVM execution order
+//! to the maximum precision available from `eth_trace` + receipt data (no vmTrace).
+//!
+//! ### Log movements
+//! Sorted by global `log_index` — EVM receipt order, authoritative.
+//!
+//! ### Trace-sourced ETH movements
+//! ETH is credited to the callee at **frame entry**, before any callee code runs.
+//! Correct sort position = just before the first log anywhere inside that call's
+//! execution subtree.
+//!
+//! ### Sort keys (explicit total order — no `2m−1` on unsigned line)
+//!
+//! Events are ordered by `(anchor_log_index, phase, tie_break)`:
+//!
+//! | Kind | anchor | phase | tie_break |
+//! |------|--------|-------|-----------|
+//! | Top-level tx value | — | (prepended; always `execution_index` 0) | — |
+//! | Trace: first subtree log at `m` | `m` | `0` | `trace_raw_index` |
+//! | Log | `log_index` | `1` | `0` |
+//! | Trace: no subtree logs; after left siblings through `M` | `M` | `2` | `trace_raw_index` |
+//!
+//! At the same `anchor`, phase order is `0 < 1 < 2`, so trace-at-entry always sorts
+//! before the log at `m` (including **`m == 0`**, which the old `2m−1` encoding could not represent).
+//!
+//! **Caller-contract logs:** When a value trace is `from=C, to=…` but a related ERC-20 log has
+//! `log.address=C` (unwrap / burn on `C`), host assignment may not attach that log to the trace
+//! row (callee ≠ `C`). We still take `min(log_index | log.address == trace.from)` as a lower bound
+//! so the native leg sorts before those logs.
+//!
+//! ## Log host assignment (two-pass structural)
+//!
+//! **Pass 1 — shallowest callee match.**  Each log is assigned to the shallowest trace
+//! whose callee equals `log.address`.  This seeds per-trace `subtree_min/max` windows
+//! with a conservative, never-too-deep initial assignment.
+//!
+//! **Pass 2 — windowed refinement.**  Each log is re-assigned to the *deepest* callee-
+//! matching trace whose `[subtree_min, subtree_max]` window (built from pass-1 data)
+//! contains `log.log_index`.  A deeper match inside a valid window is more specific.
+//!
+//! When two calls to the same contract emit logs with no intermediate distinguishing logs
+//! between them, the passes cannot separate them — both remain on the shallowest frame.
+//! This is an inherent limitation of `eth_trace`-only data; vmTrace is required to resolve it.
+//!
+//! This approach eliminates **depth bias** (deepest-first collapse) which merges same-token
+//! calls on different branches into one host and breaks subtree windows.
+//!
+//! ## Known hard limits (require vmTrace to fix)
+//! - Delegatecall / proxy: `log.address` is the implementation; host assignment misses
+//!   the proxy frame. Affected logs become unanchored; they still sort correctly by
+//!   `log_index`, but `call_depth` metadata will read `0`.
+//! - Reentrancy: DFS order diverges from real execution order for reentrant frames.
+//! - Same-contract multi-call with no intermediate logs: both logs map to the shallowest
+//!   matching frame; their relative assignment is indeterminate.
+
+use alloy_primitives::{Address, U256};
+
+use crate::engine::boundary::{RawLog, RawTrace, RawTransaction};
+use crate::engine::hash::{self, MOVEMENT_ID_ABSENT};
+
+use super::reconstruction::{
+    encode_asset_wire, AssetId, Movement, MovementOrigin, MovementSource,
+    ERC1155_TRANSFER_SINGLE_TOPIC0, ERC20_TOPIC0, TX_STATUS_SUCCESS,
+};
+
+// ── debug ─────────────────────────────────────────────────────────────────────
+
+fn dump_execution_streams_enabled() -> bool {
+   true
+}
+
+fn dump_execution_streams(raw: &RawTransaction, movements: &[Movement]) {
+    eprintln!("TRACE EVENT STREAM:");
+    if raw.value > U256::ZERO {
+        if let Some(to) = raw.to {
+            if !raw.from.is_zero() && !to.is_zero() {
+                eprintln!("  (tx top-level) native from={:#x} to={:#x}", raw.from, to);
+            }
+        }
+    }
+    for (i, trace) in raw.traces.iter().enumerate() {
+        if try_trace_movement(trace, i).is_some() {
+            eprintln!(
+                "  traces[{i}] depth={} from={:#x} to={:?}",
+                trace.trace_address.len(),
+                trace.from,
+                trace.to.or(trace.created_address),
+            );
+        }
+    }
+    eprintln!("LOG EVENT STREAM (global receipt order):");
+    let mut lines: Vec<(u32, String)> = Vec::new();
+    let (sub_min, sub_max, log_hosts) = subtree_bounds_and_log_hosts(&raw.logs, &raw.traces);
+    for (log, rh) in raw.logs.iter().zip(log_hosts.iter()) {
+        if let Some(pm) = try_log_movement(log, &raw.traces, *rh) {
+            let li = pm.log_index.unwrap_or(0);
+            lines.push((li, format!("  log_index={li} host={rh:?} depth={}", pm.call_depth)));
+        }
+    }
+    lines.sort_by_key(|(k, _)| *k);
+    for (_, line) in lines { eprintln!("{line}"); }
+    eprintln!("MERGED EVENT STREAM:");
+    for m in movements {
+        let src = match m.movement_source { MovementSource::Trace => "Trace", MovementSource::Log => "Log" };
+        eprintln!(
+            "  ex={} src={src} exec_caller={:#x} depth={} origin={:?} log_index={:?} trace_idx={:?} amount={:?} asset={:?}",
+            m.execution_index,
+            m.execution_caller,
+            m.host_trace_depth,
+            m.origin,
+            m.log_index,
+            m.trace_raw_index,
+            m.amount,
+            m.asset
+        );
+    }
+}
+
+// ── types ─────────────────────────────────────────────────────────────────────
+
+#[derive(Clone)]
+struct PendingMovement {
+    from: Address,
+    to: Address,
+    asset: AssetId,
+    amount: U256,
+    call_depth: u16,
+    origin: MovementOrigin,
+    log_index: Option<u32>,
+    trace_raw_index: Option<u32>,
+    trace_path_for_id: Vec<u32>,
+    host_trace_index: Option<usize>,
+}
+
+fn trace_path_wire(path: &[u32]) -> Vec<u8> {
+    let mut v = Vec::with_capacity(path.len() * 4);
+    for n in path { v.extend_from_slice(&n.to_be_bytes()); }
+    v
+}
+
+// ── trace tree helpers ────────────────────────────────────────────────────────
+
+fn trace_callee(t: &RawTrace) -> Option<Address> {
+    t.to.or(t.created_address).filter(|a| !a.is_zero())
+}
+
+// ── log host assignment (two-pass) ────────────────────────────────────────────
+
+/// Pass 1: assign each log to the **shallowest** trace whose callee equals `log.address`.
+///
+/// "Shallowest" means the smallest `trace_address.len()`.  Among ties at the same depth,
+/// the later (higher-index) trace is preferred as a conservative tie-breaker.
+///
+/// This seeds `subtree_min/max` windows without the depth-bias that deepest-first
+/// assignment produces (where both logs from two separate same-token calls collapse
+/// onto the deepest callee, making the windows useless for refinement).
+fn host_raw_trace_index_shallowest(log: &RawLog, traces: &[RawTrace]) -> Option<usize> {
+    let mut best: Option<(usize, usize)> = None; // (trace_index, depth)
+    for (i, t) in traces.iter().enumerate() {
+        if trace_callee(t) != Some(log.address) {
+            continue;
+        }
+        let depth = t.trace_address.len();
+        let better = match best {
+            None => true,
+            Some((bi, bd)) => depth < bd || (depth == bd && i > bi),
+        };
+        if better {
+            best = Some((i, depth));
+        }
+    }
+    best.map(|(i, _)| i)
+}
+
+/// Pass 2: refine host assignment using the subtree windows produced from pass-1 data.
+///
+/// Among all callee-matching traces whose `[sub_min, sub_max]` window contains
+/// `log.log_index`, the **deepest** one wins — a deeper window-qualified match is
+/// more specific than a shallower one on a different branch.
+///
+/// Traces with no window (i.e. no logs were assigned to them in pass 1) are skipped;
+/// they have no evidence of containing this log.
+fn host_raw_trace_index_windowed(
+    log: &RawLog,
+    traces: &[RawTrace],
+    sub_min: &[Option<u32>],
+    sub_max: &[Option<u32>],
+) -> Option<usize> {
+    let li = log.log_index;
+    let mut best: Option<(usize, usize)> = None; // (trace_index, depth)
+    for (i, t) in traces.iter().enumerate() {
+        if trace_callee(t) != Some(log.address) {
+            continue;
+        }
+        let mn = sub_min.get(i).copied().flatten();
+        let mx = sub_max.get(i).copied().flatten();
+        let in_window = match (mn, mx) {
+            (Some(mn), Some(mx)) => li >= mn && li <= mx,
+            _ => false,
+        };
+        if !in_window {
+            continue;
+        }
+        let depth = t.trace_address.len();
+        // Prefer deeper match (more specific branch); tie-break by later index.
+        let better = match best {
+            None => true,
+            Some((bi, bd)) => depth > bd || (depth == bd && i > bi),
+        };
+        if better {
+            best = Some((i, depth));
+        }
+    }
+    best.map(|(i, _)| i)
+}
+
+// ── subtree log bounds ────────────────────────────────────────────────────────
+
+/// Computes per-trace `(subtree_min_log, subtree_max_log)` where "subtree" means
+/// the trace itself plus all descendants (those whose `trace_address` starts with
+/// this trace's `trace_address`).
+///
+/// `hosts[k]` = host trace index for `raw_logs[k]`, pre-computed.
+fn compute_subtree_bounds(
+    raw_logs: &[RawLog],
+    hosts: &[Option<usize>],
+    traces: &[RawTrace],
+) -> (Vec<Option<u32>>, Vec<Option<u32>>) {
+    let n = traces.len();
+    let mut sub_min: Vec<Option<u32>> = vec![None; n];
+    let mut sub_max: Vec<Option<u32>> = vec![None; n];
+
+    for (log, &host_opt) in raw_logs.iter().zip(hosts.iter()) {
+        let Some(hi) = host_opt else { continue };
+        if hi >= n { continue; }
+        let li = log.log_index;
+
+        sub_min[hi] = Some(sub_min[hi].map_or(li, |m| m.min(li)));
+        sub_max[hi] = Some(sub_max[hi].map_or(li, |m| m.max(li)));
+
+        // Propagate upward to all ancestors.
+        // In a preorder trace array, ancestors always appear before descendants,
+        // so j < hi and hi_addr.starts_with(j_addr) reliably identifies ancestors.
+        let hi_addr = traces[hi].trace_address.as_slice();
+        for j in 0..hi {
+            let j_addr = traces[j].trace_address.as_slice();
+            if hi_addr.len() > j_addr.len() && hi_addr.starts_with(j_addr) {
+                sub_min[j] = Some(sub_min[j].map_or(li, |m| m.min(li)));
+                sub_max[j] = Some(sub_max[j].map_or(li, |m| m.max(li)));
+            }
+        }
+    }
+    (sub_min, sub_max)
+}
+
+// ── trace / log sort keys ─────────────────────────────────────────────────────
+
+const PHASE_TRACE_BEFORE_SUBTREE_LOG: u8 = 0;
+const PHASE_LOG: u8 = 1;
+const PHASE_TRACE_AFTER_LEFT_SUBTREE: u8 = 2;
+
+type SortTriple = (u32, u8, u32);
+
+/// Run both passes and return `(sub_min, sub_max, final_hosts)`.
+///
+/// `sub_min`/`sub_max` are derived from pass-1 (shallowest) assignments and are
+/// used both for the sort-triple computation and as windows for pass-2 refinement.
+fn subtree_bounds_and_log_hosts(
+    raw_logs: &[RawLog],
+    traces: &[RawTrace],
+) -> (Vec<Option<u32>>, Vec<Option<u32>>, Vec<Option<usize>>) {
+    // Pass 1: shallowest callee match → seed windows.
+    let hosts_p1: Vec<Option<usize>> = raw_logs
+        .iter()
+        .map(|log| host_raw_trace_index_shallowest(log, traces))
+        .collect();
+
+    let (sub_min, sub_max) = compute_subtree_bounds(raw_logs, &hosts_p1, traces);
+
+    // Pass 2: windowed refinement → deeper, more specific assignment within each window.
+    let hosts_p2: Vec<Option<usize>> = raw_logs
+        .iter()
+        .map(|log| host_raw_trace_index_windowed(log, traces, &sub_min, &sub_max))
+        .collect();
+
+    (sub_min, sub_max, hosts_p2)
+}
+
+/// Logs emitted by `traces[i].from` (e.g. WETH `Withdrawal`: native trace is `from=WETH,to=user` but the
+/// burn `Transfer` has `log.address=WETH` and may not host to that trace row). Still causally after frame entry.
+fn min_log_index_for_contract(traces: &[RawTrace], raw_logs: &[RawLog], i: usize) -> Option<u32> {
+    let from_c = traces.get(i)?.from;
+    if from_c.is_zero() {
+        return None;
+    }
+    raw_logs
+        .iter()
+        .filter(|l| l.address == from_c)
+        .map(|l| l.log_index)
+        .min()
+}
+
+/// Sort triple for trace `i`'s value-bearing frame: before first subtree log, or after left siblings.
+fn trace_sort_triple(
+    i: usize,
+    traces: &[RawTrace],
+    raw_logs: &[RawLog],
+    sub_min: &[Option<u32>],
+    sub_max: &[Option<u32>],
+    global_max_log: Option<u32>,
+) -> SortTriple {
+    let tie = i as u32;
+    let hosted_min = sub_min[i];
+    let contract_log_min = min_log_index_for_contract(traces, raw_logs, i);
+    let first_in_frame = match (hosted_min, contract_log_min) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (Some(a), None) => Some(a),
+        (None, Some(b)) => Some(b),
+        (None, None) => None,
+    };
+    if let Some(m) = first_in_frame {
+        return (m, PHASE_TRACE_BEFORE_SUBTREE_LOG, tie);
+    }
+    let i_addr = traces[i].trace_address.as_slice();
+    let mut left_sib_max: Option<u32> = None;
+    for j in 0..i {
+        let j_addr = traces[j].trace_address.as_slice();
+        let j_is_ancestor = i_addr.len() > j_addr.len() && i_addr.starts_with(j_addr);
+        if !j_is_ancestor {
+            if let Some(m) = sub_max[j] {
+                left_sib_max = Some(left_sib_max.map_or(m, |cur| cur.max(m)));
+            }
+        }
+    }
+    if let Some(m) = left_sib_max {
+        (m, PHASE_TRACE_AFTER_LEFT_SUBTREE, tie)
+    } else if let Some(gmax) = global_max_log {
+        (gmax, PHASE_TRACE_AFTER_LEFT_SUBTREE, tie)
+    } else {
+        (0, PHASE_TRACE_BEFORE_SUBTREE_LOG, tie)
+    }
+}
+
+// ── movement constructors ─────────────────────────────────────────────────────
+
+fn try_trace_movement(trace: &RawTrace, raw_index: usize) -> Option<PendingMovement> {
+    if trace.trace_type.as_deref() == Some("reward") {
+        if trace.error.is_some() { return None; }
+        let author = trace.author.filter(|a| !a.is_zero())?;
+        let amt = if trace.value > U256::ZERO {
+            trace.value
+        } else if let Some(b) = trace.balance.filter(|b| *b > U256::ZERO) {
+            b
+        } else {
+            return None;
+        };
+        let from = if trace.from.is_zero() { Address::ZERO } else { trace.from };
+        let depth = trace.trace_address.len().min(u16::MAX as usize) as u16;
+        return Some(PendingMovement {
+            from, to: author,
+            asset: AssetId::NativeEth, amount: amt,
+            call_depth: depth, origin: MovementOrigin::BlockReward,
+            log_index: None, trace_raw_index: Some(raw_index as u32),
+            trace_path_for_id: trace.trace_address.clone(),
+            host_trace_index: Some(raw_index),
+        });
+    }
+
+    let is_root_create = trace.trace_address.is_empty()
+        && trace.trace_type.as_deref() == Some("create");
+    if trace.trace_address.is_empty() && !is_root_create { return None; }
+    if trace.value == U256::ZERO || trace.error.is_some() { return None; }
+    if matches!(trace.call_type.as_deref(), Some("delegatecall") | Some("staticcall")) {
+        return None;
+    }
+    let ok = trace.trace_type.as_deref()
+        .map_or(true, |t| matches!(t, "call" | "selfdestruct" | "suicide" | "create"));
+    if !ok { return None; }
+    let to = trace.to.or(trace.created_address).filter(|a| !a.is_zero())?;
+    if trace.from.is_zero() && trace.trace_type.as_deref() != Some("create") { return None; }
+    let depth = trace.trace_address.len().min(u16::MAX as usize) as u16;
+    Some(PendingMovement {
+        from: trace.from, to,
+        asset: AssetId::NativeEth, amount: trace.value,
+        call_depth: depth, origin: MovementOrigin::TraceCall,
+        log_index: None, trace_raw_index: Some(raw_index as u32),
+        trace_path_for_id: trace.trace_address.clone(),
+        host_trace_index: Some(raw_index),
+    })
+}
+
+fn try_log_movement(
+    log: &RawLog,
+    traces: &[RawTrace],
+    refined_host: Option<usize>,
+) -> Option<PendingMovement> {
+    if log.topics.len() < 3 { return None; }
+    let call_depth = refined_host
+        .and_then(|i| traces.get(i))
+        .map(|t| t.trace_address.len().min(u16::MAX as usize) as u16)
+        .unwrap_or(0);
+
+    if log.topics[0] == ERC1155_TRANSFER_SINGLE_TOPIC0
+        && log.topics.len() >= 4 && log.data.len() >= 64
+    {
+        let from = Address::from_slice(&log.topics[2][12..32]);
+        let to   = Address::from_slice(&log.topics[3][12..32]);
+        let token_id = U256::from_be_slice(&log.data[0..32]);
+        let amount   = U256::from_be_slice(&log.data[32..64]);
+        if amount == U256::ZERO { return None; }
+        return Some(PendingMovement {
+            from, to, asset: AssetId::Erc1155(log.address, token_id), amount,
+            call_depth, origin: MovementOrigin::Erc1155TransferLog,
+            log_index: Some(log.log_index), trace_raw_index: None,
+            trace_path_for_id: Vec::new(),
+            host_trace_index: refined_host,
+        });
+    }
+
+    if log.topics[0] != ERC20_TOPIC0 { return None; }
+    let from = Address::from_slice(&log.topics[1][12..32]);
+    let to   = Address::from_slice(&log.topics[2][12..32]);
+    if from.is_zero() && to.is_zero() { return None; }
+
+    if log.topics.len() >= 4 {
+        let token_id = U256::from_be_slice(&log.topics[3]);
+        return Some(PendingMovement {
+            from, to, asset: AssetId::Nft(log.address, token_id),
+            amount: U256::from(1u8), call_depth,
+            origin: MovementOrigin::Erc721TransferLog,
+            log_index: Some(log.log_index), trace_raw_index: None,
+            trace_path_for_id: Vec::new(),
+            host_trace_index: refined_host,
+        });
+    }
+
+    let amount = if log.data.len() >= 32 {
+        U256::from_be_slice(&log.data[0..32])
+    } else { U256::ZERO };
+    if amount == U256::ZERO { return None; }
+
+    Some(PendingMovement {
+        from, to, asset: AssetId::Erc20(log.address), amount,
+        call_depth, origin: MovementOrigin::Erc20TransferLog,
+        log_index: Some(log.log_index), trace_raw_index: None,
+        trace_path_for_id: Vec::new(),
+        host_trace_index: refined_host,
+    })
+}
+
+// ── public entry point ────────────────────────────────────────────────────────
+
+pub fn rebuild_movements(raw: &RawTransaction, require_success: bool) -> Vec<Movement> {
+    if require_success && raw.status != TX_STATUS_SUCCESS {
+        return Vec::new();
+    }
+    let tx_hash_bytes: [u8; 32] = raw.hash.0;
+    let traces = &raw.traces;
+
+    let (sub_min, sub_max, log_hosts) = subtree_bounds_and_log_hosts(&raw.logs, traces);
+    let global_max_log = raw.logs.iter().map(|l| l.log_index).max();
+
+    let mut tx_value: Option<PendingMovement> = None;
+    if raw.value > U256::ZERO {
+        if let Some(to) = raw.to {
+            if !raw.from.is_zero() && !to.is_zero() {
+                tx_value = Some(PendingMovement {
+                    from: raw.from,
+                    to,
+                    asset: AssetId::NativeEth,
+                    amount: raw.value,
+                    call_depth: 0,
+                    origin: MovementOrigin::TxValue,
+                    log_index: None,
+                    trace_raw_index: None,
+                    trace_path_for_id: Vec::new(),
+                    host_trace_index: None,
+                });
+            }
+        }
+    }
+
+    let mut pending: Vec<(SortTriple, PendingMovement)> = Vec::new();
+
+    for (log, refined_host) in raw.logs.iter().zip(log_hosts.iter()) {
+        if let Some(pm) = try_log_movement(log, traces, *refined_host) {
+            let li = pm.log_index.unwrap_or(0);
+            let key = (li, PHASE_LOG, 0);
+            pending.push((key, pm));
+        }
+    }
+
+    for (i, trace) in traces.iter().enumerate() {
+        if let Some(pm) = try_trace_movement(trace, i) {
+            let key = trace_sort_triple(i, traces, &raw.logs, &sub_min, &sub_max, global_max_log);
+            pending.push((key, pm));
+        }
+    }
+
+    pending.sort_by(|(a, _), (b, _)| a.cmp(b));
+
+    fn finish_movement(
+        tx_hash_bytes: &[u8; 32],
+        execution_index: u32,
+        pm: PendingMovement,
+        traces: &[RawTrace],
+    ) -> Movement {
+        let wire = encode_asset_wire(&pm.asset);
+        let log_ix = pm.log_index.unwrap_or(MOVEMENT_ID_ABSENT);
+        let path_wire = trace_path_wire(&pm.trace_path_for_id);
+        let movement_id = hash::movement_id(
+            tx_hash_bytes,
+            pm.origin.to_u8(),
+            log_ix,
+            &path_wire,
+            pm.from,
+            pm.to,
+            &wire,
+            pm.amount,
+        );
+        let execution_caller = match pm.host_trace_index {
+            Some(i) => traces
+                .get(i)
+                .map(|t| t.from)
+                .unwrap_or(Address::ZERO),
+            None => match pm.origin {
+                MovementOrigin::TxValue => pm.from,
+                MovementOrigin::Erc20TransferLog
+                | MovementOrigin::Erc721TransferLog
+                | MovementOrigin::Erc1155TransferLog => Address::ZERO,
+                MovementOrigin::TraceCall | MovementOrigin::BlockReward => pm.from,
+            },
+        };
+        Movement {
+            movement_id,
+            from: pm.from,
+            to: pm.to,
+            asset: pm.asset,
+            amount: pm.amount,
+            execution_index,
+            execution_caller,
+            call_depth: pm.call_depth,
+            origin: pm.origin,
+            log_index: pm.log_index,
+            trace_raw_index: pm.trace_raw_index,
+            movement_source: MovementSource::from(pm.origin),
+            host_trace_depth: pm.call_depth as u32,
+        }
+    }
+
+    let cap = tx_value.is_some() as usize + pending.len();
+    let mut movements: Vec<Movement> = Vec::with_capacity(cap);
+    let mut next_ex: u32 = 0;
+    if let Some(pm) = tx_value {
+        movements.push(finish_movement(&tx_hash_bytes, next_ex, pm, traces));
+        next_ex += 1;
+    }
+    for (_, pm) in pending {
+        movements.push(finish_movement(&tx_hash_bytes, next_ex, pm, traces));
+        next_ex += 1;
+    }
+
+    if dump_execution_streams_enabled() {
+        dump_execution_streams(raw, &movements);
+    }
+    movements
+}
+
+#[cfg(test)]
+mod timeline_sort_tests {
+    use super::*;
+
+    fn addr_tail(b: u8) -> Address {
+        let mut raw = [0u8; 20];
+        raw[19] = b;
+        Address::from(raw)
+    }
+
+    fn trace_row(from: Address, to: Address, path: Vec<u32>) -> RawTrace {
+        RawTrace {
+            from,
+            to: Some(to),
+            value: U256::ZERO,
+            trace_address: path,
+            error: None,
+            trace_type: Some("call".to_string()),
+            call_type: Some("call".to_string()),
+            created_address: None,
+            author: None,
+            reward_type: None,
+            refund_address: None,
+            balance: None,
+        }
+    }
+
+    fn erc20_transfer_log(
+        token: Address,
+        from: Address,
+        to: Address,
+        amount: u128,
+        log_index: u32,
+    ) -> RawLog {
+        let mut t_from = [0u8; 32];
+        let mut t_to = [0u8; 32];
+        t_from[12..32].copy_from_slice(from.as_slice());
+        t_to[12..32].copy_from_slice(to.as_slice());
+        RawLog {
+            address: token,
+            topics: vec![ERC20_TOPIC0, t_from, t_to],
+            data: U256::from(amount).to_be_bytes::<32>().to_vec(),
+            log_index,
+        }
+    }
+
+    /// Two calls to the same token (kiz) on separate DFS branches must not both collapse
+    /// onto the deeper trace row.
+    ///
+    /// Without intermediate distinguishing logs between log_index 25 and 28, the two-pass
+    /// algorithm cannot tell which kiz call produced which log.  Both resolve to the
+    /// *shallowest* callee-kiz frame (traces[1], depth 1), which is the conservative-correct
+    /// answer — never deeper than the evidence supports.
+    ///
+    /// The invariant tested here: neither log is assigned to traces[5] (the deepest kiz
+    /// callee, depth 3) without any window evidence connecting it to either log.
+    #[test]
+    fn structural_hosts_no_depth_bias_without_intermediate_logs() {
+        let a = addr_tail(1);
+        let b = addr_tail(2);
+        let c = addr_tail(3);
+        let d = addr_tail(4);
+        let kiz = addr_tail(0x77);
+        let x = addr_tail(10);
+        let y = addr_tail(11);
+        let z = addr_tail(12);
+        let w = addr_tail(13);
+
+        // Call tree:
+        //   traces[0]: a→b  []
+        //     traces[1]: b→kiz  [0]          ← first kiz frame (depth 1)
+        //       traces[2]: kiz→x  [0,0]
+        //     traces[3]: a→c  [1]
+        //       traces[4]: c→d  [1,0]
+        //         traces[5]: d→kiz  [1,0,0]  ← second kiz frame (depth 3)
+        let traces = vec![
+            trace_row(a, b, vec![]),
+            trace_row(b, kiz, vec![0]),
+            trace_row(kiz, x, vec![0, 0]),
+            trace_row(a, c, vec![1]),
+            trace_row(c, d, vec![1, 0]),
+            trace_row(d, kiz, vec![1, 0, 0]),
+        ];
+
+        // No intermediate logs between indices 25 and 28 — branches are indistinguishable.
+        let logs = vec![
+            erc20_transfer_log(kiz, x, y, 100, 25),
+            erc20_transfer_log(kiz, z, w, 200, 28),
+        ];
+
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+
+        // Both logs should land on the SHALLOWEST callee-kiz trace (index 1, depth 1).
+        // Assigning to traces[5] without window evidence would be the depth-bias bug.
+        assert_eq!(hosts[0], Some(1), "log[0] must map to shallowest kiz callee (traces[1])");
+        assert_eq!(hosts[1], Some(1), "log[1] must map to shallowest kiz callee (traces[1]), not traces[5]");
+        assert_ne!(hosts[0], Some(5), "must not depth-bias log[0] to the deeper branch");
+        assert_ne!(hosts[1], Some(5), "must not depth-bias log[1] to the deeper branch");
+    }
+
+    /// When an intermediate log from a contract exclusive to the second branch exists
+    /// between the two kiz logs, the windowed pass can correctly split them.
+    #[test]
+    fn structural_hosts_split_with_intermediate_discriminator() {
+        let a = addr_tail(1);
+        let b = addr_tail(2);
+        let c = addr_tail(3);
+        let d = addr_tail(4);
+        let kiz = addr_tail(0x77);
+        let router = addr_tail(0xAA); // contract only present in the second branch
+        let x = addr_tail(10);
+        let y = addr_tail(11);
+        let z = addr_tail(12);
+        let w = addr_tail(13);
+
+        // Call tree — second branch has an additional unique callee (router) before kiz:
+        //   traces[0]: a→b  []
+        //     traces[1]: b→kiz  [0]
+        //       traces[2]: kiz→x  [0,0]
+        //     traces[3]: a→c  [1]
+        //       traces[4]: c→d  [1,0]
+        //         traces[5]: d→router  [1,0,0]   ← unique to second branch
+        //           traces[6]: d→kiz  [1,0,0,0]  ← second kiz frame (depth 4)
+        let traces = vec![
+            trace_row(a, b, vec![]),
+            trace_row(b, kiz, vec![0]),
+            trace_row(kiz, x, vec![0, 0]),
+            trace_row(a, c, vec![1]),
+            trace_row(c, d, vec![1, 0]),
+            trace_row(d, router, vec![1, 0, 0]),
+            trace_row(d, kiz, vec![1, 0, 0, 0]),
+        ];
+
+        // Log at index 27 from `router` is exclusive to the second branch.
+        // This gives traces[5] a window that includes 27–28, which excludes log 25.
+        // Traces[1]'s window (seed: only log 25) will be [25,25], excluding log 28.
+        let logs = vec![
+            erc20_transfer_log(kiz, x, y, 100, 25),     // first branch
+            erc20_transfer_log(router, z, w, 50, 27),   // second-branch discriminator
+            erc20_transfer_log(kiz, z, w, 200, 28),     // second branch
+        ];
+
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+
+        // The router log goes exclusively to traces[5].
+        assert_eq!(hosts[1], Some(5), "router log must land in second-branch frame");
+
+        // With traces[5] owning log 27, its window is [27,27], anchoring traces[6] to [27,28]
+        // after ancestor propagation.  Traces[1]'s window is [25,25] (only log 25 seeded it).
+        // Pass-2: log 25 (in window [25,25] of traces[1]) → traces[1].
+        //         log 28 (in window of traces[6] but NOT in traces[1]) → traces[6].
+        assert_eq!(hosts[0], Some(1), "first kiz log must land in first-branch frame");
+        assert_eq!(hosts[2], Some(6), "second kiz log must land in second-branch frame");
+    }
+
+    #[test]
+    fn sort_triple_orders_trace_before_log_at_anchor_zero() {
+        assert!((0u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 0u32) < (0u32, PHASE_LOG, 0u32));
+    }
+
+    #[test]
+    fn sort_triple_interleaves_trace_log_at_nonzero_anchor() {
+        assert!((1u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 0u32) < (1u32, PHASE_LOG, 0u32));
+        assert!((1u32, PHASE_LOG, 0u32) < (2u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 1u32));
+    }
+
+    #[test]
+    fn trace_after_left_subtree_sorts_after_log_at_same_anchor() {
+        assert!((3u32, PHASE_LOG, 0u32) < (3u32, PHASE_TRACE_AFTER_LEFT_SUBTREE, 0u32));
+        assert!((3u32, PHASE_TRACE_AFTER_LEFT_SUBTREE, 0u32) < (4u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 1u32));
+    }
+}

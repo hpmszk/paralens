@@ -120,6 +120,7 @@ impl LayeredPriceResolver {
                         PriceSource::ChainlinkFeed,
                     ),
                     decimals: 18,
+                    decimals_assumed: false,
                 })
             }
 
@@ -228,5 +229,6 @@ fn unpriced_quote(asset: &AssetId, block_number: u64, block_timestamp: u64) -> P
         block_timestamp,
         snapshot_hash: build_snapshot_hash(asset, block_number, 0.0, PriceSource::None),
         decimals: 0,
+        decimals_assumed: false,
     }
 }

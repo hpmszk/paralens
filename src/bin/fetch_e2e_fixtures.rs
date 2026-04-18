@@ -306,7 +306,7 @@ async fn main() -> anyhow::Result<()> {
                 continue;
             }
 
-            let (_, _, _, transfers, _, _, semantic) =
+            let (_, _, _, transfers, _, _, semantic, _) =
                 paralens::run_with_semantic(raw.clone(), None);
             if transfers.is_empty() {
                 continue;

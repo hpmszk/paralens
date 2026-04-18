@@ -4,6 +4,7 @@ mod asset_sort;
 mod boundary;
 mod canonicalization;
 mod config;
+mod execution_timeline;
 mod flow;
 mod gas_accounting;
 mod hash;
@@ -12,7 +13,8 @@ mod primitives;
 mod reconstruction;
 mod transfer_graph;
 mod transfers;
-
+mod wrapped_parity;
+mod execution_cluster;
 #[cfg(test)]
 mod engine_tests;
 
@@ -27,7 +29,7 @@ pub use canonicalization::{
 pub use config::EngineConfig;
 pub use flow::{compute_flow_state, FlowEntry, FlowState};
 pub use gas_accounting::GasAccounting;
-pub use hash::{keccak256, movement_id};
+pub use hash::{keccak256, movement_id, movement_id_synthetic, MOVEMENT_ID_ABSENT};
 pub use outcome::ExecutionOutcome;
 pub use primitives::{
     classification_hash, detect_all, validate_primitive_deltas, Primitive, PrimitiveKind,
@@ -36,9 +38,15 @@ pub use primitives::{
 pub use asset_sort::AssetSortKey;
 pub use reconstruction::{
     reconstruct_movements, reconstruct_movements_attempted, AssetId, Movement, MovementOrigin,
+    MovementSource,
 };
-pub use transfer_graph::{ExecutionGraphMetadata, TransferEdge, TransferGraph};
+pub use transfer_graph::{ExecutionGraphMetadata, TransferGraph};
 pub use transfers::{movements_to_transfers, Transfer};
+pub use wrapped_parity::{
+    WrappedMapping, MAINNET_USDC, MAINNET_WETH, WRAPPED_PARITY,
+};
+
+// use crate::engine::execution_cluster::build_cluster;
 
 const TX_STATUS_SUCCESS: u8 = 1;
 
@@ -86,6 +94,7 @@ pub fn run_with_primitives(
     Vec<Primitive>,
 ) {
     let (outcome, gas, movements, transfers, flow) = run(raw, config);
+    crate::engine::execution_cluster::build_clusters::<Transfer>(&transfers);
     let graph = TransferGraph::build_from_transfers(&transfers);
     let components = graph.connected_components();
     let mut all_primitives = Vec::new();

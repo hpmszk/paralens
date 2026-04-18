@@ -28,6 +28,8 @@ fn count_flow(primitives: &[Primitive]) -> usize {
                 PrimitiveKind::Exchange
                     | PrimitiveKind::SingleAssetInflow
                     | PrimitiveKind::SingleAssetOutflow
+                    | PrimitiveKind::MultiAssetInflow
+                    | PrimitiveKind::MultiAssetOutflow
                     | PrimitiveKind::RoundTripSameAsset
             )
         })

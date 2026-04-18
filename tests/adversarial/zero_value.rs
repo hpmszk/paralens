@@ -4,7 +4,7 @@
 use super::helpers::{
     assert_total_delta_equals_primitive_delta, flow_and_primitives, transfer, tx_hash,
 };
-use paralens::engine::{movement_id, AssetId};
+use paralens::engine::{movement_id_synthetic, AssetId, MovementSource};
 use paralens::Transfer;
 
 #[test]
@@ -18,13 +18,17 @@ fn zero_value_transfer_in_flow_invariant_still_holds() {
     let transfers: Vec<Transfer> = vec![
         transfer(0, a, b, AssetId::Erc20(token), 100, &h),
         Transfer {
-            transfer_id: movement_id(&h, 1),
+            transfer_id: movement_id_synthetic(&h, 1),
             from: b,
             to: a,
             asset: AssetId::Erc20(token),
             amount: alloy_primitives::U256::ZERO,
             execution_index: 1,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         },
     ];
 

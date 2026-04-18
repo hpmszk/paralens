@@ -1,22 +1,53 @@
 use crate::pnl::derived::DerivedMetrics;
 use crate::pnl::types::TransactionPnL;
 use crate::SemanticClassification;
+use crate::SemanticStrategy;
 
 use super::alpha::{apply_opportunity_adjustment, compute_followability, compute_timing_edge};
-use super::types::{
-    CanonicalIntent, FlowPattern, PersonaClassification, ProtocolIdentity, ProtocolRoleEntry,
-    StrategyClass, TxScores,
-};
+use super::types::{ProtocolIdentity, ProtocolRoleEntry, TxScores};
+use crate::Intent;
 
 pub struct ScoringInput<'a> {
-    pub intent: CanonicalIntent,
-    pub flow_pattern: FlowPattern,
-    pub strategy_class: StrategyClass,
-    pub persona: &'a PersonaClassification,
+    pub intent: Intent,
     pub semantic: &'a SemanticClassification,
     pub derived: Option<&'a DerivedMetrics>,
     pub pnl: Option<&'a TransactionPnL>,
     pub protocol_roles: &'a [ProtocolRoleEntry],
+}
+
+/// Same shape as the old `capital_cycle` branch in `flow_classifier`.
+#[inline]
+pub fn semantic_capital_cycle(semantic: &SemanticClassification) -> bool {
+    semantic.economic_summary.capital_cycle
+}
+
+/// Composite flow: long route or SCORE v2 composite activation.
+#[inline]
+pub fn semantic_composite_flow(semantic: &SemanticClassification) -> bool {
+    semantic.economic_narrative.route.len() >= 3 || semantic.strategy_result.composite
+}
+
+/// Position-management bucket formerly from `strategy_classifier` (SCORE strategy + derived hops).
+#[inline]
+pub fn semantic_position_management_bucket(
+    semantic: &SemanticClassification,
+    derived: Option<&DerivedMetrics>,
+) -> bool {
+    if let Some(strategy) = semantic.semantic_strategy {
+        return !matches!(
+            strategy,
+            SemanticStrategy::OneSidedOutflow
+                | SemanticStrategy::SpotTrade
+                | SemanticStrategy::Wrap
+                | SemanticStrategy::Unwrap
+        );
+    }
+    if let Some(metrics) = derived {
+        if metrics.composite || metrics.hop_count >= 3 {
+            return true;
+        }
+    }
+    false
 }
 
 pub fn compute_scores(input: &ScoringInput<'_>) -> TxScores {
@@ -43,10 +74,11 @@ pub fn compute_scores(input: &ScoringInput<'_>) -> TxScores {
     {
         degraded_reasons.push("low_confidence_protocol_roles".to_string());
     }
-    for reason in &input.persona.degraded_reasons {
-        if !degraded_reasons.contains(reason) {
-            degraded_reasons.push(reason.clone());
-        }
+    if input.semantic.state_score_agreement == crate::LabelAgreement::Conflict {
+        degraded_reasons.push("state_score_conflict".to_string());
+    }
+    if input.semantic.economic_state_confidence < 0.5 {
+        degraded_reasons.push("low_economic_state_confidence".to_string());
     }
 
     let confidence_penalty = (degraded_reasons.len() as f64 * 0.08).clamp(0.0, 0.35);
@@ -55,7 +87,7 @@ pub fn compute_scores(input: &ScoringInput<'_>) -> TxScores {
     let raw_opportunity = score_raw_opportunity(input);
     let anomaly_base = score_anomaly(input);
 
-    let followability = compute_followability(input.persona);
+    let followability = compute_followability(input.semantic);
     let timing_edge = compute_timing_edge(input.protocol_roles);
     let adjusted_opportunity = apply_opportunity_adjustment(raw_opportunity, followability, timing_edge);
 
@@ -74,11 +106,14 @@ fn score_risk(input: &ScoringInput<'_>) -> f64 {
     if input.semantic.strategy_result.ambiguous {
         risk += 0.2;
     }
-    if matches!(input.intent, CanonicalIntent::Borrow | CanonicalIntent::PositionManage) {
+    if input.semantic.state_score_agreement == crate::LabelAgreement::Conflict {
+        risk += 0.15;
+    }
+    if matches!(input.intent, Intent::Borrow | Intent::ManagePosition) {
         risk += 0.15;
     }
     if let Some(pnl) = input.pnl {
-        if pnl.realized_pnl_usd < -1000.0 {
+        if pnl.strategy_net_after_costs_usd < -1000.0 {
             risk += 0.15;
         }
         if pnl.contains_new_debt {
@@ -92,15 +127,15 @@ fn score_risk(input: &ScoringInput<'_>) -> f64 {
 
 fn score_raw_opportunity(input: &ScoringInput<'_>) -> f64 {
     let mut opportunity = match input.intent {
-        CanonicalIntent::Extract => 0.70,
-        CanonicalIntent::Swap => 0.45,
-        CanonicalIntent::ProvideLiquidity | CanonicalIntent::WithdrawLiquidity => 0.40,
+        Intent::Extract => 0.70,
+        Intent::Swap => 0.45,
+        Intent::ProvideLiquidity | Intent::WithdrawLiquidity => 0.40,
         _ => 0.25,
     };
-    if matches!(input.strategy_class, StrategyClass::PositionManagement) {
+    if semantic_position_management_bucket(input.semantic, input.derived) {
         opportunity += 0.1;
     }
-    if matches!(input.flow_pattern, FlowPattern::RoundTrip) {
+    if semantic_capital_cycle(input.semantic) {
         opportunity += 0.1;
     }
     if let Some(derived) = input.derived {
@@ -115,7 +150,7 @@ fn score_raw_opportunity(input: &ScoringInput<'_>) -> f64 {
 
 fn score_anomaly(input: &ScoringInput<'_>) -> f64 {
     let mut anomaly = if input.semantic.decision_ambiguous { 0.45 } else { 0.20 };
-    if matches!(input.flow_pattern, FlowPattern::Composite) {
+    if semantic_composite_flow(input.semantic) {
         anomaly += 0.12;
     }
     if input.protocol_roles.iter().all(|role| role.confidence < 0.5) {
@@ -132,13 +167,12 @@ fn sigmoid(value: f64, steepness: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::decision::types::{CanonicalIntent, FlowPattern, PersonaClassification, StrategyClass, WalletPersona};
     use crate::{
-        CapitalModel, CapitalSourceKind, ClassificationConfidence, CompositeComplexity, CoreStrategy,
+        CapitalModel, CapitalSourceKind, ClassificationConfidence, CompositeComplexity,
         DebtLifecycle, EconomicMeta, EconomicNarrative, EconomicSummary, ExecutionGraphMetadata,
-        FundingStrategy, LiquidityInteraction, MarketInteraction, NarrativeSupplyEffect,
-        PrimitiveKind, SemanticClassification, StrategyClassification, StrategyDimensions,
-        StrategyResult, StructuralRegime, SupplyEffect, TopologyKind,
+        FundingStrategy, Intent, LiquidityInteraction, MarketInteraction, NarrativeSupplyEffect,
+        PrimitiveKind, StrategyClassification, StrategyDimensions, StrategyResult, StructuralRegime,
+        SupplyEffect, TopologyKind,
     };
     use alloy_primitives::Address;
 
@@ -146,6 +180,10 @@ mod tests {
         SemanticClassification {
             primitive: PrimitiveKind::SingleAssetOutflow,
             initiator: Address::ZERO,
+            effective_initiator: Address::ZERO,
+            user_boundary_address: Address::ZERO,
+            user_boundary_confidence: 1.0,
+            user_boundary_derivation: crate::semantic::UserBoundaryDerivationKind::SignerIsActor,
             semantic_strategy: None,
             structural_profile: StrategyClassification {
                 topology: TopologyKind::PureTransfer,
@@ -185,7 +223,6 @@ mod tests {
             economic_summary: EconomicSummary::default(),
             economic_narrative: EconomicNarrative {
                 strategy: StrategyDimensions {
-                    core_strategy: CoreStrategy::TransferOnly,
                     funding_strategy: FundingStrategy::None,
                     capital_model: CapitalModel {
                         borrowed_capital: false,
@@ -196,25 +233,26 @@ mod tests {
                 },
                 route: vec![],
                 profit: vec![],
+                liquidation_shaped: false,
             },
             block_miner: None,
+            intent: Intent::Transfer,
+            intent_confidence: 0.7,
+            label_source: crate::LabelSource::Scorer,
+            state_score_agreement: crate::LabelAgreement::Neither,
+            economic_state_strategy: None,
+            scorer_strategy: None,
+            economic_state_confidence: 0.0,
+            arbitration_reason_codes: vec![],
+            tx_roles: crate::TransactionRoles::fallback(Address::ZERO),
         }
     }
 
     #[test]
     fn scoring_contract_keeps_raw_and_adjusted_distinct() {
-        let persona = PersonaClassification {
-            persona: WalletPersona::SmartMoney,
-            confidence: 0.8,
-            degraded_mode: false,
-            degraded_reasons: vec![],
-        };
         let semantic = dummy_semantic();
         let input = ScoringInput {
-            intent: CanonicalIntent::Swap,
-            flow_pattern: FlowPattern::SwapFlow,
-            strategy_class: StrategyClass::SwapLike,
-            persona: &persona,
+            intent: Intent::Swap,
             semantic: &semantic,
             derived: None,
             pnl: None,
@@ -228,18 +266,9 @@ mod tests {
 
     #[test]
     fn scoring_marks_missing_inputs_as_degraded() {
-        let persona = PersonaClassification {
-            persona: WalletPersona::Retail,
-            confidence: 0.4,
-            degraded_mode: true,
-            degraded_reasons: vec!["missing_pnl".to_string()],
-        };
         let semantic = dummy_semantic();
         let input = ScoringInput {
-            intent: CanonicalIntent::Transfer,
-            flow_pattern: FlowPattern::SimpleTransfer,
-            strategy_class: StrategyClass::TransferLike,
-            persona: &persona,
+            intent: Intent::Transfer,
             semantic: &semantic,
             derived: None,
             pnl: None,

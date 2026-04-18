@@ -22,10 +22,10 @@ pub enum FundingStrategy {
 
 /// Capital source and closure (borrowed, external required, atomic closure).
 ///
-/// Together with `FundingStrategy` and `CoreStrategy`, this is the **funding/mechanism slice**
+/// Together with `FundingStrategy`, this is the **funding/mechanism slice**
 /// of the `(strategy, funding, outcome)` taxonomy:
 ///
-/// - `SemanticStrategy` / `CoreStrategy` → intent / structural strategy.
+/// - `SemanticStrategy` (L6 scorer) → intent / structural strategy.
 /// - `FundingStrategy` / `CapitalModel` / `EconomicMeta.capital_source` → how capital is
 ///   obtained and whether the tx closes atomically.
 /// - Outcome is handled separately in flow outcome (`stratergy_topology::OutcomeKind`) and
@@ -35,19 +35,6 @@ pub struct CapitalModel {
     pub borrowed_capital: bool,
     pub external_capital_required: bool,
     pub atomic_closure: bool,
-}
-
-/// Core economic strategy (independent of funding).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum CoreStrategy {
-    Arbitrage,
-    Swap,
-    Liquidation,
-    BorrowOnly,
-    RepayOnly,
-    TransferOnly,
-    MultiHopTrade,
-    Unknown,
 }
 
 /// Supply effect from L4 Mint/Burn primitives (Layer 6A enum).
@@ -62,7 +49,6 @@ pub enum NarrativeSupplyEffect {
 /// Multi-dimensional strategy: each dimension computed independently.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StrategyDimensions {
-    pub core_strategy: CoreStrategy,
     pub funding_strategy: FundingStrategy,
     pub capital_model: CapitalModel,
     pub supply_effect: NarrativeSupplyEffect,
@@ -88,4 +74,6 @@ pub struct EconomicNarrative {
     pub strategy: StrategyDimensions,
     pub route: Vec<RouteStep>,
     pub profit: Vec<ProfitSummary>,
+    /// True when flow/route shape matches liquidation-style narrative (burn-from-other + initiator profit).
+    pub liquidation_shaped: bool,
 }

@@ -9,6 +9,7 @@ use alloy_primitives::Address;
 use crate::engine::{AssetId, AssetSortKey, FlowState, PrimitiveKind, Transfer};
 
 use super::economic::{capital_cycle, cycle_assets, EconomicContext};
+use super::signals::is_protocol_fee_candidate;
 use super::types::{CounterpartyRole, EconomicSummary, SemanticStrategy};
 
 /// Build economic summary from flow, economic context, strategy, and optional transfers.
@@ -89,6 +90,8 @@ fn infer_counterparty_roles(
 
         let role = if proposer_native_in {
             CounterpartyRole::BlockProposer
+        } else if is_protocol_fee_candidate(flow, ctx.primitives, addr) {
+            CounterpartyRole::ProtocolFee
         } else if token_contract_addrs.contains(&addr) {
             CounterpartyRole::TokenContract
         } else if !any_positive && !any_negative {

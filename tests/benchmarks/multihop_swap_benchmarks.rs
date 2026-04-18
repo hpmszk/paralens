@@ -29,13 +29,13 @@ fn multihop_swap_benchmark_regression() {
             Some(r) => r,
             None => continue,
         };
-        let (semantic, core, funding) = run_engine(raw);
+        let (semantic, shape, funding) = run_engine(raw);
         assert!(
-            expected.matches(semantic, core, &funding),
-            "tx {}: semantic={:?} core={:?} funding={}; expected multihop_swap",
+            expected.matches(semantic, &shape, &funding),
+            "tx {}: semantic={:?} narrative_shape={} funding={}; expected multihop_swap",
             hash,
             semantic,
-            core,
+            shape,
             funding
         );
     }

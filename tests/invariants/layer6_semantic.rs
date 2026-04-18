@@ -5,9 +5,7 @@
 
 use super::{addr, default_tx_hash, flow_and_primitives, transfer};
 use paralens::engine::AssetId;
-use paralens::semantic::{
-    build_economic_context, classify_semantic, infer_strategy_from_economic, SemanticStrategy,
-};
+use paralens::semantic::{classify_semantic, SemanticStrategy};
 use paralens::StructuralRegime;
 
 #[test]
@@ -24,11 +22,10 @@ fn spot_trade_single_exchange_no_mint_burn() {
     ];
 
     let (flow, primitives) = flow_and_primitives(&transfers);
-    let economic_ctx = build_economic_context(&flow, &primitives, initiator, None);
-    let strategy = infer_strategy_from_economic(&economic_ctx);
+    let classification = classify_semantic(&flow, &primitives, initiator, Some(&transfers));
 
     assert_eq!(
-        strategy,
+        classification.semantic_strategy,
         Some(SemanticStrategy::SpotTrade),
         "Exactly one Exchange, no mint/burn, two assets => SpotTrade"
     );
