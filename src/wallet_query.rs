@@ -2,21 +2,23 @@
 //! and output the Transaction Intelligence API response as JSON.
 //!
 //! Usage:
-//!   wallet_query <tx_hash>              — print product API JSON (compact, tiered).
-//!   wallet_query --view debug <tx_hash> — print full debug API JSON (internal representation).
-//!   wallet_query --view analyst <tx_hash> — print full JSON + complete output field inventory.
-//!   wallet_query --view decision <tx_hash> — print decision-engine JSON (phase-1).
-//!   wallet_query --debug <tx_hash>      — print debug logs then product JSON.
+//!   wallet_query <tx_hash>                 — print decision JSON ([`paralens::DecisionResponse`], default).
+//!   wallet_query --view decision_v2 <hash> — same decision shape (explicit alias).
+//!   wallet_query --view analyst <tx_hash>  — print analytics JSON ([`paralens::AnalyticsResponse`]).
+//!   wallet_query --view evidence <tx_hash> — print evidence JSON ([`paralens::EvidenceResponse`]).
+//!   wallet_query --view debug <tx_hash>    — print full pipeline dump, then decision, analytics,
+//!                                            and evidence JSON (all views for debugging).
+//!   wallet_query --debug <tx_hash>         — print pipeline dump + decision JSON (default view).
 //!
 //! Requires `ENVIO_API_TOKEN`. Optional: `HYPERSYNC_URL`, `ETH_RPC_URL` (enables L7 PnL).
 
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    build_decision_view, build_product_response, build_response, classify_transaction,
-    fetch_asset_metadata_for_response, ingest,
+    build_decision_view_from_analysis, ingest, serialize_analytics, serialize_decision,
+    serialize_evidence,
     query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
-    DecisionCalibrationConfig, ExecutionOutcome, JsonProtocolRegistry, TxContext,
+    DecisionCalibrationConfig, EngineOutput, ExecutionOutcome, JsonProtocolRegistry, TxAnalysis,
 };
 use serde::Serialize;
 use std::path::Path;
@@ -41,6 +43,14 @@ fn elapsed_ms(start: Instant) -> u64 {
     start.elapsed().as_millis() as u64
 }
 
+fn print_json_section(title: &str, value: &impl Serialize) -> anyhow::Result<()> {
+    println!("{}", "=".repeat(80));
+    println!("=== {title} ===");
+    println!("{}", serde_json::to_string_pretty(value)?);
+    println!();
+    Ok(())
+}
+
 fn asset_display(asset: &AssetId) -> String {
     match asset {
         AssetId::NativeEth => "ETH".to_string(),
@@ -60,77 +70,6 @@ fn asset_display(asset: &AssetId) -> String {
 
 fn addr_display(addr: &alloy_primitives::Address) -> String {
     format!("0x{}", hex::encode(addr.as_slice()))
-}
-
-fn collect_json_field_paths(
-    value: &serde_json::Value,
-    prefix: &str,
-    out: &mut Vec<(String, String)>,
-) {
-    match value {
-        serde_json::Value::Object(map) => {
-            let mut keys: Vec<_> = map.keys().cloned().collect();
-            keys.sort();
-            for key in keys {
-                let path = if prefix.is_empty() {
-                    key.clone()
-                } else {
-                    format!("{prefix}.{key}")
-                };
-                if let Some(next) = map.get(&key) {
-                    collect_json_field_paths(next, &path, out);
-                }
-            }
-        }
-        serde_json::Value::Array(items) => {
-            let array_path = format!("{prefix}[*]");
-            if items.is_empty() {
-                out.push((array_path, "empty_array".to_string()));
-                return;
-            }
-            let first = &items[0];
-            match first {
-                serde_json::Value::Object(_) | serde_json::Value::Array(_) => {
-                    collect_json_field_paths(first, &array_path, out);
-                }
-                _ => {
-                    out.push((array_path, json_value_preview(first)));
-                }
-            }
-        }
-        _ => {
-            out.push((prefix.to_string(), json_value_preview(value)));
-        }
-    }
-}
-
-fn json_value_preview(v: &serde_json::Value) -> String {
-    match v {
-        serde_json::Value::Null => "null".to_string(),
-        serde_json::Value::Bool(b) => format!("bool({b})"),
-        serde_json::Value::Number(n) => format!("number({n})"),
-        serde_json::Value::String(s) => {
-            if s.len() > 80 {
-                format!("string({} chars)", s.len())
-            } else {
-                format!("string(\"{s}\")")
-            }
-        }
-        serde_json::Value::Array(a) => format!("array(len={})", a.len()),
-        serde_json::Value::Object(o) => format!("object(len={})", o.len()),
-    }
-}
-
-fn print_analyst_output_inventory(response_value: &serde_json::Value) {
-    let mut paths = Vec::new();
-    collect_json_field_paths(response_value, "", &mut paths);
-    paths.sort_by(|a, b| a.0.cmp(&b.0));
-
-    println!("\n{}\nANALYST OUTPUT INVENTORY", "=".repeat(80));
-    println!("total_paths={}", paths.len());
-    for (path, sample) in paths {
-        println!("  {path} => {sample}");
-    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -162,8 +101,8 @@ fn print_debug(
     println!("\nTransfers (L2): {}", transfers.len());
     for t in transfers {
         println!(
-            "  from={:?} to={:?} asset={:?} amount={}",
-            t.from, t.to, t.asset, t.amount
+            "  from={:?} to={:?} asset={:?} amount={} index={}" ,
+            t.from, t.to, t.asset, t.amount , t.execution_index
         );
     }
 
@@ -238,14 +177,42 @@ fn print_debug(
     } else {
         println!("  semantic_strategy: (none)");
     }
+    println!(
+        "  authority: source={:?} agreement={:?} state_confidence={:.3}",
+        semantic.label_source, semantic.state_score_agreement, semantic.economic_state_confidence
+    );
+    if !semantic.arbitration_reason_codes.is_empty() {
+        println!(
+            "  arbitration_reason_codes: {:?}",
+            semantic.arbitration_reason_codes
+        );
+    }
 
     let sr = &semantic.strategy_result;
     println!("\n  --- SCORE v2 Multi-Activation Engine ---");
     if let Some(ref primary) = sr.primary {
-        println!(
-            "  PRIMARY: {:?}  (score={}, threshold reached, activation_strength={})",
-            primary.strategy, primary.score, primary.activation_strength
-        );
+        let details = sr.all_scores.iter().find(|s| s.strategy == primary.strategy);
+        if let Some(s) = details {
+            let activation_state = if s.eligible {
+                "threshold reached"
+            } else {
+                "below threshold (fallback/override)"
+            };
+            println!(
+                "  PRIMARY: {:?}  (score={}, threshold={}, {}, activation_strength={}, gate={:?})",
+                primary.strategy,
+                primary.score,
+                s.threshold,
+                activation_state,
+                primary.activation_strength,
+                s.gate_decision
+            );
+        } else {
+            println!(
+                "  PRIMARY: {:?}  (score={}, activation_strength={})",
+                primary.strategy, primary.score, primary.activation_strength
+            );
+        }
     } else {
         println!("  PRIMARY: (none — no strategy reached threshold)");
     }
@@ -364,6 +331,7 @@ fn print_debug(
                 CounterpartyRole::TokenContract => "TokenContract",
                 CounterpartyRole::Transformer => "Transformer",
                 CounterpartyRole::BlockProposer => "BlockProposer",
+                CounterpartyRole::ProtocolFee => "ProtocolFee",
             };
             println!("    {} -> {}", addr_display(addr), role_str);
         }
@@ -383,7 +351,11 @@ fn print_debug(
 
     let en = &semantic.economic_narrative;
     println!("\nLayer 6 — Economic narrative:");
-    println!("  core_strategy: {:?}", en.strategy.core_strategy);
+    println!(
+        "  liquidation_shaped: {} profit_legs: {}",
+        en.liquidation_shaped,
+        en.profit.len()
+    );
     println!("  funding_strategy: {:?}", en.strategy.funding_strategy);
     println!(
         "  capital_model: borrowed_capital={} external_required={} atomic_closure={}",
@@ -418,7 +390,14 @@ fn print_debug(
             "  net_balance_change_usd: {:.6}",
             pnl.net_balance_change_usd
         );
-        println!("  realized_pnl_usd:       {:.6}", pnl.realized_pnl_usd);
+        println!(
+            "  strategy_net_after_costs_usd: {:.6}",
+            pnl.strategy_net_after_costs_usd
+        );
+        println!(
+            "  atomic_profit_usd:            {:?}",
+            pnl.atomic_profit_usd
+        );
         println!("  execution_pnl_usd:      {:.6}", pnl.execution_pnl_usd);
         println!("  unrealized_pnl_usd:     {:.6}", pnl.unrealized_pnl_usd);
         println!(
@@ -477,12 +456,13 @@ async fn main() -> anyhow::Result<()> {
             let next = args.get(i + 1).map(|s| s.as_str());
             // Backwards-compatible behavior:
             // - `--view debug <hash>` (explicit)
-            // - `--view product <hash>` (explicit)
             // - `--view analyst <hash>` (explicit)
-            // - `--view decision <hash>` (explicit)
+            // - `--view decision` / `decision_v2` / `product` <hash> (explicit)
+            // - `--view evidence <hash>` (explicit)
             // - `--view <hash>` (treat as debug view, old behavior people used)
             match next {
-                Some("debug") | Some("product") | Some("analyst") | Some("decision") => {
+                Some("debug") | Some("analyst") | Some("decision") | Some("decision_v2")
+                | Some("evidence") | Some("product") => {
                     view = next;
                     i += 2;
                 }
@@ -514,8 +494,10 @@ async fn main() -> anyhow::Result<()> {
     let tx_hash = tx_hash.unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
     let view_debug = matches!(view, Some("debug"));
     let view_analyst = matches!(view, Some("analyst"));
-    let view_decision = matches!(view, Some("decision"));
-    let view_product = !view_debug && !view_analyst && !view_decision; // default product
+    let view_decision = matches!(view, Some("decision") | Some("decision_v2"));
+    let view_evidence = matches!(view, Some("evidence"));
+    // `product` is kept as legacy alias for decision.
+    let view_default_or_product = view.is_none() || matches!(view, Some("product"));
 
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
@@ -568,6 +550,7 @@ async fn main() -> anyhow::Result<()> {
             return Ok(());
         }
     };
+    dbg!(&bundle);
     if timings_enabled {
         steps.push(TimingStep {
             name: "ingest_bundle_from_response".to_string(),
@@ -577,16 +560,15 @@ async fn main() -> anyhow::Result<()> {
 
     let t = Instant::now();
     let raw = ingest::raw_transaction_from_bundle(&bundle)?;
+    let raw_for_analysis = raw.clone();
     if timings_enabled {
         steps.push(TimingStep {
             name: "ingest_raw_transaction_from_bundle".to_string(),
             ms: elapsed_ms(t),
         });
     }
-    let is_contract_creation = raw.to.is_none();
     let block_number = raw.block_number;
     let bundle_block_number = bundle.block.number.as_ref().map(|n| u64::from(*n));
-    let block_timestamp: Option<u64> = None;
 
     let t = Instant::now();
     let labels_path = Path::new("labels.csv");
@@ -612,30 +594,49 @@ async fn main() -> anyhow::Result<()> {
         .filter(|u| u.starts_with("http://") || u.starts_with("https://"));
 
     let tx_action = paralens::detect_protocol_action(&raw);
-    let (outcome, gas, _movements, transfers, flow, primitives, semantic, pnl) =
+    let (outcome, gas, _movements, transfers, flow, primitives, semantic, class, pnl) =
         if let Some(ref rpc_url) = eth_rpc_url {
             let resolver = paralens::LayeredPriceResolver::new(rpc_url);
             let t0 = Instant::now();
-            let (o, g, m, t, f, p, s, pnl) = run_with_pnl(raw, None, &resolver).await;
+            let (o, g, m, t, f, p, s, c, pnl, _) =
+                run_with_pnl(raw, None, &resolver).await;
             if timings_enabled {
                 steps.push(TimingStep {
                     name: "run_with_pnl_L0_L7_compute".to_string(),
                     ms: elapsed_ms(t0),
                 });
             }
-            (o, g, m, t, f, p, s, Some(pnl))
+            (o, g, m, t, f, p, s, c, Some(pnl))
         } else {
             let t0 = Instant::now();
-            let (o, g, m, t, f, p, s) = run_with_semantic(raw, None);
+            let (o, g, m, t, f, p, s, c) = run_with_semantic(raw, None);
             if timings_enabled {
                 steps.push(TimingStep {
                     name: "run_with_semantic_L0_L6_compute".to_string(),
                     ms: elapsed_ms(t0),
                 });
             }
-            (o, g, m, t, f, p, s, None)
+            (o, g, m, t, f, p, s, c, None)
         };
-    let protocol_intel = paralens::ProtocolIntelligence::build(&flow, tx_action);
+    let l7 = pnl.as_ref().map(paralens::L7Hints::from);
+    let semantic = paralens::recompute_intent_with_context(
+        semantic,
+        Some(&registry as &dyn paralens::ProtocolRegistry),
+        &transfers,
+        &flow,
+        &primitives,
+        l7.as_ref(),
+    );
+    let analysis = TxAnalysis::assemble(
+        &raw_for_analysis,
+        &outcome,
+        &gas,
+        &class,
+        &semantic,
+        pnl.as_ref(),
+    );
+    let engine = EngineOutput::new(flow, transfers, primitives);
+    let protocol_intel = paralens::ProtocolIntelligence::build(&engine.flow, tx_action);
 
     let execution_quality = if let (Some(ref p), Some(ref rpc_url)) =
         (pnl.as_ref(), eth_rpc_url.as_ref())
@@ -644,13 +645,13 @@ async fn main() -> anyhow::Result<()> {
         let t = Instant::now();
         let q = paralens::compute_execution_quality_async(
             p,
-            &transfers,
+            &engine.transfers,
             semantic.initiator,
             Some(&registry as &dyn paralens::ProtocolRegistry),
             Some(&resolver),
             Some(&resolver),
             block_number,
-            &primitives,
+            &engine.primitives,
             &semantic,
         )
         .await;
@@ -665,53 +666,20 @@ async fn main() -> anyhow::Result<()> {
         None
     };
 
-    let t = Instant::now();
-    let class = classify_transaction(TxContext {
-        transfers: &transfers,
-        primitives: &primitives,
-        deltas: &flow,
-        is_contract_creation,
-    });
-    if timings_enabled {
-        steps.push(TimingStep {
-            name: "classify_transaction_L5".to_string(),
-            ms: elapsed_ms(t),
-        });
-    }
-
-    // Best-effort token metadata enrichment (Alchemy-backed when ETH_RPC_URL is set).
-    let t = Instant::now();
-    let asset_metadata_map = fetch_asset_metadata_for_response(
-        eth_rpc_url.as_deref(),
-        &transfers,
-        &flow,
-        &primitives,
-        &semantic,
-        pnl.as_ref(),
-    )
-    .await;
-    if timings_enabled {
-        steps.push(TimingStep {
-            name: "fetch_asset_metadata_for_response".to_string(),
-            ms: elapsed_ms(t),
-        });
-    }
-
-    if debug {
+    if debug || view_debug {
         let t = Instant::now();
         print_debug(
             &tx_hash,
             bundle_block_number,
             &outcome,
             &gas,
-            &transfers,
-            &flow,
-            &primitives,
+            &engine.transfers,
+            &engine.flow,
+            &engine.primitives,
             &semantic,
             &class,
             pnl.as_ref(),
         );
-        println!("\n{}\n--- API OUTPUT (JSON) ---\n", "=".repeat(80));
         if timings_enabled {
             steps.push(TimingStep {
                 name: "debug_print".to_string(),
@@ -720,85 +688,101 @@ async fn main() -> anyhow::Result<()> {
         }
     }
 
+    // Legacy: `--debug` with a single JSON view prints a separator before that JSON.
+    if debug && !view_debug {
+        println!("\n{}\n--- API OUTPUT (JSON) ---\n", "=".repeat(80));
+    }
+
     let reg_ref: &dyn paralens::ProtocolRegistry = &registry;
 
-    if view_product {
+    if view_debug {
         let t = Instant::now();
-        let product_response = build_product_response(
-            &tx_hash,
-            &outcome,
-            &gas,
-            &transfers,
-            &flow,
-            &primitives,
-            &semantic,
-            pnl.as_ref(),
-            &class,
-            block_number,
-            block_timestamp.or_else(|| pnl.as_ref().map(|p| p.block_timestamp)),
-            "ethereum",
-            Some(reg_ref),
-        )?;
-        println!("{}", serde_json::to_string_pretty(&product_response)?);
-        if timings_enabled {
-            steps.push(TimingStep {
-                name: "build_product_response_and_serialize".to_string(),
-                ms: elapsed_ms(t),
-            });
-        }
-    } else if view_decision {
-        let t = Instant::now();
-        let derived = pnl
-            .as_ref()
-            .map(|p| paralens::pnl::derived::compute_derived(p, &semantic, &gas, &outcome));
+        let derived = analysis.derived_metrics();
         let calibration = DecisionCalibrationConfig::from_env();
-        let decision_response = build_decision_view(
-            &semantic,
+        let decision_response = build_decision_view_from_analysis(
+            &analysis,
             derived.as_ref(),
-            pnl.as_ref(),
-            &flow,
-            &transfers,
-            &primitives,
             &protocol_intel,
             reg_ref,
             &calibration,
         );
-        println!("{}", serde_json::to_string_pretty(&decision_response)?);
+        let decision_json = serialize_decision(&analysis, &decision_response);
+        let analyst_json = serialize_analytics(
+            &analysis,
+            &engine,
+            &decision_response,
+            reg_ref,
+            execution_quality.as_ref(),
+        );
+        let evidence_json = serialize_evidence(&analysis, &engine, reg_ref);
+        print_json_section("DECISION (JSON)", &decision_json)?;
+        print_json_section("ANALYTICS (JSON)", &analyst_json)?;
+        print_json_section("EVIDENCE (JSON)", &evidence_json)?;
         if timings_enabled {
             steps.push(TimingStep {
-                name: "build_decision_view_and_serialize".to_string(),
+                name: "serialize_all_api_layers".to_string(),
+                ms: elapsed_ms(t),
+            });
+        }
+    } else if view_decision || view_default_or_product {
+        let t = Instant::now();
+        let derived = analysis.derived_metrics();
+        let calibration = DecisionCalibrationConfig::from_env();
+        let decision_response = build_decision_view_from_analysis(
+            &analysis,
+            derived.as_ref(),
+            &protocol_intel,
+            reg_ref,
+            &calibration,
+        );
+        let api_response = serialize_decision(&analysis, &decision_response);
+        println!("{}", serde_json::to_string_pretty(&api_response)?);
+        if timings_enabled {
+            steps.push(TimingStep {
+                name: "serialize_decision".to_string(),
+                ms: elapsed_ms(t),
+            });
+        }
+    } else if view_analyst {
+        let t = Instant::now();
+        let derived = analysis.derived_metrics();
+        let calibration = DecisionCalibrationConfig::from_env();
+        let decision_response = build_decision_view_from_analysis(
+            &analysis,
+            derived.as_ref(),
+            &protocol_intel,
+            reg_ref,
+            &calibration,
+        );
+        let analyst_response = serialize_analytics(
+            &analysis,
+            &engine,
+            &decision_response,
+            reg_ref,
+            execution_quality.as_ref(),
+        );
+        println!("{}", serde_json::to_string_pretty(&analyst_response)?);
+        if timings_enabled {
+            steps.push(TimingStep {
+                name: "serialize_analytics".to_string(),
+                ms: elapsed_ms(t),
+            });
+        }
+    } else if view_evidence {
+        let t = Instant::now();
+        let evidence_response = serialize_evidence(&analysis, &engine, reg_ref);
+        println!("{}", serde_json::to_string_pretty(&evidence_response)?);
+        if timings_enabled {
+            steps.push(TimingStep {
+                name: "serialize_evidence".to_string(),
                 ms: elapsed_ms(t),
             });
         }
     } else {
-        let t = Instant::now();
-        let response_json = build_response(
-            &tx_hash,
-            &outcome,
-            &gas,
-            &transfers,
-            &flow,
-            &primitives,
-            &semantic,
-            &class,
-            block_timestamp,
-            pnl.as_ref(),
-            block_number,
-            reg_ref,
-            execution_quality,
-            Some(&asset_metadata_map),
+        anyhow::bail!(
+            "unknown view {:?}. expected one of: decision, decision_v2, analyst, evidence, debug, product",
+            view
         );
-        println!("{}", serde_json::to_string_pretty(&response_json)?);
-        if view_analyst {
-            let response_value = serde_json::to_value(&response_json)?;
-            print_analyst_output_inventory(&response_value);
-        }
-        if timings_enabled {
-            steps.push(TimingStep {
-                name: "build_response_and_serialize".to_string(),
-                ms: elapsed_ms(t),
-            });
-        }
     }
 
     if timings_enabled {

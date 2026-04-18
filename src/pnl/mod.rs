@@ -12,7 +12,7 @@
 //!
 //! **Policy decision:** Use a **reference_price baseline** (Chainlink, TWAP, or previous-block mid)
 //! and compute **price improvement vs reference** for both arb profit attribution and execution
-//! quality. See roadmap Phase 3.
+//! quality.
 
 pub mod derived;
 pub mod execution_pricing;
@@ -44,9 +44,9 @@ use alloy_primitives::{I256, U256};
 
 use crate::engine::{AssetId, FlowState, GasAccounting, Primitive, PrimitiveKind, Transfer};
 use crate::semantic::{
-    CoreStrategy, CounterpartyRole, FundingStrategy, SemanticClassification, SemanticStrategy,
+    build_economic_context, narrative_fallback_hint_for_ctx, FundingStrategy, SemanticClassification,
+    SemanticStrategy,
 };
-
 /// Compute Layer 7 PnL for a single transaction.
 ///
 /// Inputs:
@@ -68,33 +68,43 @@ pub async fn compute_pnl(
     gas_accounting: &GasAccounting,
     price_provider: &dyn PriceProvider,
 ) -> TransactionPnL {
-    let initiator = semantic.initiator;
     // Narrative core strategy fallback:
     // when the classifier is low-confidence, `semantic.semantic_strategy` can be `None`.
     // For PnL we still want a concrete rule-set for cycle/arbitrage txs.
     let strategy: Option<SemanticStrategy> = match semantic.semantic_strategy {
         Some(s) => Some(s),
-        None => match semantic.economic_narrative.strategy.core_strategy {
-            CoreStrategy::Arbitrage => {
-                match semantic.economic_narrative.strategy.funding_strategy {
-                    FundingStrategy::FlashLoan { .. } => Some(SemanticStrategy::FlashLoanArbitrage),
-                    _ => Some(SemanticStrategy::Arbitrage),
-                }
-            }
-            CoreStrategy::Liquidation => {
-                match semantic.economic_narrative.strategy.funding_strategy {
-                    FundingStrategy::FlashLoan { .. } => {
-                        Some(SemanticStrategy::FlashLoanLiquidation)
+        None => {
+            let ctx = build_economic_context(
+                flow,
+                primitives,
+                semantic.tx_roles.scoring_actor,
+                semantic.block_miner,
+            );
+            let hint = narrative_fallback_hint_for_ctx(
+                &semantic.economic_narrative.route,
+                &ctx,
+                primitives,
+            );
+            match hint {
+                Some(SemanticStrategy::Arbitrage) => {
+                    match semantic.economic_narrative.strategy.funding_strategy {
+                        FundingStrategy::FlashLoan { .. } => {
+                            Some(SemanticStrategy::FlashLoanArbitrage)
+                        }
+                        _ => Some(SemanticStrategy::Arbitrage),
                     }
-                    _ => Some(SemanticStrategy::Liquidation),
                 }
+                Some(SemanticStrategy::Liquidation) => {
+                    match semantic.economic_narrative.strategy.funding_strategy {
+                        FundingStrategy::FlashLoan { .. } => {
+                            Some(SemanticStrategy::FlashLoanLiquidation)
+                        }
+                        _ => Some(SemanticStrategy::Liquidation),
+                    }
+                }
+                other => other,
             }
-            CoreStrategy::Swap | CoreStrategy::MultiHopTrade => Some(SemanticStrategy::SpotTrade),
-            CoreStrategy::BorrowOnly => Some(SemanticStrategy::Borrow),
-            CoreStrategy::RepayOnly => Some(SemanticStrategy::Repay),
-            CoreStrategy::TransferOnly => Some(SemanticStrategy::OneSidedOutflow),
-            CoreStrategy::Unknown => None,
-        },
+        }
     };
 
     // ---------------------------------------------------------------
@@ -141,20 +151,16 @@ pub async fn compute_pnl(
         .unwrap_or(false);
     let is_closed_cycle = semantic.execution_graph.has_cycle && is_same_asset_start_end;
 
-    // Decide which address we attribute the PnL to.
-    // For many MEV/arbitrage transactions, the EOA initiator only funds a bot
-    // contract; the contract is the actor that traverses the swap cycle.
-    let pnl_actor = if is_closed_cycle {
-        semantic
-            .economic_summary
-            .counterparty_roles
-            .iter()
-            .find(|(_, role)| *role == CounterpartyRole::Recipient)
-            .map(|(addr, _)| *addr)
-            .unwrap_or(initiator)
-    } else {
-        initiator
-    };
+    let pnl_actor = semantic.tx_roles.scoring_actor;
+    if pnl_actor != semantic.user_boundary_address
+        && semantic.economic_state_confidence >= 0.7
+    {
+        log::warn!(
+            "L7 attribution mismatch: semantic user_boundary={:?} pnl_actor={:?}",
+            semantic.user_boundary_address,
+            pnl_actor
+        );
+    }
 
     // ---------------------------------------------------------------
     // 3. Price each asset in pnl_actor net deltas (from flow).
@@ -183,6 +189,17 @@ pub async fn compute_pnl(
         let (price_used, usd_value, method, source, confidence, decimals) =
             match price_provider.price_at_block(asset, block_number).await {
                 Ok(q) => {
+                    // Hard sanity: discard obviously insane spot prices; treat as unpriced.
+                    if q.price_usd > 1_000_000.0 {
+                        (
+                            0.0,
+                            0.0,
+                            ValuationMethod::Unpriced,
+                            PriceSource::None,
+                            0.0,
+                            q.decimals,
+                        )
+                    } else {
                     let amt_f64 = i256_to_f64_decimals(net_amount, q.decimals);
                     let usd = amt_f64 * q.price_usd;
                     (
@@ -193,6 +210,7 @@ pub async fn compute_pnl(
                         q.confidence,
                         q.decimals,
                     )
+                    }
                 }
                 Err(e) => {
                     log::debug!("L7: pricing failed for {:?}: {e}", asset);
@@ -252,19 +270,25 @@ pub async fn compute_pnl(
     // ---------------------------------------------------------------
     // 6.5 Execution-space edge PnL + cycle capital basis.
     // ---------------------------------------------------------------
-    let (raw_execution_pnl_usd, execution_capital_deployed_usd) = compute_execution_edge_pnl(
-        pnl_actor,
-        primitives,
-        transfers,
-        block_number,
-        price_provider,
-    )
-    .await;
+    let (raw_execution_pnl_usd, execution_capital_deployed_usd) =
+        compute_execution_edge_pnl(pnl_actor, primitives, transfers, block_number, price_provider)
+            .await;
 
     // ---------------------------------------------------------------
     // 6. Net balance change in USD.
     // ---------------------------------------------------------------
     let net_balance_change_usd: f64 = per_asset_net.iter().map(|a| a.usd_value).sum();
+
+    // Trusted vs untrusted flow decomposition for downstream consumers.
+    let mut trusted_flow_usd = 0.0;
+    let mut untrusted_flow_usd = 0.0;
+    for a in &per_asset_net {
+        if a.confidence < 0.8 || a.usd_value.abs() > 1_000_000_000_000.0 {
+            untrusted_flow_usd += a.usd_value;
+        } else {
+            trusted_flow_usd += a.usd_value;
+        }
+    }
 
     // ---------------------------------------------------------------
     // 6.7 Cross-reference sanity: execution PnL must not diverge wildly
@@ -316,7 +340,8 @@ pub async fn compute_pnl(
         block_number,
         block_timestamp,
         net_balance_change_usd,
-        realized_pnl_usd: strategy_result.realized_pnl_usd,
+        strategy_net_after_costs_usd: strategy_result.strategy_net_after_costs_usd,
+        atomic_profit_usd: strategy_result.atomic_profit_usd,
         execution_pnl_usd,
         unrealized_pnl_usd: strategy_result.unrealized_pnl_usd,
         execution_capital_deployed_usd,
@@ -329,6 +354,9 @@ pub async fn compute_pnl(
         contains_new_debt: strategy_result.contains_new_debt,
         valuation_confidence,
         valuation_warnings,
+        net_flow_usd: net_balance_change_usd,
+        trusted_flow_usd,
+        untrusted_flow_usd,
     };
 
     // ---------------------------------------------------------------
@@ -479,7 +507,6 @@ async fn compute_execution_edge_pnl(
     price_provider: &dyn PriceProvider,
 ) -> (f64, f64) {
     use std::collections::HashMap;
-
     let mut price_cache: HashMap<AssetId, Option<(f64, u8, f64)>> = HashMap::new();
     let mut total_execution_pnl_usd: f64 = 0.0;
     let mut max_edge_input_usd: f64 = 0.0;
@@ -504,11 +531,9 @@ async fn compute_execution_edge_pnl(
                     I256::from_raw(transfer.amount);
             }
         }
-
         if per_asset_net.is_empty() {
             continue;
         }
-
         let mut edge_value_in_usd = 0.0;
         let mut edge_value_out_usd = 0.0;
         let mut has_low_confidence_asset = false;

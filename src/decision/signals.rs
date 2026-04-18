@@ -1,7 +1,6 @@
-use super::scoring::ScoringInput;
 use super::types::{DecisionSignal, RankedSignals, SignalKind, TxScores};
 
-pub fn rank_signals(input: &ScoringInput<'_>, scores: &TxScores) -> RankedSignals {
+pub fn rank_signals(scores: &TxScores) -> RankedSignals {
     let mut candidates = Vec::new();
 
     candidates.push(DecisionSignal {
@@ -26,14 +25,11 @@ pub fn rank_signals(input: &ScoringInput<'_>, scores: &TxScores) -> RankedSignal
         strength: scores.anomaly,
     });
 
-    if input.persona.degraded_mode {
+    if !scores.degraded_reasons.is_empty() {
         candidates.push(DecisionSignal {
             kind: SignalKind::Context,
             title: "Degraded Context".to_string(),
-            description: format!(
-                "Missing context: {}",
-                input.persona.degraded_reasons.join(", ")
-            ),
+            description: format!("Missing context: {}", scores.degraded_reasons.join(", ")),
             strength: 0.5,
         });
     }

@@ -8,6 +8,8 @@ use alloy_primitives::Address;
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
+pub use crate::engine::{WrappedMapping, WRAPPED_PARITY};
+
 // ---------------------------------------------------------------------------
 // Uniswap factories & init code hashes  (Ethereum mainnet)
 // ---------------------------------------------------------------------------
@@ -36,8 +38,8 @@ pub const CHAINLINK_ETH_USD: Address = address("0x5f4eC3Df9cbd43714FE2740f5E3616
 // Well-known tokens  (Ethereum mainnet)
 // ---------------------------------------------------------------------------
 
-pub const WETH: Address = address("0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2");
-pub const USDC: Address = address("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48");
+pub const WETH: Address = crate::engine::MAINNET_WETH;
+pub const USDC: Address = crate::engine::MAINNET_USDC;
 pub const USDT: Address = address("0xdAC17F958D2ee523a2206206994597C13D831ec7");
 pub const DAI: Address = address("0x6B175474E89094C44Da98b954EedeAC495271d0F");
 pub const LUSD: Address = address("0x5f98805A4E8be255a32880FDeC7F6728C6568bA0");
@@ -71,24 +73,6 @@ pub static LST_ETH: LazyLock<HashSet<Address>> = LazyLock::new(|| {
     .into_iter()
     .collect()
 });
-
-/// Wrapped-asset parity map: wrapped -> underlying `AssetId` equivalent.
-/// For pricing, these resolve to the underlying asset's price.
-pub static WRAPPED_PARITY: LazyLock<HashMap<Address, WrappedMapping>> = LazyLock::new(|| {
-    let mut m = HashMap::new();
-    m.insert(WETH, WrappedMapping::NativeEth);
-    // stETH treated as 1:1 ETH for MVP
-    m.insert(
-        address("0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"),
-        WrappedMapping::NativeEth,
-    );
-    m
-});
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum WrappedMapping {
-    NativeEth,
-}
 
 /// Known token decimals (avoids on-chain call for common tokens).
 /// Merges hardcoded well-known tokens with stablecoin decimals from JSON.

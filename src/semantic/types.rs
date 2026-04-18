@@ -3,16 +3,42 @@
 use std::collections::HashMap;
 
 use alloy_primitives::Address;
+use serde::Serialize;
 
 use crate::engine::{AssetId, ExecutionGraphMetadata, PrimitiveKind};
 use crate::stratergy_topology::StrategyClassification;
+
+/// Canonical user intent (coarse “what was this tx trying to do?”), computed once at L6.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Intent {
+    Transfer,
+    Swap,
+    Bridge,
+    ProvideLiquidity,
+    WithdrawLiquidity,
+    Borrow,
+    Repay,
+    ManagePosition,
+    Extract,
+    Unknown,
+}
+
+/// Optional Layer 7 facts that Layer 6 may use **without** importing [`crate::pnl::types::TransactionPnL`].
+///
+/// Built from PnL output at pipeline boundaries (`From<&TransactionPnL>` in the `pnl` crate).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct L7Hints {
+    /// Per-asset USD price (whole token) and decimals from L7 valuation (`price_used` / `decimals`).
+    pub asset_prices: HashMap<AssetId, (f64, u8)>,
+}
 
 /// Behavioral **strategy (intent)** axis inferred from primitive pattern + flow (Layer 6A).
 ///
 /// This is the user-facing “what was this transaction trying to do?” dimension in the
 /// `(strategy, funding, outcome)` model:
 ///
-/// - Strategy (intent): `SemanticStrategy` + `CoreStrategy` (from `narrative_types`) describe
+/// - Strategy (intent): `SemanticStrategy` (L6 scorer) + economic narrative (route/profit) describe
 ///   the behavioral and structural pattern (Arbitrage, Liquidation, FlashLoanArbitrage, etc.).
 /// - Funding (mechanism): `FundingStrategy` + `EconomicMeta.capital_source` describe how capital
 ///   was sourced (Flash, Own, Mixed) and whether it was borrowed.
@@ -22,7 +48,7 @@ use crate::stratergy_topology::StrategyClassification;
 /// This file owns only the **strategy/intent axis**; funding and outcome live in
 /// `semantic::narrative_types`, `semantic::EconomicMeta`, `stratergy_topology::OutcomeKind`,
 /// and L7/L8 PnL/derived types.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum SemanticStrategy {
     SpotTrade,
     LiquidityProvision,
@@ -50,6 +76,32 @@ impl std::fmt::Display for SemanticStrategy {
     }
 }
 
+/// How the economic actor boundary was inferred.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum UserBoundaryDerivationKind {
+    SignerIsActor,
+    DelegatedActor,
+    ConductorFallback,
+}
+
+/// Source of authority for final semantic strategy label.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum LabelSource {
+    Scorer,
+    EconomicState,
+    ScorerFallback,
+}
+
+/// Agreement status between scorer-derived and economic-state-derived labels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum LabelAgreement {
+    Match,
+    Conflict,
+    StateOnly,
+    ScorerOnly,
+    Neither,
+}
+
 /// Structural role of a counterparty address (no registry; from flow + mints/burns only).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CounterpartyRole {
@@ -65,6 +117,8 @@ pub enum CounterpartyRole {
     Transformer,
     /// Block proposer / fee recipient with positive native ETH inflow (e.g. MEV payment).
     BlockProposer,
+    /// Protocol / pool fee treasury: only inflow on swap-correlated assets, not an Exchange hub.
+    ProtocolFee,
 }
 
 // ---------------------------------------------------------------------------
@@ -77,6 +131,17 @@ pub enum CapitalSourceKind {
     Flash,
     Own,
     Mixed,
+}
+
+impl CapitalSourceKind {
+    /// Stable API / analytics snake_case label (not `Debug`).
+    pub const fn as_api_snake_case(self) -> &'static str {
+        match self {
+            Self::Flash => "flash",
+            Self::Own => "own",
+            Self::Mixed => "mixed",
+        }
+    }
 }
 
 /// Debt lifecycle within the transaction.
@@ -142,6 +207,14 @@ pub struct EconomicSummary {
 pub struct SemanticClassification {
     pub primitive: PrimitiveKind,
     pub initiator: Address,
+    /// Effective actor used by semantic scoring and invariants.
+    pub effective_initiator: Address,
+    /// User boundary actor used to attribute delegated routing behavior.
+    pub user_boundary_address: Address,
+    /// Confidence score for [`Self::user_boundary_address`] in [0, 1].
+    pub user_boundary_confidence: f64,
+    /// Derivation source for user boundary inference.
+    pub user_boundary_derivation: UserBoundaryDerivationKind,
     pub semantic_strategy: Option<SemanticStrategy>,
     /// Layer 5 structural profile used to gate scorer competition.
     pub structural_profile: StrategyClassification,
@@ -165,4 +238,22 @@ pub struct SemanticClassification {
     pub economic_narrative: super::narrative_types::EconomicNarrative,
     /// Block fee recipient when joined from HyperSync header (MEV / proposer attribution).
     pub block_miner: Option<Address>,
+    /// Final canonical intent (L6); not re-derived in decision/API.
+    pub intent: Intent,
+    /// Confidence for [`Self::intent`] in \[0, 1\], from scorer tier and ambiguity.
+    pub intent_confidence: f64,
+    /// Authority source for `semantic_strategy`.
+    pub label_source: LabelSource,
+    /// State/scorer agreement snapshot for observability.
+    pub state_score_agreement: LabelAgreement,
+    /// Economic-state candidate strategy (shadow/telemetry).
+    pub economic_state_strategy: Option<SemanticStrategy>,
+    /// Scorer candidate strategy before arbitration (shadow/telemetry).
+    pub scorer_strategy: Option<SemanticStrategy>,
+    /// Economic-state confidence used by arbitration.
+    pub economic_state_confidence: f64,
+    /// Machine-readable reasons describing arbitration/authority conflicts.
+    pub arbitration_reason_codes: Vec<String>,
+    /// Canonical actor attribution (roles, scoring actor, profit actor, fee sinks).
+    pub tx_roles: crate::actor::TransactionRoles,
 }

@@ -4,9 +4,8 @@ use alloy_primitives::{Address, U256};
 
 use crate::engine::{AssetId, FlowState, Primitive, Transfer};
 use crate::pnl::price::{constants as price_constants, stablecoin};
-use crate::pnl::types::TransactionPnL;
 use crate::registry::{ProtocolCategory, ProtocolInfo, ProtocolRegistry};
-use crate::semantic::{CounterpartyRole, SemanticClassification};
+use crate::semantic::{CounterpartyRole, L7Hints, SemanticClassification};
 
 use super::rules::detect_registry_intents;
 use super::{
@@ -109,15 +108,8 @@ fn transfer_category(
     }
 }
 
-fn price_map_from_pnl(pnl: Option<&TransactionPnL>) -> HashMap<AssetId, (f64, u8)> {
-    pnl.map(|p| {
-        p.per_asset_net
-            .iter()
-            .filter(|a| a.price_used > 0.0)
-            .map(|a| (a.asset, (a.price_used, a.decimals)))
-            .collect()
-    })
-    .unwrap_or_default()
+fn price_map_from_l7(l7: Option<&L7Hints>) -> HashMap<AssetId, (f64, u8)> {
+    l7.map(|h| h.asset_prices.clone()).unwrap_or_default()
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -128,13 +120,13 @@ pub fn compute_registry_intent(
     initiator: Address,
     primitives: &[Primitive],
     semantic: &SemanticClassification,
-    pnl: Option<&TransactionPnL>,
+    l7: Option<&L7Hints>,
 ) -> RegistryIntentOutput {
     let mut categories_hit: HashSet<ProtocolCategory> = HashSet::new();
     let mut category_flows: HashMap<ProtocolCategory, CategoryFlow> = HashMap::new();
     let mut address_flows: HashMap<Address, CategoryFlow> = HashMap::new();
 
-    let price_map = price_map_from_pnl(pnl);
+    let price_map = price_map_from_l7(l7);
     let roles = role_by_address(semantic);
 
     // 1) Address scan and value-aware category flows.

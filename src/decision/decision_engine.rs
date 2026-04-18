@@ -1,20 +1,17 @@
 use super::calibration::DecisionCalibrationConfig;
-use super::types::{
-    ActionType, CanonicalIntent, EconomicVerdict, FinalDecision, PersonaClassification, RankedSignals,
-    TxScores,
-};
+use super::types::{ActionType, EconomicVerdict, FinalDecision, RankedSignals, TxScores};
 
 pub fn derive_final_decision(
     scores: &TxScores,
     economic_verdict: &EconomicVerdict,
     signals: &RankedSignals,
-    persona: &PersonaClassification,
+    intent_confidence: f64,
     alpha_strength: f64,
-    _intent: CanonicalIntent,
     capital_deployed_usd: f64,
     calibration: &DecisionCalibrationConfig,
 ) -> FinalDecision {
     if !economic_verdict.has_edge
+        && economic_verdict.failure_mode != super::types::FailureMode::ValuationUncertain
         && scores.risk < calibration.risk_alert_threshold
         && scores.anomaly < 0.7
     {
@@ -49,6 +46,22 @@ pub fn derive_final_decision(
         };
     }
 
+    if !economic_verdict.has_edge
+        && economic_verdict.failure_mode == super::types::FailureMode::ValuationUncertain
+    {
+        return FinalDecision {
+            action: ActionType::Monitor,
+            confidence: apply_confidence_bounds(
+                0.52 * (1.0 - scores.confidence_penalty),
+                scores,
+                calibration,
+            ),
+            priority: 42,
+            reasoning: "Valuation incomplete; monitoring instead of suppressing as NoAlpha."
+                .to_string(),
+        };
+    }
+
     if economic_verdict.has_edge
         && scores.adjusted_opportunity >= calibration.monitor_opportunity_threshold
         && capital_deployed_usd >= 10_000.0
@@ -56,7 +69,7 @@ pub fn derive_final_decision(
         return FinalDecision {
             action: ActionType::Monitor,
             confidence: apply_confidence_bounds(
-                (0.6 * scores.adjusted_opportunity + 0.25 * alpha_strength + 0.15 * persona.confidence)
+                (0.6 * scores.adjusted_opportunity + 0.25 * alpha_strength + 0.15 * intent_confidence)
                     * (1.0 - scores.confidence_penalty),
                 scores,
                 calibration,

@@ -5,6 +5,8 @@
 mod burn;
 mod exchange;
 mod mint;
+mod multi_asset_inflow;
+mod multi_asset_outflow;
 mod round_trip_same_asset;
 mod single_asset_inflow;
 mod single_asset_outflow;
@@ -26,7 +28,8 @@ type PrimitiveDetectFn =
     fn(&FlowState, &[Transfer], &HashSet<usize>) -> Vec<Primitive>;
 
 /// Run all detectors in strict order: 1) Mint 2) Burn 3) Exchange 4) RoundTrip
-/// 5) SingleAssetInflow 6) SingleAssetOutflow 7) Unclassified. Order avoids classification ambiguity.
+/// 5) SingleAssetInflow 6) SingleAssetOutflow 7) MultiAssetInflow 8) MultiAssetOutflow 9) Unclassified.
+/// Order avoids classification ambiguity.
 /// When `config.external_boundary` is set, each primitive gets `involved_external_addresses`.
 static PRIMITIVE_DETECTORS: &[PrimitiveDetectFn] = &[
     mint::detect,
@@ -35,6 +38,8 @@ static PRIMITIVE_DETECTORS: &[PrimitiveDetectFn] = &[
     round_trip_same_asset::detect,
     single_asset_inflow::detect,
     single_asset_outflow::detect,
+    multi_asset_inflow::detect,
+    multi_asset_outflow::detect,
 ];
 
 pub fn detect_all(
@@ -241,9 +246,11 @@ fn primitive_kind_byte(k: &PrimitiveKind) -> u8 {
         Burn => 1,
         SingleAssetInflow => 2,
         SingleAssetOutflow => 3,
-        Exchange => 4,
-        RoundTripSameAsset => 5,
-        Unclassified => 6,
+        MultiAssetInflow => 4,
+        MultiAssetOutflow => 5,
+        Exchange => 6,
+        RoundTripSameAsset => 7,
+        Unclassified => 8,
     }
 }
 
@@ -297,9 +304,10 @@ mod tests {
     use alloy_primitives::{Address, B256, U256};
 
     use crate::engine::flow::compute_flow_state;
-    use crate::engine::hash::movement_id;
+    use crate::engine::hash::movement_id_synthetic;
     use crate::engine::reconstruction::AssetId;
     use crate::engine::transfers::Transfer;
+    use crate::engine::MovementSource;
 
     use super::{classification_hash, detect_all, validate_primitive_deltas, PrimitiveKind};
 
@@ -312,13 +320,17 @@ mod tests {
     fn transfer(ix: u32, from: Address, to: Address, asset: AssetId, amount: u128) -> Transfer {
         let h = B256::from([0u8; 32]);
         Transfer {
-            transfer_id: movement_id(&h.0, ix),
+            transfer_id: movement_id_synthetic(&h.0, ix),
             from,
             to,
             asset,
             amount: U256::from(amount),
             execution_index: ix,
             call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
         }
     }
 

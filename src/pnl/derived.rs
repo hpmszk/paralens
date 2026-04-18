@@ -6,8 +6,7 @@
 use crate::engine::{AssetId, ExecutionOutcome, GasAccounting};
 use crate::pnl::types::{ConfidenceTier, TransactionPnL};
 use crate::{
-    CompositeComplexity, CoreStrategy, FundingStrategy, SemanticClassification, SemanticStrategy,
-    StrategyResult,
+    CompositeComplexity, FundingStrategy, SemanticClassification, SemanticStrategy, StrategyResult,
 };
 use std::fmt;
 
@@ -120,6 +119,7 @@ fn format_asset_short(asset: &AssetId) -> String {
 
 /// Threshold: gas cost / capital_deployed above this ratio flags "High gas relative to capital".
 const GAS_VS_CAPITAL_RATIO_THRESHOLD: f64 = 0.5;
+const MIN_CAPITAL_USD: f64 = 0.01;
 
 /// Build risk_flags from data we have only (no "High Slippage" or "MEV Contest").
 fn build_risk_flags(
@@ -168,6 +168,16 @@ fn build_risk_flags(
         } else if w.starts_with("low_liquidity_token") {
             flags.push("Low liquidity token: at least one asset priced via low-confidence DEX source".to_string());
         }
+    }
+
+    if capital_deployed_usd < MIN_CAPITAL_USD {
+        flags.push("ROI undefined: zero or undefined capital basis".to_string());
+        if pnl.net_flow_usd.abs() > 1e-6 {
+            flags.push("Capital estimate: zero capital but non-zero net USD flow; treat ROI and sizing as low-confidence".to_string());
+        }
+    }
+    if pnl.valuation_confidence.score < 0.5 {
+        flags.push("ROI low confidence: insufficient valuation confidence".to_string());
     }
 
     flags
@@ -227,12 +237,23 @@ fn build_short_description(
         .map(|s| format!("{s}"))
         .unwrap_or_else(|| "Unknown".to_string());
 
-    let profit_line = if pnl.realized_pnl_usd > 0.0 {
-        format!("Net +${:.2}", pnl.realized_pnl_usd)
-    } else if pnl.realized_pnl_usd < 0.0 {
-        format!("Net ${:.2}", pnl.realized_pnl_usd)
+    let profit_line = if let Some(a) = pnl.atomic_profit_usd {
+        if a > 0.0 {
+            format!("Atomic profit +${:.2}", a)
+        } else if a < 0.0 {
+            format!("Atomic profit ${:.2}", a)
+        } else {
+            "Atomic profit $0.00".to_string()
+        }
     } else {
-        "Net $0.00".to_string()
+        let nbc = pnl.net_balance_change_usd;
+        if nbc > 0.0 {
+            format!("Net wallet +${:.2}", nbc)
+        } else if nbc < 0.0 {
+            format!("Net wallet ${:.2}", nbc)
+        } else {
+            "Net wallet $0.00".to_string()
+        }
     };
 
     if route_path.is_empty() {
@@ -269,15 +290,29 @@ pub fn compute_derived(
     let route = &narrative.route;
     let eg = &semantic.execution_graph;
 
-    // `TransactionPnL::realized_pnl_usd` is already net of gas and (when applicable)
-    // flash-loan fees. Do not subtract costs again here.
-    let net_pnl_after_gas_usd = pnl.realized_pnl_usd;
-    let profitable_after_gas = pnl.realized_pnl_usd > 0.0;
+    // Sanity: structural round-trip topology should generally align with a closed-cycle PnL view.
+    if matches!(
+        semantic.structural_profile.topology,
+        crate::TopologyKind::RoundTrip
+    ) && !pnl.is_closed_cycle
+    {
+        log::warn!(
+            "L8: topology=RoundTrip but pnl.is_closed_cycle=false; \
+             check execution graph vs PnL alignment for tx at block {}",
+            pnl.block_number
+        );
+    }
+
+    // `strategy_net_after_costs_usd` is already net of gas and (when applicable) flash-loan fees.
+    let net_pnl_after_gas_usd = pnl.strategy_net_after_costs_usd;
+    let profitable_after_gas = pnl
+        .atomic_profit_usd
+        .is_some_and(|a| a > 0.0);
 
     let total_cost_usd = pnl.gas_cost_usd + pnl.flash_loan_fees_usd;
-    let net_after_all_costs_usd = pnl.realized_pnl_usd;
+    let net_after_all_costs_usd = pnl.strategy_net_after_costs_usd;
 
-    let gross_profit = pnl.realized_pnl_usd.max(0.0);
+    let gross_profit = pnl.atomic_profit_usd.unwrap_or(0.0).max(0.0);
     let gas_efficiency_ratio = if pnl.gas_cost_usd > 0.0 {
         gross_profit / pnl.gas_cost_usd
     } else {
@@ -288,21 +323,38 @@ pub fn compute_derived(
         matches!(
             semantic.semantic_strategy,
             Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage)
-        ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Arbitrage)
+        ) || !narrative.profit.is_empty()
             || (eg.has_cycle && sr.ambiguous);
-    let uses_execution_capital = is_arbitrage_like && pnl.is_closed_cycle;
+
+    // Any closed-cycle route (round trips, aggregators, arbitrage) can have near-zero
+    // net balance change while still using substantial intra-tx capital. For such cases
+    // prefer execution-space capital over balance-space estimates.
+    let uses_execution_capital = pnl.is_closed_cycle;
 
     let balance_capital_deployed_usd: f64 = pnl
         .per_asset_net
         .iter()
         .map(|a| (-a.usd_value).max(0.0))
         .sum();
-    let capital_deployed_usd = if uses_execution_capital && pnl.execution_capital_deployed_usd > 0.0
+    let mut capital_deployed_usd =
+        if uses_execution_capital && pnl.execution_capital_deployed_usd > 0.0 {
+            pnl.execution_capital_deployed_usd
+        } else {
+            balance_capital_deployed_usd
+        };
+
+    // Clamp obviously insane capital figures when valuation confidence is low or none.
+    if capital_deployed_usd > 1_000_000_000.0
+        && matches!(
+            pnl.valuation_confidence.tier,
+            ConfidenceTier::Low | ConfidenceTier::None
+        )
     {
-        pnl.execution_capital_deployed_usd
-    } else {
-        balance_capital_deployed_usd
-    };
+        capital_deployed_usd = 0.0;
+    }
+    if capital_deployed_usd > 0.0 {
+        capital_deployed_usd = capital_deployed_usd.max(MIN_CAPITAL_USD);
+    }
 
     let is_flashloan_backed = matches!(
         narrative.strategy.funding_strategy,
@@ -313,7 +365,9 @@ pub fn compute_derived(
     // from net deltas is near-zero (flash amount nets out). ROI is mathematically undefined.
     let roi_decimal = if is_flashloan_backed {
         0.0
-    } else if capital_deployed_usd > 0.0 {
+    } else if capital_deployed_usd >= MIN_CAPITAL_USD
+        && pnl.valuation_confidence.score >= 0.5
+    {
         net_after_all_costs_usd / capital_deployed_usd
     } else {
         0.0
@@ -325,10 +379,10 @@ pub fn compute_derived(
         None
     };
 
-    // Classify based on "gross alpha before costs":
-    // gross_alpha = realized + gas + flash_fees
-    let gross_alpha_before_costs_usd =
-        pnl.realized_pnl_usd + pnl.gas_cost_usd + pnl.flash_loan_fees_usd;
+    // Reconstruct pre-fee/gas strategy base from L7 strategy net.
+    let gross_alpha_before_costs_usd = pnl.strategy_net_after_costs_usd
+        + pnl.gas_cost_usd
+        + pnl.flash_loan_fees_usd;
 
     let execution_result = if !outcome.is_success() {
         ExecutionResult::Loss
@@ -336,7 +390,7 @@ pub fn compute_derived(
         ExecutionResult::Profit
     } else if gross_alpha_before_costs_usd < -1e-9 {
         ExecutionResult::Loss
-    } else if pnl.realized_pnl_usd < -1e-9 {
+    } else if pnl.strategy_net_after_costs_usd < -1e-9 {
         ExecutionResult::GasLoss
     } else {
         ExecutionResult::Neutral
@@ -375,7 +429,7 @@ pub fn compute_derived(
         matches!(
             semantic.semantic_strategy,
             Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation)
-        ) || matches!(narrative.strategy.core_strategy, CoreStrategy::Liquidation);
+        ) || narrative.liquidation_shaped;
     let is_failed_attempt = (is_arbitrage_like || is_liquidation_like)
         && matches!(
             execution_result,
@@ -428,6 +482,10 @@ mod tests {
         SemanticClassification {
             primitive: PrimitiveKind::Exchange,
             initiator,
+            effective_initiator: initiator,
+            user_boundary_address: initiator,
+            user_boundary_confidence: 1.0,
+            user_boundary_derivation: crate::semantic::UserBoundaryDerivationKind::SignerIsActor,
             semantic_strategy: strategy,
             structural_profile: StrategyClassification {
                 topology: TopologyKind::MultiExchange,
@@ -477,7 +535,6 @@ mod tests {
             },
             economic_narrative: EconomicNarrative {
                 strategy: StrategyDimensions {
-                    core_strategy: CoreStrategy::Arbitrage,
                     funding_strategy: FundingStrategy::PreFunded,
                     capital_model: CapitalModel {
                         borrowed_capital: false,
@@ -494,18 +551,29 @@ mod tests {
                     asset: AssetId::NativeEth,
                     amount: I256::from_raw(U256::from(1u64)),
                 }],
+                liquidation_shaped: false,
             },
             block_miner: None,
+            intent: crate::Intent::Extract,
+            intent_confidence: 0.95,
+            label_source: crate::LabelSource::Scorer,
+            state_score_agreement: crate::LabelAgreement::Neither,
+            economic_state_strategy: None,
+            scorer_strategy: strategy,
+            economic_state_confidence: 0.0,
+            arbitration_reason_codes: vec![],
+            tx_roles: crate::TransactionRoles::fallback(initiator),
         }
     }
 
-    fn dummy_pnl(realized: f64, gas: f64) -> TransactionPnL {
+    fn dummy_pnl(strategy_net: f64, gas: f64) -> TransactionPnL {
         TransactionPnL {
             block_number: 0,
             block_timestamp: 0,
-            net_balance_change_usd: realized,
-            realized_pnl_usd: realized,
-            execution_pnl_usd: realized,
+            net_balance_change_usd: strategy_net,
+            strategy_net_after_costs_usd: strategy_net,
+            atomic_profit_usd: Some(strategy_net),
+            execution_pnl_usd: strategy_net,
             unrealized_pnl_usd: 0.0,
             execution_capital_deployed_usd: 0.0,
             is_closed_cycle: true,
@@ -523,12 +591,15 @@ mod tests {
                 net_amount: I256::ZERO,
                 decimals: 18,
                 price_used: 1.0,
-                usd_value: realized,
+                usd_value: strategy_net,
                 valuation_method: crate::pnl::types::ValuationMethod::DirectOracle,
                 price_source: crate::pnl::types::PriceSource::ChainlinkFeed,
                 confidence: 1.0,
             }],
             valuation_warnings: vec![],
+            net_flow_usd: strategy_net,
+            trusted_flow_usd: strategy_net,
+            untrusted_flow_usd: 0.0,
         }
     }
 
@@ -563,8 +634,8 @@ mod tests {
         let success = ExecutionOutcome::Success {
             gas_used: U256::ZERO,
         };
-        // `realized_pnl_usd` is already net-of-costs, so a pure gas burn
-        // should show up as realized ≈ -gas_cost_usd.
+        // `strategy_net_after_costs_usd` is net-of-costs, so a pure gas burn
+        // should show up as strategy_net ≈ -gas_cost_usd.
         let pnl = dummy_pnl(-5.0, 5.0);
         let d = compute_derived(&pnl, &semantic, &zero_gas(), &success);
         assert_eq!(d.execution_result, ExecutionResult::GasLoss);

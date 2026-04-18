@@ -1,47 +1,7 @@
 use alloy_primitives::Address;
 use serde::Serialize;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum CanonicalIntent {
-    Transfer,
-    Swap,
-    Bridge,
-    ProvideLiquidity,
-    WithdrawLiquidity,
-    Borrow,
-    Repay,
-    PositionManage,
-    Extract,
-    Unknown,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum FlowPattern {
-    SimpleTransfer,
-    SwapFlow,
-    RoundTrip,
-    Composite,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum StrategyClass {
-    TransferLike,
-    SwapLike,
-    PositionManagement,
-    Unknown,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum WalletPersona {
-    Retail,
-    SmartMoney,
-    Whale,
-    Bot,
-}
+use crate::Intent;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -73,14 +33,6 @@ pub struct ProtocolRoleEntry {
     pub role: ProtocolRole,
     pub confidence: f64,
     pub evidence: Vec<String>,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct PersonaClassification {
-    pub persona: WalletPersona,
-    pub confidence: f64,
-    pub degraded_mode: bool,
-    pub degraded_reasons: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -174,7 +126,6 @@ pub enum EdgeClass {
 pub enum FailureMode {
     None,
     GasLoss,
-    SlippageBleed,
     ValuationUncertain,
     NoAlpha,
 }
@@ -190,10 +141,7 @@ pub struct EconomicVerdict {
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct TxDecisionView {
-    pub intent: CanonicalIntent,
-    pub flow_pattern: FlowPattern,
-    pub strategy_class: StrategyClass,
-    pub persona: PersonaClassification,
+    pub intent: Intent,
     pub protocol_roles: Vec<ProtocolRoleEntry>,
     pub scores: TxScores,
     pub alpha_strength: f64,
@@ -212,8 +160,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn canonical_intent_serializes_snake_case() {
-        let json = serde_json::to_string(&CanonicalIntent::ProvideLiquidity).unwrap();
+    fn intent_serializes_snake_case() {
+        let json = serde_json::to_string(&Intent::ProvideLiquidity).unwrap();
         assert_eq!(json, "\"provide_liquidity\"");
     }
 

@@ -1,16 +1,20 @@
-use ahash::AHashMap;
 use alloy_primitives::{Address, I256, U256};
-use paralens::engine::{AssetId, ExecutionOutcome, FlowState, Primitive, Transfer};
+use paralens::engine::{AssetId, ExecutionOutcome};
 use paralens::pnl::derived::compute_derived;
 use paralens::pnl::types::{AssetPnL, PriceSource, TransactionPnL, ValuationConfidence, ValuationMethod};
 use paralens::registry::{ProtocolCategory, ProtocolId, ProtocolInfo, ProtocolRegistry};
 use paralens::{
     build_decision_view, CapitalModel, CapitalSourceKind, ClassificationConfidence, CompositeComplexity,
-    CoreStrategy, DebtLifecycle, DecisionCalibrationConfig, EconomicMeta, EconomicNarrative,
+    DebtLifecycle, DecisionCalibrationConfig, EconomicMeta, EconomicNarrative,
     EconomicSummary, ExecutionGraphMetadata, FundingStrategy, GasAccounting, LiquidityInteraction,
     MarketInteraction, NarrativeSupplyEffect, PrimitiveKind, ProtocolIntelligence, SemanticClassification,
     StrategyClassification, StrategyDimensions, StrategyResult, StructuralRegime, SupplyEffect, TopologyKind,
+    TransactionClass,
 };
+
+fn tx_class_economic(semantic: &SemanticClassification) -> TransactionClass {
+    TransactionClass::EconomicStrategy(semantic.structural_profile.clone())
+}
 
 struct FixtureRegistry {
     by_address: std::collections::HashMap<Address, ProtocolInfo>,
@@ -40,10 +44,39 @@ impl ProtocolRegistry for FixtureRegistry {
     }
 }
 
+fn dummy_intent_from_strategy(strategy: Option<paralens::SemanticStrategy>) -> (paralens::Intent, f64) {
+    use paralens::SemanticStrategy;
+    match strategy {
+        None => (paralens::Intent::Unknown, 0.7),
+        Some(SemanticStrategy::Arbitrage | SemanticStrategy::FlashLoanArbitrage) => {
+            (paralens::Intent::Extract, 0.95)
+        }
+        Some(SemanticStrategy::Liquidation | SemanticStrategy::FlashLoanLiquidation) => {
+            (paralens::Intent::Extract, 0.95)
+        }
+        Some(SemanticStrategy::FlashLoanLeverage | SemanticStrategy::LeverageLoop) => {
+            (paralens::Intent::ManagePosition, 0.95)
+        }
+        Some(SemanticStrategy::SpotTrade | SemanticStrategy::Wrap | SemanticStrategy::Unwrap) => {
+            (paralens::Intent::Swap, 0.95)
+        }
+        Some(SemanticStrategy::LiquidityProvision) => (paralens::Intent::ProvideLiquidity, 0.95),
+        Some(SemanticStrategy::LiquidityRemoval) => (paralens::Intent::WithdrawLiquidity, 0.95),
+        Some(SemanticStrategy::Borrow) => (paralens::Intent::Borrow, 0.95),
+        Some(SemanticStrategy::Repay) => (paralens::Intent::Repay, 0.95),
+        Some(SemanticStrategy::OneSidedOutflow) => (paralens::Intent::Transfer, 0.95),
+    }
+}
+
 fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClassification {
+    let (intent, intent_confidence) = dummy_intent_from_strategy(strategy);
     SemanticClassification {
         primitive: PrimitiveKind::SingleAssetOutflow,
         initiator: Address::from([0x11; 20]),
+        effective_initiator: Address::from([0x11; 20]),
+        user_boundary_address: Address::from([0x11; 20]),
+        user_boundary_confidence: 1.0,
+        user_boundary_derivation: paralens::UserBoundaryDerivationKind::SignerIsActor,
         semantic_strategy: strategy,
         structural_profile: StrategyClassification {
             topology: TopologyKind::PureTransfer,
@@ -83,7 +116,6 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
         economic_summary: EconomicSummary::default(),
         economic_narrative: EconomicNarrative {
             strategy: StrategyDimensions {
-                core_strategy: CoreStrategy::TransferOnly,
                 funding_strategy: FundingStrategy::None,
                 capital_model: CapitalModel {
                     borrowed_capital: false,
@@ -94,30 +126,29 @@ fn dummy_semantic(strategy: Option<paralens::SemanticStrategy>) -> SemanticClass
             },
             route: vec![],
             profit: vec![],
+            liquidation_shaped: false,
         },
         block_miner: None,
+        intent,
+        intent_confidence,
+        label_source: paralens::LabelSource::Scorer,
+        state_score_agreement: paralens::LabelAgreement::Neither,
+        economic_state_strategy: None,
+        scorer_strategy: strategy,
+        economic_state_confidence: 0.0,
+        arbitration_reason_codes: vec![],
+        tx_roles: paralens::TransactionRoles::fallback(Address::from([0x11; 20])),
     }
 }
 
-fn dummy_transfer(from: Address, to: Address, usd_amount: u64) -> Transfer {
-    Transfer {
-        transfer_id: 1,
-        from,
-        to,
-        asset: AssetId::NativeEth,
-        amount: U256::from(usd_amount) * U256::from(10u64).pow(U256::from(18u64)),
-        execution_index: 0,
-        call_depth: 0,
-    }
-}
-
-fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
+fn dummy_pnl(strategy_net: f64, capital_usd: f64) -> TransactionPnL {
     TransactionPnL {
         block_number: 0,
         block_timestamp: 0,
-        net_balance_change_usd: realized_pnl_usd,
-        realized_pnl_usd,
-        execution_pnl_usd: realized_pnl_usd,
+        net_balance_change_usd: strategy_net,
+        strategy_net_after_costs_usd: strategy_net,
+        atomic_profit_usd: None,
+        execution_pnl_usd: strategy_net,
         unrealized_pnl_usd: 0.0,
         execution_capital_deployed_usd: capital_usd,
         is_closed_cycle: true,
@@ -129,7 +160,7 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
             net_amount: I256::ZERO,
             decimals: 18,
             price_used: 2000.0,
-            usd_value: realized_pnl_usd,
+            usd_value: strategy_net,
             valuation_method: ValuationMethod::DirectOracle,
             price_source: PriceSource::ChainlinkFeed,
             confidence: 0.95,
@@ -138,14 +169,9 @@ fn dummy_pnl(realized_pnl_usd: f64, capital_usd: f64) -> TransactionPnL {
         contains_new_debt: false,
         valuation_confidence: ValuationConfidence::from_score(0.95),
         valuation_warnings: vec![],
-    }
-}
-
-fn empty_flow() -> FlowState {
-    FlowState {
-        per_address_asset: AHashMap::new(),
-        flow_hash: [0u8; 32],
-        conservation_warnings: vec![],
+        net_flow_usd: strategy_net,
+        trusted_flow_usd: strategy_net,
+        untrusted_flow_usd: 0.0,
     }
 }
 
@@ -165,7 +191,6 @@ fn decision_snapshot_matrix_is_stable() {
     let registry = FixtureRegistry::new(vec![(dex, ProtocolCategory::DexRouter, "Uniswap")]);
     let mut semantic = dummy_semantic(Some(paralens::SemanticStrategy::SpotTrade));
     semantic.structural_profile.topology = TopologyKind::SingleExchange;
-    semantic.economic_narrative.strategy.core_strategy = CoreStrategy::Swap;
 
     let pnl = dummy_pnl(120.0, 20_000.0);
     let derived = compute_derived(
@@ -177,12 +202,10 @@ fn decision_snapshot_matrix_is_stable() {
         },
     );
     let response = build_decision_view(
+        &tx_class_economic(&semantic),
         &semantic,
         Some(&derived),
         Some(&pnl),
-        &empty_flow(),
-        &[dummy_transfer(semantic.initiator, dex, 20_000)],
-        &Vec::<Primitive>::new(),
         &ProtocolIntelligence::default(),
         &registry,
         &DecisionCalibrationConfig::default(),
@@ -195,10 +218,10 @@ fn decision_snapshot_matrix_is_stable() {
         "identity": response.protocol_roles[0].identity,
     });
     let expected = serde_json::json!({
-        "action": "monitor",
+        "action": "ignore",
         "mode": "full_context",
-        "edge_class": "weak",
-        "has_edge": true,
+        "edge_class": "none",
+        "has_edge": false,
         "identity": "known",
     });
     assert_eq!(snapshot, expected);
