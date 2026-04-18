@@ -94,7 +94,7 @@ pub fn run_with_primitives(
     Vec<Primitive>,
 ) {
     let (outcome, gas, movements, transfers, flow) = run(raw, config);
-    crate::engine::execution_cluster::build_cluster(&transfers);
+    crate::engine::execution_cluster::build_clusters::<Transfer>(&transfers);
     let graph = TransferGraph::build_from_transfers(&transfers);
     let components = graph.connected_components();
     let mut all_primitives = Vec::new();
