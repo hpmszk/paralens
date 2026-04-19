@@ -53,6 +53,9 @@ pub fn generate_random_tx_pattern(
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         });
         ix += 1;
     }
@@ -73,6 +76,9 @@ pub fn generate_random_tx_pattern(
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         });
         ix += 1;
     }
@@ -95,6 +101,9 @@ pub fn generate_random_tx_pattern(
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         });
         ix += 1;
         transfers.push(Transfer {
@@ -109,6 +118,9 @@ pub fn generate_random_tx_pattern(
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         });
         ix += 1;
     }
@@ -130,6 +142,9 @@ pub fn generate_random_tx_pattern(
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         });
         ix += 1;
         transfers.push(Transfer {
@@ -144,6 +159,9 @@ pub fn generate_random_tx_pattern(
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         });
         ix += 1;
     }
@@ -165,6 +183,9 @@ pub fn generate_random_tx_pattern(
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         });
         ix += 1;
     }
@@ -193,5 +214,8 @@ pub fn random_transfer(rng: &mut StdRng, tx_hash: [u8; 32], ix: u32) -> Transfer
         trace_raw_index: None,
         movement_source: MovementSource::Trace,
         host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
     }
 }
