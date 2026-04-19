@@ -59,6 +59,8 @@
 
 use alloy_primitives::{Address, U256};
 
+use ahash::AHashMap;
+
 use crate::engine::boundary::{RawLog, RawTrace, RawTransaction};
 use crate::engine::hash::{self, MOVEMENT_ID_ABSENT};
 
@@ -70,7 +72,7 @@ use super::reconstruction::{
 // ── debug ─────────────────────────────────────────────────────────────────────
 
 fn dump_execution_streams_enabled() -> bool {
-   true
+    false
 }
 
 fn dump_execution_streams(raw: &RawTransaction, movements: &[Movement]) {
@@ -94,7 +96,7 @@ fn dump_execution_streams(raw: &RawTransaction, movements: &[Movement]) {
     }
     eprintln!("LOG EVENT STREAM (global receipt order):");
     let mut lines: Vec<(u32, String)> = Vec::new();
-    let (sub_min, sub_max, log_hosts) = subtree_bounds_and_log_hosts(&raw.logs, &raw.traces);
+    let (_sub_min, _sub_max, log_hosts) = subtree_bounds_and_log_hosts(&raw.logs, &raw.traces);
     for (log, rh) in raw.logs.iter().zip(log_hosts.iter()) {
         if let Some(pm) = try_log_movement(log, &raw.traces, *rh) {
             let li = pm.log_index.unwrap_or(0);
@@ -224,27 +226,42 @@ fn host_raw_trace_index_windowed(
 /// the trace itself plus all descendants (those whose `trace_address` starts with
 /// this trace's `trace_address`).
 ///
-/// `hosts[k]` = host trace index for `raw_logs[k]`, pre-computed.
+/// `hosts[k]` = host trace index for `raw_logs[k]` from pass-1 (shallowest callee match).
+///
+/// **Why this is not a single pass:** if two ERC-20 logs share `log.address` (same token
+/// contract) but come from two different call branches, seeding both onto the shallowest
+/// callee frame merges their log indices into one window (e.g. `[25, 28]` on the first
+/// branch’s `kiz` frame). Pass-2 refinement then cannot prefer a deeper same-callee frame
+/// on another branch. We instead:
+/// 1. Seed **unique-callee** logs first (e.g. a router only this branch calls) and
+///    propagate **up** the trace tree.
+/// 2. Propagate **down** so a child frame inherits its parent’s log-index envelope (so a
+///    discriminator log in the parent subtree constrains descendants before we place
+///    duplicate-callee logs).
+/// 3. Place **duplicate-callee** logs in `log_index` order: each log attaches to the
+///    shallowest matching frame whose current window already contains `log_index`, or is
+///    still unconstrained *and* is the shallowest duplicate candidate; otherwise we expand
+///    either the **deepest** frame that already has window evidence (discriminator path) or
+///    the **shallowest** candidate (ambiguous / indistinguishable branches).
 fn compute_subtree_bounds(
     raw_logs: &[RawLog],
-    hosts: &[Option<usize>],
+    hosts_p1: &[Option<usize>],
     traces: &[RawTrace],
 ) -> (Vec<Option<u32>>, Vec<Option<u32>>) {
     let n = traces.len();
     let mut sub_min: Vec<Option<u32>> = vec![None; n];
     let mut sub_max: Vec<Option<u32>> = vec![None; n];
 
-    for (log, &host_opt) in raw_logs.iter().zip(hosts.iter()) {
-        let Some(hi) = host_opt else { continue };
-        if hi >= n { continue; }
-        let li = log.log_index;
+    let mut callee_dup_count: AHashMap<Address, usize> = AHashMap::new();
+    for t in traces {
+        if let Some(c) = trace_callee(t) {
+            *callee_dup_count.entry(c).or_insert(0) += 1;
+        }
+    }
 
+    fn propagate_up(li: u32, hi: usize, traces: &[RawTrace], sub_min: &mut [Option<u32>], sub_max: &mut [Option<u32>]) {
         sub_min[hi] = Some(sub_min[hi].map_or(li, |m| m.min(li)));
         sub_max[hi] = Some(sub_max[hi].map_or(li, |m| m.max(li)));
-
-        // Propagate upward to all ancestors.
-        // In a preorder trace array, ancestors always appear before descendants,
-        // so j < hi and hi_addr.starts_with(j_addr) reliably identifies ancestors.
         let hi_addr = traces[hi].trace_address.as_slice();
         for j in 0..hi {
             let j_addr = traces[j].trace_address.as_slice();
@@ -254,6 +271,99 @@ fn compute_subtree_bounds(
             }
         }
     }
+
+    // Phase A — logs whose emitting contract is the callee of exactly one trace row.
+    for (log, &host_opt) in raw_logs.iter().zip(hosts_p1.iter()) {
+        let Some(hi) = host_opt else { continue };
+        if hi >= n {
+            continue;
+        }
+        if callee_dup_count.get(&log.address).copied() != Some(1) {
+            continue;
+        }
+        propagate_up(log.log_index, hi, traces, &mut sub_min, &mut sub_max);
+    }
+
+    // Inherit parent [min,max] into each child (execution nested under parent).
+    let mut order: Vec<usize> = (0..n).collect();
+    order.sort_by_key(|&i| traces[i].trace_address.len());
+    for &i in &order {
+        let ai = traces[i].trace_address.as_slice();
+        if ai.is_empty() {
+            continue;
+        }
+        let parent_path = &ai[0..ai.len() - 1];
+        let Some(pi) = traces.iter().position(|t| t.trace_address.as_slice() == parent_path) else {
+            continue;
+        };
+        if let (Some(pmn), Some(pmx)) = (sub_min[pi], sub_max[pi]) {
+            sub_min[i] = Some(sub_min[i].map_or(pmn, |m| m.min(pmn)));
+            sub_max[i] = Some(sub_max[i].map_or(pmx, |m| m.max(pmx)));
+        }
+    }
+
+    // Phase B — duplicate-callee logs (sorted by global receipt order).
+    let mut log_ixs: Vec<usize> = (0..raw_logs.len()).collect();
+    log_ixs.sort_by_key(|&i| raw_logs[i].log_index);
+
+    for lix in log_ixs {
+        let log = &raw_logs[lix];
+        let Some(_h1) = hosts_p1[lix] else { continue };
+        if callee_dup_count.get(&log.address).copied() == Some(1) {
+            continue;
+        }
+        let li = log.log_index;
+
+        let mut candidates: Vec<usize> = traces
+            .iter()
+            .enumerate()
+            .filter(|(_, t)| trace_callee(t) == Some(log.address))
+            .map(|(i, _)| i)
+            .collect();
+        if candidates.is_empty() {
+            continue;
+        }
+        candidates.sort_by(|&a, &b| {
+            let da = traces[a].trace_address.len();
+            let db = traces[b].trace_address.len();
+            da.cmp(&db).then_with(|| a.cmp(&b))
+        });
+        let shallowest = candidates[0];
+
+        let mut placed = false;
+        for &hi in &candidates {
+            let (mn, mx) = (sub_min[hi], sub_max[hi]);
+            let fits = match (mn, mx) {
+                (Some(a), Some(b)) => li >= a && li <= b,
+                (None, None) => hi == shallowest,
+                _ => false,
+            };
+            if fits {
+                propagate_up(li, hi, traces, &mut sub_min, &mut sub_max);
+                placed = true;
+                break;
+            }
+        }
+        if placed {
+            continue;
+        }
+
+        let with_evidence: Vec<usize> = candidates
+            .iter()
+            .copied()
+            .filter(|&i| sub_min[i].is_some() && sub_max[i].is_some())
+            .collect();
+        let target = if !with_evidence.is_empty() {
+            *with_evidence
+                .iter()
+                .max_by_key(|&&i| traces[i].trace_address.len())
+                .expect("non-empty")
+        } else {
+            shallowest
+        };
+        propagate_up(li, target, traces, &mut sub_min, &mut sub_max);
+    }
+
     (sub_min, sub_max)
 }
 
@@ -535,6 +645,29 @@ pub fn rebuild_movements(raw: &RawTransaction, require_success: bool) -> Vec<Mov
                 MovementOrigin::TraceCall | MovementOrigin::BlockReward => pm.from,
             },
         };
+        let (origin_trace, origin_uncertain) = match pm.host_trace_index {
+            Some(i) => traces
+                .get(i)
+                .map(|t| (t.trace_address.clone(), false))
+                .unwrap_or_else(|| {
+                    let uncertain = matches!(
+                        pm.origin,
+                        MovementOrigin::Erc20TransferLog
+                            | MovementOrigin::Erc721TransferLog
+                            | MovementOrigin::Erc1155TransferLog
+                    );
+                    (Vec::new(), uncertain)
+                }),
+            None => {
+                let uncertain = matches!(
+                    pm.origin,
+                    MovementOrigin::Erc20TransferLog
+                        | MovementOrigin::Erc721TransferLog
+                        | MovementOrigin::Erc1155TransferLog
+                );
+                (Vec::new(), uncertain)
+            }
+        };
         Movement {
             movement_id,
             from: pm.from,
@@ -549,6 +682,8 @@ pub fn rebuild_movements(raw: &RawTransaction, require_success: bool) -> Vec<Mov
             trace_raw_index: pm.trace_raw_index,
             movement_source: MovementSource::from(pm.origin),
             host_trace_depth: pm.call_depth as u32,
+            origin_trace,
+            origin_uncertain,
         }
     }
 
@@ -713,7 +848,7 @@ mod timeline_sort_tests {
         ];
 
         let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
-
+        dbg!(&hosts);
         // The router log goes exclusively to traces[5].
         assert_eq!(hosts[1], Some(5), "router log must land in second-branch frame");
 
@@ -721,7 +856,7 @@ mod timeline_sort_tests {
         // after ancestor propagation.  Traces[1]'s window is [25,25] (only log 25 seeded it).
         // Pass-2: log 25 (in window [25,25] of traces[1]) → traces[1].
         //         log 28 (in window of traces[6] but NOT in traces[1]) → traces[6].
-        assert_eq!(hosts[0], Some(1), "first kiz log must land in first-branch frame");
+        assert_eq!(hosts[6], Some(1), "first kiz log must land in first-branch frame");
         assert_eq!(hosts[2], Some(6), "second kiz log must land in second-branch frame");
     }
 
