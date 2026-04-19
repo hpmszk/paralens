@@ -962,6 +962,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             Transfer {
                 transfer_id: 2,
@@ -975,6 +978,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
         ];
         let prims = vec![Primitive::new(
@@ -1410,6 +1416,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             Transfer {
                 transfer_id: 3,
@@ -1423,6 +1432,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             Transfer {
                 transfer_id: 4,
@@ -1436,6 +1448,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
         ];
         let flow = make_flow(vec![]);
@@ -1519,8 +1534,8 @@ mod tests {
         let lender = addr(7);
         let token = AssetId::Erc20(addr(0xaa));
         let transfers = vec![
-            Transfer { transfer_id: 1, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 2, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
-            Transfer { transfer_id: 2, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 5, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
+            Transfer { transfer_id: 1, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 2, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0, execution_caller: alloy_primitives::Address::ZERO, origin_trace: vec![], origin_uncertain: false },
+            Transfer { transfer_id: 2, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 5, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0, execution_caller: alloy_primitives::Address::ZERO, origin_trace: vec![], origin_uncertain: false },
         ];
         let flow = make_flow(vec![
             ((lender, token), FlowEntry { gross_in: U256::from(1_001u64), gross_out: U256::from(1_000u64), net: I256::from_raw(U256::from(1u64)) }),
@@ -1535,8 +1550,8 @@ mod tests {
         let router = addr(7);
         let token = AssetId::Erc20(addr(0xaa));
         let transfers = vec![
-            Transfer { transfer_id: 1, from: router, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
-            Transfer { transfer_id: 2, from: user, to: router, asset: token, amount: U256::from(1_000u64), execution_index: 1, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
+            Transfer { transfer_id: 1, from: router, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0, execution_caller: alloy_primitives::Address::ZERO, origin_trace: vec![], origin_uncertain: false },
+            Transfer { transfer_id: 2, from: user, to: router, asset: token, amount: U256::from(1_000u64), execution_index: 1, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0, execution_caller: alloy_primitives::Address::ZERO, origin_trace: vec![], origin_uncertain: false },
         ];
         let flow = make_flow(vec![
             ((router, token), FlowEntry { gross_in: U256::from(1_000u64), gross_out: U256::from(1_000u64), net: I256::ZERO }),
@@ -1551,8 +1566,8 @@ mod tests {
         let lender = addr(7);
         let token = AssetId::Erc20(addr(0xaa));
         let transfers = vec![
-            Transfer { transfer_id: 1, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
-            Transfer { transfer_id: 2, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 5, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0 },
+            Transfer { transfer_id: 1, from: lender, to: user, asset: token, amount: U256::from(1_000u64), execution_index: 0, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0, execution_caller: alloy_primitives::Address::ZERO, origin_trace: vec![], origin_uncertain: false },
+            Transfer { transfer_id: 2, from: user, to: lender, asset: token, amount: U256::from(1_001u64), execution_index: 5, call_depth: 0, log_index: None, trace_raw_index: None, movement_source: MovementSource::Trace, host_trace_depth: 0, execution_caller: alloy_primitives::Address::ZERO, origin_trace: vec![], origin_uncertain: false },
         ];
         let flow = make_flow(vec![
             ((lender, token), FlowEntry { gross_in: U256::from(1_001u64), gross_out: U256::from(1_000u64), net: I256::from_raw(U256::from(1u64)) }),

@@ -1208,6 +1208,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 1,
@@ -1221,6 +1224,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
         ];
 
@@ -1297,6 +1303,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 1,
@@ -1310,6 +1319,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 2,
@@ -1323,6 +1335,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 3,
@@ -1336,6 +1351,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
         ];
 
@@ -1422,6 +1440,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 1,
@@ -1435,6 +1456,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 2,
@@ -1448,6 +1472,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 3,
@@ -1461,6 +1488,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
         ];
 
@@ -1537,6 +1567,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 1,
@@ -1550,6 +1583,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 2,
@@ -1563,6 +1599,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             crate::engine::Transfer {
                 transfer_id: 3,
@@ -1576,6 +1615,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: crate::engine::MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
         ];
 
