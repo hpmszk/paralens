@@ -18,7 +18,32 @@ pub struct Transfer {
     pub trace_raw_index: Option<u32>,
     pub movement_source: MovementSource,
     pub host_trace_depth: u32,
-    pub execution_caller:Address
+    pub execution_caller: Address,
+    /// Emitting frame's `trace_address` (V3 L1/L3).
+    pub origin_trace: Vec<u32>,
+    /// Host frame unknown — attachment and causal trace relation may be incomplete.
+    pub origin_uncertain: bool,
+}
+
+impl Default for Transfer {
+    fn default() -> Self {
+        Self {
+            transfer_id: 0,
+            from: Address::ZERO,
+            to: Address::ZERO,
+            asset: AssetId::NativeEth,
+            amount: U256::ZERO,
+            execution_index: 0,
+            call_depth: 0,
+            log_index: None,
+            trace_raw_index: None,
+            movement_source: MovementSource::Trace,
+            host_trace_depth: 0,
+            execution_caller: Address::ZERO,
+            origin_trace: Vec::new(),
+            origin_uncertain: false,
+        }
+    }
 }
 
 pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Transfer> {
@@ -39,7 +64,9 @@ pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Tran
             trace_raw_index: m.trace_raw_index,
             movement_source: m.movement_source,
             host_trace_depth: m.host_trace_depth,
-            execution_caller:m.execution_caller
+            execution_caller: m.execution_caller,
+            origin_trace: m.origin_trace.clone(),
+            origin_uncertain: m.origin_uncertain,
         })
         .collect()
 }

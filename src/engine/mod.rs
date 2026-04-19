@@ -15,6 +15,7 @@ mod transfer_graph;
 mod transfers;
 mod wrapped_parity;
 mod execution_cluster;
+mod causal_pipeline;
 #[cfg(test)]
 mod engine_tests;
 
@@ -42,6 +43,12 @@ pub use reconstruction::{
 };
 pub use transfer_graph::{ExecutionGraphMetadata, TransferGraph};
 pub use transfers::{movements_to_transfers, Transfer};
+pub use causal_pipeline::{
+    attach_transfer_to_frame, build_causal_edges, build_execution_tree, clusters_from_causal_edges,
+    run_causal_pipeline, are_sibling_frames, is_prefix, prune_traces_v3, traces_execution_related,
+    AttachmentMatchKind, CausalEdge, CausalPipelineReport, ExecutionTree, ExecutionTreeNode,
+    NormalizedCallType, NormalizedTransferView, TransferAttachment, CAUSAL_GRAPH_MAX_TRANSFERS,
+};
 pub use wrapped_parity::{
     WrappedMapping, MAINNET_USDC, MAINNET_WETH, WRAPPED_PARITY,
 };
@@ -77,6 +84,35 @@ pub fn run(
     let transfers = canonicalize_transfers(movements_to_transfers(&movements, raw.hash));
     let flow = compute_flow_state(&transfers);
     (outcome, gas, movements, transfers, flow)
+}
+
+/// Same as [`run`], plus V3 L1–L4 causal pipeline output (normalized view, execution tree, edges, clusters).
+pub fn run_with_causal_pipeline(
+    raw: RawTransaction,
+    _config: Option<&EngineConfig>,
+) -> (
+    ExecutionOutcome,
+    GasAccounting,
+    Vec<Movement>,
+    Vec<Transfer>,
+    FlowState,
+    CausalPipelineReport,
+) {
+    let outcome = if raw.status == TX_STATUS_SUCCESS {
+        ExecutionOutcome::Success {
+            gas_used: raw.gas_used,
+        }
+    } else {
+        ExecutionOutcome::Reverted {
+            gas_used: raw.gas_used,
+        }
+    };
+    let gas = GasAccounting::from_tx(raw.gas_used, raw.effective_gas_price, raw.base_fee);
+    let movements = canonicalize_movements(reconstruct_movements(&raw));
+    let transfers = canonicalize_transfers(movements_to_transfers(&movements, raw.hash));
+    let flow = compute_flow_state(&transfers);
+    let report = causal_pipeline::run_causal_pipeline(&raw, &transfers);
+    (outcome, gas, movements, transfers, flow, report)
 }
 
 /// Run the pipeline and Layer 4 primitive detection.

@@ -95,6 +95,10 @@ pub struct Movement {
     pub movement_source: MovementSource,
     /// Depth of the hosting trace row (`trace_address.len()`), or `0` for tx value / unanchored logs.
     pub host_trace_depth: u32,
+    /// Emitting frame's `trace_address` (V3 L1). Empty for top-level tx value or unanchored logs.
+    pub origin_trace: Vec<u32>,
+    /// True when the log could not be matched to a trace frame (proxy / indeterminate host).
+    pub origin_uncertain: bool,
 }
 
 pub(crate) const ERC20_TOPIC0: [u8; 32] = [
