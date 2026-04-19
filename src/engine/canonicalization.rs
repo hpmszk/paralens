@@ -148,6 +148,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             Transfer {
                 transfer_id: movement_id_synthetic(&h.0, 1),
@@ -161,6 +164,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
             Transfer {
                 transfer_id: movement_id_synthetic(&h.0, 0),
@@ -174,6 +180,9 @@ mod tests {
                 trace_raw_index: None,
                 movement_source: MovementSource::Trace,
                 host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
             },
         ];
         let out = canonicalize_transfers(t);
