@@ -32,6 +32,9 @@ pub fn transfer(
         trace_raw_index: None,
         movement_source: MovementSource::Trace,
         host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
     }
 }
 
