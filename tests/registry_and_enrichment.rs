@@ -196,6 +196,9 @@ fn balance_simulation_simple_outflow_then_inflow() {
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         },
         Transfer {
             transfer_id: movement_id_synthetic(&tx_hash, 1),
@@ -209,6 +212,9 @@ fn balance_simulation_simple_outflow_then_inflow() {
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         },
     ];
 
@@ -459,6 +465,9 @@ fn balance_simulation_no_initiator_flow() {
         trace_raw_index: None,
         movement_source: MovementSource::Trace,
         host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
     }];
 
     let car = simulate_peak_capital_at_risk(&pnl, &transfers, initiator);
@@ -643,6 +652,9 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         },
         Transfer {
             transfer_id: movement_id_synthetic(&tx_hash, 1),
@@ -656,6 +668,9 @@ fn registry_intent_detects_aggregator_routing_with_registry_meta() {
             trace_raw_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
+                execution_caller: alloy_primitives::Address::ZERO,
+                origin_trace: vec![],
+                origin_uncertain: false,
         },
     ];
 
