@@ -30,11 +30,12 @@ pub use tx_analysis::{EngineOutput, TxAnalysis, TxIdentity};
 
 pub use engine::{
     classification_hash, detect_all, raw_transaction_from_hypersync,
-    reconstruct_movements_attempted, run, run_with_primitives, validate_primitive_deltas,
-    AssetSortKey, BoundaryError, EngineConfig, ExecutionGraphMetadata, ExecutionOutcome, FlowEntry,
-    FlowState, GasAccounting, Movement, MovementSource, Primitive, PrimitiveKind, RawBlockMeta,
-    RawTransaction,
-    Transfer, TransferGraph, TransferRef,
+    reconstruct_movements_attempted, run, run_with_causal_pipeline, run_with_primitives,
+    validate_primitive_deltas,
+    AssetSortKey, AttachmentMatchKind, BoundaryError, CausalEdge, CausalPipelineReport, EngineConfig,
+    ExecutionGraphMetadata, ExecutionOutcome, FlowEntry, FlowState, GasAccounting, Movement,
+    MovementSource, NormalizedTransferView, Primitive, PrimitiveKind, RawBlockMeta, RawTransaction,
+    Transfer, TransferAttachment, TransferGraph, TransferRef,
 };
 pub use ingest::{
     bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response,
