@@ -83,7 +83,6 @@ pub fn build_clusters<T>(transfers: &[Transfer]) -> Vec<ExecutionCluster> {
     }
 
     clusters.sort_by_key(|c| c.execution_span.0);
-    dbg!(&clusters);
     clusters
 }
 
