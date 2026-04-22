@@ -160,12 +160,18 @@ fn trace_callee(t: &RawTrace) -> Option<Address> {
 /// This seeds `subtree_min/max` windows without the depth-bias that deepest-first
 /// assignment produces (where both logs from two separate same-token calls collapse
 /// onto the deepest callee, making the windows useless for refinement).
+/// Simply := Give the outermost call to this contract, if there are multiple give me the last one executed.
+/// i=2  → [1]        (depth 1)
+/// i=5  → [0,1]      (depth 2)
+/// i=7  → [1]        (depth 1)
+/// i=7 wins = result = index 7
 fn host_raw_trace_index_shallowest(log: &RawLog, traces: &[RawTrace]) -> Option<usize> {
     let mut best: Option<(usize, usize)> = None; // (trace_index, depth)
     for (i, t) in traces.iter().enumerate() {
         if trace_callee(t) != Some(log.address) {
             continue;
         }
+        dbg!(&t.trace_address,log.address);
         let depth = t.trace_address.len();
         let better = match best {
             None => true,
@@ -252,6 +258,8 @@ fn compute_subtree_bounds(
     let mut sub_min: Vec<Option<u32>> = vec![None; n];
     let mut sub_max: Vec<Option<u32>> = vec![None; n];
 
+    // how many traces calls the same contract address
+    // trace.to -> count
     let mut callee_dup_count: AHashMap<Address, usize> = AHashMap::new();
     for t in traces {
         if let Some(c) = trace_callee(t) {
@@ -347,21 +355,41 @@ fn compute_subtree_bounds(
         if placed {
             continue;
         }
+        // No candidate window contains `li`.
+        //
+        // Select the candidate whose window most recently *preceded* `li`:
+        // i.e. the candidate with the largest `sub_max` strictly less than `li`.
+        // In DFS execution order the branch whose last confirmed log-index is
+        // closest-but-before `li` is the one most likely still executing at
+        // that point.
+        //
+        // When two candidates share the same max, prefer the *deeper* one —
+        // it is more specific (e.g. a deeper kiz frame that inherited the same
+        // discriminator window from its parent is a better match than the
+        // shallow sibling-branch frame that also inherited it via the root).
+        //
+        // If no candidate has a preceding window (all windows start after `li`,
+        // or all are still unconstrained), fall back to the shallowest candidate
+        // — the conservative, never-too-deep assignment.
 
-        let with_evidence: Vec<usize> = candidates
+        let target = candidates
             .iter()
             .copied()
-            .filter(|&i| sub_min[i].is_some() && sub_max[i].is_some())
-            .collect();
-        let target = if !with_evidence.is_empty() {
-            *with_evidence
-                .iter()
-                .max_by_key(|&&i| traces[i].trace_address.len())
-                .expect("non-empty")
-        } else {
-            shallowest
-        };
+            .filter(|&i| sub_max[i].map_or(false, |mx| mx < li))
+            .max_by(|&a, &b| {
+                sub_max[a]
+                    .unwrap()
+                    .cmp(&sub_max[b].unwrap())
+                    .then_with(|| {
+                        traces[a]
+                            .trace_address
+                            .len()
+                            .cmp(&traces[b].trace_address.len())
+                    })
+            })
+            .unwrap_or(shallowest);
         propagate_up(li, target, traces, &mut sub_min, &mut sub_max);
+
     }
 
     (sub_min, sub_max)
@@ -388,7 +416,7 @@ fn subtree_bounds_and_log_hosts(
         .iter()
         .map(|log| host_raw_trace_index_shallowest(log, traces))
         .collect();
-
+    dbg!(&hosts_p1);
     let (sub_min, sub_max) = compute_subtree_bounds(raw_logs, &hosts_p1, traces);
 
     // Pass 2: windowed refinement → deeper, more specific assignment within each window.
@@ -568,6 +596,8 @@ pub fn rebuild_movements(raw: &RawTransaction, require_success: bool) -> Vec<Mov
     if require_success && raw.status != TX_STATUS_SUCCESS {
         return Vec::new();
     }
+    //what is raw giving ? what is raw.hash giving
+    // dbg!(&raw.hash,&raw.hash.0);
     let tx_hash_bytes: [u8; 32] = raw.hash.0;
     let traces = &raw.traces;
 
@@ -716,7 +746,7 @@ mod timeline_sort_tests {
     }
 
     fn trace_row(from: Address, to: Address, path: Vec<u32>) -> RawTrace {
-        RawTrace {
+       let trace =  RawTrace {
             from,
             to: Some(to),
             value: U256::ZERO,
@@ -729,7 +759,9 @@ mod timeline_sort_tests {
             reward_type: None,
             refund_address: None,
             balance: None,
-        }
+        };
+        dbg!(&trace);
+        trace
     }
 
     fn erc20_transfer_log(
@@ -743,12 +775,14 @@ mod timeline_sort_tests {
         let mut t_to = [0u8; 32];
         t_from[12..32].copy_from_slice(from.as_slice());
         t_to[12..32].copy_from_slice(to.as_slice());
-        RawLog {
+        let log = RawLog {
             address: token,
             topics: vec![ERC20_TOPIC0, t_from, t_to],
             data: U256::from(amount).to_be_bytes::<32>().to_vec(),
             log_index,
-        }
+        };
+        dbg!(&log);
+        log
     }
 
     /// Two calls to the same token (kiz) on separate DFS branches must not both collapse
@@ -777,9 +811,11 @@ mod timeline_sort_tests {
         //   traces[0]: a→b  []
         //     traces[1]: b→kiz  [0]          ← first kiz frame (depth 1)
         //       traces[2]: kiz→x  [0,0]
+        //           Transfer(kiz,x,y,100,25) 
         //     traces[3]: a→c  [1]
         //       traces[4]: c→d  [1,0]
         //         traces[5]: d→kiz  [1,0,0]  ← second kiz frame (depth 3)
+        //             Transfer(kiz,z,w,200,28)
         let traces = vec![
             trace_row(a, b, vec![]),
             trace_row(b, kiz, vec![0]),
@@ -823,11 +859,13 @@ mod timeline_sort_tests {
         // Call tree — second branch has an additional unique callee (router) before kiz:
         //   traces[0]: a→b  []
         //     traces[1]: b→kiz  [0]
+        //      Transfer(kiz,x,y,100,25)
         //       traces[2]: kiz→x  [0,0]
         //     traces[3]: a→c  [1]
         //       traces[4]: c→d  [1,0]
         //         traces[5]: d→router  [1,0,0]   ← unique to second branch
         //           traces[6]: d→kiz  [1,0,0,0]  ← second kiz frame (depth 4)
+        //              Transfer(kiz,z,w,200,28)
         let traces = vec![
             trace_row(a, b, vec![]),
             trace_row(b, kiz, vec![0]),
@@ -850,13 +888,8 @@ mod timeline_sort_tests {
         let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
         dbg!(&hosts);
         // The router log goes exclusively to traces[5].
+        assert_eq!(hosts[0], Some(1), "first kiz log lands at deepest with evidence");
         assert_eq!(hosts[1], Some(5), "router log must land in second-branch frame");
-
-        // With traces[5] owning log 27, its window is [27,27], anchoring traces[6] to [27,28]
-        // after ancestor propagation.  Traces[1]'s window is [25,25] (only log 25 seeded it).
-        // Pass-2: log 25 (in window [25,25] of traces[1]) → traces[1].
-        //         log 28 (in window of traces[6] but NOT in traces[1]) → traces[6].
-        assert_eq!(hosts[6], Some(1), "first kiz log must land in first-branch frame");
         assert_eq!(hosts[2], Some(6), "second kiz log must land in second-branch frame");
     }
 
