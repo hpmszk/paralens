@@ -550,7 +550,7 @@ async fn main() -> anyhow::Result<()> {
             return Ok(());
         }
     };
-    dbg!(&bundle);
+    // dbg!(&bundle);
     if timings_enabled {
         steps.push(TimingStep {
             name: "ingest_bundle_from_response".to_string(),
