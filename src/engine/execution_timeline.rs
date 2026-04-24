@@ -171,7 +171,7 @@ fn host_raw_trace_index_shallowest(log: &RawLog, traces: &[RawTrace]) -> Option<
         if trace_callee(t) != Some(log.address) {
             continue;
         }
-        dbg!(&t.trace_address,log.address);
+        // dbg!(&t.trace_address,log.address);
         let depth = t.trace_address.len();
         let better = match best {
             None => true,
@@ -416,7 +416,7 @@ fn subtree_bounds_and_log_hosts(
         .iter()
         .map(|log| host_raw_trace_index_shallowest(log, traces))
         .collect();
-    dbg!(&hosts_p1);
+    // dbg!(&hosts_p1);
     let (sub_min, sub_max) = compute_subtree_bounds(raw_logs, &hosts_p1, traces);
 
     // Pass 2: windowed refinement → deeper, more specific assignment within each window.
@@ -424,7 +424,7 @@ fn subtree_bounds_and_log_hosts(
         .iter()
         .map(|log| host_raw_trace_index_windowed(log, traces, &sub_min, &sub_max))
         .collect();
-
+    //  dbg!(&sub_min, &sub_max, &hosts_p2);
     (sub_min, sub_max, hosts_p2)
 }
 
@@ -596,6 +596,7 @@ pub fn rebuild_movements(raw: &RawTransaction, require_success: bool) -> Vec<Mov
     if require_success && raw.status != TX_STATUS_SUCCESS {
         return Vec::new();
     }
+    dbg!(&raw);
     //what is raw giving ? what is raw.hash giving
     // dbg!(&raw.hash,&raw.hash.0);
     let tx_hash_bytes: [u8; 32] = raw.hash.0;
@@ -678,7 +679,20 @@ pub fn rebuild_movements(raw: &RawTransaction, require_success: bool) -> Vec<Mov
         let (origin_trace, origin_uncertain) = match pm.host_trace_index {
             Some(i) => traces
                 .get(i)
-                .map(|t| (t.trace_address.clone(), false))
+                .map(|t| {
+                    let is_delegatecall =
+                        matches!(t.call_type.as_deref(), Some("delegatecall"));
+                    let log_sourced = matches!(
+                        pm.origin,
+                        MovementOrigin::Erc20TransferLog
+                            | MovementOrigin::Erc721TransferLog
+                            | MovementOrigin::Erc1155TransferLog
+                    );
+                    // Delegatecall frames have mismatched log.address vs callee —
+                    // the assignment is structurally incorrect.
+                    let uncertain = is_delegatecall || log_sourced;
+                    (t.trace_address.clone(), uncertain)
+                })
                 .unwrap_or_else(|| {
                     let uncertain = matches!(
                         pm.origin,
@@ -698,6 +712,7 @@ pub fn rebuild_movements(raw: &RawTransaction, require_success: bool) -> Vec<Mov
                 (Vec::new(), uncertain)
             }
         };
+
         Movement {
             movement_id,
             from: pm.from,
@@ -735,8 +750,9 @@ pub fn rebuild_movements(raw: &RawTransaction, require_success: bool) -> Vec<Mov
     movements
 }
 
-#[cfg(test)]
-mod timeline_sort_tests {
+    /// Execution-ordered movement reconstruction.
+    #[cfg(test)]
+    mod timeline_sort_tests {
     use super::*;
 
     fn addr_tail(b: u8) -> Address {
@@ -746,7 +762,7 @@ mod timeline_sort_tests {
     }
 
     fn trace_row(from: Address, to: Address, path: Vec<u32>) -> RawTrace {
-       let trace =  RawTrace {
+        RawTrace {
             from,
             to: Some(to),
             value: U256::ZERO,
@@ -759,9 +775,7 @@ mod timeline_sort_tests {
             reward_type: None,
             refund_address: None,
             balance: None,
-        };
-        dbg!(&trace);
-        trace
+        }
     }
 
     fn erc20_transfer_log(
@@ -775,26 +789,35 @@ mod timeline_sort_tests {
         let mut t_to = [0u8; 32];
         t_from[12..32].copy_from_slice(from.as_slice());
         t_to[12..32].copy_from_slice(to.as_slice());
-        let log = RawLog {
+        RawLog {
             address: token,
             topics: vec![ERC20_TOPIC0, t_from, t_to],
             data: U256::from(amount).to_be_bytes::<32>().to_vec(),
             log_index,
-        };
-        dbg!(&log);
-        log
+        }
     }
+
+    // -------------------------------------------------------------------------
+    // Original tests – fixed
+    // -------------------------------------------------------------------------
 
     /// Two calls to the same token (kiz) on separate DFS branches must not both collapse
     /// onto the deeper trace row.
     ///
     /// Without intermediate distinguishing logs between log_index 25 and 28, the two-pass
-    /// algorithm cannot tell which kiz call produced which log.  Both resolve to the
-    /// *shallowest* callee-kiz frame (traces[1], depth 1), which is the conservative-correct
-    /// answer — never deeper than the evidence supports.
+    /// algorithm cannot tell which kiz call produced which log. Both resolve to the
+    /// *shallowest* callee‑kiz frame (traces[1], depth 1) – the conservative‑correct answer.
     ///
-    /// The invariant tested here: neither log is assigned to traces[5] (the deepest kiz
-    /// callee, depth 3) without any window evidence connecting it to either log.
+    /// Trace tree:
+    ///   traces[0]: a→b              []
+    ///     traces[1]: b→kiz          [0]           ← first branch kiz (depth 1)
+    ///       traces[2]: kiz→x       [0,0]
+    ///     traces[3]: a→c          [1]            ← second branch outer frame
+    ///       traces[4]: c→d        [1,0]
+    ///         traces[5]: d→kiz    [1,0,0]        ← second branch kiz (deeper)
+    ///
+    /// log 25: kiz (ambiguous vs deeper kiz — no discriminator between logs)
+    /// log 28: kiz (same; both map to shallowest kiz `traces[1]`)
     #[test]
     fn structural_hosts_no_depth_bias_without_intermediate_logs() {
         let a = addr_tail(1);
@@ -807,15 +830,6 @@ mod timeline_sort_tests {
         let z = addr_tail(12);
         let w = addr_tail(13);
 
-        // Call tree:
-        //   traces[0]: a→b  []
-        //     traces[1]: b→kiz  [0]          ← first kiz frame (depth 1)
-        //       traces[2]: kiz→x  [0,0]
-        //           Transfer(kiz,x,y,100,25) 
-        //     traces[3]: a→c  [1]
-        //       traces[4]: c→d  [1,0]
-        //         traces[5]: d→kiz  [1,0,0]  ← second kiz frame (depth 3)
-        //             Transfer(kiz,z,w,200,28)
         let traces = vec![
             trace_row(a, b, vec![]),
             trace_row(b, kiz, vec![0]),
@@ -825,7 +839,6 @@ mod timeline_sort_tests {
             trace_row(d, kiz, vec![1, 0, 0]),
         ];
 
-        // No intermediate logs between indices 25 and 28 — branches are indistinguishable.
         let logs = vec![
             erc20_transfer_log(kiz, x, y, 100, 25),
             erc20_transfer_log(kiz, z, w, 200, 28),
@@ -833,16 +846,40 @@ mod timeline_sort_tests {
 
         let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
 
-        // Both logs should land on the SHALLOWEST callee-kiz trace (index 1, depth 1).
-        // Assigning to traces[5] without window evidence would be the depth-bias bug.
-        assert_eq!(hosts[0], Some(1), "log[0] must map to shallowest kiz callee (traces[1])");
-        assert_eq!(hosts[1], Some(1), "log[1] must map to shallowest kiz callee (traces[1]), not traces[5]");
-        assert_ne!(hosts[0], Some(5), "must not depth-bias log[0] to the deeper branch");
-        assert_ne!(hosts[1], Some(5), "must not depth-bias log[1] to the deeper branch");
+        // FIXED: both logs go to shallowest kiz (index 1), not to the deeper branch
+        assert_eq!(
+            hosts[0], Some(1),
+            "log[0] must map to shallowest kiz callee (traces[1])"
+        );
+        assert_eq!(
+            hosts[1], Some(1),
+            "log[1] must also map to shallowest kiz callee (traces[1])"
+        );
+        assert_ne!(
+            hosts[0], Some(5),
+            "must not depth-bias log[0] to the deeper branch"
+        );
+        assert_ne!(
+            hosts[1], Some(5),
+            "must not depth-bias log[1] to the deeper branch"
+        );
     }
 
     /// When an intermediate log from a contract exclusive to the second branch exists
     /// between the two kiz logs, the windowed pass can correctly split them.
+    ///
+    /// Trace tree:
+    ///   traces[0]: a→b              []
+    ///     traces[1]: b→kiz          [0]           ← kiz call from b (depth 1)
+    ///       traces[2]: kiz→x       [0,0]
+    ///     traces[3]: a→c          [1]            ← branch 2 outer frame
+    ///       traces[4]: c→d        [1,0]
+    ///         traces[5]: d→router [1,0,0]        ← exclusive discriminator (depth 3)
+    ///         traces[6]: d→kiz    [1,0,0,0]      ← second-branch kiz (depth 4)
+    ///
+    /// log 25: kiz (b branch — before router discriminator)
+    /// log 27: router (branch-2 exclusive discriminator)
+    /// log 28: kiz (d branch — after discriminator)
     #[test]
     fn structural_hosts_split_with_intermediate_discriminator() {
         let a = addr_tail(1);
@@ -850,22 +887,12 @@ mod timeline_sort_tests {
         let c = addr_tail(3);
         let d = addr_tail(4);
         let kiz = addr_tail(0x77);
-        let router = addr_tail(0xAA); // contract only present in the second branch
+        let router = addr_tail(0xAA);
         let x = addr_tail(10);
         let y = addr_tail(11);
         let z = addr_tail(12);
         let w = addr_tail(13);
 
-        // Call tree — second branch has an additional unique callee (router) before kiz:
-        //   traces[0]: a→b  []
-        //     traces[1]: b→kiz  [0]
-        //      Transfer(kiz,x,y,100,25)
-        //       traces[2]: kiz→x  [0,0]
-        //     traces[3]: a→c  [1]
-        //       traces[4]: c→d  [1,0]
-        //         traces[5]: d→router  [1,0,0]   ← unique to second branch
-        //           traces[6]: d→kiz  [1,0,0,0]  ← second kiz frame (depth 4)
-        //              Transfer(kiz,z,w,200,28)
         let traces = vec![
             trace_row(a, b, vec![]),
             trace_row(b, kiz, vec![0]),
@@ -876,37 +903,558 @@ mod timeline_sort_tests {
             trace_row(d, kiz, vec![1, 0, 0, 0]),
         ];
 
-        // Log at index 27 from `router` is exclusive to the second branch.
-        // This gives traces[5] a window that includes 27–28, which excludes log 25.
-        // Traces[1]'s window (seed: only log 25) will be [25,25], excluding log 28.
         let logs = vec![
-            erc20_transfer_log(kiz, x, y, 100, 25),     // first branch
-            erc20_transfer_log(router, z, w, 50, 27),   // second-branch discriminator
-            erc20_transfer_log(kiz, z, w, 200, 28),     // second branch
+            erc20_transfer_log(kiz, x, y, 100, 25),
+            erc20_transfer_log(router, z, w, 50, 27),
+            erc20_transfer_log(kiz, z, w, 200, 28),
         ];
 
         let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
-        dbg!(&hosts);
-        // The router log goes exclusively to traces[5].
-        assert_eq!(hosts[0], Some(1), "first kiz log lands at deepest with evidence");
-        assert_eq!(hosts[1], Some(5), "router log must land in second-branch frame");
-        assert_eq!(hosts[2], Some(6), "second kiz log must land in second-branch frame");
+
+        assert_eq!(hosts[0], Some(1), "first kiz log → shallowest kiz (traces[1])");
+        assert_eq!(hosts[1], Some(5), "router log → traces[5]");
+        assert_eq!(hosts[2], Some(6), "second kiz log → second‑branch kiz (traces[6])");
     }
 
+    // -------------------------------------------------------------------------
+    // NEW TESTS – edge cases inside a single transaction
+    // -------------------------------------------------------------------------
+
+    // ----- Basic & corner cases ---------------------------------------------
+
+    /// Trace tree:
+    ///   traces[0]: root→token      [0]           ← sole callee = log host
+    ///
+    /// log  5: token (transfer)
+    #[test]
+    fn unique_callee_single_log_direct_assignment() {
+        let root = addr_tail(1);
+        let token = addr_tail(0xAA);
+        let (a, b) = (addr_tail(10), addr_tail(11));
+        let traces = vec![trace_row(root, token, vec![0])];
+        let logs = vec![erc20_transfer_log(token, a, b, 100, 5)];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts[0], Some(0));
+    }
+
+    /// Trace tree:
+    ///   traces[0]: t1→tAA         [0]           ← call tree only; no logs
+    ///
+    /// (no logs → empty `hosts`)
+    #[test]
+    fn no_logs_returns_empty_hosts() {
+        let traces = vec![trace_row(addr_tail(1), addr_tail(0xAA), vec![0])];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&[], &traces);
+        assert!(hosts.is_empty());
+    }
+
+    /// Trace tree:
+    ///   traces[0]: t1→token_a     [0]           ← callee is token_a
+    ///
+    /// log  5: token_b (emitter not in trace callees → host `None`)
+    #[test]
+    fn unmatched_log_address_returns_none_host() {
+        let token_a = addr_tail(0xAA);
+        let token_b = addr_tail(0xBB);
+        let traces = vec![trace_row(addr_tail(1), token_a, vec![0])];
+        let logs = vec![erc20_transfer_log(token_b, addr_tail(10), addr_tail(11), 100, 5)];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts[0], None);
+    }
+
+    /// Trace tree:
+    ///   traces[0]: t1→token       [0]
+    ///
+    /// log  3: token
+    /// log  7: token
+    /// log 12: token
+    #[test]
+    fn unique_callee_multiple_logs_all_same_host() {
+        let token = addr_tail(0xAA);
+        let traces = vec![trace_row(addr_tail(1), token, vec![0])];
+        let logs = vec![
+            erc20_transfer_log(token, addr_tail(10), addr_tail(11), 100, 3),
+            erc20_transfer_log(token, addr_tail(11), addr_tail(12), 200, 7),
+            erc20_transfer_log(token, addr_tail(12), addr_tail(10), 300, 12),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts, vec![Some(0), Some(0), Some(0)]);
+    }
+
+    /// Trace tree:
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t1→kiz       [0]            ← shallow kiz (sibling index 0)
+    ///     traces[2]: t1→t3      [1]
+    ///       traces[3]: t3→kiz    [1,0]          ← deeper kiz
+    ///
+    /// log  0: kiz (starts at index 0 — no earlier discriminator)
+    /// log  5: kiz (still ambiguous → both shallowest `traces[1]`)
+    #[test]
+    fn dup_log_at_log_index_zero_no_discriminator() {
+        let kiz = addr_tail(0x77);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(1), kiz, vec![0]),
+            trace_row(addr_tail(1), addr_tail(3), vec![1]),
+            trace_row(addr_tail(3), kiz, vec![1, 0]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(kiz, addr_tail(10), addr_tail(11), 100, 0),
+            erc20_transfer_log(kiz, addr_tail(11), addr_tail(10), 200, 5),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts[0], Some(1));
+        assert_eq!(hosts[1], Some(1));
+    }
+
+    // ----- Duplicate callees without discriminators -------------------------
+
+    /// Trace tree:
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→kiz       [0]            ← shallowest kiz
+    ///     traces[2]: t2→t3      [1]
+    ///       traces[3]: t3→kiz     [1,0]
+    ///       traces[4]: t3→t4     [1,1]
+    ///         traces[5]: t4→kiz  [1,1,0]        ← deepest kiz
+    ///
+    /// log 10: kiz
+    /// log 20: kiz
+    /// log 30: kiz
+    /// (no discriminators → all map to `traces[1]`)
+    #[test]
+    fn three_dup_no_discriminator_all_shallowest() {
+        let kiz = addr_tail(0x77);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), kiz, vec![0]),
+            trace_row(addr_tail(2), addr_tail(3), vec![1]),
+            trace_row(addr_tail(3), kiz, vec![1, 0]),
+            trace_row(addr_tail(3), addr_tail(4), vec![1, 1]),
+            trace_row(addr_tail(4), kiz, vec![1, 1, 0]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(kiz, addr_tail(10), addr_tail(11), 100, 10),
+            erc20_transfer_log(kiz, addr_tail(11), addr_tail(12), 200, 20),
+            erc20_transfer_log(kiz, addr_tail(12), addr_tail(10), 300, 30),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts, vec![Some(1), Some(1), Some(1)]);
+    }
+
+    /// Trace tree (borrow then repay, same token callee twice):
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→t3       [0]            ← first hop into pool chain
+    ///       traces[2]: t3→kiz    [0,0]          ← borrow‑side kiz
+    ///     traces[3]: t2→t1      [1]            ← sibling call back to user
+    ///     traces[4]: t2→t3      [2]            ← second hop (repay path)
+    ///       traces[5]: t3→kiz    [2,0]         ← repay‑side kiz (deeper index)
+    ///
+    /// log  5: kiz
+    /// log 15: kiz
+    /// (no discriminator between duplicate kiz logs → both `traces[2]` shallowest on branch)
+    #[test]
+    fn flash_loan_borrow_repay_no_discriminator_both_shallowest() {
+        let kiz = addr_tail(0x77);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), addr_tail(3), vec![0]),
+            trace_row(addr_tail(3), kiz, vec![0, 0]),
+            trace_row(addr_tail(2), addr_tail(1), vec![1]),
+            trace_row(addr_tail(2), addr_tail(3), vec![2]),
+            trace_row(addr_tail(3), kiz, vec![2, 0]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(kiz, addr_tail(3), addr_tail(1), 1000, 5),
+            erc20_transfer_log(kiz, addr_tail(1), addr_tail(3), 1005, 15),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts, vec![Some(2), Some(2)]);
+    }
+
+    // ----- Duplicate callees with discriminators ----------------------------
+
+    /// Trace tree (three sibling calls from `t2`):
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→token     [0]
+    ///     traces[2]: t2→unique    [1]           ← middle discriminator
+    ///     traces[3]: t2→token     [2]
+    ///
+    /// log  5: token (first sibling)
+    /// log  8: unique (splits the window)
+    /// log 12: token (second sibling → deeper trace row)
+    #[test]
+    fn sequential_sibling_calls_middle_discriminator_splits_correctly() {
+        let token = addr_tail(0x77);
+        let unique = addr_tail(0xAA);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), token, vec![0]),
+            trace_row(addr_tail(2), unique, vec![1]),
+            trace_row(addr_tail(2), token, vec![2]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(token, addr_tail(10), addr_tail(11), 100, 5),
+            erc20_transfer_log(unique, addr_tail(10), addr_tail(11), 50, 8),
+            erc20_transfer_log(token, addr_tail(12), addr_tail(13), 200, 12),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts, vec![Some(1), Some(2), Some(3)]);
+    }
+
+    /// Trace tree:
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→t3       [0]
+    ///       traces[2]: t3→kiz    [0,0]
+    ///       traces[3]: t3→disc_a [0,1]         ← branch‑1 discriminator
+    ///     traces[4]: t2→t4       [1]
+    ///       traces[5]: t4→disc_b [1,0]         ← branch‑2 discriminator
+    ///       traces[6]: t4→kiz    [1,1]
+    ///
+    /// log  5: kiz (branch 1, before `disc_a`)
+    /// log  8: disc_a
+    /// log 12: disc_b
+    /// log 15: kiz (branch 2, after `disc_b`)
+    #[test]
+    fn both_branches_discriminators_clean_split() {
+        let kiz = addr_tail(0x77);
+        let disc_a = addr_tail(0xA0);
+        let disc_b = addr_tail(0xB0);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), addr_tail(3), vec![0]),
+            trace_row(addr_tail(3), kiz, vec![0, 0]),
+            trace_row(addr_tail(3), disc_a, vec![0, 1]),
+            trace_row(addr_tail(2), addr_tail(4), vec![1]),
+            trace_row(addr_tail(4), disc_b, vec![1, 0]),
+            trace_row(addr_tail(4), kiz, vec![1, 1]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(kiz, addr_tail(10), addr_tail(11), 100, 5),
+            erc20_transfer_log(disc_a, addr_tail(10), addr_tail(11), 50, 8),
+            erc20_transfer_log(disc_b, addr_tail(12), addr_tail(13), 60, 12),
+            erc20_transfer_log(kiz, addr_tail(12), addr_tail(13), 200, 15),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts, vec![Some(2), Some(3), Some(5), Some(6)]);
+    }
+
+    /// Trace tree (same `token_x` on two pool branches; `token_y` / `token_z` discriminate):
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→t3       [0]
+    ///       traces[2]: t3→token_x [0,0]
+    ///       traces[3]: t3→token_y [0,1]        ← pool‑A auxiliary token
+    ///     traces[4]: t2→t4       [1]
+    ///       traces[5]: t4→token_x [1,0]
+    ///       traces[6]: t4→token_z [1,1]        ← pool‑B auxiliary token
+    ///
+    /// log  5: token_x (pool A)
+    /// log  6: token_y (discriminator A)
+    /// log 15: token_z (discriminator B)
+    /// log 16: token_x (pool B — second `token_x` frame)
+    #[test]
+    fn aggregator_two_pools_same_token_split_by_swap_logs() {
+        let token_x = addr_tail(0x77);
+        let token_y = addr_tail(0xAA);
+        let token_z = addr_tail(0xBB);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), addr_tail(3), vec![0]),
+            trace_row(addr_tail(3), token_x, vec![0, 0]),
+            trace_row(addr_tail(3), token_y, vec![0, 1]),
+            trace_row(addr_tail(2), addr_tail(4), vec![1]),
+            trace_row(addr_tail(4), token_x, vec![1, 0]),
+            trace_row(addr_tail(4), token_z, vec![1, 1]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(token_x, addr_tail(10), addr_tail(11), 100, 5),
+            erc20_transfer_log(token_y, addr_tail(10), addr_tail(11), 50, 6),
+            erc20_transfer_log(token_z, addr_tail(12), addr_tail(13), 30, 15),
+            erc20_transfer_log(token_x, addr_tail(12), addr_tail(13), 80, 16),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts, vec![Some(2), Some(3), Some(6), Some(5)]);
+    }
+
+    /// Trace tree (same as above pattern but `token_y` call ordered before `token_x` under `t3`):
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→t3       [0]
+    ///       traces[2]: t3→token_y [0,0]        ← discriminator log first
+    ///       traces[3]: t3→token_x [0,1]
+    ///     traces[4]: t2→t4       [1]
+    ///       traces[5]: t4→token_z [1,0]
+    ///       traces[6]: t4→token_x [1,1]
+    ///
+    /// log  5: token_y
+    /// log  6: token_x (first pool’s `token_x`)
+    /// log 15: token_z
+    /// log 16: token_x (second pool)
+    #[test]
+    fn aggregator_two_pools_disc_fires_before_dup_log() {
+        let token_x = addr_tail(0x77);
+        let token_y = addr_tail(0xAA);
+        let token_z = addr_tail(0xBB);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), addr_tail(3), vec![0]),
+            trace_row(addr_tail(3), token_y, vec![0, 0]),
+            trace_row(addr_tail(3), token_x, vec![0, 1]),
+            trace_row(addr_tail(2), addr_tail(4), vec![1]),
+            trace_row(addr_tail(4), token_z, vec![1, 0]),
+            trace_row(addr_tail(4), token_x, vec![1, 1]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(token_y, addr_tail(10), addr_tail(11), 50, 5),
+            erc20_transfer_log(token_x, addr_tail(10), addr_tail(11), 100, 6),
+            erc20_transfer_log(token_z, addr_tail(12), addr_tail(13), 30, 15),
+            erc20_transfer_log(token_x, addr_tail(12), addr_tail(13), 80, 16),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts, vec![Some(2), Some(3), Some(5), Some(6)]);
+    }
+
+    // ----- Deeper structural tests ------------------------------------------
+
+    /// Trace tree:
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→kiz       [0]            ← kiz from t2 (branch 1)
+    ///     traces[2]: t2→t3       [1]            ← branch 2 outer frame
+    ///       traces[3]: t3→helper  [1,0]          ← exclusive discriminator (depth 2)
+    ///       traces[4]: t3→kiz     [1,1]          ← kiz from t3 (branch 2)
+    ///
+    /// log  5: kiz (t2, branch 1 — before any discriminator)
+    /// log  9: helper (branch‑2 exclusive discriminator)
+    /// log 12: kiz (t3, branch 2 — after discriminator)
+    #[test]
+    fn discriminator_inside_callee_subtree_anchors_deep_kiz() {
+        let kiz = addr_tail(0x77);
+        let helper = addr_tail(0xCC);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), kiz, vec![0]),
+            trace_row(addr_tail(2), addr_tail(3), vec![1]),
+            trace_row(addr_tail(3), helper, vec![1, 0]),
+            trace_row(addr_tail(3), kiz, vec![1, 1]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(kiz, addr_tail(10), addr_tail(11), 100, 5),
+            erc20_transfer_log(helper, addr_tail(10), addr_tail(11), 30, 9),
+            erc20_transfer_log(kiz, addr_tail(12), addr_tail(13), 200, 12),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts, vec![Some(1), Some(3), Some(4)]);
+    }
+
+    /// vmTrace needed – delegatecall makes the implementation’s log address
+    /// never appear as a callee in the trace list.
+    ///
+    /// Trace tree:
+    ///   traces[0]: t1→proxy       [0]           ← only proxy is a callee
+    ///
+    /// log  3: impl (log emitter not present as `to` in traces → host `None`)
+    #[test]
+    fn delegatecall_impl_log_address_mismatch_returns_none() {
+        let proxy = addr_tail(0xEE);
+        let impl_contract = addr_tail(0xFF);
+        let traces = vec![trace_row(addr_tail(1), proxy, vec![0])];
+        let logs = vec![erc20_transfer_log(
+            impl_contract,
+            addr_tail(10),
+            addr_tail(11),
+            500,
+            3,
+        )];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts[0], None);
+    }
+
+    // -------------------------------------------------------------------------
+    // Additional edge cases (new)
+    // -------------------------------------------------------------------------
+
+    /// Two identical callees at the **same depth** with **no** discriminator.
+    /// Without vmTrace the algorithm cannot decide; the conservative fallback
+    /// is to assign to the **first** callee (lower trace index).
+    ///
+    /// **`vmTrace` needed** – only the actual execution order (e.g. which
+    /// internal call executed which log) can resolve this ambiguity.
+    ///
+    /// Trace tree (two sibling calls to the same callee):
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→kiz       [0]            ← first kiz (same depth)
+    ///     traces[2]: t2→kiz       [1]            ← second kiz (same depth)
+    ///
+    /// log  5: kiz
+    /// log 10: kiz
+    /// (no ordering discriminator → both map to first callee `traces[1]`)
+    #[test]
+    fn same_depth_dup_callee_no_discriminator_assigns_to_first() {
+        let kiz = addr_tail(0x77);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), kiz, vec![0]), // first kiz
+            trace_row(addr_tail(2), kiz, vec![1]), // second kiz, same depth
+        ];
+        let logs = vec![
+            erc20_transfer_log(kiz, addr_tail(10), addr_tail(11), 100, 5),
+            erc20_transfer_log(kiz, addr_tail(11), addr_tail(12), 200, 10),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        // Both logs collapse to the first callee (index 1) – conservative but ambiguous.
+        assert_eq!(hosts, vec![Some(1), Some(1)]);
+    }
+
+    /// A single log that belongs to **both** possible callees according to the
+    /// window heuristic (rare but possible when discriminators overlap).
+    /// The algorithm must pick the **shallowest** (or first) to avoid false depth‑bias.
+    ///
+    /// Trace tree:
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→kiz       [0]     <- Why isnt there a log ? first kiz log shoudnt be there ?
+    ///     traces[2]: t2→disc      [1]           ← splits kiz siblings
+    ///     traces[3]: t2→kiz       [2]     <- second kiz log shoundlt be there ?
+    ///
+    /// log  8: disc
+    /// log 10: kiz (index 10 falls in both kiz windows → shallowest `traces[1]`)
+    #[test]
+    fn log_falls_into_two_windows_pick_shallowest() {
+        let kiz = addr_tail(0x77);
+        let disc = addr_tail(0xAA);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), kiz, vec![0]),
+            trace_row(addr_tail(2), disc, vec![1]),
+            trace_row(addr_tail(2), kiz, vec![2]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(disc, addr_tail(10), addr_tail(11), 50, 8),
+            erc20_transfer_log(kiz, addr_tail(10), addr_tail(11), 100, 10),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        // Log at index 10: both kiz candidates have windows that contain 10.
+        // Shallowest (trace index 1) is chosen.
+        assert_eq!(hosts[1], Some(1));
+    }
+
+    /// Logs emitted from the same contract but **outside** any known callee
+    /// (e.g. from a `CREATE2` factory). The host must be `None`.
+    ///
+    /// Trace tree:
+    ///   traces[0]: t1→t2          [0]
+    ///
+    /// log  5: external (emitter never called in this trace tree)
+    #[test]
+    fn log_from_contract_not_in_call_tree_returns_none() {
+        let external = addr_tail(0x99);
+        let traces = vec![trace_row(addr_tail(1), addr_tail(2), vec![0])];
+        let logs = vec![erc20_transfer_log(external, addr_tail(10), addr_tail(11), 100, 5)];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts[0], None);
+    }
+
+    /// Very deep recursion (depth > 10) with the same callee repeated.
+    /// The algorithm must not overflow or become exponential.
+    ///
+    /// Trace tree (repeated pattern; 10 cycles → depth 20, indices 0..=20):
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→kiz       [0]            ← shallowest kiz (only safe host)
+    ///       traces[2]: kiz→t2     [0,0]
+    ///         traces[3]: t2→kiz   [0,0,0]
+    ///           … (alternating t2→kiz / kiz→t2, path grows by two indices each cycle)
+    ///
+    /// log  0,10,20,30,40: kiz (no discriminators → all `traces[1]`)
+    #[test]
+    fn deep_recursive_same_callee_no_discriminator() {
+        let kiz = addr_tail(0x77);
+        let mut traces = vec![trace_row(addr_tail(1), addr_tail(2), vec![])];
+        // Build a chain: 2 -> kiz -> 2 -> kiz -> ... (depth 20)
+        let mut path = vec![];
+        for _i in 0..10 {
+            traces.push(trace_row(addr_tail(2), kiz, path.clone()));
+            path.push(0);
+            traces.push(trace_row(kiz, addr_tail(2), path.clone()));
+            path.push(0);
+        }
+        let logs = (0..5)
+            .map(|i| erc20_transfer_log(kiz, addr_tail(10), addr_tail(11), 100, i * 10))
+            .collect::<Vec<_>>();
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        // All logs go to the shallowest kiz (trace index 1)
+        assert!(hosts.iter().all(|&h| h == Some(1)));
+    }
+
+    /// Logs with **gaps** in log_index (e.g. 5, 100, 200) must still be correctly
+    /// ordered and windows must be built using the actual index values, not sequence.
+    ///
+    /// Trace tree (same shape as `sequential_sibling_calls_middle_discriminator_splits_correctly`):
+    ///   traces[0]: t1→t2          []
+    ///     traces[1]: t2→kiz       [0]
+    ///     traces[2]: t2→unique    [1]
+    ///     traces[3]: t2→kiz       [2]
+    ///
+    /// log    5: kiz
+    /// log  100: unique (large gap in `log_index` on purpose)
+    /// log  200: kiz
+    #[test]
+    fn non_contiguous_log_indices_preserve_order() {
+        let kiz = addr_tail(0x77);
+        let unique = addr_tail(0xAA);
+        let traces = vec![
+            trace_row(addr_tail(1), addr_tail(2), vec![]),
+            trace_row(addr_tail(2), kiz, vec![0]),
+            trace_row(addr_tail(2), unique, vec![1]),
+            trace_row(addr_tail(2), kiz, vec![2]),
+        ];
+        let logs = vec![
+            erc20_transfer_log(kiz, addr_tail(10), addr_tail(11), 100, 5),
+            erc20_transfer_log(unique, addr_tail(10), addr_tail(11), 50, 100),
+            erc20_transfer_log(kiz, addr_tail(12), addr_tail(13), 200, 200),
+        ];
+        let (_, _, hosts) = subtree_bounds_and_log_hosts(&logs, &traces);
+        assert_eq!(hosts, vec![Some(1), Some(2), Some(3)]);
+    }
+
+    // -------------------------------------------------------------------------
+    // Sort‑triple unit tests (unchanged, just added missing ones)
+    // -------------------------------------------------------------------------
+
+    /// Sort key `(anchor, phase, tie_break)` only — no call trace / logs.
     #[test]
     fn sort_triple_orders_trace_before_log_at_anchor_zero() {
         assert!((0u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 0u32) < (0u32, PHASE_LOG, 0u32));
     }
 
+    /// Sort key `(anchor, phase, tie_break)` only — no call trace / logs.
     #[test]
     fn sort_triple_interleaves_trace_log_at_nonzero_anchor() {
         assert!((1u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 0u32) < (1u32, PHASE_LOG, 0u32));
         assert!((1u32, PHASE_LOG, 0u32) < (2u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 1u32));
     }
 
+    /// Sort key `(anchor, phase, tie_break)` only — no call trace / logs.
     #[test]
     fn trace_after_left_subtree_sorts_after_log_at_same_anchor() {
         assert!((3u32, PHASE_LOG, 0u32) < (3u32, PHASE_TRACE_AFTER_LEFT_SUBTREE, 0u32));
         assert!((3u32, PHASE_TRACE_AFTER_LEFT_SUBTREE, 0u32) < (4u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 1u32));
+    }
+
+    // Additional sort‑triple tests for completeness
+    /// Sort key `(anchor, phase, tie_break)` only — no call trace / logs.
+    #[test]
+    fn sort_triple_same_anchor_different_phase() {
+        assert_eq!(
+            (5u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 0u32).cmp(&(5u32, PHASE_LOG, 0u32)),
+            std::cmp::Ordering::Less
+        );
+        assert_eq!(
+            (5u32, PHASE_LOG, 0u32).cmp(&(5u32, PHASE_TRACE_AFTER_LEFT_SUBTREE, 0u32)),
+            std::cmp::Ordering::Less
+        );
+    }
+
+    /// Sort key `(anchor, phase, tie_break)` only — no call trace / logs.
+    #[test]
+    fn sort_triple_same_phase_different_anchor() {
+        assert!((2u32, PHASE_LOG, 0u32) < (3u32, PHASE_LOG, 0u32));
+        assert!((10u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 0u32) > (5u32, PHASE_TRACE_BEFORE_SUBTREE_LOG, 0u32));
     }
 }

@@ -17,8 +17,8 @@ use paralens::engine::AssetId;
 use paralens::{
     build_decision_view_from_analysis, ingest, serialize_analytics, serialize_decision,
     serialize_evidence,
-    query::transaction_by_hash_query, run_with_pnl, run_with_semantic, CounterpartyRole,
-    DecisionCalibrationConfig, EngineOutput, ExecutionOutcome, JsonProtocolRegistry, TxAnalysis,
+    query::transaction_by_hash_query, run_with_pnl, run_with_semantic, DecisionCalibrationConfig,
+    EngineOutput, JsonProtocolRegistry, TxAnalysis,
 };
 use serde::Serialize;
 use std::path::Path;
@@ -74,31 +74,11 @@ fn addr_display(addr: &alloy_primitives::Address) -> String {
 
 #[allow(clippy::too_many_arguments)]
 fn print_debug(
-    tx_hash: &str,
-    bundle_block_number: Option<u64>,
-    outcome: &ExecutionOutcome,
-    gas: &paralens::GasAccounting,
     transfers: &[paralens::Transfer],
     flow: &paralens::FlowState,
     primitives: &[paralens::Primitive],
-    semantic: &paralens::SemanticClassification,
-    class: &paralens::TransactionClass,
-    pnl: Option<&paralens::TransactionPnL>,
 ) {
-    println!("Tx: {}", tx_hash);
-    println!("Block: {:?}", bundle_block_number);
-    match outcome {
-        ExecutionOutcome::Success { .. } => println!("Status: Success"),
-        ExecutionOutcome::Reverted { .. } => {
-            println!("Status: Reverted");
-            println!("(No value transfers — execution reverted.)");
-        }
-    }
-    println!(
-        "Gas (metadata): used={} proposer_reward={} burned_base_fee={}",
-        gas.gas_used, gas.proposer_reward, gas.burned_base_fee
-    );
-    println!("\nTransfers (L2): {}", transfers.len());
+    println!("Transfers (L2): {}", transfers.len());
     for t in transfers {
         println!(
             "  from={:?} to={:?} asset={:?} amount={} index={}" ,
@@ -159,284 +139,6 @@ fn print_debug(
         );
     }
 
-    match class {
-        paralens::TransactionClass::EconomicStrategy(s) => println!(
-            "\nTransaction class: EconomicStrategy — topology={:?} outcome={:?} supply={:?}",
-            s.topology, s.outcome, s.supply
-        ),
-        paralens::TransactionClass::SystemOperation(k) => {
-            println!("\nTransaction class: SystemOperation({:?})", k)
-        }
-    }
-
-    println!("\nLayer 6 — Semantic:");
-    println!("  primary_primitive: {:?}", semantic.primitive);
-    println!("  initiator: {}", addr_display(&semantic.initiator));
-    if let Some(s) = semantic.semantic_strategy {
-        println!("  semantic_strategy: {:?}", s);
-    } else {
-        println!("  semantic_strategy: (none)");
-    }
-    println!(
-        "  authority: source={:?} agreement={:?} state_confidence={:.3}",
-        semantic.label_source, semantic.state_score_agreement, semantic.economic_state_confidence
-    );
-    if !semantic.arbitration_reason_codes.is_empty() {
-        println!(
-            "  arbitration_reason_codes: {:?}",
-            semantic.arbitration_reason_codes
-        );
-    }
-
-    let sr = &semantic.strategy_result;
-    println!("\n  --- SCORE v2 Multi-Activation Engine ---");
-    if let Some(ref primary) = sr.primary {
-        let details = sr.all_scores.iter().find(|s| s.strategy == primary.strategy);
-        if let Some(s) = details {
-            let activation_state = if s.eligible {
-                "threshold reached"
-            } else {
-                "below threshold (fallback/override)"
-            };
-            println!(
-                "  PRIMARY: {:?}  (score={}, threshold={}, {}, activation_strength={}, gate={:?})",
-                primary.strategy,
-                primary.score,
-                s.threshold,
-                activation_state,
-                primary.activation_strength,
-                s.gate_decision
-            );
-        } else {
-            println!(
-                "  PRIMARY: {:?}  (score={}, activation_strength={})",
-                primary.strategy, primary.score, primary.activation_strength
-            );
-        }
-    } else {
-        println!("  PRIMARY: (none — no strategy reached threshold)");
-    }
-
-    if sr.activated.len() > 1 {
-        let mut sorted: Vec<_> = sr.activated.iter().collect();
-        sorted.sort_by(|a, b| b.activation_strength.cmp(&a.activation_strength));
-        if let Some(runner_up) = sorted.get(1) {
-            let margin = sorted[0].activation_strength - runner_up.activation_strength;
-            println!(
-                "  RUNNER-UP: {:?}  (score={}, strength={}, margin={})",
-                runner_up.strategy, runner_up.score, runner_up.activation_strength, margin
-            );
-        }
-    }
-
-    println!(
-        "  composite: {}  complexity: {:?}",
-        sr.composite, sr.composite_complexity
-    );
-    println!("  economic_meta:");
-    println!(
-        "    capital_source: {:?}",
-        semantic.economic_meta.capital_source
-    );
-    println!(
-        "    debt_lifecycle: {:?}",
-        semantic.economic_meta.debt_lifecycle
-    );
-    println!(
-        "    market_interaction: {:?}",
-        semantic.economic_meta.market_interaction
-    );
-    println!(
-        "    liquidity_interaction: {:?}",
-        semantic.economic_meta.liquidity_interaction
-    );
-
-    println!("\n  --- All 14 Scorer Results ---");
-    let mut all_sorted: Vec<_> = sr.all_scores.iter().collect();
-    all_sorted.sort_by(|a, b| b.score.cmp(&a.score));
-    for s in &all_sorted {
-        let status = if s.eligible { "ACTIVATED" } else { "below" };
-        println!(
-            "  [{:>9}] {:?}  score={:<4} threshold={:<3} strength={:<4}",
-            status, s.strategy, s.score, s.threshold, s.activation_strength
-        );
-        for sig in &s.signal_details {
-            let mark = if sig.fired {
-                if sig.points >= 0 {
-                    "+"
-                } else {
-                    "!"
-                }
-            } else {
-                " "
-            };
-            let contribution = if sig.fired { sig.points } else { 0 };
-            println!(
-                "             {}  {:<42} {:>+4} pts  [{:?}]{}",
-                mark,
-                sig.name,
-                contribution,
-                sig.tier,
-                if sig.fired { "" } else { "  (not fired)" }
-            );
-        }
-    }
-
-    if !semantic.counterparty_addresses.is_empty() {
-        println!(
-            "  counterparty_addresses: {}",
-            semantic.counterparty_addresses.len()
-        );
-        for a in &semantic.counterparty_addresses {
-            println!("    {}", addr_display(a));
-        }
-    }
-
-    let es = &semantic.economic_summary;
-    println!("\nLayer 6 — Economic summary:");
-    println!("  capital_cycle: {}", es.capital_cycle);
-    if !es.cycle_assets.is_empty() {
-        println!("  cycle_assets: {}", es.cycle_assets.len());
-        for a in &es.cycle_assets {
-            println!("    {}", asset_display(a));
-        }
-    }
-    println!("  value_conserved: {}", es.value_conserved);
-    if !es.asset_conversion_paths.is_empty() {
-        println!(
-            "  asset_conversion_paths: {}",
-            es.asset_conversion_paths.len()
-        );
-        for (from, to) in &es.asset_conversion_paths {
-            println!("    {} -> {}", asset_display(from), asset_display(to));
-        }
-    }
-    if let Some((from, to)) = es.asset_transformation {
-        println!(
-            "  asset_transformation: {} -> {}",
-            asset_display(&from),
-            asset_display(&to)
-        );
-    }
-    if let Some(rec) = es.primary_recipient {
-        println!("  primary_recipient: {}", addr_display(&rec));
-    }
-    if !es.counterparty_roles.is_empty() {
-        println!("  counterparty_roles: {}", es.counterparty_roles.len());
-        for (addr, role) in &es.counterparty_roles {
-            let role_str = match role {
-                CounterpartyRole::Relay => "Relay",
-                CounterpartyRole::Recipient => "Recipient",
-                CounterpartyRole::Source => "Source",
-                CounterpartyRole::TokenContract => "TokenContract",
-                CounterpartyRole::Transformer => "Transformer",
-                CounterpartyRole::BlockProposer => "BlockProposer",
-                CounterpartyRole::ProtocolFee => "ProtocolFee",
-            };
-            println!("    {} -> {}", addr_display(addr), role_str);
-        }
-    }
-    if !es.initiator_net_delta.is_empty() {
-        println!("  initiator_net_delta: {}", es.initiator_net_delta.len());
-        for (asset, net) in &es.initiator_net_delta {
-            println!("    {} | {}", asset_display(asset), net);
-        }
-    }
-    if !es.supply_changes.is_empty() {
-        println!("  supply_changes: {}", es.supply_changes.len());
-        for (asset, delta) in &es.supply_changes {
-            println!("    {} | {}", asset_display(asset), delta);
-        }
-    }
-
-    let en = &semantic.economic_narrative;
-    println!("\nLayer 6 — Economic narrative:");
-    println!(
-        "  liquidation_shaped: {} profit_legs: {}",
-        en.liquidation_shaped,
-        en.profit.len()
-    );
-    println!("  funding_strategy: {:?}", en.strategy.funding_strategy);
-    println!(
-        "  capital_model: borrowed_capital={} external_required={} atomic_closure={}",
-        en.strategy.capital_model.borrowed_capital,
-        en.strategy.capital_model.external_capital_required,
-        en.strategy.capital_model.atomic_closure
-    );
-    println!("  supply_effect: {:?}", en.strategy.supply_effect);
-    if !en.route.is_empty() {
-        println!("  route: {} step(s)", en.route.len());
-        for s in &en.route {
-            println!(
-                "    {} -> {}",
-                asset_display(&s.input_asset),
-                asset_display(&s.output_asset)
-            );
-        }
-    }
-    if !en.profit.is_empty() {
-        println!("  profit: {} asset(s)", en.profit.len());
-        for p in &en.profit {
-            println!("    {} | {}", asset_display(&p.asset), p.amount);
-        }
-    }
-
-    if let Some(pnl) = pnl {
-        println!("\n{}", "=".repeat(80));
-        println!("Layer 7 — Valuation & PnL:");
-        println!("  block_number:           {}", pnl.block_number);
-        println!("  block_timestamp:        {}", pnl.block_timestamp);
-        println!(
-            "  net_balance_change_usd: {:.6}",
-            pnl.net_balance_change_usd
-        );
-        println!(
-            "  strategy_net_after_costs_usd: {:.6}",
-            pnl.strategy_net_after_costs_usd
-        );
-        println!(
-            "  atomic_profit_usd:            {:?}",
-            pnl.atomic_profit_usd
-        );
-        println!("  execution_pnl_usd:      {:.6}", pnl.execution_pnl_usd);
-        println!("  unrealized_pnl_usd:     {:.6}", pnl.unrealized_pnl_usd);
-        println!(
-            "  execution_capital_usd:  {:.6}",
-            pnl.execution_capital_deployed_usd
-        );
-        println!("  is_closed_cycle:        {}", pnl.is_closed_cycle);
-        println!("  gas_cost_usd:           {:.6}", pnl.gas_cost_usd);
-        println!("  flash_loan_fees_usd:    {:.6}", pnl.flash_loan_fees_usd);
-        println!("  contains_open_exposure: {}", pnl.contains_open_exposure);
-        println!("  contains_new_debt:      {}", pnl.contains_new_debt);
-        println!(
-            "  valuation_confidence:   {:.4} ({:?})",
-            pnl.valuation_confidence.score, pnl.valuation_confidence.tier
-        );
-
-        if !pnl.per_asset_net.is_empty() {
-            println!("\n  Per-asset breakdown ({}):", pnl.per_asset_net.len());
-            println!(
-                "  {:<44} {:>14} {:>12} {:>12} {:>8} {:?}",
-                "ASSET", "NET_AMOUNT", "PRICE_USD", "USD_VALUE", "CONF", "METHOD"
-            );
-            println!("  {}", "-".repeat(110));
-            for a in &pnl.per_asset_net {
-                println!(
-                    "  {:<44} {:>14} {:>12.6} {:>12.6} {:>8.4} {:?}/{:?}",
-                    asset_display(&a.asset),
-                    a.net_amount,
-                    a.price_used,
-                    a.usd_value,
-                    a.confidence,
-                    a.valuation_method,
-                    a.price_source,
-                );
-            }
-        }
-    } else {
-        println!("\n(Layer 7 PnL skipped — set ETH_RPC_URL to enable valuation)");
-    }
 }
 
 #[tokio::main]
@@ -568,8 +270,6 @@ async fn main() -> anyhow::Result<()> {
         });
     }
     let block_number = raw.block_number;
-    let bundle_block_number = bundle.block.number.as_ref().map(|n| u64::from(*n));
-
     let t = Instant::now();
     let labels_path = Path::new("labels.csv");
     let labels_fallback = labels_path.exists().then_some(labels_path);
@@ -669,16 +369,9 @@ async fn main() -> anyhow::Result<()> {
     if debug || view_debug {
         let t = Instant::now();
         print_debug(
-            &tx_hash,
-            bundle_block_number,
-            &outcome,
-            &gas,
             &engine.transfers,
             &engine.flow,
             &engine.primitives,
-            &semantic,
-            &class,
-            pnl.as_ref(),
         );
         if timings_enabled {
             steps.push(TimingStep {
@@ -689,101 +382,101 @@ async fn main() -> anyhow::Result<()> {
     }
 
     // Legacy: `--debug` with a single JSON view prints a separator before that JSON.
-    if debug && !view_debug {
-        println!("\n{}\n--- API OUTPUT (JSON) ---\n", "=".repeat(80));
-    }
+    // if debug && !view_debug {
+    //     println!("\n{}\n--- API OUTPUT (JSON) ---\n", "=".repeat(80));
+    // }
 
-    let reg_ref: &dyn paralens::ProtocolRegistry = &registry;
+    // let reg_ref: &dyn paralens::ProtocolRegistry = &registry;
 
-    if view_debug {
-        let t = Instant::now();
-        let derived = analysis.derived_metrics();
-        let calibration = DecisionCalibrationConfig::from_env();
-        let decision_response = build_decision_view_from_analysis(
-            &analysis,
-            derived.as_ref(),
-            &protocol_intel,
-            reg_ref,
-            &calibration,
-        );
-        let decision_json = serialize_decision(&analysis, &decision_response);
-        let analyst_json = serialize_analytics(
-            &analysis,
-            &engine,
-            &decision_response,
-            reg_ref,
-            execution_quality.as_ref(),
-        );
-        let evidence_json = serialize_evidence(&analysis, &engine, reg_ref);
-        print_json_section("DECISION (JSON)", &decision_json)?;
-        print_json_section("ANALYTICS (JSON)", &analyst_json)?;
-        print_json_section("EVIDENCE (JSON)", &evidence_json)?;
-        if timings_enabled {
-            steps.push(TimingStep {
-                name: "serialize_all_api_layers".to_string(),
-                ms: elapsed_ms(t),
-            });
-        }
-    } else if view_decision || view_default_or_product {
-        let t = Instant::now();
-        let derived = analysis.derived_metrics();
-        let calibration = DecisionCalibrationConfig::from_env();
-        let decision_response = build_decision_view_from_analysis(
-            &analysis,
-            derived.as_ref(),
-            &protocol_intel,
-            reg_ref,
-            &calibration,
-        );
-        let api_response = serialize_decision(&analysis, &decision_response);
-        println!("{}", serde_json::to_string_pretty(&api_response)?);
-        if timings_enabled {
-            steps.push(TimingStep {
-                name: "serialize_decision".to_string(),
-                ms: elapsed_ms(t),
-            });
-        }
-    } else if view_analyst {
-        let t = Instant::now();
-        let derived = analysis.derived_metrics();
-        let calibration = DecisionCalibrationConfig::from_env();
-        let decision_response = build_decision_view_from_analysis(
-            &analysis,
-            derived.as_ref(),
-            &protocol_intel,
-            reg_ref,
-            &calibration,
-        );
-        let analyst_response = serialize_analytics(
-            &analysis,
-            &engine,
-            &decision_response,
-            reg_ref,
-            execution_quality.as_ref(),
-        );
-        println!("{}", serde_json::to_string_pretty(&analyst_response)?);
-        if timings_enabled {
-            steps.push(TimingStep {
-                name: "serialize_analytics".to_string(),
-                ms: elapsed_ms(t),
-            });
-        }
-    } else if view_evidence {
-        let t = Instant::now();
-        let evidence_response = serialize_evidence(&analysis, &engine, reg_ref);
-        println!("{}", serde_json::to_string_pretty(&evidence_response)?);
-        if timings_enabled {
-            steps.push(TimingStep {
-                name: "serialize_evidence".to_string(),
-                ms: elapsed_ms(t),
-            });
-        }
-    } else {
-        anyhow::bail!(
-            "unknown view {:?}. expected one of: decision, decision_v2, analyst, evidence, debug, product",
-            view
-        );
-    }
+    // if debug && !view_debug {
+    //     let t = Instant::now();
+    //     let derived = analysis.derived_metrics();
+    //     let calibration = DecisionCalibrationConfig::from_env();
+    //     let decision_response = build_decision_view_from_analysis(
+    //         &analysis,
+    //         derived.as_ref(),
+    //         &protocol_intel,
+    //         reg_ref,
+    //         &calibration,
+    //     );
+    //     let decision_json = serialize_decision(&analysis, &decision_response);
+    //     let analyst_json = serialize_analytics(
+    //         &analysis,
+    //         &engine,
+    //         &decision_response,
+    //         reg_ref,
+    //         execution_quality.as_ref(),
+    //     );
+    //     let evidence_json = serialize_evidence(&analysis, &engine, reg_ref);
+    //     print_json_section("DECISION (JSON)", &decision_json)?;
+    //     print_json_section("ANALYTICS (JSON)", &analyst_json)?;
+    //     print_json_section("EVIDENCE (JSON)", &evidence_json)?;
+    //     if timings_enabled {
+    //         steps.push(TimingStep {
+    //             name: "serialize_all_api_layers".to_string(),
+    //             ms: elapsed_ms(t),
+    //         });
+    //     }
+    // } else if view_decision || view_default_or_product {
+    //     let t = Instant::now();
+    //     let derived = analysis.derived_metrics();
+    //     let calibration = DecisionCalibrationConfig::from_env();
+    //     let decision_response = build_decision_view_from_analysis(
+    //         &analysis,
+    //         derived.as_ref(),
+    //         &protocol_intel,
+    //         reg_ref,
+    //         &calibration,
+    //     );
+    //     let api_response = serialize_decision(&analysis, &decision_response);
+    //     println!("{}", serde_json::to_string_pretty(&api_response)?);
+    //     if timings_enabled {
+    //         steps.push(TimingStep {
+    //             name: "serialize_decision".to_string(),
+    //             ms: elapsed_ms(t),
+    //         });
+    //     }
+    // } else if view_analyst {
+    //     let t = Instant::now();
+    //     let derived = analysis.derived_metrics();
+    //     let calibration = DecisionCalibrationConfig::from_env();
+    //     let decision_response = build_decision_view_from_analysis(
+    //         &analysis,
+    //         derived.as_ref(),
+    //         &protocol_intel,
+    //         reg_ref,
+    //         &calibration,
+    //     );
+    //     let analyst_response = serialize_analytics(
+    //         &analysis,
+    //         &engine,
+    //         &decision_response,
+    //         reg_ref,
+    //         execution_quality.as_ref(),
+    //     );
+    //     println!("{}", serde_json::to_string_pretty(&analyst_response)?);
+    //     if timings_enabled {
+    //         steps.push(TimingStep {
+    //             name: "serialize_analytics".to_string(),
+    //             ms: elapsed_ms(t),
+    //         });
+    //     }
+    // } else if view_evidence {
+    //     let t = Instant::now();
+    //     let evidence_response = serialize_evidence(&analysis, &engine, reg_ref);
+    //     println!("{}", serde_json::to_string_pretty(&evidence_response)?);
+    //     if timings_enabled {
+    //         steps.push(TimingStep {
+    //             name: "serialize_evidence".to_string(),
+    //             ms: elapsed_ms(t),
+    //         });
+    //     }
+    // } else {
+    //     anyhow::bail!(
+    //         "unknown view {:?}. expected one of: decision, decision_v2, analyst, evidence, debug, product",
+    //         view
+    //     );
+    // }
 
     if timings_enabled {
         let report = TimingReport {
