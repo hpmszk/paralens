@@ -14,4 +14,5 @@ pub use types::{
 };
 pub(crate) use types::{
     encode_asset_wire, ERC1155_TRANSFER_SINGLE_TOPIC0, ERC20_TOPIC0, TX_STATUS_SUCCESS,
+    WETH_DEPOSIT_TOPIC0, WETH_WITHDRAWAL_TOPIC0,
 };
