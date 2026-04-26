@@ -49,6 +49,9 @@
 //! This approach eliminates **depth bias** (deepest-first collapse) which merges same-token
 //! calls on different branches into one host and breaks subtree windows.
 //!
+//! **WETH wrap / unwrap:** Standard WETH9 emits only `Deposit` / `Withdrawal` (two topics each),
+//! not `Transfer`. Those logs are normalized to ERC-20 mint/burn legs (`0 → dst`, `src → 0`).
+//!
 //! ## Known hard limits (require vmTrace to fix)
 //! - Delegatecall / proxy: `log.address` is the implementation; host assignment misses
 //!   the proxy frame. Affected logs become unanchored; they still sort correctly by
@@ -65,7 +68,8 @@ use crate::reconstruction::movements::hash::{self, MOVEMENT_ID_ABSENT};
 
 use super::{
     encode_asset_wire, AssetId, Movement, MovementOrigin, MovementSource,
-    ERC1155_TRANSFER_SINGLE_TOPIC0, ERC20_TOPIC0, TX_STATUS_SUCCESS,
+    ERC1155_TRANSFER_SINGLE_TOPIC0, ERC20_TOPIC0, TX_STATUS_SUCCESS, WETH_DEPOSIT_TOPIC0,
+    WETH_WITHDRAWAL_TOPIC0,
 };
 
 // ── types ─────────────────────────────────────────────────────────────────────
@@ -149,7 +153,7 @@ fn try_log_movement(
     refined_host: Option<usize>,
     attributed_frame: Option<&ExecutionFrame>,
 ) -> Option<PendingMovement> {
-    if log.topics.len() < 3 { return None; }
+    if log.topics.is_empty() { return None; }
     let call_depth = attributed_frame
         .map(|frame| frame.depth.saturating_sub(1))
         .or_else(|| {
@@ -158,6 +162,52 @@ fn try_log_movement(
         .map(|t| t.trace_address.len().min(u16::MAX as usize) as u16)
         })
         .unwrap_or(0);
+
+    if log.topics[0] == WETH_DEPOSIT_TOPIC0
+        && log.topics.len() == 2
+        && log.data.len() >= 32
+    {
+        let to = Address::from_slice(&log.topics[1][12..32]);
+        let amount = U256::from_be_slice(&log.data[0..32]);
+        if amount == U256::ZERO || to.is_zero() { return None; }
+        return Some(PendingMovement {
+            from: Address::ZERO,
+            to,
+            asset: AssetId::Erc20(log.address),
+            amount,
+            call_depth,
+            origin: MovementOrigin::Erc20TransferLog,
+            log_index: Some(log.log_index),
+            trace_raw_index: None,
+            trace_path_for_id: Vec::new(),
+            host_trace_index: refined_host,
+            attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
+        });
+    }
+
+    if log.topics[0] == WETH_WITHDRAWAL_TOPIC0
+        && log.topics.len() == 2
+        && log.data.len() >= 32
+    {
+        let from = Address::from_slice(&log.topics[1][12..32]);
+        let amount = U256::from_be_slice(&log.data[0..32]);
+        if amount == U256::ZERO || from.is_zero() { return None; }
+        return Some(PendingMovement {
+            from,
+            to: Address::ZERO,
+            asset: AssetId::Erc20(log.address),
+            amount,
+            call_depth,
+            origin: MovementOrigin::Erc20TransferLog,
+            log_index: Some(log.log_index),
+            trace_raw_index: None,
+            trace_path_for_id: Vec::new(),
+            host_trace_index: refined_host,
+            attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
+        });
+    }
+
+    if log.topics.len() < 3 { return None; }
 
     if log.topics[0] == ERC1155_TRANSFER_SINGLE_TOPIC0
         && log.topics.len() >= 4 && log.data.len() >= 64
@@ -418,5 +468,76 @@ pub fn rebuild_movements(
     }
 
     movements
+}
+
+#[cfg(test)]
+mod weth_wrap_unwrap_log_tests {
+    use super::*;
+    use crate::reconstruction::boundary::RawTransaction;
+    use crate::reconstruction::movements::{reconstruct_movements, AssetId, MovementOrigin};
+    use alloy_primitives::{address, b256, Address, U256};
+
+    fn raw_tx(logs: Vec<RawLog>, traces: Vec<RawTrace>) -> RawTransaction {
+        RawTransaction {
+            hash: b256!("0101010101010101010101010101010101010101010101010101010101010101"),
+            block_number: 1,
+            tx_index: 0,
+            from: address!("dead000000000000000000000000000000000001"),
+            to: Some(address!("dead000000000000000000000000000000000002")),
+            value: U256::ZERO,
+            gas_used: U256::from(21_000u64),
+            effective_gas_price: U256::from(1u64),
+            base_fee: None,
+            miner: None,
+            status: TX_STATUS_SUCCESS,
+            logs,
+            traces,
+        }
+    }
+
+    fn topic_addr(a: Address) -> [u8; 32] {
+        let mut t = [0u8; 32];
+        t[12..32].copy_from_slice(a.as_slice());
+        t
+    }
+
+    #[test]
+    fn weth_deposit_emits_mint_style_erc20_movement() {
+        let weth = address!("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2");
+        let user = address!("1111111111111111111111111111111111111111");
+        let logs = vec![RawLog {
+            address: weth,
+            topics: vec![WETH_DEPOSIT_TOPIC0, topic_addr(user)],
+            data: U256::from(1000u64).to_be_bytes::<32>().to_vec(),
+            log_index: 3,
+        }];
+        let ms = reconstruct_movements(&raw_tx(logs, vec![]));
+        assert_eq!(ms.len(), 1);
+        assert_eq!(ms[0].from, Address::ZERO);
+        assert_eq!(ms[0].to, user);
+        assert_eq!(ms[0].asset, AssetId::Erc20(weth));
+        assert_eq!(ms[0].amount, U256::from(1000u64));
+        assert_eq!(ms[0].origin, MovementOrigin::Erc20TransferLog);
+        assert_eq!(ms[0].log_index, Some(3));
+    }
+
+    #[test]
+    fn weth_withdrawal_emits_burn_style_erc20_movement() {
+        let weth = address!("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2");
+        let user = address!("2222222222222222222222222222222222222222");
+        let logs = vec![RawLog {
+            address: weth,
+            topics: vec![WETH_WITHDRAWAL_TOPIC0, topic_addr(user)],
+            data: U256::from(500u64).to_be_bytes::<32>().to_vec(),
+            log_index: 7,
+        }];
+        let ms = reconstruct_movements(&raw_tx(logs, vec![]));
+        assert_eq!(ms.len(), 1);
+        assert_eq!(ms[0].from, user);
+        assert_eq!(ms[0].to, Address::ZERO);
+        assert_eq!(ms[0].asset, AssetId::Erc20(weth));
+        assert_eq!(ms[0].amount, U256::from(500u64));
+        assert_eq!(ms[0].origin, MovementOrigin::Erc20TransferLog);
+    }
 }
 
