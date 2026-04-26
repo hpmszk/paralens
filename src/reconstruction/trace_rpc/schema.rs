@@ -1,0 +1,203 @@
+use alloy_primitives::{Address, B256, U256};
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer};
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(untagged)]
+pub enum JsonRpcEnvelope<T> {
+    Envelope {
+        jsonrpc: Option<String>,
+        id: Option<serde_json::Value>,
+        result: T,
+    },
+    Result(T),
+}
+
+impl<T> JsonRpcEnvelope<T> {
+    pub fn into_result(self) -> T {
+        match self {
+            Self::Envelope { result, .. } | Self::Result(result) => result,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RpcCallFrame {
+    #[serde(rename = "type")]
+    pub kind: String,
+    #[serde(deserialize_with = "de_address_hex")]
+    pub from: Address,
+    #[serde(default, deserialize_with = "de_opt_address_hex")]
+    pub to: Option<Address>,
+    #[serde(default, deserialize_with = "de_opt_u256_hex")]
+    pub value: Option<U256>,
+    #[serde(default, deserialize_with = "de_u256_hex")]
+    pub gas: U256,
+    #[serde(default, rename = "gasUsed", deserialize_with = "de_u256_hex")]
+    pub gas_used: U256,
+    #[serde(default, deserialize_with = "de_bytes_hex")]
+    pub input: Vec<u8>,
+    #[serde(default, deserialize_with = "de_bytes_hex")]
+    pub output: Vec<u8>,
+    pub error: Option<String>,
+    #[serde(default)]
+    pub revert_reason: Option<String>,
+    #[serde(default)]
+    pub calls: Vec<RpcCallFrame>,
+    #[serde(default)]
+    pub logs: Vec<RpcCallFrameLog>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct RpcCallFrameLog {
+    #[serde(deserialize_with = "de_address_hex")]
+    pub address: Address,
+    #[serde(deserialize_with = "de_b256_vec_hex")]
+    pub topics: Vec<B256>,
+    #[serde(deserialize_with = "de_bytes_hex")]
+    pub data: Vec<u8>,
+    #[serde(deserialize_with = "de_u32_hex")]
+    pub index: u32,
+    #[serde(deserialize_with = "de_u32_hex")]
+    pub position: u32,
+}
+
+pub(crate) fn de_u256_hex<'de, D>(deserializer: D) -> Result<U256, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Option::<String>::deserialize(deserializer)?;
+    Ok(value
+        .as_deref()
+        .map(parse_u256_hex)
+        .transpose()
+        .map_err(D::Error::custom)?
+        .unwrap_or(U256::ZERO))
+}
+
+pub(crate) fn de_opt_u256_hex<'de, D>(deserializer: D) -> Result<Option<U256>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Option::<String>::deserialize(deserializer)?;
+    value
+        .as_deref()
+        .map(parse_u256_hex)
+        .transpose()
+        .map_err(D::Error::custom)
+}
+
+pub(crate) fn de_u32_hex<'de, D>(deserializer: D) -> Result<u32, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = String::deserialize(deserializer)?;
+    let raw = value
+        .strip_prefix("0x")
+        .or_else(|| value.strip_prefix("0X"))
+        .unwrap_or(&value);
+    u32::from_str_radix(if raw.is_empty() { "0" } else { raw }, 16).map_err(D::Error::custom)
+}
+
+pub(crate) fn parse_u256_hex(value: &str) -> Result<U256, String> {
+    let raw = value
+        .strip_prefix("0x")
+        .or_else(|| value.strip_prefix("0X"))
+        .unwrap_or(value);
+    let raw = if raw.is_empty() { "0" } else { raw };
+    let mut bytes = hex::decode(if raw.len() % 2 == 0 {
+        raw.to_string()
+    } else {
+        format!("0{raw}")
+    })
+    .map_err(|e| e.to_string())?;
+    if bytes.len() > 32 {
+        bytes = bytes[bytes.len() - 32..].to_vec();
+    }
+    Ok(U256::from_be_slice(&bytes))
+}
+
+fn de_address_hex<'de, D>(deserializer: D) -> Result<Address, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = String::deserialize(deserializer)?;
+    let bytes = parse_hex_bytes(&value).map_err(D::Error::custom)?;
+    if bytes.len() != 20 {
+        return Err(D::Error::custom(format!(
+            "expected 20-byte address, got {} bytes",
+            bytes.len()
+        )));
+    }
+    Ok(Address::from_slice(&bytes))
+}
+
+fn de_opt_address_hex<'de, D>(deserializer: D) -> Result<Option<Address>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Option::<String>::deserialize(deserializer)?;
+    value
+        .as_deref()
+        .map(|value| {
+            let bytes = parse_hex_bytes(value).map_err(D::Error::custom)?;
+            if bytes.len() != 20 {
+                return Err(D::Error::custom(format!(
+                    "expected 20-byte address, got {} bytes",
+                    bytes.len()
+                )));
+            }
+            Ok(Address::from_slice(&bytes))
+        })
+        .transpose()
+}
+
+fn de_bytes_hex<'de, D>(deserializer: D) -> Result<Vec<u8>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Option::<String>::deserialize(deserializer)?;
+    value
+        .as_deref()
+        .map(parse_hex_bytes)
+        .transpose()
+        .map_err(D::Error::custom)
+        .map(|value| value.unwrap_or_default())
+}
+
+fn de_b256_vec_hex<'de, D>(deserializer: D) -> Result<Vec<B256>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let values = Vec::<String>::deserialize(deserializer)?;
+    values
+        .iter()
+        .map(|value| {
+            let bytes = parse_hex_bytes(value).map_err(D::Error::custom)?;
+            if bytes.len() != 32 {
+                return Err(D::Error::custom(format!(
+                    "expected 32-byte topic, got {} bytes",
+                    bytes.len()
+                )));
+            }
+            Ok(B256::from_slice(&bytes))
+        })
+        .collect()
+}
+
+fn parse_hex_bytes(value: &str) -> Result<Vec<u8>, String> {
+    let raw = value
+        .strip_prefix("0x")
+        .or_else(|| value.strip_prefix("0X"))
+        .unwrap_or(value);
+    if raw.is_empty() {
+        return Ok(Vec::new());
+    }
+    hex::decode(if raw.len() % 2 == 0 {
+        raw.to_string()
+    } else {
+        format!("0{raw}")
+    })
+    .map_err(|e| e.to_string())
+}
