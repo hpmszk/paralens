@@ -1,2 +1,0 @@
-tx_hash,chain,protocol_hint,notes
-0x2a0000000000000000000000000000000000000000000000000000000000002a,ethereum,,replay fixture: swap (token_a in, token_b out)
