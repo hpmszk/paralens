@@ -12,6 +12,7 @@
 //! value produce one movement (from → to, NativeEth) when the trace provides a recipient (`to`).
 //! See engine_tests::selfdestruct_trace.
 use crate::engine::boundary::RawTransaction;
+use crate::attribution::AttributedTransaction;
 use alloy_primitives::{Address, U256};
 
 /// EVM receipt status: 1 = success, 0 = reverted. Only successful txs produce movements.
@@ -135,11 +136,18 @@ pub(crate) fn encode_asset_wire(asset: &AssetId) -> Vec<u8> {
 }
 
 fn reconstruct_movements_inner(raw: &RawTransaction, require_success: bool) -> Vec<Movement> {
-    crate::engine::execution_timeline::rebuild_movements(raw, require_success)
+    crate::engine::execution_timeline::rebuild_movements(raw, None, require_success)
 }
 
 pub fn reconstruct_movements(raw: &RawTransaction) -> Vec<Movement> {
     reconstruct_movements_inner(raw, true)
+}
+
+pub fn reconstruct_movements_attributed(
+    raw: &RawTransaction,
+    attribution: &AttributedTransaction,
+) -> Vec<Movement> {
+    crate::engine::execution_timeline::rebuild_movements(raw, Some(attribution), true)
 }
 
 /// Same as `reconstruct_movements` but does not gate on tx status: returns movements that

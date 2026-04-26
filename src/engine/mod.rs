@@ -14,6 +14,7 @@ mod reconstruction;
 mod transfer_graph;
 mod transfers;
 mod wrapped_parity;
+mod heuristic;
 mod execution_cluster;
 mod causal_pipeline;
 #[cfg(test)]
@@ -38,8 +39,8 @@ pub use primitives::{
 };
 pub use asset_sort::AssetSortKey;
 pub use reconstruction::{
-    reconstruct_movements, reconstruct_movements_attempted, AssetId, Movement, MovementOrigin,
-    MovementSource,
+    reconstruct_movements, reconstruct_movements_attributed, reconstruct_movements_attempted,
+    AssetId, Movement, MovementOrigin, MovementSource,
 };
 pub use transfer_graph::{ExecutionGraphMetadata, TransferGraph};
 pub use transfers::{movements_to_transfers, Transfer};
@@ -57,12 +58,11 @@ pub use wrapped_parity::{
 
 const TX_STATUS_SUCCESS: u8 = 1;
 
-/// Run the pipeline: RawTransaction -> outcome, gas (metadata), movements, transfers, flow state.
-/// Gas is never part of L3 flow or primitives; it is metadata only (GasAccounting).
-/// Reverted txs produce empty movements/transfers/flow; outcome and gas are always set.
-pub fn run(
+/// L0–L3 from precomputed [`Movement`]s (e.g. truth-path or tests). Applies the same
+/// canonicalization and transfer derivation as [`run`].
+pub fn run_from_movements(
     raw: RawTransaction,
-    _config: Option<&EngineConfig>,
+    movements: Vec<Movement>,
 ) -> (
     ExecutionOutcome,
     GasAccounting,
@@ -80,10 +80,27 @@ pub fn run(
         }
     };
     let gas = GasAccounting::from_tx(raw.gas_used, raw.effective_gas_price, raw.base_fee);
-    let movements = canonicalize_movements(reconstruct_movements(&raw));
+    let movements = canonicalize_movements(movements);
     let transfers = canonicalize_transfers(movements_to_transfers(&movements, raw.hash));
     let flow = compute_flow_state(&transfers);
     (outcome, gas, movements, transfers, flow)
+}
+
+/// Run the pipeline: RawTransaction -> outcome, gas (metadata), movements, transfers, flow state.
+/// Gas is never part of L3 flow or primitives; it is metadata only (GasAccounting).
+/// Reverted txs produce empty movements/transfers/flow; outcome and gas are always set.
+pub fn run(
+    raw: RawTransaction,
+    _config: Option<&EngineConfig>,
+) -> (
+    ExecutionOutcome,
+    GasAccounting,
+    Vec<Movement>,
+    Vec<Transfer>,
+    FlowState,
+) {
+    let movements = reconstruct_movements(&raw);
+    run_from_movements(raw, movements)
 }
 
 /// Same as [`run`], plus V3 L1–L4 causal pipeline output (normalized view, execution tree, edges, clusters).
@@ -115,12 +132,12 @@ pub fn run_with_causal_pipeline(
     (outcome, gas, movements, transfers, flow, report)
 }
 
-/// Run the pipeline and Layer 4 primitive detection.
-/// Primitives are computed per connected component (TransferGraph), then merged.
-/// When `config.external_boundary` is set, primitives get `involved_external_addresses`.
-pub fn run_with_primitives(
+/// Layer 4+ on top of a custom movement list (e.g. attributed truth-path); same as
+/// [`run_with_primitives`] but movements are passed in.
+pub fn run_with_primitives_from_movements(
     raw: RawTransaction,
     config: Option<&EngineConfig>,
+    movements: Vec<Movement>,
 ) -> (
     ExecutionOutcome,
     GasAccounting,
@@ -129,7 +146,7 @@ pub fn run_with_primitives(
     FlowState,
     Vec<Primitive>,
 ) {
-    let (outcome, gas, movements, transfers, flow) = run(raw, config);
+    let (outcome, gas, movements, transfers, flow) = run_from_movements(raw, movements);
     crate::engine::execution_cluster::build_clusters::<Transfer>(&transfers);
     let graph = TransferGraph::build_from_transfers(&transfers);
     let components = graph.connected_components();
@@ -165,4 +182,22 @@ pub fn run_with_primitives(
     all_primitives = canonicalize_primitives(all_primitives, transfers.len());
     primitives::validate_primitive_deltas(&flow, &transfers, &all_primitives);
     (outcome, gas, movements, transfers, flow, all_primitives)
+}
+
+/// Run the pipeline and Layer 4 primitive detection.
+/// Primitives are computed per connected component (TransferGraph), then merged.
+/// When `config.external_boundary` is set, primitives get `involved_external_addresses`.
+pub fn run_with_primitives(
+    raw: RawTransaction,
+    config: Option<&EngineConfig>,
+) -> (
+    ExecutionOutcome,
+    GasAccounting,
+    Vec<Movement>,
+    Vec<Transfer>,
+    FlowState,
+    Vec<Primitive>,
+) {
+    let movements = reconstruct_movements(&raw);
+    run_with_primitives_from_movements(raw, config, movements)
 }
