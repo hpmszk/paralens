@@ -1,16 +1,17 @@
 //! Layer 0: RawTransaction boundary and HyperSync conversion.
 use alloy_primitives::{Address, B256, U256};
 use std::cmp::Ordering;
+use std::fmt;
 use thiserror::Error;
 
 /// Block header fields from HyperSync `Block`, when joined to the transaction.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 pub struct RawBlockMeta {
     pub base_fee_per_gas: Option<U256>,
     pub miner: Option<Address>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct RawTransaction {
     pub hash: B256,
     pub block_number: u64,
@@ -30,7 +31,7 @@ pub struct RawTransaction {
     pub traces: Vec<RawTrace>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct RawLog {
     pub address: Address,
     pub topics: Vec<[u8; 32]>,
@@ -38,7 +39,7 @@ pub struct RawLog {
     pub log_index: u32,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct RawTrace {
     pub from: Address,
     pub to: Option<Address>,
@@ -54,6 +55,164 @@ pub struct RawTrace {
     pub refund_address: Option<Address>,
     /// Trace-reported balance (e.g. selfdestruct).
     pub balance: Option<U256>,
+}
+
+// Human-oriented `Debug` for LLDB / `dbg!` / logs: alloy `Address` in derived `Debug` is often
+// shown as opaque `FixedBytes` internals in the IDE; local wrappers satisfy orphan rules.
+struct DbgAddr<'a>(&'a Address);
+impl fmt::Debug for DbgAddr<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:#x}", self.0)
+    }
+}
+
+struct DbgOptAddr<'a>(&'a Option<Address>);
+impl fmt::Debug for DbgOptAddr<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0 {
+            None => f.write_str("None"),
+            Some(a) => write!(f, "Some({:#x})", a),
+        }
+    }
+}
+
+struct DbgB256<'a>(&'a B256);
+impl fmt::Debug for DbgB256<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:#x}", self.0)
+    }
+}
+
+struct DbgU256<'a>(&'a U256);
+impl fmt::Debug for DbgU256<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:#x}", self.0)
+    }
+}
+
+struct DbgOptU256<'a>(&'a Option<U256>);
+impl fmt::Debug for DbgOptU256<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0 {
+            None => f.write_str("None"),
+            Some(u) => write!(f, "Some({:#x})", u),
+        }
+    }
+}
+
+struct DbgTopic<'a>(&'a [u8; 32]);
+impl fmt::Debug for DbgTopic<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "0x{}", hex::encode(self.0))
+    }
+}
+
+struct DbgTopics<'a>(&'a [[u8; 32]]);
+impl fmt::Debug for DbgTopics<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut list = f.debug_list();
+        for t in self.0 {
+            list.entry(&DbgTopic(t));
+        }
+        list.finish()
+    }
+}
+
+struct DbgByteSlice<'a>(&'a [u8]);
+impl fmt::Debug for DbgByteSlice<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let b = self.0;
+        if b.is_empty() {
+            return write!(f, "<empty>");
+        }
+        const MAX: usize = 48;
+        if b.len() <= MAX {
+            write!(f, "0x{} ({} bytes)", hex::encode(b), b.len())
+        } else {
+            write!(
+                f,
+                "0x{}… ({} bytes)",
+                hex::encode(&b[..MAX]),
+                b.len()
+            )
+        }
+    }
+}
+
+impl fmt::Debug for RawBlockMeta {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RawBlockMeta")
+            .field("base_fee_per_gas", &DbgOptU256(&self.base_fee_per_gas))
+            .field("miner", &DbgOptAddr(&self.miner))
+            .finish()
+    }
+}
+
+impl fmt::Debug for RawTransaction {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RawTransaction")
+            .field("hash", &DbgB256(&self.hash))
+            .field("block_number", &self.block_number)
+            .field("tx_index", &self.tx_index)
+            .field("from", &DbgAddr(&self.from))
+            .field("to", &DbgOptAddr(&self.to))
+            .field("value", &DbgU256(&self.value))
+            .field("gas_used", &DbgU256(&self.gas_used))
+            .field("effective_gas_price", &DbgU256(&self.effective_gas_price))
+            .field("base_fee", &DbgOptU256(&self.base_fee))
+            .field("miner", &DbgOptAddr(&self.miner))
+            .field("status", &self.status)
+            .field("logs", &self.logs)
+            .field("traces", &self.traces)
+            .finish()
+    }
+}
+
+impl fmt::Debug for RawLog {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RawLog")
+            .field("address", &DbgAddr(&self.address))
+            .field("topics", &DbgTopics(&self.topics))
+            .field("data", &DbgByteSlice(&self.data))
+            .field("log_index", &self.log_index)
+            .finish()
+    }
+}
+
+impl fmt::Debug for RawTrace {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RawTrace")
+            .field("from", &DbgAddr(&self.from))
+            .field("to", &DbgOptAddr(&self.to))
+            .field("value", &DbgU256(&self.value))
+            .field("trace_address", &self.trace_address)
+            .field("error", &self.error)
+            .field("trace_type", &self.trace_type)
+            .field("call_type", &self.call_type)
+            .field("created_address", &DbgOptAddr(&self.created_address))
+            .field("author", &DbgOptAddr(&self.author))
+            .field("reward_type", &self.reward_type)
+            .field("refund_address", &DbgOptAddr(&self.refund_address))
+            .field("balance", &DbgOptU256(&self.balance))
+            .finish()
+    }
+}
+
+/// Readable `0x…` address for debugger **Watch** / console (full path: `paralens::engine::boundary::fmt_addr`).
+#[allow(dead_code)]
+#[inline]
+pub fn fmt_addr(a: &Address) -> String {
+    format!("{:#x}", a)
+}
+
+/// Same as [`fmt_addr`] for `Option<Address>`.
+#[allow(dead_code)]
+#[inline]
+pub fn fmt_addr_opt(a: &Option<Address>) -> String {
+    match a {
+        None => "None".to_string(),
+        Some(x) => format!("{:#x}", x),
+    }
 }
 
 #[derive(Error, Debug)]
