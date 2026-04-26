@@ -15,10 +15,8 @@
 use hypersync_client::Client;
 use paralens::engine::AssetId;
 use paralens::{
-    build_decision_view_from_analysis, ingest, serialize_analytics, serialize_decision,
-    serialize_evidence,
-    query::transaction_by_hash_query, run_with_pnl, run_with_semantic, DecisionCalibrationConfig,
-    EngineOutput, JsonProtocolRegistry, TxAnalysis,
+    classify_truth_requirement, ingest, query::transaction_by_hash_query, run_with_pnl,
+    run_with_semantic, run_with_semantic_traced, EngineOutput, JsonProtocolRegistry, TxAnalysis,
 };
 use serde::Serialize;
 use std::path::Path;
@@ -41,14 +39,6 @@ struct TimingReport {
 
 fn elapsed_ms(start: Instant) -> u64 {
     start.elapsed().as_millis() as u64
-}
-
-fn print_json_section(title: &str, value: &impl Serialize) -> anyhow::Result<()> {
-    println!("{}", "=".repeat(80));
-    println!("=== {title} ===");
-    println!("{}", serde_json::to_string_pretty(value)?);
-    println!();
-    Ok(())
 }
 
 fn asset_display(asset: &AssetId) -> String {
@@ -77,8 +67,14 @@ fn print_debug(
     transfers: &[paralens::Transfer],
     flow: &paralens::FlowState,
     primitives: &[paralens::Primitive],
+    l1: &paralens::L1ReconstructionProvenance,
+    truth: paralens::TruthRequirement,
 ) {
-    println!("Transfers (L2): {}", transfers.len());
+    println!(
+        "L1 / trace path — classifier: {truth:?}\n  {}",
+        l1
+    );
+    println!("\nTransfers (L2): {}", transfers.len());
     for t in transfers {
         println!(
             "  from={:?} to={:?} asset={:?} amount={} index={}" ,
@@ -195,11 +191,11 @@ async fn main() -> anyhow::Result<()> {
     }
     let tx_hash = tx_hash.unwrap_or_else(|| EXAMPLE_TX_HASH.to_string());
     let view_debug = matches!(view, Some("debug"));
-    let view_analyst = matches!(view, Some("analyst"));
-    let view_decision = matches!(view, Some("decision") | Some("decision_v2"));
-    let view_evidence = matches!(view, Some("evidence"));
+    let _view_analyst = matches!(view, Some("analyst"));
+    let _view_decision = matches!(view, Some("decision") | Some("decision_v2"));
+    let _view_evidence = matches!(view, Some("evidence"));
     // `product` is kept as legacy alias for decision.
-    let view_default_or_product = view.is_none() || matches!(view, Some("product"));
+    let _view_default_or_product = view.is_none() || matches!(view, Some("product"));
 
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
@@ -252,7 +248,6 @@ async fn main() -> anyhow::Result<()> {
             return Ok(());
         }
     };
-    // dbg!(&bundle);
     if timings_enabled {
         steps.push(TimingStep {
             name: "ingest_bundle_from_response".to_string(),
@@ -294,11 +289,11 @@ async fn main() -> anyhow::Result<()> {
         .filter(|u| u.starts_with("http://") || u.starts_with("https://"));
 
     let tx_action = paralens::detect_protocol_action(&raw);
-    let (outcome, gas, _movements, transfers, flow, primitives, semantic, class, pnl) =
+    let (outcome, gas, _movements, transfers, flow, primitives, semantic, class, pnl, l1) =
         if let Some(ref rpc_url) = eth_rpc_url {
             let resolver = paralens::LayeredPriceResolver::new(rpc_url);
             let t0 = Instant::now();
-            let (o, g, m, t, f, p, s, c, pnl, _) =
+            let (o, g, m, t, f, p, s, c, pnl, _analysis, l1) =
                 run_with_pnl(raw, None, &resolver).await;
             if timings_enabled {
                 steps.push(TimingStep {
@@ -306,17 +301,32 @@ async fn main() -> anyhow::Result<()> {
                     ms: elapsed_ms(t0),
                 });
             }
-            (o, g, m, t, f, p, s, c, Some(pnl))
+            (o, g, m, t, f, p, s, c, Some(pnl), l1)
         } else {
             let t0 = Instant::now();
-            let (o, g, m, t, f, p, s, c) = run_with_semantic(raw, None);
+            let (o, g, m, t, f, p, s, c, l1) = if paralens::trace_rpc_url_from_env().is_some() {
+                run_with_semantic_traced(raw, None).await
+            } else {
+                let (o, g, m, t, f, p, s, c) = run_with_semantic(raw, None);
+                (
+                    o,
+                    g,
+                    m,
+                    t,
+                    f,
+                    p,
+                    s,
+                    c,
+                    paralens::L1ReconstructionProvenance::HypersyncHeuristic,
+                )
+            };
             if timings_enabled {
                 steps.push(TimingStep {
                     name: "run_with_semantic_L0_L6_compute".to_string(),
                     ms: elapsed_ms(t0),
                 });
             }
-            (o, g, m, t, f, p, s, c, None)
+            (o, g, m, t, f, p, s, c, None, l1)
         };
     let l7 = pnl.as_ref().map(paralens::L7Hints::from);
     let semantic = paralens::recompute_intent_with_context(
@@ -327,7 +337,7 @@ async fn main() -> anyhow::Result<()> {
         &primitives,
         l7.as_ref(),
     );
-    let analysis = TxAnalysis::assemble(
+    let _analysis = TxAnalysis::assemble(
         &raw_for_analysis,
         &outcome,
         &gas,
@@ -336,9 +346,9 @@ async fn main() -> anyhow::Result<()> {
         pnl.as_ref(),
     );
     let engine = EngineOutput::new(flow, transfers, primitives);
-    let protocol_intel = paralens::ProtocolIntelligence::build(&engine.flow, tx_action);
+    let _protocol_intel = paralens::ProtocolIntelligence::build(&engine.flow, tx_action);
 
-    let execution_quality = if let (Some(ref p), Some(ref rpc_url)) =
+    let _execution_quality = if let (Some(ref p), Some(ref rpc_url)) =
         (pnl.as_ref(), eth_rpc_url.as_ref())
     {
         let resolver = paralens::LayeredPriceResolver::new(rpc_url);
@@ -372,6 +382,8 @@ async fn main() -> anyhow::Result<()> {
             &engine.transfers,
             &engine.flow,
             &engine.primitives,
+            &l1,
+            classify_truth_requirement(&raw_for_analysis),
         );
         if timings_enabled {
             steps.push(TimingStep {
