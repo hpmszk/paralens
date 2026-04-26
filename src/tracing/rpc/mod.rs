@@ -1,0 +1,54 @@
+use alloy_primitives::B256;
+use async_trait::async_trait;
+use thiserror::Error;
+
+use super::NormalizedCallFrame;
+
+pub mod geth;
+
+pub use geth::{trace_rpc_url_from_env, GethTraceClient};
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum ProviderId {
+    Chainnodes,
+    Alchemy,
+    QuickNode,
+    Erigon,
+    Custom(String),
+}
+
+impl ProviderId {
+    pub fn from_env_value(value: &str) -> Self {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "chainnodes" => Self::Chainnodes,
+            "alchemy" => Self::Alchemy,
+            "quicknode" => Self::QuickNode,
+            "erigon" => Self::Erigon,
+            other => Self::Custom(other.to_string()),
+        }
+    }
+}
+
+#[derive(Debug, Error)]
+pub enum TraceError {
+    #[error("trace RPC network error: {0}")]
+    Network(#[from] reqwest::Error),
+    #[error("trace RPC JSON-RPC error {code}: {message}")]
+    JsonRpc { code: i64, message: String },
+    #[error("trace RPC decode error: {0}")]
+    Decode(#[from] serde_json::Error),
+    #[error("empty trace response")]
+    Empty,
+    #[error("trace RPC unavailable after retries")]
+    Timeout,
+    #[error(
+        "trace RPC URL not configured: set TRACE_RPC_URL (e.g. https://mainnet.chainnodes.org/<key>) or CHAINNODES_API_KEY. ETH_RPC_URL is not used for debug_traceTransaction."
+    )]
+    MissingUrl,
+}
+
+#[async_trait]
+pub trait TraceRpc: Send + Sync {
+    async fn trace_transaction(&self, tx_hash: B256) -> Result<NormalizedCallFrame, TraceError>;
+    fn provider_id(&self) -> ProviderId;
+}
