@@ -48,7 +48,7 @@ pub(crate) fn transfer(
         call_depth: 0,
         log_index: None,
         trace_raw_index: None,
-        movement_source: crate::engine::MovementSource::Trace,
+        movement_source: paralens::engine::MovementSource::Trace,
         host_trace_depth: 0,
         execution_caller: alloy_primitives::Address::ZERO,
         origin_trace: vec![],
