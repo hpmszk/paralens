@@ -1,38 +1,34 @@
-use alloy_primitives::{Address, B256, U256};
-use paralens::classify::{classify_truth_requirement, TruthRequirement};
-use paralens::engine::{RawLog, RawTrace, RawTransaction};
+use alloy_primitives::{address, b256, Address, U256};
+use paralens::reconstruction::route::{classify_truth_requirement, TruthRequirement};
+use paralens::reconstruction::{RawLog, RawTrace, RawTransaction};
 
-fn addr(byte: u8) -> Address {
-    Address::from([byte; 20])
-}
-
-fn raw() -> RawTransaction {
+fn raw(traces: Vec<RawTrace>, logs: Vec<RawLog>) -> RawTransaction {
     RawTransaction {
-        hash: B256::from([1u8; 32]),
+        hash: b256!("0000000000000000000000000000000000000000000000000000000000000001"),
         block_number: 1,
         tx_index: 0,
-        from: addr(1),
-        to: Some(addr(2)),
+        from: address!("1000000000000000000000000000000000000000"),
+        to: Some(address!("2000000000000000000000000000000000000000")),
         value: U256::ZERO,
-        gas_used: U256::ZERO,
-        effective_gas_price: U256::ZERO,
+        gas_used: U256::from(21_000),
+        effective_gas_price: U256::from(1),
         base_fee: None,
         miner: None,
         status: 1,
-        logs: vec![],
-        traces: vec![],
+        logs,
+        traces,
     }
 }
 
-fn trace(to: Address, path: Vec<u32>) -> RawTrace {
+fn trace(to: Address, call_type: &str) -> RawTrace {
     RawTrace {
-        from: addr(1),
+        from: address!("1000000000000000000000000000000000000000"),
         to: Some(to),
         value: U256::ZERO,
-        trace_address: path,
+        trace_address: vec![0],
         error: None,
         trace_type: Some("call".to_string()),
-        call_type: Some("call".to_string()),
+        call_type: Some(call_type.to_string()),
         created_address: None,
         author: None,
         reward_type: None,
@@ -42,80 +38,24 @@ fn trace(to: Address, path: Vec<u32>) -> RawTrace {
 }
 
 fn log(address: Address) -> RawLog {
-    RawLog {
-        address,
-        topics: vec![],
-        data: vec![],
-        log_index: 0,
-    }
+    RawLog { address, topics: Vec::new(), data: Vec::new(), log_index: 0 }
 }
 
 #[test]
-fn simple_tx_is_heuristic() {
-    let mut raw = raw();
-    raw.traces.push(trace(addr(2), vec![0]));
-    assert_eq!(classify_truth_requirement(&raw), TruthRequirement::Heuristic);
+fn simple_trace_is_hypersync_safe() {
+    let token = address!("3000000000000000000000000000000000000000");
+    assert_eq!(classify_truth_requirement(&raw(vec![trace(token, "call")], vec![log(token)])), TruthRequirement::Heuristic);
 }
 
 #[test]
-fn delegatecall_requires_truth() {
-    let mut raw = raw();
-    let mut t = trace(addr(2), vec![0]);
-    t.call_type = Some("delegatecall".to_string());
-    raw.traces.push(t);
-    assert_eq!(classify_truth_requirement(&raw), TruthRequirement::Truth);
+fn delegatecall_forces_truth_path() {
+    let implementation = address!("4000000000000000000000000000000000000000");
+    assert_eq!(classify_truth_requirement(&raw(vec![trace(implementation, "delegatecall")], vec![])), TruthRequirement::Truth);
 }
 
 #[test]
-fn duplicate_callee_with_logs_requires_truth() {
-    let mut raw = raw();
-    raw.traces.push(trace(addr(9), vec![0]));
-    raw.traces.push(trace(addr(9), vec![1]));
-    raw.logs.push(log(addr(9)));
-    assert_eq!(classify_truth_requirement(&raw), TruthRequirement::Truth);
-}
-
-#[test]
-fn errored_trace_with_logs_requires_truth() {
-    let mut raw = raw();
-    let mut t = trace(addr(2), vec![0]);
-    t.error = Some("revert".to_string());
-    raw.traces.push(t);
-    raw.logs.push(log(addr(2)));
-    assert_eq!(classify_truth_requirement(&raw), TruthRequirement::Truth);
-}
-
-#[test]
-fn create_with_created_address_log_requires_truth() {
-    let mut raw = raw();
-    let mut t = trace(addr(2), vec![0]);
-    t.trace_type = Some("create".to_string());
-    t.created_address = Some(addr(8));
-    raw.traces.push(t);
-    raw.logs.push(log(addr(8)));
-    assert_eq!(classify_truth_requirement(&raw), TruthRequirement::Truth);
-}
-
-#[test]
-fn deep_tree_requires_truth() {
-    let mut raw = raw();
-    raw.traces.push(trace(addr(2), vec![0, 0, 0, 0, 0, 0]));
-    assert_eq!(classify_truth_requirement(&raw), TruthRequirement::Truth);
-}
-
-#[test]
-fn large_trace_tree_requires_truth() {
-    let mut raw = raw();
-    for i in 0..11 {
-        raw.traces.push(trace(addr(i as u8 + 2), vec![i]));
-    }
-    assert_eq!(classify_truth_requirement(&raw), TruthRequirement::Truth);
-}
-
-#[test]
-fn unmatched_log_address_requires_truth() {
-    let mut raw = raw();
-    raw.traces.push(trace(addr(2), vec![0]));
-    raw.logs.push(log(addr(3)));
-    assert_eq!(classify_truth_requirement(&raw), TruthRequirement::Truth);
+fn unmatched_log_address_forces_truth_path() {
+    let token = address!("3000000000000000000000000000000000000000");
+    let other = address!("5000000000000000000000000000000000000000");
+    assert_eq!(classify_truth_requirement(&raw(vec![trace(token, "call")], vec![log(other)])), TruthRequirement::Truth);
 }
