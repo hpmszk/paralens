@@ -1,7 +1,0 @@
-{
-  "_comment": "Copy to expected_strategy.json and add tx_hash -> expected strategy. Keys: semantic_strategy, core_strategy, funding (optional).",
-  "0x0000000000000000000000000000000000000000000000000000000000000000": {
-    "semantic_strategy": "SpotTrade",
-    "core_strategy": "Swap"
-  }
-}
