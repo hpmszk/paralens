@@ -60,6 +60,8 @@
 //! - Same-contract multi-call with no intermediate logs: both logs map to the shallowest
 //!   matching frame; their relative assignment is indeterminate.
 
+use std::collections::BTreeMap;
+
 use alloy_primitives::{Address, U256};
 
 use crate::reconstruction::attribution::{AttributedTransaction, ExecutionFrame};
@@ -180,8 +182,6 @@ fn try_trace_movement(trace: &RawTrace, raw_index: usize) -> Option<PendingMovem
 
 fn try_log_movement(
     log: &RawLog,
-    traces: &[RawTrace],
-    refined_host: Option<usize>,
     attributed_frame: Option<&ExecutionFrame>,
 ) -> Option<PendingMovement> {
     if log.topics.is_empty() {
@@ -189,11 +189,6 @@ fn try_log_movement(
     }
     let call_depth = attributed_frame
         .map(|frame| frame.depth.saturating_sub(1))
-        .or_else(|| {
-            refined_host
-                .and_then(|i| traces.get(i))
-                .map(|t| t.trace_address.len().min(u16::MAX as usize) as u16)
-        })
         .unwrap_or(0);
 
     if log.topics[0] == WETH_DEPOSIT_TOPIC0 && log.topics.len() == 2 && log.data.len() >= 32 {
@@ -212,7 +207,7 @@ fn try_log_movement(
             log_index: Some(log.log_index),
             trace_raw_index: None,
             trace_path_for_id: Vec::new(),
-            host_trace_index: refined_host,
+            host_trace_index: None,
             attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
         });
     }
@@ -233,7 +228,7 @@ fn try_log_movement(
             log_index: Some(log.log_index),
             trace_raw_index: None,
             trace_path_for_id: Vec::new(),
-            host_trace_index: refined_host,
+            host_trace_index: None,
             attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
         });
     }
@@ -263,7 +258,7 @@ fn try_log_movement(
             log_index: Some(log.log_index),
             trace_raw_index: None,
             trace_path_for_id: Vec::new(),
-            host_trace_index: refined_host,
+            host_trace_index: None,
             attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
         });
     }
@@ -289,7 +284,7 @@ fn try_log_movement(
             log_index: Some(log.log_index),
             trace_raw_index: None,
             trace_path_for_id: Vec::new(),
-            host_trace_index: refined_host,
+            host_trace_index: None,
             attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
         });
     }
@@ -313,37 +308,12 @@ fn try_log_movement(
         log_index: Some(log.log_index),
         trace_raw_index: None,
         trace_path_for_id: Vec::new(),
-        host_trace_index: refined_host,
+        host_trace_index: None,
         attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
     })
 }
 
 // ── public entry point ────────────────────────────────────────────────────────
-
-fn frame_to_trace_map(
-    attribution: &AttributedTransaction,
-    traces: &[RawTrace],
-) -> Vec<Option<usize>> {
-    let mut out = vec![None; attribution.frames.len()];
-    let mut cursor = 0usize;
-    for frame in &attribution.frames {
-        let wanted_depth = frame.depth.saturating_sub(1) as usize;
-        while cursor < traces.len() {
-            let trace = &traces[cursor];
-            let trace_to = trace.to.or(trace.created_address);
-            let matches = trace.from == frame.from
-                && trace_to == frame.to
-                && trace.trace_address.len() == wanted_depth;
-            let idx = cursor;
-            cursor += 1;
-            if matches {
-                out[frame.frame_index] = Some(idx);
-                break;
-            }
-        }
-    }
-    out
-}
 
 pub fn rebuild_movements(
     raw: &RawTransaction,
@@ -356,21 +326,13 @@ pub fn rebuild_movements(
     let tx_hash_bytes: [u8; 32] = raw.hash.0;
     let traces = &raw.traces;
 
-    let (sub_min, sub_max, heuristic_log_hosts) = subtree_bounds_and_log_hosts(&raw.logs, traces);
-    let frame_to_trace = attribution.map(|attr| frame_to_trace_map(attr, traces));
-    let log_hosts: Vec<Option<usize>> = match (attribution, frame_to_trace.as_ref()) {
-        (Some(attr), Some(map)) => raw
-            .logs
+    let (sub_min, sub_max, _) = subtree_bounds_and_log_hosts(&raw.logs, traces);
+    let attributed_log_frames: Option<BTreeMap<u32, usize>> = attribution.map(|attr| {
+        attr.attributed_logs
             .iter()
-            .enumerate()
-            .map(|(i, _)| {
-                attr.attributed_logs
-                    .get(i)
-                    .and_then(|log| map.get(log.frame_index).copied().flatten())
-            })
-            .collect(),
-        _ => heuristic_log_hosts,
-    };
+            .map(|log| (log.log_index, log.frame_index))
+            .collect()
+    });
     let global_max_log = raw.logs.iter().map(|l| l.log_index).max();
 
     let mut tx_value: Option<PendingMovement> = None;
@@ -398,11 +360,14 @@ pub fn rebuild_movements(
 
     let mut pending: Vec<(SortTriple, PendingMovement)> = Vec::new();
 
-    for (i, (log, refined_host)) in raw.logs.iter().zip(log_hosts.iter()).enumerate() {
-        let attributed_frame = attribution
-            .and_then(|attr| attr.attributed_logs.get(i))
-            .and_then(|log| attribution.and_then(|attr| attr.frames.get(log.frame_index)));
-        if let Some(pm) = try_log_movement(log, traces, *refined_host, attributed_frame) {
+    for log in &raw.logs {
+        let attributed_frame = attribution.and_then(|attr| {
+            attributed_log_frames
+                .as_ref()
+                .and_then(|frames| frames.get(&log.log_index))
+                .and_then(|frame_index| attr.frames.get(*frame_index))
+        });
+        if let Some(pm) = try_log_movement(log, attributed_frame) {
             let li = pm.log_index.unwrap_or(0);
             let key = (li, PHASE_LOG, 0);
             pending.push((key, pm));
@@ -411,9 +376,9 @@ pub fn rebuild_movements(
 
     for (i, trace) in traces.iter().enumerate() {
         if let Some(mut pm) = try_trace_movement(trace, i) {
-            pm.attributed_frame_index = frame_to_trace
-                .as_ref()
-                .and_then(|map| map.iter().position(|trace_index| *trace_index == Some(i)));
+            pm.attributed_frame_index = attribution
+                .and_then(|attr| attr.frames.get(i))
+                .map(|frame| frame.frame_index);
             let key = trace_sort_triple(i, traces, &raw.logs, &sub_min, &sub_max, global_max_log);
             pending.push((key, pm));
         }
@@ -441,9 +406,10 @@ pub fn rebuild_movements(
             &wire,
             pm.amount,
         );
-        let execution_caller = pm
+        let attributed_frame = pm
             .attributed_frame_index
-            .and_then(|i| attribution.and_then(|attr| attr.frames.get(i)))
+            .and_then(|i| attribution.and_then(|attr| attr.frames.get(i)));
+        let execution_caller = attributed_frame
             .map(|frame| frame.from)
             .unwrap_or_else(|| match pm.host_trace_index {
                 Some(i) => traces.get(i).map(|t| t.from).unwrap_or(Address::ZERO),
@@ -455,45 +421,45 @@ pub fn rebuild_movements(
                     MovementOrigin::TraceCall | MovementOrigin::BlockReward => pm.from,
                 },
             });
-        let (origin_trace, origin_uncertain) = match pm.host_trace_index {
-            Some(i) => traces
-                .get(i)
-                .map(|t| {
-                    let is_delegatecall = matches!(t.call_type.as_deref(), Some("delegatecall"));
-                    let log_sourced = matches!(
-                        pm.origin,
-                        MovementOrigin::Erc20TransferLog
-                            | MovementOrigin::Erc721TransferLog
-                            | MovementOrigin::Erc1155TransferLog
-                    );
-                    // Delegatecall frames have mismatched log.address vs callee —
-                    // the assignment is structurally incorrect.
-                    let uncertain = if pm.attributed_frame_index.is_some() {
-                        false
-                    } else {
-                        is_delegatecall || log_sourced
-                    };
-                    (t.trace_address.clone(), uncertain)
-                })
-                .unwrap_or_else(|| {
+        let (origin_trace, origin_uncertain) = match attributed_frame {
+            Some(frame) => (frame.trace_address.clone(), false),
+            None => match pm.host_trace_index {
+                Some(i) => traces
+                    .get(i)
+                    .map(|t| {
+                        let is_delegatecall =
+                            matches!(t.call_type.as_deref(), Some("delegatecall"));
+                        let log_sourced = matches!(
+                            pm.origin,
+                            MovementOrigin::Erc20TransferLog
+                                | MovementOrigin::Erc721TransferLog
+                                | MovementOrigin::Erc1155TransferLog
+                        );
+                        (t.trace_address.clone(), is_delegatecall || log_sourced)
+                    })
+                    .unwrap_or_else(|| {
+                        let uncertain = matches!(
+                            pm.origin,
+                            MovementOrigin::Erc20TransferLog
+                                | MovementOrigin::Erc721TransferLog
+                                | MovementOrigin::Erc1155TransferLog
+                        );
+                        (Vec::new(), uncertain)
+                    }),
+                None => {
                     let uncertain = matches!(
                         pm.origin,
                         MovementOrigin::Erc20TransferLog
                             | MovementOrigin::Erc721TransferLog
                             | MovementOrigin::Erc1155TransferLog
                     );
-                    (Vec::new(), pm.attributed_frame_index.is_none() && uncertain)
-                }),
-            None => {
-                let uncertain = matches!(
-                    pm.origin,
-                    MovementOrigin::Erc20TransferLog
-                        | MovementOrigin::Erc721TransferLog
-                        | MovementOrigin::Erc1155TransferLog
-                );
-                (Vec::new(), pm.attributed_frame_index.is_none() && uncertain)
-            }
+                    (Vec::new(), uncertain)
+                }
+            },
         };
+        let call_depth = attributed_frame
+            .map(|frame| frame.depth.saturating_sub(1))
+            .unwrap_or(pm.call_depth);
 
         Movement {
             movement_id,
@@ -503,13 +469,13 @@ pub fn rebuild_movements(
             amount: pm.amount,
             execution_index,
             execution_caller,
-            call_depth: pm.call_depth,
+            call_depth,
             origin: pm.origin,
             log_index: pm.log_index,
             trace_raw_index: pm.trace_raw_index,
             frame_index: pm.attributed_frame_index,
             movement_source: MovementSource::from(pm.origin),
-            host_trace_depth: pm.call_depth as u32,
+            host_trace_depth: call_depth as u32,
             origin_trace,
             origin_uncertain,
         }
@@ -545,9 +511,13 @@ pub fn rebuild_movements(
 #[cfg(test)]
 mod weth_wrap_unwrap_log_tests {
     use super::*;
+    use crate::reconstruction::attribution::{
+        AttributedLog, AttributedTransaction, CallType, DataQuality, ExecutionFrame,
+    };
     use crate::reconstruction::boundary::RawTransaction;
     use crate::reconstruction::movements::{AssetId, MovementOrigin};
-    use alloy_primitives::{address, b256, Address, U256};
+    use crate::reconstruction::trace_rpc::ProviderId;
+    use alloy_primitives::{address, b256, Address, B256, U256};
 
     fn raw_tx(logs: Vec<RawLog>, traces: Vec<RawTrace>) -> RawTransaction {
         RawTransaction {
@@ -571,6 +541,76 @@ mod weth_wrap_unwrap_log_tests {
         let mut t = [0u8; 32];
         t[12..32].copy_from_slice(a.as_slice());
         t
+    }
+
+    fn frame(
+        frame_index: usize,
+        parent_index: Option<usize>,
+        depth: u16,
+        from: Address,
+        to: Option<Address>,
+        value: U256,
+    ) -> ExecutionFrame {
+        ExecutionFrame {
+            frame_index,
+            parent_index,
+            trace_address: match parent_index {
+                Some(_) => vec![frame_index.saturating_sub(1).min(u32::MAX as usize) as u32],
+                None => Vec::new(),
+            },
+            child_ordinal: frame_index.saturating_sub(1).min(u32::MAX as usize) as u32,
+            depth,
+            call_type: if frame_index == 0 {
+                CallType::TopLevel
+            } else {
+                CallType::Call
+            },
+            from,
+            to,
+            value,
+            sighash: None,
+            gas_used: 0,
+            error: None,
+        }
+    }
+
+    fn attributed_tx(
+        frames: Vec<ExecutionFrame>,
+        logs: Vec<AttributedLog>,
+    ) -> AttributedTransaction {
+        AttributedTransaction {
+            tx_hash: b256!("0101010101010101010101010101010101010101010101010101010101010101"),
+            provider_id: ProviderId::Custom("test".to_string()),
+            frames,
+            attributed_logs: logs,
+            attributed_transfers: Vec::new(),
+            data_quality: DataQuality::Canonical,
+        }
+    }
+
+    fn erc20_log(
+        token: Address,
+        from: Address,
+        to: Address,
+        amount: U256,
+        log_index: u32,
+    ) -> RawLog {
+        RawLog {
+            address: token,
+            topics: vec![ERC20_TOPIC0, topic_addr(from), topic_addr(to)],
+            data: amount.to_be_bytes::<32>().to_vec(),
+            log_index,
+        }
+    }
+
+    fn attributed_from_raw(log: &RawLog, frame_index: usize) -> AttributedLog {
+        AttributedLog {
+            log_index: log.log_index,
+            frame_index,
+            address: log.address,
+            topics: log.topics.iter().copied().map(B256::from).collect(),
+            data: log.data.clone(),
+        }
     }
 
     #[test]
@@ -612,5 +652,102 @@ mod weth_wrap_unwrap_log_tests {
         assert_eq!(ms[0].asset, AssetId::Erc20(weth));
         assert_eq!(ms[0].amount, U256::from(500u64));
         assert_eq!(ms[0].origin, MovementOrigin::Erc20TransferLog);
+    }
+
+    #[test]
+    fn attributed_log_frames_are_joined_by_log_index_not_slice_position() {
+        let token = address!("3333333333333333333333333333333333333333");
+        let root = address!("1000000000000000000000000000000000000000");
+        let caller_a = address!("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+        let caller_b = address!("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+        let recipient = address!("4444444444444444444444444444444444444444");
+
+        let log_20 = erc20_log(token, caller_b, recipient, U256::from(20u64), 20);
+        let log_10 = erc20_log(token, caller_a, recipient, U256::from(10u64), 10);
+        let raw = raw_tx(vec![log_20.clone(), log_10.clone()], Vec::new());
+
+        let attr = attributed_tx(
+            vec![
+                frame(0, None, 1, root, Some(token), U256::ZERO),
+                frame(1, Some(0), 2, caller_a, Some(token), U256::ZERO),
+                frame(2, Some(0), 2, caller_b, Some(token), U256::ZERO),
+            ],
+            vec![
+                attributed_from_raw(&log_10, 1),
+                attributed_from_raw(&log_20, 2),
+            ],
+        );
+
+        let ms = rebuild_movements(&raw, Some(&attr), true);
+        assert_eq!(ms.len(), 2);
+        assert_eq!(ms[0].log_index, Some(10));
+        assert_eq!(ms[0].frame_index, Some(1));
+        assert_eq!(ms[0].execution_caller, caller_a);
+        assert_eq!(ms[0].call_depth, 1);
+        assert_eq!(ms[0].origin_trace, vec![0]);
+        assert!(!ms[0].origin_uncertain);
+
+        assert_eq!(ms[1].log_index, Some(20));
+        assert_eq!(ms[1].frame_index, Some(2));
+        assert_eq!(ms[1].execution_caller, caller_b);
+        assert_eq!(ms[1].call_depth, 1);
+        assert_eq!(ms[1].origin_trace, vec![1]);
+        assert!(!ms[1].origin_uncertain);
+    }
+
+    #[test]
+    fn trace_movements_use_direct_synthesized_frame_index_when_rows_match() {
+        let root = address!("1000000000000000000000000000000000000000");
+        let child = address!("2000000000000000000000000000000000000000");
+        let raw = raw_tx(
+            Vec::new(),
+            vec![
+                RawTrace {
+                    frame_index: 0,
+                    from: root,
+                    to: Some(child),
+                    value: U256::ZERO,
+                    trace_address: Vec::new(),
+                    error: None,
+                    trace_type: Some("call".to_string()),
+                    call_type: Some("call".to_string()),
+                    created_address: None,
+                    author: None,
+                    reward_type: None,
+                    refund_address: None,
+                    balance: None,
+                },
+                RawTrace {
+                    frame_index: 1,
+                    from: child,
+                    to: Some(root),
+                    value: U256::from(7u64),
+                    trace_address: vec![0],
+                    error: None,
+                    trace_type: Some("call".to_string()),
+                    call_type: Some("call".to_string()),
+                    created_address: None,
+                    author: None,
+                    reward_type: None,
+                    refund_address: None,
+                    balance: None,
+                },
+            ],
+        );
+        let attr = attributed_tx(
+            vec![
+                frame(0, None, 1, root, Some(child), U256::ZERO),
+                frame(1, Some(0), 2, child, Some(root), U256::from(7u64)),
+            ],
+            Vec::new(),
+        );
+        assert_eq!(raw.traces.len(), attr.frames.len());
+
+        let ms = rebuild_movements(&raw, Some(&attr), true);
+        assert_eq!(ms.len(), 1);
+        assert_eq!(ms[0].trace_raw_index, Some(1));
+        assert_eq!(ms[0].frame_index, Some(1));
+        assert_eq!(ms[0].origin_trace, vec![0]);
+        assert_eq!(ms[0].execution_caller, child);
     }
 }

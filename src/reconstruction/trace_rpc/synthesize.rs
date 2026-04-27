@@ -1,16 +1,47 @@
-use crate::reconstruction::attribution::CallType;
+use crate::reconstruction::attribution::{CallType, ExecutionFrame};
 use crate::reconstruction::boundary::RawTrace;
 use crate::reconstruction::trace_rpc::NormalizedCallFrame;
 
 #[must_use]
 pub fn synthesize_raw_traces(root: &NormalizedCallFrame) -> Vec<RawTrace> {
-    let mut traces = Vec::new();
-    push_trace(root, Vec::new(), &mut traces);
-    traces
+    project_call_tree(root).1
 }
 
-fn push_trace(frame: &NormalizedCallFrame, trace_address: Vec<u32>, out: &mut Vec<RawTrace>) {
-    out.push(RawTrace {
+#[must_use]
+pub fn project_call_tree(root: &NormalizedCallFrame) -> (Vec<ExecutionFrame>, Vec<RawTrace>) {
+    let mut frames = Vec::new();
+    let mut traces = Vec::new();
+    push_projection(root, None, 1, Vec::new(), 0, &mut frames, &mut traces);
+    debug_assert_eq!(frames.len(), traces.len());
+    (frames, traces)
+}
+
+fn push_projection(
+    frame: &NormalizedCallFrame,
+    parent_index: Option<usize>,
+    depth: u16,
+    trace_address: Vec<u32>,
+    child_ordinal: u32,
+    frames: &mut Vec<ExecutionFrame>,
+    traces: &mut Vec<RawTrace>,
+) {
+    let frame_index = frames.len();
+    frames.push(ExecutionFrame {
+        frame_index,
+        parent_index,
+        trace_address: trace_address.clone(),
+        child_ordinal,
+        depth,
+        call_type: frame.call_type,
+        from: frame.from,
+        to: frame.to,
+        value: frame.value,
+        sighash: frame.sighash,
+        gas_used: frame.gas_used.to::<u64>(),
+        error: frame.error.clone(),
+    });
+    traces.push(RawTrace {
+        frame_index: frame_index.min(u32::MAX as usize) as u32,
         from: frame.from,
         to: frame.to,
         value: frame.value,
@@ -28,9 +59,18 @@ fn push_trace(frame: &NormalizedCallFrame, trace_address: Vec<u32>, out: &mut Ve
     });
 
     for (idx, child) in frame.calls.iter().enumerate() {
+        let child_ordinal = idx.min(u32::MAX as usize) as u32;
         let mut child_path = trace_address.clone();
-        child_path.push(idx.min(u32::MAX as usize) as u32);
-        push_trace(child, child_path, out);
+        child_path.push(child_ordinal);
+        push_projection(
+            child,
+            Some(frame_index),
+            depth.saturating_add(1),
+            child_path,
+            child_ordinal,
+            frames,
+            traces,
+        );
     }
 }
 

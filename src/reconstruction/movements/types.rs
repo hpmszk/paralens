@@ -4,8 +4,8 @@
 //! This matches EVM semantics (revert rolls back all state) and institutional analytics (only
 //! executed transfers are counted).
 //!
-//! **Execution order:** Movements are merged from tx value, trace rows (DFS order), and receipt
-//! logs anchored to the innermost matching callee trace row — see [`crate::reconstruction::movements::timeline`].
+//! **Execution order:** Movements are merged from tx value, canonical frame traces (DFS order),
+//! and receipt logs already attributed to their emitting frame — see [`crate::reconstruction::movements::timeline`].
 //! `execution_index` is a dense causal rank after that merge, not raw ingest order.
 //!
 //! Selfdestruct / force-ETH: traces with `trace_type` `selfdestruct` or `suicide` and non-zero
@@ -97,11 +97,11 @@ pub struct Movement {
     pub frame_index: Option<usize>,
     /// Debug: whether this movement came from a receipt log or from tx value / trace.
     pub movement_source: MovementSource,
-    /// Depth of the hosting trace row (`trace_address.len()`), or `0` for tx value / unanchored logs.
+    /// Depth of the canonical frame (`trace_address.len()`), or `0` for tx value / unanchored logs.
     pub host_trace_depth: u32,
-    /// Emitting frame's `trace_address` (V3 L1). Empty for top-level tx value or unanchored logs.
+    /// Emitting frame's canonical `trace_address`. Empty for top-level tx value or unanchored logs.
     pub origin_trace: Vec<u32>,
-    /// True when the log could not be matched to a trace frame (proxy / indeterminate host).
+    /// True when the movement could not be tied to a canonical frame.
     pub origin_uncertain: bool,
 }
 

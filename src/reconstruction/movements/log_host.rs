@@ -3,6 +3,12 @@ use alloy_primitives::Address;
 
 use crate::reconstruction::boundary::{RawLog, RawTrace};
 
+// Fallback helpers for legacy/no-attribution movement reconstruction.
+//
+// Production reconstruction uses `AttributedLog.frame_index` and `ExecutionFrame.trace_address`
+// as canonical structure. These helpers intentionally remain heuristic and must not be used to
+// derive frame identity when `AttributedTransaction` is available.
+
 pub(crate) fn trace_callee(t: &RawTrace) -> Option<Address> {
     t.to.or(t.created_address).filter(|a| !a.is_zero())
 }
