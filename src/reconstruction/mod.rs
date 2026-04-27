@@ -32,6 +32,7 @@ use attribution::{
     attribute_from_call_tree_with_context, reconcile_attributed_logs_to_receipt,
     validate_attribution, AttributedTransaction,
 };
+use trace_rpc::synthesize_raw_traces;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReconstructionOutput {
@@ -61,7 +62,7 @@ pub async fn process_transaction_full<P: ChainProvider>(
 
 pub async fn process_raw_transaction<P: ChainProvider>(
     provider: &P,
-    raw: RawTransaction,
+    mut raw: RawTransaction,
 ) -> Result<(ReconstructionOutput, AttributedTransaction), ReconstructionError> {
     let outcome = if raw.status == movements::TX_STATUS_SUCCESS {
         ExecutionOutcome::Success {
@@ -75,8 +76,10 @@ pub async fn process_raw_transaction<P: ChainProvider>(
     let gas = GasAccounting::from_tx(raw.gas_used, raw.effective_gas_price, raw.base_fee);
 
     let root = provider.fetch_trace(raw.hash).await?;
+    raw.traces = synthesize_raw_traces(&root);
     let mut attribution =
         attribute_from_call_tree_with_context(raw.hash, provider.provider_id(), &root);
+    validate_frame_trace_identity(&attribution, &raw.traces)?;
     reconcile_attributed_logs_to_receipt(&mut attribution, &raw.logs)?;
     validate_attribution(&raw.logs, &attribution)?;
 
@@ -93,4 +96,30 @@ pub async fn process_raw_transaction<P: ChainProvider>(
         },
         attribution,
     ))
+}
+
+fn validate_frame_trace_identity(
+    attribution: &AttributedTransaction,
+    traces: &[RawTrace],
+) -> Result<(), ReconstructionError> {
+    if attribution.frames.len() != traces.len() {
+        return Err(ReconstructionError::FrameTraceLengthMismatch {
+            frames: attribution.frames.len(),
+            traces: traces.len(),
+        });
+    }
+
+    for (idx, (frame, trace)) in attribution.frames.iter().zip(traces).enumerate() {
+        let trace_to = trace.to.or(trace.created_address);
+        let matches = frame.frame_index == idx
+            && trace.frame_index as usize == idx
+            && frame.from == trace.from
+            && frame.to == trace_to
+            && frame.trace_address == trace.trace_address;
+        if !matches {
+            return Err(ReconstructionError::FrameTraceIdentityMismatch { frame_index: idx });
+        }
+    }
+
+    Ok(())
 }
