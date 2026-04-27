@@ -16,4 +16,8 @@ pub enum ReconstructionError {
     Provider(String),
     #[error("transaction not found: {0:#x}")]
     TransactionNotFound(alloy_primitives::B256),
+    #[error("frame/trace length mismatch: frames={frames} traces={traces}")]
+    FrameTraceLengthMismatch { frames: usize, traces: usize },
+    #[error("frame/trace identity mismatch at frame_index={frame_index}")]
+    FrameTraceIdentityMismatch { frame_index: usize },
 }
