@@ -27,7 +27,11 @@ impl AssetSortKey {
                 (3, 52)
             }
         };
-        Self { discriminant, data, len }
+        Self {
+            discriminant,
+            data,
+            len,
+        }
     }
 }
 
@@ -39,9 +43,9 @@ impl PartialOrd for AssetSortKey {
 
 impl Ord for AssetSortKey {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.discriminant.cmp(&other.discriminant).then_with(|| {
-            self.data[..self.len as usize].cmp(&other.data[..other.len as usize])
-        })
+        self.discriminant
+            .cmp(&other.discriminant)
+            .then_with(|| self.data[..self.len as usize].cmp(&other.data[..other.len as usize]))
     }
 }
 

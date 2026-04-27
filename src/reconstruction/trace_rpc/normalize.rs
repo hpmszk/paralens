@@ -10,6 +10,7 @@ pub struct NormalizedCallFrame {
     pub from: Address,
     pub to: Option<Address>,
     pub value: U256,
+    pub sighash: Option<[u8; 4]>,
     pub gas: U256,
     pub gas_used: U256,
     pub error: Option<String>,
@@ -32,6 +33,15 @@ pub fn normalize_call_frame(frame: RpcCallFrame) -> NormalizedCallFrame {
 }
 
 fn normalize_call_frame_inner(frame: RpcCallFrame, is_root: bool) -> NormalizedCallFrame {
+    let sighash = if frame.input.len() >= 4 {
+        Some(
+            frame.input[..4]
+                .try_into()
+                .expect("slice is exactly 4 bytes"),
+        )
+    } else {
+        None
+    };
     let call_type = if is_root {
         CallType::TopLevel
     } else {
@@ -51,6 +61,7 @@ fn normalize_call_frame_inner(frame: RpcCallFrame, is_root: bool) -> NormalizedC
         from: frame.from,
         to: frame.to,
         value: frame.value.unwrap_or(U256::ZERO),
+        sighash,
         gas: frame.gas,
         gas_used: frame.gas_used,
         error: frame.error,

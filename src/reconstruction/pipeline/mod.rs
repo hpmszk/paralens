@@ -3,13 +3,12 @@
 use std::sync::Arc;
 
 use crate::reconstruction::attribution::{
-    attribute_from_call_tree_with_context, reconcile_attributed_logs_to_receipt, validate_attribution,
-    DataQuality,
+    attribute_from_call_tree_with_context, reconcile_attributed_logs_to_receipt,
+    validate_attribution, DataQuality,
 };
 use crate::reconstruction::cache::TraceCache;
-use crate::reconstruction::route::{classify_truth_requirement, TruthRequirement};
-use crate::reconstruction::{reconstruct_movements_attributed, reconstruct_movements, Movement, RawTransaction};
 use crate::reconstruction::trace_rpc::TraceRpc;
+use crate::reconstruction::{reconstruct_movements, Movement, RawTransaction};
 
 pub mod config;
 pub mod error;
@@ -24,11 +23,7 @@ pub struct PipelineRunner {
 }
 
 impl PipelineRunner {
-    pub fn new(
-        trace: Arc<dyn TraceRpc>,
-        cache: Arc<dyn TraceCache>,
-        schema_version: u32,
-    ) -> Self {
+    pub fn new(trace: Arc<dyn TraceRpc>, cache: Arc<dyn TraceCache>, schema_version: u32) -> Self {
         Self {
             trace,
             cache,
@@ -39,12 +34,8 @@ impl PipelineRunner {
     pub async fn run(
         &self,
         raw: &RawTransaction,
-        force_truth: bool,
+        _force_truth: bool,
     ) -> Result<(Vec<Movement>, DataQuality), PipelineError> {
-        if !force_truth && classify_truth_requirement(raw) == TruthRequirement::Heuristic {
-            return Ok((reconstruct_movements(raw), DataQuality::Degraded));
-        }
-
         let movement_key = (raw.hash, self.schema_version);
         if let Some(movements) = self.cache.get_movements(movement_key).await {
             let quality = self
@@ -65,11 +56,8 @@ impl PipelineRunner {
                     return Err(PipelineError::Trace(err));
                 }
             };
-            let mut attribution = attribute_from_call_tree_with_context(
-                raw.hash,
-                self.trace.provider_id(),
-                &root,
-            );
+            let mut attribution =
+                attribute_from_call_tree_with_context(raw.hash, self.trace.provider_id(), &root);
             if let Err(e) = reconcile_attributed_logs_to_receipt(&mut attribution, &raw.logs) {
                 return Err(PipelineError::Attribution(e));
             }
@@ -86,7 +74,7 @@ impl PipelineRunner {
                 .ok_or(PipelineError::Unavailable)?
         };
 
-        let movements = reconstruct_movements_attributed(raw, &attribution);
+        let movements = reconstruct_movements(raw, &attribution);
         self.cache
             .put_movements(movement_key, movements.clone())
             .await;

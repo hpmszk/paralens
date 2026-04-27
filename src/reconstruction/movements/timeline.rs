@@ -91,17 +91,21 @@ struct PendingMovement {
 
 fn trace_path_wire(path: &[u32]) -> Vec<u8> {
     let mut v = Vec::with_capacity(path.len() * 4);
-    for n in path { v.extend_from_slice(&n.to_be_bytes()); }
+    for n in path {
+        v.extend_from_slice(&n.to_be_bytes());
+    }
     v
 }
 
-use super::heuristic::{subtree_bounds_and_log_hosts, trace_sort_triple, SortTriple, PHASE_LOG};
+use super::log_host::{subtree_bounds_and_log_hosts, trace_sort_triple, SortTriple, PHASE_LOG};
 
 // ── movement constructors ─────────────────────────────────────────────────────
 
 fn try_trace_movement(trace: &RawTrace, raw_index: usize) -> Option<PendingMovement> {
     if trace.trace_type.as_deref() == Some("reward") {
-        if trace.error.is_some() { return None; }
+        if trace.error.is_some() {
+            return None;
+        }
         let author = trace.author.filter(|a| !a.is_zero())?;
         let amt = if trace.value > U256::ZERO {
             trace.value
@@ -110,37 +114,64 @@ fn try_trace_movement(trace: &RawTrace, raw_index: usize) -> Option<PendingMovem
         } else {
             return None;
         };
-        let from = if trace.from.is_zero() { Address::ZERO } else { trace.from };
+        let from = if trace.from.is_zero() {
+            Address::ZERO
+        } else {
+            trace.from
+        };
         let depth = trace.trace_address.len().min(u16::MAX as usize) as u16;
         return Some(PendingMovement {
-            from, to: author,
-            asset: AssetId::NativeEth, amount: amt,
-            call_depth: depth, origin: MovementOrigin::BlockReward,
-            log_index: None, trace_raw_index: Some(raw_index as u32),
+            from,
+            to: author,
+            asset: AssetId::NativeEth,
+            amount: amt,
+            call_depth: depth,
+            origin: MovementOrigin::BlockReward,
+            log_index: None,
+            trace_raw_index: Some(raw_index as u32),
             trace_path_for_id: trace.trace_address.clone(),
             host_trace_index: Some(raw_index),
             attributed_frame_index: None,
         });
     }
 
-    let is_root_create = trace.trace_address.is_empty()
-        && trace.trace_type.as_deref() == Some("create");
-    if trace.trace_address.is_empty() && !is_root_create { return None; }
-    if trace.value == U256::ZERO || trace.error.is_some() { return None; }
-    if matches!(trace.call_type.as_deref(), Some("delegatecall") | Some("staticcall")) {
+    let is_root_create =
+        trace.trace_address.is_empty() && trace.trace_type.as_deref() == Some("create");
+    if trace.trace_address.is_empty() && !is_root_create {
         return None;
     }
-    let ok = trace.trace_type.as_deref()
-        .map_or(true, |t| matches!(t, "call" | "selfdestruct" | "suicide" | "create"));
-    if !ok { return None; }
-    let to = trace.to.or(trace.created_address).filter(|a| !a.is_zero())?;
-    if trace.from.is_zero() && trace.trace_type.as_deref() != Some("create") { return None; }
+    if trace.value == U256::ZERO || trace.error.is_some() {
+        return None;
+    }
+    if matches!(
+        trace.call_type.as_deref(),
+        Some("delegatecall") | Some("staticcall")
+    ) {
+        return None;
+    }
+    let ok = trace.trace_type.as_deref().map_or(true, |t| {
+        matches!(t, "call" | "selfdestruct" | "suicide" | "create")
+    });
+    if !ok {
+        return None;
+    }
+    let to = trace
+        .to
+        .or(trace.created_address)
+        .filter(|a| !a.is_zero())?;
+    if trace.from.is_zero() && trace.trace_type.as_deref() != Some("create") {
+        return None;
+    }
     let depth = trace.trace_address.len().min(u16::MAX as usize) as u16;
     Some(PendingMovement {
-        from: trace.from, to,
-        asset: AssetId::NativeEth, amount: trace.value,
-        call_depth: depth, origin: MovementOrigin::TraceCall,
-        log_index: None, trace_raw_index: Some(raw_index as u32),
+        from: trace.from,
+        to,
+        asset: AssetId::NativeEth,
+        amount: trace.value,
+        call_depth: depth,
+        origin: MovementOrigin::TraceCall,
+        log_index: None,
+        trace_raw_index: Some(raw_index as u32),
         trace_path_for_id: trace.trace_address.clone(),
         host_trace_index: Some(raw_index),
         attributed_frame_index: None,
@@ -153,23 +184,24 @@ fn try_log_movement(
     refined_host: Option<usize>,
     attributed_frame: Option<&ExecutionFrame>,
 ) -> Option<PendingMovement> {
-    if log.topics.is_empty() { return None; }
+    if log.topics.is_empty() {
+        return None;
+    }
     let call_depth = attributed_frame
         .map(|frame| frame.depth.saturating_sub(1))
         .or_else(|| {
             refined_host
-        .and_then(|i| traces.get(i))
-        .map(|t| t.trace_address.len().min(u16::MAX as usize) as u16)
+                .and_then(|i| traces.get(i))
+                .map(|t| t.trace_address.len().min(u16::MAX as usize) as u16)
         })
         .unwrap_or(0);
 
-    if log.topics[0] == WETH_DEPOSIT_TOPIC0
-        && log.topics.len() == 2
-        && log.data.len() >= 32
-    {
+    if log.topics[0] == WETH_DEPOSIT_TOPIC0 && log.topics.len() == 2 && log.data.len() >= 32 {
         let to = Address::from_slice(&log.topics[1][12..32]);
         let amount = U256::from_be_slice(&log.data[0..32]);
-        if amount == U256::ZERO || to.is_zero() { return None; }
+        if amount == U256::ZERO || to.is_zero() {
+            return None;
+        }
         return Some(PendingMovement {
             from: Address::ZERO,
             to,
@@ -185,13 +217,12 @@ fn try_log_movement(
         });
     }
 
-    if log.topics[0] == WETH_WITHDRAWAL_TOPIC0
-        && log.topics.len() == 2
-        && log.data.len() >= 32
-    {
+    if log.topics[0] == WETH_WITHDRAWAL_TOPIC0 && log.topics.len() == 2 && log.data.len() >= 32 {
         let from = Address::from_slice(&log.topics[1][12..32]);
         let amount = U256::from_be_slice(&log.data[0..32]);
-        if amount == U256::ZERO || from.is_zero() { return None; }
+        if amount == U256::ZERO || from.is_zero() {
+            return None;
+        }
         return Some(PendingMovement {
             from,
             to: Address::ZERO,
@@ -207,38 +238,56 @@ fn try_log_movement(
         });
     }
 
-    if log.topics.len() < 3 { return None; }
+    if log.topics.len() < 3 {
+        return None;
+    }
 
     if log.topics[0] == ERC1155_TRANSFER_SINGLE_TOPIC0
-        && log.topics.len() >= 4 && log.data.len() >= 64
+        && log.topics.len() >= 4
+        && log.data.len() >= 64
     {
         let from = Address::from_slice(&log.topics[2][12..32]);
-        let to   = Address::from_slice(&log.topics[3][12..32]);
+        let to = Address::from_slice(&log.topics[3][12..32]);
         let token_id = U256::from_be_slice(&log.data[0..32]);
-        let amount   = U256::from_be_slice(&log.data[32..64]);
-        if amount == U256::ZERO { return None; }
+        let amount = U256::from_be_slice(&log.data[32..64]);
+        if amount == U256::ZERO {
+            return None;
+        }
         return Some(PendingMovement {
-            from, to, asset: AssetId::Erc1155(log.address, token_id), amount,
-            call_depth, origin: MovementOrigin::Erc1155TransferLog,
-            log_index: Some(log.log_index), trace_raw_index: None,
+            from,
+            to,
+            asset: AssetId::Erc1155(log.address, token_id),
+            amount,
+            call_depth,
+            origin: MovementOrigin::Erc1155TransferLog,
+            log_index: Some(log.log_index),
+            trace_raw_index: None,
             trace_path_for_id: Vec::new(),
             host_trace_index: refined_host,
             attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
         });
     }
 
-    if log.topics[0] != ERC20_TOPIC0 { return None; }
+    if log.topics[0] != ERC20_TOPIC0 {
+        return None;
+    }
     let from = Address::from_slice(&log.topics[1][12..32]);
-    let to   = Address::from_slice(&log.topics[2][12..32]);
-    if from.is_zero() && to.is_zero() { return None; }
+    let to = Address::from_slice(&log.topics[2][12..32]);
+    if from.is_zero() && to.is_zero() {
+        return None;
+    }
 
     if log.topics.len() >= 4 {
         let token_id = U256::from_be_slice(&log.topics[3]);
         return Some(PendingMovement {
-            from, to, asset: AssetId::Nft(log.address, token_id),
-            amount: U256::from(1u8), call_depth,
+            from,
+            to,
+            asset: AssetId::Nft(log.address, token_id),
+            amount: U256::from(1u8),
+            call_depth,
             origin: MovementOrigin::Erc721TransferLog,
-            log_index: Some(log.log_index), trace_raw_index: None,
+            log_index: Some(log.log_index),
+            trace_raw_index: None,
             trace_path_for_id: Vec::new(),
             host_trace_index: refined_host,
             attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
@@ -247,13 +296,22 @@ fn try_log_movement(
 
     let amount = if log.data.len() >= 32 {
         U256::from_be_slice(&log.data[0..32])
-    } else { U256::ZERO };
-    if amount == U256::ZERO { return None; }
+    } else {
+        U256::ZERO
+    };
+    if amount == U256::ZERO {
+        return None;
+    }
 
     Some(PendingMovement {
-        from, to, asset: AssetId::Erc20(log.address), amount,
-        call_depth, origin: MovementOrigin::Erc20TransferLog,
-        log_index: Some(log.log_index), trace_raw_index: None,
+        from,
+        to,
+        asset: AssetId::Erc20(log.address),
+        amount,
+        call_depth,
+        origin: MovementOrigin::Erc20TransferLog,
+        log_index: Some(log.log_index),
+        trace_raw_index: None,
         trace_path_for_id: Vec::new(),
         host_trace_index: refined_host,
         attributed_frame_index: attributed_frame.map(|frame| frame.frame_index),
@@ -330,7 +388,9 @@ pub fn rebuild_movements(
                     trace_raw_index: None,
                     trace_path_for_id: Vec::new(),
                     host_trace_index: None,
-                    attributed_frame_index: None,
+                    attributed_frame_index: attribution
+                        .and_then(|attr| attr.frames.first())
+                        .map(|frame| frame.frame_index),
                 });
             }
         }
@@ -350,7 +410,10 @@ pub fn rebuild_movements(
     }
 
     for (i, trace) in traces.iter().enumerate() {
-        if let Some(pm) = try_trace_movement(trace, i) {
+        if let Some(mut pm) = try_trace_movement(trace, i) {
+            pm.attributed_frame_index = frame_to_trace
+                .as_ref()
+                .and_then(|map| map.iter().position(|trace_index| *trace_index == Some(i)));
             let key = trace_sort_triple(i, traces, &raw.logs, &sub_min, &sub_max, global_max_log);
             pending.push((key, pm));
         }
@@ -383,24 +446,20 @@ pub fn rebuild_movements(
             .and_then(|i| attribution.and_then(|attr| attr.frames.get(i)))
             .map(|frame| frame.from)
             .unwrap_or_else(|| match pm.host_trace_index {
-            Some(i) => traces
-                .get(i)
-                .map(|t| t.from)
-                .unwrap_or(Address::ZERO),
-            None => match pm.origin {
-                MovementOrigin::TxValue => pm.from,
-                MovementOrigin::Erc20TransferLog
-                | MovementOrigin::Erc721TransferLog
-                | MovementOrigin::Erc1155TransferLog => Address::ZERO,
-                MovementOrigin::TraceCall | MovementOrigin::BlockReward => pm.from,
-            },
-        });
+                Some(i) => traces.get(i).map(|t| t.from).unwrap_or(Address::ZERO),
+                None => match pm.origin {
+                    MovementOrigin::TxValue => pm.from,
+                    MovementOrigin::Erc20TransferLog
+                    | MovementOrigin::Erc721TransferLog
+                    | MovementOrigin::Erc1155TransferLog => Address::ZERO,
+                    MovementOrigin::TraceCall | MovementOrigin::BlockReward => pm.from,
+                },
+            });
         let (origin_trace, origin_uncertain) = match pm.host_trace_index {
             Some(i) => traces
                 .get(i)
                 .map(|t| {
-                    let is_delegatecall =
-                        matches!(t.call_type.as_deref(), Some("delegatecall"));
+                    let is_delegatecall = matches!(t.call_type.as_deref(), Some("delegatecall"));
                     let log_sourced = matches!(
                         pm.origin,
                         MovementOrigin::Erc20TransferLog
@@ -448,6 +507,7 @@ pub fn rebuild_movements(
             origin: pm.origin,
             log_index: pm.log_index,
             trace_raw_index: pm.trace_raw_index,
+            frame_index: pm.attributed_frame_index,
             movement_source: MovementSource::from(pm.origin),
             host_trace_depth: pm.call_depth as u32,
             origin_trace,
@@ -459,11 +519,23 @@ pub fn rebuild_movements(
     let mut movements: Vec<Movement> = Vec::with_capacity(cap);
     let mut next_ex: u32 = 0;
     if let Some(pm) = tx_value {
-        movements.push(finish_movement(&tx_hash_bytes, next_ex, pm, traces, attribution));
+        movements.push(finish_movement(
+            &tx_hash_bytes,
+            next_ex,
+            pm,
+            traces,
+            attribution,
+        ));
         next_ex += 1;
     }
     for (_, pm) in pending {
-        movements.push(finish_movement(&tx_hash_bytes, next_ex, pm, traces, attribution));
+        movements.push(finish_movement(
+            &tx_hash_bytes,
+            next_ex,
+            pm,
+            traces,
+            attribution,
+        ));
         next_ex += 1;
     }
 
@@ -474,7 +546,7 @@ pub fn rebuild_movements(
 mod weth_wrap_unwrap_log_tests {
     use super::*;
     use crate::reconstruction::boundary::RawTransaction;
-    use crate::reconstruction::movements::{reconstruct_movements, AssetId, MovementOrigin};
+    use crate::reconstruction::movements::{AssetId, MovementOrigin};
     use alloy_primitives::{address, b256, Address, U256};
 
     fn raw_tx(logs: Vec<RawLog>, traces: Vec<RawTrace>) -> RawTransaction {
@@ -511,7 +583,8 @@ mod weth_wrap_unwrap_log_tests {
             data: U256::from(1000u64).to_be_bytes::<32>().to_vec(),
             log_index: 3,
         }];
-        let ms = reconstruct_movements(&raw_tx(logs, vec![]));
+        let raw = raw_tx(logs, vec![]);
+        let ms = rebuild_movements(&raw, None, true);
         assert_eq!(ms.len(), 1);
         assert_eq!(ms[0].from, Address::ZERO);
         assert_eq!(ms[0].to, user);
@@ -531,7 +604,8 @@ mod weth_wrap_unwrap_log_tests {
             data: U256::from(500u64).to_be_bytes::<32>().to_vec(),
             log_index: 7,
         }];
-        let ms = reconstruct_movements(&raw_tx(logs, vec![]));
+        let raw = raw_tx(logs, vec![]);
+        let ms = rebuild_movements(&raw, None, true);
         assert_eq!(ms.len(), 1);
         assert_eq!(ms[0].from, user);
         assert_eq!(ms[0].to, Address::ZERO);
@@ -540,4 +614,3 @@ mod weth_wrap_unwrap_log_tests {
         assert_eq!(ms[0].origin, MovementOrigin::Erc20TransferLog);
     }
 }
-

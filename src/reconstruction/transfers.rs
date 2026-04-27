@@ -17,6 +17,8 @@ pub struct Transfer {
     pub log_index: Option<u32>,
     /// Source trace row index in `RawTransaction.traces` (evidence only).
     pub trace_raw_index: Option<u32>,
+    /// Pre-order DFS frame index from Geth `callTracer + withLog` attribution.
+    pub frame_index: Option<usize>,
     pub movement_source: MovementSource,
     pub host_trace_depth: u32,
     pub execution_caller: Address,
@@ -38,6 +40,7 @@ impl Default for Transfer {
             call_depth: 0,
             log_index: None,
             trace_raw_index: None,
+            frame_index: None,
             movement_source: MovementSource::Trace,
             host_trace_depth: 0,
             execution_caller: Address::ZERO,
@@ -63,6 +66,7 @@ pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Tran
             call_depth: m.call_depth,
             log_index: m.log_index,
             trace_raw_index: m.trace_raw_index,
+            frame_index: m.frame_index,
             movement_source: m.movement_source,
             host_trace_depth: m.host_trace_depth,
             execution_caller: m.execution_caller,
@@ -71,7 +75,6 @@ pub fn movements_to_transfers(movements: &[Movement], tx_hash: B256) -> Vec<Tran
         })
         .collect()
 }
-
 
 pub fn canonicalize_transfers(mut transfers: Vec<Transfer>) -> Vec<Transfer> {
     transfers.retain(|t| !t.amount.is_zero() && t.from != t.to);
@@ -88,6 +91,5 @@ pub fn canonicalize_transfers(mut transfers: Vec<Transfer>) -> Vec<Transfer> {
             t.transfer_id,
         )
     });
-    dbg!("canonicalize_transfers",&transfers);
     transfers
 }

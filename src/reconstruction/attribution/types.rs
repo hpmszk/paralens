@@ -23,6 +23,7 @@ pub struct ExecutionFrame {
     pub from: Address,
     pub to: Option<Address>,
     pub value: U256,
+    pub sighash: Option<[u8; 4]>,
     pub gas_used: u64,
     pub error: Option<String>,
 }
