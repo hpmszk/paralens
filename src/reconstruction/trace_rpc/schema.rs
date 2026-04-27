@@ -67,37 +67,60 @@ pub(crate) fn de_u256_hex<'de, D>(deserializer: D) -> Result<U256, D::Error>
 where
     D: Deserializer<'de>,
 {
-    let value = Option::<String>::deserialize(deserializer)?;
-    Ok(value
-        .as_deref()
-        .map(parse_u256_hex)
-        .transpose()
-        .map_err(D::Error::custom)?
-        .unwrap_or(U256::ZERO))
+    match Option::<serde_json::Value>::deserialize(deserializer)? {
+        None | Some(serde_json::Value::Null) => Ok(U256::ZERO),
+        Some(value) => parse_u256_value(&value)
+            .map(|value| value.unwrap_or(U256::ZERO))
+            .map_err(D::Error::custom),
+    }
 }
 
 pub(crate) fn de_opt_u256_hex<'de, D>(deserializer: D) -> Result<Option<U256>, D::Error>
 where
     D: Deserializer<'de>,
 {
-    let value = Option::<String>::deserialize(deserializer)?;
-    value
-        .as_deref()
-        .map(parse_u256_hex)
-        .transpose()
-        .map_err(D::Error::custom)
+    match Option::<serde_json::Value>::deserialize(deserializer)? {
+        None | Some(serde_json::Value::Null) => Ok(None),
+        Some(value) => parse_u256_value(&value).map_err(D::Error::custom),
+    }
 }
 
 pub(crate) fn de_u32_hex<'de, D>(deserializer: D) -> Result<u32, D::Error>
 where
     D: Deserializer<'de>,
 {
-    let value = String::deserialize(deserializer)?;
+    match serde_json::Value::deserialize(deserializer)? {
+        serde_json::Value::String(value) => parse_u32_hex(&value).map_err(D::Error::custom),
+        serde_json::Value::Number(value) => value
+            .as_u64()
+            .map(|value| value.min(u32::MAX as u64) as u32)
+            .ok_or_else(|| D::Error::custom("expected unsigned u32-compatible number")),
+        value => Err(D::Error::custom(format!(
+            "expected hex string or number, got {value}"
+        ))),
+    }
+}
+
+fn parse_u32_hex(value: &str) -> Result<u32, String> {
     let raw = value
         .strip_prefix("0x")
         .or_else(|| value.strip_prefix("0X"))
-        .unwrap_or(&value);
-    u32::from_str_radix(if raw.is_empty() { "0" } else { raw }, 16).map_err(D::Error::custom)
+        .unwrap_or(value);
+    u32::from_str_radix(if raw.is_empty() { "0" } else { raw }, 16).map_err(|e| e.to_string())
+}
+
+fn parse_u256_value(value: &serde_json::Value) -> Result<Option<U256>, String> {
+    match value {
+        serde_json::Value::Null => Ok(None),
+        serde_json::Value::String(value) => parse_u256_hex(value).map(Some),
+        serde_json::Value::Number(value) => {
+            let value = value
+                .as_u64()
+                .ok_or_else(|| "expected unsigned u256-compatible number".to_string())?;
+            Ok(Some(U256::from(value)))
+        }
+        value => Err(format!("expected hex string or number, got {value}")),
+    }
 }
 
 pub(crate) fn parse_u256_hex(value: &str) -> Result<U256, String> {

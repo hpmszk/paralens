@@ -11,9 +11,9 @@
 //! Selfdestruct / force-ETH: traces with `trace_type` `selfdestruct` or `suicide` and non-zero
 //! value produce one movement (from → to, NativeEth) when the trace provides a recipient (`to`).
 //! See engine_tests::selfdestruct_trace.
+use super::timeline;
 use crate::reconstruction::attribution::AttributedTransaction;
 use crate::reconstruction::boundary::RawTransaction;
-use super::timeline;
 use alloy_primitives::{Address, U256};
 
 /// EVM receipt status: 1 = success, 0 = reverted. Only successful txs produce movements.
@@ -44,9 +44,9 @@ impl From<MovementOrigin> for MovementSource {
             MovementOrigin::Erc20TransferLog
             | MovementOrigin::Erc721TransferLog
             | MovementOrigin::Erc1155TransferLog => MovementSource::Log,
-            MovementOrigin::TxValue
-            | MovementOrigin::TraceCall
-            | MovementOrigin::BlockReward => MovementSource::Trace,
+            MovementOrigin::TxValue | MovementOrigin::TraceCall | MovementOrigin::BlockReward => {
+                MovementSource::Trace
+            }
         }
     }
 }
@@ -93,6 +93,8 @@ pub struct Movement {
     /// Index into `RawTransaction.traces` for the row that produced this movement (debug / evidence).
     /// Not used in `movement_id` hashing (path bytes are used instead for stability).
     pub trace_raw_index: Option<u32>,
+    /// Pre-order DFS frame index from Geth `callTracer + withLog` attribution.
+    pub frame_index: Option<usize>,
     /// Debug: whether this movement came from a receipt log or from tx value / trace.
     pub movement_source: MovementSource,
     /// Depth of the hosting trace row (`trace_address.len()`), or `0` for tx value / unanchored logs.
@@ -150,26 +152,11 @@ pub(crate) fn encode_asset_wire(asset: &AssetId) -> Vec<u8> {
     v
 }
 
-fn reconstruct_movements_inner(raw: &RawTransaction, require_success: bool) -> Vec<Movement> {
-    timeline::rebuild_movements(raw, None, require_success)
-}
-
-pub fn reconstruct_movements(raw: &RawTransaction) -> Vec<Movement> {
-    reconstruct_movements_inner(raw, true)
-}
-
-pub fn reconstruct_movements_attributed(
+pub fn reconstruct_movements(
     raw: &RawTransaction,
     attribution: &AttributedTransaction,
 ) -> Vec<Movement> {
     timeline::rebuild_movements(raw, Some(attribution), true)
-}
-
-/// Same as `reconstruct_movements` but does not gate on tx status: returns movements that
-/// *would have* occurred if the tx had not reverted. For debugging/analytics only; do not
-/// mix with canonical value-flow. Reverted traces (trace.error) are still skipped.
-pub fn reconstruct_movements_attempted(raw: &RawTransaction) -> Vec<Movement> {
-    reconstruct_movements_inner(raw, false)
 }
 
 // Gas is never a movement in this engine; it is metadata only (see engine::gas_accounting).

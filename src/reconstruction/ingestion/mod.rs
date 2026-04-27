@@ -5,12 +5,9 @@ use crate::reconstruction::boundary::RawTransaction;
 use crate::reconstruction::error::ReconstructionError;
 use crate::reconstruction::trace_rpc::{NormalizedCallFrame, ProviderId};
 
-pub mod hypersync;
+pub mod chainnodes;
 
-pub use hypersync::{
-    bundle_from_response, raw_transaction_from_bundle, transaction_hashes_from_response,
-    HypersyncProvider, HypersyncTxBundle,
-};
+pub use chainnodes::ChainnodesProvider;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ChainId {
@@ -39,6 +36,7 @@ impl ChainId {
 pub trait ChainProvider: Send + Sync {
     fn chain_id(&self) -> ChainId;
     fn provider_id(&self) -> ProviderId;
-    async fn fetch_transaction(&self, tx_hash: B256) -> Result<RawTransaction, ReconstructionError>;
+    async fn fetch_transaction(&self, tx_hash: B256)
+        -> Result<RawTransaction, ReconstructionError>;
     async fn fetch_trace(&self, tx_hash: B256) -> Result<NormalizedCallFrame, ReconstructionError>;
 }

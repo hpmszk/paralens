@@ -23,6 +23,7 @@ fn push_frame(
         from: frame.from,
         to: frame.to,
         value: frame.value,
+        sighash: frame.sighash,
         gas_used: frame.gas_used.to::<u64>(),
         error: frame.error.clone(),
     });

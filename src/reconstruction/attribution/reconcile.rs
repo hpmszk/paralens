@@ -1,8 +1,8 @@
-//! Align [`AttributedLog`](../types/AttributedLog) rows to Hypersync [`RawLog`](crate::reconstruction::RawLog) when
+//! Align [`AttributedLog`](../types/AttributedLog) rows to receipt [`RawLog`](crate::reconstruction::RawLog) when
 //! Geth `callTracer` mis-reports the `index` field (or omits it and every log decodes as `0x0`).
 
-use alloy_primitives::Address;
 use crate::reconstruction::RawLog;
+use alloy_primitives::Address;
 
 use super::error::AttributionError;
 use super::types::{AttributedLog, AttributedTransaction};

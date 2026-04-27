@@ -5,10 +5,12 @@ use thiserror::Error;
 pub mod geth;
 pub mod normalize;
 pub mod schema;
+pub mod synthesize;
 
 pub use geth::{trace_rpc_url_from_env, GethTraceClient};
 pub use normalize::{normalize_call_frame, NormalizedCallFrame, NormalizedCallFrameLog};
 pub use schema::{JsonRpcEnvelope, RpcCallFrame, RpcCallFrameLog};
+pub use synthesize::synthesize_raw_traces;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ProviderId {

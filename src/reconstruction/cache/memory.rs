@@ -80,7 +80,10 @@ impl TraceCache for MemoryTraceCache {
     }
 
     async fn mark_unavailable(&self, tx: B256) {
-        self.qualities.write().await.insert(tx, DataQuality::Unavailable);
+        self.qualities
+            .write()
+            .await
+            .insert(tx, DataQuality::Unavailable);
     }
 
     async fn data_quality(&self, tx: B256) -> Option<DataQuality> {
