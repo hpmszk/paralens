@@ -18,6 +18,8 @@ pub enum CallType {
 pub struct ExecutionFrame {
     pub frame_index: usize,
     pub parent_index: Option<usize>,
+    pub trace_address: Vec<u32>,
+    pub child_ordinal: u32,
     pub depth: u16,
     pub call_type: CallType,
     pub from: Address,
