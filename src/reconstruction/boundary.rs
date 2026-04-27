@@ -41,6 +41,7 @@ pub struct RawLog {
 
 #[derive(Clone)]
 pub struct RawTrace {
+    pub frame_index: u32,
     pub from: Address,
     pub to: Option<Address>,
     pub value: U256,
@@ -177,6 +178,7 @@ impl fmt::Debug for RawLog {
 impl fmt::Debug for RawTrace {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("RawTrace")
+            .field("frame_index", &self.frame_index)
             .field("from", &DbgAddr(&self.from))
             .field("to", &DbgOptAddr(&self.to))
             .field("value", &DbgU256(&self.value))
