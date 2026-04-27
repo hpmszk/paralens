@@ -21,6 +21,10 @@ pub fn attribute_from_call_tree_with_context(
     root: &NormalizedCallFrame,
 ) -> AttributedTransaction {
     let frames = flatten_call_tree(root);
+    debug_assert!(frames
+        .iter()
+        .enumerate()
+        .all(|(idx, frame)| frame.frame_index == idx));
     let mut attributed_logs = Vec::new();
     let mut attributed_transfers = Vec::new();
     let mut next_frame_index = 0usize;
