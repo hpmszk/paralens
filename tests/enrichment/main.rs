@@ -33,6 +33,12 @@ fn frame(
     ExecutionFrame {
         frame_index,
         parent_index: frame_index.checked_sub(1),
+        trace_address: if frame_index == 0 {
+            Vec::new()
+        } else {
+            vec![frame_index.saturating_sub(1).min(u32::MAX as usize) as u32]
+        },
+        child_ordinal: frame_index.saturating_sub(1).min(u32::MAX as usize) as u32,
         depth: frame_index.saturating_add(1).min(u16::MAX as usize) as u16,
         call_type,
         from,
