@@ -2,7 +2,9 @@ use alloy_primitives::{address, b256, U256};
 use paralens::reconstruction::attribution::{
     attribute_from_call_tree, reconcile_attributed_logs_to_receipt, validate_attribution, CallType,
 };
-use paralens::reconstruction::trace_rpc::{NormalizedCallFrame, NormalizedCallFrameLog};
+use paralens::reconstruction::trace_rpc::{
+    synthesize_raw_traces, NormalizedCallFrame, NormalizedCallFrameLog,
+};
 use paralens::reconstruction::RawLog;
 
 fn root_with_child_log() -> NormalizedCallFrame {
@@ -67,4 +69,56 @@ fn reconcile_rewrites_provider_log_index_to_receipt_index() {
     reconcile_attributed_logs_to_receipt(&mut attr, &receipt).unwrap();
     validate_attribution(&receipt, &attr).unwrap();
     assert_eq!(attr.attributed_logs[0].log_index, 0);
+}
+
+#[test]
+fn synthesized_traces_and_frames_share_identity_for_same_callee_fanout() {
+    let root = address!("1000000000000000000000000000000000000000");
+    let proxy = address!("2000000000000000000000000000000000000000");
+    let impl_addr = address!("3000000000000000000000000000000000000000");
+    let token = address!("4000000000000000000000000000000000000000");
+
+    let child = |call_type, to, trace_marker| NormalizedCallFrame {
+        call_type,
+        from: proxy,
+        to: Some(to),
+        value: U256::ZERO,
+        sighash: Some([trace_marker, 0, 0, 0]),
+        gas: U256::ZERO,
+        gas_used: U256::ZERO,
+        error: None,
+        revert_reason: None,
+        logs: Vec::new(),
+        calls: Vec::new(),
+    };
+
+    let root_frame = NormalizedCallFrame {
+        call_type: CallType::TopLevel,
+        from: root,
+        to: Some(proxy),
+        value: U256::ZERO,
+        sighash: None,
+        gas: U256::ZERO,
+        gas_used: U256::ZERO,
+        error: None,
+        revert_reason: None,
+        logs: Vec::new(),
+        calls: vec![
+            child(CallType::DelegateCall, impl_addr, 1),
+            child(CallType::Call, token, 2),
+            child(CallType::Call, token, 3),
+        ],
+    };
+
+    let attr = attribute_from_call_tree(&root_frame);
+    let traces = synthesize_raw_traces(&root_frame);
+
+    assert_eq!(attr.frames.len(), traces.len());
+    for (idx, (frame, trace)) in attr.frames.iter().zip(traces.iter()).enumerate() {
+        assert_eq!(frame.frame_index, idx);
+        assert_eq!(trace.frame_index as usize, idx);
+        assert_eq!(frame.from, trace.from);
+        assert_eq!(frame.to, trace.to.or(trace.created_address));
+        assert_eq!(frame.trace_address, trace.trace_address);
+    }
 }
