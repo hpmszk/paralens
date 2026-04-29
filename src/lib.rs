@@ -3,6 +3,7 @@
 //! Public surface: transaction hash -> deterministic canonical transfers.
 
 pub mod enrichment;
+pub mod execution_graph;
 pub mod profile;
 pub mod reconstruction;
 
