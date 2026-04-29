@@ -4,6 +4,8 @@ use std::process;
 use alloy_primitives::B256;
 use anyhow::{bail, Context, Result};
 use paralens::enrichment::{enrich, EnrichedTransfer};
+use paralens::execution_graph::call_trace::CallTrace;
+use paralens::execution_graph::{build_graph, ExecutionGraph};
 use paralens::{process_transaction_full, ChainId, ChainnodesProvider, ReconstructionOutput};
 
 #[tokio::main]
@@ -33,13 +35,20 @@ async fn run_current_engine(
 ) -> Result<EngineRunOutput> {
     let (reconstruction, attribution) = process_transaction_full(provider, tx_hash).await?;
     let enriched_transfers = enrich(&reconstruction.transfers, &attribution, None)?;
+    let call_trace = CallTrace::from_layers(
+        &reconstruction.transfers,
+        &enriched_transfers,
+        &attribution,
+    )?;
+    let execution_graph = build_graph(&enriched_transfers, &call_trace)?;
 
     // Future layers should be appended here in order:
-    // L3 execution graph -> L4 motifs -> L5 grammar -> L6 profile -> L7 economics.
+    // L4 motifs -> L5 grammar -> L6 profile -> L7 economics.
     Ok(EngineRunOutput {
         tx_hash,
         reconstruction,
         enriched_transfers,
+        execution_graph,
     })
 }
 
@@ -48,6 +57,7 @@ struct EngineRunOutput {
     tx_hash: B256,
     reconstruction: ReconstructionOutput,
     enriched_transfers: Vec<EnrichedTransfer>,
+    execution_graph: ExecutionGraph,
 }
 
 impl EngineRunOutput {
@@ -59,6 +69,8 @@ impl EngineRunOutput {
         println!("movements: {}", self.reconstruction.movements.len());
         println!("transfers: {}", self.reconstruction.transfers.len());
         println!("enriched_transfers: {}", self.enriched_transfers.len());
+        println!("clusters: {}", self.execution_graph.clusters.len());
+        println!("edges: {}", self.execution_graph.edges.len());
         println!();
         println!("== L1 canonical transfers ==");
         for (idx, transfer) in self.reconstruction.transfers.iter().enumerate() {
@@ -68,6 +80,16 @@ impl EngineRunOutput {
         println!("== L2 enriched transfers ==");
         for (idx, transfer) in self.enriched_transfers.iter().enumerate() {
             println!("[{idx}] {transfer:#?}");
+        }
+        println!();
+        println!("== L3 execution graph clusters ==");
+        for (idx, cluster) in self.execution_graph.clusters.iter().enumerate() {
+            println!("[{idx}] {cluster:#?}");
+        }
+        println!();
+        println!("== L3 execution graph edges ==");
+        for (idx, edge) in self.execution_graph.edges.iter().enumerate() {
+            println!("[{idx}] {edge:#?}");
         }
     }
 }
