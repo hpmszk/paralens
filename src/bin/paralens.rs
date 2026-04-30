@@ -4,14 +4,15 @@ use std::process;
 use alloy_primitives::B256;
 use anyhow::{bail, Context, Result};
 use paralens::enrichment::{enrich, EnrichedTransfer};
+use paralens::execution_graph::call_trace::CallTrace;
+use paralens::execution_graph::{build_graph, ExecutionGraph};
 use paralens::{process_transaction_full, ChainId, ChainnodesProvider, ReconstructionOutput};
-
+use paralens::motifs::actor_set::build_actor_set;
 #[tokio::main]
 async fn main() {
     if let Err(err) = run_cli().await {
         eprintln!("error: {err:#}");
         eprintln!();
-        print_usage();
         process::exit(1);
     }
 }
@@ -33,13 +34,24 @@ async fn run_current_engine(
 ) -> Result<EngineRunOutput> {
     let (reconstruction, attribution) = process_transaction_full(provider, tx_hash).await?;
     let enriched_transfers = enrich(&reconstruction.transfers, &attribution, None)?;
-
+    let call_trace = CallTrace::from_layers(
+        &reconstruction.transfers,
+        &enriched_transfers,
+        &attribution,
+    )?;
+    let execution_graph = build_graph(&enriched_transfers, &call_trace)?;
+    let root_eoa = attribution.frames[0].from;
+    for cluster in &execution_graph.clusters {
+        let actor_set = build_actor_set(cluster, &reconstruction.transfers,root_eoa , &enriched_transfers);
+        println!("Cluster {}: {actor_set:#?}", cluster.id.0);
+    }
     // Future layers should be appended here in order:
-    // L3 execution graph -> L4 motifs -> L5 grammar -> L6 profile -> L7 economics.
+    // L4 motifs -> L5 grammar -> L6 profile -> L7 economics.
     Ok(EngineRunOutput {
         tx_hash,
         reconstruction,
         enriched_transfers,
+        execution_graph,
     })
 }
 
@@ -48,6 +60,7 @@ struct EngineRunOutput {
     tx_hash: B256,
     reconstruction: ReconstructionOutput,
     enriched_transfers: Vec<EnrichedTransfer>,
+    execution_graph: ExecutionGraph,
 }
 
 impl EngineRunOutput {
@@ -59,15 +72,27 @@ impl EngineRunOutput {
         println!("movements: {}", self.reconstruction.movements.len());
         println!("transfers: {}", self.reconstruction.transfers.len());
         println!("enriched_transfers: {}", self.enriched_transfers.len());
+        println!("clusters: {}", self.execution_graph.clusters.len());
+        println!("edges: {}", self.execution_graph.edges.len());
         println!();
-        println!("== L1 canonical transfers ==");
-        for (idx, transfer) in self.reconstruction.transfers.iter().enumerate() {
+        // println!("== L1 canonical transfers ==");
+        // for (idx, transfer) in self.reconstruction.transfers.iter().enumerate() {
+        //     println!("[{idx}] {transfer:#?}");
+        // }
+        println!();
+        println!("== L2 enriched transfers == {}", self.enriched_transfers.len());
+        for (idx, transfer) in self.enriched_transfers.iter().enumerate() {
             println!("[{idx}] {transfer:#?}");
         }
         println!();
-        println!("== L2 enriched transfers ==");
-        for (idx, transfer) in self.enriched_transfers.iter().enumerate() {
-            println!("[{idx}] {transfer:#?}");
+        println!("== L3 execution graph clusters == {}", self.execution_graph.clusters.len());
+        for (idx, cluster) in self.execution_graph.clusters.iter().enumerate() {
+            println!("[{idx}] {cluster:#?}");
+        }
+        println!();
+        println!("== L3 execution graph edges == {}", self.execution_graph.edges.len());
+        for (idx, edge) in self.execution_graph.edges.iter().enumerate() {
+            println!("[{idx}] {edge:#?}");
         }
     }
 }
@@ -88,10 +113,6 @@ impl Args {
 
         while let Some(arg) = args.next() {
             match arg.as_str() {
-                "-h" | "--help" => {
-                    print_usage();
-                    process::exit(0);
-                }
                 "--chain" => {
                     let value = args
                         .next()
@@ -136,14 +157,4 @@ fn parse_chain_id(value: &str) -> Result<ChainId> {
                 .with_context(|| format!("unsupported chain id `{value}`"))?,
         ),
     })
-}
-
-fn print_usage() {
-    eprintln!(
-        "usage: cargo run --bin paralens -- [--chain ethereum|base|arbitrum|optimism|polygon|<id>] <tx_hash>"
-    );
-    eprintln!();
-    eprintln!("RPC configuration:");
-    eprintln!("  TRACE_RPC_URL=<full Chainnodes debug RPC URL>");
-    eprintln!("  or CHAINNODES_API_KEY=<key> [CHAINNODES_RPC_BASE=https://mainnet.chainnodes.org]");
 }
