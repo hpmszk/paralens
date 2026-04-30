@@ -7,7 +7,7 @@ use paralens::enrichment::{enrich, EnrichedTransfer};
 use paralens::execution_graph::call_trace::CallTrace;
 use paralens::execution_graph::{build_graph, ExecutionGraph};
 use paralens::{process_transaction_full, ChainId, ChainnodesProvider, ReconstructionOutput};
-
+use paralens::motifs::actor_set::build_actor_set;
 #[tokio::main]
 async fn main() {
     if let Err(err) = run_cli().await {
@@ -40,7 +40,11 @@ async fn run_current_engine(
         &attribution,
     )?;
     let execution_graph = build_graph(&enriched_transfers, &call_trace)?;
-
+    let root_eoa = attribution.frames[0].from;
+    for cluster in &execution_graph.clusters {
+        let actor_set = build_actor_set(cluster, &reconstruction.transfers,root_eoa , &enriched_transfers);
+        println!("Cluster {}: {actor_set:#?}", cluster.id.0);
+    }
     // Future layers should be appended here in order:
     // L4 motifs -> L5 grammar -> L6 profile -> L7 economics.
     Ok(EngineRunOutput {
@@ -71,22 +75,22 @@ impl EngineRunOutput {
         println!("clusters: {}", self.execution_graph.clusters.len());
         println!("edges: {}", self.execution_graph.edges.len());
         println!();
-        println!("== L1 canonical transfers ==");
-        for (idx, transfer) in self.reconstruction.transfers.iter().enumerate() {
-            println!("[{idx}] {transfer:#?}");
-        }
+        // println!("== L1 canonical transfers ==");
+        // for (idx, transfer) in self.reconstruction.transfers.iter().enumerate() {
+        //     println!("[{idx}] {transfer:#?}");
+        // }
         println!();
-        println!("== L2 enriched transfers ==");
+        println!("== L2 enriched transfers == {}", self.enriched_transfers.len());
         for (idx, transfer) in self.enriched_transfers.iter().enumerate() {
             println!("[{idx}] {transfer:#?}");
         }
         println!();
-        println!("== L3 execution graph clusters ==");
+        println!("== L3 execution graph clusters == {}", self.execution_graph.clusters.len());
         for (idx, cluster) in self.execution_graph.clusters.iter().enumerate() {
             println!("[{idx}] {cluster:#?}");
         }
         println!();
-        println!("== L3 execution graph edges ==");
+        println!("== L3 execution graph edges == {}", self.execution_graph.edges.len());
         for (idx, edge) in self.execution_graph.edges.iter().enumerate() {
             println!("[{idx}] {edge:#?}");
         }

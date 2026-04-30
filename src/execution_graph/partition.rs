@@ -20,12 +20,12 @@ pub fn partition_clusters(trace: &CallTrace<'_>) -> Result<Vec<Cluster>, GraphEr
             reason: "attribution has no frames".to_string(),
         });
     }
-
+    // dbg!(&frames);
     let paths: Vec<TracePath> = frames
         .iter()
         .map(|frame| TracePath(frame.trace_address.clone()))
         .collect();
-
+    // dbg!(&paths);
     let mut windows = Vec::new();
     let mut start = 0usize;
     let mut current_cluster_entry_depth = paths[0].depth();
