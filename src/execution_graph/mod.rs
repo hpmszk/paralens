@@ -68,7 +68,7 @@ fn validate_partition(clusters: &[Cluster], transfer_len: usize) -> Result<(), G
 
     let unassigned: Vec<TransferRef> = (0..transfer_len)
         .filter(|idx| !assigned.contains(idx))
-        .map(TransferRef)
+        .map(|idx| TransferRef(idx))
         .collect();
     if !unassigned.is_empty() {
         return Err(GraphError::PartitionViolated { unassigned });

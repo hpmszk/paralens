@@ -21,6 +21,7 @@ pub fn attribute_from_call_tree_with_context(
     root: &NormalizedCallFrame,
 ) -> AttributedTransaction {
     let frames = flatten_call_tree(root);
+    // @todo should replace with error for production
     debug_assert!(frames
         .iter()
         .enumerate()

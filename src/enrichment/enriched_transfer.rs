@@ -20,3 +20,7 @@ pub struct EnrichedTransfer {
 #[must_use]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct TransferRef(pub usize);
+
+impl TransferRef {
+
+}
