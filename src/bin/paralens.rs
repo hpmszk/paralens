@@ -13,7 +13,6 @@ async fn main() {
     if let Err(err) = run_cli().await {
         eprintln!("error: {err:#}");
         eprintln!();
-        print_usage();
         process::exit(1);
     }
 }
@@ -110,10 +109,6 @@ impl Args {
 
         while let Some(arg) = args.next() {
             match arg.as_str() {
-                "-h" | "--help" => {
-                    print_usage();
-                    process::exit(0);
-                }
                 "--chain" => {
                     let value = args
                         .next()
@@ -158,14 +153,4 @@ fn parse_chain_id(value: &str) -> Result<ChainId> {
                 .with_context(|| format!("unsupported chain id `{value}`"))?,
         ),
     })
-}
-
-fn print_usage() {
-    eprintln!(
-        "usage: cargo run --bin paralens -- [--chain ethereum|base|arbitrum|optimism|polygon|<id>] <tx_hash>"
-    );
-    eprintln!();
-    eprintln!("RPC configuration:");
-    eprintln!("  TRACE_RPC_URL=<full Chainnodes debug RPC URL>");
-    eprintln!("  or CHAINNODES_API_KEY=<key> [CHAINNODES_RPC_BASE=https://mainnet.chainnodes.org]");
 }
