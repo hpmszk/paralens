@@ -19,7 +19,7 @@ use alloy_primitives::{Address, U256};
 /// EVM receipt status: 1 = success, 0 = reverted. Only successful txs produce movements.
 pub(crate) const TX_STATUS_SUCCESS: u8 = 1;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum AssetId {
     NativeEth,
     Erc20(Address),
