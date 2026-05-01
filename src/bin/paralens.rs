@@ -6,8 +6,9 @@ use anyhow::{bail, Context, Result};
 use paralens::enrichment::{enrich, EnrichedTransfer};
 use paralens::execution_graph::call_trace::CallTrace;
 use paralens::execution_graph::{build_graph, ExecutionGraph};
+use paralens::motifs::detect_motifs;
 use paralens::{process_transaction_full, ChainId, ChainnodesProvider, ReconstructionOutput};
-use paralens::motifs::actor_set::build_actor_set;
+use paralens::motifs::{build_actor_set, TransferIndex};
 #[tokio::main]
 async fn main() {
     if let Err(err) = run_cli().await {
@@ -40,11 +41,22 @@ async fn run_current_engine(
         &attribution,
     )?;
     let execution_graph = build_graph(&enriched_transfers, &call_trace)?;
+    dbg!(&attribution.frames[0]);
+    dbg!(&attribution.frames[1]);
+    dbg!(&attribution.frames[2]);
     let root_eoa = attribution.frames[0].from;
+    let transfer_index = TransferIndex::build(
+        &execution_graph,
+        &reconstruction.transfers,
+        &enriched_transfers,
+        root_eoa,
+    );
     for cluster in &execution_graph.clusters {
-        let actor_set = build_actor_set(cluster, &reconstruction.transfers,root_eoa , &enriched_transfers);
+        let actor_set = build_actor_set(cluster, &transfer_index, root_eoa);
         println!("Cluster {}: {actor_set:#?}", cluster.id.0);
     }
+    let motifs = detect_motifs(&execution_graph, &transfer_index);
+    println!("motifs {:?}",motifs);
     // Future layers should be appended here in order:
     // L4 motifs -> L5 grammar -> L6 profile -> L7 economics.
     Ok(EngineRunOutput {
