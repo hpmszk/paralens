@@ -6,68 +6,19 @@ use crate::enrichment::TransferRef;
 use crate::execution_graph::cluster::Cluster;
 
 use super::types::{L4TransferView, TransferIndex};
-///  Question 1
-///If it is the root node, we can take as the tx.from as the primary
-/// if not this problem will happen
-/// === Cluster 0 =================================
-// Trace: [] | Frame span: [0..1) | Transfers: 1
-// Frames:
-//   - [0] TOPLEVEL     0xdf1939..e781b8 -> 0x881d40..8d300c value=2400000000000000 gas=201649
-// Transfers:
-//   - [0] 0xdf1939..e781b8 -> 0x881d40..8d300c | ETH 2400000000000000 | frame=0 caller=0xdf1939..e781b8 owner=0x881d40..8d300c event=none
-// Actors:
-//   - primary: 0x881d40..8d300c
-//   - initiator: 0xdf1939..e781b8
-//   - root_eoa: 0xdf1939..e781b8
-//   - hub: 0x881d40..8d300c
-//   - intermediated: true
-// Derived topology:
-//   - shape: 1_in:0_out:0_mint:0_burn
-//   - counterparties: 0xdf1939..e781b8
-// Edges:
-//   - -> cluster 1 frame_contains
-//   - -> cluster 1 asset_handoff ETH via 0x881d40..8d300c
-// Motifs:
-//   - LinearTransfer
-// Checks:
-//   - transfer_presence: ok
-// - ambiguous_flow: no
-/// Check the primary is selected wrong here
-///
-/// Question 2
-/// in this one the primary is selected as the root eoa, but the frame initiator is different
-/// Frames:
-//   - [4] STATICCALL   0x74de5d..016631 -> 0xc02aaa..756cc2 value=0 gas=2717
-//   Transfers:
-//     - none
-//   Actors:
-//     - primary: 0xdf1939..e781b8
-//     - initiator: 0xdf1939..e781b8
-//     - root_eoa: 0xdf1939..e781b8
-//     - hub: 0xdf1939..e781b8
-//     - intermediated: false
-//   Derived topology:
-//     - shape: 0_in:0_out:0_mint:0_burn
-//     - counterparties: none
-//   Edges:
-//     - none
-//   Motifs:
-//     - AmbiguousFlow
-//       why: other (unclassified_topology) | shape=0_in:0_out:0_mint:0_burn | transfers=0 | participants=0 | assets=0
-//   Checks:
-//     - WARN no transfers in cluster
-//     - ambiguous_flow: yes
 
 /// Computed once per cluster before any motif detection.
 /// All fields are pure structural derivations from trace and transfer data.
 /// No field requires prices, protocol knowledge, or external state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActorSet {
-    /// Address with maximum L1-norm of net-flow vector.
-    /// Tie-break: lexicographic ascending (smallest Address bytes wins).
-    /// Excludes Address::ZERO (mint/burn endpoint, never an actor).
-    /// This is the "counterparty's view of the main participant."
+    /// Focal address for **economic** projection (`from_primary` / `to_primary` when the EOA
+    /// touches this cluster, else the max-L1 throughput address).
     pub primary: Address,
+
+    /// Address with maximum L1-norm of net-flow vector in this cluster (throughput / execution hub).
+    /// Tie-break: lexicographic ascending (smallest Address bytes wins).
+    pub execution_hub: Address,
 
     /// The address that sent the top-level transaction (tx.from in L1).
     /// Invariant: always an EOA (or contract wallet under EIP-4337).
@@ -145,8 +96,8 @@ pub fn build_actor_set(
             .unwrap_or(U256::ZERO)
     };
 
-    // Step 2: Primary = max L1-norm, tie-break lexicographic ascending (min addr).
-    let primary = flow_sums
+    // Step 2: execution_hub = max L1-norm, tie-break lexicographic ascending (min addr).
+    let execution_hub = flow_sums
         .keys()
         .filter(|&&a| a != Address::ZERO)
         .max_by(|a, b| l1_norm(a).cmp(&l1_norm(b)).then(b.cmp(a)))
@@ -154,9 +105,9 @@ pub fn build_actor_set(
         .unwrap_or(root_eoa);
 
     debug_assert_ne!(
-        primary,
+        execution_hub,
         Address::ZERO,
-        "I4.11: ActorSet.primary must not be ZERO"
+        "I4.11: ActorSet.execution_hub must not be ZERO"
     );
 
     // Step 3: Initiator — earliest transfer by frame_index; use `from` if non-zero else `to`
@@ -189,7 +140,8 @@ pub fn build_actor_set(
             a_score.cmp(b_score).then(b_addr.cmp(a_addr))
         })
         .map(|(addr, _)| *addr)
-        .unwrap_or(primary);
+        .unwrap_or(execution_hub);
+
     let root_eoa_in_cluster = cluster
         .transfer_refs
         .iter()
@@ -198,16 +150,19 @@ pub fn build_actor_set(
     if root_eoa_in_cluster {
         return ActorSet {
             is_intermediated: false,
-            primary: initiator,
+            primary: root_eoa,
+            execution_hub,
             root_eoa,
             initiator: root_eoa,
-            hub: hub,
+            hub,
         };
     }
 
+    let primary = execution_hub;
     ActorSet {
         is_intermediated: primary != root_eoa,
         primary,
+        execution_hub,
         root_eoa,
         initiator,
         hub,

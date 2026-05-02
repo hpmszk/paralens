@@ -228,16 +228,20 @@ fn ambiguous_excessive(
 
 pub fn detect_round_trips(
     views: &BTreeMap<ClusterId, ClusterView<'_>>,
-    _index: &TransferIndex<'_>,
+    index: &TransferIndex<'_>,
     adj: &CausalAdjacency,
 ) -> Vec<TopologicalMotif> {
     let mut flow_index: BTreeMap<(Address, Address, AssetId), Vec<FlowRecord>> = BTreeMap::new();
 
     for (cluster_id, view) in views {
-        let primary = view.actor_set.primary;
+        let actor_key = if view.actor_set.is_intermediated {
+            index.root_eoa()
+        } else {
+            view.actor_set.primary
+        };
         for t in view.to_primary.iter().filter(|t| !t.mint_flag && !t.burn_flag) {
             flow_index
-                .entry((primary, t.from_storage_owner(), t.transfer.asset))
+                .entry((actor_key, t.from_storage_owner(), t.transfer.asset))
                 .or_default()
                 .push(FlowRecord {
                     cluster: *cluster_id,
@@ -249,7 +253,7 @@ pub fn detect_round_trips(
         }
         for t in view.from_primary.iter().filter(|t| !t.mint_flag && !t.burn_flag) {
             flow_index
-                .entry((primary, t.to_storage_owner(), t.transfer.asset))
+                .entry((actor_key, t.to_storage_owner(), t.transfer.asset))
                 .or_default()
                 .push(FlowRecord {
                     cluster: *cluster_id,
@@ -263,7 +267,7 @@ pub fn detect_round_trips(
 
     let mut motifs = Vec::new();
 
-    for ((primary, counterparty, asset), records) in flow_index {
+    for ((actor_key, counterparty, asset), records) in flow_index {
         let mut inflows: Vec<_> = records
             .iter()
             .filter(|r| r.direction == Direction::Inflow)
@@ -281,7 +285,7 @@ pub fn detect_round_trips(
             continue;
         }
 
-        let _ = primary;
+        let _ = actor_key;
         match solve_group(&inflows, &outflows, adj, views, counterparty, asset) {
             Ok(ms) => motifs.extend(ms),
             Err(m) => motifs.push(m),

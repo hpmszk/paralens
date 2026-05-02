@@ -6,10 +6,10 @@ use crate::motifs::types::ClusterView;
 use crate::motifs::types::{ClusterSpan, TopologicalMotif};
 
 pub fn try_pass_through_all(view: &ClusterView<'_>) -> Vec<TopologicalMotif> {
-    let primary = view.actor_set.primary;
+    let (from_a, _to_a, primary) = view.exchange_focal_transfers();
     let mut out = Vec::new();
 
-    for t_in in view.from_primary.iter() {
+    for t_in in from_a.iter() {
         if t_in.mint_flag || t_in.burn_flag {
             continue;
         }
@@ -18,7 +18,7 @@ pub fn try_pass_through_all(view: &ClusterView<'_>) -> Vec<TopologicalMotif> {
             continue;
         }
 
-        let chain = view.from_primary.iter().chain(view.other.iter());
+        let chain = from_a.iter().chain(view.other.iter());
         for t_out in chain {
             if t_out.mint_flag || t_out.burn_flag {
                 continue;

@@ -372,6 +372,10 @@ pub struct ClusterView<'a> {
     pub trace_path_prefix: crate::execution_graph::cluster::TracePath,
     pub from_primary: SmallVec<[L4TransferView<'a>; 4]>,
     pub to_primary: SmallVec<[L4TransferView<'a>; 4]>,
+    /// When `primary != execution_hub`, transfers touching [`ActorSet::execution_hub`] only
+    /// (used for `BinaryExchange` / `MultiAssetExchange` / `PassThrough` / L4.5).
+    pub from_execution_hub: SmallVec<[L4TransferView<'a>; 4]>,
+    pub to_execution_hub: SmallVec<[L4TransferView<'a>; 4]>,
     pub mints: SmallVec<[L4TransferView<'a>; 2]>,
     pub burns: SmallVec<[L4TransferView<'a>; 2]>,
     pub other: SmallVec<[L4TransferView<'a>; 8]>,
@@ -393,6 +397,30 @@ impl<'a> ClusterView<'a> {
 
     pub fn transfer_count(&self) -> usize {
         self.from_primary.len() + self.to_primary.len() + self.other.len()
+    }
+
+    /// Focal address and legs for **exchange-family** motifs and cross-cluster recovery.
+    /// Uses execution-hub projection when it differs from economic `primary` (EOA-in-cluster case).
+    pub fn exchange_focal_transfers(
+        &self,
+    ) -> (
+        &SmallVec<[L4TransferView<'a>; 4]>,
+        &SmallVec<[L4TransferView<'a>; 4]>,
+        Address,
+    ) {
+        if !self.from_execution_hub.is_empty() || !self.to_execution_hub.is_empty() {
+            (
+                &self.from_execution_hub,
+                &self.to_execution_hub,
+                self.actor_set.execution_hub,
+            )
+        } else {
+            (
+                &self.from_primary,
+                &self.to_primary,
+                self.actor_set.primary,
+            )
+        }
     }
 }
 
