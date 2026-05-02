@@ -62,11 +62,15 @@ pub fn run_l4_5_recovery(
                         && !in_.burn_flag
                     {
                         let intermediates_clean = path[1..].iter().all(|&mid| {
-                            mid != child
-                                && views
-                                    .get(&mid)
-                                    .map(|v| v.from_primary.is_empty() && v.to_primary.is_empty())
-                                    .unwrap_or(false)
+                            if mid == child { return false; }
+                            views.get(&mid).map(|v| {
+                                // Allow intermediate clusters that have no *economic* transfers
+                                // (zero non-mint, non-burn transfers involving non-zero addresses)
+                                let economic_transfers = v.from_primary.iter().chain(v.to_primary.iter())
+                                    .filter(|t| !t.mint_flag && !t.burn_flag)
+                                    .count();
+                                economic_transfers == 0
+                            }).unwrap_or(false)
                         });
 
                         if !intermediates_clean {
