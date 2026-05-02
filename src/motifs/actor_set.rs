@@ -6,6 +6,57 @@ use crate::enrichment::TransferRef;
 use crate::execution_graph::cluster::Cluster;
 
 use super::types::{L4TransferView, TransferIndex};
+///  Question 1 
+///If it is the root node, we can take as the tx.from as the primary
+/// if not this problem will happen
+/// === Cluster 0 =================================
+// Trace: [] | Frame span: [0..1) | Transfers: 1
+// Frames:
+//   - [0] TOPLEVEL     0xdf1939..e781b8 -> 0x881d40..8d300c value=2400000000000000 gas=201649
+// Transfers:
+//   - [0] 0xdf1939..e781b8 -> 0x881d40..8d300c | ETH 2400000000000000 | frame=0 caller=0xdf1939..e781b8 owner=0x881d40..8d300c event=none
+// Actors:
+//   - primary: 0x881d40..8d300c
+//   - initiator: 0xdf1939..e781b8
+//   - root_eoa: 0xdf1939..e781b8
+//   - hub: 0x881d40..8d300c
+//   - intermediated: true
+// Derived topology:
+//   - shape: 1_in:0_out:0_mint:0_burn
+//   - counterparties: 0xdf1939..e781b8
+// Edges:
+//   - -> cluster 1 frame_contains
+//   - -> cluster 1 asset_handoff ETH via 0x881d40..8d300c
+// Motifs:
+//   - LinearTransfer
+// Checks:
+//   - transfer_presence: ok
+ // - ambiguous_flow: no
+/// Check the primary is selected wrong here
+/// 
+/// Question 2 
+/// in this one the primary is selected as the root eoa, but the frame initiator is different 
+/// Frames:
+//   - [4] STATICCALL   0x74de5d..016631 -> 0xc02aaa..756cc2 value=0 gas=2717
+//   Transfers:
+//     - none
+//   Actors:
+//     - primary: 0xdf1939..e781b8
+//     - initiator: 0xdf1939..e781b8
+//     - root_eoa: 0xdf1939..e781b8
+//     - hub: 0xdf1939..e781b8
+//     - intermediated: false
+//   Derived topology:
+//     - shape: 0_in:0_out:0_mint:0_burn
+//     - counterparties: none
+//   Edges:
+//     - none
+//   Motifs:
+//     - AmbiguousFlow
+//       why: other (unclassified_topology) | shape=0_in:0_out:0_mint:0_burn | transfers=0 | participants=0 | assets=0
+//   Checks:
+//     - WARN no transfers in cluster
+//     - ambiguous_flow: yes
 
 /// Computed once per cluster before any motif detection.
 /// All fields are pure structural derivations from trace and transfer data.
@@ -92,6 +143,7 @@ pub fn build_actor_set(cluster: &Cluster, index: &TransferIndex<'_>, root_eoa: A
             .unwrap_or(U256::ZERO)
     };
 
+
     // Step 2: Primary = max L1-norm, tie-break lexicographic ascending (min addr).
     let primary = flow_sums
         .keys()
@@ -137,7 +189,16 @@ pub fn build_actor_set(cluster: &Cluster, index: &TransferIndex<'_>, root_eoa: A
         })
         .map(|(addr, _)| *addr)
         .unwrap_or(primary);
-
+    let root_eoa_in_cluster = cluster.transfer_refs.iter().filter_map(|r| index.get(*r)).any(|v| v.transfer.from == root_eoa || v.transfer.to == root_eoa);
+    if root_eoa_in_cluster {
+        return ActorSet {
+            is_intermediated: false,
+            primary: initiator,
+            root_eoa,
+            initiator: root_eoa,
+            hub: hub,
+        };
+    }
     ActorSet {
         is_intermediated: primary != root_eoa,
         primary,
