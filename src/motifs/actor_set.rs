@@ -6,7 +6,7 @@ use crate::enrichment::TransferRef;
 use crate::execution_graph::cluster::Cluster;
 
 use super::types::{L4TransferView, TransferIndex};
-///  Question 1 
+///  Question 1
 ///If it is the root node, we can take as the tx.from as the primary
 /// if not this problem will happen
 /// === Cluster 0 =================================
@@ -31,11 +31,11 @@ use super::types::{L4TransferView, TransferIndex};
 //   - LinearTransfer
 // Checks:
 //   - transfer_presence: ok
- // - ambiguous_flow: no
+// - ambiguous_flow: no
 /// Check the primary is selected wrong here
-/// 
-/// Question 2 
-/// in this one the primary is selected as the root eoa, but the frame initiator is different 
+///
+/// Question 2
+/// in this one the primary is selected as the root eoa, but the frame initiator is different
 /// Frames:
 //   - [4] STATICCALL   0x74de5d..016631 -> 0xc02aaa..756cc2 value=0 gas=2717
 //   Transfers:
@@ -90,13 +90,15 @@ pub struct ActorSet {
     pub is_intermediated: bool,
 }
 
-pub fn build_actor_set(cluster: &Cluster, index: &TransferIndex<'_>, root_eoa: Address) -> ActorSet {
+pub fn build_actor_set(
+    cluster: &Cluster,
+    index: &TransferIndex<'_>,
+    root_eoa: Address,
+) -> ActorSet {
     let transfer_refs: Vec<TransferRef> = cluster.transfer_refs.iter().copied().collect();
 
-    let views: Vec<L4TransferView<'_>> = transfer_refs
-        .iter()
-        .filter_map(|r| index.get(*r))
-        .collect();
+    let views: Vec<L4TransferView<'_>> =
+        transfer_refs.iter().filter_map(|r| index.get(*r)).collect();
 
     debug_assert!(
         cluster.transfer_refs.is_empty() || views.len() == cluster.transfer_refs.len(),
@@ -143,7 +145,6 @@ pub fn build_actor_set(cluster: &Cluster, index: &TransferIndex<'_>, root_eoa: A
             .unwrap_or(U256::ZERO)
     };
 
-
     // Step 2: Primary = max L1-norm, tie-break lexicographic ascending (min addr).
     let primary = flow_sums
         .keys()
@@ -189,7 +190,11 @@ pub fn build_actor_set(cluster: &Cluster, index: &TransferIndex<'_>, root_eoa: A
         })
         .map(|(addr, _)| *addr)
         .unwrap_or(primary);
-    let root_eoa_in_cluster = cluster.transfer_refs.iter().filter_map(|r| index.get(*r)).any(|v| v.transfer.from == root_eoa || v.transfer.to == root_eoa);
+    let root_eoa_in_cluster = cluster
+        .transfer_refs
+        .iter()
+        .filter_map(|r| index.get(*r))
+        .any(|v| v.transfer.from == root_eoa || v.transfer.to == root_eoa);
     if root_eoa_in_cluster {
         return ActorSet {
             is_intermediated: false,
@@ -199,6 +204,7 @@ pub fn build_actor_set(cluster: &Cluster, index: &TransferIndex<'_>, root_eoa: A
             hub: hub,
         };
     }
+
     ActorSet {
         is_intermediated: primary != root_eoa,
         primary,
@@ -241,12 +247,7 @@ pub fn primary_l1_norm(cluster: &Cluster, index: &TransferIndex<'_>, addr: Addre
 
     flow_sums
         .get(&addr)
-        .map(|flows| {
-            flows
-                .values()
-                .map(|(i, o)| i.abs_diff(*o))
-                .sum::<U256>()
-        })
+        .map(|flows| flows.values().map(|(i, o)| i.abs_diff(*o)).sum::<U256>())
         .unwrap_or(U256::ZERO)
 }
 
@@ -287,12 +288,7 @@ pub fn actor_norm_tie(
     let l1_norm = |addr: &Address| -> U256 {
         flow_sums
             .get(addr)
-            .map(|flows| {
-                flows
-                    .values()
-                    .map(|(i, o)| i.abs_diff(*o))
-                    .sum::<U256>()
-            })
+            .map(|flows| flows.values().map(|(i, o)| i.abs_diff(*o)).sum::<U256>())
             .unwrap_or(U256::ZERO)
     };
 
