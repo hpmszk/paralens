@@ -1,14 +1,19 @@
 use std::env;
 use std::process;
+use std::{collections::BTreeMap, fmt::Write as _};
 
-use alloy_primitives::B256;
+use alloy_primitives::{Address, B256};
 use anyhow::{bail, Context, Result};
 use paralens::enrichment::{enrich, EnrichedTransfer};
 use paralens::execution_graph::call_trace::CallTrace;
+use paralens::execution_graph::causal::{CausalEdge, EdgeKind};
+use paralens::execution_graph::cluster::{Cluster, ClusterId};
 use paralens::execution_graph::{build_graph, ExecutionGraph};
 use paralens::motifs::detect_motifs;
+use paralens::motifs::{build_actor_set, TopologicalMotif, TransferIndex};
+use paralens::reconstruction::attribution::{CallType, ExecutionFrame};
+use paralens::reconstruction::{AssetId, Transfer};
 use paralens::{process_transaction_full, ChainId, ChainnodesProvider, ReconstructionOutput};
-use paralens::motifs::{build_actor_set, TransferIndex};
 #[tokio::main]
 async fn main() {
     if let Err(err) = run_cli().await {
@@ -41,9 +46,6 @@ async fn run_current_engine(
         &attribution,
     )?;
     let execution_graph = build_graph(&enriched_transfers, &call_trace)?;
-    dbg!(&attribution.frames[0]);
-    dbg!(&attribution.frames[1]);
-    dbg!(&attribution.frames[2]);
     let root_eoa = attribution.frames[0].from;
     let transfer_index = TransferIndex::build(
         &execution_graph,
@@ -51,19 +53,20 @@ async fn run_current_engine(
         &enriched_transfers,
         root_eoa,
     );
-    for cluster in &execution_graph.clusters {
-        let actor_set = build_actor_set(cluster, &transfer_index, root_eoa);
-        println!("Cluster {}: {actor_set:#?}", cluster.id.0);
-    }
+    let actor_sets: BTreeMap<ClusterId, _> = execution_graph
+        .clusters
+        .iter()
+        .map(|cluster| (cluster.id, build_actor_set(cluster, &transfer_index, root_eoa)))
+        .collect();
     let motifs = detect_motifs(&execution_graph, &transfer_index);
-    println!("motifs {:?}",motifs);
-    // Future layers should be appended here in order:
-    // L4 motifs -> L5 grammar -> L6 profile -> L7 economics.
     Ok(EngineRunOutput {
         tx_hash,
         reconstruction,
+        frames: attribution.frames,
         enriched_transfers,
         execution_graph,
+        motifs,
+        actor_sets,
     })
 }
 
@@ -71,8 +74,11 @@ async fn run_current_engine(
 struct EngineRunOutput {
     tx_hash: B256,
     reconstruction: ReconstructionOutput,
+    frames: Vec<ExecutionFrame>,
     enriched_transfers: Vec<EnrichedTransfer>,
     execution_graph: ExecutionGraph,
+    motifs: Vec<TopologicalMotif>,
+    actor_sets: BTreeMap<ClusterId, paralens::motifs::ActorSet>,
 }
 
 impl EngineRunOutput {
@@ -86,26 +92,311 @@ impl EngineRunOutput {
         println!("enriched_transfers: {}", self.enriched_transfers.len());
         println!("clusters: {}", self.execution_graph.clusters.len());
         println!("edges: {}", self.execution_graph.edges.len());
+        println!("motifs: {}", self.motifs.len());
         println!();
-        // println!("== L1 canonical transfers ==");
-        // for (idx, transfer) in self.reconstruction.transfers.iter().enumerate() {
-        //     println!("[{idx}] {transfer:#?}");
-        // }
-        println!();
-        println!("== L2 enriched transfers == {}", self.enriched_transfers.len());
-        for (idx, transfer) in self.enriched_transfers.iter().enumerate() {
-            println!("[{idx}] {transfer:#?}");
+        println!("== Cluster debug view ==");
+        for cluster in &self.execution_graph.clusters {
+            self.print_cluster_debug_view(cluster);
         }
-        println!();
-        println!("== L3 execution graph clusters == {}", self.execution_graph.clusters.len());
-        for (idx, cluster) in self.execution_graph.clusters.iter().enumerate() {
-            println!("[{idx}] {cluster:#?}");
+    }
+
+    fn print_cluster_debug_view(&self, cluster: &Cluster) {
+        let actor_set = self
+            .actor_sets
+            .get(&cluster.id)
+            .expect("actor set must exist for each cluster");
+        let motifs_for_cluster: Vec<&TopologicalMotif> = self
+            .motifs
+            .iter()
+            .filter(|motif| motif.span().all_clusters().contains(&cluster.id))
+            .collect();
+        let edges_in: Vec<&CausalEdge> = self
+            .execution_graph
+            .edges
+            .iter()
+            .filter(|edge| edge.to == cluster.id)
+            .collect();
+        let edges_out: Vec<&CausalEdge> = self
+            .execution_graph
+            .edges
+            .iter()
+            .filter(|edge| edge.from == cluster.id)
+            .collect();
+
+        println!("=== Cluster {} =================================", cluster.id.0);
+        println!(
+            "Trace: {:?} | Frame span: [{}..{}) | Transfers: {}",
+            cluster.trace_path_prefix.0,
+            cluster.frame_span.0,
+            cluster.frame_span.1,
+            cluster.transfer_refs.len()
+        );
+
+        println!("Frames:");
+        let frame_slice = self
+            .frames
+            .get(cluster.frame_span.0..cluster.frame_span.1)
+            .unwrap_or(&[]);
+        if frame_slice.is_empty() {
+            println!("  - none");
+        } else {
+            for frame in frame_slice {
+                println!(
+                    "  - [{}] {:<12} {} -> {} value={} gas={}{}",
+                    frame.frame_index,
+                    format_call_type(frame.call_type),
+                    short_addr(frame.from),
+                    frame.to.map(short_addr).unwrap_or_else(|| "none".to_string()),
+                    frame.value,
+                    frame.gas_used,
+                    frame
+                        .error
+                        .as_ref()
+                        .map(|err| format!(" error={err}"))
+                        .unwrap_or_default()
+                );
+            }
         }
-        println!();
-        println!("== L3 execution graph edges == {}", self.execution_graph.edges.len());
-        for (idx, edge) in self.execution_graph.edges.iter().enumerate() {
-            println!("[{idx}] {edge:#?}");
+
+        println!("Transfers:");
+        if cluster.transfer_refs.is_empty() {
+            println!("  - none");
+        } else {
+            for transfer_ref in &cluster.transfer_refs {
+                let transfer = &self.reconstruction.transfers[transfer_ref.0];
+                let enriched = &self.enriched_transfers[transfer_ref.0];
+                println!(
+                    "  - [{}] {} -> {} | {} {} | frame={} caller={} owner={} event={}",
+                    transfer_ref.0,
+                    short_addr(transfer.from),
+                    short_addr(transfer.to),
+                    format_asset(transfer.asset),
+                    transfer.amount,
+                    enriched.frame_index,
+                    short_addr(enriched.caller),
+                    short_addr(enriched.storage_owner),
+                    enriched
+                        .event_signature
+                        .map(|sig| format!("{sig:#x}"))
+                        .unwrap_or_else(|| "none".to_string())
+                );
+            }
         }
+
+        println!("Actors:");
+        println!("  - primary: {}", short_addr(actor_set.primary));
+        println!("  - initiator: {}", short_addr(actor_set.initiator));
+        println!("  - root_eoa: {}", short_addr(actor_set.root_eoa));
+        println!("  - hub: {}", short_addr(actor_set.hub));
+        println!("  - intermediated: {}", actor_set.is_intermediated);
+
+        println!("Derived topology:");
+        let topology = derive_topology(cluster, actor_set.primary, &self.reconstruction.transfers);
+        println!(
+            "  - shape: {}_in:{}_out:{}_mint:{}_burn",
+            topology.in_count, topology.out_count, topology.mint_count, topology.burn_count
+        );
+        println!(
+            "  - counterparties: {}",
+            if topology.counterparties.is_empty() {
+                "none".to_string()
+            } else {
+                topology.counterparties.join(", ")
+            }
+        );
+
+        println!("Edges:");
+        if edges_in.is_empty() && edges_out.is_empty() {
+            println!("  - none");
+        } else {
+            for edge in edges_in {
+                println!("  - <- {}", format_edge(edge, cluster.id));
+            }
+            for edge in edges_out {
+                println!("  - -> {}", format_edge(edge, cluster.id));
+            }
+        }
+
+        println!("Motifs:");
+        if motifs_for_cluster.is_empty() {
+            println!("  - none");
+        } else {
+            for motif in &motifs_for_cluster {
+                println!("  - {}", motif_name(motif));
+                if let Some(reason) = motif_reason(motif) {
+                    println!("    why: {reason}");
+                }
+            }
+        }
+
+        println!("Checks:");
+        if cluster.transfer_refs.is_empty() {
+            println!("  - WARN no transfers in cluster");
+        } else {
+            println!("  - transfer_presence: ok");
+        }
+        let has_ambiguous = motifs_for_cluster
+            .iter()
+            .any(|m| matches!(m, TopologicalMotif::AmbiguousFlow { .. }));
+        println!(
+            "  - ambiguous_flow: {}",
+            if has_ambiguous { "yes" } else { "no" }
+        );
+        println!();
+    }
+}
+
+#[derive(Default)]
+struct TopologyStats {
+    in_count: usize,
+    out_count: usize,
+    mint_count: usize,
+    burn_count: usize,
+    counterparties: Vec<String>,
+}
+
+fn derive_topology(cluster: &Cluster, primary: Address, transfers: &[Transfer]) -> TopologyStats {
+    let mut stats = TopologyStats::default();
+    let mut counterparties = BTreeMap::<Address, ()>::new();
+    for transfer_ref in &cluster.transfer_refs {
+        let transfer = &transfers[transfer_ref.0];
+        if transfer.to == primary {
+            stats.in_count += 1;
+            if transfer.from != primary {
+                counterparties.insert(transfer.from, ());
+            }
+        }
+        if transfer.from == primary {
+            stats.out_count += 1;
+            if transfer.to != primary {
+                counterparties.insert(transfer.to, ());
+            }
+        }
+        if transfer.from == Address::ZERO {
+            stats.mint_count += 1;
+        }
+        if transfer.to == Address::ZERO {
+            stats.burn_count += 1;
+        }
+    }
+    stats.counterparties = counterparties
+        .keys()
+        .copied()
+        .map(short_addr)
+        .collect::<Vec<_>>();
+    stats
+}
+
+fn short_addr(address: Address) -> String {
+    let full = format!("{address:#x}");
+    if full.len() <= 14 {
+        return full;
+    }
+    format!("{}..{}", &full[..8], &full[full.len() - 6..])
+}
+
+fn format_call_type(call_type: CallType) -> &'static str {
+    match call_type {
+        CallType::Call => "CALL",
+        CallType::StaticCall => "STATICCALL",
+        CallType::DelegateCall => "DELEGATECALL",
+        CallType::CallCode => "CALLCODE",
+        CallType::Create => "CREATE",
+        CallType::Create2 => "CREATE2",
+        CallType::SelfDestruct => "SELFDESTRUCT",
+        CallType::TopLevel => "TOPLEVEL",
+    }
+}
+
+fn format_asset(asset: AssetId) -> String {
+    match asset {
+        AssetId::NativeEth => "ETH".to_string(),
+        AssetId::Erc20(addr) => format!("ERC20({})", short_addr(addr)),
+        AssetId::Nft(addr, token_id) => format!("NFT({}, {})", short_addr(addr), token_id),
+        AssetId::Erc1155(addr, token_id) => format!("ERC1155({}, {})", short_addr(addr), token_id),
+    }
+}
+
+fn format_edge(edge: &CausalEdge, cluster_id: ClusterId) -> String {
+    let peer = if edge.from == cluster_id {
+        edge.to
+    } else {
+        edge.from
+    };
+    match edge.kind {
+        EdgeKind::FrameContains => format!("cluster {} frame_contains", peer.0),
+        EdgeKind::AssetHandoff { asset, via } => format!(
+            "cluster {} asset_handoff {} via {}",
+            peer.0,
+            format_asset(asset),
+            short_addr(via)
+        ),
+    }
+}
+
+fn motif_name(motif: &TopologicalMotif) -> &'static str {
+    match motif {
+        TopologicalMotif::BinaryExchange { .. } => "BinaryExchange",
+        TopologicalMotif::MultiAssetExchange { .. } => "MultiAssetExchange",
+        TopologicalMotif::MintAgainstAsset { .. } => "MintAgainstAsset",
+        TopologicalMotif::BurnForAsset { .. } => "BurnForAsset",
+        TopologicalMotif::ThirdPartyBurnRedemption { .. } => "ThirdPartyBurnRedemption",
+        TopologicalMotif::RoundTrip { .. } => "RoundTrip",
+        TopologicalMotif::LinearTransfer { .. } => "LinearTransfer",
+        TopologicalMotif::PassThrough { .. } => "PassThrough",
+        TopologicalMotif::AmbiguousFlow { .. } => "AmbiguousFlow",
+    }
+}
+
+fn motif_reason(motif: &TopologicalMotif) -> Option<String> {
+    match motif {
+        TopologicalMotif::AmbiguousFlow {
+            reason,
+            signature,
+            participating_addresses,
+            asset_set,
+            transfer_count,
+            ..
+        } => {
+            let mut text = String::new();
+            let _ = write!(
+                text,
+                "{} | shape={} | transfers={} | participants={} | assets={}",
+                format_ambiguity_reason(reason),
+                signature.shape_descriptor,
+                transfer_count,
+                participating_addresses.len(),
+                asset_set.len()
+            );
+            Some(text)
+        }
+        _ => None,
+    }
+}
+
+fn format_ambiguity_reason(reason: &paralens::motifs::AmbiguityReason) -> String {
+    use paralens::motifs::AmbiguityReason;
+    match reason {
+        AmbiguityReason::MultipleCounterparties => "multiple counterparties".to_string(),
+        AmbiguityReason::OverlappingAssets => "overlapping assets".to_string(),
+        AmbiguityReason::MintBurnCoexistence => "mint and burn coexist".to_string(),
+        AmbiguityReason::StandaloneMintBurn => "standalone mint/burn".to_string(),
+        AmbiguityReason::ActorNormTie => "actor normalization tie".to_string(),
+        AmbiguityReason::CrossClusterFragmentation => "cross-cluster fragmentation".to_string(),
+        AmbiguityReason::HiddenAccounting => "hidden accounting".to_string(),
+        AmbiguityReason::ReentrantHookCollision => "reentrant hook collision".to_string(),
+        AmbiguityReason::RouterCollapse => "router collapse".to_string(),
+        AmbiguityReason::StructuralGap {
+            frame_span_size,
+            observed_transfers,
+        } => format!(
+            "structural gap (frame_span_size={}, observed_transfers={})",
+            frame_span_size, observed_transfers
+        ),
+        AmbiguityReason::ExcessiveRoundTripCardinality => {
+            "excessive round trip cardinality".to_string()
+        }
+        AmbiguityReason::Other { context } => format!("other ({context})"),
     }
 }
 
