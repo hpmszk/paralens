@@ -163,11 +163,11 @@ fn classify_ambiguity(
     }
 
     let cp_count = view.counterparties.len();
-    if cp_count > 4 {
+    if cp_count > 3 {
         return AmbiguityReason::RouterCollapse;
     }
 
-    if cp_count > 1 {
+    if cp_count > 1 && view.transfer_count() > 1 {
         return AmbiguityReason::MultipleCounterparties;
     }
 
@@ -228,9 +228,5 @@ fn reentrant_hook_collision(cluster: &Cluster, index: &TransferIndex<'_>) -> boo
 
 fn structural_gap(cluster: &Cluster, view: &ClusterView<'_>) -> bool {
     let frame_span_size = cluster.frame_span.1.saturating_sub(cluster.frame_span.0);
-    if frame_span_size <= 1 {
-        return false;
-    }
-    let expected = (frame_span_size / 10).max(1);
-    view.transfer_count() < expected
+    frame_span_size >= 2 && view.transfer_count() == 0
 }
