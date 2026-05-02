@@ -185,6 +185,10 @@ impl EngineRunOutput {
 
         println!("Actors:");
         println!("  - primary: {}", short_addr(actor_set.primary));
+        println!(
+            "  - execution_hub: {}",
+            short_addr(actor_set.execution_hub)
+        );
         println!("  - initiator: {}", short_addr(actor_set.initiator));
         println!("  - root_eoa: {}", short_addr(actor_set.root_eoa));
         println!("  - hub: {}", short_addr(actor_set.hub));

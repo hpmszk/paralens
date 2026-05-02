@@ -8,8 +8,13 @@ use crate::execution_graph::cluster::ClusterId;
 use crate::motifs::causal::CausalAdjacency;
 use crate::motifs::types::ClusterView;
 use crate::motifs::types::{ClusterSpan, L4TransferView, TopologicalMotif, TransferIndex};
+use crate::reconstruction::AssetId;
 
-fn causal_link_ok(
+const MAX_MINT_ANY_EDGE_HOPS: usize = 8;
+
+/// Causal distance for mint: same-cluster emitter check, else bounded `FrameContains`, else
+/// shortest path on the full causal graph (handoff + frame edges) for sibling mint clusters.
+fn mint_causal_distance(
     counterparty: Address,
     mint: L4TransferView<'_>,
     adj: &CausalAdjacency,
@@ -18,14 +23,88 @@ fn causal_link_ok(
     if mint.cluster_id == deposit_cluster {
         return (mint.emitter_storage_owner() == counterparty).then_some(0);
     }
-    adj.frame_contains_min_hops(deposit_cluster, mint.cluster_id, 3)
+    if let Some(d) = adj.frame_contains_min_hops(deposit_cluster, mint.cluster_id, 3) {
+        return Some(d);
+    }
+    let hops = adj.shortest_path_len_clusters(deposit_cluster, mint.cluster_id)?;
+    if hops <= MAX_MINT_ANY_EDGE_HOPS {
+        Some(hops.min(255) as u8)
+    } else {
+        None
+    }
+}
+
+fn ancillary_same_asset_to_primary(
+    t: L4TransferView<'_>,
+    primary: Address,
+    consume_asset: AssetId,
+) -> bool {
+    !t.mint_flag
+        && !t.burn_flag
+        && t.to_storage_owner() == primary
+        && t.transfer.asset == consume_asset
+}
+
+/// Exactly one mint-to-primary with asset distinct from consumed asset; other `to_primary` rows
+/// may only be same-asset non-mint inflows (router / wrap bookkeeping).
+fn canonical_mint_in_to_primary_slice<'a>(
+    to_primary: &'a [L4TransferView<'a>],
+    primary: Address,
+    consume_asset: AssetId,
+) -> Option<L4TransferView<'a>> {
+    let mints: Vec<L4TransferView<'_>> = to_primary
+        .iter()
+        .copied()
+        .filter(|t| {
+            t.mint_flag
+                && !t.burn_flag
+                && t.to_storage_owner() == primary
+                && t.transfer.asset != consume_asset
+        })
+        .collect();
+    if mints.len() != 1 {
+        return None;
+    }
+    let mint = mints[0];
+    for t in to_primary.iter().copied() {
+        if t.ref_ == mint.ref_ {
+            continue;
+        }
+        if ancillary_same_asset_to_primary(t, primary, consume_asset) {
+            continue;
+        }
+        return None;
+    }
+    Some(mint)
 }
 
 fn primary_involvement_count(view: &ClusterView<'_>, primary: Address) -> (usize, usize) {
     (
-        view.from_primary.len() + view.other.iter().filter(|t| t.from_storage_owner() == primary).count(),
-        view.to_primary.len() + view.other.iter().filter(|t| t.to_storage_owner() == primary).count(),
+        view.from_primary.len()
+            + view
+                .other
+                .iter()
+                .filter(|t| t.from_storage_owner() == primary)
+                .count(),
+        view.to_primary.len()
+            + view
+                .other
+                .iter()
+                .filter(|t| t.to_storage_owner() == primary)
+                .count(),
     )
+}
+
+/// Deposit cluster: `to_primary` may be empty or only same-asset non-mint echoes to `primary`.
+fn deposit_to_primary_clean_for_cross_mint(
+    view: &ClusterView<'_>,
+    primary: Address,
+    consume_asset: AssetId,
+) -> bool {
+    view.to_primary
+        .iter()
+        .copied()
+        .all(|t| ancillary_same_asset_to_primary(t, primary, consume_asset))
 }
 
 pub fn try_mint_against_asset(
@@ -62,68 +141,50 @@ pub fn try_mint_against_asset(
     }
 
     let find_mint = || -> Option<(L4TransferView<'_>, u8)> {
-        // Same-cluster candidate
-        if view.to_primary.len() == 1 {
-            let mint = view.to_primary[0];
-            if mint.mint_flag
-                && !mint.burn_flag
-                && mint.to_storage_owner() == primary
-                && mint.transfer.asset != consume.transfer.asset
-            {
-                if let Some(d) = causal_link_ok(counterparty, mint, adj, view.cluster_id) {
-                    let (out_p, in_p) = primary_involvement_count(view, primary);
-                    if out_p == 1 && in_p == 1 && view.other.is_empty() {
-                        return Some((mint, d));
-                    }
+        if let Some(mint) = canonical_mint_in_to_primary_slice(
+            &view.to_primary,
+            primary,
+            consume.transfer.asset,
+        ) {
+            if let Some(d) = mint_causal_distance(counterparty, mint, adj, view.cluster_id) {
+                let (out_p, _) = primary_involvement_count(view, primary);
+                if out_p == 1 && view.other.is_empty() {
+                    return Some((mint, d));
                 }
             }
         }
 
-        // Descendant clusters (factory / delegated minter)
         for (cid, v) in views {
             if *cid == view.cluster_id {
                 continue;
             }
-            let Some(hops) = adj.frame_contains_min_hops(view.cluster_id, *cid, 3) else {
+            let Some(mint) = canonical_mint_in_to_primary_slice(
+                &v.to_primary,
+                primary,
+                consume.transfer.asset,
+            ) else {
                 continue;
             };
-            if hops == 0 {
+            let Some(d) = mint_causal_distance(counterparty, mint, adj, view.cluster_id) else {
+                continue;
+            };
+            if d == 0 {
                 continue;
             }
 
-            for pref in &v.to_primary {
-                let mint = *pref;
-                if !mint.mint_flag || mint.burn_flag {
-                    continue;
-                }
-                if mint.to_storage_owner() != primary {
-                    continue;
-                }
-                if mint.transfer.asset == consume.transfer.asset {
-                    continue;
-                }
-                let Some(d) = causal_link_ok(counterparty, mint, adj, view.cluster_id) else {
-                    continue;
-                };
-                // Mint cluster: only this inflow to primary, no outflow from primary
-                if v.from_primary.iter().any(|t| t.from_storage_owner() == primary) {
-                    continue;
-                }
-                if v.to_primary.len() != 1 {
-                    continue;
-                }
-                if v.other.iter().any(|t| {
-                    t.from_storage_owner() == primary
-                        || (t.to_storage_owner() == primary && !(t.ref_ == mint.ref_))
-                }) {
-                    continue;
-                }
-                // Deposit cluster: no inflow to primary besides cross-cluster mint handled here — deposit view should not have to_primary for this pattern
-                if !view.to_primary.is_empty() {
-                    continue;
-                }
-                return Some((mint, d));
+            if v.from_primary.iter().any(|t| t.from_storage_owner() == primary) {
+                continue;
             }
+            if v.other.iter().any(|t| {
+                t.from_storage_owner() == primary
+                    || (t.to_storage_owner() == primary && !(t.ref_ == mint.ref_))
+            }) {
+                continue;
+            }
+            if !deposit_to_primary_clean_for_cross_mint(view, primary, consume.transfer.asset) {
+                continue;
+            }
+            return Some((mint, d));
         }
         None
     };
@@ -131,8 +192,8 @@ pub fn try_mint_against_asset(
     let (mint, dist) = find_mint()?;
 
     debug_assert!(
-        dist <= 3,
-        "I4.8: mint causal distance must be <= 3 FrameContains hops"
+        dist <= MAX_MINT_ANY_EDGE_HOPS as u8,
+        "I4.8: mint causal distance within hop cap"
     );
 
     Some(TopologicalMotif::MintAgainstAsset {

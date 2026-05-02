@@ -6,6 +6,7 @@ use alloy_primitives::{Address, U256};
 
 use paralens::enrichment::enriched_transfer::EnrichedTransfer;
 use paralens::enrichment::TransferRef;
+use paralens::execution_graph::causal::{CausalEdge, EdgeKind};
 use paralens::execution_graph::cluster::{Cluster, ClusterId, TracePath};
 use paralens::execution_graph::ExecutionGraph;
 use paralens::motifs::{detect_motifs, types::{ClusterSpan, TopologicalMotif, TransferIndex}};
@@ -216,7 +217,6 @@ fn prop_round_trip_delta_fixture() {
         participating_addresses: [actor, lender].into_iter().collect(),
     };
 
-    use paralens::execution_graph::causal::{CausalEdge, EdgeKind};
     let graph = ExecutionGraph {
         clusters: vec![c0, c1],
         edges: vec![CausalEdge {
@@ -245,4 +245,89 @@ fn prop_round_trip_delta_fixture() {
             assert_eq!(delta, expected, "P5/P7 delta");
         }
     }
+}
+
+/// Split swap across sibling-like clusters linked only by `AssetHandoff` (no `FrameContains`
+/// between the two transfer clusters). L4.5 must recover a single cross-cluster `BinaryExchange`.
+#[test]
+fn l4_5_binary_exchange_via_causal_handoff_edge() {
+    let root_eoa = addr_byte(1);
+    let router = addr_byte(3);
+    let pool = addr_byte(2);
+    let token_a = addr_byte(10);
+    let token_b = addr_byte(11);
+
+    let t0 = erc20_transfer(0, router, pool, token_a, U256::from(100u64), 0);
+    let t1 = erc20_transfer(1, pool, router, token_b, U256::from(99u64), 1);
+    let transfers = vec![t0, t1];
+
+    let e0 = EnrichedTransfer {
+        transfer_ref: TransferRef(0),
+        frame_index: 0,
+        call_type: CallType::Call,
+        caller: router,
+        storage_owner: pool,
+        sighash: None,
+        event_signature: None,
+        hints: Default::default(),
+    };
+    let e1 = EnrichedTransfer {
+        transfer_ref: TransferRef(1),
+        frame_index: 1,
+        call_type: CallType::Call,
+        caller: pool,
+        storage_owner: pool,
+        sighash: None,
+        event_signature: None,
+        hints: Default::default(),
+    };
+    let enriched = vec![e0, e1];
+
+    let c0 = Cluster {
+        id: ClusterId(0),
+        trace_path_prefix: TracePath(vec![0]),
+        frame_span: (0, 1),
+        transfer_refs: vec![TransferRef(0)],
+        participating_addresses: [router, pool].into_iter().collect(),
+    };
+    let c1 = Cluster {
+        id: ClusterId(1),
+        trace_path_prefix: TracePath(vec![1]),
+        frame_span: (1, 2),
+        transfer_refs: vec![TransferRef(1)],
+        participating_addresses: [router, pool].into_iter().collect(),
+    };
+
+    let graph = ExecutionGraph {
+        clusters: vec![c0, c1],
+        edges: vec![CausalEdge {
+            from: ClusterId(0),
+            to: ClusterId(1),
+            kind: EdgeKind::AssetHandoff {
+                asset: AssetId::Erc20(token_a),
+                via: router,
+            },
+        }],
+    };
+
+    let index = TransferIndex::build(&graph, &transfers, &enriched, root_eoa);
+    let motifs = detect_motifs(&graph, &index);
+
+    let recovered = motifs.iter().find_map(|m| {
+        if let TopologicalMotif::BinaryExchange {
+            span,
+            actor_set,
+            transfer_refs,
+            ..
+        } = m
+        {
+            if span.is_cross_cluster() {
+                return Some((actor_set.primary, transfer_refs.clone()));
+            }
+        }
+        None
+    });
+    let (primary, refs) = recovered.expect("expected cross-cluster BinaryExchange from L4.5");
+    assert_eq!(primary, root_eoa);
+    assert_eq!(refs.len(), 2);
 }

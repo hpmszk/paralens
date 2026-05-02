@@ -51,6 +51,15 @@ impl CausalAdjacency {
             .unwrap_or(&[])
     }
 
+    /// Forward neighbors on any causal edge (`FrameContains`, `AssetHandoff`, …).
+    #[inline]
+    pub fn causal_successors(&self, id: ClusterId) -> &[ClusterId] {
+        self.forward_all
+            .get(&id)
+            .map(|v| v.as_slice())
+            .unwrap_or(&[])
+    }
+
     /// BFS using only `FrameContains` edges, max `max_depth` hops from `from` (§6.3).
     pub fn bfs_frame_contains(
         &self,

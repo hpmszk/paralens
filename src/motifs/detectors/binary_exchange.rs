@@ -6,12 +6,13 @@ use crate::motifs::types::ClusterView;
 use crate::motifs::types::{ClusterSpan, TopologicalMotif};
 
 pub fn try_binary_exchange(view: &ClusterView<'_>) -> Option<TopologicalMotif> {
-    if view.from_primary.len() != 1 || view.to_primary.len() != 1 {
+    let (from_a, to_a, _) = view.exchange_focal_transfers();
+    if from_a.len() != 1 || to_a.len() != 1 {
         return None;
     }
 
-    let out = view.from_primary[0];
-    let in_ = view.to_primary[0];
+    let out = from_a[0];
+    let in_ = to_a[0];
 
     if out.mint_flag || out.burn_flag || in_.mint_flag || in_.burn_flag {
         return None;

@@ -17,6 +17,7 @@ pub fn build_cluster_view<'a>(
 ) -> ClusterView<'a> {
     let actor_set = build_actor_set(cluster, index, root_eoa);
     let primary = actor_set.primary;
+    let execution_hub = actor_set.execution_hub;
 
     let mut view = ClusterView {
         cluster_id: cluster.id,
@@ -24,6 +25,8 @@ pub fn build_cluster_view<'a>(
         trace_path_prefix: cluster.trace_path_prefix.clone(),
         from_primary: SmallVec::new(),
         to_primary: SmallVec::new(),
+        from_execution_hub: SmallVec::new(),
+        to_execution_hub: SmallVec::new(),
         mints: SmallVec::new(),
         burns: SmallVec::new(),
         other: SmallVec::new(),
@@ -64,6 +67,14 @@ pub fn build_cluster_view<'a>(
             }
         } else {
             view.other.push(t);
+        }
+
+        if execution_hub != primary {
+            if from == execution_hub {
+                view.from_execution_hub.push(t);
+            } else if to == execution_hub {
+                view.to_execution_hub.push(t);
+            }
         }
     }
 
