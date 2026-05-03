@@ -21,20 +21,16 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
       const THREE = await import("three");
       if (cancelled || !host.isConnected) return;
 
-      await new Promise<void>((resolve) => {
-        const id = window.setInterval(() => {
-          if (host.clientWidth > 0 && host.clientHeight > 0) {
-            window.clearInterval(id);
-            resolve();
-          }
-        }, 10);
-        window.setTimeout(() => {
-          window.clearInterval(id);
-          resolve();
-        }, 1500);
-      });
+      // Single rAF to let the DOM settle — no long polling
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
-      if (cancelled || !host.clientWidth || !host.isConnected) return;
+      if (cancelled || !host.isConnected) return;
+
+      // If still no dimensions, bail gracefully
+      if (!host.clientWidth || !host.clientHeight) {
+        setIsLoaded(true);
+        return;
+      }
 
       const BG = 0x050508;
       const DOT = 0xc8cdd8;
@@ -263,19 +259,18 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
       };
       window.addEventListener("resize", onResize, { passive: true });
 
-      let loadT = 0;
+      // Wave is fully visible from frame 1 — no slow fade-in
+      waveMaterial.uniforms.uFadeIn.value = 1.0;
+      linesMaterial.uniforms.uFadeIn.value = 1.0;
+      if (!loadedReportedRef.current) {
+        loadedReportedRef.current = true;
+        setIsLoaded(true);
+      }
 
       const animate = () => {
         animationId = window.requestAnimationFrame(animate);
-        const dt = Math.min(clock.getDelta(), 0.05);
+        clock.getDelta(); // keep clock ticking
         const t = clock.elapsedTime;
-
-        loadT = Math.min(loadT + dt * 0.5, 1.0);
-        const fadeIn = smoothstep(0, 1, loadT);
-        if (loadT >= 0.98 && !loadedReportedRef.current) {
-          loadedReportedRef.current = true;
-          setIsLoaded(true);
-        }
 
         const camDriftX = Math.sin(t * 0.07) * 0.6;
         const camDriftY = Math.sin(t * 0.05) * 0.25 + cameraBaseY;
@@ -283,9 +278,7 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
         camera.lookAt(0, 0, 0);
 
         waveMaterial.uniforms.uTime.value = t;
-        waveMaterial.uniforms.uFadeIn.value = fadeIn;
         linesMaterial.uniforms.uTime.value = t;
-        linesMaterial.uniforms.uFadeIn.value = fadeIn;
 
         renderer.render(scene, camera);
       };
@@ -331,7 +324,7 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
         </div>
       ) : null}
       <div
-        className="pointer-events-none absolute inset-0 z-[10] bg-[var(--hero-surface)] transition-[opacity] duration-[1800ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
+        className="pointer-events-none absolute inset-0 z-[10] bg-[var(--hero-surface)] transition-[opacity] duration-[150ms] ease-out"
         style={{ opacity: isLoaded ? 0 : 1 }}
       />
     </div>
