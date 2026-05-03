@@ -5,7 +5,7 @@ export function HeroSection() {
     <section className="relative w-full h-full">
       <HeroModel>
         <div className="flex flex-col items-center justify-center flex-1 w-full max-w-7xl mx-auto px-6 z-10 text-center">
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-white mb-6">
+          <h1 className="text-5xl md:text-7xl font-normal tracking-normal text-white mb-6">
             Onchain data, <br />
             Without ambiguity.
           </h1>
