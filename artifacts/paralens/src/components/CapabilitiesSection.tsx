@@ -101,7 +101,7 @@ export function CapabilitiesSection() {
               key={cap.id} 
               className="cap-step absolute inset-0 flex flex-col justify-center px-16 opacity-0 translate-y-10"
             >
-              <h3 className="text-4xl font-bold mb-4 text-primary">{cap.headline}</h3>
+              <h3 className="text-4xl font-extralight mb-4 text-primary">{cap.headline}</h3>
               <p className="text-lg text-muted-foreground mb-6 whitespace-pre-line">{cap.desc}</p>
               
               {cap.bullets.length > 0 && (

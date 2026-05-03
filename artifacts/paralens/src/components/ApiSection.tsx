@@ -4,7 +4,7 @@ export function ApiSection() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
-            <h2 className="text-4xl font-bold mb-6 text-primary">Built for systems,<br/>not dashboards.</h2>
+            <h2 className="text-4xl font-extralight mb-6 text-primary">Built for systems,<br/>not dashboards.</h2>
             <p className="text-lg text-muted-foreground mb-8">
               Paralens guarantees determinism, completeness, and execution-consistency. We deliver raw truth through a strictly typed API.
             </p>
