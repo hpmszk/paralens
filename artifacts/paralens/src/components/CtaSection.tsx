@@ -4,7 +4,7 @@ export function CtaSection() {
   return (
     <section className="w-full py-32 bg-background border-t border-border z-30 relative text-center">
       <div className="max-w-3xl mx-auto px-6">
-        <h2 className="text-3xl md:text-5xl font-normal mb-8 leading-tight">
+        <h2 className="text-3xl md:text-5xl font-bold mb-8 leading-tight">
           If your data is wrong, <br className="hidden md:block"/>
           everything built on top is wrong.
         </h2>

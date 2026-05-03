@@ -3,7 +3,7 @@ export function TechnicalSection() {
     <section id="technical" className="w-full py-32 bg-background border-t border-border z-30 relative">
       <div className="max-w-7xl mx-auto px-6">
         <div className="mb-24 max-w-3xl">
-          <h2 className="text-4xl font-normal mb-6 text-primary">Correctness is the product.</h2>
+          <h2 className="text-4xl font-bold mb-6 text-primary">Correctness is the product.</h2>
           <p className="text-xl text-muted-foreground">
             Most data pipelines are wrong. Not slightly wrong — structurally wrong.
           </p>
@@ -11,19 +11,19 @@ export function TechnicalSection() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 border-t border-b border-border py-16">
           <div className="space-y-4">
-            <h3 className="text-lg font-mono font-normal text-primary">01 / Classification</h3>
+            <h3 className="text-lg font-mono font-bold text-primary">01 / Classification</h3>
             <p className="text-muted-foreground leading-relaxed">
               Deterministic, no ambiguity. We do not rely on probabilistic clustering.
             </p>
           </div>
           <div className="space-y-4">
-            <h3 className="text-lg font-mono font-normal text-primary">02 / Ordering</h3>
+            <h3 className="text-lg font-mono font-bold text-primary">02 / Ordering</h3>
             <p className="text-muted-foreground leading-relaxed">
               Exact execution order. Nothing is reordered based on block timestamps or log indexes alone.
             </p>
           </div>
           <div className="space-y-4">
-            <h3 className="text-lg font-mono font-normal text-primary">03 / Models</h3>
+            <h3 className="text-lg font-mono font-bold text-primary">03 / Models</h3>
             <p className="text-muted-foreground leading-relaxed">
               Execution-aware. Built on trace-level execution flow, not built on fragile log signatures.
             </p>
