@@ -2,6 +2,14 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+@font-face {
+  font-family: 'Merich';
+  src: url('/fonts/Merich.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -78,7 +86,7 @@
   --destructive-foreground: 0 0% 96%;
 
   --app-font-sans: 'Plus Jakarta Sans', sans-serif;
-  --app-font-heading: 'ClashGrotesk-Variable', 'Clash Grotesk', sans-serif;
+  --app-font-heading: 'Merich', sans-serif;
   --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --radius: 0rem;
 }
