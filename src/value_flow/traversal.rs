@@ -1,0 +1,189 @@
+//! §10 — conduit / Identity traversal utilities (deterministic causal order).
+#![forbid(unsafe_code)]
+
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+use alloy_primitives::{Address, I256};
+
+use crate::enrichment::TransferRef;
+use crate::value_flow::tvfg::{AssetId, Edge, NodeId, Role, TransactionValueFlow};
+
+#[derive(Default)]
+struct ConduitTrail {
+    found: bool,
+    refs: BTreeSet<TransferRef>,
+}
+
+#[derive(Clone, Copy)]
+struct BackPtr {
+    previous: NodeId,
+    witness: TransferRef,
+}
+
+#[must_use]
+pub fn path_exists_through_conduits(
+    tvfg: &TransactionValueFlow,
+    start: NodeId,
+    end: NodeId,
+    asset: AssetId,
+) -> bool {
+    search(tvfg, start, end, asset, false).found
+}
+
+#[must_use]
+pub fn collect_path_transfer_refs_pairwise(
+    tvfg: &TransactionValueFlow,
+    actor: NodeId,
+    counterparty: NodeId,
+    asset_out: AssetId,
+    asset_in: AssetId,
+) -> BTreeSet<TransferRef> {
+    let mut refs = search(tvfg, actor, counterparty, asset_out, true).refs;
+    refs.extend(search(tvfg, counterparty, actor, asset_in, true).refs);
+    refs
+}
+
+/// Placeholder until TopologicalMotif coverage participates in residuals (§10.3 scaffolding).
+#[must_use]
+pub fn residual_deltas_stub(tvfg: &TransactionValueFlow) -> Vec<(Address, AssetId, I256)> {
+    tvfg
+        .nodes
+        .values()
+        .filter(|node| matches!(node.role, Role::Actor | Role::Counterparty))
+        .flat_map(|node| {
+            node.delta
+                .iter()
+                .filter_map(move |(lane, delta)| (!delta.is_zero()).then(|| (node.canonical_address, *lane, *delta)))
+        })
+        .collect()
+}
+
+fn intermediate_allowed(tvfg: &TransactionValueFlow, node: NodeId, goal: NodeId) -> bool {
+    if node == goal {
+        return true;
+    }
+    matches!(
+        tvfg.nodes[&node].role,
+        Role::Conduit | Role::Identity
+    )
+}
+
+fn ordered_successors(tvfg: &TransactionValueFlow, node: NodeId, asset: AssetId, postfix: usize) -> Vec<&Edge> {
+    let mut out: Vec<&Edge> = tvfg.nodes[&node]
+        .outbound_edges
+        .iter()
+        .filter_map(|&edge_id| {
+            let idx = usize::try_from(edge_id).ok()?;
+            let edge = tvfg.edges.get(idx)?;
+            (edge.asset == asset && edge.frame_index >= postfix).then_some(edge)
+        })
+        .collect();
+    out.sort_by(|lhs, rhs| {
+        lhs.frame_index
+            .cmp(&rhs.frame_index)
+            .then_with(|| lhs.transfer_ref.cmp(&rhs.transfer_ref))
+    });
+    out
+}
+
+fn rewind(back: &BTreeMap<NodeId, BackPtr>, start: NodeId, mut cursor: NodeId) -> BTreeSet<TransferRef> {
+    let mut refs = BTreeSet::new();
+    while cursor != start {
+        let hop = match back.get(&cursor) {
+            Some(value) => *value,
+            None => break,
+        };
+        if hop.witness.0 != usize::MAX {
+            refs.insert(hop.witness);
+        }
+        cursor = hop.previous;
+    }
+    refs
+}
+
+fn search(
+    tvfg: &TransactionValueFlow,
+    start: NodeId,
+    end: NodeId,
+    asset: AssetId,
+    collect_refs: bool,
+) -> ConduitTrail {
+    if start == end {
+        return ConduitTrail {
+            found: true,
+            refs: BTreeSet::new(),
+        };
+    }
+
+    let mut postfix_best: BTreeMap<NodeId, usize> = BTreeMap::new();
+    postfix_best.insert(start, 0);
+
+    let mut deque: VecDeque<(NodeId, usize)> = VecDeque::from([(start, 0)]);
+
+    let mut backtrack: BTreeMap<NodeId, BackPtr> = BTreeMap::new();
+    backtrack.insert(
+        start,
+        BackPtr {
+            previous: start,
+            witness: TransferRef(usize::MAX),
+        },
+    );
+
+    while let Some((current, postfix)) = deque.pop_front() {
+        match postfix_best.entry(current) {
+            std::collections::btree_map::Entry::Occupied(mut slot) => {
+                if postfix > *slot.get() {
+                    continue;
+                }
+                *slot.get_mut() = (*slot.get()).min(postfix);
+            }
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(postfix);
+            }
+        }
+
+        if current == end && collect_refs {
+            return ConduitTrail {
+                found: true,
+                refs: rewind(&backtrack, start, end),
+            };
+        }
+
+        if current == end && !collect_refs {
+            return ConduitTrail {
+                found: true,
+                refs: BTreeSet::new(),
+            };
+        }
+
+        let edges = ordered_successors(tvfg, current, asset, postfix);
+        for edge in edges {
+            let candidate = edge.to;
+            if !intermediate_allowed(tvfg, candidate, end) {
+                continue;
+            }
+
+            let next_postfix = edge.frame_index;
+
+            match postfix_best.get(&candidate).copied() {
+                Some(existing) if next_postfix >= existing => continue,
+                _ => {}
+            }
+
+            postfix_best.insert(candidate, next_postfix);
+            backtrack.insert(
+                candidate,
+                BackPtr {
+                    previous: current,
+                    witness: edge.transfer_ref,
+                },
+            );
+            deque.push_back((candidate, next_postfix));
+        }
+    }
+
+    ConduitTrail {
+        found: false,
+        refs: BTreeSet::new(),
+    }
+}
