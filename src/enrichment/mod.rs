@@ -11,15 +11,70 @@ use std::collections::BTreeMap;
 use alloy_primitives::Address;
 
 pub use bytecode::{BytecodeIndex, FixedBytecodeIndex};
-pub use enriched_transfer::{CallType, EnrichedTransfer, TransferRef};
+pub use enriched_transfer::{CallType, ChainSpecTag, EnrichedTransfer, TransferRef};
 pub use error::EnrichmentError;
 use event_sigs::{lookup_topic0, EVENT_SIG_CONFIDENCE};
 use hints::better_hint;
 pub use hints::{HintSource, ProtocolHint, ProtocolHints, ProtocolKind};
 use registry::{lookup_address, REGISTRY_VERSION};
 
+use alloy_primitives::B256;
+
 use crate::reconstruction::attribution::AttributedTransaction;
-use crate::reconstruction::Transfer;
+use crate::reconstruction::{AssetId, Transfer};
+
+fn token_address_for_asset(asset: &AssetId) -> Address {
+    match asset {
+        AssetId::NativeEth => Address::ZERO,
+        AssetId::Erc20(a) => *a,
+        AssetId::Nft(collection, _) => *collection,
+        AssetId::Erc1155(a, _) => *a,
+    }
+}
+
+fn chain_spec_tags_for_transfer(
+    transfer: &Transfer,
+    sighash: Option<[u8; 4]>,
+    event_signature: Option<B256>,
+) -> Vec<ChainSpecTag> {
+    let _ = transfer;
+    let mut tags = Vec::new();
+
+    use crate::reconstruction::movements::{WETH_DEPOSIT_TOPIC0, WETH_WITHDRAWAL_TOPIC0};
+
+    if let Some(topic0) = event_signature {
+        if topic0 == B256::from(WETH_DEPOSIT_TOPIC0) {
+            tags.push(ChainSpecTag::WrappedNativeDeposit);
+        }
+        if topic0 == B256::from(WETH_WITHDRAWAL_TOPIC0) {
+            tags.push(ChainSpecTag::WrappedNativeWithdraw);
+        }
+    }
+
+    const WRAPPED_NATIVE_DEPOSIT_ETH: [u8; 4] = [0xd0, 0xe3, 0x0d, 0xb0];
+    const WRAPPED_NATIVE_WITHDRAW_ETH: [u8; 4] = [0x2e, 0x1a, 0x7d, 0x4d];
+    const ENTRY_POINT_HANDLE_OPS: [u8; 4] = [0x1f, 0xad, 0x94, 0x8c];
+    const MULTICALL_AGGREGATE: [u8; 4] = [0x25, 0x2d, 0xba, 0x42];
+
+    if let Some(sg) = sighash {
+        if sg == WRAPPED_NATIVE_DEPOSIT_ETH {
+            tags.push(ChainSpecTag::WrappedNativeDeposit);
+        }
+        if sg == WRAPPED_NATIVE_WITHDRAW_ETH {
+            tags.push(ChainSpecTag::WrappedNativeWithdraw);
+        }
+        if sg == ENTRY_POINT_HANDLE_OPS {
+            tags.push(ChainSpecTag::EntryPointHandleOps);
+        }
+        if sg == MULTICALL_AGGREGATE {
+            tags.push(ChainSpecTag::MulticallAggregate);
+        }
+    }
+
+    tags.sort();
+    tags.dedup();
+    tags
+}
 
 #[must_use]
 pub fn enrich(
@@ -65,6 +120,11 @@ fn enrich_one(
     // INVARIANT: L2 never corrects fee-on-transfer or rebasing amounts. L1's log amount is
     // already sealed truth; later economic layers may reconcile balance deltas if needed.
     let hints = generate_hints(storage_owner, event_signature, bytecode_index);
+
+    let from = transfer.from;
+    let to = transfer.to;
+    let chain_spec_tags = chain_spec_tags_for_transfer(transfer, frame.sighash, event_signature);
+
     Ok(EnrichedTransfer {
         transfer_ref: TransferRef(transfer_index),
         frame_index,
@@ -74,6 +134,14 @@ fn enrich_one(
         sighash: frame.sighash,
         event_signature,
         hints,
+        from,
+        to,
+        raw_from: from,
+        raw_to: to,
+        token_address: token_address_for_asset(&transfer.asset),
+        movement_asset: transfer.asset,
+        amount: transfer.amount,
+        chain_spec_tags,
     })
 }
 
