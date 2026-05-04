@@ -58,7 +58,7 @@ pub struct RawTrace {
     pub balance: Option<U256>,
 }
 
-// Human-oriented `Debug` for LLDB / `dbg!` / logs: alloy `Address` in derived `Debug` is often
+// Human-oriented `Debug` for LLDB and logs: alloy `Address` in derived `Debug` is often
 // shown as opaque `FixedBytes` internals in the IDE; local wrappers satisfy orphan rules.
 struct DbgAddr<'a>(&'a Address);
 impl fmt::Debug for DbgAddr<'_> {

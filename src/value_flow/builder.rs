@@ -59,7 +59,6 @@ pub fn build_tvfg(
     phase_post_actor_pinning(&mut graph);
     mirror_role_sets(&mut graph);
     phase6_validate(transfers, &graph)?;
-    // dbg!(&graph);
     Ok(graph)
 }
 
@@ -219,12 +218,6 @@ fn phase1_populate(
     });
 
     graph.edges = stitched_edges;
-    tracing::debug!(
-        target = "TVFG",
-        phase = 1u8,
-        nodes = graph.nodes.len(),
-        edges = graph.edges.len()
-    );
     Ok(())
 }
 
@@ -322,7 +315,6 @@ fn phase2_deltas_and_flow_stats(graph: &mut TransactionValueFlow) -> Result<(), 
         }
     }
 
-    tracing::debug!(target = "TVFG", phase = 2u8, "deltas + flow_stats");
     Ok(())
 }
 
@@ -411,7 +403,6 @@ fn phase3_multi_roles(graph: &mut TransactionValueFlow) -> Result<(), TvfgBuildE
         graph.nodes.get_mut(&nid).unwrap().roles = rb;
     }
 
-    tracing::debug!(target = "TVFG", phase = 3u8, "multi-role pass");
     Ok(())
 }
 
@@ -476,7 +467,6 @@ fn phase4_identity(
         pivot.roles.insert(Role::Identity);
     }
 
-    tracing::debug!(target = "TVFG", phase = 4u8, overlays = overlays.len());
     Ok(())
 }
 
@@ -554,7 +544,6 @@ fn phase5_actor_resolution(graph: &mut TransactionValueFlow, context: &TxContext
 
     graph.nodes.get_mut(&graph.actor).unwrap().roles = BTreeSet::from([Role::Actor]);
 
-    tracing::debug!(target = "TVFG", phase = 5u8, actor = graph.actor);
     Ok(())
 }
 
