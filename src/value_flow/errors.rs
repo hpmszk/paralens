@@ -19,6 +19,9 @@ pub enum TvfgBuildError {
     #[error("Transfer amount overflow during delta aggregation at ref {0:?}")]
     DeltaOverflow(TransferRef),
 
+    #[error("Gross inflow/outflow aggregate overflow aggregating lanes at node id {0}")]
+    GrossFlowAggregateOverflow(u32),
+
     #[error(
         "signed amount propagation failed for TransferRef {:?} (payload does not fit I256 semantics)",
         .0

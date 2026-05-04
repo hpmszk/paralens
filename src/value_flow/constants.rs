@@ -8,4 +8,4 @@ pub const LOGICAL_MINT_SOURCE: Address = address!("0x000000000000000000000000000
 pub const LOGICAL_BURN_SINK: Address = address!("0x0000000000000000000000000000000000000020");
 
 /// TVFG builder schema / algorithm revision (bump only on breaking semantics per L3 spec §17).
-pub const TVFG_BUILDER_VERSION: u32 = 1;
+pub const TVFG_BUILDER_VERSION: u32 = 2;
