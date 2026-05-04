@@ -23,15 +23,12 @@ pub enum AssetKind {
     Synthetic,
 }
 
-/// Observable edge semantics (protocol-agnostic; Swap* / Fee reserved for future deterministic rules).
+/// Observable edge semantics that L3 can prove from deterministic transfer evidence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum EdgeKind {
     Transfer,
     Wrap,
     Unwrap,
-    SwapIn,
-    SwapOut,
-    Fee,
 }
 
 /// Per-lane gross flow attributable to sealed L1 ledger parties (`Edge::from` / `Edge::to`).
@@ -104,9 +101,7 @@ pub struct Edge {
     pub evm_storage_host: Address,
 }
 
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Role {
     Identity,
     Actor,
