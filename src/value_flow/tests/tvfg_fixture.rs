@@ -3,7 +3,7 @@ use alloy_primitives::{Address, U256};
 use crate::enrichment::{EnrichedTransfer, ProtocolHints, TransferRef};
 use crate::reconstruction::attribution::CallType;
 use crate::reconstruction::AssetId;
-use crate::value_flow::{build_tvfg, ChainSpec, Role, TxContext, TvfgBuildError};
+use crate::value_flow::{build_tvfg, ChainSpec, Role, TvfgBuildError, TxContext};
 
 #[test]
 fn tvfg_basic_transfer_deterministic() {
