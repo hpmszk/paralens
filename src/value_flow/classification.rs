@@ -21,7 +21,8 @@ const USER_OPERATION_EVENT_TOPIC0: B256 = B256::new([
 
 const ENTRYPOINT_V06: Address = address!("5ff137d4b0fdcd49dca30c7cf57e578a026d2789");
 const ENTRYPOINT_V07: Address = address!("0000000071727de22e5e9d8baf0edac6f37da032");
-
+const ENTRYPOINT_V08: Address = address!("0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108");
+const ENTRYPOINT_V09: Address = address!("0x433709009B8330FDa32311DF1C2AFA402eD8D009");
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClassificationStatus {
     Complete,
@@ -318,7 +319,10 @@ fn entrypoint_was_called(attr: &AttributedTransaction) -> bool {
 }
 
 fn is_entrypoint(address: Address) -> bool {
-    address == ENTRYPOINT_V06 || address == ENTRYPOINT_V07
+    address == ENTRYPOINT_V06
+        || address == ENTRYPOINT_V07
+        || address == ENTRYPOINT_V08
+        || address == ENTRYPOINT_V09
 }
 
 fn topic_address(topic: B256) -> Address {
