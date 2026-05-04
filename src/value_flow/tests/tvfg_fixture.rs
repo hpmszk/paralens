@@ -44,7 +44,61 @@ fn tvfg_basic_transfer_deterministic() {
     let second = build_tvfg(&slice, &ctx, &spec).unwrap();
     assert_eq!(first, second);
     assert_eq!(first.edges.len(), 1);
-    assert_eq!(first.roles.values().filter(|r| matches!(r, Role::Actor)).count(), 1);
+    assert_eq!(
+        first
+            .roles
+            .values()
+            .filter(|r| r.contains(&Role::Actor))
+            .count(),
+        1
+    );
+}
+
+/// ERC-20 bearer `from`/`to` must remain distinct from delegate `storage_owner`; collapsing them
+/// produced false self-loops and broke routing (I2).
+#[test]
+fn delegate_storage_host_does_not_collapse_ledger_endpoints() {
+    let actor = facet(0xaa);
+    let counterparty = facet(0xbb);
+    let token_host = facet(0xcc);
+
+    let slice = vec![EnrichedTransfer {
+        transfer_ref: TransferRef(0),
+        frame_index: 0,
+        call_type: CallType::Call,
+        caller: actor,
+        storage_owner: token_host,
+        sighash: None,
+        event_signature: None,
+        hints: ProtocolHints::default(),
+        from: counterparty,
+        to: actor,
+        raw_from: counterparty,
+        raw_to: actor,
+        movement_asset: AssetId::Erc20(token_host),
+        token_address: token_host,
+        amount: U256::from(50u64),
+        chain_spec_tags: Vec::new(),
+    }];
+
+    let ctx = TxContext {
+        tx_from: actor,
+        tx_to: Some(token_host),
+        chain_id: 1,
+        is_eip4337: false,
+        aa_sender: None,
+        aa_paymaster: None,
+    };
+
+    let g = build_tvfg(&slice, &ctx, &ChainSpec::default()).unwrap();
+    let e = &g.edges[0];
+    assert_ne!(
+        e.from, e.to,
+        "ledger endpoints must not collapse onto storage_owner"
+    );
+    assert_eq!(g.nodes[&e.from].canonical_address, counterparty);
+    assert_eq!(g.nodes[&e.to].canonical_address, actor);
+    assert_eq!(e.evm_storage_host, token_host);
 }
 
 #[test]

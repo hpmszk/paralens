@@ -14,7 +14,8 @@ pub use chain_spec::ChainSpec;
 pub use errors::TvfgBuildError;
 pub use projections::{canonical_address, erc20_asset_id, tvfg_asset_id};
 pub use tvfg::{
-    Edge, IdentityAnnotation, IdentityKind, Node, Role, TransactionValueFlow, TxContext,
+    AssetKind, Edge, EdgeKind, FlowStats, IdentityAnnotation, IdentityKind, LaneId, Node, Role,
+    TransactionValueFlow, TxContext,
 };
 pub use traversal::{
     collect_path_transfer_refs_pairwise, path_exists_through_conduits, residual_deltas_stub,
