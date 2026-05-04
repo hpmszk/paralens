@@ -20,8 +20,8 @@ use crate::value_flow::constants::{LOGICAL_BURN_SINK, LOGICAL_MINT_SOURCE, TVFG_
 use crate::value_flow::errors::TvfgBuildError;
 use crate::value_flow::projections::tvfg_asset_id;
 use crate::value_flow::tvfg::{
-    AssetKind, Edge, EdgeKind, IdentityAnnotation, IdentityKind, Node, Role,
-    TransactionValueFlow, TxContext,
+    AssetKind, Edge, EdgeKind, IdentityAnnotation, IdentityKind, Node, Role, TransactionValueFlow,
+    TxContext,
 };
 
 #[must_use = "route TVFG artefacts to motif detectors / archival sinks"]
@@ -206,7 +206,7 @@ fn phase1_populate(
             .unwrap()
             .inbound_edges
             .insert(edge_id);
-        
+
         graph.by_transfer_ref.insert(edge.transfer_ref, edge_id);
         stitched_edges.push(edge);
     }
@@ -221,7 +221,10 @@ fn phase1_populate(
     Ok(())
 }
 
-fn hydrate_context_accounts(context: &TxContext, ledger: &mut BTreeSet<Address>) -> Result<(), TvfgBuildError> {
+fn hydrate_context_accounts(
+    context: &TxContext,
+    ledger: &mut BTreeSet<Address>,
+) -> Result<(), TvfgBuildError> {
     ledger.insert(context.tx_from);
     if let Some(dest) = context.tx_to.filter(|a| *a != Address::ZERO) {
         ledger.insert(dest);
@@ -438,14 +441,24 @@ fn phase4_identity(
             .filter(|e| e.from == candidate || e.to == candidate)
         {
             tag_bucket.extend(e.chain_spec_tags.iter().copied());
-            tag_bucket.extend(enriched[by_ref[&e.transfer_ref]].chain_spec_tags.iter().copied());
+            tag_bucket.extend(
+                enriched[by_ref[&e.transfer_ref]]
+                    .chain_spec_tags
+                    .iter()
+                    .copied(),
+            );
         }
 
-        let has_dep = tag_bucket.iter().any(|t| matches!(t, ChainSpecTag::WrappedNativeDeposit));
-        let has_wd = tag_bucket.iter().any(|t| matches!(t, ChainSpecTag::WrappedNativeWithdraw));
-        let touches_wrap = graph.edges.iter().any(|e| {
-            e.edge_kind == EdgeKind::Wrap && (e.from == candidate || e.to == candidate)
-        });
+        let has_dep = tag_bucket
+            .iter()
+            .any(|t| matches!(t, ChainSpecTag::WrappedNativeDeposit));
+        let has_wd = tag_bucket
+            .iter()
+            .any(|t| matches!(t, ChainSpecTag::WrappedNativeWithdraw));
+        let touches_wrap = graph
+            .edges
+            .iter()
+            .any(|e| e.edge_kind == EdgeKind::Wrap && (e.from == candidate || e.to == candidate));
 
         if !((has_dep && has_wd) || (has_dep && touches_wrap)) {
             continue;
@@ -482,9 +495,11 @@ fn append_identity_annotation(
     let mut wrapped_lane = None::<alloy_primitives::B256>;
     let mint_logical = graph.mint_source_node_id;
 
-    for edge in graph.edges.iter().filter(|e| {
-        e.from == mint_logical || e.from == identity || e.to == identity
-    }) {
+    for edge in graph
+        .edges
+        .iter()
+        .filter(|e| e.from == mint_logical || e.from == identity || e.to == identity)
+    {
         if edge.asset == native_lane {
             continue;
         }
@@ -514,7 +529,10 @@ fn append_identity_annotation(
     Ok(())
 }
 
-fn phase5_actor_resolution(graph: &mut TransactionValueFlow, context: &TxContext) -> Result<(), TvfgBuildError> {
+fn phase5_actor_resolution(
+    graph: &mut TransactionValueFlow,
+    context: &TxContext,
+) -> Result<(), TvfgBuildError> {
     if context.is_eip4337 {
         let beneficiary = context
             .aa_sender
@@ -542,7 +560,12 @@ fn phase5_actor_resolution(graph: &mut TransactionValueFlow, context: &TxContext
         graph.gas_payer = graph.actor;
     }
 
-    graph.nodes.get_mut(&graph.actor).unwrap().roles = BTreeSet::from([Role::Actor]);
+    graph
+        .nodes
+        .get_mut(&graph.actor)
+        .unwrap()
+        .roles
+        .insert(Role::Actor);
 
     Ok(())
 }
@@ -554,7 +577,7 @@ fn phase_post_actor_pinning(graph: &mut TransactionValueFlow) {
 
     for (&nid, node) in graph.nodes.iter_mut() {
         if nid == actor {
-            node.roles = BTreeSet::from([Role::Actor]);
+            node.roles.insert(Role::Actor);
             continue;
         }
         if nid == mint {
@@ -575,10 +598,13 @@ fn phase_post_actor_pinning(graph: &mut TransactionValueFlow) {
         .collect();
     let overlay_clone = graph.identities.clone();
     for nid in staging {
-        if overlay_clone.contains_key(&nid)
-            && !graph.nodes[&nid].roles.contains(&Role::Actor)
-        {
-            graph.nodes.get_mut(&nid).unwrap().roles.insert(Role::Identity);
+        if overlay_clone.contains_key(&nid) && !graph.nodes[&nid].roles.contains(&Role::Actor) {
+            graph
+                .nodes
+                .get_mut(&nid)
+                .unwrap()
+                .roles
+                .insert(Role::Identity);
         }
     }
 }
@@ -590,7 +616,10 @@ fn mirror_role_sets(graph: &mut TransactionValueFlow) {
     }
 }
 
-fn phase6_validate(enriched: &[EnrichedTransfer], graph: &TransactionValueFlow) -> Result<(), TvfgBuildError> {
+fn phase6_validate(
+    enriched: &[EnrichedTransfer],
+    graph: &TransactionValueFlow,
+) -> Result<(), TvfgBuildError> {
     fail(validate_delta_conservation(graph))?;
     fail(validate_edge_bijection(enriched, graph))?;
     fail(validate_role_mirror(graph))?;
@@ -630,9 +659,7 @@ fn validate_delta_conservation(graph: &TransactionValueFlow) -> Result<(), Strin
             })?;
 
         if ledger_sum != net_supply {
-            return Err(format!(
-                "I4 Δ breach lane {:?}: Σ {:?}", lane, ledger_sum
-            ));
+            return Err(format!("I4 Δ breach lane {:?}: Σ {:?}", lane, ledger_sum));
         }
     }
     Ok(())
@@ -652,13 +679,15 @@ fn subtract_u256_signed(minted: U256, burned: U256) -> Result<I256, String> {
                 .checked_sub(minted)
                 .ok_or_else(|| "burn-mint".to_string())?;
             let m = I256::try_from(d).map_err(|_| "I256 drain".to_string())?;
-            m.checked_neg()
-                .ok_or_else(|| "neg overflow".to_string())
+            m.checked_neg().ok_or_else(|| "neg overflow".to_string())
         }
     }
 }
 
-fn validate_edge_bijection(enriched: &[EnrichedTransfer], graph: &TransactionValueFlow) -> Result<(), String> {
+fn validate_edge_bijection(
+    enriched: &[EnrichedTransfer],
+    graph: &TransactionValueFlow,
+) -> Result<(), String> {
     if enriched.len() != graph.edges.len() {
         return Err(format!(
             "I1 cardinality {} vs {}",
@@ -719,7 +748,10 @@ fn validate_role_semantics(graph: &TransactionValueFlow) -> Result<(), String> {
         if node.id != mint
             && node.id != burn
             && !node.roles.contains(&Role::Actor)
-            && node.roles.iter().any(|r| matches!(r, Role::Source | Role::Sink))
+            && node
+                .roles
+                .iter()
+                .any(|r| matches!(r, Role::Source | Role::Sink))
             && node.delta.is_empty()
         {
             return Err(format!(
@@ -736,9 +768,6 @@ fn validate_actor_singleton(graph: &TransactionValueFlow) -> Result<(), String> 
     for node in graph.nodes.values() {
         if node.roles.contains(&Role::Actor) {
             count += 1;
-            if node.roles.len() != 1 {
-                return Err("Actor node must carry only Role::Actor".into());
-            }
         }
     }
     if count != 1 {
@@ -754,7 +783,10 @@ fn validate_actor_singleton(graph: &TransactionValueFlow) -> Result<(), String> 
 fn validate_identity_semantics(graph: &TransactionValueFlow) -> Result<(), String> {
     for node in graph.nodes.values() {
         if node.roles.contains(&Role::Identity) && graph.identities.get(&node.id).is_none() {
-            return Err(format!("Identity role without classification nid {}", node.id));
+            return Err(format!(
+                "Identity role without classification nid {}",
+                node.id
+            ));
         }
     }
     Ok(())

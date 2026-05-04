@@ -8,6 +8,12 @@ use alloy_primitives::{Address, I256};
 use crate::enrichment::TransferRef;
 use crate::value_flow::tvfg::{Edge, LaneId, NodeId, Role, TransactionValueFlow};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TraversalPolicy {
+    ConduitIdentityOnly,
+    AllowCounterpartyIntermediates,
+}
+
 #[derive(Default)]
 struct ConduitTrail {
     found: bool,
@@ -27,7 +33,24 @@ pub fn path_exists_through_conduits(
     end: NodeId,
     asset: LaneId,
 ) -> bool {
-    search(tvfg, start, end, asset, false).found
+    path_exists_with_policy(
+        tvfg,
+        start,
+        end,
+        asset,
+        TraversalPolicy::ConduitIdentityOnly,
+    )
+}
+
+#[must_use]
+pub fn path_exists_with_policy(
+    tvfg: &TransactionValueFlow,
+    start: NodeId,
+    end: NodeId,
+    asset: LaneId,
+    policy: TraversalPolicy,
+) -> bool {
+    search(tvfg, start, end, asset, false, policy).found
 }
 
 #[must_use]
@@ -38,37 +61,69 @@ pub fn collect_path_transfer_refs_pairwise(
     asset_out: LaneId,
     asset_in: LaneId,
 ) -> BTreeSet<TransferRef> {
-    let mut refs = search(tvfg, actor, counterparty, asset_out, true).refs;
-    refs.extend(search(tvfg, counterparty, actor, asset_in, true).refs);
+    let mut refs = search(
+        tvfg,
+        actor,
+        counterparty,
+        asset_out,
+        true,
+        TraversalPolicy::AllowCounterpartyIntermediates,
+    )
+    .refs;
+    refs.extend(
+        search(
+            tvfg,
+            counterparty,
+            actor,
+            asset_in,
+            true,
+            TraversalPolicy::AllowCounterpartyIntermediates,
+        )
+        .refs,
+    );
     refs
 }
 
-/// Placeholder until TopologicalMotif coverage participates in residuals (§10.3 scaffolding).
+/// Back-compat alias for the complete residual view.
 #[must_use]
 pub fn residual_deltas_stub(tvfg: &TransactionValueFlow) -> Vec<(Address, LaneId, I256)> {
-    tvfg
-        .nodes
+    residual_deltas(tvfg)
+}
+
+#[must_use]
+pub fn residual_deltas(tvfg: &TransactionValueFlow) -> Vec<(Address, LaneId, I256)> {
+    tvfg.nodes
         .values()
-        .filter(|node| {
-            node.roles.contains(&Role::Actor) || node.roles.contains(&Role::Counterparty)
-        })
         .flat_map(|node| {
-            node.delta
-                .iter()
-                .filter_map(move |(lane, delta)| (!delta.is_zero()).then(|| (node.canonical_address, *lane, *delta)))
+            node.delta.iter().filter_map(move |(lane, delta)| {
+                (!delta.is_zero()).then(|| (node.canonical_address, *lane, *delta))
+            })
         })
         .collect()
 }
 
-fn intermediate_allowed(tvfg: &TransactionValueFlow, node: NodeId, goal: NodeId) -> bool {
+fn intermediate_allowed(
+    tvfg: &TransactionValueFlow,
+    node: NodeId,
+    goal: NodeId,
+    policy: TraversalPolicy,
+) -> bool {
     if node == goal {
         return true;
     }
     let rs = &tvfg.nodes[&node].roles;
-    rs.contains(&Role::Conduit) || rs.contains(&Role::Identity)
+    rs.contains(&Role::Conduit)
+        || rs.contains(&Role::Identity)
+        || (policy == TraversalPolicy::AllowCounterpartyIntermediates
+            && rs.contains(&Role::Counterparty))
 }
 
-fn ordered_successors(tvfg: &TransactionValueFlow, node: NodeId, asset: LaneId, postfix: usize) -> Vec<&Edge> {
+fn ordered_successors(
+    tvfg: &TransactionValueFlow,
+    node: NodeId,
+    asset: LaneId,
+    postfix: usize,
+) -> Vec<&Edge> {
     let mut out: Vec<&Edge> = tvfg.nodes[&node]
         .outbound_edges
         .iter()
@@ -86,7 +141,11 @@ fn ordered_successors(tvfg: &TransactionValueFlow, node: NodeId, asset: LaneId, 
     out
 }
 
-fn rewind(back: &BTreeMap<NodeId, BackPtr>, start: NodeId, mut cursor: NodeId) -> BTreeSet<TransferRef> {
+fn rewind(
+    back: &BTreeMap<NodeId, BackPtr>,
+    start: NodeId,
+    mut cursor: NodeId,
+) -> BTreeSet<TransferRef> {
     let mut refs = BTreeSet::new();
     while cursor != start {
         let hop = match back.get(&cursor) {
@@ -107,6 +166,7 @@ fn search(
     end: NodeId,
     asset: LaneId,
     collect_refs: bool,
+    policy: TraversalPolicy,
 ) -> ConduitTrail {
     if start == end {
         return ConduitTrail {
@@ -159,7 +219,7 @@ fn search(
         let edges = ordered_successors(tvfg, current, asset, postfix);
         for edge in edges {
             let candidate = edge.to;
-            if !intermediate_allowed(tvfg, candidate, end) {
+            if !intermediate_allowed(tvfg, candidate, end, policy) {
                 continue;
             }
 

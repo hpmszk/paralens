@@ -1,7 +1,6 @@
 //! Chain-level semantic boundary for L3: bytecode fingerprints and authoritative code lookups.
 //!
 /// L3 does **not** use protocol selectors beyond this sealed surface (see §2 P5).
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use alloy_primitives::{Address, B256};
