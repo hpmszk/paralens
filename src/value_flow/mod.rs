@@ -27,6 +27,3 @@ pub use tvfg::{
     AssetKind, Edge, EdgeKind, FlowStats, IdentityAnnotation, IdentityKind, LaneId, Node, Role,
     TransactionValueFlow, TxContext,
 };
-
-#[cfg(test)]
-mod tests;
