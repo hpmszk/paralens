@@ -143,12 +143,12 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
             vec3 pos = basePosition;
             pos.y = waveY;
 
-            // cursor interaction
+            // cursor interaction — subtle, minimal
             float dist   = length(vec2(pos.x - uCursor.x, pos.z - uCursor.z));
-            float inner  = smoothstep(7.0, 0.0, dist);   // full lift at <0 units
-            float outer  = smoothstep(12.0, 0.0, dist);  // glow falls off at 12
-            float lift   = inner * 4.5;                   // max Y lift
-            float ripple = sin(dist * 1.4 - uTime * 5.0) * 0.6 * outer * (1.0 - inner);
+            float inner  = smoothstep(3.5, 0.0, dist);
+            float outer  = smoothstep(6.0, 0.0, dist);
+            float lift   = inner * 1.2;
+            float ripple = sin(dist * 2.0 - uTime * 4.0) * 0.18 * outer * (1.0 - inner * 0.8);
             pos.y += lift + ripple;
 
             vOpacity         = opacity * uFadeIn;
@@ -156,7 +156,7 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
 
             vec4 mv       = modelViewMatrix * vec4(pos, 1.0);
             gl_Position   = projectionMatrix * mv;
-            float sizeBoost = 1.0 + inner * 2.2;
+            float sizeBoost = 1.0 + inner * 0.7;
             gl_PointSize  = uSize * sizeBoost * (18.0 / -mv.z);
           }
         `,
@@ -177,17 +177,15 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
             float core  = smoothstep(0.5, 0.18, d);
             float halo  = smoothstep(0.5, 0.0,  d) * vCursorInfluence;
 
-            // blend base color → cyan → hot white toward cursor
-            vec3 baseCol = uDot;
-            vec3 glowCol = mix(uCyan, uViolet, fract(vCursorInfluence * 1.7));
-            vec3 col     = mix(baseCol, glowCol, vCursorInfluence * 0.85);
-            col          = mix(col, uHot, smoothstep(0.6, 1.0, vCursorInfluence) * 0.5);
+            // subtle cyan tint near cursor only
+            vec3 col    = uDot;
+            col         = mix(col, uCyan, vCursorInfluence * 0.28);
 
-            // extra halo bloom ring
-            float bloom  = halo * 0.6;
-            col         += uCyan * bloom;
+            // very soft halo
+            float bloom = halo * 0.12;
+            col        += uCyan * bloom;
 
-            float alpha  = (core + bloom * 0.4) * vOpacity;
+            float alpha = (core + bloom * 0.2) * vOpacity;
             gl_FragColor = vec4(col, alpha);
           }
         `,
@@ -259,12 +257,12 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
             float micro = sin(lineSeed * 63.7 + uTime * 1.2) * 0.18;
             pos.y = wave1 + wave2 + micro;
 
-            // cursor lift on lines
+            // cursor lift on lines — minimal
             float dist   = length(vec2(pos.x - uCursor.x, pos.z - uCursor.z));
-            float inner  = smoothstep(7.0,  0.0, dist);
-            float outer  = smoothstep(12.0, 0.0, dist);
-            float ripple = sin(dist * 1.4 - uTime * 5.0) * 0.6 * outer * (1.0 - inner);
-            pos.y += inner * 4.5 + ripple;
+            float inner  = smoothstep(3.5, 0.0, dist);
+            float outer  = smoothstep(6.0, 0.0, dist);
+            float ripple = sin(dist * 2.0 - uTime * 4.0) * 0.18 * outer * (1.0 - inner * 0.8);
+            pos.y += inner * 1.2 + ripple;
 
             float flicker  = sin(uTime * 9.0 + lineSeed * 47.3) * 0.5 + 0.5;
             float burst    = smoothstep(0.6, 1.0, flicker);
@@ -285,18 +283,16 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
           varying float vCursorGlow;
 
           void main() {
-            float cursorBoost = vCursorGlow * 1.8;
-            float base = max(vIntensity, vCursorGlow * 0.6) * vLineOp * uFadeIn;
+            float base = max(vIntensity, vCursorGlow * 0.2) * vLineOp * uFadeIn;
             if (base < 0.008) discard;
 
             float hue = fract(vSeed * 3.7);
             vec3 col  = mix(uCyan, uViolet, hue);
 
-            // near cursor: push colour toward pure cyan + boost
-            col = mix(col, uCyan, vCursorGlow * 0.7);
-            col = col + uCyan * cursorBoost * 0.3;
+            // very subtle cyan nudge near cursor
+            col = mix(col, uCyan, vCursorGlow * 0.25);
 
-            gl_FragColor = vec4(col, base * 0.65);
+            gl_FragColor = vec4(col, base * 0.55);
           }
         `,
         transparent: true,
