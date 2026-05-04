@@ -4,13 +4,16 @@ use std::fmt::Write as _;
 use std::process;
 
 use alloy_primitives::{Address, B256};
-use anyhow::{bail, Context, Result};
+use anyhow::{anyhow, bail, Context, Result};
 use hex;
 use paralens::enrichment::{enrich, ChainSpecTag, EnrichedTransfer};
 use paralens::profile::cosmetic_tag_reader;
 use paralens::reconstruction::attribution::{AttributedTransaction, CallType, DataQuality};
 use paralens::reconstruction::{AssetId, ChainId, ChainnodesProvider, ReconstructionOutput};
-use paralens::value_flow::{build_tvfg, ChainSpec, Role, TransactionValueFlow, TxContext};
+use paralens::value_flow::{
+    build_tvfg, classify_l3_transaction, tx_context_from_attribution, ChainSpec,
+    ClassificationStatus, L3ClassificationReport, Role, TransactionValueFlow, UnknownReason,
+};
 use paralens::{process_transaction_full, ExecutionOutcome};
 
 #[tokio::main]
@@ -38,12 +41,25 @@ async fn run_current_engine(
     tx_hash: B256,
     chain_id: ChainId,
 ) -> Result<EngineRunOutput> {
-    let (reconstruction, attribution) = process_transaction_full(provider, tx_hash).await?;
+    let (reconstruction, attribution) = process_transaction_full(provider, tx_hash)
+        .await
+        .map_err(|err| {
+            let message = format!("{err:#}");
+            if message.contains("empty trace response") {
+                anyhow!(
+                    "trace provider returned an empty trace response for {tx_hash:#x}; if this is an ERC-4337 UserOperation hash, pass the containing bundle transaction hash instead (UserOperation hash resolution requires an indexer)"
+                )
+            } else {
+                anyhow!(err)
+            }
+        })?;
     let enriched_transfers = enrich(&reconstruction.transfers, &attribution, None)?;
-    let tx_ctx = tx_context_from_attribution(&attribution, chain_id);
+    let tx_ctx = tx_context_from_attribution(&attribution, chain_id.as_u64());
     let chain_spec = ChainSpec::default();
-    let tvfg = build_tvfg(&enriched_transfers, &tx_ctx, &chain_spec)
-        .with_context(|| "L3 TVFG build failed (invariant violation, AA context, or malformed enrichment)")?;
+    let tvfg = build_tvfg(&enriched_transfers, &tx_ctx, &chain_spec).with_context(|| {
+        "L3 TVFG build failed (invariant violation, AA context, or malformed enrichment)"
+    })?;
+    let l3_classification = classify_l3_transaction(&attribution, &enriched_transfers, &tvfg);
     Ok(EngineRunOutput {
         tx_hash,
         chain_id,
@@ -51,6 +67,7 @@ async fn run_current_engine(
         attribution,
         enriched_transfers,
         tvfg,
+        l3_classification,
     })
 }
 
@@ -61,6 +78,7 @@ struct EngineRunOutput {
     attribution: AttributedTransaction,
     enriched_transfers: Vec<EnrichedTransfer>,
     tvfg: TransactionValueFlow,
+    l3_classification: L3ClassificationReport,
 }
 
 impl EngineRunOutput {
@@ -77,13 +95,69 @@ impl EngineRunOutput {
             chain_label(self.chain_id),
             self.chain_id.as_u64()
         );
-        println!(
-            "  Trace source {:?}",
-            self.attribution.provider_id
-        );
+        println!("  Trace source {:?}", self.attribution.provider_id);
         println!(
             "  Data quality {}",
             format_data_quality(self.attribution.data_quality)
+        );
+        println!();
+
+        println!("{}", "─".repeat(WIDTH));
+        println!(" L3 Classification gates");
+        println!("{}", "─".repeat(WIDTH));
+        let report = &self.l3_classification;
+        let attr = &report.attribution;
+        println!("  status              {}", format_status(report.status));
+        println!("  tx_signer           {}", short_addr(attr.tx_signer));
+        println!(
+            "  economic_initiator  {}  ({:?})",
+            attr.economic_initiator
+                .map(short_addr)
+                .unwrap_or_else(|| "unknown".to_string()),
+            attr.confidence
+        );
+        println!(
+            "  operator            {}",
+            attr.operator
+                .map(short_addr)
+                .unwrap_or_else(|| "none".to_string())
+        );
+        println!(
+            "  gas_payer           {}",
+            attr.gas_payer
+                .map(short_addr)
+                .unwrap_or_else(|| "unknown".to_string())
+        );
+        if !attr.user_operations.is_empty() {
+            println!("  user_operations     {}", attr.user_operations.len());
+            for op in &attr.user_operations {
+                println!(
+                    "    log={} sender={} paymaster={} user_op_hash={:#x}",
+                    op.log_index,
+                    short_addr(op.sender),
+                    op.paymaster
+                        .map(short_addr)
+                        .unwrap_or_else(|| "none".to_string()),
+                    op.user_op_hash
+                );
+            }
+        }
+        if !report.intents.is_empty() {
+            println!("  intents");
+            for intent in &report.intents {
+                println!(
+                    "    {:?} status={} confidence={:?} evidence={} unknown=[{}]",
+                    intent.kind,
+                    format_status(intent.status),
+                    intent.confidence,
+                    intent.evidence_refs.len(),
+                    format_unknown_reasons(&intent.unknown_reasons)
+                );
+            }
+        }
+        println!(
+            "  unknown_reasons     [{}]",
+            format_unknown_reasons(&report.unknown_reasons)
         );
         println!();
 
@@ -102,13 +176,22 @@ impl EngineRunOutput {
         }
         let g = &self.reconstruction.gas;
         println!("  Gas accounting");
-        println!("    gas_used × priority_fee_per_gas → proposer_reward  {}", g.proposer_reward);
-        println!("    gas_used × base_fee (if any)    → burned_base_fee {}", g.burned_base_fee);
+        println!(
+            "    gas_used × priority_fee_per_gas → proposer_reward  {}",
+            g.proposer_reward
+        );
+        println!(
+            "    gas_used × base_fee (if any)    → burned_base_fee {}",
+            g.burned_base_fee
+        );
         println!("    total_cost (payer)                {}", g.total_cost());
         if let Some(bf) = g.base_fee {
             println!("    base_fee_per_gas                  {bf}");
         }
-        println!("    priority_fee_per_gas              {}", g.priority_fee_per_gas);
+        println!(
+            "    priority_fee_per_gas              {}",
+            g.priority_fee_per_gas
+        );
         println!();
 
         println!("{}", "─".repeat(WIDTH));
@@ -124,20 +207,10 @@ impl EngineRunOutput {
         } else {
             println!(
                 "  {:>4} {:>5} {:<12} {:>6} {:>14} {:>14} {:>24} {:>10}",
-                "idx",
-                "depth",
-                "call",
-                "child",
-                "from",
-                "to",
-                "value",
-                "gas_used",
+                "idx", "depth", "call", "child", "from", "to", "value", "gas_used",
             );
             for frame in &self.attribution.frames {
-                let to_s = frame
-                    .to
-                    .map(short_addr)
-                    .unwrap_or_else(|| "—".to_string());
+                let to_s = frame.to.map(short_addr).unwrap_or_else(|| "—".to_string());
                 let err = frame
                     .error
                     .as_ref()
@@ -182,7 +255,12 @@ impl EngineRunOutput {
                 self.attribution.attributed_logs.len()
             );
             println!("{}", "─".repeat(WIDTH));
-            for log in self.attribution.attributed_logs.iter().take(log_preview_cap) {
+            for log in self
+                .attribution
+                .attributed_logs
+                .iter()
+                .take(log_preview_cap)
+            {
                 let t0 = log
                     .topics
                     .first()
@@ -285,7 +363,10 @@ impl EngineRunOutput {
                 };
                 println!(
                     "  transfer_id={}  ex_idx={}  frame={:?}  log_idx={:?}",
-                    transfer.transfer_id, transfer.execution_index, transfer.frame_index, transfer.log_index
+                    transfer.transfer_id,
+                    transfer.execution_index,
+                    transfer.frame_index,
+                    transfer.log_index
                 );
                 println!(
                     "    movement_source={:?}  origin_uncertain={}  host_trace_depth={}",
@@ -313,7 +394,10 @@ impl EngineRunOutput {
                     "    sighash={}  event_topic0={}  chain_spec_tags=[{}]",
                     sighash, topic0, tags
                 );
-                println!("    transfer_ref={}  cosmetic_hints: {}", enriched.transfer_ref.0, hints);
+                println!(
+                    "    transfer_ref={}  cosmetic_hints: {}",
+                    enriched.transfer_ref.0, hints
+                );
                 println!();
             }
         }
@@ -329,7 +413,7 @@ impl EngineRunOutput {
         );
         let actor_addr = self.tvfg.nodes[&self.tvfg.actor].canonical_address;
         println!(
-            "  actor (EOA seat)   node {} @ {}",
+            "  actor (graph seat) node {} @ {}",
             self.tvfg.actor,
             short_addr(actor_addr)
         );
@@ -582,23 +666,38 @@ impl Args {
     }
 }
 
-fn tx_context_from_attribution(attr: &AttributedTransaction, chain_id: ChainId) -> TxContext {
-    let root = attr.frames.first();
-    let tx_from = root.map(|f| f.from).unwrap_or(Address::ZERO);
-    let tx_to = root.and_then(|f| f.to);
-    TxContext {
-        tx_from,
-        tx_to,
-        chain_id: chain_id.as_u64(),
-        is_eip4337: false,
-        aa_sender: None,
-        aa_paymaster: None,
-    }
-}
-
 fn format_role_hist(hist: &BTreeMap<&'static str, usize>) -> String {
     hist.iter()
         .map(|(role, count)| format!("{role}={count}"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn format_status(status: ClassificationStatus) -> &'static str {
+    match status {
+        ClassificationStatus::Complete => "complete",
+        ClassificationStatus::Partial => "partial",
+        ClassificationStatus::Unknown => "unknown",
+        ClassificationStatus::Unsupported => "unsupported",
+    }
+}
+
+fn format_unknown_reasons(reasons: &[UnknownReason]) -> String {
+    if reasons.is_empty() {
+        return "—".to_string();
+    }
+    reasons
+        .iter()
+        .map(|reason| match reason {
+            UnknownReason::NoSpecificIntentEvidence => "no_specific_intent_evidence",
+            UnknownReason::EconomicInitiatorUnproven => "economic_initiator_unproven",
+            UnknownReason::MultipleUserOperationsUnsupported => {
+                "multiple_user_operations_unsupported"
+            }
+            UnknownReason::AccountAbstractionContextMissing => "aa_context_missing",
+            UnknownReason::EventOnlyLedgerNoStateDiff => "event_only_ledger_no_state_diff",
+            UnknownReason::ProtocolClassifierMissing => "protocol_classifier_missing",
+        })
         .collect::<Vec<_>>()
         .join(", ")
 }
