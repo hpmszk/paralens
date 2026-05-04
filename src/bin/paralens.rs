@@ -45,8 +45,8 @@ async fn run_current_engine(
     let tvfg = build_tvfg(&enriched_transfers, &tx_ctx, &chain_spec)
         .with_context(|| "L3 TVFG build failed (invariant violation, AA context, or malformed enrichment)")?;
     Ok(EngineRunOutput {
-        tx_hash,
-        chain_id,
+        _tx_hash: tx_hash,
+        _chain_id: chain_id,
         reconstruction,
         frames: attribution.frames,
         enriched_transfers,
@@ -56,8 +56,8 @@ async fn run_current_engine(
 
 #[derive(Debug)]
 struct EngineRunOutput {
-    tx_hash: B256,
-    chain_id: ChainId,
+    _tx_hash: B256,
+    _chain_id: ChainId,
     reconstruction: ReconstructionOutput,
     frames: Vec<ExecutionFrame>,
     enriched_transfers: Vec<EnrichedTransfer>,
@@ -67,50 +67,57 @@ struct EngineRunOutput {
 impl EngineRunOutput {
     fn print(&self) {
         let tag_reader = cosmetic_tag_reader();
-        println!("Paralens engine run");
-        println!("tx_hash: {:#x}", self.tx_hash);
-        println!("outcome: {:?}", self.reconstruction.outcome);
-        println!("gas: {:?}", self.reconstruction.gas);
-        println!("movements: {}", self.reconstruction.movements.len());
-        println!("transfers: {}", self.reconstruction.transfers.len());
-        println!("enriched_transfers: {}", self.enriched_transfers.len());
-        println!();
+        // println!("Paralens engine run");
+        // println!("tx_hash: {:#x}", self.tx_hash);
+        // println!("outcome: {:?}", self.reconstruction.outcome);
+        // println!("gas: {:?}", self.reconstruction.gas);
+        // println!("movements: {}", self.reconstruction.movements.len());
+        // println!("transfers: {}", self.reconstruction.transfers.len());
+        // println!("enriched_transfers: {}", self.enriched_transfers.len());
+        // println!();
 
-        println!("L3 TVFG (transaction value flow graph):");
-        println!("  chain_id (numeric): {}", self.chain_id.as_u64());
-        println!("  builder_version: {}", self.tvfg.builder_version);
-        println!("  nodes: {} | edges: {}", self.tvfg.nodes.len(), self.tvfg.edges.len());
-        let actor_node = &self.tvfg.nodes[&self.tvfg.actor];
-        println!(
-            "  actor: node {} @ {}",
-            self.tvfg.actor,
-            short_addr(actor_node.canonical_address)
-        );
-        println!(
-            "  gas_payer: node {} @ {}",
-            self.tvfg.gas_payer,
-            short_addr(self.tvfg.nodes[&self.tvfg.gas_payer].canonical_address)
-        );
-        if let Some(op) = self.tvfg.operator {
-            println!(
-                "  operator (AA bundler): node {} @ {}",
-                op,
-                short_addr(self.tvfg.nodes[&op].canonical_address)
-            );
-        } else {
-            println!("  operator: none (standard EOA tx)");
-        }
+        // println!("L3 TVFG (transaction value flow graph):");
+        // println!("  chain_id (numeric): {}", self.chain_id.as_u64());
+        // println!("  builder_version: {}", self.tvfg.builder_version);
+        // println!("  nodes: {} | edges: {}", self.tvfg.nodes.len(), self.tvfg.edges.len());
+        // let actor_node = &self.tvfg.nodes[&self.tvfg.actor];
+        // println!(
+        //     "  actor: node {} @ {}",
+        //     self.tvfg.actor,
+        //     short_addr(actor_node.canonical_address)
+        // );
+        // println!(
+        //     "  gas_payer: node {} @ {}",
+        //     self.tvfg.gas_payer,
+        //     short_addr(self.tvfg.nodes[&self.tvfg.gas_payer].canonical_address)
+        // );
+        // if let Some(op) = self.tvfg.operator {
+        //     println!(
+        //         "  operator (AA bundler): node {} @ {}",
+        //         op,
+        //         short_addr(self.tvfg.nodes[&op].canonical_address)
+        //     );
+        // } else {
+        //     println!("  operator: none (standard EOA tx)");
+        // }
         let mut role_hist: BTreeMap<&'static str, usize> = BTreeMap::new();
-        for node in self.tvfg.nodes.values() {
-            let label = match node.role {
-                Role::Identity => "Identity",
-                Role::Actor => "Actor",
-                Role::Counterparty => "Counterparty",
-                Role::Source => "Source",
-                Role::Sink => "Sink",
-                Role::Conduit => "Conduit",
-            };
-            *role_hist.entry(label).or_insert(0) += 1;
+        for (role, label) in [
+            (Role::Actor, "Actor"),
+            (Role::Counterparty, "Counterparty"),
+            (Role::Source, "Source"),
+            (Role::Sink, "Sink"),
+            (Role::Conduit, "Conduit"),
+            (Role::Identity, "Identity"),
+        ] {
+            let c = self
+                .tvfg
+                .nodes
+                .values()
+                .filter(|n| n.roles.contains(&role))
+                .count();
+            if c > 0 {
+                role_hist.insert(label, c);
+            }
         }
         println!("  roles: {}", format_role_hist(&role_hist));
         if !self.tvfg.identity_annotations.is_empty() {
@@ -125,7 +132,7 @@ impl EngineRunOutput {
             let from_a = self.tvfg.nodes[&edge.from].canonical_address;
             let to_a = self.tvfg.nodes[&edge.to].canonical_address;
             println!(
-                "    - fi={} ref={} {} -> {} | asset={:#x} | amt={} | mint={} burn={}",
+                "    - fi={} ref={} {} -> {} | asset={:#x} | amt={} | mint={} burn={} | asset_kind={:?} edge_kind={:?}",
                 edge.frame_index,
                 edge.transfer_ref.0,
                 short_addr(from_a),
@@ -133,7 +140,9 @@ impl EngineRunOutput {
                 edge.asset,
                 edge.amount,
                 edge.mint,
-                edge.burn
+                edge.burn,
+                edge.asset_kind,
+                edge.edge_kind
             );
         }
         if self.tvfg.edges.len() > edge_cap {
@@ -152,21 +161,21 @@ impl EngineRunOutput {
         if self.frames.is_empty() {
             println!("  - none");
         } else {
-            for frame in &self.frames {
-                println!(
-                    "  - [{}] {:<12} {} -> {} value={} gas={}{}",
-                    frame.frame_index,
-                    format_call_type(frame.call_type),
-                    short_addr(frame.from),
-                    frame.to.map(short_addr).unwrap_or_else(|| "none".to_string()),
-                    frame.value,
-                    frame.gas_used,
-                    frame
-                        .error
-                        .as_ref()
-                        .map(|err| format!(" error={err}"))
-                        .unwrap_or_default()
-                );
+            for _frame in &self.frames {
+                // println!(
+                //     "  - [{}] {:<12} {} -> {} value={} gas={}{}",
+                //     frame.frame_index,
+                //     format_call_type(frame.call_type),
+                //     short_addr(frame.from),
+                //     frame.to.map(short_addr).unwrap_or_else(|| "none".to_string()),
+                //     frame.value,
+                //     frame.gas_used,
+                //     frame
+                //         .error
+                //         .as_ref()
+                //         .map(|err| format!(" error={err}"))
+                //         .unwrap_or_default()
+                // );
             }
         }
         println!();
@@ -175,7 +184,7 @@ impl EngineRunOutput {
         if self.reconstruction.transfers.is_empty() {
             println!("  - none");
         } else {
-            for (transfer, enriched) in self
+            for (_transfer, enriched) in self
                 .reconstruction
                 .transfers
                 .iter()
@@ -191,21 +200,21 @@ impl EngineRunOutput {
                         .collect::<Vec<_>>()
                         .join(", ")
                 };
-                println!(
-                    "{} {} -> {} | {} {} | frame={} caller={} owner={}",
-                    transfer.transfer_id,
-                    short_addr(transfer.from),
-                    short_addr(transfer.to),
-                    format_asset(transfer.asset),
-                    transfer.amount,
-                    enriched.frame_index,
-                    short_addr(enriched.caller),
-                    short_addr(enriched.storage_owner),
+                // println!(
+                //     "{} {} -> {} | {} {} | frame={} caller={} owner={}",
+                //     transfer.transfer_id,
+                //     short_addr(transfer.from),
+                //     short_addr(transfer.to),
+                //     format_asset(transfer.asset),
+                //     transfer.amount,
+                //     enriched.frame_index,
+                //     short_addr(enriched.caller),
+                //     short_addr(enriched.storage_owner),
                     // enriched
                     //     .event_signature
                     //     .map(|sig| format!("{sig:#x}"))
                     //     .unwrap_or_else(|| "none".to_string())
-                );
+                // );
             }
         }
         println!();
@@ -220,7 +229,7 @@ fn short_addr(address: Address) -> String {
     format!("{}..{}", &full[..8], &full[full.len() - 6..])
 }
 
-fn format_call_type(call_type: CallType) -> &'static str {
+fn _format_call_type(call_type: CallType) -> &'static str {
     match call_type {
         CallType::Call => "CALL",
         CallType::StaticCall => "STATICCALL",
@@ -233,7 +242,7 @@ fn format_call_type(call_type: CallType) -> &'static str {
     }
 }
 
-fn format_asset(asset: AssetId) -> String {
+fn _format_asset(asset: AssetId) -> String {
     match asset {
         AssetId::NativeEth => "ETH".to_string(),
         AssetId::Erc20(addr) => format!("ERC20({})", short_addr(addr)),
