@@ -9,7 +9,9 @@ use super::ProtocolHints;
 /// Closed, versioned chain-spec tags propagated from L2. L3 consumes these; it does not emit them.
 /// Adding a variant is an API-breaking change for this crate (per L3 spec).
 #[must_use]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum ChainSpecTag {
     WrappedNativeDeposit,
     WrappedNativeWithdraw,
@@ -52,7 +54,9 @@ pub struct EnrichedTransfer {
 }
 
 #[must_use]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub struct TransferRef(pub usize);
 
 impl TransferRef {}
