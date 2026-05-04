@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use alloy_primitives::{Address, I256};
 
 use crate::enrichment::TransferRef;
-use crate::value_flow::tvfg::{AssetId, Edge, NodeId, Role, TransactionValueFlow};
+use crate::value_flow::tvfg::{Edge, LaneId, NodeId, Role, TransactionValueFlow};
 
 #[derive(Default)]
 struct ConduitTrail {
@@ -25,7 +25,7 @@ pub fn path_exists_through_conduits(
     tvfg: &TransactionValueFlow,
     start: NodeId,
     end: NodeId,
-    asset: AssetId,
+    asset: LaneId,
 ) -> bool {
     search(tvfg, start, end, asset, false).found
 }
@@ -35,8 +35,8 @@ pub fn collect_path_transfer_refs_pairwise(
     tvfg: &TransactionValueFlow,
     actor: NodeId,
     counterparty: NodeId,
-    asset_out: AssetId,
-    asset_in: AssetId,
+    asset_out: LaneId,
+    asset_in: LaneId,
 ) -> BTreeSet<TransferRef> {
     let mut refs = search(tvfg, actor, counterparty, asset_out, true).refs;
     refs.extend(search(tvfg, counterparty, actor, asset_in, true).refs);
@@ -45,11 +45,13 @@ pub fn collect_path_transfer_refs_pairwise(
 
 /// Placeholder until TopologicalMotif coverage participates in residuals (§10.3 scaffolding).
 #[must_use]
-pub fn residual_deltas_stub(tvfg: &TransactionValueFlow) -> Vec<(Address, AssetId, I256)> {
+pub fn residual_deltas_stub(tvfg: &TransactionValueFlow) -> Vec<(Address, LaneId, I256)> {
     tvfg
         .nodes
         .values()
-        .filter(|node| matches!(node.role, Role::Actor | Role::Counterparty))
+        .filter(|node| {
+            node.roles.contains(&Role::Actor) || node.roles.contains(&Role::Counterparty)
+        })
         .flat_map(|node| {
             node.delta
                 .iter()
@@ -62,13 +64,11 @@ fn intermediate_allowed(tvfg: &TransactionValueFlow, node: NodeId, goal: NodeId)
     if node == goal {
         return true;
     }
-    matches!(
-        tvfg.nodes[&node].role,
-        Role::Conduit | Role::Identity
-    )
+    let rs = &tvfg.nodes[&node].roles;
+    rs.contains(&Role::Conduit) || rs.contains(&Role::Identity)
 }
 
-fn ordered_successors(tvfg: &TransactionValueFlow, node: NodeId, asset: AssetId, postfix: usize) -> Vec<&Edge> {
+fn ordered_successors(tvfg: &TransactionValueFlow, node: NodeId, asset: LaneId, postfix: usize) -> Vec<&Edge> {
     let mut out: Vec<&Edge> = tvfg.nodes[&node]
         .outbound_edges
         .iter()
@@ -105,7 +105,7 @@ fn search(
     tvfg: &TransactionValueFlow,
     start: NodeId,
     end: NodeId,
-    asset: AssetId,
+    asset: LaneId,
     collect_refs: bool,
 ) -> ConduitTrail {
     if start == end {
