@@ -10,7 +10,6 @@ pub mod movements;
 pub mod outcome;
 pub mod pipeline;
 pub mod trace_rpc;
-pub mod transfers;
 
 use alloy_primitives::B256;
 
@@ -22,11 +21,10 @@ pub use error::ReconstructionError;
 pub use gas_accounting::GasAccounting;
 pub use ingestion::{ChainId, ChainProvider, ChainnodesProvider};
 pub use movements::{
-    canonicalize_movements, reconstruct_movements, AssetId, Movement, MovementOrigin,
-    MovementSource,
+    canonicalize_movements, reconstruct_movements, split_economic_movements, AssetId, Movement,
+    MovementOrigin, MovementSource, Movements, NonEconomicMovement, NonEconomicReason,
 };
 pub use outcome::ExecutionOutcome;
-pub use transfers::{canonicalize_transfers, movements_to_transfers, Transfer};
 
 use attribution::{
     attribute_from_call_tree_with_context, reconcile_attributed_logs_to_receipt,
@@ -38,18 +36,18 @@ use trace_rpc::synthesize_raw_traces;
 pub struct ReconstructionOutput {
     pub outcome: ExecutionOutcome,
     pub gas: GasAccounting,
-    pub movements: Vec<Movement>,
-    pub transfers: Vec<Transfer>,
+    pub movements: Movements,
 }
 
 pub async fn process_transaction<P: ChainProvider>(
     provider: &P,
     tx_hash: B256,
-) -> Result<Vec<Transfer>, ReconstructionError> {
+) -> Result<Vec<Movement>, ReconstructionError> {
     Ok(process_transaction_full(provider, tx_hash)
         .await?
         .0
-        .transfers)
+        .movements
+        .economic)
 }
 
 pub async fn process_transaction_full<P: ChainProvider>(
@@ -85,14 +83,13 @@ pub async fn process_raw_transaction<P: ChainProvider>(
 
     let movements = reconstruct_movements(&raw, &attribution);
     let movements = canonicalize_movements(movements);
-    let transfers = canonicalize_transfers(movements_to_transfers(&movements, raw.hash));
+    let movements = split_economic_movements(movements);
 
     Ok((
         ReconstructionOutput {
             outcome,
             gas,
             movements,
-            transfers,
         },
         attribution,
     ))
