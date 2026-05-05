@@ -4,7 +4,7 @@ use paralens::reconstruction::attribution::{
     AttributedLog, AttributedTransaction, CallType, DataQuality, ExecutionFrame,
 };
 use paralens::reconstruction::trace_rpc::ProviderId;
-use paralens::reconstruction::{AssetId, MovementSource, Transfer};
+use paralens::reconstruction::{AssetId, Movement, MovementOrigin, MovementSource};
 
 mod aa;
 mod bijection;
@@ -50,15 +50,17 @@ fn frame(
     }
 }
 
-fn transfer(idx: usize, frame_index: usize, log_index: Option<u32>) -> Transfer {
-    Transfer {
-        transfer_id: idx as u64,
+fn transfer(idx: usize, frame_index: usize, log_index: Option<u32>) -> Movement {
+    Movement {
+        movement_id: idx as u64,
         from: addr(1),
         to: addr(2),
         asset: AssetId::Erc20(addr(9)),
         amount: U256::from(100 + idx as u64),
         execution_index: idx as u32,
+        execution_caller: addr(1),
         call_depth: frame_index as u16,
+        origin: MovementOrigin::TraceCall,
         log_index,
         trace_raw_index: None,
         frame_index: Some(frame_index),
@@ -68,7 +70,6 @@ fn transfer(idx: usize, frame_index: usize, log_index: Option<u32>) -> Transfer 
             MovementSource::Trace
         },
         host_trace_depth: frame_index as u32,
-        execution_caller: addr(1),
         origin_trace: vec![frame_index as u32],
         origin_uncertain: false,
     }
@@ -96,11 +97,11 @@ fn log(log_index: u32, frame_index: usize, address: Address, topic0: B256) -> At
 }
 
 fn enrich_ok(
-    transfers: &[Transfer],
+    movements: &[Movement],
     attr: &AttributedTransaction,
     bytecode: Option<&dyn BytecodeIndex>,
 ) -> Vec<EnrichedTransfer> {
-    enrich(transfers, attr, bytecode).expect("enrichment should succeed")
+    enrich(movements, attr, bytecode).expect("enrichment should succeed")
 }
 
 const UNISWAP_V2_SWAP_TOPIC0: B256 =

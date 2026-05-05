@@ -21,7 +21,7 @@ use registry::{lookup_address, REGISTRY_VERSION};
 use alloy_primitives::B256;
 
 use crate::reconstruction::attribution::AttributedTransaction;
-use crate::reconstruction::{AssetId, Transfer};
+use crate::reconstruction::{AssetId, Movement};
 
 fn token_address_for_asset(asset: &AssetId) -> Address {
     match asset {
@@ -33,7 +33,7 @@ fn token_address_for_asset(asset: &AssetId) -> Address {
 }
 
 fn chain_spec_tags_for_transfer(
-    transfer: &Transfer,
+    transfer: &Movement,
     sighash: Option<[u8; 4]>,
     event_signature: Option<B256>,
 ) -> Vec<ChainSpecTag> {
@@ -78,7 +78,7 @@ fn chain_spec_tags_for_transfer(
 
 #[must_use]
 pub fn enrich(
-    transfers: &[Transfer],
+    transfers: &[Movement],
     attribution: &AttributedTransaction,
     bytecode_index: Option<&dyn BytecodeIndex>,
 ) -> Result<Vec<EnrichedTransfer>, EnrichmentError> {
@@ -91,21 +91,21 @@ pub fn enrich(
 
 fn enrich_one(
     transfer_index: usize,
-    transfer: &Transfer,
+    transfer: &Movement,
     attribution: &AttributedTransaction,
     bytecode_index: Option<&dyn BytecodeIndex>,
 ) -> Result<EnrichedTransfer, EnrichmentError> {
     let frame_index = transfer
         .frame_index
         .ok_or(EnrichmentError::MissingFrameAttribution {
-            transfer_id: transfer.transfer_id,
+            transfer_id: transfer.movement_id,
         })?;
     let frame =
         attribution
             .frames
             .get(frame_index)
             .ok_or(EnrichmentError::FrameIndexOutOfBounds {
-                transfer_id: transfer.transfer_id,
+                transfer_id: transfer.movement_id,
                 frame_index,
             })?;
     let call_type = frame.call_type;
@@ -127,7 +127,15 @@ fn enrich_one(
 
     Ok(EnrichedTransfer {
         transfer_ref: TransferRef(transfer_index),
+        movement_id: transfer.movement_id,
         frame_index,
+        execution_index: transfer.execution_index,
+        call_depth: transfer.call_depth,
+        log_index: transfer.log_index,
+        trace_raw_index: transfer.trace_raw_index,
+        movement_source: transfer.movement_source,
+        trace_address: transfer.origin_trace.clone(),
+        origin_uncertain: transfer.origin_uncertain,
         call_type,
         caller: frame.from,
         storage_owner,
