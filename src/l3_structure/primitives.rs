@@ -98,6 +98,7 @@ pub struct StructuralPrimitive {
 
 #[must_use]
 pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<StructuralPrimitive> {
+    dbg!(&tvfg);
     let mut primitives = Vec::new();
     let mut next_id = 0u32;
     let leaf_scope_ids: Vec<u32> = scopes
@@ -122,6 +123,7 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
                 edge.id,
             )
         });
+        dbg!(&ordered_edges);
         let participants = participants_for_edges(&ordered_edges, tvfg);
         let lanes = lanes_for_edges(&ordered_edges, tvfg);
         let net_deltas = net_deltas_for_edges(&ordered_edges, &participants, tvfg);
