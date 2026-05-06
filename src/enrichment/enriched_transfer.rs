@@ -2,7 +2,7 @@ use alloy_primitives::{Address, B256, U256};
 
 pub use crate::reconstruction::attribution::CallType;
 
-use crate::reconstruction::AssetId;
+use crate::reconstruction::{AssetId, MovementSource};
 
 use super::ProtocolHints;
 
@@ -24,8 +24,16 @@ pub enum ChainSpecTag {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EnrichedTransfer {
     pub transfer_ref: TransferRef,
+    pub movement_id: u64,
 
     pub frame_index: usize,
+    pub execution_index: u32,
+    pub call_depth: u16,
+    pub log_index: Option<u32>,
+    pub trace_raw_index: Option<u32>,
+    pub movement_source: MovementSource,
+    pub trace_address: Vec<u32>,
+    pub origin_uncertain: bool,
     pub call_type: CallType,
     pub caller: Address,
     pub storage_owner: Address,
