@@ -1,0 +1,512 @@
+//! Pure in-memory registry resolver.
+
+use std::collections::BTreeMap;
+
+use alloy_primitives::{Address, B256};
+
+use crate::reconstruction::attribution::{AttributedLog, ExecutionFrame};
+use crate::reconstruction::AssetId;
+use crate::registry::types::{
+    AssetRelation, BridgeEntry, CodeHashFingerprint, ContractEntry, ContractRole, EntryPointEntry,
+    EventEntry, FactoryEntry, RegistryConfidence, RegistryEntryId, RegistryEvidenceRef,
+    RegistryMatchKind, RegistrySnapshot, SelectorEntry,
+};
+
+/// Pure registry resolver interface used by L4 semantic detectors.
+pub trait RegistryResolver {
+    /// Resolve a known contract address at a block.
+    fn resolve_contract(
+        &self,
+        chain_id: u64,
+        address: Address,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef>;
+
+    /// Resolve a log topic and optionally upgrade by emitter role.
+    fn resolve_event(
+        &self,
+        chain_id: u64,
+        log: &AttributedLog,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef>;
+
+    /// Resolve a call selector and optionally upgrade by target role.
+    fn resolve_selector(
+        &self,
+        chain_id: u64,
+        frame: &ExecutionFrame,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef>;
+
+    /// Resolve registry asset relations at a block.
+    fn resolve_asset(
+        &self,
+        chain_id: u64,
+        asset_id: AssetId,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef>;
+
+    /// Resolve a factory-derived child contract.
+    fn resolve_factory_child(
+        &self,
+        chain_id: u64,
+        parent: Address,
+        child: Address,
+        codehash: Option<B256>,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef>;
+}
+
+/// Indexed immutable registry snapshot.
+#[derive(Debug, Clone)]
+pub struct RegistryResolverImpl {
+    snapshot: RegistrySnapshot,
+    contracts_by_address: BTreeMap<(u64, Address), Vec<usize>>,
+    events_by_topic: BTreeMap<B256, Vec<usize>>,
+    selectors_by_selector: BTreeMap<[u8; 4], Vec<usize>>,
+    asset_relations_by_asset: BTreeMap<(u64, String), Vec<usize>>,
+    factories_by_address: BTreeMap<(u64, Address), usize>,
+    fingerprints_by_codehash: BTreeMap<B256, Vec<usize>>,
+    aa_entrypoints_by_address: BTreeMap<(u64, Address), usize>,
+}
+
+impl RegistryResolverImpl {
+    /// Build deterministic in-memory indices for a snapshot.
+    #[must_use]
+    pub fn new(snapshot: RegistrySnapshot) -> Self {
+        let mut resolver = Self {
+            snapshot,
+            contracts_by_address: BTreeMap::new(),
+            events_by_topic: BTreeMap::new(),
+            selectors_by_selector: BTreeMap::new(),
+            asset_relations_by_asset: BTreeMap::new(),
+            factories_by_address: BTreeMap::new(),
+            fingerprints_by_codehash: BTreeMap::new(),
+            aa_entrypoints_by_address: BTreeMap::new(),
+        };
+        resolver.rebuild_indices();
+        resolver
+    }
+
+    /// Access the immutable snapshot behind this resolver.
+    #[must_use]
+    pub fn snapshot(&self) -> &RegistrySnapshot {
+        &self.snapshot
+    }
+
+    /// Resolve a codehash fingerprint directly.
+    #[must_use]
+    pub fn resolve_codehash(&self, codehash: B256, at_block: u64) -> Vec<RegistryEvidenceRef> {
+        self.fingerprints_by_codehash
+            .get(&codehash)
+            .into_iter()
+            .flat_map(|indices| indices.iter())
+            .map(|index| {
+                let entry = &self.snapshot.fingerprints[*index];
+                RegistryEvidenceRef {
+                    entry: entry.id,
+                    matched_on: RegistryMatchKind::CodeHash,
+                    source: entry.source.clone(),
+                    confidence: entry.confidence.clone(),
+                    valid_at: at_block,
+                }
+            })
+            .collect()
+    }
+
+    /// Look up a contract entry by registry id.
+    #[must_use]
+    pub fn contract_by_id(&self, id: RegistryEntryId) -> Option<&ContractEntry> {
+        self.snapshot.contracts.iter().find(|entry| entry.id == id)
+    }
+
+    fn rebuild_indices(&mut self) {
+        for (index, entry) in self.snapshot.contracts.iter().enumerate() {
+            self.contracts_by_address
+                .entry((entry.chain_id, entry.address))
+                .or_default()
+                .push(index);
+        }
+        for (index, entry) in self.snapshot.events.iter().enumerate() {
+            self.events_by_topic
+                .entry(entry.topic0)
+                .or_default()
+                .push(index);
+        }
+        for (index, entry) in self.snapshot.selectors.iter().enumerate() {
+            self.selectors_by_selector
+                .entry(entry.selector)
+                .or_default()
+                .push(index);
+        }
+        for (index, entry) in self.snapshot.asset_relations.iter().enumerate() {
+            self.asset_relations_by_asset
+                .entry((entry.chain_id, entry.asset.clone()))
+                .or_default()
+                .push(index);
+        }
+        for (index, entry) in self.snapshot.factories.iter().enumerate() {
+            self.factories_by_address
+                .insert((entry.chain_id, entry.factory), index);
+        }
+        for (index, entry) in self.snapshot.fingerprints.iter().enumerate() {
+            self.fingerprints_by_codehash
+                .entry(entry.codehash)
+                .or_default()
+                .push(index);
+        }
+        for (index, entry) in self.snapshot.aa_entrypoints.iter().enumerate() {
+            self.aa_entrypoints_by_address
+                .insert((entry.chain_id, entry.address), index);
+        }
+    }
+
+    fn contract_role_for_evidence(&self, evidence: &RegistryEvidenceRef) -> Option<ContractRole> {
+        self.contract_by_id(evidence.entry)
+            .map(|entry| entry.role.clone())
+    }
+}
+
+impl RegistryResolver for RegistryResolverImpl {
+    fn resolve_contract(
+        &self,
+        chain_id: u64,
+        address: Address,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef> {
+        self.contracts_by_address
+            .get(&(chain_id, address))
+            .into_iter()
+            .flat_map(|indices| indices.iter())
+            .filter_map(|index| {
+                let entry = &self.snapshot.contracts[*index];
+                is_valid_at(entry.valid_from_block, entry.valid_to_block, at_block).then(|| {
+                    RegistryEvidenceRef {
+                        entry: entry.id,
+                        matched_on: RegistryMatchKind::ContractAddress,
+                        source: entry.source.clone(),
+                        confidence: entry.confidence.clone(),
+                        valid_at: at_block,
+                    }
+                })
+            })
+            .collect()
+    }
+
+    fn resolve_event(
+        &self,
+        chain_id: u64,
+        log: &AttributedLog,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef> {
+        let Some(topic0) = log.topics.first().copied() else {
+            return Vec::new();
+        };
+
+        let mut evidence = Vec::new();
+        for index in self.events_by_topic.get(&topic0).into_iter().flatten() {
+            let entry = &self.snapshot.events[*index];
+            evidence.push(event_evidence(
+                entry,
+                RegistryMatchKind::EventTopic,
+                RegistryConfidence::Medium,
+                at_block,
+            ));
+
+            if entry.valid_emitter_roles.is_empty() {
+                continue;
+            }
+
+            let emitter_evidence = self.resolve_contract(chain_id, log.address, at_block);
+            for role in emitter_evidence
+                .iter()
+                .filter_map(|contract_evidence| self.contract_role_for_evidence(contract_evidence))
+                .filter(|role| entry.valid_emitter_roles.contains(role))
+            {
+                evidence.push(event_evidence(
+                    entry,
+                    RegistryMatchKind::EventTopicAndEmitterRole { role },
+                    RegistryConfidence::High,
+                    at_block,
+                ));
+            }
+        }
+        evidence.sort();
+        evidence.dedup();
+        evidence
+    }
+
+    fn resolve_selector(
+        &self,
+        chain_id: u64,
+        frame: &ExecutionFrame,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef> {
+        let Some(selector) = frame.sighash else {
+            return Vec::new();
+        };
+
+        let mut evidence = Vec::new();
+        for index in self
+            .selectors_by_selector
+            .get(&selector)
+            .into_iter()
+            .flatten()
+        {
+            let entry = &self.snapshot.selectors[*index];
+            evidence.push(selector_evidence(entry, RegistryConfidence::Low, at_block));
+
+            if entry.valid_target_roles.is_empty() {
+                continue;
+            }
+
+            let Some(target) = frame.to else {
+                continue;
+            };
+            let target_matches = self
+                .resolve_contract(chain_id, target, at_block)
+                .iter()
+                .filter_map(|contract_evidence| self.contract_role_for_evidence(contract_evidence))
+                .any(|role| entry.valid_target_roles.contains(&role));
+
+            if target_matches {
+                evidence.push(selector_evidence(
+                    entry,
+                    RegistryConfidence::Medium,
+                    at_block,
+                ));
+            }
+        }
+        evidence.sort();
+        evidence.dedup();
+        evidence
+    }
+
+    fn resolve_asset(
+        &self,
+        chain_id: u64,
+        asset_id: AssetId,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef> {
+        let key = asset_key(chain_id, asset_id);
+        self.asset_relations_by_asset
+            .get(&(chain_id, key))
+            .into_iter()
+            .flat_map(|indices| indices.iter())
+            .filter_map(|index| {
+                let entry = &self.snapshot.asset_relations[*index];
+                is_valid_at(entry.valid_from_block, entry.valid_to_block, at_block).then(|| {
+                    RegistryEvidenceRef {
+                        entry: entry.id,
+                        matched_on: RegistryMatchKind::AssetRelation,
+                        source: entry.source.clone(),
+                        confidence: entry.confidence.clone(),
+                        valid_at: at_block,
+                    }
+                })
+            })
+            .collect()
+    }
+
+    fn resolve_factory_child(
+        &self,
+        chain_id: u64,
+        parent: Address,
+        _child: Address,
+        codehash: Option<B256>,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef> {
+        let Some(index) = self.factories_by_address.get(&(chain_id, parent)) else {
+            return Vec::new();
+        };
+        let entry = &self.snapshot.factories[*index];
+        let codehash_matches = match (entry.child_codehash, codehash) {
+            (Some(expected), Some(actual)) => expected == actual,
+            (Some(_), None) => false,
+            (None, _) => true,
+        };
+        if !codehash_matches {
+            return Vec::new();
+        }
+        let confidence = if entry.child_codehash.is_some() && codehash.is_some() {
+            RegistryConfidence::High
+        } else {
+            RegistryConfidence::Medium
+        };
+        vec![RegistryEvidenceRef {
+            entry: entry.id,
+            matched_on: RegistryMatchKind::FactoryDerived { factory: entry.id },
+            source: entry.source.clone(),
+            confidence,
+            valid_at: at_block,
+        }]
+    }
+}
+
+#[must_use]
+pub fn asset_key(chain_id: u64, asset_id: AssetId) -> String {
+    match asset_id {
+        AssetId::NativeEth => format!("native:{chain_id}"),
+        AssetId::Erc20(address) => address.to_string(),
+        AssetId::Nft(collection, token_id) => format!("{collection}:erc721:{token_id}"),
+        AssetId::Erc1155(collection, token_id) => format!("{collection}:erc1155:{token_id}"),
+    }
+}
+
+#[must_use]
+pub fn is_valid_at(valid_from_block: u64, valid_to_block: Option<u64>, at_block: u64) -> bool {
+    valid_from_block <= at_block && at_block <= valid_to_block.unwrap_or(u64::MAX)
+}
+
+#[must_use]
+pub fn event_entry_by_id(snapshot: &RegistrySnapshot, id: RegistryEntryId) -> Option<&EventEntry> {
+    snapshot.events.iter().find(|entry| entry.id == id)
+}
+
+#[must_use]
+pub fn selector_entry_by_id(
+    snapshot: &RegistrySnapshot,
+    id: RegistryEntryId,
+) -> Option<&SelectorEntry> {
+    snapshot.selectors.iter().find(|entry| entry.id == id)
+}
+
+#[must_use]
+pub fn asset_relation_by_id(
+    snapshot: &RegistrySnapshot,
+    id: RegistryEntryId,
+) -> Option<&AssetRelation> {
+    snapshot.asset_relations.iter().find(|entry| entry.id == id)
+}
+
+#[must_use]
+pub fn factory_entry_by_id(
+    snapshot: &RegistrySnapshot,
+    id: RegistryEntryId,
+) -> Option<&FactoryEntry> {
+    snapshot.factories.iter().find(|entry| entry.id == id)
+}
+
+#[must_use]
+pub fn bridge_entry_by_id(
+    snapshot: &RegistrySnapshot,
+    id: RegistryEntryId,
+) -> Option<&BridgeEntry> {
+    snapshot.bridges.iter().find(|entry| entry.id == id)
+}
+
+#[must_use]
+pub fn entrypoint_entry_by_id(
+    snapshot: &RegistrySnapshot,
+    id: RegistryEntryId,
+) -> Option<&EntryPointEntry> {
+    snapshot.aa_entrypoints.iter().find(|entry| entry.id == id)
+}
+
+#[must_use]
+pub fn fingerprint_entry_by_id(
+    snapshot: &RegistrySnapshot,
+    id: RegistryEntryId,
+) -> Option<&CodeHashFingerprint> {
+    snapshot.fingerprints.iter().find(|entry| entry.id == id)
+}
+
+fn event_evidence(
+    entry: &EventEntry,
+    matched_on: RegistryMatchKind,
+    confidence: RegistryConfidence,
+    valid_at: u64,
+) -> RegistryEvidenceRef {
+    RegistryEvidenceRef {
+        entry: entry.id,
+        matched_on,
+        source: entry.source.clone(),
+        confidence,
+        valid_at,
+    }
+}
+
+fn selector_evidence(
+    entry: &SelectorEntry,
+    confidence: RegistryConfidence,
+    valid_at: u64,
+) -> RegistryEvidenceRef {
+    RegistryEvidenceRef {
+        entry: entry.id,
+        matched_on: RegistryMatchKind::FunctionSelector,
+        source: entry.source.clone(),
+        confidence,
+        valid_at,
+    }
+}
+
+#[must_use]
+pub fn contract_entry_by_id(
+    snapshot: &RegistrySnapshot,
+    id: RegistryEntryId,
+) -> Option<&ContractEntry> {
+    snapshot.contracts.iter().find(|entry| entry.id == id)
+}
+
+#[must_use]
+pub fn protocol_for_evidence<'a>(
+    snapshot: &'a RegistrySnapshot,
+    evidence: &RegistryEvidenceRef,
+) -> Option<&'a str> {
+    contract_entry_by_id(snapshot, evidence.entry)
+        .map(|entry| entry.protocol.as_str())
+        .or_else(|| {
+            event_entry_by_id(snapshot, evidence.entry).map(|entry| entry.protocol.as_str())
+        })
+        .or_else(|| {
+            selector_entry_by_id(snapshot, evidence.entry).map(|entry| entry.protocol.as_str())
+        })
+        .or_else(|| {
+            asset_relation_by_id(snapshot, evidence.entry)
+                .and_then(|entry| entry.protocol.as_deref())
+        })
+        .or_else(|| {
+            factory_entry_by_id(snapshot, evidence.entry).map(|entry| entry.protocol.as_str())
+        })
+        .or_else(|| {
+            bridge_entry_by_id(snapshot, evidence.entry).map(|entry| entry.protocol.as_str())
+        })
+        .or_else(|| {
+            fingerprint_entry_by_id(snapshot, evidence.entry)
+                .and_then(|entry| entry.protocol.as_deref())
+        })
+}
+
+#[must_use]
+pub fn role_for_evidence(
+    snapshot: &RegistrySnapshot,
+    evidence: &RegistryEvidenceRef,
+) -> Option<ContractRole> {
+    contract_entry_by_id(snapshot, evidence.entry)
+        .map(|entry| entry.role.clone())
+        .or_else(|| {
+            factory_entry_by_id(snapshot, evidence.entry).map(|entry| entry.child_role.clone())
+        })
+        .or_else(|| {
+            fingerprint_entry_by_id(snapshot, evidence.entry).map(|entry| entry.role.clone())
+        })
+        .or_else(|| match &evidence.matched_on {
+            RegistryMatchKind::EventTopicAndEmitterRole { role } => Some(role.clone()),
+            _ => None,
+        })
+}
+
+#[must_use]
+pub fn version_for_evidence<'a>(
+    snapshot: &'a RegistrySnapshot,
+    evidence: &RegistryEvidenceRef,
+) -> Option<&'a str> {
+    contract_entry_by_id(snapshot, evidence.entry)
+        .and_then(|entry| entry.version.as_deref())
+        .or_else(|| {
+            factory_entry_by_id(snapshot, evidence.entry).and_then(|entry| entry.version.as_deref())
+        })
+        .or_else(|| {
+            entrypoint_entry_by_id(snapshot, evidence.entry).map(|entry| entry.version.as_str())
+        })
+}

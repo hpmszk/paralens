@@ -15,6 +15,7 @@ hex = "0.4"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+serde_yaml = "0.9"
 tokio = { version = "1", features = ["full"] }
 thiserror = "1.0"
 tiny-keccak = { version = "2", features = ["keccak"] }
@@ -24,6 +25,7 @@ dotenvy = "0.15.7"
 phf = { version = "0.11", features = ["macros"] }
 tracing = "0.1"
 smallvec = "1.13"
+blake3 = "1.5"
 
 [features]
 default = []
@@ -57,3 +59,7 @@ path = "tests/l3_scope/main.rs"
 [[test]]
 name = "l3_primitives"
 path = "tests/l3_primitives/main.rs"
+
+[[test]]
+name = "registry"
+path = "tests/registry/main.rs"
