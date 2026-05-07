@@ -8,7 +8,9 @@ use crate::l3_structure::attribution::{attribution_context_from_evidence, Attrib
 use crate::l3_structure::primitives::{detect_structural_primitives, StructuralPrimitive};
 use crate::l3_structure::scope_tree::{build_scope_tree, ScopeTree};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum L3UnsupportedReason {
     MultiUserOperationUnsupported,
     SmartAccountOwnerUnverified,

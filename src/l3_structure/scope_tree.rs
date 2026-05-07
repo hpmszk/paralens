@@ -34,15 +34,22 @@ pub struct FlowScope {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScopeKind {
     WholeTransaction,
-    FrameSubtree { root: usize },
-    OrderedComponent { first_edge: EdgeId, last_edge: EdgeId },
+    FrameSubtree {
+        root: usize,
+    },
+    OrderedComponent {
+        first_edge: EdgeId,
+        last_edge: EdgeId,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScopeStatus {
     Established,
     Candidate,
-    Refused { reason: crate::l3_structure::RefusalReason },
+    Refused {
+        reason: crate::l3_structure::RefusalReason,
+    },
 }
 
 #[must_use]
@@ -106,7 +113,11 @@ pub fn build_scope_tree(tvfg: &TVFG) -> ScopeTree {
                 evidence: Vec::new(),
             },
         );
-        scopes.get_mut(&root).expect("root exists").children.push(scope_id);
+        scopes
+            .get_mut(&root)
+            .expect("root exists")
+            .children
+            .push(scope_id);
     }
 
     let mut edge_to_leaf = BTreeMap::new();
@@ -129,14 +140,19 @@ pub fn build_scope_tree(tvfg: &TVFG) -> ScopeTree {
                     scope_id,
                     FlowScope {
                         id: scope_id,
-                        kind: ScopeKind::OrderedComponent { first_edge, last_edge },
+                        kind: ScopeKind::OrderedComponent {
+                            first_edge,
+                            last_edge,
+                        },
                         parent: Some(*frame_scope_id),
                         children: Vec::new(),
                         frame_indices: BTreeSet::from([*frame_index]),
                         edge_ids: component.clone(),
                         log_indices: component
                             .iter()
-                            .filter_map(|edge_id| tvfg.edges[*edge_id as usize].provenance.log_index)
+                            .filter_map(|edge_id| {
+                                tvfg.edges[*edge_id as usize].provenance.log_index
+                            })
                             .collect(),
                         actor_candidates: actor_candidates(&component, tvfg),
                         operator_candidates: Vec::new(),
@@ -161,11 +177,7 @@ pub fn build_scope_tree(tvfg: &TVFG) -> ScopeTree {
                 }
             }
         }
-        let unclaimed: Vec<EdgeId> = frame_scope
-            .edge_ids
-            .difference(&claimed)
-            .copied()
-            .collect();
+        let unclaimed: Vec<EdgeId> = frame_scope.edge_ids.difference(&claimed).copied().collect();
         for edge_id in unclaimed {
             edge_to_leaf.insert(edge_id, *frame_scope_id);
         }
@@ -176,7 +188,11 @@ pub fn build_scope_tree(tvfg: &TVFG) -> ScopeTree {
     for edge in &tvfg.edges {
         if edge.provenance.frame_index.is_none() {
             edge_to_leaf.insert(edge.id, root);
-            scopes.get_mut(&root).expect("root exists").edge_ids.insert(edge.id);
+            scopes
+                .get_mut(&root)
+                .expect("root exists")
+                .edge_ids
+                .insert(edge.id);
         }
     }
 
@@ -206,12 +222,21 @@ fn connected_components(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<BTreeSe
     let mut index: BTreeMap<(NodeId, alloy_primitives::B256), BTreeSet<EdgeId>> = BTreeMap::new();
     for edge_id in edge_ids {
         let edge = &tvfg.edges[*edge_id as usize];
-        index.entry((edge.from, edge.asset)).or_default().insert(*edge_id);
-        index.entry((edge.to, edge.asset)).or_default().insert(*edge_id);
+        index
+            .entry((edge.from, edge.asset))
+            .or_default()
+            .insert(*edge_id);
+        index
+            .entry((edge.to, edge.asset))
+            .or_default()
+            .insert(*edge_id);
     }
     for peers in index.values() {
         for edge_id in peers {
-            adjacency.entry(*edge_id).or_default().extend(peers.iter().copied());
+            adjacency
+                .entry(*edge_id)
+                .or_default()
+                .extend(peers.iter().copied());
         }
     }
 
@@ -242,7 +267,11 @@ fn connected_components(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<BTreeSe
     components
 }
 
-fn component_is_contiguous(component: &BTreeSet<EdgeId>, frame_edges: &BTreeSet<EdgeId>, tvfg: &TVFG) -> bool {
+fn component_is_contiguous(
+    component: &BTreeSet<EdgeId>,
+    frame_edges: &BTreeSet<EdgeId>,
+    tvfg: &TVFG,
+) -> bool {
     let Some(min_execution) = component
         .iter()
         .map(|edge_id| tvfg.edges[*edge_id as usize].provenance.execution_index)
@@ -261,7 +290,8 @@ fn component_is_contiguous(component: &BTreeSet<EdgeId>, frame_edges: &BTreeSet<
     for edge_id in frame_edges {
         let edge = &tvfg.edges[*edge_id as usize];
         let execution = edge.provenance.execution_index;
-        if execution >= min_execution && execution <= max_execution && !component.contains(edge_id) {
+        if execution >= min_execution && execution <= max_execution && !component.contains(edge_id)
+        {
             return false;
         }
     }
