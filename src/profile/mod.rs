@@ -3,8 +3,9 @@ pub struct CosmeticTagReader(());
 
 const COSMETIC_TAG_READER: CosmeticTagReader = CosmeticTagReader(());
 
-#[allow(dead_code)]
-pub(crate) fn cosmetic_tag_reader() -> CosmeticTagReader {
+/// Token for [`crate::enrichment::ProtocolHints::for_cosmetic_tags`].
+#[must_use]
+pub fn cosmetic_tag_reader() -> CosmeticTagReader {
     COSMETIC_TAG_READER
 }
 

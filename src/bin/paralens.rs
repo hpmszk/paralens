@@ -3,98 +3,54 @@ use std::process;
 
 use alloy_primitives::B256;
 use anyhow::{bail, Context, Result};
-use paralens::enrichment::{enrich, EnrichedTransfer};
-use paralens::execution_graph::call_trace::CallTrace;
-use paralens::execution_graph::{build_graph, ExecutionGraph};
-use paralens::{process_transaction_full, ChainId, ChainnodesProvider, ReconstructionOutput};
-use paralens::motifs::actor_set::build_actor_set;
+use paralens::l1_evidence::{Evidence, EvidenceTx};
+use paralens::l2_ledger::build_tvfg;
+use paralens::l3_structure::build_l3_structure;
+use paralens::process_transaction_full;
+use paralens::reconstruction::{ChainId, ChainnodesProvider};
+
 #[tokio::main]
 async fn main() {
-    if let Err(err) = run_cli().await {
-        eprintln!("error: {err:#}");
-        eprintln!();
+    if let Err(error) = run().await {
+        eprintln!("error: {error:#}");
         process::exit(1);
     }
 }
 
-async fn run_cli() -> Result<()> {
+async fn run() -> Result<()> {
     dotenvy::dotenv().ok();
-
     let args = Args::parse(env::args().skip(1))?;
-    let provider = ChainnodesProvider::from_env(args.chain_id)
-        .context("failed to initialize Chainnodes provider")?;
-    let output = run_current_engine(&provider, args.tx_hash).await?;
-    output.print();
-    Ok(())
-}
-
-async fn run_current_engine(
-    provider: &ChainnodesProvider,
-    tx_hash: B256,
-) -> Result<EngineRunOutput> {
-    let (reconstruction, attribution) = process_transaction_full(provider, tx_hash).await?;
-    let enriched_transfers = enrich(&reconstruction.transfers, &attribution, None)?;
-    let call_trace = CallTrace::from_layers(
-        &reconstruction.transfers,
-        &enriched_transfers,
+    let provider =
+        ChainnodesProvider::from_env(args.chain_id).context("failed to initialize provider")?;
+    let (reconstruction, attribution) = process_transaction_full(&provider, args.tx_hash).await?;
+    let evidence = Evidence::from_parts(
+        EvidenceTx {
+            hash: args.tx_hash,
+            from: attribution
+                .frames
+                .first()
+                .map(|frame| frame.from)
+                .unwrap_or_default(),
+            to: attribution.frames.first().and_then(|frame| frame.to),
+            chain_id: args.chain_id.as_u64(),
+        },
+        reconstruction.movements,
         &attribution,
-    )?;
-    let execution_graph = build_graph(&enriched_transfers, &call_trace)?;
-    let root_eoa = attribution.frames[0].from;
-    for cluster in &execution_graph.clusters {
-        let actor_set = build_actor_set(cluster, &reconstruction.transfers,root_eoa , &enriched_transfers);
-        println!("Cluster {}: {actor_set:#?}", cluster.id.0);
-    }
-    // Future layers should be appended here in order:
-    // L4 motifs -> L5 grammar -> L6 profile -> L7 economics.
-    Ok(EngineRunOutput {
-        tx_hash,
-        reconstruction,
-        enriched_transfers,
-        execution_graph,
-    })
-}
+    );
+    let tvfg = build_tvfg(&evidence)?;
+    let l3 = build_l3_structure(&evidence, &tvfg);
 
-#[derive(Debug)]
-struct EngineRunOutput {
-    tx_hash: B256,
-    reconstruction: ReconstructionOutput,
-    enriched_transfers: Vec<EnrichedTransfer>,
-    execution_graph: ExecutionGraph,
-}
-
-impl EngineRunOutput {
-    fn print(&self) {
-        println!("Paralens engine run");
-        println!("tx_hash: {:#x}", self.tx_hash);
-        println!("outcome: {:?}", self.reconstruction.outcome);
-        println!("gas: {:?}", self.reconstruction.gas);
-        println!("movements: {}", self.reconstruction.movements.len());
-        println!("transfers: {}", self.reconstruction.transfers.len());
-        println!("enriched_transfers: {}", self.enriched_transfers.len());
-        println!("clusters: {}", self.execution_graph.clusters.len());
-        println!("edges: {}", self.execution_graph.edges.len());
-        println!();
-        // println!("== L1 canonical transfers ==");
-        // for (idx, transfer) in self.reconstruction.transfers.iter().enumerate() {
-        //     println!("[{idx}] {transfer:#?}");
-        // }
-        println!();
-        println!("== L2 enriched transfers == {}", self.enriched_transfers.len());
-        for (idx, transfer) in self.enriched_transfers.iter().enumerate() {
-            println!("[{idx}] {transfer:#?}");
-        }
-        println!();
-        println!("== L3 execution graph clusters == {}", self.execution_graph.clusters.len());
-        for (idx, cluster) in self.execution_graph.clusters.iter().enumerate() {
-            println!("[{idx}] {cluster:#?}");
-        }
-        println!();
-        println!("== L3 execution graph edges == {}", self.execution_graph.edges.len());
-        for (idx, edge) in self.execution_graph.edges.iter().enumerate() {
-            println!("[{idx}] {edge:#?}");
-        }
-    }
+    println!("tx={:#x}", args.tx_hash);
+    println!("economic_movements={}", evidence.movements.economic.len());
+    println!(
+        "non_economic_movements={}",
+        evidence.movements.non_economic.len()
+    );
+    println!("tvfg_edges={}", tvfg.edges.len());
+    println!("scopes={}", l3.scopes.scopes.len());
+    println!("primitives={}", l3.primitives.len());
+    println!("l3={:#?}", l3);
+    Ok(())
 }
 
 #[derive(Debug)]
@@ -129,7 +85,7 @@ impl Args {
                 _ if arg.starts_with('-') => bail!("unknown flag `{arg}`"),
                 _ => {
                     if tx_hash
-                        .replace(arg.parse().context("invalid transaction hash")?)
+                        .replace(arg.parse().context("invalid tx hash")?)
                         .is_some()
                     {
                         bail!("only one transaction hash may be provided");
@@ -138,7 +94,7 @@ impl Args {
             }
         }
 
-        let tx_hash = tx_hash.context("missing transaction hash")?;
+        let tx_hash = tx_hash.context("usage: paralens [--chain <chain>] <tx_hash>")?;
         Ok(Self { tx_hash, chain_id })
     }
 }
