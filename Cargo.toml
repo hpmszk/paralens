@@ -49,3 +49,7 @@ path = "tests/compile_fail.rs"
 [[test]]
 name = "l2_tvfg"
 path = "tests/l2_tvfg/main.rs"
+
+[[test]]
+name = "l3_scope"
+path = "tests/l3_scope/main.rs"
