@@ -1,0 +1,352 @@
+# registry/ethereum_mainnet_v1.yaml
+# This registry is content‑addressed; do not edit after deployment.
+# Add new entries by creating a new snapshot with a higher version.
+
+built_at_block: 19870000   # Block at which this snapshot was built
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CONTRACTS
+# Known addresses with their protocol, role, and validity range.
+# Valid from block 0 means "since genesis".
+# ─────────────────────────────────────────────────────────────────────────────
+contracts:
+  # Native wrappers
+  - address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+    chain_id: 1
+    protocol: "weth"
+    role: "Wrapper"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+
+  # Balancer
+  - address: "0xBA12222222228d8Ba445958a75a0704d566BF2C8"
+    chain_id: 1
+    protocol: "balancer_v2"
+    role: "Vault"
+    valid_from_block: 12296700
+    source: "Authoritative"
+    confidence: "High"
+
+  # Uniswap V2 Factory
+  - address: "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
+    chain_id: 1
+    protocol: "uniswap_v2"
+    role: "Factory"
+    valid_from_block: 10000835
+    source: "Authoritative"
+    confidence: "High"
+
+  # Uniswap V2 Router 02 (common router)
+  - address: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+    chain_id: 1
+    protocol: "uniswap_v2"
+    role: "Router"
+    valid_from_block: 10000835
+    source: "Authoritative"
+    confidence: "High"
+
+  # Uniswap V3 Factory
+  - address: "0x1F98431c8aD98523631AE4a59f267346ea31F984"
+    chain_id: 1
+    protocol: "uniswap_v3"
+    role: "Factory"
+    valid_from_block: 12369621
+    source: "Authoritative"
+    confidence: "High"
+
+  # Uniswap V3 Router (SwapRouter02)
+  - address: "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45"
+    chain_id: 1
+    protocol: "uniswap_v3"
+    role: "Router"
+    valid_from_block: 13958508
+    source: "Authoritative"
+    confidence: "High"
+
+  # Aave V3 Pool
+  - address: "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"
+    chain_id: 1
+    protocol: "aave_v3"
+    role: "LendingPool"
+    valid_from_block: 15542228
+    source: "Authoritative"
+    confidence: "High"
+
+  # Aave V3 WETH Gateway (for deposit/withdraw)
+  - address: "0x34F4E45cF6fF38B9E8592cC5286877CCbcf16308"
+    chain_id: 1
+    protocol: "aave_v3"
+    role: "Gateway"
+    valid_from_block: 15542228
+    source: "Authoritative"
+    confidence: "High"
+
+  # Lido: stETH token
+  - address: "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"
+    chain_id: 1
+    protocol: "lido"
+    role: "LiquidStakingToken"
+    valid_from_block: 11473216
+    source: "Authoritative"
+    confidence: "High"
+
+  # Lido: stETH withdrawal queue (for later)
+  - address: "0x889edC2eDab5f40e902b864aD4d7AdE8E412F9B1"
+    chain_id: 1
+    protocol: "lido"
+    role: "WithdrawalQueue"
+    valid_from_block: 15201800
+    source: "Authoritative"
+    confidence: "Medium"
+
+  # Curve StableSwap NG Factory
+  - address: "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaF7F7"
+    chain_id: 1
+    protocol: "curve"
+    role: "Factory"
+    valid_from_block: 15549549
+    source: "Curated"
+    confidence: "High"
+
+  # ERC-4337 EntryPoint (v0.6)
+  - address: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789"
+    chain_id: 1
+    protocol: "erc4337"
+    role: "EntryPoint"
+    version: "0.6"
+    valid_from_block: 16742651
+    source: "Authoritative"
+    confidence: "High"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# EVENTS
+# Each event is identified by its topic0. Used to upgrade motifs to Proven.
+# The valid_emitter_roles list ensures the emitting contract has the correct role.
+# ─────────────────────────────────────────────────────────────────────────────
+events:
+  # Uniswap V2 Swap
+  - topic0: "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
+    signature: "Swap(address,uint256,uint256,uint256,uint256,address)"
+    protocol: "uniswap_v2"
+    action: "Swap"
+    valid_emitter_roles: ["Pool"]
+
+  # Uniswap V3 Swap
+  - topic0: "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
+    signature: "Swap(address,address,int256,int256,uint160,uint128,int24)"
+    protocol: "uniswap_v3"
+    action: "Swap"
+    valid_emitter_roles: ["Pool"]
+
+  # Balancer V2 FlashLoan
+  - topic0: "0x0d7d75e01ab95780d3cd1c8ec0dd6c2ce19e3a20427eec8bf53283b6fb8e95f0"
+    signature: "FlashLoan(address,address,uint256,uint256)"
+    protocol: "balancer_v2"
+    action: "FlashLoan"
+    valid_emitter_roles: ["Vault"]
+
+  # Aave V3 Supply (Deposit)
+  - topic0: "0x2b627736bca15cd5381dcf80b0bf11fd197d01a037c52b927a881a10fb73ba61"
+    signature: "Supply(address,address,uint256,uint16)"
+    protocol: "aave_v3"
+    action: "Deposit"
+    valid_emitter_roles: ["LendingPool"]
+
+  # Aave V3 Withdraw
+  - topic0: "0x5b5a6e7b7e98e84b8da40bf7f5b0041aeb19b5e7c96cef172c6af9811e7afb6b"
+    signature: "Withdraw(address,address,address,uint256)"
+    protocol: "aave_v3"
+    action: "Withdraw"
+    valid_emitter_roles: ["LendingPool"]
+
+  # Aave V3 Borrow
+  - topic0: "0xf26449fba5f8fa84ace063fbc44279ac1c83555457eb32863116637ab611bfc8"
+    signature: "Borrow(address,address,uint256,uint256,uint16,uint256)"
+    protocol: "aave_v3"
+    action: "Borrow"
+    valid_emitter_roles: ["LendingPool"]
+
+  # Aave V3 Repay
+  - topic0: "0x564eedb88f9f2dcfabea6686aa612f1f7d9a2b1cfb0b9fdb11a1b7f02888df9d"
+    signature: "Repay(address,address,address,uint256,bool)"
+    protocol: "aave_v3"
+    action: "Repay"
+    valid_emitter_roles: ["LendingPool"]
+
+  # Aave V3 LiquidationCall
+  - topic0: "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+    signature: "LiquidationCall(address,address,address,uint256,uint256,address,bool)"
+    protocol: "aave_v3"
+    action: "Liquidation"
+    valid_emitter_roles: ["LendingPool"]
+
+  # Curve StableSwap Exchange
+  - topic0: "0x8b3e96f2b889fa771c53c981b40daf005f63f637f1869f707052d15a3dd97140"
+    signature: "TokenExchange(address,int128,uint256,int128,uint256)"
+    protocol: "curve"
+    action: "Swap"
+    valid_emitter_roles: ["Pool"]
+
+  # Lido stETH Transfer (mint)
+  - topic0: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+    signature: "Transfer(address,address,uint256)"
+    protocol: "lido"
+    action: "Mint"   # when from=0x0
+    valid_emitter_roles: ["LiquidStakingToken"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SELECTORS (function 4‑byte signatures)
+# Used to identify calls. Confidence depends on whether the target contract is known.
+# ─────────────────────────────────────────────────────────────────────────────
+selectors:
+  - selector: "0x32cb6b0c"   # multicall()
+    signature: "multicall(bytes[])"
+    protocol: "generic"
+    action: "Multicall"
+    valid_target_roles: []
+
+  - selector: "0x3593564c"   # execute(address,bytes)
+    signature: "execute(address,bytes)"
+    protocol: "generic"
+    action: "DelegateCall"
+    valid_target_roles: []
+
+  # Uniswap V2 swapExactTokensForTokens
+  - selector: "0x38ed1739"
+    signature: "swapExactTokensForTokens(uint256,uint256,address[],address,uint256)"
+    protocol: "uniswap_v2"
+    action: "Swap"
+    valid_target_roles: ["Router"]
+
+  # Uniswap V3 exactInput
+  - selector: "0xc04b8d59"
+    signature: "exactInput((bytes,address,uint256,uint256,uint256))"
+    protocol: "uniswap_v3"
+    action: "Swap"
+    valid_target_roles: ["Router"]
+
+  # Aave V3 supply
+  - selector: "0x617b031d"
+    signature: "supply(address,uint256,address,uint16)"
+    protocol: "aave_v3"
+    action: "Deposit"
+    valid_target_roles: ["LendingPool", "Gateway"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ASSET RELATIONS
+# Link assets (e.g., native token → wrapper), LP shares, debt tokens, etc.
+# Used by L4 to collapse identity or understand mint semantics.
+# ─────────────────────────────────────────────────────────────────────────────
+asset_relations:
+  # Native ETH → WETH
+  - asset: "native:1"          # special identifier for native asset on chain 1
+    chain_id: 1
+    relation: "NativeWrapper"
+    protocol: "weth"
+    controller: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+    underlying: ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"]
+    valid_from_block: 0
+
+  # stETH is an ERC‑4626 share of ETH staked with Lido
+  - asset: "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "lido"
+    underlying: ["native:1"]
+    valid_from_block: 11473216
+
+  # aEthUSDC (Aave V3 aToken) is an ERC‑4626 share of USDC
+  - asset: "0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "aave_v3"
+    underlying: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+    valid_from_block: 15542228
+
+  - asset: "0x4d5F47FA6A74757f35C14fD3a6Ef8E3C9BC514E8"
+    chain_id: 1
+    relation: "DebtToken"
+    protocol: "aave_v3"
+    underlying: ["native:1"]  # variable debt ETH
+    valid_from_block: 15542228
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FACTORIES
+# Known factories that create child contracts (pools, vaults) at deterministic addresses.
+# ─────────────────────────────────────────────────────────────────────────────
+factories:
+  # Uniswap V2 Factory
+  - factory: "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
+    chain_id: 1
+    protocol: "uniswap_v2"
+    child_role: "Pool"
+    child_codehash: "0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f"
+    pool_created_event: "0x0c3649bd0f6ba0bc6f72b7c1c5d1596b8e63a9e6f0c493bc2675a5d0d8e9ab"
+    child_token_extraction: "UniswapV2"   # custom enum: how to get token0/token1 from pool address
+
+  # Uniswap V3 Factory (minimal proxy)
+  - factory: "0x1F98431c8aD98523631AE4a59f267346ea31F984"
+    chain_id: 1
+    protocol: "uniswap_v3"
+    child_role: "Pool"
+    child_codehash: "0xcf6bf09384b0ca69edf4a7cdb3f043b937e6cca6b0c0a5cfd3d30396c6bb54b2"
+    pool_created_event: "0x783cca1c0412dd0d695e784568c96da2e9c22ff989357a2e8b1d9b2b4e6b7118"
+    child_token_extraction: "UniswapV3"
+
+  # Balancer V2 Pool Factory (WeightedPool, etc.) – simplified
+  - factory: "0x8E9aa87E45e92bad84D5F8DD1bff34Fb92637dE9"
+    chain_id: 1
+    protocol: "balancer_v2"
+    child_role: "Pool"
+    child_codehash: null   # not deterministic; use event
+    pool_created_event: "0xf937594f5e436b1f1e15a13ee294a5fd3fb0668ae2d5dfa3ebf7a9cd787b4f32"
+    child_token_extraction: "BalancerV2"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# BRIDGES (local layer only, no cross‑chain finality)
+# ─────────────────────────────────────────────────────────────────────────────
+bridges:
+  - bridge: "0xA238Dd80C259a72e81d7e4664a9801653E15BC8F"
+    chain_id: 1
+    protocol: "across"
+    local_events:
+      - "0xcc2af7dfb49ba1c2b9b8ea2f8c5b8eb6f1706c38b07d7dbfbd177d00a8afd0c" # V3FundsDeposited
+    asset_map:
+      - ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"] # USDC → USDC
+  - bridge: "0x3c2269811836af69497E5F486A85D7316755cf1"
+    chain_id: 1
+    protocol: "cctp"
+    local_events:
+      - "0x0f6798a560793a54c3bcfe86a93cde1e73087d944c0ea20544137d4121396885" # DepositForBurn
+    asset_map:
+      - ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ACCOUNT ABSTRACTION (ERC-4337) EntryPoints
+# Used to detect UserOperations and attribute correctly.
+# ─────────────────────────────────────────────────────────────────────────────
+aa_entrypoints:
+  - address: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789"
+    chain_id: 1
+    version: "0.6"
+    user_operation_event_topic: "0x33eeb0e8b5c7c6bd9c48a382642d1b982dfe2f2faab38a353adff4f146f488b2" # UserOperationEvent
+    sender_field: "topic2"   # the 1st indexed param after event signature (account)
+    paymaster_field: "topic3"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CODEHASH FINGERPRINTS
+# Used to recognise contracts without address registry entries.
+# ─────────────────────────────────────────────────────────────────────────────
+fingerprints:
+  - codehash: "0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f"
+    role: "Pool"
+    protocol: "uniswap_v2"
+
+  - codehash: "0xcf6bf09384b0ca69edf4a7cdb3f043b937e6cca6b0c0a5cfd3d30396c6bb54b2"
+    role: "Pool"
+    protocol: "uniswap_v3"
+
+  - codehash: "0x1c0e433c2e3323b3dd1d2b12150dc2e935a5958c6f5a2f8dc4b5c4ceb6b3f9d1"
+    role: "LendingPool"
+    protocol: "aave_v3"
