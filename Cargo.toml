@@ -53,3 +53,7 @@ path = "tests/l2_tvfg/main.rs"
 [[test]]
 name = "l3_scope"
 path = "tests/l3_scope/main.rs"
+
+[[test]]
+name = "l3_primitives"
+path = "tests/l3_primitives/main.rs"
