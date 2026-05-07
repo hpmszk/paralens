@@ -45,3 +45,7 @@ path = "tests/reconstruction/main.rs"
 [[test]]
 name = "compile_fail"
 path = "tests/compile_fail.rs"
+
+[[test]]
+name = "l2_tvfg"
+path = "tests/l2_tvfg/main.rs"
