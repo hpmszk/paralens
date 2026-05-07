@@ -30,7 +30,9 @@ pub enum AssetId {
 }
 
 /// High-level provenance for debugging / timeline visualization (log vs tx/trace native).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, PartialOrd, Ord, Hash,
+)]
 pub enum MovementSource {
     /// Tx value or a trace row (native leg, block reward).
     Trace,
@@ -103,6 +105,24 @@ pub struct Movement {
     pub origin_trace: Vec<u32>,
     /// True when the movement could not be tied to a canonical frame.
     pub origin_uncertain: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NonEconomicReason {
+    SelfTransfer,
+    ZeroAmount,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NonEconomicMovement {
+    pub movement: Movement,
+    pub reason: NonEconomicReason,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub struct Movements {
+    pub economic: Vec<Movement>,
+    pub non_economic: Vec<NonEconomicMovement>,
 }
 
 pub(crate) const ERC20_TOPIC0: [u8; 32] = [
