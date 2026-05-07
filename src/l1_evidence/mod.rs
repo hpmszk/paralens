@@ -18,7 +18,9 @@ pub struct EvidenceTx {
     pub chain_id: u64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum EvidenceRef {
     Movement(MovementId),
     Edge(u32),
@@ -53,7 +55,8 @@ impl Evidence {
         movements: Movements,
         attribution: &AttributedTransaction,
     ) -> Self {
-        let non_value_events = build_non_value_events(&movements.economic, &attribution.attributed_logs);
+        let non_value_events =
+            build_non_value_events(&movements.economic, &attribution.attributed_logs);
         Self {
             tx,
             movements,
