@@ -5,8 +5,9 @@ use std::collections::BTreeSet;
 use crate::l1_evidence::Evidence;
 use crate::l2_ledger::tvfg::TVFG;
 use crate::l3_structure::attribution::{attribution_context_from_evidence, AttributionContext};
+use crate::l3_structure::primitives::StructuralPrimitiveKind;
 use crate::l3_structure::primitives::{detect_structural_primitives, StructuralPrimitive};
-use crate::l3_structure::scope_tree::{build_scope_tree, ScopeTree};
+use crate::l3_structure::scope_tree::{build_scope_tree, ScopeKind, ScopeTree};
 
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
@@ -39,8 +40,20 @@ pub struct L3Structure {
 #[must_use]
 pub fn build_l3_structure(evidence: &Evidence, tvfg: &TVFG) -> L3Structure {
     let attribution = attribution_context_from_evidence(evidence);
-    let scopes = build_scope_tree(tvfg);
+    let mut scopes = build_scope_tree(tvfg);
     let primitives = detect_structural_primitives(tvfg, &scopes);
+    for primitive in &primitives {
+        if primitive.kind == StructuralPrimitiveKind::Residual {
+            continue;
+        }
+        if let Some(scope) = scopes.scopes.get_mut(&primitive.scope_id) {
+            if let ScopeKind::ClosedValueSystem { primitive: slot } = &mut scope.kind {
+                if slot.is_none() {
+                    *slot = Some(primitive.id);
+                }
+            }
+        }
+    }
     let covered_edges: BTreeSet<u32> = scopes.edge_to_leaf.keys().copied().collect();
     let origin_uncertainty_present = tvfg
         .edges

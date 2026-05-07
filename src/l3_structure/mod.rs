@@ -11,4 +11,7 @@ pub use primitives::{
     RefusalReason, ResidualReason, StructuralInvariant, StructuralPrimitive, StructuralPrimitiveId,
     StructuralPrimitiveKind,
 };
-pub use scope_tree::{build_scope_tree, FlowScope, ScopeId, ScopeKind, ScopeStatus, ScopeTree};
+pub use scope_tree::{
+    build_closed_value_system_scopes, build_initial_scope_tree, build_scope_tree, FlowScope,
+    ScopeId, ScopeKind, ScopeStatus, ScopeTree,
+};
