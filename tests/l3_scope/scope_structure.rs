@@ -1,9 +1,9 @@
 //! TEST-L3-SCOPE-* — scope tree structure (`tests/docs/L3_TESTING.md` §3.1–§3.2).
 
-use std::collections::BTreeSet;
-
 use paralens::l2_ledger::tvfg::TVFG;
-use paralens::l3_structure::{build_scope_tree, ScopeKind, ScopeStatus, ScopeTree};
+use paralens::l3_structure::{
+    build_initial_scope_tree, build_scope_tree, ScopeKind, ScopeStatus, ScopeTree,
+};
 
 use super::common::{
     addr_byte, evidence_from_parts, minimal_tx, movement_erc20_log_frame, movement_trace_frame,
@@ -62,15 +62,14 @@ fn test_l3_scope_002_every_edge_exactly_one_leaf_scope() {
     let n = t.edges.len();
     let tree = scopes_for(&t);
     assert_eq!(tree.edge_to_leaf.len(), n);
-    let mut seen = BTreeSet::new();
     for eid in 0..n as u32 {
         let leaf = tree
             .edge_to_leaf
             .get(&eid)
             .unwrap_or_else(|| panic!("edge {eid} missing from edge_to_leaf"));
         assert!(
-            seen.insert(*leaf),
-            "leaf scope {leaf} reused for multiple edges (not a function graph)"
+            tree.scopes[leaf].edge_ids.contains(&eid),
+            "edge {eid} maps to scope {leaf}, but that scope does not own it"
         );
     }
 }
@@ -220,11 +219,20 @@ fn test_l3_scope_005_cross_frame_edges_not_merged_at_frame_scope() {
         Vec::new(),
     );
     let t = tvfg(&evidence);
-    let tree = scopes_for(&t);
+    let initial = build_initial_scope_tree(&t);
     assert_ne!(
-        tree.edge_to_leaf[&0], tree.edge_to_leaf[&1],
-        "borrow vs repay edges must land in distinct frame scopes"
+        initial.edge_to_leaf[&0], initial.edge_to_leaf[&1],
+        "initial frame pass must keep borrow vs repay in distinct frame scopes"
     );
+    let tree = scopes_for(&t);
+    assert_eq!(
+        tree.edge_to_leaf[&0], tree.edge_to_leaf[&1],
+        "cross-frame pass must migrate borrow vs repay into one ClosedValueSystem"
+    );
+    assert!(matches!(
+        tree.scopes[&tree.edge_to_leaf[&0]].kind,
+        ScopeKind::ClosedValueSystem { .. }
+    ));
 }
 
 /// **TEST-L3-SCOPE-006** — every scope carrying edges has actor candidates unless both endpoints
@@ -431,14 +439,30 @@ fn test_l3_scope_009_flash_borrow_and_repay_separate_leaf_scopes_synthetic() {
         Vec::new(),
     );
     let t = tvfg(&evidence);
+    let initial = build_initial_scope_tree(&t);
+    assert_ne!(
+        initial.edge_to_leaf[&0], initial.edge_to_leaf[&2],
+        "initial frame pass must keep flash borrow and repay separated"
+    );
     let tree = scopes_for(&t);
     assert!(
         tree.scopes[&tree.root].edge_ids.is_empty(),
         "all edges anchored to frames must be claimed beneath frame scopes, not listed on root"
     );
-    assert_ne!(
+    assert_eq!(
         tree.edge_to_leaf[&0], tree.edge_to_leaf[&2],
-        "borrow vs repay must occupy different segmentation leaves at L3"
+        "cross-frame pass must move borrow and repay into the same ClosedValueSystem"
+    );
+    let flash_scope = &tree.scopes[&tree.edge_to_leaf[&0]];
+    assert!(matches!(
+        flash_scope.kind,
+        ScopeKind::ClosedValueSystem { .. }
+    ));
+    assert!(flash_scope.edge_ids.contains(&0));
+    assert!(flash_scope.edge_ids.contains(&2));
+    assert!(
+        !flash_scope.edge_ids.contains(&1),
+        "unrelated framed edge must remain outside the flash ClosedValueSystem"
     );
     assert_eq!(
         tree.edge_to_leaf.len(),
