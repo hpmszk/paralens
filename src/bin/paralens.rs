@@ -2,12 +2,12 @@ use std::env;
 use std::process;
 
 use alloy_primitives::B256;
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use paralens::l1_evidence::{Evidence, EvidenceTx};
 use paralens::l2_ledger::build_tvfg;
 use paralens::l3_structure::build_l3_structure;
-use paralens::reconstruction::{ChainId, ChainnodesProvider};
 use paralens::process_transaction_full;
+use paralens::reconstruction::{ChainId, ChainnodesProvider};
 
 #[tokio::main]
 async fn main() {
@@ -20,13 +20,17 @@ async fn main() {
 async fn run() -> Result<()> {
     dotenvy::dotenv().ok();
     let args = Args::parse(env::args().skip(1))?;
-    let provider = ChainnodesProvider::from_env(args.chain_id)
-        .context("failed to initialize provider")?;
+    let provider =
+        ChainnodesProvider::from_env(args.chain_id).context("failed to initialize provider")?;
     let (reconstruction, attribution) = process_transaction_full(&provider, args.tx_hash).await?;
     let evidence = Evidence::from_parts(
         EvidenceTx {
             hash: args.tx_hash,
-            from: attribution.frames.first().map(|frame| frame.from).unwrap_or_default(),
+            from: attribution
+                .frames
+                .first()
+                .map(|frame| frame.from)
+                .unwrap_or_default(),
             to: attribution.frames.first().and_then(|frame| frame.to),
             chain_id: args.chain_id.as_u64(),
         },
@@ -38,7 +42,10 @@ async fn run() -> Result<()> {
 
     println!("tx={:#x}", args.tx_hash);
     println!("economic_movements={}", evidence.movements.economic.len());
-    println!("non_economic_movements={}", evidence.movements.non_economic.len());
+    println!(
+        "non_economic_movements={}",
+        evidence.movements.non_economic.len()
+    );
     println!("tvfg_edges={}", tvfg.edges.len());
     println!("scopes={}", l3.scopes.scopes.len());
     println!("primitives={}", l3.primitives.len());
