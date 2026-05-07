@@ -5,7 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use alloy_primitives::Address;
 
 use crate::l1_evidence::EvidenceRef;
-use crate::l2_ledger::tvfg::{EdgeId, NodeId, TVFG};
+use crate::l2_ledger::tvfg::{EdgeId, LaneId, NodeId, TVFG};
+use crate::l3_structure::primitives::StructuralPrimitiveId;
 
 pub type ScopeId = u32;
 
@@ -41,6 +42,9 @@ pub enum ScopeKind {
         first_edge: EdgeId,
         last_edge: EdgeId,
     },
+    ClosedValueSystem {
+        primitive: Option<StructuralPrimitiveId>,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,6 +58,13 @@ pub enum ScopeStatus {
 
 #[must_use]
 pub fn build_scope_tree(tvfg: &TVFG) -> ScopeTree {
+    let mut tree = build_initial_scope_tree(tvfg);
+    build_closed_value_system_scopes(tvfg, &mut tree);
+    tree
+}
+
+#[must_use]
+pub fn build_initial_scope_tree(tvfg: &TVFG) -> ScopeTree {
     let mut scopes = BTreeMap::new();
     let root = 0;
     scopes.insert(
@@ -203,6 +214,71 @@ pub fn build_scope_tree(tvfg: &TVFG) -> ScopeTree {
     }
 }
 
+pub fn build_closed_value_system_scopes(tvfg: &TVFG, scopes: &mut ScopeTree) {
+    let mut next_scope_id = scopes
+        .scopes
+        .keys()
+        .next_back()
+        .copied()
+        .map_or(0, |id| id + 1);
+
+    for component in global_connected_components(tvfg) {
+        if component.len() < 2 || !spans_multiple_current_leaves(&component, scopes) {
+            continue;
+        }
+        if !closed_value_system_component(&component, tvfg) {
+            continue;
+        }
+
+        let scope_id = next_scope_id;
+        next_scope_id += 1;
+        let frame_indices = component
+            .iter()
+            .filter_map(|edge_id| tvfg.edges[*edge_id as usize].provenance.frame_index)
+            .collect();
+        let log_indices = component
+            .iter()
+            .filter_map(|edge_id| tvfg.edges[*edge_id as usize].provenance.log_index)
+            .collect();
+        let actor_candidates = actor_candidates(&component, tvfg);
+        let evidence = component.iter().copied().map(EvidenceRef::Edge).collect();
+
+        // A ClosedValueSystem is a transaction-level structural scope: all edges touching the
+        // component's participant/lane boundary are inside the component, so motif detection can
+        // reason across call-frame boundaries without inventing protocol semantics.
+        scopes.scopes.insert(
+            scope_id,
+            FlowScope {
+                id: scope_id,
+                kind: ScopeKind::ClosedValueSystem { primitive: None },
+                parent: Some(scopes.root),
+                children: Vec::new(),
+                frame_indices,
+                edge_ids: component.clone(),
+                log_indices,
+                actor_candidates,
+                operator_candidates: Vec::new(),
+                status: ScopeStatus::Established,
+                evidence,
+            },
+        );
+        scopes
+            .scopes
+            .get_mut(&scopes.root)
+            .expect("root exists")
+            .children
+            .push(scope_id);
+
+        for edge_id in component {
+            if let Some(old_leaf) = scopes.edge_to_leaf.insert(edge_id, scope_id) {
+                if let Some(scope) = scopes.scopes.get_mut(&old_leaf) {
+                    scope.edge_ids.remove(&edge_id);
+                }
+            }
+        }
+    }
+}
+
 fn actor_candidates(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<Address> {
     let mut candidates: BTreeSet<Address> = BTreeSet::new();
     for edge_id in edge_ids {
@@ -265,6 +341,118 @@ fn connected_components(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<BTreeSe
     }
     components.sort_by_key(|component| *component.iter().next().expect("non-empty"));
     components
+}
+
+fn global_connected_components(tvfg: &TVFG) -> Vec<BTreeSet<EdgeId>> {
+    let mut adjacency: BTreeMap<EdgeId, BTreeSet<EdgeId>> = BTreeMap::new();
+    let mut by_participant: BTreeMap<NodeId, BTreeSet<EdgeId>> = BTreeMap::new();
+    let mut by_participant_lane: BTreeMap<(NodeId, LaneId), BTreeSet<EdgeId>> = BTreeMap::new();
+
+    for edge in &tvfg.edges {
+        adjacency.entry(edge.id).or_default();
+        for node in [edge.from, edge.to] {
+            by_participant.entry(node).or_default().insert(edge.id);
+            by_participant_lane
+                .entry((node, edge.asset))
+                .or_default()
+                .insert(edge.id);
+        }
+    }
+
+    for peers in by_participant.values().chain(by_participant_lane.values()) {
+        for edge_id in peers {
+            adjacency
+                .entry(*edge_id)
+                .or_default()
+                .extend(peers.iter().copied());
+        }
+    }
+
+    let all_edges: BTreeSet<EdgeId> = tvfg.edges.iter().map(|edge| edge.id).collect();
+    components_from_adjacency(&all_edges, &adjacency)
+}
+
+fn components_from_adjacency(
+    edge_ids: &BTreeSet<EdgeId>,
+    adjacency: &BTreeMap<EdgeId, BTreeSet<EdgeId>>,
+) -> Vec<BTreeSet<EdgeId>> {
+    let mut seen = BTreeSet::new();
+    let mut components = Vec::new();
+    for edge_id in edge_ids {
+        if seen.contains(edge_id) {
+            continue;
+        }
+        let mut stack = vec![*edge_id];
+        let mut component = BTreeSet::new();
+        while let Some(current) = stack.pop() {
+            if !seen.insert(current) {
+                continue;
+            }
+            component.insert(current);
+            if let Some(next) = adjacency.get(&current) {
+                for neighbor in next {
+                    if !seen.contains(neighbor) {
+                        stack.push(*neighbor);
+                    }
+                }
+            }
+        }
+        components.push(component);
+    }
+    components.sort_by_key(|component| *component.iter().next().expect("non-empty"));
+    components
+}
+
+fn spans_multiple_current_leaves(component: &BTreeSet<EdgeId>, scopes: &ScopeTree) -> bool {
+    let leaves: BTreeSet<ScopeId> = component
+        .iter()
+        .filter_map(|edge_id| scopes.edge_to_leaf.get(edge_id).copied())
+        .collect();
+    leaves.len() > 1
+}
+
+fn closed_value_system_component(component: &BTreeSet<EdgeId>, tvfg: &TVFG) -> bool {
+    let mut participants = BTreeSet::new();
+    let mut lanes = BTreeSet::new();
+    for edge_id in component {
+        let edge = &tvfg.edges[*edge_id as usize];
+        if edge.mint || edge.burn || edge.from == tvfg.mint_source || edge.to == tvfg.burn_sink {
+            return false;
+        }
+        participants.insert(edge.from);
+        participants.insert(edge.to);
+        lanes.insert(edge.asset);
+    }
+
+    for edge in &tvfg.edges {
+        let touches_lane = lanes.contains(&edge.asset);
+        let touches_participant =
+            participants.contains(&edge.from) || participants.contains(&edge.to);
+        if touches_lane && touches_participant && !component.contains(&edge.id) {
+            return false;
+        }
+    }
+
+    for lane in lanes {
+        let mut sum = alloy_primitives::I256::ZERO;
+        for edge_id in component {
+            let edge = &tvfg.edges[*edge_id as usize];
+            if edge.asset != lane {
+                continue;
+            }
+            let signed = alloy_primitives::I256::try_from(edge.amount).expect("amount fits i256");
+            if participants.contains(&edge.from) {
+                sum -= signed;
+            }
+            if participants.contains(&edge.to) {
+                sum += signed;
+            }
+        }
+        if !sum.is_zero() {
+            return false;
+        }
+    }
+    true
 }
 
 fn component_is_contiguous(
