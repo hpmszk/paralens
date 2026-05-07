@@ -4,9 +4,7 @@ use alloy_primitives::{Address, I256, U256};
 
 use paralens::l1_evidence::{Evidence, EvidenceTx};
 use paralens::l2_ledger::{build_tvfg, BURN_SINK_ADDRESS, MINT_SOURCE_ADDRESS};
-use paralens::l3_structure::{
-    build_l3_structure, RefusalReason, StructuralPrimitiveKind,
-};
+use paralens::l3_structure::{build_l3_structure, RefusalReason, StructuralPrimitiveKind};
 use paralens::reconstruction::attribution::AttributedTransaction;
 use paralens::reconstruction::trace_rpc::ProviderId;
 use paralens::reconstruction::{
@@ -100,7 +98,8 @@ fn phase1_scope_ownership_and_no_registry_structural_detection() {
         l3.primitives.iter().any(|primitive| {
             matches!(
                 primitive.kind,
-                StructuralPrimitiveKind::ClosedCycle | StructuralPrimitiveKind::ProfitableClosedCycle
+                StructuralPrimitiveKind::ClosedCycle
+                    | StructuralPrimitiveKind::ProfitableClosedCycle
             )
         }),
         "closed-cycle fixture must classify structurally with empty registry"
@@ -132,9 +131,10 @@ fn phase1_origin_uncertain_profitable_cycle_refusal() {
     let fixture = uncertain_cycle_fixture();
     let tvfg = build_tvfg(&fixture.evidence).expect("tvfg builds");
     let l3 = build_l3_structure(&fixture.evidence, &tvfg);
-    assert!(!l3.primitives.iter().any(|primitive| {
-        primitive.kind == StructuralPrimitiveKind::ProfitableClosedCycle
-    }));
+    assert!(!l3
+        .primitives
+        .iter()
+        .any(|primitive| { primitive.kind == StructuralPrimitiveKind::ProfitableClosedCycle }));
     assert!(l3.primitives.iter().any(|primitive| {
         primitive
             .refusal_reasons
@@ -244,7 +244,10 @@ fn unordered_fixture() -> Fixture {
     fixture
 }
 
-fn evidence_with_movements(economic: Vec<Movement>, non_economic: Vec<NonEconomicMovement>) -> Evidence {
+fn evidence_with_movements(
+    economic: Vec<Movement>,
+    non_economic: Vec<NonEconomicMovement>,
+) -> Evidence {
     let tx = EvidenceTx {
         hash: alloy_primitives::B256::repeat_byte(0x11),
         from: address(0x90),
@@ -297,7 +300,10 @@ fn movement(
     }
 }
 
-fn sum_real_node_deltas(tvfg: &paralens::l2_ledger::tvfg::TVFG, lane: alloy_primitives::B256) -> I256 {
+fn sum_real_node_deltas(
+    tvfg: &paralens::l2_ledger::tvfg::TVFG,
+    lane: alloy_primitives::B256,
+) -> I256 {
     tvfg.nodes
         .iter()
         .filter_map(|(node_id, node)| {
