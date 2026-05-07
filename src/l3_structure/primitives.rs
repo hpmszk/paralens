@@ -8,7 +8,9 @@ use crate::l1_evidence::EvidenceRef;
 use crate::l2_ledger::tvfg::{EdgeId, LaneId, NodeId, TVFG};
 use crate::l3_structure::scope_tree::ScopeTree;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum RefusalReason {
     OriginUncertain,
     SelectorOnlyCalldataInsufficient,
@@ -104,7 +106,13 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
     let leaf_scope_ids: Vec<u32> = scopes
         .scopes
         .iter()
-        .filter_map(|(scope_id, scope)| if scope.children.is_empty() { Some(*scope_id) } else { None })
+        .filter_map(|(scope_id, scope)| {
+            if scope.children.is_empty() {
+                Some(*scope_id)
+            } else {
+                None
+            }
+        })
         .collect();
 
     for scope_id in leaf_scope_ids {
@@ -168,7 +176,10 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
             continue;
         }
 
-        if lanes.len() == 2 && !has_mint_or_burn && edge_closed(scope_id, &ordered_edges, &participants, &lanes, tvfg) {
+        if lanes.len() == 2
+            && !has_mint_or_burn
+            && edge_closed(scope_id, &ordered_edges, &participants, &lanes, tvfg)
+        {
             primitives.push(StructuralPrimitive {
                 id: next_id,
                 kind: StructuralPrimitiveKind::ExchangeLeg,
@@ -262,7 +273,8 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
             continue;
         }
 
-        if let Some(round_trip) = detect_round_trip(next_id, scope_id, scope, &ordered_edges, tvfg) {
+        if let Some(round_trip) = detect_round_trip(next_id, scope_id, scope, &ordered_edges, tvfg)
+        {
             primitives.push(round_trip);
             next_id += 1;
             continue;
@@ -350,7 +362,8 @@ fn edge_closed(
     let _ = scope_id;
     for edge in &tvfg.edges {
         let touches_lane = lanes.contains(&edge.asset);
-        let touches_participant = participants.contains(&edge.from) || participants.contains(&edge.to);
+        let touches_participant =
+            participants.contains(&edge.from) || participants.contains(&edge.to);
         if touches_lane && touches_participant && !scope_edges.contains(&edge.id) {
             return false;
         }

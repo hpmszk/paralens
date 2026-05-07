@@ -6,9 +6,7 @@ use alloy_primitives::{Address, I256, U256};
 use tiny_keccak::{Hasher, Keccak};
 
 use crate::l1_evidence::Evidence;
-use crate::l2_ledger::tvfg::{
-    AssetKind, Edge, EdgeProvenance, FlowStats, Node, NodeId, TVFG,
-};
+use crate::l2_ledger::tvfg::{AssetKind, Edge, EdgeProvenance, FlowStats, Node, NodeId, TVFG};
 use crate::reconstruction::{AssetId, Movement};
 
 pub const MINT_SOURCE_ADDRESS: Address = Address::with_last_byte(1);
@@ -63,7 +61,13 @@ pub fn build_tvfg(evidence: &Evidence) -> Result<TVFG, LedgerBuildError> {
 
     let mut edge_staging = Vec::with_capacity(economic.len());
     for movement in economic {
-        let edge = edge_from_movement(movement, &by_address, evidence.tx.chain_id, mint_source, burn_sink);
+        let edge = edge_from_movement(
+            movement,
+            &by_address,
+            evidence.tx.chain_id,
+            mint_source,
+            burn_sink,
+        );
         edge_staging.push(edge);
     }
 
@@ -77,7 +81,9 @@ pub fn build_tvfg(evidence: &Evidence) -> Result<TVFG, LedgerBuildError> {
             .insert(edge.provenance.movement_id, edge.id)
             .is_some()
         {
-            return Err(LedgerBuildError::DuplicateMovementId(edge.provenance.movement_id));
+            return Err(LedgerBuildError::DuplicateMovementId(
+                edge.provenance.movement_id,
+            ));
         }
         nodes
             .get_mut(&edge.from)
@@ -110,8 +116,8 @@ pub fn build_tvfg(evidence: &Evidence) -> Result<TVFG, LedgerBuildError> {
     }
 
     for edge in &edges {
-        let signed =
-            I256::try_from(edge.amount).map_err(|_| LedgerBuildError::SignedAmountOverflow(edge.provenance.movement_id))?;
+        let signed = I256::try_from(edge.amount)
+            .map_err(|_| LedgerBuildError::SignedAmountOverflow(edge.provenance.movement_id))?;
         if edge.from != mint_source {
             apply_delta(
                 nodes.get_mut(&edge.from).expect("node exists"),
@@ -133,7 +139,10 @@ pub fn build_tvfg(evidence: &Evidence) -> Result<TVFG, LedgerBuildError> {
 
         {
             let sender = nodes.get_mut(&edge.from).expect("node exists");
-            let stats = sender.flow_stats.entry(edge.asset).or_insert_with(FlowStats::default);
+            let stats = sender
+                .flow_stats
+                .entry(edge.asset)
+                .or_insert_with(FlowStats::default);
             stats.outflow = stats
                 .outflow
                 .checked_add(edge.amount)
@@ -180,10 +189,22 @@ fn edge_from_movement(
 ) -> Edge {
     let mint = movement.from == Address::ZERO;
     let burn = movement.to == Address::ZERO;
-    let from_address = if mint { MINT_SOURCE_ADDRESS } else { movement.from };
+    let from_address = if mint {
+        MINT_SOURCE_ADDRESS
+    } else {
+        movement.from
+    };
     let to_address = if burn { BURN_SINK_ADDRESS } else { movement.to };
-    let from = if mint { mint_source } else { by_address[&from_address] };
-    let to = if burn { burn_sink } else { by_address[&to_address] };
+    let from = if mint {
+        mint_source
+    } else {
+        by_address[&from_address]
+    };
+    let to = if burn {
+        burn_sink
+    } else {
+        by_address[&to_address]
+    };
     Edge {
         id: 0,
         from,
