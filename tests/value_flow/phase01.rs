@@ -253,6 +253,7 @@ fn evidence_with_movements(
         from: address(0x90),
         to: Some(address(0x91)),
         chain_id: 1,
+        block_number: 1,
     };
     let attribution = AttributedTransaction {
         tx_hash: tx.hash,
