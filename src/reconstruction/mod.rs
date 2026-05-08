@@ -37,6 +37,8 @@ pub struct ReconstructionOutput {
     pub outcome: ExecutionOutcome,
     pub gas: GasAccounting,
     pub movements: Movements,
+    /// Block containing this transaction (from ingestion).
+    pub block_number: u64,
 }
 
 pub async fn process_transaction<P: ChainProvider>(
@@ -90,6 +92,7 @@ pub async fn process_raw_transaction<P: ChainProvider>(
             outcome,
             gas,
             movements,
+            block_number: raw.block_number,
         },
         attribution,
     ))

@@ -6,8 +6,10 @@ use anyhow::{bail, Context, Result};
 use paralens::l1_evidence::{Evidence, EvidenceTx};
 use paralens::l2_ledger::build_tvfg;
 use paralens::l3_structure::build_l3_structure;
+use paralens::l4_meaning::{build_l4_meaning_with_options, L4BuildOptions};
 use paralens::process_transaction_full;
-use paralens::reconstruction::{ChainId, ChainnodesProvider};
+use paralens::reconstruction::{ChainId, ChainnodesProvider, ExecutionOutcome};
+use paralens::registry::{RegistryResolverImpl, RegistrySnapshot};
 
 #[tokio::main]
 async fn main() {
@@ -17,12 +19,30 @@ async fn main() {
     }
 }
 
+fn empty_registry_resolver() -> RegistryResolverImpl {
+    RegistryResolverImpl::new(RegistrySnapshot {
+        id: String::new(),
+        built_at_block: 0,
+        contracts: Vec::new(),
+        events: Vec::new(),
+        selectors: Vec::new(),
+        asset_relations: Vec::new(),
+        factories: Vec::new(),
+        bridges: Vec::new(),
+        aa_entrypoints: Vec::new(),
+        fingerprints: Vec::new(),
+    })
+}
+
 async fn run() -> Result<()> {
     dotenvy::dotenv().ok();
     let args = Args::parse(env::args().skip(1))?;
     let provider =
         ChainnodesProvider::from_env(args.chain_id).context("failed to initialize provider")?;
     let (reconstruction, attribution) = process_transaction_full(&provider, args.tx_hash).await?;
+    let block_number = reconstruction.block_number;
+    let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
+
     let evidence = Evidence::from_parts(
         EvidenceTx {
             hash: args.tx_hash,
@@ -33,23 +53,70 @@ async fn run() -> Result<()> {
                 .unwrap_or_default(),
             to: attribution.frames.first().and_then(|frame| frame.to),
             chain_id: args.chain_id.as_u64(),
+            block_number,
         },
         reconstruction.movements,
         &attribution,
     );
+
     let tvfg = build_tvfg(&evidence)?;
     let l3 = build_l3_structure(&evidence, &tvfg);
+    let registry = empty_registry_resolver();
+    let l4_meaning = build_l4_meaning_with_options(
+        &tvfg,
+        &l3,
+        &registry,
+        args.chain_id.as_u64(),
+        block_number,
+        &L4BuildOptions {
+            registry_snapshot_id: registry.snapshot().id.clone(),
+            tx_reverted,
+        },
+    );
 
+    println!("=== Reconstruction (L0) ===");
     println!("tx={:#x}", args.tx_hash);
+    println!("block_number={block_number}");
+    println!("outcome={:?}", reconstruction.outcome);
+    println!("gas={:?}", reconstruction.gas);
+
+    println!("\n=== L1 Evidence ===");
     println!("economic_movements={}", evidence.movements.economic.len());
     println!(
         "non_economic_movements={}",
         evidence.movements.non_economic.len()
     );
+    println!("execution_frames={}", evidence.frames.len());
+    println!("attributed_logs={}", evidence.logs.len());
+    println!("non_value_events={}", evidence.non_value_events.len());
+
+    println!("\n=== L2 TVFG ===");
     println!("tvfg_edges={}", tvfg.edges.len());
+    println!("tvfg_nodes={}", tvfg.nodes.len());
+
+    println!("\n=== L3 Structure ===");
     println!("scopes={}", l3.scopes.scopes.len());
     println!("primitives={}", l3.primitives.len());
-    println!("l3={:#?}", l3);
+    for p in &l3.primitives {
+        println!("  - {:?} scope_id={:?}", p.kind, p.scope_id);
+    }
+
+    println!("\n=== L4 Meaning ===");
+    println!("motifs={}", l4_meaning.motifs.len());
+    for m in &l4_meaning.motifs {
+        println!(
+            "  motif id={} kind={:?} status={:?} scope_id={:?}",
+            m.id, m.kind, m.status, m.scope_id
+        );
+    }
+    println!("edge_coverage_scopes={}", l4_meaning.edge_coverage.len());
+    println!(
+        "l4_quality structural_motifs_without_registry={} unsupported={:?}",
+        l4_meaning.quality.structural_motifs_without_registry,
+        l4_meaning.quality.unsupported_reasons
+    );
+    dbg!(l4_meaning);
+
     Ok(())
 }
 
