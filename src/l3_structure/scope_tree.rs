@@ -59,6 +59,8 @@ pub enum ScopeStatus {
 #[must_use]
 pub fn build_scope_tree(tvfg: &TVFG) -> ScopeTree {
     let mut tree = build_initial_scope_tree(tvfg);
+    build_round_trip_envelope_scopes(tvfg, &mut tree);
+    build_actor_route_scopes(tvfg, &mut tree);
     build_closed_value_system_scopes(tvfg, &mut tree);
     tree
 }
@@ -279,6 +281,266 @@ pub fn build_closed_value_system_scopes(tvfg: &TVFG, scopes: &mut ScopeTree) {
     }
 }
 
+fn build_round_trip_envelope_scopes(tvfg: &TVFG, scopes: &mut ScopeTree) {
+    let mut next_scope_id = scopes
+        .scopes
+        .keys()
+        .next_back()
+        .copied()
+        .map_or(0, |id| id + 1);
+
+    let mut claimed = BTreeSet::new();
+    for component in round_trip_envelope_components(tvfg) {
+        if component.iter().any(|edge_id| claimed.contains(edge_id)) {
+            continue;
+        }
+
+        let scope_id = next_scope_id;
+        next_scope_id += 1;
+        let frame_indices = component
+            .iter()
+            .filter_map(|edge_id| tvfg.edges[*edge_id as usize].provenance.frame_index)
+            .collect();
+        let log_indices = component
+            .iter()
+            .filter_map(|edge_id| tvfg.edges[*edge_id as usize].provenance.log_index)
+            .collect();
+        let actor_candidates = actor_candidates(&component, tvfg);
+        let evidence = component.iter().copied().map(EvidenceRef::Edge).collect();
+
+        scopes.scopes.insert(
+            scope_id,
+            FlowScope {
+                id: scope_id,
+                kind: ScopeKind::ClosedValueSystem { primitive: None },
+                parent: Some(scopes.root),
+                children: Vec::new(),
+                frame_indices,
+                edge_ids: component.clone(),
+                log_indices,
+                actor_candidates,
+                operator_candidates: Vec::new(),
+                status: ScopeStatus::Established,
+                evidence,
+            },
+        );
+        scopes
+            .scopes
+            .get_mut(&scopes.root)
+            .expect("root exists")
+            .children
+            .push(scope_id);
+
+        for edge_id in &component {
+            claimed.insert(*edge_id);
+            if let Some(old_leaf) = scopes.edge_to_leaf.insert(*edge_id, scope_id) {
+                if let Some(scope) = scopes.scopes.get_mut(&old_leaf) {
+                    scope.edge_ids.remove(edge_id);
+                }
+            }
+        }
+    }
+}
+
+fn build_actor_route_scopes(tvfg: &TVFG, scopes: &mut ScopeTree) {
+    let mut next_scope_id = scopes
+        .scopes
+        .keys()
+        .next_back()
+        .copied()
+        .map_or(0, |id| id + 1);
+    let mut claimed = closed_value_system_edges(scopes);
+
+    let mut by_actor: BTreeMap<NodeId, BTreeSet<EdgeId>> = BTreeMap::new();
+    for edge in &tvfg.edges {
+        if claimed.contains(&edge.id) {
+            continue;
+        }
+        for node in [edge.from, edge.to] {
+            if node != tvfg.mint_source && node != tvfg.burn_sink {
+                by_actor.entry(node).or_default().insert(edge.id);
+            }
+        }
+    }
+
+    let all_available: BTreeSet<EdgeId> = tvfg
+        .edges
+        .iter()
+        .filter(|edge| !claimed.contains(&edge.id))
+        .map(|edge| edge.id)
+        .collect();
+
+    let mut candidates: Vec<(u32, BTreeSet<EdgeId>)> = by_actor
+        .into_values()
+        .filter(|component| component.len() >= 4)
+        .filter(|component| component_is_contiguous(component, &all_available, tvfg))
+        .filter_map(|component| {
+            let first_execution = component
+                .iter()
+                .map(|edge_id| tvfg.edges[*edge_id as usize].provenance.execution_index)
+                .min()?;
+            Some((first_execution, component))
+        })
+        .collect();
+    candidates.sort_by_key(|(first_execution, component)| (*first_execution, component.len()));
+
+    for (_, component) in candidates {
+        if component.iter().any(|edge_id| claimed.contains(edge_id)) {
+            continue;
+        }
+
+        let scope_id = next_scope_id;
+        next_scope_id += 1;
+        let frame_indices = component
+            .iter()
+            .filter_map(|edge_id| tvfg.edges[*edge_id as usize].provenance.frame_index)
+            .collect();
+        let log_indices = component
+            .iter()
+            .filter_map(|edge_id| tvfg.edges[*edge_id as usize].provenance.log_index)
+            .collect();
+        let actor_candidates = actor_candidates(&component, tvfg);
+        let evidence = component.iter().copied().map(EvidenceRef::Edge).collect();
+
+        scopes.scopes.insert(
+            scope_id,
+            FlowScope {
+                id: scope_id,
+                kind: ScopeKind::ClosedValueSystem { primitive: None },
+                parent: Some(scopes.root),
+                children: Vec::new(),
+                frame_indices,
+                edge_ids: component.clone(),
+                log_indices,
+                actor_candidates,
+                operator_candidates: Vec::new(),
+                status: ScopeStatus::Established,
+                evidence,
+            },
+        );
+        scopes
+            .scopes
+            .get_mut(&scopes.root)
+            .expect("root exists")
+            .children
+            .push(scope_id);
+
+        for edge_id in &component {
+            claimed.insert(*edge_id);
+            if let Some(old_leaf) = scopes.edge_to_leaf.insert(*edge_id, scope_id) {
+                if let Some(scope) = scopes.scopes.get_mut(&old_leaf) {
+                    scope.edge_ids.remove(edge_id);
+                }
+            }
+        }
+    }
+}
+
+fn closed_value_system_edges(scopes: &ScopeTree) -> BTreeSet<EdgeId> {
+    scopes
+        .scopes
+        .values()
+        .filter(|scope| matches!(scope.kind, ScopeKind::ClosedValueSystem { .. }))
+        .flat_map(|scope| scope.edge_ids.iter().copied())
+        .collect()
+}
+
+fn round_trip_envelope_components(tvfg: &TVFG) -> Vec<BTreeSet<EdgeId>> {
+    let mut ordered_edges: Vec<_> = tvfg.edges.iter().collect();
+    ordered_edges.sort_by_key(|edge| {
+        (
+            edge.provenance.execution_index,
+            edge.provenance.frame_index.unwrap_or(usize::MAX),
+            edge.provenance.log_index.unwrap_or(u32::MAX),
+            edge.provenance.trace_raw_index.unwrap_or(u32::MAX),
+            edge.id,
+        )
+    });
+
+    let mut candidates = Vec::new();
+    for borrow_index in 0..ordered_edges.len() {
+        let borrow = ordered_edges[borrow_index];
+        if borrow.provenance.origin_uncertain {
+            continue;
+        }
+        for repay in ordered_edges[(borrow_index + 1)..].iter().rev() {
+            if repay.provenance.origin_uncertain
+                || borrow.asset != repay.asset
+                || borrow.from != repay.to
+                || borrow.to != repay.from
+                || repay.amount < borrow.amount
+            {
+                continue;
+            }
+
+            let min_execution = borrow.provenance.execution_index;
+            let max_execution = repay.provenance.execution_index;
+            let component: BTreeSet<EdgeId> = ordered_edges
+                .iter()
+                .filter(|edge| {
+                    let execution = edge.provenance.execution_index;
+                    execution >= min_execution && execution <= max_execution
+                })
+                .map(|edge| edge.id)
+                .collect();
+
+            if provider_delta_non_negative(borrow.from, borrow.asset, &component, tvfg) {
+                candidates.push(component);
+            }
+            break;
+        }
+    }
+
+    candidates.sort_by_key(|component| {
+        let first = component
+            .iter()
+            .map(|edge_id| tvfg.edges[*edge_id as usize].provenance.execution_index)
+            .min()
+            .unwrap_or(u32::MAX);
+        let last = component
+            .iter()
+            .map(|edge_id| tvfg.edges[*edge_id as usize].provenance.execution_index)
+            .max()
+            .unwrap_or(0);
+        (first, std::cmp::Reverse(last))
+    });
+
+    let mut outermost = Vec::new();
+    for candidate in candidates {
+        if outermost
+            .iter()
+            .any(|existing: &BTreeSet<EdgeId>| candidate.is_subset(existing))
+        {
+            continue;
+        }
+        outermost.push(candidate);
+    }
+    outermost
+}
+
+fn provider_delta_non_negative(
+    provider: NodeId,
+    lane: LaneId,
+    edge_ids: &BTreeSet<EdgeId>,
+    tvfg: &TVFG,
+) -> bool {
+    let mut delta = alloy_primitives::I256::ZERO;
+    for edge_id in edge_ids {
+        let edge = &tvfg.edges[*edge_id as usize];
+        if edge.asset != lane {
+            continue;
+        }
+        let signed = alloy_primitives::I256::try_from(edge.amount).expect("amount fits i256");
+        if edge.from == provider {
+            delta -= signed;
+        }
+        if edge.to == provider {
+            delta += signed;
+        }
+    }
+    !delta.is_negative()
+}
+
 fn actor_candidates(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<Address> {
     let mut candidates: BTreeSet<Address> = BTreeSet::new();
     for edge_id in edge_ids {
@@ -345,13 +607,11 @@ fn connected_components(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<BTreeSe
 
 fn global_connected_components(tvfg: &TVFG) -> Vec<BTreeSet<EdgeId>> {
     let mut adjacency: BTreeMap<EdgeId, BTreeSet<EdgeId>> = BTreeMap::new();
-    let mut by_participant: BTreeMap<NodeId, BTreeSet<EdgeId>> = BTreeMap::new();
     let mut by_participant_lane: BTreeMap<(NodeId, LaneId), BTreeSet<EdgeId>> = BTreeMap::new();
 
     for edge in &tvfg.edges {
         adjacency.entry(edge.id).or_default();
         for node in [edge.from, edge.to] {
-            by_participant.entry(node).or_default().insert(edge.id);
             by_participant_lane
                 .entry((node, edge.asset))
                 .or_default()
@@ -359,7 +619,7 @@ fn global_connected_components(tvfg: &TVFG) -> Vec<BTreeSet<EdgeId>> {
         }
     }
 
-    for peers in by_participant.values().chain(by_participant_lane.values()) {
+    for peers in by_participant_lane.values() {
         for edge_id in peers {
             adjacency
                 .entry(*edge_id)
