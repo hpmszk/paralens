@@ -4,9 +4,7 @@ use crate::l3_structure::{FlowScope, RefusalReason, StructuralPrimitiveKind};
 use crate::l4_meaning::detector::{
     edges_available, has_origin_uncertain, provenance, Detector, DetectorCtx, DetectorOutput,
 };
-use crate::l4_meaning::detectors::{
-    classify_actor_edges, counterparties_for_primitive, primitives_in_scope,
-};
+use crate::l4_meaning::detectors::{counterparties_for_primitive, primitives_in_scope};
 use crate::l4_meaning::motif::{
     ClaimConfidence, CoverageClaim, CoverageClaimKind, DetectorId, Motif, MotifKind, MotifStatus,
     ResidualReason,
@@ -62,31 +60,46 @@ impl Detector for StructuralRoundTripDetector {
                 continue;
             }
 
-            let (input_edges, output_edges) = classify_actor_edges(ctx.tvfg, primitive);
+            let Some((borrow_edge, repay_edge)) = round_trip_boundary_edges(primitive) else {
+                continue;
+            };
+            let registry_evidence = flash_loan_registry_evidence(ctx, borrow_edge);
+            let (kind, status) = if registry_evidence.is_empty() {
+                (
+                    MotifKind::StructuralRoundTrip,
+                    MotifStatus::StructurallyClosed,
+                )
+            } else {
+                (MotifKind::FlashLoan, MotifStatus::Proven)
+            };
             motifs.push(Motif {
                 id: next_id,
-                kind: MotifKind::StructuralRoundTrip,
-                status: MotifStatus::StructurallyClosed,
+                kind,
+                status,
                 confidence: ClaimConfidence::High,
                 scope_id: scope.id,
                 actor: primitive.actor,
                 counterparties: counterparties_for_primitive(ctx.tvfg, primitive),
-                input_edges,
-                output_edges,
+                input_edges: vec![borrow_edge],
+                output_edges: vec![repay_edge],
                 fee_edges: Vec::new(),
-                envelope_shared_edges: Vec::new(),
+                envelope_shared_edges: vec![borrow_edge, repay_edge],
                 residual_edges: Vec::new(),
                 non_value_events: Vec::new(),
                 structural_primitives: vec![primitive.id],
-                registry_evidence: Vec::new(),
+                registry_evidence,
                 evidence: primitive.evidence.clone(),
                 provenance: provenance(ctx, self),
                 refusal_reasons: Vec::new(),
             });
-            coverage_claims.extend(primitive.ordered_edges.iter().map(|edge_id| CoverageClaim {
-                edge_id: *edge_id,
-                kind: CoverageClaimKind::Exclusive,
-                motif_id: next_id,
+            coverage_claims.extend([borrow_edge, repay_edge].into_iter().map(|edge_id| {
+                CoverageClaim {
+                    edge_id,
+                    kind: CoverageClaimKind::EnvelopeShared {
+                        parent_motif_id: next_id,
+                    },
+                    motif_id: next_id,
+                }
             }));
             next_id = next_id.saturating_add(1);
         }
@@ -96,6 +109,43 @@ impl Detector for StructuralRoundTripDetector {
             coverage_claims,
         }
     }
+}
+
+fn round_trip_boundary_edges(
+    primitive: &crate::l3_structure::StructuralPrimitive,
+) -> Option<(crate::l2_ledger::tvfg::EdgeId, crate::l2_ledger::tvfg::EdgeId)> {
+    Some((
+        *primitive.ordered_edges.first()?,
+        *primitive.ordered_edges.last()?,
+    ))
+}
+
+fn flash_loan_registry_evidence(
+    ctx: &DetectorCtx<'_>,
+    borrow_edge_id: crate::l2_ledger::tvfg::EdgeId,
+) -> Vec<crate::registry::RegistryEvidenceRef> {
+    let Some(borrow_edge) = ctx.tvfg.edges.get(borrow_edge_id as usize) else {
+        return Vec::new();
+    };
+    let Some(provider) = ctx
+        .tvfg
+        .nodes
+        .get(&borrow_edge.from)
+        .map(|node| node.address)
+    else {
+        return Vec::new();
+    };
+
+    let mut evidence = Vec::new();
+    for log in ctx.logs.iter().filter(|log| log.address == provider) {
+        evidence.extend(
+            ctx.registry_resolver
+                .resolve_event(ctx.chain_id, log, ctx.block_number),
+        );
+    }
+    evidence.sort();
+    evidence.dedup();
+    evidence
 }
 
 fn refused_motif(

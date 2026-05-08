@@ -82,6 +82,8 @@ pub enum MotifKind {
     CyclicArbitrage,
     /// A structurally closed borrow/repay envelope.
     StructuralRoundTrip,
+    /// A registry-proven flash-loan borrow/repay envelope.
+    FlashLoan,
     /// A transaction-level reverted execution marker.
     TransactionReverted,
 }
