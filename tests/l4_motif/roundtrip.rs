@@ -36,9 +36,11 @@ fn round_trip_envelope_becomes_structural_round_trip() {
         .find(|motif| motif.kind == MotifKind::StructuralRoundTrip)
         .expect("roundtrip motif exists");
     assert_eq!(roundtrip.status, MotifStatus::StructurallyClosed);
-    assert_eq!(roundtrip.input_edges, vec![2]);
-    assert_eq!(roundtrip.output_edges, vec![0]);
-    assert_eq!(l4.edge_coverage[&0].exclusive.len(), 3);
+    assert_eq!(roundtrip.input_edges, vec![0]);
+    assert_eq!(roundtrip.output_edges, vec![2]);
+    assert_eq!(roundtrip.envelope_shared_edges, vec![0, 2]);
+    assert_eq!(l4.edge_coverage[&0].exclusive.len(), 1);
+    assert_eq!(l4.edge_coverage[&0].envelope_shared.len(), 2);
     assert!(!l4.edge_coverage[&0]
         .typed_residual
         .values()
