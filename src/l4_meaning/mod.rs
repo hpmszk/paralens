@@ -152,10 +152,10 @@ fn structural_detectors() -> Vec<Box<dyn Detector>> {
     vec![
         Box::new(TransactionRevertedDetector),
         Box::new(CyclicArbitrageDetector),
+        Box::new(StructuralRoundTripDetector),
         Box::new(StructuralSplitExchangeDetector),
         Box::new(StructuralMultiHopExchangeDetector),
         Box::new(StructuralExchangeDetector),
-        Box::new(StructuralRoundTripDetector),
         Box::new(LinearTransferDetector),
     ]
 }
