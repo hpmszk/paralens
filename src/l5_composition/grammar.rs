@@ -1,0 +1,480 @@
+//! Deterministic ordered L5 grammar.
+//!
+//! Rules in this module are evaluated in a fixed priority order. The first
+//! matching rule emits the transaction intent; later rules are not considered.
+//! All motif iteration is sorted by `(scope_id, id)` before matching.
+
+use std::collections::BTreeMap;
+
+use alloy_primitives::Address;
+
+use crate::l1_evidence::Evidence;
+use crate::l3_structure::{AttributionContext, AuthorityStatus, ScopeId};
+use crate::l4_meaning::{
+    ClaimConfidence, Motif, MotifId, MotifKind, MotifStatus, SemanticScope, SemanticScopeKind,
+};
+
+use super::intent::{Intent, IntentKind, IntentProvenance, IntentStatus};
+
+const ROOT_SCOPE_ID: ScopeId = 0;
+const GRAMMAR_VERSION: u32 = 1;
+
+/// Compose the primary transaction-level intent with the L5 v1 grammar.
+#[must_use]
+pub fn compose_primary_intent(
+    motifs: &[Motif],
+    semantic_scopes: &BTreeMap<ScopeId, Vec<SemanticScope>>,
+    _evidence: &Evidence,
+    attribution: &AttributionContext,
+    classifier_version: u32,
+) -> Intent {
+    let mut sorted_motifs: Vec<&Motif> = motifs.iter().collect();
+    sorted_motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
+
+    let ctx = GrammarCtx {
+        motifs: sorted_motifs,
+        semantic_scopes,
+        attribution,
+        classifier_version,
+    };
+
+    rule_transaction_reverted(&ctx)
+        .or_else(|| rule_multi_user_operation_unsupported(&ctx))
+        .or_else(|| rule_native_wrap_only(&ctx))
+        .or_else(|| rule_native_unwrap_only(&ctx))
+        .or_else(|| rule_simple_transfer(&ctx))
+        .or_else(|| rule_batch_transfer(&ctx))
+        .or_else(|| rule_swap(&ctx))
+        .or_else(|| rule_aggregated_swap(&ctx))
+        .or_else(|| rule_structural_exchange_only(&ctx))
+        .or_else(|| rule_cyclic_exchange(&ctx))
+        .or_else(|| rule_arbitrage(&ctx))
+        .or_else(|| {
+            rule_single_value_motif(
+                &ctx,
+                MotifKind::LiquidityAdd,
+                IntentKind::LiquidityProvision,
+            )
+        })
+        .or_else(|| {
+            rule_single_value_motif(
+                &ctx,
+                MotifKind::LiquidityRemove,
+                IntentKind::LiquidityRemoval,
+            )
+        })
+        .or_else(|| {
+            rule_single_value_motif(&ctx, MotifKind::LendingDeposit, IntentKind::LendingDeposit)
+        })
+        .or_else(|| {
+            rule_single_value_motif(
+                &ctx,
+                MotifKind::LendingWithdraw,
+                IntentKind::LendingWithdraw,
+            )
+        })
+        .or_else(|| rule_single_value_motif(&ctx, MotifKind::Borrow, IntentKind::Borrow))
+        .or_else(|| rule_single_value_motif(&ctx, MotifKind::Repay, IntentKind::Repay))
+        .or_else(|| rule_single_value_motif(&ctx, MotifKind::Liquidate, IntentKind::Liquidation))
+        .or_else(|| rule_leveraged_position_open(&ctx))
+        .or_else(|| rule_leveraged_position_close(&ctx))
+        .or_else(|| {
+            rule_single_value_motif(
+                &ctx,
+                MotifKind::BridgeDepositLocal,
+                IntentKind::BridgeOutLocal,
+            )
+        })
+        .or_else(|| {
+            rule_single_value_motif(
+                &ctx,
+                MotifKind::BridgeWithdrawLocal,
+                IntentKind::BridgeInLocal,
+            )
+        })
+        .or_else(|| {
+            rule_single_value_motif(
+                &ctx,
+                MotifKind::NftPaymentCandidate,
+                IntentKind::NftPurchase,
+            )
+        })
+        .or_else(|| rule_single_value_motif(&ctx, MotifKind::NftSale, IntentKind::NftSale))
+        .or_else(|| rule_batch(&ctx))
+        .or_else(|| rule_approval_only(&ctx))
+        .or_else(|| rule_approval_and_action(&ctx))
+        .unwrap_or_else(|| rule_unknown_complex_flow(&ctx))
+}
+
+struct GrammarCtx<'a> {
+    motifs: Vec<&'a Motif>,
+    semantic_scopes: &'a BTreeMap<ScopeId, Vec<SemanticScope>>,
+    attribution: &'a AttributionContext,
+    classifier_version: u32,
+}
+
+impl GrammarCtx<'_> {
+    fn motifs_of_kind(&self, kind: MotifKind) -> Vec<&Motif> {
+        self.motifs
+            .iter()
+            .copied()
+            .filter(|motif| motif.kind == kind)
+            .collect()
+    }
+
+    fn approval_motifs(&self) -> Vec<&Motif> {
+        self.motifs
+            .iter()
+            .copied()
+            .filter(|motif| is_approval_kind(motif.kind))
+            .collect()
+    }
+
+    fn value_motifs(&self) -> Vec<&Motif> {
+        self.motifs
+            .iter()
+            .copied()
+            .filter(|motif| is_value_kind(motif.kind))
+            .collect()
+    }
+
+    fn other_value_motifs(&self, kind: MotifKind) -> Vec<&Motif> {
+        self.value_motifs()
+            .into_iter()
+            .filter(|motif| motif.kind != kind)
+            .collect()
+    }
+
+    fn build_intent(
+        &self,
+        kind: IntentKind,
+        primary: Vec<&Motif>,
+        secondary: Vec<&Motif>,
+        status_override: Option<IntentStatus>,
+    ) -> Intent {
+        let status = status_override.unwrap_or_else(|| status_from_primary(&primary));
+        let primary_motifs = motif_ids(primary.iter().copied());
+        let secondary_motifs = motif_ids(secondary.into_iter());
+        let actor = resolve_actor(self, &primary);
+
+        Intent {
+            id: 0,
+            kind,
+            status,
+            confidence: confidence_for_status(status),
+            primary_motifs,
+            secondary_motifs,
+            actor,
+            scope_id: ROOT_SCOPE_ID,
+            provenance: IntentProvenance {
+                grammar_version: GRAMMAR_VERSION,
+                classifier_version: self.classifier_version,
+            },
+        }
+    }
+}
+
+fn rule_transaction_reverted(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let reverted = ctx.motifs_of_kind(MotifKind::TransactionReverted);
+    if reverted.is_empty() {
+        return None;
+    }
+    Some(ctx.build_intent(
+        IntentKind::TransactionReverted,
+        reverted,
+        Vec::new(),
+        Some(IntentStatus::Proven),
+    ))
+}
+
+fn rule_multi_user_operation_unsupported(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let semantic_unsupported = ctx
+        .semantic_scopes
+        .values()
+        .flatten()
+        .any(|scope| matches!(scope.kind, SemanticScopeKind::MultiUserOperationUnsupported));
+    if ctx.attribution.authority_status != AuthorityStatus::MultipleUserOperationsUnsupported
+        && !semantic_unsupported
+    {
+        return None;
+    }
+
+    Some(ctx.build_intent(
+        IntentKind::Batch,
+        ctx.value_motifs(),
+        ctx.approval_motifs(),
+        Some(IntentStatus::Unsupported),
+    ))
+}
+
+fn rule_approval_only(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let approvals = ctx.approval_motifs();
+    if approvals.is_empty() || !ctx.value_motifs().is_empty() {
+        return None;
+    }
+    Some(ctx.build_intent(IntentKind::ApprovalOnly, approvals, Vec::new(), None))
+}
+
+fn rule_approval_and_action(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let approvals = ctx.approval_motifs();
+    let values = ctx.value_motifs();
+    if approvals.is_empty() || values.is_empty() {
+        return None;
+    }
+    Some(ctx.build_intent(IntentKind::ApprovalAndAction, values, approvals, None))
+}
+
+fn rule_native_wrap_only(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let wraps = ctx.motifs_of_kind(MotifKind::IdentityWrap);
+    if wraps.len() == 1 && ctx.other_value_motifs(MotifKind::IdentityWrap).is_empty() {
+        return Some(ctx.build_intent(IntentKind::NativeWrapOnly, wraps, Vec::new(), None));
+    }
+    None
+}
+
+fn rule_native_unwrap_only(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let unwraps = ctx.motifs_of_kind(MotifKind::IdentityUnwrap);
+    if unwraps.len() == 1 && ctx.other_value_motifs(MotifKind::IdentityUnwrap).is_empty() {
+        return Some(ctx.build_intent(IntentKind::NativeUnwrapOnly, unwraps, Vec::new(), None));
+    }
+    None
+}
+
+fn rule_simple_transfer(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let transfers = ctx.motifs_of_kind(MotifKind::LinearTransfer);
+    if transfers.len() == 1 && ctx.other_value_motifs(MotifKind::LinearTransfer).is_empty() {
+        return Some(ctx.build_intent(IntentKind::SimpleTransfer, transfers, Vec::new(), None));
+    }
+    None
+}
+
+fn rule_batch_transfer(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let transfers = ctx.motifs_of_kind(MotifKind::LinearTransfer);
+    if transfers.len() >= 2 && ctx.other_value_motifs(MotifKind::LinearTransfer).is_empty() {
+        return Some(ctx.build_intent(IntentKind::BatchTransfer, transfers, Vec::new(), None));
+    }
+    None
+}
+
+fn rule_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let protocol_swaps = ctx.motifs_of_kind(MotifKind::ProtocolSwap);
+    let structural_swaps = ctx.motifs_of_kind(MotifKind::StructuralExchange);
+    if protocol_swaps.len() == 1 && structural_swaps.is_empty() && ctx.value_motifs().len() == 1 {
+        return Some(ctx.build_intent(IntentKind::Swap, protocol_swaps, Vec::new(), None));
+    }
+    if structural_swaps.len() == 1 && protocol_swaps.is_empty() && ctx.value_motifs().len() == 1 {
+        return Some(ctx.build_intent(IntentKind::Swap, structural_swaps, Vec::new(), None));
+    }
+    None
+}
+
+fn rule_aggregated_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    for kind in [
+        MotifKind::ProtocolSplitSwap,
+        MotifKind::ProtocolMultiHopExchange,
+        MotifKind::StructuralSplitExchange,
+        MotifKind::StructuralMultiHopExchange,
+    ] {
+        let motifs = ctx.motifs_of_kind(kind);
+        if motifs.len() == 1 && ctx.value_motifs().len() == 1 {
+            return Some(ctx.build_intent(IntentKind::AggregatedSwap, motifs, Vec::new(), None));
+        }
+    }
+    None
+}
+
+fn rule_structural_exchange_only(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let exchanges = ctx.motifs_of_kind(MotifKind::StructuralExchange);
+    if exchanges.len() == 1 && ctx.value_motifs().len() == 1 {
+        return Some(ctx.build_intent(
+            IntentKind::StructuralExchangeOnly,
+            exchanges,
+            Vec::new(),
+            None,
+        ));
+    }
+    None
+}
+
+fn rule_cyclic_exchange(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let cycles = ctx.motifs_of_kind(MotifKind::CyclicExchange);
+    if cycles.len() == 1 {
+        return Some(ctx.build_intent(IntentKind::CyclicExchange, cycles, Vec::new(), None));
+    }
+    None
+}
+
+fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let flash_loans = ctx.motifs_of_kind(MotifKind::FlashLoan);
+    let cyclic_arbs = ctx.motifs_of_kind(MotifKind::CyclicArbitrage);
+    let primary = if !flash_loans.is_empty() {
+        vec![flash_loans[0]]
+    } else if !cyclic_arbs.is_empty() {
+        vec![cyclic_arbs[0]]
+    } else {
+        return None;
+    };
+    let primary_id = primary[0].id;
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| motif.id != primary_id)
+        .collect();
+    Some(ctx.build_intent(IntentKind::Arbitrage, primary, secondary, None))
+}
+
+fn rule_single_value_motif(
+    ctx: &GrammarCtx<'_>,
+    motif_kind: MotifKind,
+    intent_kind: IntentKind,
+) -> Option<Intent> {
+    let motifs = ctx.motifs_of_kind(motif_kind);
+    if motifs.len() == 1 && ctx.value_motifs().len() == 1 {
+        return Some(ctx.build_intent(intent_kind, motifs, Vec::new(), None));
+    }
+    None
+}
+
+fn rule_leveraged_position_open(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let borrow = ctx.motifs_of_kind(MotifKind::Borrow).into_iter().next()?;
+    let deposit = ctx
+        .motifs_of_kind(MotifKind::LendingDeposit)
+        .into_iter()
+        .find(|motif| same_actor(borrow, motif))?;
+    let primary = sorted_motifs(vec![borrow, deposit]);
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
+    let secondary = ctx
+        .value_motifs()
+        .into_iter()
+        .filter(|motif| {
+            !primary_ids.contains(&motif.id)
+                && matches!(
+                    motif.kind,
+                    MotifKind::ProtocolSwap
+                        | MotifKind::StructuralExchange
+                        | MotifKind::ProtocolSplitSwap
+                        | MotifKind::ProtocolMultiHopExchange
+                        | MotifKind::StructuralSplitExchange
+                        | MotifKind::StructuralMultiHopExchange
+                )
+        })
+        .collect();
+    Some(ctx.build_intent(IntentKind::LeveragedPositionOpen, primary, secondary, None))
+}
+
+fn rule_leveraged_position_close(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let repay = ctx.motifs_of_kind(MotifKind::Repay).into_iter().next()?;
+    let withdraw = ctx
+        .motifs_of_kind(MotifKind::LendingWithdraw)
+        .into_iter()
+        .find(|motif| same_actor(repay, motif))?;
+    Some(ctx.build_intent(
+        IntentKind::LeveragedPositionClose,
+        sorted_motifs(vec![repay, withdraw]),
+        Vec::new(),
+        None,
+    ))
+}
+
+fn rule_batch(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let values = ctx.value_motifs();
+    if values.len() <= 1 {
+        return None;
+    }
+    Some(ctx.build_intent(IntentKind::Batch, values, ctx.approval_motifs(), None))
+}
+
+fn rule_unknown_complex_flow(ctx: &GrammarCtx<'_>) -> Intent {
+    ctx.build_intent(
+        IntentKind::UnknownComplexFlow,
+        ctx.value_motifs(),
+        ctx.approval_motifs(),
+        Some(IntentStatus::UnknownComplex),
+    )
+}
+
+fn is_approval_kind(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::ApprovalGrant
+            | MotifKind::ApprovalRevoke
+            | MotifKind::ApprovalForAllGrant
+            | MotifKind::Permit
+    )
+}
+
+fn is_value_kind(kind: MotifKind) -> bool {
+    !is_approval_kind(kind) && kind != MotifKind::TransactionReverted
+}
+
+fn status_from_primary(primary: &[&Motif]) -> IntentStatus {
+    if primary
+        .iter()
+        .any(|motif| motif.status == MotifStatus::Refused)
+    {
+        return IntentStatus::Refused;
+    }
+    if !primary.is_empty()
+        && primary
+            .iter()
+            .all(|motif| motif.status == MotifStatus::Proven)
+    {
+        return IntentStatus::Proven;
+    }
+    IntentStatus::PartiallyProven
+}
+
+fn confidence_for_status(status: IntentStatus) -> ClaimConfidence {
+    match status {
+        IntentStatus::Proven => ClaimConfidence::High,
+        IntentStatus::PartiallyProven => ClaimConfidence::Medium,
+        IntentStatus::Refused | IntentStatus::Unsupported | IntentStatus::UnknownComplex => {
+            ClaimConfidence::Low
+        }
+    }
+}
+
+fn resolve_actor(ctx: &GrammarCtx<'_>, primary: &[&Motif]) -> Option<Address> {
+    root_single_user_operation_sender(ctx)
+        .or_else(|| {
+            primary
+                .iter()
+                .filter_map(|motif| motif.actor.map(|actor| (motif.id, actor)))
+                .min_by_key(|(id, _)| *id)
+                .map(|(_, actor)| actor)
+        })
+        .or(ctx.attribution.authority_subject)
+        .or(ctx.attribution.account_sender)
+        .or(Some(ctx.attribution.tx_signer))
+}
+
+fn root_single_user_operation_sender(ctx: &GrammarCtx<'_>) -> Option<Address> {
+    ctx.semantic_scopes
+        .get(&ROOT_SCOPE_ID)?
+        .iter()
+        .find_map(|scope| match scope.kind {
+            SemanticScopeKind::SingleUserOperation { sender, .. } => Some(sender),
+            _ => None,
+        })
+}
+
+fn motif_ids<'a>(motifs: impl Iterator<Item = &'a Motif>) -> Vec<MotifId> {
+    let mut ids: Vec<_> = motifs.map(|motif| motif.id).collect();
+    ids.sort();
+    ids.dedup();
+    ids
+}
+
+fn sorted_motifs(mut motifs: Vec<&Motif>) -> Vec<&Motif> {
+    motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
+    motifs.dedup_by_key(|motif| motif.id);
+    motifs
+}
+
+fn same_actor(left: &Motif, right: &Motif) -> bool {
+    match (left.actor, right.actor) {
+        (Some(left), Some(right)) => left == right,
+        _ => true,
+    }
+}
