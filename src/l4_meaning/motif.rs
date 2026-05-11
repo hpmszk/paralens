@@ -16,7 +16,9 @@ pub type MotifId = u32;
 pub type DetectorId = u32;
 
 /// Evidence confidence for an L4 claim.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum ClaimConfidence {
     /// Claim is closed by registry-grade evidence or a declared structural invariant.
     High,
