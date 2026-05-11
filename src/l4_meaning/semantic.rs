@@ -1,0 +1,639 @@
+//! Registry-backed L4 semantic annotation and motif enrichment.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use alloy_primitives::Address;
+
+use crate::l1_evidence::{Evidence, EvidenceRef};
+use crate::l2_ledger::tvfg::{EdgeId, TVFG};
+use crate::l3_structure::{L3Structure, ScopeId};
+use crate::l4_meaning::motif::{
+    ClaimConfidence, Motif, MotifId, MotifKind, MotifProvenance, MotifStatus,
+};
+use crate::reconstruction::Movement;
+use crate::registry::{
+    ContractRole, EventSemantic, RegistryConfidence, RegistryConflict, RegistryEvidenceRef,
+    RegistryResolver, SelectorSemantic,
+};
+
+/// Registry-backed semantic annotations over L1/L2/L3 targets.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SemanticAnnotations {
+    pub contracts: BTreeMap<Address, Vec<RegistryEvidenceRef>>,
+    pub events: BTreeMap<u32, Vec<RegistryEvidenceRef>>,
+    pub frames: BTreeMap<usize, Vec<RegistryEvidenceRef>>,
+    pub assets: BTreeMap<EdgeId, Vec<RegistryEvidenceRef>>,
+    pub edges: BTreeMap<EdgeId, Vec<RegistryEvidenceRef>>,
+    pub conflicts: Vec<RegistryConflict>,
+}
+
+/// Registry-backed semantic scope attached to an L3 structural scope.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SemanticScope {
+    pub scope_id: ScopeId,
+    pub kind: SemanticScopeKind,
+    pub registry_evidence: Vec<RegistryEvidenceRef>,
+    pub evidence: Vec<EvidenceRef>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SemanticScopeKind {
+    SingleUserOperation {
+        sender: Address,
+        paymaster: Option<Address>,
+    },
+    MultiUserOperationUnsupported,
+    RouterCall {
+        router: Address,
+    },
+    MulticallItem {
+        aggregator: Address,
+        item_index: u32,
+    },
+    ProtocolEventGroup {
+        protocol: String,
+        action_event_log: u32,
+    },
+    FlashLoanEnvelopeCandidate {
+        provider: Address,
+    },
+    BridgeLocal {
+        bridge: Address,
+    },
+}
+
+/// Build semantic annotations from concrete evidence. Empty evidence means
+/// structural-only backcompat mode.
+#[must_use]
+pub fn build_semantic_annotations(
+    evidence: Option<&Evidence>,
+    tvfg: &TVFG,
+    resolver: &dyn RegistryResolver,
+    chain_id: u64,
+    block_number: u64,
+) -> SemanticAnnotations {
+    let mut annotations = SemanticAnnotations::default();
+
+    for node in tvfg.nodes.values() {
+        let evidence_refs = resolver.resolve_contract(chain_id, node.address, block_number);
+        if !evidence_refs.is_empty() {
+            annotations.contracts.insert(node.address, evidence_refs);
+        }
+    }
+
+    let Some(evidence) = evidence else {
+        return annotations;
+    };
+
+    for frame in &evidence.frames {
+        if let Some(target) = frame.to {
+            let contract_evidence = resolver.resolve_contract(chain_id, target, block_number);
+            if !contract_evidence.is_empty() {
+                annotations
+                    .contracts
+                    .entry(target)
+                    .or_default()
+                    .extend(contract_evidence);
+                annotations
+                    .contracts
+                    .get_mut(&target)
+                    .expect("inserted")
+                    .sort();
+                annotations
+                    .contracts
+                    .get_mut(&target)
+                    .expect("inserted")
+                    .dedup();
+            }
+        }
+        let selector_evidence = resolver.resolve_selector(chain_id, frame, block_number);
+        if !selector_evidence.is_empty() {
+            annotations
+                .frames
+                .insert(frame.frame_index, selector_evidence);
+        }
+    }
+
+    for log in &evidence.logs {
+        let contract_evidence = resolver.resolve_contract(chain_id, log.address, block_number);
+        if !contract_evidence.is_empty() {
+            annotations
+                .contracts
+                .entry(log.address)
+                .or_default()
+                .extend(contract_evidence);
+            annotations
+                .contracts
+                .get_mut(&log.address)
+                .expect("inserted")
+                .sort();
+            annotations
+                .contracts
+                .get_mut(&log.address)
+                .expect("inserted")
+                .dedup();
+        }
+        let event_evidence = resolver.resolve_event(chain_id, log, block_number);
+        if !event_evidence.is_empty() {
+            annotations.events.insert(log.log_index, event_evidence);
+        }
+    }
+
+    let movements_by_id: BTreeMap<u64, &Movement> = evidence
+        .movements
+        .economic
+        .iter()
+        .map(|movement| (movement.movement_id, movement))
+        .collect();
+
+    for edge in &tvfg.edges {
+        let mut refs = Vec::new();
+        if let Some(log_index) = edge.provenance.log_index {
+            refs.extend(
+                annotations
+                    .events
+                    .get(&log_index)
+                    .into_iter()
+                    .flatten()
+                    .cloned(),
+            );
+        }
+        if let Some(frame_index) = edge.provenance.frame_index {
+            refs.extend(
+                annotations
+                    .frames
+                    .get(&frame_index)
+                    .into_iter()
+                    .flatten()
+                    .cloned(),
+            );
+        }
+        if let Some(movement) = movements_by_id.get(&edge.provenance.movement_id) {
+            let asset_refs = resolver.resolve_asset(chain_id, movement.asset, block_number);
+            if !asset_refs.is_empty() {
+                annotations.assets.insert(edge.id, asset_refs.clone());
+                refs.extend(asset_refs);
+            }
+        }
+        refs.sort();
+        refs.dedup();
+        if !refs.is_empty() {
+            annotations.edges.insert(edge.id, refs);
+        }
+    }
+
+    annotations
+}
+
+/// Build semantic scopes from resolved annotations.
+#[must_use]
+pub fn build_semantic_scopes(
+    evidence: Option<&Evidence>,
+    tvfg: &TVFG,
+    structure: &L3Structure,
+    annotations: &SemanticAnnotations,
+    resolver: &dyn RegistryResolver,
+) -> BTreeMap<ScopeId, Vec<SemanticScope>> {
+    let mut by_scope: BTreeMap<ScopeId, Vec<SemanticScope>> = BTreeMap::new();
+    let Some(evidence) = evidence else {
+        return by_scope;
+    };
+
+    for frame in &evidence.frames {
+        let Some(target) = frame.to else {
+            continue;
+        };
+        let Some(refs) = annotations.frames.get(&frame.frame_index) else {
+            continue;
+        };
+        let is_router = annotations
+            .contracts
+            .get(&target)
+            .into_iter()
+            .flatten()
+            .any(|reference| resolver.contract_role(reference) == Some(ContractRole::Router));
+        let selector_semantics: BTreeSet<_> = refs
+            .iter()
+            .filter_map(|reference| resolver.selector_semantic(reference))
+            .collect();
+        let scope_id = scope_for_frame(structure, tvfg, frame.frame_index);
+        if is_router
+            || selector_semantics.contains(&SelectorSemantic::Swap)
+            || selector_semantics.contains(&SelectorSemantic::UniversalRouterExecute)
+        {
+            by_scope.entry(scope_id).or_default().push(SemanticScope {
+                scope_id,
+                kind: SemanticScopeKind::RouterCall { router: target },
+                registry_evidence: refs.clone(),
+                evidence: vec![EvidenceRef::Frame(frame.frame_index)],
+            });
+        } else if selector_semantics.contains(&SelectorSemantic::Multicall) {
+            by_scope.entry(scope_id).or_default().push(SemanticScope {
+                scope_id,
+                kind: SemanticScopeKind::MulticallItem {
+                    aggregator: target,
+                    item_index: 0,
+                },
+                registry_evidence: refs.clone(),
+                evidence: vec![EvidenceRef::Frame(frame.frame_index)],
+            });
+        }
+    }
+
+    for log in &evidence.logs {
+        let Some(refs) = annotations.events.get(&log.log_index) else {
+            continue;
+        };
+        let scope_id = scope_for_log(structure, tvfg, log.log_index);
+        for reference in refs {
+            let Some(semantic) = resolver.event_semantic(reference) else {
+                continue;
+            };
+            let evidence_refs = vec![
+                EvidenceRef::Log(log.log_index),
+                EvidenceRef::Frame(log.frame_index),
+            ];
+            match semantic {
+                EventSemantic::UserOperation => {
+                    let Some(sender) = log.topics.get(2).map(topic_address) else {
+                        continue;
+                    };
+                    let paymaster = log
+                        .topics
+                        .get(3)
+                        .map(topic_address)
+                        .filter(|address| !address.is_zero());
+                    by_scope.entry(scope_id).or_default().push(SemanticScope {
+                        scope_id,
+                        kind: SemanticScopeKind::SingleUserOperation { sender, paymaster },
+                        registry_evidence: vec![reference.clone()],
+                        evidence: evidence_refs,
+                    });
+                }
+                EventSemantic::FlashLoan => {
+                    by_scope.entry(scope_id).or_default().push(SemanticScope {
+                        scope_id,
+                        kind: SemanticScopeKind::FlashLoanEnvelopeCandidate {
+                            provider: log.address,
+                        },
+                        registry_evidence: vec![reference.clone()],
+                        evidence: evidence_refs,
+                    });
+                }
+                EventSemantic::BridgeDepositLocal | EventSemantic::BridgeWithdrawLocal => {
+                    by_scope.entry(scope_id).or_default().push(SemanticScope {
+                        scope_id,
+                        kind: SemanticScopeKind::BridgeLocal {
+                            bridge: log.address,
+                        },
+                        registry_evidence: vec![reference.clone()],
+                        evidence: evidence_refs,
+                    });
+                }
+                EventSemantic::Swap
+                | EventSemantic::Deposit
+                | EventSemantic::Withdraw
+                | EventSemantic::Borrow
+                | EventSemantic::Repay
+                | EventSemantic::Liquidation
+                | EventSemantic::AddLiquidity
+                | EventSemantic::RemoveLiquidity
+                | EventSemantic::NftSale => {
+                    if let Some(protocol) = resolver.protocol(reference) {
+                        by_scope.entry(scope_id).or_default().push(SemanticScope {
+                            scope_id,
+                            kind: SemanticScopeKind::ProtocolEventGroup {
+                                protocol,
+                                action_event_log: log.log_index,
+                            },
+                            registry_evidence: vec![reference.clone()],
+                            evidence: evidence_refs,
+                        });
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    for scopes in by_scope.values_mut() {
+        scopes.sort_by_key(|scope| (scope.scope_id, format!("{:?}", scope.kind)));
+        scopes.dedup();
+    }
+    by_scope
+}
+
+/// Upgrade structural motifs when registry evidence closes a protocol predicate.
+pub fn apply_semantic_upgrades(
+    motifs: &mut [Motif],
+    structure: &L3Structure,
+    annotations: &SemanticAnnotations,
+    resolver: &dyn RegistryResolver,
+) {
+    for motif in motifs {
+        let event_refs = motif_event_refs(motif, structure, annotations);
+        match motif.kind {
+            MotifKind::StructuralExchange => {
+                if has_high_event_semantic(&event_refs, resolver, EventSemantic::Swap) {
+                    motif.kind = MotifKind::ProtocolSwap;
+                    motif.status = MotifStatus::Proven;
+                    motif.registry_evidence = event_refs;
+                }
+            }
+            MotifKind::StructuralSplitExchange => {
+                if has_high_event_semantic(&event_refs, resolver, EventSemantic::Swap) {
+                    motif.kind = MotifKind::ProtocolSplitSwap;
+                    motif.status = MotifStatus::Proven;
+                    motif.registry_evidence = event_refs;
+                }
+            }
+            MotifKind::StructuralMultiHopExchange => {
+                if has_high_event_semantic(&event_refs, resolver, EventSemantic::Swap) {
+                    motif.kind = MotifKind::ProtocolMultiHopExchange;
+                    motif.status = MotifStatus::Proven;
+                    motif.registry_evidence = event_refs;
+                }
+            }
+            MotifKind::StructuralRoundTrip => {
+                if has_high_event_semantic(&event_refs, resolver, EventSemantic::FlashLoan) {
+                    motif.kind = MotifKind::FlashLoan;
+                    motif.status = MotifStatus::Proven;
+                    motif.registry_evidence = event_refs;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Emit registry-backed non-structural motifs for semantic logs/selectors.
+#[must_use]
+pub fn semantic_motifs(
+    evidence: Option<&Evidence>,
+    structure: &L3Structure,
+    tvfg: &TVFG,
+    annotations: &SemanticAnnotations,
+    resolver: &dyn RegistryResolver,
+    registry_snapshot_id: &str,
+    motif_id_base: MotifId,
+) -> Vec<Motif> {
+    let Some(evidence) = evidence else {
+        return Vec::new();
+    };
+    let mut motifs = Vec::new();
+    let mut next_id = motif_id_base;
+
+    for log in &evidence.logs {
+        let Some(refs) = annotations.events.get(&log.log_index) else {
+            continue;
+        };
+        let Some((kind, refs, status, confidence)) = event_motif_kind(log, refs, resolver) else {
+            continue;
+        };
+        motifs.push(Motif {
+            id: next_id,
+            kind,
+            status,
+            confidence,
+            scope_id: scope_for_log(structure, tvfg, log.log_index),
+            actor: None,
+            counterparties: Vec::new(),
+            input_edges: Vec::new(),
+            output_edges: Vec::new(),
+            fee_edges: Vec::new(),
+            envelope_shared_edges: Vec::new(),
+            residual_edges: Vec::new(),
+            non_value_events: evidence
+                .non_value_events
+                .iter()
+                .filter(|event| event.log_index == log.log_index)
+                .map(|event| event.id)
+                .collect(),
+            structural_primitives: Vec::new(),
+            registry_evidence: refs,
+            evidence: vec![
+                EvidenceRef::Log(log.log_index),
+                EvidenceRef::Frame(log.frame_index),
+            ],
+            provenance: MotifProvenance {
+                registry_snapshot_id: registry_snapshot_id.to_string(),
+                detector_version: 1,
+                detector_id: 10_000,
+            },
+            refusal_reasons: Vec::new(),
+        });
+        next_id = next_id.saturating_add(1);
+    }
+
+    for frame in &evidence.frames {
+        let Some(refs) = annotations.frames.get(&frame.frame_index) else {
+            continue;
+        };
+        if !refs.iter().any(|reference| {
+            resolver.selector_semantic(reference) == Some(SelectorSemantic::Permit)
+        }) {
+            continue;
+        }
+        motifs.push(Motif {
+            id: next_id,
+            kind: MotifKind::Permit,
+            status: MotifStatus::Candidate,
+            confidence: ClaimConfidence::Low,
+            scope_id: scope_for_frame(structure, tvfg, frame.frame_index),
+            actor: Some(frame.from),
+            counterparties: frame.to.into_iter().collect(),
+            input_edges: Vec::new(),
+            output_edges: Vec::new(),
+            fee_edges: Vec::new(),
+            envelope_shared_edges: Vec::new(),
+            residual_edges: Vec::new(),
+            non_value_events: Vec::new(),
+            structural_primitives: Vec::new(),
+            registry_evidence: refs.clone(),
+            evidence: vec![EvidenceRef::Frame(frame.frame_index)],
+            provenance: MotifProvenance {
+                registry_snapshot_id: registry_snapshot_id.to_string(),
+                detector_version: 1,
+                detector_id: 10_001,
+            },
+            refusal_reasons: Vec::new(),
+        });
+        next_id = next_id.saturating_add(1);
+    }
+
+    motifs
+}
+
+fn motif_event_refs(
+    motif: &Motif,
+    structure: &L3Structure,
+    annotations: &SemanticAnnotations,
+) -> Vec<RegistryEvidenceRef> {
+    let mut refs = Vec::new();
+    for edge_id in motif
+        .input_edges
+        .iter()
+        .chain(&motif.output_edges)
+        .chain(&motif.envelope_shared_edges)
+    {
+        refs.extend(
+            annotations
+                .edges
+                .get(edge_id)
+                .into_iter()
+                .flatten()
+                .cloned(),
+        );
+    }
+    if let Some(scope) = structure.scopes.scopes.get(&motif.scope_id) {
+        for log_index in &scope.log_indices {
+            refs.extend(
+                annotations
+                    .events
+                    .get(log_index)
+                    .into_iter()
+                    .flatten()
+                    .cloned(),
+            );
+        }
+    }
+    refs.sort();
+    refs.dedup();
+    refs
+}
+
+fn has_high_event_semantic(
+    refs: &[RegistryEvidenceRef],
+    resolver: &dyn RegistryResolver,
+    semantic: EventSemantic,
+) -> bool {
+    refs.iter().any(|reference| {
+        resolver.event_semantic(reference) == Some(semantic)
+            && reference.confidence == RegistryConfidence::High
+    })
+}
+
+fn event_motif_kind(
+    log: &crate::reconstruction::attribution::AttributedLog,
+    refs: &[RegistryEvidenceRef],
+    resolver: &dyn RegistryResolver,
+) -> Option<(
+    MotifKind,
+    Vec<RegistryEvidenceRef>,
+    MotifStatus,
+    ClaimConfidence,
+)> {
+    for desired in [
+        EventSemantic::Approval,
+        EventSemantic::ApprovalForAll,
+        EventSemantic::Permit,
+        EventSemantic::Deposit,
+        EventSemantic::Withdraw,
+        EventSemantic::Borrow,
+        EventSemantic::Repay,
+        EventSemantic::Liquidation,
+        EventSemantic::AddLiquidity,
+        EventSemantic::RemoveLiquidity,
+        EventSemantic::BridgeDepositLocal,
+        EventSemantic::BridgeWithdrawLocal,
+        EventSemantic::NftSale,
+    ] {
+        let matching: Vec<_> = refs
+            .iter()
+            .filter(|reference| resolver.event_semantic(reference) == Some(desired))
+            .cloned()
+            .collect();
+        if matching.is_empty() {
+            continue;
+        }
+        let high = matching
+            .iter()
+            .any(|reference| reference.confidence == RegistryConfidence::High);
+        let status = if high {
+            MotifStatus::Proven
+        } else {
+            MotifStatus::Candidate
+        };
+        let confidence = if high {
+            ClaimConfidence::High
+        } else {
+            ClaimConfidence::Low
+        };
+        let protocol = matching
+            .iter()
+            .find_map(|reference| resolver.protocol(reference))
+            .unwrap_or_default();
+        let kind = match desired {
+            EventSemantic::Approval => {
+                if is_zero_approval_data(&log.data) {
+                    MotifKind::ApprovalRevoke
+                } else {
+                    MotifKind::ApprovalGrant
+                }
+            }
+            EventSemantic::ApprovalForAll => {
+                if is_false_bool_data(&log.data) {
+                    MotifKind::ApprovalRevoke
+                } else {
+                    MotifKind::ApprovalForAllGrant
+                }
+            }
+            EventSemantic::Permit => MotifKind::Permit,
+            EventSemantic::Deposit if protocol == "weth" => MotifKind::IdentityWrap,
+            EventSemantic::Withdraw if protocol == "weth" => MotifKind::IdentityUnwrap,
+            EventSemantic::Deposit => MotifKind::LendingDeposit,
+            EventSemantic::Withdraw => MotifKind::LendingWithdraw,
+            EventSemantic::Borrow => MotifKind::Borrow,
+            EventSemantic::Repay => MotifKind::Repay,
+            EventSemantic::Liquidation => MotifKind::Liquidate,
+            EventSemantic::AddLiquidity => MotifKind::LiquidityAdd,
+            EventSemantic::RemoveLiquidity => MotifKind::LiquidityRemove,
+            EventSemantic::BridgeDepositLocal => MotifKind::BridgeDepositLocal,
+            EventSemantic::BridgeWithdrawLocal => MotifKind::BridgeWithdrawLocal,
+            EventSemantic::NftSale => MotifKind::NftSale,
+            _ => continue,
+        };
+        return Some((kind, matching, status, confidence));
+    }
+    None
+}
+
+fn is_zero_approval_data(data: &[u8]) -> bool {
+    data.len() >= 32
+        && data[data.len().saturating_sub(32)..]
+            .iter()
+            .all(|byte| *byte == 0)
+}
+
+fn is_false_bool_data(data: &[u8]) -> bool {
+    is_zero_approval_data(data)
+}
+
+fn scope_for_log(structure: &L3Structure, tvfg: &TVFG, log_index: u32) -> ScopeId {
+    if let Some(scope_id) = structure
+        .scopes
+        .scopes
+        .values()
+        .find(|scope| scope.log_indices.contains(&log_index))
+        .map(|scope| scope.id)
+    {
+        return scope_id;
+    }
+    tvfg.edges
+        .iter()
+        .find(|edge| edge.provenance.log_index == Some(log_index))
+        .and_then(|edge| structure.scopes.edge_to_leaf.get(&edge.id).copied())
+        .unwrap_or(structure.scopes.root)
+}
+
+fn scope_for_frame(structure: &L3Structure, tvfg: &TVFG, frame_index: usize) -> ScopeId {
+    tvfg.edges
+        .iter()
+        .find(|edge| edge.provenance.frame_index == Some(frame_index))
+        .and_then(|edge| structure.scopes.edge_to_leaf.get(&edge.id).copied())
+        .unwrap_or(structure.scopes.root)
+}
+
+fn topic_address(topic: &alloy_primitives::B256) -> Address {
+    Address::from_slice(&topic.as_slice()[12..32])
+}

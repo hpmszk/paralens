@@ -9,6 +9,7 @@ use crate::l4_meaning::motif::{
     ClaimConfidence, CoverageClaim, CoverageClaimKind, DetectorId, Motif, MotifKind, MotifStatus,
     ResidualReason,
 };
+use crate::registry::{EventSemantic, RegistryConfidence};
 
 /// Converts L3 `RoundTripEnvelope` primitives into structural round-trip motifs.
 pub struct StructuralRoundTripDetector;
@@ -113,7 +114,10 @@ impl Detector for StructuralRoundTripDetector {
 
 fn round_trip_boundary_edges(
     primitive: &crate::l3_structure::StructuralPrimitive,
-) -> Option<(crate::l2_ledger::tvfg::EdgeId, crate::l2_ledger::tvfg::EdgeId)> {
+) -> Option<(
+    crate::l2_ledger::tvfg::EdgeId,
+    crate::l2_ledger::tvfg::EdgeId,
+)> {
     Some((
         *primitive.ordered_edges.first()?,
         *primitive.ordered_edges.last()?,
@@ -140,7 +144,13 @@ fn flash_loan_registry_evidence(
     for log in ctx.logs.iter().filter(|log| log.address == provider) {
         evidence.extend(
             ctx.registry_resolver
-                .resolve_event(ctx.chain_id, log, ctx.block_number),
+                .resolve_event(ctx.chain_id, log, ctx.block_number)
+                .into_iter()
+                .filter(|reference| {
+                    ctx.registry_resolver.event_semantic(reference)
+                        == Some(EventSemantic::FlashLoan)
+                        && reference.confidence == RegistryConfidence::High
+                }),
         );
     }
     evidence.sort();
