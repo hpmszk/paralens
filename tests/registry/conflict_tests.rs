@@ -19,6 +19,8 @@ fn detects_protocol_mismatch() {
         valid_to_block: None,
         source: RegistrySourceKind::Curated,
         confidence: RegistryConfidence::High,
+        source_url: None,
+        source_note: None,
     });
     let evidence = vec![evidence(1), evidence(8)];
 
@@ -42,6 +44,8 @@ fn detects_role_mismatch_for_same_protocol() {
         valid_to_block: None,
         source: RegistrySourceKind::Curated,
         confidence: RegistryConfidence::High,
+        source_url: None,
+        source_note: None,
     });
     let evidence = vec![evidence(1), evidence(8)];
 
