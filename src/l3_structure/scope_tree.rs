@@ -60,6 +60,7 @@ pub enum ScopeStatus {
 pub fn build_scope_tree(tvfg: &TVFG) -> ScopeTree {
     let mut tree = build_initial_scope_tree(tvfg);
     build_round_trip_envelope_scopes(tvfg, &mut tree);
+    build_cross_frame_exchange_leg_scopes(tvfg, &mut tree);
     build_actor_route_scopes(tvfg, &mut tree);
     build_closed_value_system_scopes(tvfg, &mut tree);
     tree
@@ -338,6 +339,104 @@ fn build_round_trip_envelope_scopes(tvfg: &TVFG, scopes: &mut ScopeTree) {
                     scope.edge_ids.remove(edge_id);
                 }
             }
+        }
+    }
+}
+
+fn build_cross_frame_exchange_leg_scopes(tvfg: &TVFG, scopes: &mut ScopeTree) {
+    let mut next_scope_id = scopes
+        .scopes
+        .keys()
+        .next_back()
+        .copied()
+        .map_or(0, |id| id + 1);
+
+    let mut claimed = closed_value_system_edges(scopes);
+    let mut ordered_edges: Vec<_> = tvfg.edges.iter().collect();
+    ordered_edges.sort_by_key(|edge| {
+        (
+            edge.provenance.execution_index,
+            edge.provenance.frame_index.unwrap_or(usize::MAX),
+            edge.provenance.log_index.unwrap_or(u32::MAX),
+            edge.provenance.trace_raw_index.unwrap_or(u32::MAX),
+            edge.id,
+        )
+    });
+
+    for borrow_index in 0..ordered_edges.len() {
+        let borrow = ordered_edges[borrow_index];
+        if claimed.contains(&borrow.id) || borrow.mint || borrow.burn {
+            continue;
+        }
+        for repay in &ordered_edges[(borrow_index + 1)..] {
+            let across_frames = matches!(
+                (borrow.provenance.frame_index, repay.provenance.frame_index),
+                (Some(borrow_frame), Some(repay_frame)) if borrow_frame != repay_frame
+            );
+            if claimed.contains(&repay.id)
+                || repay.mint
+                || repay.burn
+                || borrow.provenance.execution_index >= repay.provenance.execution_index
+                || !across_frames
+                || borrow.from != repay.to
+                || borrow.to != repay.from
+                || borrow.asset == repay.asset
+            {
+                continue;
+            }
+
+            let component = BTreeSet::from([borrow.id, repay.id]);
+            if !spans_multiple_current_leaves(&component, scopes)
+                || !exchange_leg_edge_closed(&component, tvfg)
+            {
+                continue;
+            }
+
+            let scope_id = next_scope_id;
+            next_scope_id += 1;
+            let frame_indices = component
+                .iter()
+                .filter_map(|edge_id| tvfg.edges[*edge_id as usize].provenance.frame_index)
+                .collect();
+            let log_indices = component
+                .iter()
+                .filter_map(|edge_id| tvfg.edges[*edge_id as usize].provenance.log_index)
+                .collect();
+            let actor_candidates = actor_candidates(&component, tvfg);
+            let evidence = component.iter().copied().map(EvidenceRef::Edge).collect();
+
+            scopes.scopes.insert(
+                scope_id,
+                FlowScope {
+                    id: scope_id,
+                    kind: ScopeKind::ClosedValueSystem { primitive: None },
+                    parent: Some(scopes.root),
+                    children: Vec::new(),
+                    frame_indices,
+                    edge_ids: component.clone(),
+                    log_indices,
+                    actor_candidates,
+                    operator_candidates: Vec::new(),
+                    status: ScopeStatus::Established,
+                    evidence,
+                },
+            );
+            scopes
+                .scopes
+                .get_mut(&scopes.root)
+                .expect("root exists")
+                .children
+                .push(scope_id);
+
+            for edge_id in &component {
+                claimed.insert(*edge_id);
+                if let Some(old_leaf) = scopes.edge_to_leaf.insert(*edge_id, scope_id) {
+                    if let Some(scope) = scopes.scopes.get_mut(&old_leaf) {
+                        scope.edge_ids.remove(edge_id);
+                    }
+                }
+            }
+            break;
         }
     }
 }
@@ -709,6 +808,30 @@ fn closed_value_system_component(component: &BTreeSet<EdgeId>, tvfg: &TVFG) -> b
             }
         }
         if !sum.is_zero() {
+            return false;
+        }
+    }
+    true
+}
+
+fn exchange_leg_edge_closed(component: &BTreeSet<EdgeId>, tvfg: &TVFG) -> bool {
+    let mut participants = BTreeSet::new();
+    let mut lanes = BTreeSet::new();
+    for edge_id in component {
+        let edge = &tvfg.edges[*edge_id as usize];
+        participants.insert(edge.from);
+        participants.insert(edge.to);
+        lanes.insert(edge.asset);
+    }
+
+    for edge in &tvfg.edges {
+        if edge.mint || edge.burn || edge.from == tvfg.mint_source || edge.to == tvfg.burn_sink {
+            continue;
+        }
+        let touches_lane = lanes.contains(&edge.asset);
+        let touches_participant =
+            participants.contains(&edge.from) || participants.contains(&edge.to);
+        if touches_lane && touches_participant && !component.contains(&edge.id) {
             return false;
         }
     }
