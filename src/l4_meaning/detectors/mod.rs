@@ -1,6 +1,7 @@
 //! Structural L4 motif detectors.
 
 pub mod cyclic_arbitrage;
+pub mod identity_wrap;
 pub mod linear_transfer;
 pub mod structural_exchange;
 pub mod structural_multi_hop;
@@ -9,6 +10,7 @@ pub mod structural_split_exchange;
 pub mod transaction_reverted;
 
 pub use cyclic_arbitrage::CyclicArbitrageDetector;
+pub use identity_wrap::IdentityWrapDetector;
 pub use linear_transfer::LinearTransferDetector;
 pub use structural_exchange::StructuralExchangeDetector;
 pub use structural_multi_hop::StructuralMultiHopExchangeDetector;
