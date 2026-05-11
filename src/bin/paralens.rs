@@ -117,7 +117,7 @@ async fn run() -> Result<()> {
         l4_meaning.quality.structural_motifs_without_registry,
         l4_meaning.quality.unsupported_reasons
     );
-    dbg!(l4_meaning);
+    // dbg!(l4_meaning);
 
     Ok(())
 }
