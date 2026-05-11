@@ -579,7 +579,7 @@ fn event_motif_kind(
                 }
             }
             EventSemantic::Permit => MotifKind::Permit,
-            EventSemantic::Deposit if protocol == "weth" => MotifKind::IdentityWrap,
+            EventSemantic::Deposit if protocol == "weth" => continue,
             EventSemantic::Withdraw if protocol == "weth" => MotifKind::IdentityUnwrap,
             EventSemantic::Deposit => MotifKind::LendingDeposit,
             EventSemantic::Withdraw => MotifKind::LendingWithdraw,
