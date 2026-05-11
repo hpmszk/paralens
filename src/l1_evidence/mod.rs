@@ -16,6 +16,7 @@ pub struct EvidenceTx {
     pub from: Address,
     pub to: Option<Address>,
     pub chain_id: u64,
+    pub block_number: u64,
 }
 
 #[derive(

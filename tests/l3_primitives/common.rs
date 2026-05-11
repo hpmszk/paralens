@@ -29,6 +29,7 @@ pub fn evidence(hash_byte: u8, movements: Vec<Movement>) -> Evidence {
         from: addr(0x90),
         to: Some(addr(0x91)),
         chain_id: 1,
+        block_number: 1,
     };
     let attribution = AttributedTransaction {
         tx_hash: tx.hash,

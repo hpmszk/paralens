@@ -75,6 +75,7 @@ pub fn minimal_tx(hash_byte: u8, chain_id: u64) -> EvidenceTx {
         from: addr_byte(0x90),
         to: Some(addr_byte(0x91)),
         chain_id,
+        block_number: 1,
     }
 }
 
@@ -252,6 +253,7 @@ pub fn evidence_from_raw(
         from: raw.from,
         to: raw.to,
         chain_id,
+        block_number: raw.block_number,
     };
     Evidence::from_parts(tx, movements, attr)
 }

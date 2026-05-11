@@ -7,9 +7,10 @@ use alloy_primitives::{Address, B256};
 use crate::reconstruction::attribution::{AttributedLog, ExecutionFrame};
 use crate::reconstruction::AssetId;
 use crate::registry::types::{
-    AssetRelation, BridgeEntry, CodeHashFingerprint, ContractEntry, ContractRole, EntryPointEntry,
-    EventEntry, FactoryEntry, RegistryConfidence, RegistryEntryId, RegistryEvidenceRef,
-    RegistryMatchKind, RegistrySnapshot, SelectorEntry,
+    AssetRelation, AssetRelationKind, BridgeEntry, CodeHashFingerprint, ContractEntry,
+    ContractRole, EntryPointEntry, EventEntry, EventSemantic, FactoryEntry, RegistryConfidence,
+    RegistryEntryId, RegistryEvidenceRef, RegistryMatchKind, RegistrySnapshot, SelectorEntry,
+    SelectorSemantic,
 };
 
 /// Pure registry resolver interface used by L4 semantic detectors.
@@ -55,6 +56,36 @@ pub trait RegistryResolver {
         codehash: Option<B256>,
         at_block: u64,
     ) -> Vec<RegistryEvidenceRef>;
+
+    /// Return the event semantic for a registry evidence reference, when known.
+    fn event_semantic(&self, _evidence: &RegistryEvidenceRef) -> Option<EventSemantic> {
+        None
+    }
+
+    /// Return the selector semantic for a registry evidence reference, when known.
+    fn selector_semantic(&self, _evidence: &RegistryEvidenceRef) -> Option<SelectorSemantic> {
+        None
+    }
+
+    /// Return the contract role for a registry evidence reference, when known.
+    fn contract_role(&self, _evidence: &RegistryEvidenceRef) -> Option<ContractRole> {
+        None
+    }
+
+    /// Return the asset relation kind for a registry evidence reference, when known.
+    fn asset_relation_kind(&self, _evidence: &RegistryEvidenceRef) -> Option<AssetRelationKind> {
+        None
+    }
+
+    /// Return the controller contract for an asset relation evidence reference, when known.
+    fn asset_relation_controller(&self, _evidence: &RegistryEvidenceRef) -> Option<Address> {
+        None
+    }
+
+    /// Return the protocol id for a registry evidence reference, when known.
+    fn protocol(&self, _evidence: &RegistryEvidenceRef) -> Option<String> {
+        None
+    }
 }
 
 /// Indexed immutable registry snapshot.
@@ -340,6 +371,30 @@ impl RegistryResolver for RegistryResolverImpl {
             confidence,
             valid_at: at_block,
         }]
+    }
+
+    fn event_semantic(&self, evidence: &RegistryEvidenceRef) -> Option<EventSemantic> {
+        event_entry_by_id(&self.snapshot, evidence.entry).map(|entry| entry.semantic)
+    }
+
+    fn selector_semantic(&self, evidence: &RegistryEvidenceRef) -> Option<SelectorSemantic> {
+        selector_entry_by_id(&self.snapshot, evidence.entry).map(|entry| entry.semantic)
+    }
+
+    fn contract_role(&self, evidence: &RegistryEvidenceRef) -> Option<ContractRole> {
+        role_for_evidence(&self.snapshot, evidence)
+    }
+
+    fn asset_relation_kind(&self, evidence: &RegistryEvidenceRef) -> Option<AssetRelationKind> {
+        asset_relation_by_id(&self.snapshot, evidence.entry).map(|entry| entry.relation.clone())
+    }
+
+    fn asset_relation_controller(&self, evidence: &RegistryEvidenceRef) -> Option<Address> {
+        asset_relation_by_id(&self.snapshot, evidence.entry).and_then(|entry| entry.controller)
+    }
+
+    fn protocol(&self, evidence: &RegistryEvidenceRef) -> Option<String> {
+        protocol_for_evidence(&self.snapshot, evidence).map(str::to_string)
     }
 }
 
