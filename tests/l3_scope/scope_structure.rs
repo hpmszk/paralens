@@ -461,8 +461,8 @@ fn test_l3_scope_009_flash_borrow_and_repay_separate_leaf_scopes_synthetic() {
     assert!(flash_scope.edge_ids.contains(&0));
     assert!(flash_scope.edge_ids.contains(&2));
     assert!(
-        !flash_scope.edge_ids.contains(&1),
-        "unrelated framed edge must remain outside the flash ClosedValueSystem"
+        flash_scope.edge_ids.contains(&1),
+        "envelope ClosedValueSystem must cover the full execution window between borrow and repay"
     );
     assert_eq!(
         tree.edge_to_leaf.len(),

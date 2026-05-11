@@ -59,6 +59,10 @@ pub struct ContractEntry {
     pub valid_to_block: Option<u64>,
     pub source: RegistrySourceKind,
     pub confidence: RegistryConfidence,
+    #[serde(default)]
+    pub source_url: Option<String>,
+    #[serde(default)]
+    pub source_note: Option<String>,
 }
 
 /// Known event topic and protocol action.
@@ -72,11 +76,19 @@ pub struct EventEntry {
     pub protocol: ProtocolId,
     pub action: ProtocolAction,
     #[serde(default)]
+    pub semantic: EventSemantic,
+    #[serde(default)]
+    pub schema: Option<EventFieldSchema>,
+    #[serde(default)]
     pub valid_emitter_roles: Vec<ContractRole>,
     #[serde(default = "default_curated_source")]
     pub source: RegistrySourceKind,
     #[serde(default = "default_medium_confidence")]
     pub confidence: RegistryConfidence,
+    #[serde(default)]
+    pub source_url: Option<String>,
+    #[serde(default)]
+    pub source_note: Option<String>,
 }
 
 /// Known function selector and protocol action.
@@ -90,11 +102,19 @@ pub struct SelectorEntry {
     pub protocol: ProtocolId,
     pub action: ProtocolAction,
     #[serde(default)]
+    pub semantic: SelectorSemantic,
+    #[serde(default)]
+    pub arg_schema: Option<CallArgSchema>,
+    #[serde(default)]
     pub valid_target_roles: Vec<ContractRole>,
     #[serde(default = "default_curated_source")]
     pub source: RegistrySourceKind,
     #[serde(default = "default_low_confidence")]
     pub confidence: RegistryConfidence,
+    #[serde(default)]
+    pub source_url: Option<String>,
+    #[serde(default)]
+    pub source_note: Option<String>,
 }
 
 /// Registered asset relationship.
@@ -118,6 +138,10 @@ pub struct AssetRelation {
     pub source: RegistrySourceKind,
     #[serde(default = "default_high_confidence")]
     pub confidence: RegistryConfidence,
+    #[serde(default)]
+    pub source_url: Option<String>,
+    #[serde(default)]
+    pub source_note: Option<String>,
 }
 
 /// Known factory that can prove child contract roles at evidence time.
@@ -141,6 +165,10 @@ pub struct FactoryEntry {
     pub source: RegistrySourceKind,
     #[serde(default = "default_high_confidence")]
     pub confidence: RegistryConfidence,
+    #[serde(default)]
+    pub source_url: Option<String>,
+    #[serde(default)]
+    pub source_note: Option<String>,
 }
 
 /// Known local bridge endpoint.
@@ -160,6 +188,10 @@ pub struct BridgeEntry {
     pub source: RegistrySourceKind,
     #[serde(default = "default_high_confidence")]
     pub confidence: RegistryConfidence,
+    #[serde(default)]
+    pub source_url: Option<String>,
+    #[serde(default)]
+    pub source_note: Option<String>,
 }
 
 /// Registered ERC-4337 EntryPoint.
@@ -180,6 +212,10 @@ pub struct EntryPointEntry {
     pub source: RegistrySourceKind,
     #[serde(default = "default_high_confidence")]
     pub confidence: RegistryConfidence,
+    #[serde(default)]
+    pub source_url: Option<String>,
+    #[serde(default)]
+    pub source_note: Option<String>,
 }
 
 /// Codehash-level role fingerprint.
@@ -196,6 +232,120 @@ pub struct CodeHashFingerprint {
     pub source: RegistrySourceKind,
     #[serde(default = "default_medium_confidence")]
     pub confidence: RegistryConfidence,
+    #[serde(default)]
+    pub source_url: Option<String>,
+    #[serde(default)]
+    pub source_note: Option<String>,
+}
+
+/// Deterministic semantic meaning of a registry event entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum EventSemantic {
+    Other,
+    Transfer,
+    Approval,
+    ApprovalForAll,
+    Permit,
+    Swap,
+    FlashLoan,
+    Deposit,
+    Withdraw,
+    Borrow,
+    Repay,
+    Liquidation,
+    AddLiquidity,
+    RemoveLiquidity,
+    Mint,
+    Burn,
+    BridgeDepositLocal,
+    BridgeWithdrawLocal,
+    NftSale,
+    UserOperation,
+    Multicall,
+}
+
+impl Default for EventSemantic {
+    fn default() -> Self {
+        Self::Other
+    }
+}
+
+/// Deterministic semantic meaning of a function selector entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum SelectorSemantic {
+    Other,
+    Swap,
+    Multicall,
+    UniversalRouterExecute,
+    Permit,
+    Wrap,
+    Unwrap,
+    Deposit,
+    Withdraw,
+    Borrow,
+    Repay,
+    FlashLoan,
+    Liquidation,
+    AddLiquidity,
+    RemoveLiquidity,
+    BridgeDepositLocal,
+    BridgeWithdrawLocal,
+    NftSale,
+    AccountAbstraction,
+}
+
+impl Default for SelectorSemantic {
+    fn default() -> Self {
+        Self::Other
+    }
+}
+
+/// Event field schema used by L4 semantic detectors for amount/address matching.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct EventFieldSchema {
+    #[serde(default)]
+    pub fields: Vec<EventField>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct EventField {
+    pub name: String,
+    pub location: FieldLocation,
+    pub abi_type: AbiFieldType,
+    #[serde(default)]
+    pub indexed: bool,
+}
+
+/// Function argument schema used by selector-aware semantic scopes.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct CallArgSchema {
+    #[serde(default)]
+    pub args: Vec<CallArg>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct CallArg {
+    pub name: String,
+    pub abi_type: AbiFieldType,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum AbiFieldType {
+    Address,
+    Bool,
+    Bytes,
+    Bytes32,
+    Int128,
+    Int256,
+    String,
+    Uint8,
+    Uint16,
+    Uint24,
+    Uint32,
+    Uint64,
+    Uint128,
+    Uint160,
+    Uint256,
 }
 
 /// Semantic relation between an asset and underlying/controller assets.
@@ -229,6 +379,12 @@ pub enum ContractRole {
     LiquidStakingToken,
     WithdrawalQueue,
     Gateway,
+    Aggregator,
+    Marketplace,
+    Settlement,
+    PositionManager,
+    Token,
+    Manager,
     Unknown,
 }
 
@@ -317,6 +473,7 @@ pub enum FieldLocation {
     Topic3,
     #[serde(rename = "data")]
     Data,
+    DataWord(u16),
 }
 
 #[must_use]

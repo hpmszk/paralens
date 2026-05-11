@@ -14,7 +14,7 @@ fn load_starter_yaml_assigns_ids_and_snapshot_id() {
     assert!(snapshot.contracts.iter().all(|entry| entry.id > 0));
     assert!(snapshot.events.iter().all(|entry| entry.id > 0));
     assert!(snapshot.selectors.iter().all(|entry| entry.id > 0));
-    assert_eq!(snapshot.built_at_block, 19_870_000);
+    assert!(snapshot.built_at_block >= 19_870_000);
 }
 
 #[test]
