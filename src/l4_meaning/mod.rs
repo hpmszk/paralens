@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::l1_evidence::Evidence;
 use crate::l2_ledger::tvfg::TVFG;
 use crate::l3_structure::{L3Structure, ScopeId};
 use crate::l4_meaning::detector::{run_detectors, Detector};
@@ -10,31 +11,19 @@ use crate::l4_meaning::detectors::{
     StructuralMultiHopExchangeDetector, StructuralRoundTripDetector,
     StructuralSplitExchangeDetector, TransactionRevertedDetector,
 };
-use crate::registry::{RegistryEvidenceRef, RegistryResolver, RegistrySnapshotId};
+use crate::registry::{RegistryResolver, RegistrySnapshotId};
 
 pub mod detector;
 pub mod detectors;
 pub mod motif;
+pub mod semantic;
 
 pub use detector::{DetectorCtx, DetectorOutput};
 pub use motif::{
     ClaimConfidence, CoverageClaim, CoverageClaimKind, DetectorId, EdgeCoverage, Motif, MotifId,
     MotifKind, MotifProvenance, MotifStatus, ResidualReason,
 };
-
-/// L4 semantic annotations. Empty until registry-backed semantic resolution is implemented.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SemanticAnnotations {
-    /// Registry evidence by arbitrary annotation key.
-    pub registry_evidence: BTreeMap<String, Vec<RegistryEvidenceRef>>,
-}
-
-/// L4 semantic scope. Empty placeholder until Phase 6 semantic scopes are implemented.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SemanticScope {
-    /// L3 scope refined by this semantic scope.
-    pub scope_id: ScopeId,
-}
+pub use semantic::{SemanticAnnotations, SemanticScope, SemanticScopeKind};
 
 /// L4 unsupported reason summary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -57,8 +46,8 @@ pub struct L4Quality {
 pub struct L4Meaning {
     /// Registry-backed semantic annotations. Empty for structural-only Phase 2.
     pub annotations: SemanticAnnotations,
-    /// Semantic scopes. Empty until Phase 6.
-    pub semantic_scopes: BTreeMap<ScopeId, SemanticScope>,
+    /// Semantic scopes grouped by their refined L3 scope.
+    pub semantic_scopes: BTreeMap<ScopeId, Vec<SemanticScope>>,
     /// Motifs emitted by L4 detectors.
     pub motifs: Vec<Motif>,
     /// Per-scope deterministic edge coverage.
@@ -104,7 +93,27 @@ pub fn build_l4_meaning(
     )
 }
 
-/// Build L4 meaning from L3 structure with explicit build options.
+/// Build L4 meaning from L1 evidence, L2 ledger, and L3 structure with explicit build options.
+#[must_use]
+pub fn build_l4_meaning_from_evidence(
+    evidence: &Evidence,
+    tvfg: &TVFG,
+    structure: &L3Structure,
+    resolver: &dyn RegistryResolver,
+    options: &L4BuildOptions,
+) -> L4Meaning {
+    build_l4_meaning_impl(
+        Some(evidence),
+        tvfg,
+        structure,
+        resolver,
+        evidence.tx.chain_id,
+        evidence.tx.block_number,
+        options,
+    )
+}
+
+/// Backcompat: build L4 meaning with explicit chain/block but no L1 evidence.
 #[must_use]
 pub fn build_l4_meaning_with_options(
     tvfg: &TVFG,
@@ -114,13 +123,27 @@ pub fn build_l4_meaning_with_options(
     block: u64,
     options: &L4BuildOptions,
 ) -> L4Meaning {
+    build_l4_meaning_impl(None, tvfg, structure, resolver, chain_id, block, options)
+}
+
+fn build_l4_meaning_impl(
+    evidence: Option<&Evidence>,
+    tvfg: &TVFG,
+    structure: &L3Structure,
+    resolver: &dyn RegistryResolver,
+    chain_id: u64,
+    block: u64,
+    options: &L4BuildOptions,
+) -> L4Meaning {
     let detectors = structural_detectors();
-    let (motifs, edge_coverage) = run_detectors(
+    let (mut motifs, edge_coverage) = run_detectors(
         tvfg,
         &structure.scopes,
         &structure.primitives,
         &structure.non_value_events,
-        &[],
+        evidence
+            .map(|evidence| evidence.logs.as_slice())
+            .unwrap_or(&[]),
         resolver,
         chain_id,
         block,
@@ -129,6 +152,27 @@ pub fn build_l4_meaning_with_options(
         options.tx_reverted,
         &detectors,
     );
+    let annotations =
+        semantic::build_semantic_annotations(evidence, tvfg, resolver, chain_id, block);
+    semantic::apply_semantic_upgrades(&mut motifs, structure, &annotations, resolver);
+    let semantic_scopes =
+        semantic::build_semantic_scopes(evidence, tvfg, structure, &annotations, resolver);
+    let mut semantic_motifs = semantic::semantic_motifs(
+        evidence,
+        structure,
+        tvfg,
+        &annotations,
+        resolver,
+        &options.registry_snapshot_id,
+        motifs
+            .iter()
+            .map(|motif| motif.id)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1),
+    );
+    motifs.append(&mut semantic_motifs);
+    motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
     let structural_motifs_without_registry = motifs
         .iter()
         .filter(|motif| {
@@ -137,8 +181,8 @@ pub fn build_l4_meaning_with_options(
         .count();
 
     L4Meaning {
-        annotations: SemanticAnnotations::default(),
-        semantic_scopes: BTreeMap::new(),
+        annotations,
+        semantic_scopes,
         motifs,
         edge_coverage,
         quality: L4Quality {

@@ -74,16 +74,58 @@ pub enum MotifKind {
     LinearTransfer,
     /// A single registry-independent exchange leg.
     StructuralExchange,
+    /// A registry-proven protocol swap.
+    ProtocolSwap,
     /// Multiple exchange legs sharing the same actor input/output lanes.
     StructuralSplitExchange,
+    /// A registry-proven split swap.
+    ProtocolSplitSwap,
     /// A registry-independent multi-hop exchange route.
     StructuralMultiHopExchange,
+    /// A registry-proven multi-hop exchange route.
+    ProtocolMultiHopExchange,
+    /// A closed cycle without same-lane profit proof.
+    CyclicExchange,
     /// A profitable closed same-lane cycle.
     CyclicArbitrage,
+    /// A registry-proven native-to-wrapper conversion.
+    IdentityWrap,
+    /// A registry-proven wrapper-to-native conversion.
+    IdentityUnwrap,
     /// A structurally closed borrow/repay envelope.
     StructuralRoundTrip,
     /// A registry-proven flash-loan borrow/repay envelope.
     FlashLoan,
+    /// A registry-proven liquidity add.
+    LiquidityAdd,
+    /// A registry-proven liquidity remove.
+    LiquidityRemove,
+    /// A registry-proven lending deposit/supply.
+    LendingDeposit,
+    /// A registry-proven lending withdraw/redeem.
+    LendingWithdraw,
+    /// A registry-proven borrow.
+    Borrow,
+    /// A registry-proven repay.
+    Repay,
+    /// A registry-proven liquidation.
+    Liquidate,
+    /// A registry-proven local bridge deposit.
+    BridgeDepositLocal,
+    /// A registry-proven local bridge withdrawal.
+    BridgeWithdrawLocal,
+    /// A registry-proven NFT sale settlement.
+    NftSale,
+    /// A closed NFT payment shape without marketplace proof.
+    NftPaymentCandidate,
+    /// ERC-20/721 approval grant.
+    ApprovalGrant,
+    /// ERC-20/721 approval revoke.
+    ApprovalRevoke,
+    /// ERC-721/1155 operator approval grant.
+    ApprovalForAllGrant,
+    /// Permit or Permit2 signature-transfer authorization.
+    Permit,
     /// A transaction-level reverted execution marker.
     TransactionReverted,
 }
