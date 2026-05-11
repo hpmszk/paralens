@@ -7,6 +7,7 @@ use paralens::l1_evidence::{Evidence, EvidenceTx};
 use paralens::l2_ledger::build_tvfg;
 use paralens::l3_structure::build_l3_structure;
 use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions};
+use paralens::l5_composition::compose_intents;
 use paralens::process_transaction_full;
 use paralens::reconstruction::{ChainId, ChainnodesProvider, ExecutionOutcome};
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl, RegistrySnapshot};
@@ -76,6 +77,8 @@ async fn run() -> Result<()> {
             tx_reverted,
         },
     );
+    dbg!(&l4_meaning.semantic_scopes);
+    let intents = compose_intents(&l4_meaning, &l3.attribution, &evidence, 1);
 
     println!("=== Reconstruction (L0) ===");
     println!("tx={:#x}", args.tx_hash);
@@ -99,6 +102,8 @@ async fn run() -> Result<()> {
     println!("\n=== L3 Structure ===");
     println!("scopes={}", l3.scopes.scopes.len());
     println!("primitives={}", l3.primitives.len());
+    dbg!(&l3.primitives);
+    dbg!(&l3.scopes);
     for p in &l3.primitives {
         println!("  - {:?} scope_id={:?}", p.kind, p.scope_id);
     }
@@ -117,6 +122,20 @@ async fn run() -> Result<()> {
         l4_meaning.quality.structural_motifs_without_registry,
         l4_meaning.quality.unsupported_reasons
     );
+    println!("\n=== L5 Intent Composition ===");
+    println!("intents={}", intents.len());
+    for intent in &intents {
+        println!(
+            "  intent id={} kind={:?} status={:?} confidence={:?} actor={:?} primary={:?} secondary={:?}",
+            intent.id,
+            intent.kind,
+            intent.status,
+            intent.confidence,
+            intent.actor,
+            intent.primary_motifs,
+            intent.secondary_motifs
+        );
+    }
     // dbg!(l4_meaning);
 
     Ok(())
