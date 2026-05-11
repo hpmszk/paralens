@@ -77,6 +77,11 @@ pub trait RegistryResolver {
         None
     }
 
+    /// Return the controller contract for an asset relation evidence reference, when known.
+    fn asset_relation_controller(&self, _evidence: &RegistryEvidenceRef) -> Option<Address> {
+        None
+    }
+
     /// Return the protocol id for a registry evidence reference, when known.
     fn protocol(&self, _evidence: &RegistryEvidenceRef) -> Option<String> {
         None
@@ -382,6 +387,10 @@ impl RegistryResolver for RegistryResolverImpl {
 
     fn asset_relation_kind(&self, evidence: &RegistryEvidenceRef) -> Option<AssetRelationKind> {
         asset_relation_by_id(&self.snapshot, evidence.entry).map(|entry| entry.relation.clone())
+    }
+
+    fn asset_relation_controller(&self, evidence: &RegistryEvidenceRef) -> Option<Address> {
+        asset_relation_by_id(&self.snapshot, evidence.entry).and_then(|entry| entry.controller)
     }
 
     fn protocol(&self, evidence: &RegistryEvidenceRef) -> Option<String> {
