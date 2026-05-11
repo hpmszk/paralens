@@ -6,10 +6,10 @@ use anyhow::{bail, Context, Result};
 use paralens::l1_evidence::{Evidence, EvidenceTx};
 use paralens::l2_ledger::build_tvfg;
 use paralens::l3_structure::build_l3_structure;
-use paralens::l4_meaning::{build_l4_meaning_with_options, L4BuildOptions};
+use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions};
 use paralens::process_transaction_full;
 use paralens::reconstruction::{ChainId, ChainnodesProvider, ExecutionOutcome};
-use paralens::registry::{RegistryResolverImpl, RegistrySnapshot};
+use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl, RegistrySnapshot};
 
 #[tokio::main]
 async fn main() {
@@ -61,13 +61,16 @@ async fn run() -> Result<()> {
 
     let tvfg = build_tvfg(&evidence)?;
     let l3 = build_l3_structure(&evidence, &tvfg);
-    let registry = empty_registry_resolver();
-    let l4_meaning = build_l4_meaning_with_options(
+    let registry = if args.empty_registry {
+        empty_registry_resolver()
+    } else {
+        load_default_registry(args.chain_id)?
+    };
+    let l4_meaning = build_l4_meaning_from_evidence(
+        &evidence,
         &tvfg,
         &l3,
         &registry,
-        args.chain_id.as_u64(),
-        block_number,
         &L4BuildOptions {
             registry_snapshot_id: registry.snapshot().id.clone(),
             tx_reverted,
@@ -93,7 +96,6 @@ async fn run() -> Result<()> {
     println!("\n=== L2 TVFG ===");
     println!("tvfg_edges={}", tvfg.edges.len());
     println!("tvfg_nodes={}", tvfg.nodes.len());
-
     println!("\n=== L3 Structure ===");
     println!("scopes={}", l3.scopes.scopes.len());
     println!("primitives={}", l3.primitives.len());
@@ -124,6 +126,7 @@ async fn run() -> Result<()> {
 struct Args {
     tx_hash: B256,
     chain_id: ChainId,
+    empty_registry: bool,
 }
 
 impl Args {
@@ -133,9 +136,13 @@ impl Args {
     {
         let mut tx_hash = None;
         let mut chain_id = ChainId::Ethereum;
+        let mut empty_registry = false;
 
         while let Some(arg) = args.next() {
             match arg.as_str() {
+                "--empty-registry" => {
+                    empty_registry = true;
+                }
                 "--chain" => {
                     let value = args
                         .next()
@@ -161,9 +168,31 @@ impl Args {
             }
         }
 
-        let tx_hash = tx_hash.context("usage: paralens [--chain <chain>] <tx_hash>")?;
-        Ok(Self { tx_hash, chain_id })
+        let tx_hash =
+            tx_hash.context("usage: paralens [--empty-registry] [--chain <chain>] <tx_hash>")?;
+        Ok(Self {
+            tx_hash,
+            chain_id,
+            empty_registry,
+        })
     }
+}
+
+fn load_default_registry(chain_id: ChainId) -> Result<RegistryResolverImpl> {
+    if chain_id.as_u64() != 1 {
+        return Ok(empty_registry_resolver());
+    }
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("src")
+        .join("registry")
+        .join("ethereum_v1.yaml");
+    let snapshot = load_registry_from_yaml(&path).with_context(|| {
+        format!(
+            "loading default Ethereum registry snapshot at {}",
+            path.display()
+        )
+    })?;
+    Ok(RegistryResolverImpl::new(snapshot))
 }
 
 fn parse_chain_id(value: &str) -> Result<ChainId> {
