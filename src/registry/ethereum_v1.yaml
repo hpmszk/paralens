@@ -1,34 +1,30 @@
 # registry/ethereum_mainnet_v1.yaml
-# This registry is content‑addressed; do not edit after deployment.
-# Add new entries by creating a new snapshot with a higher version.
+# Curated Ethereum mainnet semantic registry.
+#
+# Data policy:
+# - Registry entries enrich or upgrade structural motifs; they are never required
+#   for registry-independent structural classification.
+# - This snapshot intentionally records singleton contracts, factories, canonical
+#   events/selectors, and major assets. It does not enumerate every AMM pool.
+# - `valid_from_block: 0` means the source is authoritative for the deployment,
+#   but this snapshot has not pinned a creation block yet.
 
-built_at_block: 19870000   # Block at which this snapshot was built
+built_at_block: 25000000
 
-# ─────────────────────────────────────────────────────────────────────────────
-# CONTRACTS
-# Known addresses with their protocol, role, and validity range.
-# Valid from block 0 means "since genesis".
-# ─────────────────────────────────────────────────────────────────────────────
 contracts:
-  # Native wrappers
+  # Standards and wrappers
   - address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
     chain_id: 1
     protocol: "weth"
+    version: "9"
     role: "Wrapper"
-    valid_from_block: 0
+    valid_from_block: 4719568
     source: "Authoritative"
     confidence: "High"
+    source_url: "https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+    source_note: "Canonical WETH9 mainnet contract."
 
-  # Balancer
-  - address: "0xBA12222222228d8Ba445958a75a0704d566BF2C8"
-    chain_id: 1
-    protocol: "balancer_v2"
-    role: "Vault"
-    valid_from_block: 12296700
-    source: "Authoritative"
-    confidence: "High"
-
-  # Uniswap V2 Factory
+  # Uniswap
   - address: "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
     chain_id: 1
     protocol: "uniswap_v2"
@@ -36,17 +32,15 @@ contracts:
     valid_from_block: 10000835
     source: "Authoritative"
     confidence: "High"
-
-  # Uniswap V2 Router 02 (common router)
+    source_url: "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/factory"
   - address: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
     chain_id: 1
     protocol: "uniswap_v2"
     role: "Router"
-    valid_from_block: 10000835
+    valid_from_block: 10207858
     source: "Authoritative"
     confidence: "High"
-
-  # Uniswap V3 Factory
+    source_url: "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/router-02"
   - address: "0x1F98431c8aD98523631AE4a59f267346ea31F984"
     chain_id: 1
     protocol: "uniswap_v3"
@@ -54,8 +48,15 @@ contracts:
     valid_from_block: 12369621
     source: "Authoritative"
     confidence: "High"
-
-  # Uniswap V3 Router (SwapRouter02)
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments"
+  - address: "0xE592427A0AEce92De3Edee1F18E0157C05861564"
+    chain_id: 1
+    protocol: "uniswap_v3"
+    role: "Router"
+    valid_from_block: 12369651
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments"
   - address: "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45"
     chain_id: 1
     protocol: "uniswap_v3"
@@ -63,26 +64,234 @@ contracts:
     valid_from_block: 13958508
     source: "Authoritative"
     confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments"
+  - address: "0xC36442b4a4522E871399CD717aBDD847Ab11FE88"
+    chain_id: 1
+    protocol: "uniswap_v3"
+    role: "PositionManager"
+    valid_from_block: 12369651
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments"
+  - address: "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+    chain_id: 1
+    protocol: "permit2"
+    role: "Router"
+    valid_from_block: 15986406
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://developers.uniswap.org/docs/liquidity/uniswapx/deployments"
+  - address: "0xEf1c6E67703c7BD7107eed8303Fbe6EC2554BF6B"
+    chain_id: 1
+    protocol: "uniswap_universal_router"
+    role: "Router"
+    valid_from_block: 15986406
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/universal-router/deployments"
+  - address: "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"
+    chain_id: 1
+    protocol: "uniswap_universal_router"
+    version: "2"
+    role: "Router"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/universal-router/deployments"
+  - address: "0x000000000004444c5dc75cB358380D2e3dE08A90"
+    chain_id: 1
+    protocol: "uniswap_v4"
+    role: "Manager"
+    valid_from_block: 21688329
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/v4/deployments"
+  - address: "0xbd216513d74C8cf14cf4747E6AaA6420FF64ee9e"
+    chain_id: 1
+    protocol: "uniswap_v4"
+    role: "PositionManager"
+    valid_from_block: 21688329
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/v4/deployments"
 
-  # Aave V3 Pool
+  # Curve
+  - address: "0x0000000022D53366457F9d5E68Ec105046FC4383"
+    chain_id: 1
+    protocol: "curve"
+    role: "Manager"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+    source_note: "Curve AddressProvider."
+  - address: "0x90E00ACe148ca3b23Ac1bC8C240C2a7Dd9c2d7f5"
+    chain_id: 1
+    protocol: "curve"
+    role: "Manager"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+    source_note: "Curve pool registry."
+  - address: "0xB9fC157394Af804a3578134A6585C0dc9cc990d4"
+    chain_id: 1
+    protocol: "curve"
+    role: "Factory"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+  - address: "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaF7F7"
+    chain_id: 1
+    protocol: "curve"
+    role: "Factory"
+    valid_from_block: 15549549
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+    source_note: "Curve StableSwap NG factory."
+  - address: "0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7"
+    chain_id: 1
+    protocol: "curve"
+    role: "Pool"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+    source_note: "3Pool."
+  - address: "0xDC24316b9AE028F1497c275EB9192a3Ea0f67022"
+    chain_id: 1
+    protocol: "curve"
+    role: "Pool"
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+    source_note: "ETH/stETH pool."
+  - address: "0xD51a44d3FaE010294C616388b506ACDA1bfAAE46"
+    chain_id: 1
+    protocol: "curve"
+    role: "Pool"
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+    source_note: "TriCrypto2 pool."
+
+  # Balancer
+  - address: "0xBA12222222228d8Ba445958a75a0704d566BF2C8"
+    chain_id: 1
+    protocol: "balancer_v2"
+    role: "Vault"
+    valid_from_block: 12272146
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/balancer/balancer-deployments"
+  - address: "0x8E9aa87E45e92bad84D5F8DD1bff34Fb92637dE9"
+    chain_id: 1
+    protocol: "balancer_v2"
+    role: "Factory"
+    valid_from_block: 12272146
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/balancer/balancer-deployments"
+
+  # Aggregators and batch auctions
+  - address: "0x1111111254EEB25477B68fb85Ed929f73A960582"
+    chain_id: 1
+    protocol: "1inch"
+    version: "5"
+    role: "Aggregator"
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://help.1inch.com/en/articles/4585093-what-is-1inch"
+    source_note: "Aggregation Router v5."
+  - address: "0x111111125421cA6dc452d289314280a0f8842A65"
+    chain_id: 1
+    protocol: "1inch"
+    version: "6"
+    role: "Aggregator"
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://etherscan.io/address/1inch.eth"
+    source_note: "1inch Aggregation Router v6, 1inch.eth."
+  - address: "0xdef1c0ded9bec7f1a1670819833240f027b25eff"
+    chain_id: 1
+    protocol: "0x"
+    role: "Aggregator"
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://docs.0x.org/docs/introduction/welcome"
+    source_note: "0x Exchange Proxy."
+  - address: "0x9008D19f58AAbD9eD0D60971565AA8510560ab41"
+    chain_id: 1
+    protocol: "cow_protocol"
+    role: "Settlement"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://cowswap.mintlify.app/cow-protocol/reference/contracts/core/settlement"
+    source_note: "GPv2Settlement."
+
+  # Lending, vaults, and stablecoin systems
+  - address: "0x7d2768dE32b0b80b7a3454c06BdAcD8EE1B93065"
+    chain_id: 1
+    protocol: "aave_v2"
+    role: "LendingPool"
+    valid_from_block: 11362579
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
   - address: "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"
     chain_id: 1
     protocol: "aave_v3"
     role: "LendingPool"
-    valid_from_block: 15542228
+    valid_from_block: 16291127
     source: "Authoritative"
     confidence: "High"
-
-  # Aave V3 WETH Gateway (for deposit/withdraw)
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
   - address: "0x34F4E45cF6fF38B9E8592cC5286877CCbcf16308"
     chain_id: 1
     protocol: "aave_v3"
     role: "Gateway"
-    valid_from_block: 15542228
+    valid_from_block: 16291127
+    source: "Curated"
+    confidence: "Medium"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+    source_note: "WETH gateway; medium until pinned to official deployment artifact."
+  - address: "0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B"
+    chain_id: 1
+    protocol: "compound_v2"
+    role: "Manager"
+    valid_from_block: 7710677
     source: "Authoritative"
     confidence: "High"
+    source_url: "https://docs.compound.finance/v2/"
+    source_note: "Comptroller."
+  - address: "0xc3d688B66703497DAA19211EEdff47f25384cdc3"
+    chain_id: 1
+    protocol: "compound_v3"
+    role: "LendingPool"
+    valid_from_block: 15331586
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.compound.finance/"
+    source_note: "cUSDCv3 Comet proxy."
+  - address: "0x35D1b3F3D7966A1DFe207aa4514C12a259A0492B"
+    chain_id: 1
+    protocol: "maker"
+    role: "Vault"
+    valid_from_block: 8928160
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.makerdao.com/smart-contract-modules/core-module/vat-detailed-documentation"
+    source_note: "Maker Vat."
 
-  # Lido: stETH token
+  # Liquid staking
   - address: "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"
     chain_id: 1
     protocol: "lido"
@@ -90,263 +299,1142 @@ contracts:
     valid_from_block: 11473216
     source: "Authoritative"
     confidence: "High"
-
-  # Lido: stETH withdrawal queue (for later)
+    source_url: "https://docs.lido.fi/deployed-contracts/"
+    source_note: "Lido and stETH token."
+  - address: "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+    chain_id: 1
+    protocol: "lido"
+    role: "Wrapper"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.lido.fi/deployed-contracts/"
+    source_note: "wstETH token."
   - address: "0x889edC2eDab5f40e902b864aD4d7AdE8E412F9B1"
     chain_id: 1
     protocol: "lido"
     role: "WithdrawalQueue"
-    valid_from_block: 15201800
+    valid_from_block: 17000000
     source: "Authoritative"
-    confidence: "Medium"
-
-  # Curve StableSwap NG Factory
-  - address: "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaF7F7"
+    confidence: "High"
+    source_url: "https://docs.lido.fi/deployed-contracts/"
+  - address: "0xae78736Cd615f374D3085123A210448E74Fc6393"
     chain_id: 1
-    protocol: "curve"
-    role: "Factory"
-    valid_from_block: 15549549
+    protocol: "rocket_pool"
+    role: "LiquidStakingToken"
+    valid_from_block: 0
     source: "Curated"
     confidence: "High"
+    source_url: "https://docs.rocketpool.net/"
+    source_note: "rETH token."
+  - address: "0xdd3f50f8A6CAFBe9B31a427582963f465E745AF8"
+    chain_id: 1
+    protocol: "rocket_pool"
+    role: "LendingPool"
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "Medium"
+    source_url: "https://docs.rocketpool.net/"
+    source_note: "Rocket DepositPool."
 
-  # ERC-4337 EntryPoint (v0.6)
+  # Bridges
+  - address: "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"
+    chain_id: 1
+    protocol: "across"
+    role: "Bridge"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.across.to/reference/contract-addresses/mainnet-chain-id-1"
+    source_note: "Ethereum SpokePool."
+  - address: "0xc186fA914353c44b2E33eBE05f21846F1048bEda"
+    chain_id: 1
+    protocol: "across"
+    role: "Bridge"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.across.to/reference/contract-addresses/mainnet-chain-id-1"
+    source_note: "HubPool."
+  - address: "0xBd3fa81B58Ba92a82136038B25aDec7066af3155"
+    chain_id: 1
+    protocol: "cctp_v1"
+    role: "Bridge"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://developers.circle.com/cctp/v1/evm-smart-contracts"
+    source_note: "TokenMessenger v1."
+  - address: "0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d"
+    chain_id: 1
+    protocol: "cctp_v2"
+    role: "Bridge"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://developers.circle.com/cctp/evm-smart-contracts"
+    source_note: "TokenMessenger v2."
+  - address: "0x8731d54E9D02c286767d56ac03e8037C07e01e98"
+    chain_id: 1
+    protocol: "stargate"
+    role: "Bridge"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://stargateprotocol.gitbook.io/stargate/developers/contract-addresses/mainnet"
+    source_note: "Router.sol."
+  - address: "0x150f94B44927F078737562f0fcF3C95c01Cc2376"
+    chain_id: 1
+    protocol: "stargate"
+    role: "Bridge"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://stargateprotocol.gitbook.io/stargate/developers/contract-addresses/mainnet"
+    source_note: "RouterETH.sol."
+
+  # NFT marketplaces
+  - address: "0x0000000000000068F116a894984e2DB1123eB395"
+    chain_id: 1
+    protocol: "seaport"
+    version: "1.6"
+    role: "Marketplace"
+    valid_from_block: 19432291
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://opensea.io/blog/articles/introducing-seaport-1-6"
+  - address: "0x00000000000000ADc04C56Bf30aC9d3c0aAF14dC"
+    chain_id: 1
+    protocol: "seaport"
+    version: "1.5"
+    role: "Marketplace"
+    valid_from_block: 17343633
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/ProjectOpenSea/seaport"
+  - address: "0x00000000F9490004C11Cef243f5400493c00Ad63"
+    chain_id: 1
+    protocol: "seaport"
+    role: "Factory"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/ProjectOpenSea/seaport"
+    source_note: "ConduitController."
+  - address: "0x000000000000Ad05Ccc4F10045630fb830B95127"
+    chain_id: 1
+    protocol: "blur"
+    role: "Marketplace"
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "Medium"
+    source_url: "https://etherscan.io/address/0x000000000000Ad05Ccc4F10045630fb830B95127"
+  - address: "0x0000000000E655fAe4d56241588680F86E3b2377"
+    chain_id: 1
+    protocol: "looksrare"
+    role: "Marketplace"
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "Medium"
+    source_url: "https://docs.looksrare.org/"
+    source_note: "LooksRare V2 exchange."
+  - address: "0x74312363e45DCaBA76c59ec49a7Aa8A65a67EeD3"
+    chain_id: 1
+    protocol: "x2y2"
+    role: "Marketplace"
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "Medium"
+    source_url: "https://etherscan.io/address/0x74312363e45DCaBA76c59ec49a7Aa8A65a67EeD3"
+
+  # Account abstraction and Safe
   - address: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789"
     chain_id: 1
     protocol: "erc4337"
-    role: "EntryPoint"
     version: "0.6"
+    role: "EntryPoint"
     valid_from_block: 16742651
     source: "Authoritative"
     confidence: "High"
+    source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
+  - address: "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
+    chain_id: 1
+    protocol: "erc4337"
+    version: "0.7"
+    role: "EntryPoint"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
+  - address: "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108"
+    chain_id: 1
+    protocol: "erc4337"
+    version: "0.8"
+    role: "EntryPoint"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
+  - address: "0xa6B71E26C5e0845f74c812102Ca7114b6a896AB2"
+    chain_id: 1
+    protocol: "safe"
+    version: "1.3"
+    role: "Factory"
+    valid_from_block: 12504126
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.safe.global/reference-smart-account/deployment/SafeProxyFactory"
+  - address: "0xd9Db270c1B5E3Bd161E8c8503c55cEABeE709552"
+    chain_id: 1
+    protocol: "safe"
+    version: "1.3"
+    role: "Manager"
+    valid_from_block: 12504126
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.safe.global/reference-smart-account/deployment/SafeSingleton"
+  - address: "0xA238CBeb142c10Ef7Ad8442C6D1f9E89e07e7761"
+    chain_id: 1
+    protocol: "safe"
+    role: "Router"
+    valid_from_block: 12504126
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.safe.global/"
+    source_note: "MultiSend."
 
-# ─────────────────────────────────────────────────────────────────────────────
-# EVENTS
-# Each event is identified by its topic0. Used to upgrade motifs to Proven.
-# The valid_emitter_roles list ensures the emitting contract has the correct role.
-# ─────────────────────────────────────────────────────────────────────────────
 events:
-  # Uniswap V2 Swap
+  # Token standards
+  - topic0: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+    signature: "Transfer(address,address,uint256)"
+    protocol: "erc20"
+    action: "Transfer"
+    semantic: "Transfer"
+    valid_emitter_roles: []
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://eips.ethereum.org/EIPS/eip-20"
+  - topic0: "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"
+    signature: "Approval(address,address,uint256)"
+    protocol: "erc20"
+    action: "Approval"
+    semantic: "Approval"
+    valid_emitter_roles: []
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://eips.ethereum.org/EIPS/eip-20"
+  - topic0: "0x17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31"
+    signature: "ApprovalForAll(address,address,bool)"
+    protocol: "erc721_erc1155"
+    action: "ApprovalForAll"
+    semantic: "ApprovalForAll"
+    valid_emitter_roles: []
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://eips.ethereum.org/EIPS/eip-721"
+  - topic0: "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62"
+    signature: "TransferSingle(address,address,address,uint256,uint256)"
+    protocol: "erc1155"
+    action: "TransferSingle"
+    semantic: "Transfer"
+    valid_emitter_roles: []
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://eips.ethereum.org/EIPS/eip-1155"
+  - topic0: "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb"
+    signature: "TransferBatch(address,address,address,uint256[],uint256[])"
+    protocol: "erc1155"
+    action: "TransferBatch"
+    semantic: "Transfer"
+    valid_emitter_roles: []
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://eips.ethereum.org/EIPS/eip-1155"
+
+  # Native wrappers and liquid staking
+  - topic0: "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+    signature: "Deposit(address,uint256)"
+    protocol: "weth"
+    action: "Deposit"
+    semantic: "Deposit"
+    valid_emitter_roles: ["Wrapper"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+  - topic0: "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"
+    signature: "Withdrawal(address,uint256)"
+    protocol: "weth"
+    action: "Withdrawal"
+    semantic: "Withdraw"
+    valid_emitter_roles: ["Wrapper"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+
+  # AMMs and aggregators
   - topic0: "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
     signature: "Swap(address,uint256,uint256,uint256,uint256,address)"
     protocol: "uniswap_v2"
     action: "Swap"
+    semantic: "Swap"
     valid_emitter_roles: ["Pool"]
-
-  # Uniswap V3 Swap
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/pair"
+  - topic0: "0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4c03821c4f"
+    signature: "Mint(address,uint256,uint256)"
+    protocol: "uniswap_v2"
+    action: "Mint"
+    semantic: "AddLiquidity"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/pair"
+  - topic0: "0xdccd412f0b1252819cb1fd330b93224ca42612892bb3f4f789976e6d81936496"
+    signature: "Burn(address,uint256,uint256,address)"
+    protocol: "uniswap_v2"
+    action: "Burn"
+    semantic: "RemoveLiquidity"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/pair"
   - topic0: "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
     signature: "Swap(address,address,int256,int256,uint160,uint128,int24)"
     protocol: "uniswap_v3"
     action: "Swap"
+    semantic: "Swap"
     valid_emitter_roles: ["Pool"]
-
-  # Balancer V2 FlashLoan
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/core/interfaces/pool/IUniswapV3PoolEvents"
+  - topic0: "0x7a53080ba414158be7ec69b987b5fb7d07dee101fe85488f0853ae16239d0bde"
+    signature: "Mint(address,address,int24,int24,uint128,uint256,uint256)"
+    protocol: "uniswap_v3"
+    action: "Mint"
+    semantic: "AddLiquidity"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/core/interfaces/pool/IUniswapV3PoolEvents"
+  - topic0: "0x0c396cd989a39f4459b5fa1aed6a9a8dcdbc45908acfd67e028cd568da98982c"
+    signature: "Burn(address,int24,int24,uint128,uint256,uint256)"
+    protocol: "uniswap_v3"
+    action: "Burn"
+    semantic: "RemoveLiquidity"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/core/interfaces/pool/IUniswapV3PoolEvents"
+  - topic0: "0x8b3e96f2b889fa771c53c981b40daf005f63f637f1869f707052d15a3dd97140"
+    signature: "TokenExchange(address,int128,uint256,int128,uint256)"
+    protocol: "curve"
+    action: "TokenExchange"
+    semantic: "Swap"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://curve.readthedocs.io/exchange-pools.html"
+  - topic0: "0xd013ca23e77a65003c2c659c5442c00c805371b7fc1ebd4c206c41d1536bd90b"
+    signature: "TokenExchangeUnderlying(address,int128,uint256,int128,uint256)"
+    protocol: "curve"
+    action: "TokenExchangeUnderlying"
+    semantic: "Swap"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://curve.readthedocs.io/exchange-pools.html"
+  - topic0: "0xb2e76ae99761dc136e598d4a629bb347eccb9532a5f8bbd72e18467c3c34cc98"
+    signature: "TokenExchange(address,uint256,uint256,uint256,uint256)"
+    protocol: "curve_crypto"
+    action: "TokenExchange"
+    semantic: "Swap"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+  - topic0: "0x96b486485420b963edd3fdec0b0195730035600feb7de6f544383d7950fa97ee"
+    signature: "AddLiquidity(address,uint256[3],uint256,uint256)"
+    protocol: "curve"
+    action: "AddLiquidity"
+    semantic: "AddLiquidity"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+  - topic0: "0xd6cc314a0b1e3b2579f8e64248e82434072e8271290eef8ad0886709304195f5"
+    signature: "RemoveLiquidity(address,uint256[3],uint256)"
+    protocol: "curve"
+    action: "RemoveLiquidity"
+    semantic: "RemoveLiquidity"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+  - topic0: "0x2170c741c41531aec20e7c107c24eecfdd15e69c9bb0a8dd37b1840b9e0b207b"
+    signature: "Swap(bytes32,address,address,uint256,uint256)"
+    protocol: "balancer_v2"
+    action: "Swap"
+    semantic: "Swap"
+    valid_emitter_roles: ["Vault"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://github.com/balancer/balancer-deployments"
+  - topic0: "0xe5ce249087ce04f05a957192435400fd97868dba0e6a4b4c049abf8af80dae78"
+    signature: "PoolBalanceChanged(bytes32,address,address[],int256[],uint256[])"
+    protocol: "balancer_v2"
+    action: "PoolBalanceChanged"
+    semantic: "Other"
+    valid_emitter_roles: ["Vault"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://github.com/balancer/balancer-deployments"
   - topic0: "0x0d7d75e01ab95780d3cd1c8ec0dd6c2ce19e3a20427eec8bf53283b6fb8e95f0"
     signature: "FlashLoan(address,address,uint256,uint256)"
     protocol: "balancer_v2"
     action: "FlashLoan"
+    semantic: "FlashLoan"
     valid_emitter_roles: ["Vault"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://github.com/balancer/balancer-deployments"
 
-  # Aave V3 Supply (Deposit)
-  - topic0: "0x2b627736bca15cd5381dcf80b0bf11fd197d01a037c52b927a881a10fb73ba61"
+  # Lending
+  - topic0: "0x148495197ca4e41426a434485ade98ba3ad5a70de482b8ab0aa9596e17d2d9f9"
     signature: "Supply(address,address,uint256,uint16)"
     protocol: "aave_v3"
-    action: "Deposit"
+    action: "Supply"
+    semantic: "Deposit"
     valid_emitter_roles: ["LendingPool"]
-
-  # Aave V3 Withdraw
-  - topic0: "0x5b5a6e7b7e98e84b8da40bf7f5b0041aeb19b5e7c96cef172c6af9811e7afb6b"
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - topic0: "0x3115d1449a7b732c986cba18244e897a450f61e1bb8d589cd2e69e6c8924f9f7"
     signature: "Withdraw(address,address,address,uint256)"
     protocol: "aave_v3"
     action: "Withdraw"
+    semantic: "Withdraw"
     valid_emitter_roles: ["LendingPool"]
-
-  # Aave V3 Borrow
-  - topic0: "0xf26449fba5f8fa84ace063fbc44279ac1c83555457eb32863116637ab611bfc8"
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - topic0: "0x1a4d972a52695aa66ed44c4af6ded54f6abb7b22730b596090f3a455bfcab0db"
     signature: "Borrow(address,address,uint256,uint256,uint16,uint256)"
     protocol: "aave_v3"
     action: "Borrow"
+    semantic: "Borrow"
     valid_emitter_roles: ["LendingPool"]
-
-  # Aave V3 Repay
-  - topic0: "0x564eedb88f9f2dcfabea6686aa612f1f7d9a2b1cfb0b9fdb11a1b7f02888df9d"
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - topic0: "0xa534c8dbe71f871f9f3530e97a74601fea17b426cae02e1c5aee42c96c784051"
     signature: "Repay(address,address,address,uint256,bool)"
     protocol: "aave_v3"
     action: "Repay"
+    semantic: "Repay"
     valid_emitter_roles: ["LendingPool"]
-
-  # Aave V3 LiquidationCall
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
   - topic0: "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
     signature: "LiquidationCall(address,address,address,uint256,uint256,address,bool)"
     protocol: "aave_v3"
-    action: "Liquidation"
+    action: "LiquidationCall"
+    semantic: "Liquidation"
     valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - topic0: "0xd1cf3d156d5f8f0d50f6c122ed609cec09d35c9b9fb3fff6ea0959134dae424e"
+    signature: "Supply(address,address,uint256)"
+    protocol: "compound_v3"
+    action: "Supply"
+    semantic: "Deposit"
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.compound.finance/"
+  - topic0: "0x884edad9ce6fa2440d8a54cc123490eb96d2768479d49ff9c7366125a9424364"
+    signature: "Withdraw(address,uint256)"
+    protocol: "compound_v3"
+    action: "Withdraw"
+    semantic: "Withdraw"
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.compound.finance/"
+  - topic0: "0x3b6bfa8cc1d7793c945a5e5f5e9329b9862870336eccb2f80e998120058773d2"
+    signature: "AbsorbCollateral(address,address,uint256,uint256)"
+    protocol: "compound_v3"
+    action: "AbsorbCollateral"
+    semantic: "Liquidation"
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.compound.finance/"
 
-  # Curve StableSwap Exchange
-  - topic0: "0x8b3e96f2b889fa771c53c981b40daf005f63f637f1869f707052d15a3dd97140"
-    signature: "TokenExchange(address,int128,uint256,int128,uint256)"
-    protocol: "curve"
-    action: "Swap"
-    valid_emitter_roles: ["Pool"]
+  # Bridges
+  - topic0: "0x99b5e286716dd4b8122bc818957b88222ddb028dca5ff6e445c41f490851fd46"
+    signature: "V3FundsDeposited(address,address,uint256,uint256,uint256,uint256,uint32,uint32,uint32,address,address,bytes)"
+    protocol: "across"
+    action: "FundsDeposited"
+    semantic: "BridgeDepositLocal"
+    valid_emitter_roles: ["Bridge"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.across.to/reference/contract-addresses/mainnet-chain-id-1"
+  - topic0: "0xbec6c3615f833a8a6ccc7fecf319e429d22afba764a50c48d03bc7ef7fa27985"
+    signature: "DepositForBurn(uint64,address,uint256,address,bytes32,uint32,bytes32)"
+    protocol: "cctp_v1"
+    action: "DepositForBurn"
+    semantic: "BridgeDepositLocal"
+    valid_emitter_roles: ["Bridge"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://developers.circle.com/cctp/v1/evm-smart-contracts"
 
-  # Lido stETH Transfer (mint)
-  - topic0: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-    signature: "Transfer(address,address,uint256)"
-    protocol: "lido"
-    action: "Mint"   # when from=0x0
-    valid_emitter_roles: ["LiquidStakingToken"]
+  # NFT marketplaces
+  - topic0: "0x9d9af8e38d66c62e2c12f0225249fd9d721c54b83f48d9352c97c6cacdcb6f31"
+    signature: "OrderFulfilled(bytes32,address,address,address,(uint8,address,uint256,uint256)[],(uint8,address,uint256,uint256,address)[])"
+    protocol: "seaport"
+    action: "OrderFulfilled"
+    semantic: "NftSale"
+    valid_emitter_roles: ["Marketplace"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://github.com/ProjectOpenSea/seaport"
+  - topic0: "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f"
+    signature: "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)"
+    protocol: "erc4337"
+    action: "UserOperationEvent"
+    semantic: "UserOperation"
+    valid_emitter_roles: ["EntryPoint"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
 
-# ─────────────────────────────────────────────────────────────────────────────
-# SELECTORS (function 4‑byte signatures)
-# Used to identify calls. Confidence depends on whether the target contract is known.
-# ─────────────────────────────────────────────────────────────────────────────
 selectors:
-  - selector: "0x32cb6b0c"   # multicall()
+  # Generic standards
+  - selector: "0x095ea7b3"
+    signature: "approve(address,uint256)"
+    protocol: "erc20"
+    action: "Approve"
+    semantic: "Other"
+    valid_target_roles: []
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://eips.ethereum.org/EIPS/eip-20"
+  - selector: "0xa22cb465"
+    signature: "setApprovalForAll(address,bool)"
+    protocol: "erc721_erc1155"
+    action: "SetApprovalForAll"
+    semantic: "Other"
+    valid_target_roles: []
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://eips.ethereum.org/EIPS/eip-721"
+  - selector: "0xd505accf"
+    signature: "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)"
+    protocol: "erc2612"
+    action: "Permit"
+    semantic: "Permit"
+    valid_target_roles: []
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://eips.ethereum.org/EIPS/eip-2612"
+  - selector: "0x8fcbaf0c"
+    signature: "permit(address,address,uint256,uint256,bool,uint8,bytes32,bytes32)"
+    protocol: "dai"
+    action: "Permit"
+    semantic: "Permit"
+    valid_target_roles: []
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.makerdao.com/smart-contract-modules/dai-module"
+  - selector: "0xdbaef5e0"
+    signature: "permit(address,address,uint256,uint256,uint256,uint8,bytes32,bytes32)"
+    protocol: "permit2"
+    action: "Permit"
+    semantic: "Permit"
+    valid_target_roles: ["Router"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://developers.uniswap.org/docs/liquidity/uniswapx/deployments"
+
+  # Multicall and routers
+  - selector: "0xac9650d8"
     signature: "multicall(bytes[])"
     protocol: "generic"
     action: "Multicall"
-    valid_target_roles: []
+    semantic: "Multicall"
+    valid_target_roles: ["Router", "Aggregator", "Marketplace", "PositionManager"]
+    source: "Curated"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/periphery/base/Multicall"
+  - selector: "0x24856bc3"
+    signature: "execute(bytes,bytes[])"
+    protocol: "uniswap_universal_router"
+    action: "Execute"
+    semantic: "UniversalRouterExecute"
+    valid_target_roles: ["Router"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/universal-router/technical-reference"
+  - selector: "0x3593564c"
+    signature: "execute(bytes,bytes[],uint256)"
+    protocol: "uniswap_universal_router"
+    action: "Execute"
+    semantic: "UniversalRouterExecute"
+    valid_target_roles: ["Router"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/universal-router/technical-reference"
 
-  - selector: "0x3593564c"   # execute(address,bytes)
-    signature: "execute(address,bytes)"
-    protocol: "generic"
-    action: "DelegateCall"
-    valid_target_roles: []
-
-  # Uniswap V2 swapExactTokensForTokens
+  # Swaps
   - selector: "0x38ed1739"
     signature: "swapExactTokensForTokens(uint256,uint256,address[],address,uint256)"
     protocol: "uniswap_v2"
     action: "Swap"
+    semantic: "Swap"
     valid_target_roles: ["Router"]
-
-  # Uniswap V3 exactInput
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/router-02"
+  - selector: "0x7ff36ab5"
+    signature: "swapExactETHForTokens(uint256,address[],address,uint256)"
+    protocol: "uniswap_v2"
+    action: "Swap"
+    semantic: "Swap"
+    valid_target_roles: ["Router"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/router-02"
+  - selector: "0x18cbafe5"
+    signature: "swapExactTokensForETH(uint256,uint256,address[],address,uint256)"
+    protocol: "uniswap_v2"
+    action: "Swap"
+    semantic: "Swap"
+    valid_target_roles: ["Router"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/router-02"
   - selector: "0xc04b8d59"
     signature: "exactInput((bytes,address,uint256,uint256,uint256))"
     protocol: "uniswap_v3"
-    action: "Swap"
+    action: "ExactInput"
+    semantic: "Swap"
     valid_target_roles: ["Router"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/periphery/interfaces/ISwapRouter"
+  - selector: "0x04e45aaf"
+    signature: "exactInputSingle((address,address,uint24,address,uint256,uint256,uint160))"
+    protocol: "uniswap_v3"
+    action: "ExactInputSingle"
+    semantic: "Swap"
+    valid_target_roles: ["Router"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/periphery/interfaces/ISwapRouter"
+  - selector: "0xf28c0498"
+    signature: "exactOutput((bytes,address,uint256,uint256,uint256))"
+    protocol: "uniswap_v3"
+    action: "ExactOutput"
+    semantic: "Swap"
+    valid_target_roles: ["Router"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/periphery/interfaces/ISwapRouter"
+  - selector: "0x5023b4df"
+    signature: "exactOutputSingle((address,address,uint24,address,uint256,uint256,uint160))"
+    protocol: "uniswap_v3"
+    action: "ExactOutputSingle"
+    semantic: "Swap"
+    valid_target_roles: ["Router"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/periphery/interfaces/ISwapRouter"
+  - selector: "0x3df02124"
+    signature: "exchange(int128,int128,uint256,uint256)"
+    protocol: "curve"
+    action: "Exchange"
+    semantic: "Swap"
+    valid_target_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://curve.readthedocs.io/exchange-pools.html"
+  - selector: "0xa6417ed6"
+    signature: "exchange_underlying(int128,int128,uint256,uint256)"
+    protocol: "curve"
+    action: "ExchangeUnderlying"
+    semantic: "Swap"
+    valid_target_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://curve.readthedocs.io/exchange-pools.html"
+  - selector: "0x12aa3caf"
+    signature: "swap(address,(address,address,address,address,uint256,uint256,uint256),bytes,bytes)"
+    protocol: "0x"
+    action: "Swap"
+    semantic: "Swap"
+    valid_target_roles: ["Aggregator"]
+    source: "Curated"
+    confidence: "Low"
+    source_url: "https://docs.0x.org/docs/introduction/welcome"
+  - selector: "0xa5ac2909"
+    signature: "swap(address,(address,address,address,address,uint256,uint256,uint256),bytes,bytes,bool)"
+    protocol: "1inch"
+    action: "Swap"
+    semantic: "Swap"
+    valid_target_roles: ["Aggregator"]
+    source: "Curated"
+    confidence: "Low"
+    source_url: "https://help.1inch.com/en/articles/4585093-what-is-1inch"
+  - selector: "0x7629dd25"
+    signature: "settle(address[],uint256[],bytes)"
+    protocol: "cow_protocol"
+    action: "Settle"
+    semantic: "Swap"
+    valid_target_roles: ["Settlement"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://cowswap.mintlify.app/cow-protocol/reference/contracts/core/settlement"
 
-  # Aave V3 supply
-  - selector: "0x617b031d"
+  # Wraps, lending, liquidity, bridge-local
+  - selector: "0xd0e30db0"
+    signature: "deposit()"
+    protocol: "weth"
+    action: "Deposit"
+    semantic: "Wrap"
+    valid_target_roles: ["Wrapper"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+  - selector: "0x2e1a7d4d"
+    signature: "withdraw(uint256)"
+    protocol: "weth"
+    action: "Withdraw"
+    semantic: "Unwrap"
+    valid_target_roles: ["Wrapper"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+  - selector: "0x617ba037"
     signature: "supply(address,uint256,address,uint16)"
     protocol: "aave_v3"
-    action: "Deposit"
+    action: "Supply"
+    semantic: "Deposit"
     valid_target_roles: ["LendingPool", "Gateway"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - selector: "0x69328dec"
+    signature: "withdraw(address,uint256,address)"
+    protocol: "aave_v3"
+    action: "Withdraw"
+    semantic: "Withdraw"
+    valid_target_roles: ["LendingPool", "Gateway"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - selector: "0xa415bcad"
+    signature: "borrow(address,uint256,uint256,uint16,address)"
+    protocol: "aave_v3"
+    action: "Borrow"
+    semantic: "Borrow"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - selector: "0x573ade81"
+    signature: "repay(address,uint256,uint256,address)"
+    protocol: "aave_v3"
+    action: "Repay"
+    semantic: "Repay"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - selector: "0xab9c4b5d"
+    signature: "flashLoan(address,address[],uint256[],uint256[],address,bytes,uint16)"
+    protocol: "aave_v3"
+    action: "FlashLoan"
+    semantic: "FlashLoan"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - selector: "0x42b0b77c"
+    signature: "flashLoanSimple(address,address,uint256,bytes,uint16)"
+    protocol: "aave_v3"
+    action: "FlashLoanSimple"
+    semantic: "FlashLoan"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - selector: "0xf2b9fdb8"
+    signature: "supply(address,uint256)"
+    protocol: "compound_v3"
+    action: "Supply"
+    semantic: "Deposit"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.compound.finance/compound-js/comet/"
+  - selector: "0xf3fef3a3"
+    signature: "withdraw(address,uint256)"
+    protocol: "compound_v3"
+    action: "Withdraw"
+    semantic: "Withdraw"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.compound.finance/compound-js/comet/"
+  - selector: "0xc3cecfd2"
+    signature: "absorb(address,address[])"
+    protocol: "compound_v3"
+    action: "Absorb"
+    semantic: "Liquidation"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.compound.finance/"
+  - selector: "0x4515cef3"
+    signature: "add_liquidity(uint256[3],uint256)"
+    protocol: "curve"
+    action: "AddLiquidity"
+    semantic: "AddLiquidity"
+    valid_target_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+  - selector: "0xecb586a5"
+    signature: "remove_liquidity(uint256,uint256[3])"
+    protocol: "curve"
+    action: "RemoveLiquidity"
+    semantic: "RemoveLiquidity"
+    valid_target_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
+  - selector: "0x6fd3504e"
+    signature: "depositForBurn(uint256,uint32,bytes32,address)"
+    protocol: "cctp_v1"
+    action: "DepositForBurn"
+    semantic: "BridgeDepositLocal"
+    valid_target_roles: ["Bridge"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://developers.circle.com/cctp/v1/evm-smart-contracts"
+  - selector: "0xf856ddb6"
+    signature: "depositForBurnWithCaller(uint256,uint32,bytes32,address,bytes32)"
+    protocol: "cctp_v1"
+    action: "DepositForBurnWithCaller"
+    semantic: "BridgeDepositLocal"
+    valid_target_roles: ["Bridge"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://developers.circle.com/cctp/v1/evm-smart-contracts"
 
-# ─────────────────────────────────────────────────────────────────────────────
-# ASSET RELATIONS
-# Link assets (e.g., native token → wrapper), LP shares, debt tokens, etc.
-# Used by L4 to collapse identity or understand mint semantics.
-# ─────────────────────────────────────────────────────────────────────────────
+  # NFT sales and account abstraction
+  - selector: "0xfb0f3ee1"
+    signature: "fulfillBasicOrder((address,uint256,uint256,address,address,address,uint256,uint256,uint8,uint256,uint256,bytes32,uint256,bytes32,bytes32,uint256,(uint256,address)[],bytes))"
+    protocol: "seaport"
+    action: "FulfillBasicOrder"
+    semantic: "NftSale"
+    valid_target_roles: ["Marketplace"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://github.com/ProjectOpenSea/seaport"
+  - selector: "0x8f459bf5"
+    signature: "fulfillOrder((address,address,(uint8,address,uint256,uint256,uint256)[],(uint8,address,uint256,uint256,uint256,address)[],uint8,uint256,uint256,bytes32,uint256,bytes32,uint256),bytes32)"
+    protocol: "seaport"
+    action: "FulfillOrder"
+    semantic: "NftSale"
+    valid_target_roles: ["Marketplace"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://github.com/ProjectOpenSea/seaport"
+  - selector: "0x700fe286"
+    signature: "matchOrders((address,address,(uint8,address,uint256,uint256,uint256)[],(uint8,address,uint256,uint256,uint256,address)[],uint8,uint256,uint256,bytes32,uint256,bytes32,uint256)[],(uint256,uint256)[][])"
+    protocol: "seaport"
+    action: "MatchOrders"
+    semantic: "NftSale"
+    valid_target_roles: ["Marketplace"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://github.com/ProjectOpenSea/seaport"
+  - selector: "0x1fad948c"
+    signature: "handleOps((address,uint256,bytes,bytes,uint256,uint256,uint256,uint256,uint256,bytes,bytes)[],address)"
+    protocol: "erc4337"
+    action: "HandleOps"
+    semantic: "AccountAbstraction"
+    valid_target_roles: ["EntryPoint"]
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
+
 asset_relations:
-  # Native ETH → WETH
-  - asset: "native:1"          # special identifier for native asset on chain 1
+  - asset: "native:1"
     chain_id: 1
     relation: "NativeWrapper"
     protocol: "weth"
     controller: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
     underlying: ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"]
+    valid_from_block: 4719568
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+  - asset: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+    chain_id: 1
+    relation: "KnownStableUsd"
+    protocol: "circle"
+    underlying: ["usd"]
+    valid_from_block: 6082465
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://developers.circle.com/stablecoins/docs/usdc-on-main-networks"
+    source_note: "USDC."
+  - asset: "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+    chain_id: 1
+    relation: "KnownStableUsd"
+    protocol: "tether"
+    underlying: ["usd"]
+    valid_from_block: 4634748
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://tether.to/en/transparency/"
+    source_note: "USDT."
+  - asset: "0x6B175474E89094C44Da98b954EedeAC495271d0F"
+    chain_id: 1
+    relation: "KnownStableUsd"
+    protocol: "maker"
+    underlying: ["usd"]
+    valid_from_block: 8928158
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.makerdao.com/smart-contract-modules/dai-module"
+    source_note: "DAI."
+  - asset: "0xdC035D45d973E3EC169d2276DDab16f1e407384F"
+    chain_id: 1
+    relation: "KnownStableUsd"
+    protocol: "sky"
+    underlying: ["usd"]
     valid_from_block: 0
-
-  # stETH is an ERC‑4626 share of ETH staked with Lido
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://docs.sky.money/"
+    source_note: "USDS."
+  - asset: "0x853d955aCEf822Db058eb8505911ED77F175b99e"
+    chain_id: 1
+    relation: "KnownStableUsd"
+    protocol: "frax"
+    underlying: ["usd"]
+    valid_from_block: 11024145
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://docs.frax.finance/"
+    source_note: "FRAX."
+  - asset: "0x6c3ea9036406852006290770BEdFcAbA0e23A0e8"
+    chain_id: 1
+    relation: "KnownStableUsd"
+    protocol: "paypal"
+    underlying: ["usd"]
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://www.paypal.com/us/digital-wallet/manage-money/crypto/pyusd"
+    source_note: "PYUSD."
   - asset: "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"
     chain_id: 1
-    relation: "Erc4626Share"
+    relation: "RebasingToken"
     protocol: "lido"
+    controller: "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"
     underlying: ["native:1"]
     valid_from_block: 11473216
-
-  # aEthUSDC (Aave V3 aToken) is an ERC‑4626 share of USDC
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.lido.fi/deployed-contracts/"
+  - asset: "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+    chain_id: 1
+    relation: "StakedDerivative"
+    protocol: "lido"
+    controller: "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+    underlying: ["0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84", "native:1"]
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.lido.fi/deployed-contracts/"
+  - asset: "0xae78736Cd615f374D3085123A210448E74Fc6393"
+    chain_id: 1
+    relation: "StakedDerivative"
+    protocol: "rocket_pool"
+    underlying: ["native:1"]
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://docs.rocketpool.net/"
   - asset: "0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c"
     chain_id: 1
-    relation: "Erc4626Share"
+    relation: "CollateralReceipt"
     protocol: "aave_v3"
+    controller: "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"
     underlying: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
-    valid_from_block: 15542228
-
+    valid_from_block: 16291127
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+    source_note: "aEthUSDC."
   - asset: "0x4d5F47FA6A74757f35C14fD3a6Ef8E3C9BC514E8"
     chain_id: 1
-    relation: "DebtToken"
+    relation: "CollateralReceipt"
     protocol: "aave_v3"
-    underlying: ["native:1"]  # variable debt ETH
-    valid_from_block: 15542228
+    controller: "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"
+    underlying: ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"]
+    valid_from_block: 16291127
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://aave.com/help/aave-101/accessing-aave"
+    source_note: "aEthWETH."
+  - asset: "0x39AA39c021dfbaE8faC545936693aC917d5E7563"
+    chain_id: 1
+    relation: "CollateralReceipt"
+    protocol: "compound_v2"
+    controller: "0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B"
+    underlying: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+    valid_from_block: 7710677
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.compound.finance/v2/"
+    source_note: "cUSDC."
+  - asset: "0x5d3a536E4D6DbD6114cc1Ead35777bAB948E3643"
+    chain_id: 1
+    relation: "CollateralReceipt"
+    protocol: "compound_v2"
+    controller: "0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B"
+    underlying: ["0x6B175474E89094C44Da98b954EedeAC495271d0F"]
+    valid_from_block: 7710677
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.compound.finance/v2/"
+    source_note: "cDAI."
+  - asset: "0x4Ddc2D193948926d02f9B1fE9e1daa0718270ED5"
+    chain_id: 1
+    relation: "CollateralReceipt"
+    protocol: "compound_v2"
+    controller: "0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B"
+    underlying: ["native:1"]
+    valid_from_block: 7710677
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.compound.finance/v2/"
+    source_note: "cETH."
+  - asset: "0xc3d688B66703497DAA19211EEdff47f25384cdc3"
+    chain_id: 1
+    relation: "CollateralReceipt"
+    protocol: "compound_v3"
+    controller: "0xc3d688B66703497DAA19211EEdff47f25384cdc3"
+    underlying: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+    valid_from_block: 15331586
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.compound.finance/"
+    source_note: "cUSDCv3 Comet."
 
-# ─────────────────────────────────────────────────────────────────────────────
-# FACTORIES
-# Known factories that create child contracts (pools, vaults) at deterministic addresses.
-# ─────────────────────────────────────────────────────────────────────────────
 factories:
-  # Uniswap V2 Factory
   - factory: "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
     chain_id: 1
     protocol: "uniswap_v2"
     child_role: "Pool"
-    child_codehash: "0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f"
-    pool_created_event: "0x0c3649bd0f6ba0bc6f72b7c1c5d1596b8e63a9e6f0c493bc2675a5d0d8e9ab"
-    child_token_extraction: "UniswapV2"   # custom enum: how to get token0/token1 from pool address
-
-  # Uniswap V3 Factory (minimal proxy)
+    child_codehash: null
+    pool_created_event: "0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9"
+    child_token_extraction: "UniswapV2"
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/factory"
+    source_note: "Pool proof should come from PairCreated or deterministic factory derivation; no pool enumeration."
   - factory: "0x1F98431c8aD98523631AE4a59f267346ea31F984"
     chain_id: 1
     protocol: "uniswap_v3"
     child_role: "Pool"
-    child_codehash: "0xcf6bf09384b0ca69edf4a7cdb3f043b937e6cca6b0c0a5cfd3d30396c6bb54b2"
+    child_codehash: null
     pool_created_event: "0x783cca1c0412dd0d695e784568c96da2e9c22ff989357a2e8b1d9b2b4e6b7118"
     child_token_extraction: "UniswapV3"
-
-  # Balancer V2 Pool Factory (WeightedPool, etc.) – simplified
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments"
+    source_note: "Pool proof should come from PoolCreated or deterministic factory derivation; no pool enumeration."
   - factory: "0x8E9aa87E45e92bad84D5F8DD1bff34Fb92637dE9"
     chain_id: 1
     protocol: "balancer_v2"
     child_role: "Pool"
-    child_codehash: null   # not deterministic; use event
-    pool_created_event: "0xf937594f5e436b1f1e15a13ee294a5fd3fb0668ae2d5dfa3ebf7a9cd787b4f32"
+    child_codehash: null
+    pool_created_event: "0x3c13bc30b8e878c53fd2a36b679409c073afd75950be43d8858768e956fbc20e"
     child_token_extraction: "BalancerV2"
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/balancer/balancer-deployments"
+  - factory: "0xB9fC157394Af804a3578134A6585C0dc9cc990d4"
+    chain_id: 1
+    protocol: "curve"
+    child_role: "Pool"
+    child_codehash: null
+    pool_created_event: null
+    child_token_extraction: "Generic"
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://curve.readthedocs.io/ref-addresses.html"
 
-# ─────────────────────────────────────────────────────────────────────────────
-# BRIDGES (local layer only, no cross‑chain finality)
-# ─────────────────────────────────────────────────────────────────────────────
 bridges:
-  - bridge: "0xA238Dd80C259a72e81d7e4664a9801653E15BC8F"
+  - bridge: "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"
     chain_id: 1
     protocol: "across"
     local_events:
-      - "0xcc2af7dfb49ba1c2b9b8ea2f8c5b8eb6f1706c38b07d7dbfbd177d00a8afd0c" # V3FundsDeposited
-    asset_map:
-      - ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"] # USDC → USDC
-  - bridge: "0x3c2269811836af69497E5F486A85D7316755cf1"
-    chain_id: 1
-    protocol: "cctp"
-    local_events:
-      - "0x0f6798a560793a54c3bcfe86a93cde1e73087d944c0ea20544137d4121396885" # DepositForBurn
+      - "0x99b5e286716dd4b8122bc818957b88222ddb028dca5ff6e445c41f490851fd46"
     asset_map:
       - ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.across.to/reference/contract-addresses/mainnet-chain-id-1"
+  - bridge: "0xBd3fa81B58Ba92a82136038B25aDec7066af3155"
+    chain_id: 1
+    protocol: "cctp_v1"
+    local_events:
+      - "0xbec6c3615f833a8a6ccc7fecf319e429d22afba764a50c48d03bc7ef7fa27985"
+    asset_map:
+      - ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://developers.circle.com/cctp/v1/evm-smart-contracts"
 
-# ─────────────────────────────────────────────────────────────────────────────
-# ACCOUNT ABSTRACTION (ERC-4337) EntryPoints
-# Used to detect UserOperations and attribute correctly.
-# ─────────────────────────────────────────────────────────────────────────────
 aa_entrypoints:
   - address: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789"
     chain_id: 1
     version: "0.6"
-    user_operation_event_topic: "0x33eeb0e8b5c7c6bd9c48a382642d1b982dfe2f2faab38a353adff4f146f488b2" # UserOperationEvent
-    sender_field: "topic2"   # the 1st indexed param after event signature (account)
+    user_operation_event_topic: "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f"
+    sender_field: "topic2"
     paymaster_field: "topic3"
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
+  - address: "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
+    chain_id: 1
+    version: "0.7"
+    user_operation_event_topic: "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f"
+    sender_field: "topic2"
+    paymaster_field: "topic3"
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
+  - address: "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108"
+    chain_id: 1
+    version: "0.8"
+    user_operation_event_topic: "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f"
+    sender_field: "topic2"
+    paymaster_field: "topic3"
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
 
-# ─────────────────────────────────────────────────────────────────────────────
-# CODEHASH FINGERPRINTS
-# Used to recognise contracts without address registry entries.
-# ─────────────────────────────────────────────────────────────────────────────
-fingerprints:
-  - codehash: "0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f"
-    role: "Pool"
-    protocol: "uniswap_v2"
-
-  - codehash: "0xcf6bf09384b0ca69edf4a7cdb3f043b937e6cca6b0c0a5cfd3d30396c6bb54b2"
-    role: "Pool"
-    protocol: "uniswap_v3"
-
-  - codehash: "0x1c0e433c2e3323b3dd1d2b12150dc2e935a5958c6f5a2f8dc4b5c4ceb6b3f9d1"
-    role: "LendingPool"
-    protocol: "aave_v3"
+fingerprints: []
