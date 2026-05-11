@@ -48,6 +48,8 @@ pub fn sample_snapshot() -> RegistrySnapshot {
                 valid_to_block: None,
                 source: RegistrySourceKind::Authoritative,
                 confidence: RegistryConfidence::High,
+                source_url: None,
+                source_note: None,
             },
             ContractEntry {
                 id: 2,
@@ -60,6 +62,8 @@ pub fn sample_snapshot() -> RegistrySnapshot {
                 valid_to_block: Some(200),
                 source: RegistrySourceKind::Authoritative,
                 confidence: RegistryConfidence::High,
+                source_url: None,
+                source_note: None,
             },
         ],
         events: vec![EventEntry {
@@ -68,9 +72,13 @@ pub fn sample_snapshot() -> RegistrySnapshot {
             signature: "FlashLoan(address,address,uint256,uint256)".to_string(),
             protocol: "balancer_v2".to_string(),
             action: "FlashLoan".to_string(),
+            semantic: EventSemantic::FlashLoan,
+            schema: None,
             valid_emitter_roles: vec![ContractRole::Vault],
             source: RegistrySourceKind::Curated,
             confidence: RegistryConfidence::Medium,
+            source_url: None,
+            source_note: None,
         }],
         selectors: vec![SelectorEntry {
             id: 4,
@@ -79,9 +87,13 @@ pub fn sample_snapshot() -> RegistrySnapshot {
                 .to_string(),
             protocol: "uniswap_v2".to_string(),
             action: "Swap".to_string(),
+            semantic: SelectorSemantic::Swap,
+            arg_schema: None,
             valid_target_roles: vec![ContractRole::Router],
             source: RegistrySourceKind::Curated,
             confidence: RegistryConfidence::Low,
+            source_url: None,
+            source_note: None,
         }],
         asset_relations: vec![AssetRelation {
             id: 5,
@@ -95,6 +107,8 @@ pub fn sample_snapshot() -> RegistrySnapshot {
             valid_to_block: None,
             source: RegistrySourceKind::Curated,
             confidence: RegistryConfidence::High,
+            source_url: None,
+            source_note: None,
         }],
         factories: vec![FactoryEntry {
             id: 6,
@@ -108,6 +122,8 @@ pub fn sample_snapshot() -> RegistrySnapshot {
             child_token_extraction: ChildTokenExtraction::UniswapV2,
             source: RegistrySourceKind::Curated,
             confidence: RegistryConfidence::High,
+            source_url: None,
+            source_note: None,
         }],
         bridges: Vec::new(),
         aa_entrypoints: Vec::new(),
@@ -118,6 +134,8 @@ pub fn sample_snapshot() -> RegistrySnapshot {
             protocol: Some("uniswap_v2".to_string()),
             source: RegistrySourceKind::Curated,
             confidence: RegistryConfidence::Medium,
+            source_url: None,
+            source_note: None,
         }],
     }
 }
