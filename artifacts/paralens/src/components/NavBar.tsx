@@ -7,16 +7,9 @@ interface NavBarProps {
 
 export function NavBar({ onOpenWaitlist }: NavBarProps) {
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-6 text-white">
-      <div className="flex items-center gap-3">
-        <img src={logoUrl} alt="Paralens Logo" className="h-6 w-6 grayscale" />
-        <span className="font-semibold text-sm tracking-wide">paralens.ai</span>
-      </div>
-
-      <div className="hidden md:flex items-center gap-12 text-xs font-medium tracking-widest text-muted-foreground">
-        <a href="#capabilities" className="hover:text-primary transition-colors">CAPABILITIES</a>
-        <a href="#technical" className="hover:text-primary transition-colors">TECHNICAL</a>
-        <a href="#api" className="hover:text-primary transition-colors">API</a>
+    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-5 text-white">
+      <div className="flex items-center">
+        <img src={logoUrl} alt="Paralens" className="h-9 w-9 grayscale" />
       </div>
 
       <div>

@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { NavBar } from "@/components/NavBar";
 import { HeroSection } from "@/components/HeroSection";
-import { CapabilitiesSection } from "@/components/CapabilitiesSection";
-import { TechnicalSection } from "@/components/TechnicalSection";
-import { ApiSection } from "@/components/ApiSection";
-import { CtaSection } from "@/components/CtaSection";
-import { Footer } from "@/components/Footer";
 import { WaitlistModal } from "@/components/WaitlistModal";
+import { StickyFooter } from "@/components/StickyFooter";
 
 export default function Home() {
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
+
   const isSnappingRef = useRef(false);
   const touchStartYRef = useRef(0);
-  const [waitlistOpen, setWaitlistOpen] = useState(false);
 
   useEffect(() => {
     const snapTo = (targetY: number) => {
@@ -55,21 +52,14 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="bg-background">
+    <main className="bg-background h-screen overflow-hidden">
       <NavBar onOpenWaitlist={() => setWaitlistOpen(true)} />
 
-      <div className="sticky top-0 z-0 h-screen overflow-hidden">
+      <div className="h-screen">
         <HeroSection />
       </div>
 
-      <div className="relative z-10 bg-background">
-        <CapabilitiesSection />
-        <TechnicalSection />
-        <ApiSection />
-        <CtaSection onOpenWaitlist={() => setWaitlistOpen(true)} />
-        <Footer />
-      </div>
-
+      <StickyFooter />
       <WaitlistModal open={waitlistOpen} onClose={() => setWaitlistOpen(false)} />
     </main>
   );
