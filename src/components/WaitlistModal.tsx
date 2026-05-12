@@ -73,7 +73,7 @@ export function WaitlistModal({ open, onClose }: WaitlistModalProps) {
 
         {done ? (
           <div className="text-center py-6">
-            <p className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-4">
+            <p className="text-xs font-sans tracking-widest text-muted-foreground uppercase mb-4">
               You're on the list.
             </p>
             <h2 className="text-2xl font-extralight text-primary mb-4">We'll be in touch.</h2>
@@ -90,7 +90,7 @@ export function WaitlistModal({ open, onClose }: WaitlistModalProps) {
           </div>
         ) : (
           <>
-            <p className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-6">
+            <p className="text-xs font-sans tracking-widest text-muted-foreground uppercase mb-6">
               Early access
             </p>
             <h2 className="text-2xl font-extralight text-primary mb-2">Join the waitlist.</h2>
@@ -108,7 +108,7 @@ export function WaitlistModal({ open, onClose }: WaitlistModalProps) {
                 className="rounded-none border-border bg-transparent text-primary placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:border-primary h-11"
               />
 
-              {serverError ? <p className="text-xs text-red-400 font-mono">{serverError}</p> : null}
+              {serverError ? <p className="text-xs text-red-400 font-sans">{serverError}</p> : null}
 
               <Button
                 type="submit"

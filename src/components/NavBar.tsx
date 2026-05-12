@@ -17,7 +17,7 @@ export function NavBar({ onOpenWaitlist }: NavBarProps) {
         <button
           type="button"
           onClick={onOpenWaitlist}
-          className="h-9 px-6 text-[10px] font-light uppercase tracking-[0.2em] rounded-none border border-white/30 text-white/70 hover:border-white/70 hover:text-white transition-colors duration-200 font-mono"
+          className="h-9 px-6 text-[10px] font-light uppercase tracking-[0.2em] rounded-none border border-white/30 text-white/70 hover:border-white/70 hover:text-white transition-colors duration-200 font-sans"
         >
           Join Waitlist
         </button>

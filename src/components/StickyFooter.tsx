@@ -20,7 +20,7 @@ function TickerContent() {
       {TICKER_ITEMS.map((item, i) => (
         <span
           key={i}
-          className="mx-8 shrink-0 font-mono text-[9px] tracking-[0.22em]"
+          className="mx-8 shrink-0 font-sans text-[9px] tracking-[0.22em]"
           style={
             item.dim
               ? { color: "rgba(255,255,255,0.28)" }

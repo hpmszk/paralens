@@ -9,7 +9,7 @@ export function HeroSection() {
             Onchain data, <br />
             Without ambiguity.
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl font-mono">
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl font-sans">
             One transaction. One result.
           </p>
         </div>
