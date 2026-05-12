@@ -74,6 +74,13 @@ The app includes [`@vercel/analytics`](https://vercel.com/docs/analytics/quickst
 1. In the [Vercel dashboard](https://vercel.com/dashboard), open your project → **Analytics** → **Enable** (see [quickstart](https://vercel.com/docs/analytics/quickstart)).
 2. Deploy again. After traffic hits the site, open **Analytics** for page views; in DevTools Network you should see requests under `/_vercel/insights/*` when enabled.
 
+### Vercel Speed Insights
+
+The app includes [`@vercel/speed-insights`](https://vercel.com/docs/speed-insights/quickstart) with the **React** `<SpeedInsights />` component in `src/App.tsx` (use `@vercel/speed-insights/react`, not the Next.js `@vercel/speed-insights/next` package).
+
+1. In the [Vercel dashboard](https://vercel.com/dashboard), open your project → **Speed Insights** → **Enable** (see [quickstart](https://vercel.com/docs/speed-insights/quickstart)).
+2. Deploy again. Metrics collect as real users load the site; check **Speed Insights** in the project sidebar after visits.
+
 ### Optional: CLI
 
 ```bash
