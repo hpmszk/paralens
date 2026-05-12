@@ -1,28 +1,17 @@
 const TICKER_ITEMS = [
-  { text: "DETERMINISTIC EXECUTION", neon: false },
-  { text: "//", neon: false },
-  { text: "TRACE-LEVEL ACCURACY", neon: true, color: "cyan" },
-  { text: "//", neon: false },
-  { text: "ZERO AMBIGUITY", neon: false },
-  { text: "//", neon: false },
-  { text: "ONCHAIN TRUTH ENGINE", neon: true, color: "violet" },
-  { text: "//", neon: false },
-  { text: "EVM COMPATIBLE", neon: false },
-  { text: "//", neon: false },
-  { text: "REAL-TIME INDEXING", neon: true, color: "cyan" },
-  { text: "//", neon: false },
-  { text: "EXECUTION-AWARE", neon: false },
-  { text: "//", neon: false },
-  { text: "TYPE-SAFE API", neon: true, color: "violet" },
-  { text: "//", neon: false },
-  { text: "NO PROBABILISTIC CLUSTERING", neon: false },
-  { text: "//", neon: false },
-  { text: "BLOCK-EXACT ORDERING", neon: true, color: "cyan" },
-  { text: "//", neon: false },
-  { text: "STRUCTURED ONCHAIN DATA", neon: false },
-  { text: "//", neon: false },
-  { text: "CORRECTNESS BY DESIGN", neon: true, color: "violet" },
-  { text: "//", neon: false },
+  { text: "ZERO AMBIGUITY",     gradient: "linear-gradient(90deg, #00f5ff, #bf5fff)" },
+  { text: "ONCHAIN TRUTH ENGINE", gradient: "linear-gradient(90deg, #bf5fff, #00f5ff)" },
+  { text: "EXECUTION-AWARE",    gradient: "linear-gradient(90deg, #00f5ff, #7affb2)" },
+  { text: "DETERMINISTIC",      gradient: "linear-gradient(90deg, #a78bfa, #00f5ff)" },
+  { text: "TRACE VERIFIED",     gradient: "linear-gradient(90deg, #00f5ff, #bf5fff)" },
+  { text: "SEMANTIC OUTPUT",    gradient: "linear-gradient(90deg, #7affb2, #00d4ff)" },
+  { text: "STRUCTURAL PROOF",   gradient: "linear-gradient(90deg, #bf5fff, #ff6ef7)" },
+  { text: "VALUE FLOW",         gradient: "linear-gradient(90deg, #00f5ff, #a78bfa)" },
+  { text: "REAL-TIME INDEXING", gradient: "linear-gradient(90deg, #ff6ef7, #00f5ff)" },
+  { text: "STATE RESOLUTION",   gradient: "linear-gradient(90deg, #a78bfa, #7affb2)" },
+  { text: "MACHINE READABLE",   gradient: "linear-gradient(90deg, #00d4ff, #bf5fff)" },
+  { text: "PROTOCOL AGNOSTIC",  gradient: "linear-gradient(90deg, #bf5fff, #00f5ff)" },
+  { text: "EVIDENCE BACKED",    gradient: "linear-gradient(90deg, #7affb2, #a78bfa)" },
 ];
 
 function TickerContent() {
@@ -31,18 +20,14 @@ function TickerContent() {
       {TICKER_ITEMS.map((item, i) => (
         <span
           key={i}
-          className="mx-4 shrink-0 font-mono text-[10px] tracking-widest"
-          style={
-            item.neon
-              ? {
-                  color: item.color === "cyan" ? "#00f5ff" : "#bf5fff",
-                  textShadow:
-                    item.color === "cyan"
-                      ? "0 0 8px rgba(0,245,255,0.6)"
-                      : "0 0 8px rgba(191,95,255,0.6)",
-                }
-              : { color: "rgba(255,255,255,0.28)" }
-          }
+          className="mx-6 shrink-0 font-mono text-[10px] tracking-widest"
+          style={{
+            background: item.gradient,
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text",
+            filter: "drop-shadow(0 0 6px rgba(0,245,255,0.25))",
+          }}
         >
           {item.text}
         </span>
@@ -62,14 +47,13 @@ export function StickyFooter() {
         .ticker-track {
           display: flex;
           width: max-content;
-          animation: ticker 38s linear infinite;
+          animation: ticker 42s linear infinite;
         }
         .ticker-track:hover {
           animation-play-state: paused;
         }
       `}</style>
 
-      {/* Marquee */}
       <div className="flex-1 overflow-hidden min-w-0">
         <div className="ticker-track">
           <TickerContent />
@@ -77,9 +61,7 @@ export function StickyFooter() {
         </div>
       </div>
 
-      {/* Social icons */}
       <div className="flex items-center gap-4 px-4 shrink-0 border-l border-white/8">
-        {/* X / Twitter */}
         <a
           href="https://twitter.com"
           target="_blank"
@@ -91,8 +73,6 @@ export function StickyFooter() {
             <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.262 5.633 5.902-5.633zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
           </svg>
         </a>
-
-        {/* Discord */}
         <a
           href="https://discord.com"
           target="_blank"
