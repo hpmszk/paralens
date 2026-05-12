@@ -40,7 +40,7 @@ export default defineConfig({
             return;
           }
           try {
-            const { joinWaitlistFromBody } = await import("./api/lib/join-waitlist");
+            const { joinWaitlistFromBody } = await import("./api/waitlist");
             const body = await readJsonBody(req);
             const result = await joinWaitlistFromBody(body);
             res.statusCode = result.status;

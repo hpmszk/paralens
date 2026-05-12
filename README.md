@@ -97,7 +97,6 @@ vercel --prod
 | Path                | Role |
 | ------------------- | ---- |
 | `src/`              | React app |
-| `api/waitlist.ts`   | Vercel serverless entry: `POST /api/waitlist` |
-| `api/lib/join-waitlist.ts` | Shared DB logic (bundled with the function on Vercel) |
+| `api/waitlist.ts`   | Vercel serverless `POST /api/waitlist` + shared `joinWaitlistFromBody` (single file for reliable bundling) |
 | `db/schema.ts`      | Drizzle schema for `waitlist` |
 | `drizzle.config.ts` | Drizzle Kit config |
