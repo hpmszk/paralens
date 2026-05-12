@@ -13,13 +13,12 @@ export function NavBar({ onOpenWaitlist }: NavBarProps) {
       </div>
 
       <div>
-        <Button
+        <button
           onClick={onOpenWaitlist}
-          variant="outline"
-          className="bg-primary text-primary-foreground border-transparent hover:bg-primary/90 h-9 px-6 text-xs font-bold uppercase tracking-wider rounded-none"
+          className="h-9 px-6 text-[10px] font-light uppercase tracking-[0.2em] rounded-none border border-white/30 text-white/70 hover:border-white/70 hover:text-white transition-colors duration-200 font-mono"
         >
           Join Waitlist
-        </Button>
+        </button>
       </div>
     </nav>
   );
