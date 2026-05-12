@@ -45,11 +45,45 @@ You can also use `npm run db:generate` and apply generated migrations manually.
 
 ## Deploy on Vercel
 
-1. Import the repo in Vercel (build: `npm run build`, output: `dist` — see `vercel.json`).
-2. In Vercel **Project → Settings → Environment Variables**, add **`DATABASE_URL`** = Supabase **transaction pooler** URI (same as local).
-3. Deploy, then ensure the table exists (run `npm run db:push` locally with `DIRECT_URL` / `DATABASE_URL` pointing at that project, or run SQL from `drizzle/migrations` in the Supabase SQL editor).
+### Before you deploy
 
-`vercel.json` rewrites non-`/api/*` routes to `index.html` for the SPA.
+1. **Push this repo to GitHub** (or GitLab / Bitbucket) so Vercel can import it.
+2. **Supabase:** Create the `waitlist` table once — run **`db/init-waitlist.sql`** in the Supabase SQL Editor, or **`npm run db:push`** locally with your Supabase URL in `.env`. If you skip this, production will error when someone joins the waitlist.
+
+### In the Vercel dashboard
+
+1. Go to [vercel.com](https://vercel.com) → **Add New…** → **Project** → **Import** your repository.
+2. Vercel should pick up **`vercel.json`** automatically:
+   - **Build command:** `npm run build`
+   - **Output directory:** `dist`
+   - **Install command:** leave default (`npm install`) unless you use something else.
+3. **Environment variables** (Project → **Settings** → **Environment Variables**):
+   - Add **`DATABASE_URL`** = your Supabase **transaction pooler** connection string (port **6543**, host contains `pooler`).
+   - Enable it for **Production**, **Preview**, and **Development** as you prefer (at least **Production** and **Preview**).
+4. Click **Deploy**.
+
+### After the first deploy
+
+- Open the **`.vercel.app` URL** (or your custom domain). The landing page is static from the CDN; **Join Waitlist** calls **`POST /api/waitlist`** on the same domain (no CORS setup).
+- **`vercel.json`** sends all routes except `/api/*` to **`index.html`** so the SPA keeps working on refresh.
+
+### Optional: CLI
+
+```bash
+npm i -g vercel
+vercel login
+vercel link
+vercel env pull   # optional: download env to .env.local
+vercel --prod
+```
+
+### Troubleshooting
+
+| Symptom | What to check |
+| -------- | --------------- |
+| Waitlist fails in production | `DATABASE_URL` set on Vercel; `waitlist` table exists in Supabase. |
+| 404 on refresh of `/` | `vercel.json` `rewrites` should be present (this repo includes them). |
+| Build fails | Node **20+** on Vercel (Project → Settings → General → Node.js Version). |
 
 ## Environment variables
 

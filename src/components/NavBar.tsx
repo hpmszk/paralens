@@ -6,7 +6,11 @@ export function NavBar({ onOpenWaitlist }: NavBarProps) {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-5 text-white">
       <div className="flex items-center">
-        <img src="/favicon.svg" alt="Paralens" className="h-9 w-9 grayscale" />
+        <img
+          src="/paralens-logo.jpg"
+          alt="Paralens"
+          className="h-9 w-auto max-w-[min(44vw,9rem)] object-contain object-left"
+        />
       </div>
 
       <div>

@@ -64,10 +64,10 @@ export function StickyFooter() {
 
       <div className="flex items-center gap-4 px-4 shrink-0 border-l border-white/[0.06]">
         <a
-          href="https://twitter.com"
+          href="https://x.com/paralensdotai"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Twitter / X"
+          aria-label="Paralens on X"
           className="text-white/25 hover:text-white/70 transition-colors"
         >
           <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
@@ -75,10 +75,10 @@ export function StickyFooter() {
           </svg>
         </a>
         <a
-          href="https://discord.com"
+          href="https://discord.gg/4gNRf8CqVK"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Discord"
+          aria-label="Paralens on Discord"
           className="text-white/25 hover:text-white/70 transition-colors"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
