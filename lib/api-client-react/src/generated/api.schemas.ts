@@ -8,3 +8,15 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface WaitlistEntry {
+  email: string;
+}
+
+export interface WaitlistResult {
+  message: string;
+}
+
+export interface ErrorResult {
+  error: string;
+}

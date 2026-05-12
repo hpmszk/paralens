@@ -6,4 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./errorResult";
 export * from "./healthStatus";
+export * from "./waitlistEntry";
+export * from "./waitlistResult";
