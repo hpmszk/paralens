@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { z } from "zod";
-import * as schema from "../db/schema";
+import * as schema from "../../db/schema";
 
 const bodySchema = z.object({
   email: z.string().email(),

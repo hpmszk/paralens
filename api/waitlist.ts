@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { joinWaitlistFromBody } from "../server/join-waitlist";
+import { joinWaitlistFromBody } from "./lib/join-waitlist";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {

@@ -9,5 +9,5 @@
     "esModuleInterop": true,
     "types": ["@vercel/node"]
   },
-  "include": ["api/**/*.ts", "db/**/*.ts", "server/**/*.ts"]
+  "include": ["api/**/*.ts", "db/**/*.ts"]
 }
