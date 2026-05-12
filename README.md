@@ -67,6 +67,13 @@ You can also use `npm run db:generate` and apply generated migrations manually.
 - Open the **`.vercel.app` URL** (or your custom domain). The landing page is static from the CDN; **Join Waitlist** calls **`POST /api/waitlist`** on the same domain (no CORS setup).
 - **`vercel.json`** sends all routes except `/api/*` to **`index.html`** so the SPA keeps working on refresh.
 
+### Vercel Web Analytics
+
+The app includes [`@vercel/analytics`](https://vercel.com/docs/analytics/quickstart) with the **React** `<Analytics />` component in `src/App.tsx` (this is a Vite SPA, not Next.js — the Next.js `Analytics` import from `@vercel/analytics/next` does not apply here).
+
+1. In the [Vercel dashboard](https://vercel.com/dashboard), open your project → **Analytics** → **Enable** (see [quickstart](https://vercel.com/docs/analytics/quickstart)).
+2. Deploy again. After traffic hits the site, open **Analytics** for page views; in DevTools Network you should see requests under `/_vercel/insights/*` when enabled.
+
 ### Optional: CLI
 
 ```bash
