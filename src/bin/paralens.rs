@@ -77,7 +77,6 @@ async fn run() -> Result<()> {
             tx_reverted,
         },
     );
-    dbg!(&l4_meaning.semantic_scopes);
     let intents = compose_intents(&l4_meaning, &l3.attribution, &evidence, 1);
 
     println!("=== Reconstruction (L0) ===");
@@ -102,8 +101,6 @@ async fn run() -> Result<()> {
     println!("\n=== L3 Structure ===");
     println!("scopes={}", l3.scopes.scopes.len());
     println!("primitives={}", l3.primitives.len());
-    dbg!(&l3.primitives);
-    dbg!(&l3.scopes);
     for p in &l3.primitives {
         println!("  - {:?} scope_id={:?}", p.kind, p.scope_id);
     }
@@ -136,7 +133,6 @@ async fn run() -> Result<()> {
             intent.secondary_motifs
         );
     }
-    // dbg!(l4_meaning);
 
     Ok(())
 }
