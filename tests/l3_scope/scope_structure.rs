@@ -235,6 +235,37 @@ fn test_l3_scope_005_cross_frame_edges_not_merged_at_frame_scope() {
     ));
 }
 
+#[test]
+fn cross_frame_swap_scope_preserves_atomic_pair() {
+    let user = addr_byte(0x72);
+    let pool = addr_byte(0x73);
+    let treasury = addr_byte(0x74);
+    let usdc = addr_byte(0x81);
+    let weth = addr_byte(0x82);
+    let evidence = evidence_from_parts(
+        minimal_tx(0xD0, 1),
+        vec![
+            movement_trace_frame(10, user, pool, AssetId::Erc20(usdc), 1_000, 0, 100),
+            movement_trace_frame(11, pool, treasury, AssetId::Erc20(usdc), 3, 1, 101),
+            movement_trace_frame(12, pool, user, AssetId::Erc20(weth), 10, 2, 102),
+        ],
+        Vec::new(),
+    );
+    let t = tvfg(&evidence);
+    let initial = build_initial_scope_tree(&t);
+    assert_ne!(initial.edge_to_leaf[&0], initial.edge_to_leaf[&2]);
+
+    let tree = scopes_for(&t);
+    let leaf = tree.edge_to_leaf[&0];
+    assert_eq!(leaf, tree.edge_to_leaf[&2]);
+    assert_ne!(leaf, tree.edge_to_leaf[&1]);
+    assert!(matches!(
+        tree.scopes[&leaf].kind,
+        ScopeKind::ClosedValueSystem { .. }
+    ));
+    assert_eq!(tree.scopes[&leaf].edge_ids, [0, 2].into_iter().collect());
+}
+
 /// **TEST-L3-SCOPE-006** — every scope carrying edges has actor candidates unless both endpoints
 /// are mint/burn sentinels (**[GAP]** path — exercised below with a deliberate synthetic sentinel↔sentinel edge).
 #[test]
@@ -469,4 +500,32 @@ fn test_l3_scope_009_flash_borrow_and_repay_separate_leaf_scopes_synthetic() {
         t.edges.len(),
         "edge_to_leaf must cover every tvfg edge"
     );
+}
+
+#[test]
+fn cross_frame_exchange_pair_is_preserved_as_atomic_leaf() {
+    let user = addr_byte(0x81);
+    let pool = addr_byte(0x82);
+    let token_a = addr_byte(0xA1);
+    let token_b = addr_byte(0xA2);
+
+    let evidence = evidence_from_parts(
+        minimal_tx(0xCA, 1),
+        vec![
+            movement_trace_frame(800, user, pool, AssetId::Erc20(token_a), 100, 0, 600),
+            movement_trace_frame(801, pool, user, AssetId::Erc20(token_b), 200, 1, 601),
+        ],
+        Vec::new(),
+    );
+    let t = tvfg(&evidence);
+    let tree = scopes_for(&t);
+
+    let leaf = tree.edge_to_leaf[&0];
+    assert_eq!(leaf, tree.edge_to_leaf[&1]);
+    let scope = &tree.scopes[&leaf];
+    assert!(matches!(
+        scope.kind,
+        ScopeKind::ClosedValueSystem { primitive: None }
+    ));
+    assert_eq!(scope.edge_ids, [0, 1].into_iter().collect());
 }

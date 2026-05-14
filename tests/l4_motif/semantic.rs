@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use alloy_primitives::{B256, U256};
 use paralens::l1_evidence::{Evidence, EvidenceTx, OpaqueNonValueEvent};
 use paralens::l3_structure::StructuralPrimitiveKind;
@@ -7,8 +9,8 @@ use paralens::l4_meaning::{
 use paralens::reconstruction::attribution::{AttributedLog, CallType, ExecutionFrame};
 use paralens::reconstruction::{AssetId, Movement, MovementOrigin, MovementSource, Movements};
 use paralens::registry::{
-    ContractEntry, ContractRole, EventEntry, EventSemantic, RegistryConfidence,
-    RegistryResolverImpl, RegistrySnapshot, RegistrySourceKind,
+    ContractEntry, ContractRole, EventEntry, EventFieldSchema, EventSemantic, FieldLocation,
+    RegistryConfidence, RegistryResolverImpl, RegistrySnapshot, RegistrySourceKind, SemanticField,
 };
 
 use crate::common::{addr, edge_spec, l3, lane, primitive, tvfg, NoopResolver};
@@ -168,6 +170,210 @@ fn approval_log_emits_semantic_approval_motif() {
     assert_eq!(l4.motifs[0].status, MotifStatus::Proven);
 }
 
+#[test]
+fn liquidation_with_schema_binds_data_word_liquidator() {
+    let liquidator = addr(0x02);
+    let pool = addr(0x03);
+    let borrower = addr(0x04);
+    let liquidation_topic = B256::repeat_byte(0xe4);
+    let tvfg = tvfg(&[
+        edge_spec(2, 3, lane(0xaa), 100),
+        edge_spec(3, 2, lane(0xbb), 120),
+    ]);
+    let mut l3 = l3(&tvfg, Vec::new());
+    l3.scopes
+        .scopes
+        .get_mut(&0)
+        .expect("root scope")
+        .log_indices
+        .insert(10);
+    let evidence = evidence_with_logs(
+        &tvfg,
+        vec![AttributedLog {
+            log_index: 10,
+            frame_index: 0,
+            address: pool,
+            topics: vec![
+                liquidation_topic,
+                address_topic(addr(1)),
+                address_topic(addr(0)),
+                address_topic(borrower),
+            ],
+            data: liquidation_data(liquidator),
+        }],
+        vec![OpaqueNonValueEvent {
+            id: 10,
+            log_index: 10,
+            frame_index: 0,
+            emitter: pool,
+            topic0: Some(liquidation_topic),
+            data_len: 128,
+            evidence: Vec::new(),
+        }],
+    );
+    let resolver = resolver_with_event_with_schema(
+        pool,
+        ContractRole::LendingPool,
+        liquidation_topic,
+        EventSemantic::Liquidation,
+        Some(liquidation_schema(FieldLocation::DataWord(2))),
+    );
+
+    let l4 = build_l4_meaning_from_evidence(
+        &evidence,
+        &tvfg,
+        &l3,
+        &resolver,
+        &L4BuildOptions::default(),
+    );
+
+    let liquidation = l4
+        .motifs
+        .iter()
+        .find(|motif| motif.kind == MotifKind::Liquidate)
+        .expect("liquidation motif");
+    assert_eq!(liquidation.actor, Some(liquidator));
+    assert_eq!(liquidation.input_edges, vec![0]);
+    assert_eq!(liquidation.output_edges, vec![1]);
+    assert!(liquidation.counterparties.contains(&borrower));
+}
+
+#[test]
+fn liquidation_with_topic4_liquidator() {
+    let liquidator = addr(0x02);
+    let pool = addr(0x03);
+    let borrower = addr(0x04);
+    let liquidation_topic = B256::repeat_byte(0xe5);
+    let tvfg = tvfg(&[
+        edge_spec(2, 3, lane(0xaa), 100),
+        edge_spec(3, 2, lane(0xbb), 120),
+    ]);
+    let mut l3 = l3(&tvfg, Vec::new());
+    l3.scopes
+        .scopes
+        .get_mut(&0)
+        .expect("root scope")
+        .log_indices
+        .insert(11);
+    let evidence = evidence_with_logs(
+        &tvfg,
+        vec![AttributedLog {
+            log_index: 11,
+            frame_index: 0,
+            address: pool,
+            topics: vec![
+                liquidation_topic,
+                address_topic(addr(1)),
+                address_topic(addr(0)),
+                address_topic(borrower),
+                address_topic(liquidator),
+            ],
+            data: Vec::new(),
+        }],
+        vec![OpaqueNonValueEvent {
+            id: 11,
+            log_index: 11,
+            frame_index: 0,
+            emitter: pool,
+            topic0: Some(liquidation_topic),
+            data_len: 0,
+            evidence: Vec::new(),
+        }],
+    );
+    let resolver = resolver_with_event_with_schema(
+        pool,
+        ContractRole::LendingPool,
+        liquidation_topic,
+        EventSemantic::Liquidation,
+        Some(liquidation_schema(FieldLocation::Topic(4))),
+    );
+
+    let l4 = build_l4_meaning_from_evidence(
+        &evidence,
+        &tvfg,
+        &l3,
+        &resolver,
+        &L4BuildOptions::default(),
+    );
+
+    let liquidation = l4
+        .motifs
+        .iter()
+        .find(|motif| motif.kind == MotifKind::Liquidate)
+        .expect("liquidation motif");
+    assert_eq!(liquidation.actor, Some(liquidator));
+    assert_eq!(liquidation.input_edges, vec![0]);
+    assert_eq!(liquidation.output_edges, vec![1]);
+    assert!(liquidation.counterparties.contains(&borrower));
+}
+
+#[test]
+fn missing_schema_falls_back_to_hardcoded() {
+    let liquidator = addr(0x02);
+    let pool = addr(0x03);
+    let borrower = addr(0x04);
+    let liquidation_topic = B256::repeat_byte(0xe6);
+    let tvfg = tvfg(&[
+        edge_spec(2, 3, lane(0xaa), 100),
+        edge_spec(3, 2, lane(0xbb), 120),
+    ]);
+    let mut l3 = l3(&tvfg, Vec::new());
+    l3.scopes
+        .scopes
+        .get_mut(&0)
+        .expect("root scope")
+        .log_indices
+        .insert(12);
+    let evidence = evidence_with_logs(
+        &tvfg,
+        vec![AttributedLog {
+            log_index: 12,
+            frame_index: 0,
+            address: pool,
+            topics: vec![
+                liquidation_topic,
+                address_topic(addr(1)),
+                address_topic(addr(0)),
+                address_topic(borrower),
+            ],
+            data: liquidation_data(liquidator),
+        }],
+        vec![OpaqueNonValueEvent {
+            id: 12,
+            log_index: 12,
+            frame_index: 0,
+            emitter: pool,
+            topic0: Some(liquidation_topic),
+            data_len: 128,
+            evidence: Vec::new(),
+        }],
+    );
+    let resolver = resolver_with_event(
+        pool,
+        ContractRole::LendingPool,
+        liquidation_topic,
+        EventSemantic::Liquidation,
+    );
+
+    let l4 = build_l4_meaning_from_evidence(
+        &evidence,
+        &tvfg,
+        &l3,
+        &resolver,
+        &L4BuildOptions::default(),
+    );
+
+    let liquidation = l4
+        .motifs
+        .iter()
+        .find(|motif| motif.kind == MotifKind::Liquidate)
+        .expect("liquidation motif");
+    assert_eq!(liquidation.actor, Some(liquidator));
+    assert_eq!(liquidation.input_edges, vec![0]);
+    assert_eq!(liquidation.output_edges, vec![1]);
+    assert!(liquidation.counterparties.contains(&borrower));
+}
+
 fn evidence_with_logs(
     tvfg: &paralens::l2_ledger::tvfg::TVFG,
     logs: Vec<AttributedLog>,
@@ -247,11 +453,44 @@ fn log(
     }
 }
 
+fn address_topic(address: alloy_primitives::Address) -> B256 {
+    let mut bytes = [0u8; 32];
+    bytes[12..32].copy_from_slice(address.as_slice());
+    B256::from(bytes)
+}
+
+fn liquidation_data(liquidator: alloy_primitives::Address) -> Vec<u8> {
+    let mut data = vec![0u8; 128];
+    data[64 + 12..64 + 32].copy_from_slice(liquidator.as_slice());
+    data
+}
+
+fn liquidation_schema(liquidator: FieldLocation) -> EventFieldSchema {
+    EventFieldSchema {
+        fields: BTreeMap::from([
+            (SemanticField::Collateral, FieldLocation::Topic(1)),
+            (SemanticField::Debt, FieldLocation::Topic(2)),
+            (SemanticField::User, FieldLocation::Topic(3)),
+            (SemanticField::Liquidator, liquidator),
+        ]),
+    }
+}
+
 fn resolver_with_event(
     emitter: alloy_primitives::Address,
     role: ContractRole,
     topic0: B256,
     semantic: EventSemantic,
+) -> RegistryResolverImpl {
+    resolver_with_event_with_schema(emitter, role, topic0, semantic, None)
+}
+
+fn resolver_with_event_with_schema(
+    emitter: alloy_primitives::Address,
+    role: ContractRole,
+    topic0: B256,
+    semantic: EventSemantic,
+    schema: Option<EventFieldSchema>,
 ) -> RegistryResolverImpl {
     RegistryResolverImpl::new(RegistrySnapshot {
         id: "test".to_string(),
@@ -277,7 +516,7 @@ fn resolver_with_event(
             protocol: "test_protocol".to_string(),
             action: format!("{semantic:?}"),
             semantic,
-            schema: None,
+            schema,
             valid_emitter_roles: vec![role],
             source: RegistrySourceKind::Authoritative,
             confidence: RegistryConfidence::Medium,

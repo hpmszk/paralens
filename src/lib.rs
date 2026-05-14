@@ -7,6 +7,7 @@ pub mod l1_evidence;
 pub mod l2_ledger;
 pub mod l3_structure;
 pub mod l4_meaning;
+pub mod l5_composition;
 pub mod profile;
 pub mod reconstruction;
 pub mod registry;

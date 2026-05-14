@@ -29,6 +29,7 @@ pub struct AttributionContext {
 
 #[must_use]
 pub fn attribution_context_from_evidence(evidence: &Evidence) -> AttributionContext {
+    let beneficiary_candidates = evidence.tx.to.into_iter().collect();
     AttributionContext {
         tx_signer: evidence.tx.from,
         tx_to: evidence.tx.to,
@@ -38,7 +39,7 @@ pub fn attribution_context_from_evidence(evidence: &Evidence) -> AttributionCont
         paymaster: None,
         authority_subject: Some(evidence.tx.from),
         authority_status: AuthorityStatus::TxSignerOnly,
-        beneficiary_candidates: Vec::new(),
+        beneficiary_candidates,
         unsupported_reasons: Vec::new(),
     }
 }
