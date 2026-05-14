@@ -1,6 +1,8 @@
 use std::path::Path;
 
-use paralens::registry::{compute_snapshot_id, load_registry_from_yaml};
+use paralens::registry::{
+    compute_snapshot_id, load_registry_from_yaml, FieldLocation, SemanticField,
+};
 
 use crate::common::temp_yaml;
 
@@ -63,4 +65,55 @@ built_at_block: 1
 
     assert_eq!(a.id, b.id);
     assert_eq!(a.contracts, b.contracts);
+}
+
+#[test]
+fn field_location_aliases_and_schema_variants_load() {
+    let yaml = r#"
+built_at_block: 1
+events:
+  - topic0: "0x0101010101010101010101010101010101010101010101010101010101010101"
+    signature: "Test(address,address,address,address)"
+    protocol: "test"
+    action: "Test"
+    semantic: "Liquidation"
+    schema:
+      fields:
+        Collateral: { Topic: 1 }
+        Debt: { Topic: 2 }
+        Liquidator: { DataWord: 2 }
+        Borrower: { DataOffset: 64 }
+aa_entrypoints:
+  - address: "0x0000000000000000000000000000000000000001"
+    chain_id: 1
+    version: "test"
+    user_operation_event_topic: "0x0202020202020202020202020202020202020202020202020202020202020202"
+    sender_field: "topic2"
+    paymaster_field: "topic3"
+"#;
+
+    let path = temp_yaml("field_locations", yaml);
+    let snapshot = load_registry_from_yaml(&path).expect("schema yaml loads");
+    let schema = snapshot.events[0].schema.as_ref().expect("event schema");
+
+    assert_eq!(
+        schema.fields.get(&SemanticField::Collateral),
+        Some(&FieldLocation::Topic(1))
+    );
+    assert_eq!(
+        schema.fields.get(&SemanticField::Liquidator),
+        Some(&FieldLocation::DataWord(2))
+    );
+    assert_eq!(
+        schema.fields.get(&SemanticField::Borrower),
+        Some(&FieldLocation::DataOffset(64))
+    );
+    assert_eq!(
+        snapshot.aa_entrypoints[0].sender_field,
+        FieldLocation::Topic(2)
+    );
+    assert_eq!(
+        snapshot.aa_entrypoints[0].paymaster_field,
+        Some(FieldLocation::Topic(3))
+    );
 }

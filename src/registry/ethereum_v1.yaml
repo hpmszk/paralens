@@ -238,6 +238,16 @@ contracts:
     source_note: "GPv2Settlement."
 
   # Lending, vaults, and stablecoin systems
+
+  # Aave
+  - address: "0x398eC7346DcD622eDc5ae82352F02bE94C62d119"
+    chain_id: 1
+    protocol: "aave_v1"
+    role: "LendingPool"
+    valid_from_block: 11362579
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://etherscan.io/tx/0xdb0d71113620c36ded98f0e37a6f5e2b3e8d01afbed727174240717c6c51c7ad"
   - address: "0x7d2768dE32b0b80b7a3454c06BdAcD8EE1B93065"
     chain_id: 1
     protocol: "aave_v2"
@@ -700,11 +710,33 @@ events:
     source_url: "https://github.com/balancer/balancer-deployments"
 
   # Lending
+
+  # Aave
+  - topic0: "0x56864757fd5b1fc9f38f5f3a981cd8ae512ce41b902cf73fc506ee369c6bc237"
+    signature: "LiquidationCall(address,address,address,uint256,uint256,uint256,address,bool,uint256)"
+    protocol: "aave_v1"
+    action: "LiquidationCall"
+    semantic: "Liquidation"
+    schema:
+      fields:
+        Collateral: { Topic: 1 }
+        Debt: { Topic: 2 }
+        User: { Topic: 3 }
+        Liquidator: { Topic: 4 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://etherscan.io/tx/0xdb0d71113620c36ded98f0e37a6f5e2b3e8d01afbed727174240717c6c51c7ad"
+
   - topic0: "0x148495197ca4e41426a434485ade98ba3ad5a70de482b8ab0aa9596e17d2d9f9"
     signature: "Supply(address,address,uint256,uint16)"
     protocol: "aave_v3"
     action: "Supply"
     semantic: "Deposit"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -714,6 +746,11 @@ events:
     protocol: "aave_v3"
     action: "Withdraw"
     semantic: "Withdraw"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
+        Receiver: { Topic: 3 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -723,6 +760,10 @@ events:
     protocol: "aave_v3"
     action: "Borrow"
     semantic: "Borrow"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -732,6 +773,11 @@ events:
     protocol: "aave_v3"
     action: "Repay"
     semantic: "Repay"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
+        Sender: { Topic: 3 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -741,6 +787,12 @@ events:
     protocol: "aave_v3"
     action: "LiquidationCall"
     semantic: "Liquidation"
+    schema:
+      fields:
+        Collateral: { Topic: 1 }
+        Debt: { Topic: 2 }
+        User: { Topic: 3 }
+        Liquidator: { DataWord: 2 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -750,6 +802,10 @@ events:
     protocol: "compound_v3"
     action: "Supply"
     semantic: "Deposit"
+    schema:
+      fields:
+        User: { Topic: 1 }
+        Asset: { Topic: 2 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -759,6 +815,9 @@ events:
     protocol: "compound_v3"
     action: "Withdraw"
     semantic: "Withdraw"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"

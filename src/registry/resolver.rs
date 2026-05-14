@@ -8,9 +8,9 @@ use crate::reconstruction::attribution::{AttributedLog, ExecutionFrame};
 use crate::reconstruction::AssetId;
 use crate::registry::types::{
     AssetRelation, AssetRelationKind, BridgeEntry, CodeHashFingerprint, ContractEntry,
-    ContractRole, EntryPointEntry, EventEntry, EventSemantic, FactoryEntry, RegistryConfidence,
-    RegistryEntryId, RegistryEvidenceRef, RegistryMatchKind, RegistrySnapshot, SelectorEntry,
-    SelectorSemantic,
+    ContractRole, EntryPointEntry, EventEntry, EventFieldSchema, EventSemantic, FactoryEntry,
+    RegistryConfidence, RegistryEntryId, RegistryEvidenceRef, RegistryMatchKind, RegistrySnapshot,
+    SelectorEntry, SelectorSemantic,
 };
 
 /// Pure registry resolver interface used by L4 semantic detectors.
@@ -59,6 +59,11 @@ pub trait RegistryResolver {
 
     /// Return the event semantic for a registry evidence reference, when known.
     fn event_semantic(&self, _evidence: &RegistryEvidenceRef) -> Option<EventSemantic> {
+        None
+    }
+
+    /// Return the event field schema for a registry evidence reference, when known.
+    fn event_field_schema(&self, _evidence: &RegistryEvidenceRef) -> Option<&EventFieldSchema> {
         None
     }
 
@@ -375,6 +380,10 @@ impl RegistryResolver for RegistryResolverImpl {
 
     fn event_semantic(&self, evidence: &RegistryEvidenceRef) -> Option<EventSemantic> {
         event_entry_by_id(&self.snapshot, evidence.entry).map(|entry| entry.semantic)
+    }
+
+    fn event_field_schema(&self, evidence: &RegistryEvidenceRef) -> Option<&EventFieldSchema> {
+        event_entry_by_id(&self.snapshot, evidence.entry).and_then(|entry| entry.schema.as_ref())
     }
 
     fn selector_semantic(&self, evidence: &RegistryEvidenceRef) -> Option<SelectorSemantic> {

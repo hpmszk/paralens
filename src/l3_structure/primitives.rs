@@ -2,11 +2,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use alloy_primitives::I256;
+use alloy_primitives::{I256, U256};
 
 use crate::l1_evidence::EvidenceRef;
 use crate::l2_ledger::tvfg::{EdgeId, LaneId, NodeId, TVFG};
 use crate::l3_structure::scope_tree::ScopeTree;
+
+const PROFIT_THRESHOLD_DENOMINATOR: u64 = 10_000;
 
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
@@ -209,7 +211,7 @@ fn classify_edge_set(
     if ordered_edges.len() == 2
         && lanes.len() == 2
         && !has_mint_or_burn
-        && edge_closed(scope_id, &ordered_edges, &participants, &lanes, tvfg)
+        && exchange_leg_closed(&ordered_edges, tvfg)
     {
         return StructuralPrimitive {
             id,
@@ -234,6 +236,47 @@ fn classify_edge_set(
     }
 
     if !has_mint_or_burn && edge_closed(scope_id, &ordered_edges, &participants, &lanes, tvfg) {
+        if lanes.len() < 2 {
+            let mut invariants = vec![
+                StructuralInvariant::EdgeClosed,
+                StructuralInvariant::OrderedByExecutionIndex,
+                StructuralInvariant::NoMintOrBurn,
+            ];
+            if ordered_edges
+                .iter()
+                .any(|edge_id| tvfg.edges[*edge_id as usize].provenance.origin_uncertain)
+            {
+                return refused_primitive(
+                    id,
+                    scope_id,
+                    StructuralPrimitiveKind::Residual,
+                    scope,
+                    edge_ids,
+                    ordered_edges,
+                    participants,
+                    lanes,
+                    net_deltas,
+                    vec![RefusalReason::OriginUncertain],
+                );
+            }
+            invariants.push(StructuralInvariant::OriginCertain);
+            return StructuralPrimitive {
+                id,
+                kind: StructuralPrimitiveKind::AmbiguousClosedSystem,
+                scope_id,
+                actor: scope.actor_candidates.first().copied(),
+                participant_nodes: participants,
+                lanes,
+                edge_ids,
+                ordered_edges,
+                net_deltas,
+                invariants,
+                evidence: scope.evidence.clone(),
+                refusal_reasons: Vec::new(),
+                residual_reasons: Vec::new(),
+            };
+        }
+
         let first_lane = tvfg.edges[*ordered_edges.first().expect("non-empty") as usize].asset;
         let last_lane = tvfg.edges[*ordered_edges.last().expect("non-empty") as usize].asset;
         let base_kind = if first_lane == last_lane {
@@ -274,8 +317,13 @@ fn classify_edge_set(
 
         let kind = if refusals.is_empty()
             && base_kind == StructuralPrimitiveKind::ClosedCycle
-            && is_profitable_closed_cycle(&net_deltas, first_lane)
-        {
+            && is_profitable_closed_cycle(
+                &ordered_edges,
+                &participants,
+                &net_deltas,
+                first_lane,
+                tvfg,
+            ) {
             invariants.push(StructuralInvariant::UniqueProfitBeneficiary);
             invariants.push(StructuralInvariant::SameLaneProfit);
             StructuralPrimitiveKind::ProfitableClosedCycle
@@ -326,6 +374,18 @@ fn classify_edge_set(
         net_deltas,
         vec![RefusalReason::EdgeClosureFailed],
     )
+}
+
+fn exchange_leg_closed(edge_ids: &[EdgeId], tvfg: &TVFG) -> bool {
+    let [first_id, second_id] = edge_ids else {
+        return false;
+    };
+    let first = &tvfg.edges[*first_id as usize];
+    let second = &tvfg.edges[*second_id as usize];
+    first.asset != second.asset
+        && first.from == second.to
+        && first.to == second.from
+        && first.provenance.execution_index < second.provenance.execution_index
 }
 
 fn ordered_edges_for(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<EdgeId> {
@@ -419,10 +479,18 @@ fn edge_closed(
 }
 
 fn is_profitable_closed_cycle(
+    ordered_edges: &[EdgeId],
+    participants: &BTreeSet<NodeId>,
     net_deltas: &BTreeMap<NodeId, BTreeMap<LaneId, I256>>,
     base_lane: LaneId,
+    tvfg: &TVFG,
 ) -> bool {
+    if participants.len() < 3 {
+        return false;
+    }
+
     let mut winners = 0usize;
+    let mut profit = I256::ZERO;
     for lane_map in net_deltas.values() {
         let base_delta = lane_map.get(&base_lane).copied().unwrap_or(I256::ZERO);
         if base_delta.is_positive() {
@@ -431,10 +499,28 @@ fn is_profitable_closed_cycle(
                 .any(|(lane, delta)| *lane != base_lane && !delta.is_zero());
             if !other_non_zero {
                 winners += 1;
+                profit = base_delta;
             }
         }
     }
-    winners == 1
+    winners == 1 && profit_exceeds_dust_threshold(profit, ordered_edges, tvfg)
+}
+
+fn profit_exceeds_dust_threshold(profit: I256, ordered_edges: &[EdgeId], tvfg: &TVFG) -> bool {
+    let Some(smallest_amount) = ordered_edges
+        .iter()
+        .map(|edge_id| {
+            I256::try_from(tvfg.edges[*edge_id as usize].amount).expect("amount fits i256")
+        })
+        .min()
+    else {
+        return false;
+    };
+    let one = I256::try_from(U256::from(1)).expect("one fits i256");
+    let denominator =
+        I256::try_from(U256::from(PROFIT_THRESHOLD_DENOMINATOR)).expect("denominator fits i256");
+    let threshold = (smallest_amount / denominator).max(one);
+    profit > threshold
 }
 
 fn detect_round_trip(

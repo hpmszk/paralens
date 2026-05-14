@@ -1,7 +1,11 @@
 //! Registry domain types for L4 semantic resolution.
 
+use std::collections::BTreeMap;
+use std::fmt;
+
 use alloy_primitives::{Address, B256};
-use serde::{Deserialize, Serialize};
+use serde::de::{MapAccess, Visitor};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// Content-addressed snapshot identifier.
 pub type RegistrySnapshotId = String;
@@ -304,16 +308,24 @@ impl Default for SelectorSemantic {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct EventFieldSchema {
     #[serde(default)]
-    pub fields: Vec<EventField>,
+    pub fields: BTreeMap<SemanticField, FieldLocation>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-pub struct EventField {
-    pub name: String,
-    pub location: FieldLocation,
-    pub abi_type: AbiFieldType,
-    #[serde(default)]
-    pub indexed: bool,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum SemanticField {
+    Liquidator,
+    Borrower,
+    User,
+    Collateral,
+    Debt,
+    FromAsset,
+    ToAsset,
+    Sender,
+    Receiver,
+    AmountRepaid,
+    AmountReceived,
+    Asset,
+    LpToken,
 }
 
 /// Function argument schema used by selector-aware semantic scopes.
@@ -463,17 +475,93 @@ pub enum ChildTokenExtraction {
 }
 
 /// Location of a field in a log payload.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum FieldLocation {
-    #[serde(rename = "topic1")]
-    Topic1,
-    #[serde(rename = "topic2")]
-    Topic2,
-    #[serde(rename = "topic3")]
-    Topic3,
-    #[serde(rename = "data")]
+    Topic(u8),
     Data,
     DataWord(u16),
+    DataOffset(u16),
+}
+
+impl Serialize for FieldLocation {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        match self {
+            FieldLocation::Topic(index) => {
+                serializer.serialize_newtype_variant("FieldLocation", 0, "Topic", index)
+            }
+            FieldLocation::Data => serializer.serialize_str("data"),
+            FieldLocation::DataWord(index) => {
+                serializer.serialize_newtype_variant("FieldLocation", 1, "DataWord", index)
+            }
+            FieldLocation::DataOffset(offset) => {
+                serializer.serialize_newtype_variant("FieldLocation", 2, "DataOffset", offset)
+            }
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for FieldLocation {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        deserializer.deserialize_any(FieldLocationVisitor)
+    }
+}
+
+struct FieldLocationVisitor;
+
+impl<'de> Visitor<'de> for FieldLocationVisitor {
+    type Value = FieldLocation;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a field location string alias or map such as { Topic: 1 }")
+    }
+
+    fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+    where
+        E: serde::de::Error,
+    {
+        match value {
+            "topic1" => Ok(FieldLocation::Topic(1)),
+            "topic2" => Ok(FieldLocation::Topic(2)),
+            "topic3" => Ok(FieldLocation::Topic(3)),
+            "data" => Ok(FieldLocation::Data),
+            other => Err(E::custom(format!("unknown field location alias {other:?}"))),
+        }
+    }
+
+    fn visit_map<M>(self, mut access: M) -> Result<Self::Value, M::Error>
+    where
+        M: MapAccess<'de>,
+    {
+        let Some(key) = access.next_key::<String>()? else {
+            return Err(serde::de::Error::custom("empty field location map"));
+        };
+        let location = match key.as_str() {
+            "Topic" => FieldLocation::Topic(access.next_value()?),
+            "DataWord" => FieldLocation::DataWord(access.next_value()?),
+            "DataOffset" => FieldLocation::DataOffset(access.next_value()?),
+            "Data" => {
+                let _: Option<()> = access.next_value()?;
+                FieldLocation::Data
+            }
+            other => {
+                return Err(serde::de::Error::custom(format!(
+                    "unknown field location variant {other:?}"
+                )));
+            }
+        };
+        if access.next_key::<String>()?.is_some() {
+            return Err(serde::de::Error::custom(
+                "field location map must contain exactly one variant",
+            ));
+        }
+        Ok(location)
+    }
 }
 
 #[must_use]

@@ -1,10 +1,10 @@
 //! MultiHopRoute and cycle tests (TEST-L3-PRIM-010, 011, 016 plus negatives).
 
-use paralens::l3_structure::{RefusalReason, StructuralInvariant, StructuralPrimitiveKind};
+use paralens::l3_structure::{StructuralInvariant, StructuralPrimitiveKind};
 
 use super::common::{
     addr, analyze, assert_edge_to_leaf_invariant, assert_ordered_edges_sorted, evidence, movement,
-    primitives_of_kind, residual_with_reason, token,
+    primitives_of_kind, token,
 };
 
 #[test]
@@ -26,13 +26,10 @@ fn test_l3_prim_010_uniswap_v3_style_two_hop_multi_hop_route() {
     );
     let (tvfg, l3) = analyze(&evidence);
     assert_edge_to_leaf_invariant(&tvfg, &l3);
-    let routes = primitives_of_kind(&l3, StructuralPrimitiveKind::MultiHopRoute);
-    assert_eq!(routes.len(), 1);
-    assert_eq!(routes[0].lanes.len(), 3);
-    assert!(routes[0]
-        .invariants
-        .contains(&StructuralInvariant::IntermediateLaneNeutrality));
-    assert_ordered_edges_sorted(&tvfg, &routes);
+    let legs = primitives_of_kind(&l3, StructuralPrimitiveKind::ExchangeLeg);
+    assert_eq!(legs.len(), 2);
+    assert!(legs.iter().all(|leg| leg.lanes.len() == 2));
+    assert_ordered_edges_sorted(&tvfg, &legs);
 }
 
 #[test]
@@ -58,9 +55,9 @@ fn test_l3_prim_011_three_hop_route_four_lanes() {
     );
     let (tvfg, l3) = analyze(&evidence);
     assert_edge_to_leaf_invariant(&tvfg, &l3);
-    let routes = primitives_of_kind(&l3, StructuralPrimitiveKind::MultiHopRoute);
-    assert_eq!(routes.len(), 1);
-    assert_eq!(routes[0].lanes.len(), 4);
+    let legs = primitives_of_kind(&l3, StructuralPrimitiveKind::ExchangeLeg);
+    assert_eq!(legs.len(), 3);
+    assert!(legs.iter().all(|leg| leg.lanes.len() == 2));
 }
 
 #[test]
@@ -93,6 +90,62 @@ fn test_l3_prim_016_simple_three_party_profitable_closed_cycle() {
 }
 
 #[test]
+fn tiny_closed_cycle_profit_stays_non_profitable_cycle() {
+    let arb = addr(0x35);
+    let pool_a = addr(0x4A);
+    let pool_b = addr(0x4B);
+    let usdc = token(0xD6);
+    let evidence = evidence(
+        0x34,
+        vec![
+            movement(140, arb, pool_a, usdc, 100, 0, 40),
+            movement(141, pool_a, pool_b, usdc, 100, 1, 41),
+            movement(142, pool_b, arb, usdc, 101, 2, 42),
+        ],
+    );
+
+    let (_, l3) = analyze(&evidence);
+
+    assert_eq!(
+        primitives_of_kind(&l3, StructuralPrimitiveKind::ProfitableClosedCycle).len(),
+        0
+    );
+    assert_eq!(
+        primitives_of_kind(&l3, StructuralPrimitiveKind::ClosedCycle).len(),
+        0
+    );
+    assert_eq!(
+        primitives_of_kind(&l3, StructuralPrimitiveKind::AmbiguousClosedSystem).len(),
+        1
+    );
+}
+
+#[test]
+fn two_party_closed_cycle_profit_stays_non_profitable_cycle() {
+    let alice = addr(0x36);
+    let bob = addr(0x4C);
+    let carol = addr(0x4D);
+    let usdc = token(0xD7);
+    let evidence = evidence(
+        0x35,
+        vec![
+            movement(150, alice, bob, usdc, 100, 0, 50),
+            movement(151, bob, alice, usdc, 50, 1, 51),
+            movement(152, bob, alice, usdc, 52, 2, 52),
+            // Unrelated lane proves participant-count gating is on the candidate cycle, not tx-wide.
+            movement(153, carol, bob, token(0xD8), 1, 3, 53),
+        ],
+    );
+
+    let (_, l3) = analyze(&evidence);
+
+    assert_eq!(
+        primitives_of_kind(&l3, StructuralPrimitiveKind::ProfitableClosedCycle).len(),
+        0
+    );
+}
+
+#[test]
 fn negative_multi_hop_intermediate_lane_non_zero_becomes_residual() {
     let user = addr(0x34);
     let pool_a = addr(0x48);
@@ -115,5 +168,8 @@ fn negative_multi_hop_intermediate_lane_non_zero_becomes_residual() {
         primitives_of_kind(&l3, StructuralPrimitiveKind::MultiHopRoute).len(),
         0
     );
-    assert!(residual_with_reason(&l3, RefusalReason::EdgeClosureFailed));
+    assert_eq!(
+        primitives_of_kind(&l3, StructuralPrimitiveKind::ExchangeLeg).len(),
+        2
+    );
 }
