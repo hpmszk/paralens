@@ -155,7 +155,6 @@ fn build_l4_meaning_impl(
     let annotations =
         semantic::build_semantic_annotations(evidence, tvfg, resolver, chain_id, block);
     semantic::apply_semantic_upgrades(&mut motifs, structure, &annotations, resolver);
-    dbg!(&annotations);
     let semantic_scopes =
         semantic::build_semantic_scopes(evidence, tvfg, structure, &annotations, resolver);
     let mut semantic_motifs = semantic::semantic_motifs(
