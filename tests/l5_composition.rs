@@ -100,6 +100,16 @@ fn compose(l4: &L4Meaning) -> paralens::l5_composition::Intent {
         .expect("one primary intent")
 }
 
+fn compose_with_attribution(
+    l4: &L4Meaning,
+    attribution: &AttributionContext,
+) -> paralens::l5_composition::Intent {
+    compose_intents(l4, attribution, &evidence(), CLASSIFIER_VERSION)
+        .into_iter()
+        .next()
+        .expect("one primary intent")
+}
+
 #[test]
 fn simple_transfer_composes_simple_transfer() {
     let l4 = l4(vec![motif(
@@ -195,6 +205,40 @@ fn flash_loan_with_inner_swap_composes_arbitrage() {
     assert_eq!(intent.status, IntentStatus::Proven);
     assert_eq!(intent.primary_motifs, vec![1]);
     assert_eq!(intent.secondary_motifs, vec![2]);
+}
+
+#[test]
+fn liquidation_with_exit_swap_composes_liquidation_arbitrage() {
+    let bot = addr(0xb0);
+    let l4 = l4(vec![
+        motif(0, MotifKind::Liquidate, MotifStatus::Proven, Some(bot)),
+        motif(1, MotifKind::ProtocolSwap, MotifStatus::Proven, Some(bot)),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::LiquidationArbitrage);
+    assert_eq!(intent.status, IntentStatus::Proven);
+    assert_eq!(intent.primary_motifs, vec![0, 1]);
+    assert_eq!(intent.actor, Some(bot));
+}
+
+#[test]
+fn contract_beneficiary_candidate_beats_tx_signer_when_motif_actor_unknown() {
+    let bot = addr(0xb1);
+    let mut attribution = attribution();
+    attribution.beneficiary_candidates = vec![bot];
+    let l4 = l4(vec![motif(
+        0,
+        MotifKind::ProtocolSwap,
+        MotifStatus::Proven,
+        None,
+    )]);
+
+    let intent = compose_with_attribution(&l4, &attribution);
+
+    assert_eq!(intent.kind, IntentKind::Swap);
+    assert_eq!(intent.actor, Some(bot));
 }
 
 #[test]
