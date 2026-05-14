@@ -12,8 +12,8 @@ use crate::l4_meaning::motif::{
 };
 use crate::reconstruction::{AssetId, Movement};
 use crate::registry::{
-    ContractRole, EventSemantic, RegistryConfidence, RegistryConflict, RegistryEvidenceRef,
-    RegistryResolver, SelectorSemantic,
+    ContractRole, EventFieldSchema, EventSemantic, FieldLocation, RegistryConfidence,
+    RegistryConflict, RegistryEvidenceRef, RegistryResolver, SelectorSemantic, SemanticField,
 };
 
 /// Registry-backed semantic annotations over L1/L2/L3 targets.
@@ -393,10 +393,11 @@ pub fn semantic_motifs(
         let Some(refs) = annotations.events.get(&log.log_index) else {
             continue;
         };
-        let Some((kind, refs, status, confidence)) = event_motif_kind(log, refs, resolver) else {
+        let Some((kind, refs, status, confidence, schema)) = event_motif_kind(log, refs, resolver)
+        else {
             continue;
         };
-        let bound_edges = bind_semantic_motif_edges(kind, log, tvfg, &movements_by_id);
+        let bound_edges = bind_semantic_motif_edges(kind, log, tvfg, &movements_by_id, schema);
         motifs.push(Motif {
             id: next_id,
             kind,
@@ -484,52 +485,45 @@ fn bind_semantic_motif_edges(
     log: &crate::reconstruction::attribution::AttributedLog,
     tvfg: &TVFG,
     movements_by_id: &BTreeMap<u64, &Movement>,
+    schema: Option<&EventFieldSchema>,
 ) -> BoundSemanticEdges {
     match kind {
-        MotifKind::Liquidate => bind_liquidation_edges(log, tvfg, movements_by_id),
+        MotifKind::Liquidate => bind_liquidation_edges(log, tvfg, movements_by_id, schema),
         MotifKind::Borrow => bind_single_asset_event_edges(
             log,
             tvfg,
             movements_by_id,
-            SingleAssetBinding::OutputToTopicAddress { actor_topic: 2 },
+            SingleAssetFlow::Output,
+            schema,
+            &[2],
         )
         .unwrap_or_default(),
         MotifKind::Repay => bind_single_asset_event_edges(
             log,
             tvfg,
             movements_by_id,
-            SingleAssetBinding::InputFromTopicAddress { actor_topic: 3 },
+            SingleAssetFlow::Input,
+            schema,
+            &[3, 2],
         )
-        .or_else(|| {
-            bind_single_asset_event_edges(
-                log,
-                tvfg,
-                movements_by_id,
-                SingleAssetBinding::InputFromTopicAddress { actor_topic: 2 },
-            )
-        })
         .unwrap_or_default(),
         MotifKind::LendingDeposit => bind_single_asset_event_edges(
             log,
             tvfg,
             movements_by_id,
-            SingleAssetBinding::InputFromTopicAddress { actor_topic: 2 },
+            SingleAssetFlow::Input,
+            schema,
+            &[2],
         )
         .unwrap_or_default(),
         MotifKind::LendingWithdraw => bind_single_asset_event_edges(
             log,
             tvfg,
             movements_by_id,
-            SingleAssetBinding::OutputToTopicAddress { actor_topic: 3 },
+            SingleAssetFlow::Output,
+            schema,
+            &[3, 2],
         )
-        .or_else(|| {
-            bind_single_asset_event_edges(
-                log,
-                tvfg,
-                movements_by_id,
-                SingleAssetBinding::OutputToTopicAddress { actor_topic: 2 },
-            )
-        })
         .unwrap_or_default(),
         _ => BoundSemanticEdges::default(),
     }
@@ -539,16 +533,34 @@ fn bind_liquidation_edges(
     log: &crate::reconstruction::attribution::AttributedLog,
     tvfg: &TVFG,
     movements_by_id: &BTreeMap<u64, &Movement>,
+    schema: Option<&EventFieldSchema>,
 ) -> BoundSemanticEdges {
-    let Some(collateral_asset) = log.topics.get(1).map(topic_address) else {
-        return BoundSemanticEdges::default();
-    };
-    let Some(debt_asset) = log.topics.get(2).map(topic_address) else {
-        return BoundSemanticEdges::default();
-    };
-    let borrower = log.topics.get(3).map(topic_address);
-    let Some(liquidator) = data_word_address(&log.data, 2) else {
-        return BoundSemanticEdges::default();
+    let (collateral_asset, debt_asset, borrower, liquidator) = if let Some(schema) = schema {
+        let Some(collateral_asset) = schema_field_address(log, schema, SemanticField::Collateral)
+        else {
+            return BoundSemanticEdges::default();
+        };
+        let Some(debt_asset) = schema_field_address(log, schema, SemanticField::Debt) else {
+            return BoundSemanticEdges::default();
+        };
+        let borrower = schema_field_address(log, schema, SemanticField::Borrower)
+            .or_else(|| schema_field_address(log, schema, SemanticField::User));
+        let Some(liquidator) = schema_field_address(log, schema, SemanticField::Liquidator) else {
+            return BoundSemanticEdges::default();
+        };
+        (collateral_asset, debt_asset, borrower, liquidator)
+    } else {
+        let Some(collateral_asset) = log.topics.get(1).map(topic_address) else {
+            return BoundSemanticEdges::default();
+        };
+        let Some(debt_asset) = log.topics.get(2).map(topic_address) else {
+            return BoundSemanticEdges::default();
+        };
+        let borrower = log.topics.get(3).map(topic_address);
+        let Some(liquidator) = data_word_address(&log.data, 2) else {
+            return BoundSemanticEdges::default();
+        };
+        (collateral_asset, debt_asset, borrower, liquidator)
     };
 
     let input_edges = unique_event_edge(
@@ -587,26 +599,48 @@ fn bind_liquidation_edges(
     }
 }
 
-enum SingleAssetBinding {
-    InputFromTopicAddress { actor_topic: usize },
-    OutputToTopicAddress { actor_topic: usize },
+#[derive(Clone, Copy)]
+enum SingleAssetFlow {
+    Input,
+    Output,
 }
 
 fn bind_single_asset_event_edges(
     log: &crate::reconstruction::attribution::AttributedLog,
     tvfg: &TVFG,
     movements_by_id: &BTreeMap<u64, &Movement>,
-    binding: SingleAssetBinding,
+    flow: SingleAssetFlow,
+    schema: Option<&EventFieldSchema>,
+    legacy_actor_topics: &[usize],
 ) -> Option<BoundSemanticEdges> {
-    let asset = log.topics.get(1).map(topic_address)?;
-    let actor_topic = match binding {
-        SingleAssetBinding::InputFromTopicAddress { actor_topic }
-        | SingleAssetBinding::OutputToTopicAddress { actor_topic } => actor_topic,
+    let (asset, actor) = if let Some(schema) = schema {
+        let asset = schema_field_address(log, schema, SemanticField::Asset)?;
+        let actor_fields = match flow {
+            SingleAssetFlow::Input => [
+                SemanticField::User,
+                SemanticField::Sender,
+                SemanticField::Borrower,
+            ],
+            SingleAssetFlow::Output => [
+                SemanticField::User,
+                SemanticField::Receiver,
+                SemanticField::Borrower,
+            ],
+        };
+        let actor = actor_fields
+            .into_iter()
+            .find_map(|field| schema_field_address(log, schema, field))?;
+        (asset, actor)
+    } else {
+        let asset = log.topics.get(1).map(topic_address)?;
+        let actor = legacy_actor_topics
+            .iter()
+            .find_map(|topic| log.topics.get(*topic).map(topic_address))?;
+        (asset, actor)
     };
-    let actor = log.topics.get(actor_topic).map(topic_address)?;
 
-    let edge = match binding {
-        SingleAssetBinding::InputFromTopicAddress { .. } => unique_event_edge(
+    let edge = match flow {
+        SingleAssetFlow::Input => unique_event_edge(
             tvfg,
             movements_by_id,
             asset,
@@ -614,7 +648,7 @@ fn bind_single_asset_event_edges(
             None,
             log.log_index,
         ),
-        SingleAssetBinding::OutputToTopicAddress { .. } => unique_event_edge(
+        SingleAssetFlow::Output => unique_event_edge(
             tvfg,
             movements_by_id,
             asset,
@@ -624,9 +658,9 @@ fn bind_single_asset_event_edges(
         ),
     }?;
 
-    let (input_edges, output_edges) = match binding {
-        SingleAssetBinding::InputFromTopicAddress { .. } => (vec![edge], Vec::new()),
-        SingleAssetBinding::OutputToTopicAddress { .. } => (Vec::new(), vec![edge]),
+    let (input_edges, output_edges) = match flow {
+        SingleAssetFlow::Input => (vec![edge], Vec::new()),
+        SingleAssetFlow::Output => (Vec::new(), vec![edge]),
     };
 
     Some(BoundSemanticEdges {
@@ -635,6 +669,34 @@ fn bind_single_asset_event_edges(
         input_edges,
         output_edges,
     })
+}
+
+fn schema_field_address(
+    log: &crate::reconstruction::attribution::AttributedLog,
+    schema: &EventFieldSchema,
+    field: SemanticField,
+) -> Option<Address> {
+    schema
+        .fields
+        .get(&field)
+        .and_then(|location| resolve_field_address(log, location))
+}
+
+fn resolve_field_address(
+    log: &crate::reconstruction::attribution::AttributedLog,
+    location: &FieldLocation,
+) -> Option<Address> {
+    match location {
+        FieldLocation::Topic(index) => log.topics.get(*index as usize).map(topic_address),
+        FieldLocation::Data => None,
+        FieldLocation::DataWord(index) => data_word_address(&log.data, *index as usize),
+        FieldLocation::DataOffset(offset) => {
+            let start = *offset as usize;
+            let end = start.checked_add(32)?;
+            let word = log.data.get(start..end)?;
+            Some(Address::from_slice(&word[12..32]))
+        }
+    }
 }
 
 fn unique_event_edge(
@@ -759,15 +821,16 @@ fn has_high_event_semantic(
     })
 }
 
-fn event_motif_kind(
+fn event_motif_kind<'a>(
     log: &crate::reconstruction::attribution::AttributedLog,
     refs: &[RegistryEvidenceRef],
-    resolver: &dyn RegistryResolver,
+    resolver: &'a dyn RegistryResolver,
 ) -> Option<(
     MotifKind,
     Vec<RegistryEvidenceRef>,
     MotifStatus,
     ClaimConfidence,
+    Option<&'a EventFieldSchema>,
 )> {
     for desired in [
         EventSemantic::Approval,
@@ -839,7 +902,10 @@ fn event_motif_kind(
             EventSemantic::NftSale => MotifKind::NftSale,
             _ => continue,
         };
-        return Some((kind, matching, status, confidence));
+        let schema = matching
+            .iter()
+            .find_map(|reference| resolver.event_field_schema(reference));
+        return Some((kind, matching, status, confidence, schema));
     }
     None
 }
