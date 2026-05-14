@@ -56,6 +56,7 @@ pub enum IntentKind {
     // Combined
     LeveragedPositionOpen,
     LeveragedPositionClose,
+    LiquidationArbitrage,
     Arbitrage,
     // Approvals
     ApprovalOnly,

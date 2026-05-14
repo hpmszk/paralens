@@ -37,6 +37,7 @@ pub fn compose_primary_intent(
         attribution,
         classifier_version,
     };
+    dbg!(&ctx);
 
     rule_transaction_reverted(&ctx)
         .or_else(|| rule_multi_user_operation_unsupported(&ctx))
@@ -46,8 +47,10 @@ pub fn compose_primary_intent(
         .or_else(|| rule_batch_transfer(&ctx))
         .or_else(|| rule_swap(&ctx))
         .or_else(|| rule_aggregated_swap(&ctx))
+        .or_else(|| rule_exchange_route(&ctx))
         .or_else(|| rule_structural_exchange_only(&ctx))
         .or_else(|| rule_cyclic_exchange(&ctx))
+        .or_else(|| rule_liquidation_with_swap(&ctx))
         .or_else(|| rule_arbitrage(&ctx))
         .or_else(|| {
             rule_single_value_motif(
@@ -106,6 +109,7 @@ pub fn compose_primary_intent(
         .unwrap_or_else(|| rule_unknown_complex_flow(&ctx))
 }
 
+#[derive(Debug)]
 struct GrammarCtx<'a> {
     motifs: Vec<&'a Motif>,
     semantic_scopes: &'a BTreeMap<ScopeId, Vec<SemanticScope>>,
@@ -283,6 +287,27 @@ fn rule_aggregated_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     None
 }
 
+fn rule_exchange_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let values = ctx.value_motifs();
+    if values.len() < 2 || !values.iter().all(|motif| is_exchange_kind(motif.kind)) {
+        return None;
+    }
+    let first_actor = values.iter().find_map(|motif| motif.actor);
+    if first_actor.is_some()
+        && values
+            .iter()
+            .any(|motif| motif.actor.is_some() && motif.actor != first_actor)
+    {
+        return None;
+    }
+    Some(ctx.build_intent(
+        IntentKind::AggregatedSwap,
+        values,
+        ctx.approval_motifs(),
+        None,
+    ))
+}
+
 fn rule_structural_exchange_only(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let exchanges = ctx.motifs_of_kind(MotifKind::StructuralExchange);
     if exchanges.len() == 1 && ctx.value_motifs().len() == 1 {
@@ -322,6 +347,39 @@ fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         .filter(|motif| motif.id != primary_id)
         .collect();
     Some(ctx.build_intent(IntentKind::Arbitrage, primary, secondary, None))
+}
+
+fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let liquidates = ctx.motifs_of_kind(MotifKind::Liquidate);
+    dbg!(&liquidates);
+    if liquidates.len() != 1 {
+        return None;
+    }
+
+    let liquidate = liquidates[0];
+    let mut exchange_motifs: Vec<_> = ctx
+        .value_motifs()
+        .into_iter()
+        .filter(|motif| motif.id != liquidate.id)
+        .filter(|motif| is_exchange_or_arbitrage_kind(motif.kind))
+        .filter(|motif| same_actor(liquidate, motif))
+        .collect();
+    if exchange_motifs.is_empty() {
+        dbg!("exchange_motifs is empty");
+        return None;
+    }
+    exchange_motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
+    let mut primary = vec![liquidate];
+    primary.extend(exchange_motifs);
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| !primary_ids.contains(&motif.id))
+        .collect();
+
+    Some(ctx.build_intent(IntentKind::LiquidationArbitrage, primary, secondary, None))
 }
 
 fn rule_single_value_motif(
@@ -408,6 +466,32 @@ fn is_value_kind(kind: MotifKind) -> bool {
     !is_approval_kind(kind) && kind != MotifKind::TransactionReverted
 }
 
+fn is_exchange_kind(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::ProtocolSwap
+            | MotifKind::StructuralExchange
+            | MotifKind::ProtocolSplitSwap
+            | MotifKind::ProtocolMultiHopExchange
+            | MotifKind::StructuralSplitExchange
+            | MotifKind::StructuralMultiHopExchange
+    )
+}
+
+fn is_exchange_or_arbitrage_kind(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::ProtocolSwap
+            | MotifKind::StructuralExchange
+            | MotifKind::ProtocolSplitSwap
+            | MotifKind::ProtocolMultiHopExchange
+            | MotifKind::StructuralSplitExchange
+            | MotifKind::StructuralMultiHopExchange
+            | MotifKind::CyclicArbitrage
+            | MotifKind::FlashLoan
+    )
+}
+
 fn status_from_primary(primary: &[&Motif]) -> IntentStatus {
     if primary
         .iter()
@@ -444,6 +528,7 @@ fn resolve_actor(ctx: &GrammarCtx<'_>, primary: &[&Motif]) -> Option<Address> {
                 .min_by_key(|(id, _)| *id)
                 .map(|(_, actor)| actor)
         })
+        .or_else(|| ctx.attribution.beneficiary_candidates.first().copied())
         .or(ctx.attribution.authority_subject)
         .or(ctx.attribution.account_sender)
         .or(Some(ctx.attribution.tx_signer))
@@ -473,6 +558,7 @@ fn sorted_motifs(mut motifs: Vec<&Motif>) -> Vec<&Motif> {
 }
 
 fn same_actor(left: &Motif, right: &Motif) -> bool {
+    dbg!(&left, &right);
     match (left.actor, right.actor) {
         (Some(left), Some(right)) => left == right,
         _ => true,
