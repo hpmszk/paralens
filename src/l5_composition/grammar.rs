@@ -37,10 +37,9 @@ pub fn compose_primary_intent(
         attribution,
         classifier_version,
     };
-    dbg!(&ctx);
-
     rule_transaction_reverted(&ctx)
         .or_else(|| rule_multi_user_operation_unsupported(&ctx))
+        .or_else(|| rule_approval_and_action(&ctx))
         .or_else(|| rule_native_wrap_only(&ctx))
         .or_else(|| rule_native_unwrap_only(&ctx))
         .or_else(|| rule_simple_transfer(&ctx))
@@ -105,7 +104,6 @@ pub fn compose_primary_intent(
         .or_else(|| rule_single_value_motif(&ctx, MotifKind::NftSale, IntentKind::NftSale))
         .or_else(|| rule_batch(&ctx))
         .or_else(|| rule_approval_only(&ctx))
-        .or_else(|| rule_approval_and_action(&ctx))
         .unwrap_or_else(|| rule_unknown_complex_flow(&ctx))
 }
 
@@ -351,7 +349,6 @@ fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 
 fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let liquidates = ctx.motifs_of_kind(MotifKind::Liquidate);
-    dbg!(&liquidates);
     if liquidates.len() != 1 {
         return None;
     }
@@ -365,9 +362,9 @@ fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         .filter(|motif| same_actor(liquidate, motif))
         .collect();
     if exchange_motifs.is_empty() {
-        dbg!("exchange_motifs is empty");
         return None;
     }
+    dbg!(&exchange_motifs);
     exchange_motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
     let mut primary = vec![liquidate];
     primary.extend(exchange_motifs);
@@ -558,7 +555,6 @@ fn sorted_motifs(mut motifs: Vec<&Motif>) -> Vec<&Motif> {
 }
 
 fn same_actor(left: &Motif, right: &Motif) -> bool {
-    dbg!(&left, &right);
     match (left.actor, right.actor) {
         (Some(left), Some(right)) => left == right,
         _ => true,
