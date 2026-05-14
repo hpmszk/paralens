@@ -717,6 +717,12 @@ events:
     protocol: "aave_v1"
     action: "LiquidationCall"
     semantic: "Liquidation"
+    schema:
+      fields:
+        Collateral: { Topic: 1 }
+        Debt: { Topic: 2 }
+        User: { Topic: 3 }
+        Liquidator: { Topic: 4 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "High"
@@ -727,6 +733,10 @@ events:
     protocol: "aave_v3"
     action: "Supply"
     semantic: "Deposit"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -736,6 +746,11 @@ events:
     protocol: "aave_v3"
     action: "Withdraw"
     semantic: "Withdraw"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
+        Receiver: { Topic: 3 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -745,6 +760,10 @@ events:
     protocol: "aave_v3"
     action: "Borrow"
     semantic: "Borrow"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -754,6 +773,11 @@ events:
     protocol: "aave_v3"
     action: "Repay"
     semantic: "Repay"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
+        Sender: { Topic: 3 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -763,6 +787,12 @@ events:
     protocol: "aave_v3"
     action: "LiquidationCall"
     semantic: "Liquidation"
+    schema:
+      fields:
+        Collateral: { Topic: 1 }
+        Debt: { Topic: 2 }
+        User: { Topic: 3 }
+        Liquidator: { DataWord: 2 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -772,6 +802,10 @@ events:
     protocol: "compound_v3"
     action: "Supply"
     semantic: "Deposit"
+    schema:
+      fields:
+        User: { Topic: 1 }
+        Asset: { Topic: 2 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
@@ -781,6 +815,9 @@ events:
     protocol: "compound_v3"
     action: "Withdraw"
     semantic: "Withdraw"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
     valid_emitter_roles: ["LendingPool"]
     source: "Authoritative"
     confidence: "Medium"
