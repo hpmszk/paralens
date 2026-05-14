@@ -10,7 +10,7 @@ use crate::l3_structure::{L3Structure, ScopeId};
 use crate::l4_meaning::motif::{
     ClaimConfidence, Motif, MotifId, MotifKind, MotifProvenance, MotifStatus,
 };
-use crate::reconstruction::Movement;
+use crate::reconstruction::{AssetId, Movement};
 use crate::registry::{
     ContractRole, EventSemantic, RegistryConfidence, RegistryConflict, RegistryEvidenceRef,
     RegistryResolver, SelectorSemantic,
@@ -382,6 +382,12 @@ pub fn semantic_motifs(
     };
     let mut motifs = Vec::new();
     let mut next_id = motif_id_base;
+    let movements_by_id: BTreeMap<u64, &Movement> = evidence
+        .movements
+        .economic
+        .iter()
+        .map(|movement| (movement.movement_id, movement))
+        .collect();
 
     for log in &evidence.logs {
         let Some(refs) = annotations.events.get(&log.log_index) else {
@@ -390,16 +396,17 @@ pub fn semantic_motifs(
         let Some((kind, refs, status, confidence)) = event_motif_kind(log, refs, resolver) else {
             continue;
         };
+        let bound_edges = bind_semantic_motif_edges(kind, log, tvfg, &movements_by_id);
         motifs.push(Motif {
             id: next_id,
             kind,
             status,
             confidence,
             scope_id: scope_for_log(structure, tvfg, log.log_index),
-            actor: None,
-            counterparties: Vec::new(),
-            input_edges: Vec::new(),
-            output_edges: Vec::new(),
+            actor: bound_edges.actor,
+            counterparties: bound_edges.counterparties,
+            input_edges: bound_edges.input_edges,
+            output_edges: bound_edges.output_edges,
             fee_edges: Vec::new(),
             envelope_shared_edges: Vec::new(),
             residual_edges: Vec::new(),
@@ -462,6 +469,245 @@ pub fn semantic_motifs(
     }
 
     motifs
+}
+
+#[derive(Debug, Default)]
+struct BoundSemanticEdges {
+    actor: Option<Address>,
+    counterparties: Vec<Address>,
+    input_edges: Vec<EdgeId>,
+    output_edges: Vec<EdgeId>,
+}
+
+fn bind_semantic_motif_edges(
+    kind: MotifKind,
+    log: &crate::reconstruction::attribution::AttributedLog,
+    tvfg: &TVFG,
+    movements_by_id: &BTreeMap<u64, &Movement>,
+) -> BoundSemanticEdges {
+    match kind {
+        MotifKind::Liquidate => bind_liquidation_edges(log, tvfg, movements_by_id),
+        MotifKind::Borrow => bind_single_asset_event_edges(
+            log,
+            tvfg,
+            movements_by_id,
+            SingleAssetBinding::OutputToTopicAddress { actor_topic: 2 },
+        )
+        .unwrap_or_default(),
+        MotifKind::Repay => bind_single_asset_event_edges(
+            log,
+            tvfg,
+            movements_by_id,
+            SingleAssetBinding::InputFromTopicAddress { actor_topic: 3 },
+        )
+        .or_else(|| {
+            bind_single_asset_event_edges(
+                log,
+                tvfg,
+                movements_by_id,
+                SingleAssetBinding::InputFromTopicAddress { actor_topic: 2 },
+            )
+        })
+        .unwrap_or_default(),
+        MotifKind::LendingDeposit => bind_single_asset_event_edges(
+            log,
+            tvfg,
+            movements_by_id,
+            SingleAssetBinding::InputFromTopicAddress { actor_topic: 2 },
+        )
+        .unwrap_or_default(),
+        MotifKind::LendingWithdraw => bind_single_asset_event_edges(
+            log,
+            tvfg,
+            movements_by_id,
+            SingleAssetBinding::OutputToTopicAddress { actor_topic: 3 },
+        )
+        .or_else(|| {
+            bind_single_asset_event_edges(
+                log,
+                tvfg,
+                movements_by_id,
+                SingleAssetBinding::OutputToTopicAddress { actor_topic: 2 },
+            )
+        })
+        .unwrap_or_default(),
+        _ => BoundSemanticEdges::default(),
+    }
+}
+
+fn bind_liquidation_edges(
+    log: &crate::reconstruction::attribution::AttributedLog,
+    tvfg: &TVFG,
+    movements_by_id: &BTreeMap<u64, &Movement>,
+) -> BoundSemanticEdges {
+    let Some(collateral_asset) = log.topics.get(1).map(topic_address) else {
+        return BoundSemanticEdges::default();
+    };
+    let Some(debt_asset) = log.topics.get(2).map(topic_address) else {
+        return BoundSemanticEdges::default();
+    };
+    let borrower = log.topics.get(3).map(topic_address);
+    let Some(liquidator) = data_word_address(&log.data, 2) else {
+        return BoundSemanticEdges::default();
+    };
+
+    let input_edges = unique_event_edge(
+        tvfg,
+        movements_by_id,
+        debt_asset,
+        Some(liquidator),
+        None,
+        log.log_index,
+    )
+    .into_iter()
+    .collect();
+    let output_edges = unique_event_edge(
+        tvfg,
+        movements_by_id,
+        collateral_asset,
+        None,
+        Some(liquidator),
+        log.log_index,
+    )
+    .into_iter()
+    .collect();
+
+    let mut counterparties = vec![log.address];
+    if let Some(borrower) = borrower {
+        counterparties.push(borrower);
+    }
+    counterparties.sort();
+    counterparties.dedup();
+
+    BoundSemanticEdges {
+        actor: Some(liquidator),
+        counterparties,
+        input_edges,
+        output_edges,
+    }
+}
+
+enum SingleAssetBinding {
+    InputFromTopicAddress { actor_topic: usize },
+    OutputToTopicAddress { actor_topic: usize },
+}
+
+fn bind_single_asset_event_edges(
+    log: &crate::reconstruction::attribution::AttributedLog,
+    tvfg: &TVFG,
+    movements_by_id: &BTreeMap<u64, &Movement>,
+    binding: SingleAssetBinding,
+) -> Option<BoundSemanticEdges> {
+    let asset = log.topics.get(1).map(topic_address)?;
+    let actor_topic = match binding {
+        SingleAssetBinding::InputFromTopicAddress { actor_topic }
+        | SingleAssetBinding::OutputToTopicAddress { actor_topic } => actor_topic,
+    };
+    let actor = log.topics.get(actor_topic).map(topic_address)?;
+
+    let edge = match binding {
+        SingleAssetBinding::InputFromTopicAddress { .. } => unique_event_edge(
+            tvfg,
+            movements_by_id,
+            asset,
+            Some(actor),
+            None,
+            log.log_index,
+        ),
+        SingleAssetBinding::OutputToTopicAddress { .. } => unique_event_edge(
+            tvfg,
+            movements_by_id,
+            asset,
+            None,
+            Some(actor),
+            log.log_index,
+        ),
+    }?;
+
+    let (input_edges, output_edges) = match binding {
+        SingleAssetBinding::InputFromTopicAddress { .. } => (vec![edge], Vec::new()),
+        SingleAssetBinding::OutputToTopicAddress { .. } => (Vec::new(), vec![edge]),
+    };
+
+    Some(BoundSemanticEdges {
+        actor: Some(actor),
+        counterparties: vec![log.address],
+        input_edges,
+        output_edges,
+    })
+}
+
+fn unique_event_edge(
+    tvfg: &TVFG,
+    movements_by_id: &BTreeMap<u64, &Movement>,
+    asset: Address,
+    from: Option<Address>,
+    to: Option<Address>,
+    action_log_index: u32,
+) -> Option<EdgeId> {
+    let mut candidates: Vec<_> = tvfg
+        .edges
+        .iter()
+        .filter(|edge| !edge.mint && !edge.burn)
+        .filter(|edge| edge_asset_address(edge.id, tvfg, movements_by_id) == Some(asset))
+        .filter(|edge| {
+            from.is_none_or(|address| tvfg.nodes[&edge.from].address == address)
+                && to.is_none_or(|address| tvfg.nodes[&edge.to].address == address)
+        })
+        .filter(|edge| {
+            edge.provenance
+                .log_index
+                .is_none_or(|index| index <= action_log_index)
+        })
+        .collect();
+
+    candidates.sort_by_key(|edge| {
+        (
+            std::cmp::Reverse(edge.provenance.log_index.unwrap_or(0)),
+            std::cmp::Reverse(edge.provenance.execution_index),
+            edge.id,
+        )
+    });
+
+    let best = candidates.first()?;
+    let best_key = (
+        best.provenance.log_index.unwrap_or(0),
+        best.provenance.execution_index,
+    );
+    let tied = candidates
+        .iter()
+        .filter(|edge| {
+            (
+                edge.provenance.log_index.unwrap_or(0),
+                edge.provenance.execution_index,
+            ) == best_key
+        })
+        .count();
+    if tied == 1 {
+        Some(best.id)
+    } else {
+        None
+    }
+}
+
+fn edge_asset_address(
+    edge_id: EdgeId,
+    tvfg: &TVFG,
+    movements_by_id: &BTreeMap<u64, &Movement>,
+) -> Option<Address> {
+    let edge = tvfg.edges.get(edge_id as usize)?;
+    let movement = movements_by_id.get(&edge.provenance.movement_id)?;
+    match movement.asset {
+        AssetId::Erc20(address) => Some(address),
+        _ => None,
+    }
+}
+
+fn data_word_address(data: &[u8], word_index: usize) -> Option<Address> {
+    let start = word_index.checked_mul(32)?;
+    let end = start.checked_add(32)?;
+    let word = data.get(start..end)?;
+    Some(Address::from_slice(&word[12..32]))
 }
 
 fn motif_event_refs(
