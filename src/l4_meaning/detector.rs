@@ -133,6 +133,7 @@ pub fn run_detectors(
     }
 
     all_motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
+    println!("all_motifs after detection: {:?}", all_motifs.iter().map(|m| m.kind).collect::<Vec<_>>());
     (all_motifs, coverage_by_scope)
 }
 
