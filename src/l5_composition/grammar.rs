@@ -51,6 +51,7 @@ pub fn compose_primary_intent(
         .or_else(|| rule_liquidation_with_swap(&ctx))
         .or_else(|| rule_lending_deposit_with_transfers(&ctx))
         .or_else(|| rule_arbitrage(&ctx))
+        .or_else(|| rule_repay_with_transfers(&ctx))
         .or_else(|| {
             rule_single_value_motif(
                 &ctx,
@@ -407,6 +408,22 @@ fn rule_lending_deposit_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         .collect();
 
     Some(ctx.build_intent(IntentKind::LendingDeposit, primary, secondary, None))
+}
+fn rule_repay_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let repay = ctx.motifs_of_kind(MotifKind::Repay).into_iter().next()?;
+    let repay_actor = repay.actor;
+    let transfers: Vec<_> = ctx.motifs_of_kind(MotifKind::LinearTransfer)
+    .into_iter()
+    .filter(|m| m.actor == repay_actor)
+    .collect();
+    if transfers.is_empty() {
+        return None;
+    }
+    let mut primary = vec![repay];
+    primary.extend(transfers);
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx.motifs.iter().copied().filter(|m| !primary_ids.contains(&m.id)).collect();
+    Some(ctx.build_intent(IntentKind::Repay, primary, secondary, None))
 }
 
 fn rule_single_value_motif(
