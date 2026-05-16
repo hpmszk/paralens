@@ -39,7 +39,6 @@ pub fn compose_primary_intent(
     };
     rule_transaction_reverted(&ctx)
         .or_else(|| rule_multi_user_operation_unsupported(&ctx))
-        .or_else(|| rule_approval_and_action(&ctx))
         .or_else(|| rule_native_wrap_only(&ctx))
         .or_else(|| rule_native_unwrap_only(&ctx))
         .or_else(|| rule_simple_transfer(&ctx))
@@ -50,6 +49,7 @@ pub fn compose_primary_intent(
         .or_else(|| rule_structural_exchange_only(&ctx))
         .or_else(|| rule_cyclic_exchange(&ctx))
         .or_else(|| rule_liquidation_with_swap(&ctx))
+        .or_else(|| rule_lending_deposit_with_transfers(&ctx))
         .or_else(|| rule_arbitrage(&ctx))
         .or_else(|| {
             rule_single_value_motif(
@@ -102,8 +102,9 @@ pub fn compose_primary_intent(
             )
         })
         .or_else(|| rule_single_value_motif(&ctx, MotifKind::NftSale, IntentKind::NftSale))
-        .or_else(|| rule_batch(&ctx))
         .or_else(|| rule_approval_only(&ctx))
+        .or_else(|| rule_approval_and_action(&ctx))
+        .or_else(|| rule_batch(&ctx))
         .unwrap_or_else(|| rule_unknown_complex_flow(&ctx))
 }
 
@@ -364,7 +365,6 @@ fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     if exchange_motifs.is_empty() {
         return None;
     }
-    dbg!(&exchange_motifs);
     exchange_motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
     let mut primary = vec![liquidate];
     primary.extend(exchange_motifs);
@@ -377,6 +377,36 @@ fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         .collect();
 
     Some(ctx.build_intent(IntentKind::LiquidationArbitrage, primary, secondary, None))
+}
+
+// lending deposit with transfers, for MVP we only says its a lending deposit if there are transfers
+
+fn rule_lending_deposit_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let deposit = ctx.motifs_of_kind(MotifKind::LendingDeposit).into_iter().next()?;
+    let deposit_actor = deposit.actor?;
+
+    let transfers: Vec<_> = ctx
+        .motifs_of_kind(MotifKind::LinearTransfer)
+        .into_iter()
+        .filter(|m| m.actor == Some(deposit_actor))
+        .collect();
+
+    // We must have at least one transfer that likely belongs to this deposit
+    if transfers.is_empty() {
+        return None;
+    }
+
+    let mut primary = vec![deposit];
+    primary.extend(transfers);
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|m| !primary_ids.contains(&m.id))
+        .collect();
+
+    Some(ctx.build_intent(IntentKind::LendingDeposit, primary, secondary, None))
 }
 
 fn rule_single_value_motif(
