@@ -96,11 +96,14 @@ async fn run() -> Result<()> {
     println!("non_value_events={}", evidence.non_value_events.len());
 
     println!("\n=== L2 TVFG ===");
+    dbg!(&tvfg);
     println!("tvfg_edges={}", tvfg.edges.len());
     println!("tvfg_nodes={}", tvfg.nodes.len());
     println!("\n=== L3 Structure ===");
+    dbg!(&l3);
     println!("scopes={}", l3.scopes.scopes.len());
     println!("primitives={}", l3.primitives.len());
+    
     for p in &l3.primitives {
         println!("  - {:?} scope_id={:?}", p.kind, p.scope_id);
     }
