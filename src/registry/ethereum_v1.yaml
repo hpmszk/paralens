@@ -755,6 +755,20 @@ events:
     source: "Authoritative"
     confidence: "Medium"
     source_url: "https://aave.com/help/aave-101/accessing-aave"
+  - topic0: "0xb718f0b14f03d8c3adf35b15e3da52421b042ac879e5a689011a8b1e0036773d"
+    signature: "Repay(address indexed reserve, address indexed user, address indexed repayer, uint256 amount)"
+    protocol: "aave_v1"
+    action: "Repay"
+    semantic: "Repay"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
+        Sender: { Topic: 3 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.aave.com/developers/v/1.0/developing-on-aave/the-protocol/lendingpool"
   - topic0: "0x1a4d972a52695aa66ed44c4af6ded54f6abb7b22730b596090f3a455bfcab0db"
     signature: "Borrow(address,address,uint256,uint256,uint16,uint256)"
     protocol: "aave_v3"
