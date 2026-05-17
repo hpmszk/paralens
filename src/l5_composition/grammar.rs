@@ -53,6 +53,7 @@ pub fn compose_primary_intent(
         .or_else(|| rule_arbitrage(&ctx))
         .or_else(|| rule_repay_with_transfers(&ctx))
         .or_else(|| rule_loan_refinanced_with_transfers(&ctx))
+        .or_else(|| rule_nft_sale_with_transfers(&ctx))
         .or_else(|| {
             rule_single_value_motif(
                 &ctx,
@@ -95,6 +96,13 @@ pub fn compose_primary_intent(
                 &ctx,
                 MotifKind::BridgeWithdrawLocal,
                 IntentKind::BridgeInLocal,
+            )
+        })
+        .or_else(|| {
+            rule_single_value_motif(
+                &ctx,
+                MotifKind::NftSale,
+                IntentKind::NftSale,
             )
         })
         .or_else(|| {
@@ -445,7 +453,23 @@ fn rule_loan_refinanced_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let secondary: Vec<_> = ctx.motifs.iter().copied().filter(|m| !primary_ids.contains(&m.id)).collect();
     Some(ctx.build_intent(IntentKind::LoanRefinanced, primary, secondary, None))
 }
+fn rule_nft_sale_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let sales = ctx.motifs_of_kind(MotifKind::NftSale).into_iter().next()?;
+    let sales_actor = sales.actor;
+    let transfers: Vec<_> = ctx.motifs_of_kind(MotifKind::LinearTransfer)
+    .into_iter()
+    .collect();
+    println!("transfers: {:?}, sales_actor: {:?}", transfers,sales_actor);
+    if transfers.is_empty() {
+        return None;
+    }
+    let mut primary = vec![sales];
+    primary.extend(transfers);
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx.motifs.iter().copied().filter(|m| !primary_ids.contains(&m.id)).collect();
+    Some(ctx.build_intent(IntentKind::NftSale, primary, secondary, None))
 
+}
 fn rule_single_value_motif(
     ctx: &GrammarCtx<'_>,
     motif_kind: MotifKind,
@@ -508,7 +532,7 @@ fn rule_batch(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 }
 
 fn rule_unknown_complex_flow(ctx: &GrammarCtx<'_>) -> Intent {
-    dbg!(ctx);
+    // dbg!(ctx);
     ctx.build_intent(
         IntentKind::UnknownComplexFlow,
         ctx.value_motifs(),
