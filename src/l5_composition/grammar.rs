@@ -52,6 +52,7 @@ pub fn compose_primary_intent(
         .or_else(|| rule_lending_deposit_with_transfers(&ctx))
         .or_else(|| rule_arbitrage(&ctx))
         .or_else(|| rule_repay_with_transfers(&ctx))
+        .or_else(|| rule_loan_refinanced_with_transfers(&ctx))
         .or_else(|| {
             rule_single_value_motif(
                 &ctx,
@@ -76,6 +77,7 @@ pub fn compose_primary_intent(
                 IntentKind::LendingWithdraw,
             )
         })
+        .or_else(|| rule_single_value_motif(&ctx, MotifKind::LoanRefinanced, IntentKind::LoanRefinanced))
         .or_else(|| rule_single_value_motif(&ctx, MotifKind::Borrow, IntentKind::Borrow))
         .or_else(|| rule_single_value_motif(&ctx, MotifKind::Repay, IntentKind::Repay))
         .or_else(|| rule_single_value_motif(&ctx, MotifKind::Liquidate, IntentKind::Liquidation))
@@ -424,6 +426,24 @@ fn rule_repay_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
     let secondary: Vec<_> = ctx.motifs.iter().copied().filter(|m| !primary_ids.contains(&m.id)).collect();
     Some(ctx.build_intent(IntentKind::Repay, primary, secondary, None))
+}
+fn rule_loan_refinanced_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let refinances = ctx.motifs_of_kind(MotifKind::LoanRefinanced).into_iter().next()?;
+    let refinances_actor = refinances.actor;
+    let transfers: Vec<_> = ctx.motifs_of_kind(MotifKind::LinearTransfer)
+    .into_iter()
+    .filter(|m| m.actor == refinances_actor)
+    .collect();
+
+    if transfers.is_empty() {
+        println!("No transfers found for loan refinancing");
+        return None;
+    }
+    let mut primary = vec![refinances];
+    primary.extend(transfers);
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx.motifs.iter().copied().filter(|m| !primary_ids.contains(&m.id)).collect();
+    Some(ctx.build_intent(IntentKind::LoanRefinanced, primary, secondary, None))
 }
 
 fn rule_single_value_motif(
