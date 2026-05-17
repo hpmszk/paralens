@@ -68,6 +68,8 @@ pub enum IntentKind {
     NftPurchase,
     NftSale,
     NftTransfer,
+
+    LoanRefinanced,
     // Catch-alls
     Batch,
     UnknownComplexFlow,
