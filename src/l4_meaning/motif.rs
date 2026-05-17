@@ -98,7 +98,9 @@ pub enum MotifKind {
     StructuralRoundTrip,
     /// A registry-proven flash-loan borrow/repay envelope.
     FlashLoan,
-    /// A registry-proven liquidity add.
+    /// A registry-proven loan refinancing.
+    LoanRefinanced,
+    /// A registry-proven liquidity add/supply.
     LiquidityAdd,
     /// A registry-proven liquidity remove.
     LiquidityRemove,
