@@ -512,6 +512,18 @@ contracts:
     confidence: "High"
     source_url: "https://docs.safe.global/"
     source_note: "MultiSend."
+  - address: "0xf41b389E0C1950dc0B16c9498eaE77131CC08A56"
+    chain_id: 1
+    protocol: "gondi"
+    version: null
+    role: "LendingPool"
+    valid_from_block: 19000000
+    valid_to_block: null
+    source: "Curated"
+    confidence: "Medium"
+    source_url: "https://docs.gondi.xyz/contracts"
+    source_note: "MultiSourceLoan contract"
+
 
 events:
   # Token standards
@@ -886,7 +898,21 @@ events:
     source: "Authoritative"
     confidence: "Medium"
     source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
-
+  # Gondi – LoanRefinanced
+  - topic0: "0x05ff99c6f7e97b6a8a71cfc68f38acaad22981d6e3b79164c1c3c569cff19d7f"
+    signature: "LoanRefinanced(uint256 renegotiationId, uint256 oldLoanId, uint256 newLoanId, (address borrower, uint256 principal, address principalAsset, uint256 repayment, uint256 duration, uint256 expiration, uint256 interestRate, address collateralAsset, uint256 collateralTokenId, uint256 collateralAmount) loan, uint256 fee)"
+    protocol: "gondi"
+    action: "LoanRefinanced"
+    semantic: "LoanRefinanced"
+    schema:
+      fields:
+        Asset: { DataWord: 8 }       # principalAsset
+        Borrower: { DataWord: 18 }   # borrower
+    valid_emitter_roles: ["LendingPool"]
+    source: "Curated"
+    confidence: "Medium"
+    source_url: "https://docs.gondi.xyz/contracts"
+    source_note: "LoanRefinanced event emitted by MultiSourceLoan"
 selectors:
   # Generic standards
   - selector: "0x095ea7b3"
