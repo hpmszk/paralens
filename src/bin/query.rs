@@ -264,3 +264,7 @@ pub fn take_recent(mut txs: Vec<WalletTxRef>, limit: usize) -> Vec<WalletTxRef> 
     txs.truncate(limit);
     txs
 }
+
+pub fn main() -> anyhow::Result<()> {
+    Ok(())
+}
