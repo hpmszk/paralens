@@ -145,6 +145,7 @@ fn classify_edge_set(
     edge_ids: BTreeSet<EdgeId>,
     tvfg: &TVFG,
 ) -> StructuralPrimitive {
+    // dbg!(&tvfg,&scope);
     let ordered_edges = ordered_edges_for(&edge_ids, tvfg);
     let participants = participants_for_edges(&ordered_edges, tvfg);
     let lanes = lanes_for_edges(&ordered_edges, tvfg);
