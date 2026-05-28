@@ -525,7 +525,54 @@ fn bind_semantic_motif_edges(
             &[3, 2],
         )
         .unwrap_or_default(),
+        MotifKind::LiquidityAdd | MotifKind::LiquidityRemove => {
+            bind_liquidity_event_edges(log, schema, movements_by_id)
+        }
         _ => BoundSemanticEdges::default(),
+    }
+}
+
+fn bind_liquidity_event_edges(
+    log: &crate::reconstruction::attribution::AttributedLog,
+    schema: Option<&EventFieldSchema>,
+    movements_by_id: &BTreeMap<u64, &Movement>,
+) -> BoundSemanticEdges {
+    let actor = schema
+        .and_then(|s| schema_field_address(log, s, SemanticField::User))
+        .or_else(|| schema.and_then(|s| schema_field_address(log, s, SemanticField::Sender)))
+        .or_else(|| infer_liquidity_actor_from_movements(log, movements_by_id))
+        .or_else(|| log.topics.get(1).map(topic_address));
+
+    BoundSemanticEdges {
+        actor,
+        counterparties: vec![log.address],
+        ..BoundSemanticEdges::default()
+    }
+}
+
+fn infer_liquidity_actor_from_movements(
+    log: &crate::reconstruction::attribution::AttributedLog,
+    movements_by_id: &BTreeMap<u64, &Movement>,
+) -> Option<Address> {
+    let pool = log.address;
+    let at_log: BTreeSet<Address> = movements_by_id
+        .values()
+        .filter(|movement| movement.log_index == Some(log.log_index) && movement.to == pool)
+        .map(|movement| movement.from)
+        .collect();
+    if at_log.len() == 1 {
+        return at_log.into_iter().next();
+    }
+
+    let inbound: BTreeSet<Address> = movements_by_id
+        .values()
+        .filter(|movement| movement.to == pool)
+        .map(|movement| movement.from)
+        .collect();
+    if inbound.len() == 1 {
+        inbound.into_iter().next()
+    } else {
+        None
     }
 }
 
