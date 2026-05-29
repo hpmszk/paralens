@@ -29,13 +29,15 @@ use hypersync_client::{Client, StreamConfig};
 use paralens::l1_evidence::{Evidence, EvidenceTx};
 use paralens::l2_ledger::build_tvfg;
 use paralens::l3_structure::build_l3_structure;
-use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions};
+use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions, L4Meaning, MotifKind};
 use paralens::l5_composition::{compose_intents, Intent, IntentKind};
 use paralens::process_transaction_full;
 use paralens::reconstruction::attribution::CallType;
 use paralens::reconstruction::boundary::{RawLog, RawTrace, RawTransaction};
 use paralens::reconstruction::ingestion::{ChainId, ChainProvider, ChainnodesProvider};
-use paralens::reconstruction::trace_rpc::{NormalizedCallFrame, NormalizedCallFrameLog, ProviderId};
+use paralens::reconstruction::trace_rpc::{
+    NormalizedCallFrame, NormalizedCallFrameLog, ProviderId,
+};
 use paralens::reconstruction::{ExecutionOutcome, ReconstructionError};
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl};
 use query::{
@@ -342,9 +344,9 @@ async fn fetch_wallet_transactions(
         .collect(query, StreamConfig::default())
         .await
         .context("hypersync collect")?;
-    Ok(dedupe_wallet_transactions(wallet_transactions_from_response(
-        &response,
-    )))
+    Ok(dedupe_wallet_transactions(
+        wallet_transactions_from_response(&response),
+    ))
 }
 
 struct FileCachedProvider {
@@ -367,7 +369,10 @@ impl FileCachedProvider {
         txn_cache_path(&format!("{tx_hash:#x}"))
     }
 
-    fn load_from_disk(&self, tx_hash: B256) -> anyhow::Result<Option<(RawTransaction, NormalizedCallFrame)>> {
+    fn load_from_disk(
+        &self,
+        tx_hash: B256,
+    ) -> anyhow::Result<Option<(RawTransaction, NormalizedCallFrame)>> {
         let path = self.cache_path_for(tx_hash);
         let Some(file) = load_txn_cache(&path)? else {
             return Ok(None);
@@ -427,10 +432,7 @@ impl ChainProvider for FileCachedProvider {
         Ok(raw)
     }
 
-    async fn fetch_trace(
-        &self,
-        tx_hash: B256,
-    ) -> Result<NormalizedCallFrame, ReconstructionError> {
+    async fn fetch_trace(&self, tx_hash: B256) -> Result<NormalizedCallFrame, ReconstructionError> {
         if let Some(trace) = self
             .trace_by_hash
             .lock()
@@ -457,6 +459,18 @@ fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
 struct ClassifyOutcome {
     classification: String,
     unclassified: bool,
+    debug: Option<ClassifyDebug>,
+}
+
+/// Extra motif/intent detail for grammar labels that are hard to eyeball.
+#[derive(Debug)]
+struct ClassifyDebug {
+    rule: &'static str,
+    grammar_check: String,
+    intent_primary: Vec<u32>,
+    intent_secondary: Vec<u32>,
+    motif_kinds: BTreeMap<String, usize>,
+    motifs: Vec<String>,
 }
 
 async fn classify_transaction(
@@ -470,6 +484,7 @@ async fn classify_transaction(
         Err(err) => ClassifyOutcome {
             classification: format!("error: {err:#}"),
             unclassified: true,
+            debug: None,
         },
     }
 }
@@ -514,14 +529,15 @@ async fn classify_transaction_inner(
         },
     );
     let intents = compose_intents(&l4_meaning, &l3.attribution, &evidence, 1);
-    Ok(classification_from_intents(&intents))
+    Ok(classification_from_intents(&intents, &l4_meaning))
 }
 
-fn classification_from_intents(intents: &[Intent]) -> ClassifyOutcome {
+fn classification_from_intents(intents: &[Intent], l4: &L4Meaning) -> ClassifyOutcome {
     if intents.is_empty() {
         return ClassifyOutcome {
             classification: "unclassified".to_string(),
             unclassified: true,
+            debug: None,
         };
     }
 
@@ -533,9 +549,96 @@ fn classification_from_intents(intents: &[Intent]) -> ClassifyOutcome {
         .iter()
         .all(|intent| intent.kind == IntentKind::UnknownComplexFlow);
 
+    let classification = labels.join(" + ");
+    let debug = intents.first().and_then(|intent| {
+        if matches!(
+            intent.kind,
+            IntentKind::ApprovalAndAction | IntentKind::Batch
+        ) {
+            Some(classify_debug_detail(l4, intent))
+        } else {
+            None
+        }
+    });
+
     ClassifyOutcome {
-        classification: labels.join(" + "),
+        classification,
         unclassified,
+        debug,
+    }
+}
+
+fn is_approval_motif_kind(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::ApprovalGrant
+            | MotifKind::ApprovalRevoke
+            | MotifKind::ApprovalForAllGrant
+            | MotifKind::Permit
+    )
+}
+
+fn is_value_motif_kind(kind: MotifKind) -> bool {
+    !is_approval_motif_kind(kind) && kind != MotifKind::TransactionReverted
+}
+
+fn classify_debug_detail(l4: &L4Meaning, intent: &Intent) -> ClassifyDebug {
+    let approvals: Vec<_> = l4
+        .motifs
+        .iter()
+        .filter(|m| is_approval_motif_kind(m.kind))
+        .collect();
+    let values: Vec<_> = l4
+        .motifs
+        .iter()
+        .filter(|m| is_value_motif_kind(m.kind))
+        .collect();
+
+    let (rule, grammar_check) = match intent.kind {
+        IntentKind::ApprovalAndAction => (
+            "rule_approval_and_action",
+            format!(
+                "approvals={} (need ≥1), value_motifs={} (need ≥1); primary=value, secondary=approval",
+                approvals.len(),
+                values.len()
+            ),
+        ),
+        IntentKind::Batch => (
+            "rule_batch",
+            format!(
+                "value_motifs={} (need >1), approval_motifs={} (secondary)",
+                values.len(),
+                approvals.len()
+            ),
+        ),
+        _ => ("", String::new()),
+    };
+
+    let mut motif_kinds: BTreeMap<String, usize> = BTreeMap::new();
+    for motif in &l4.motifs {
+        *motif_kinds
+            .entry(format!("{:?}", motif.kind))
+            .or_default() += 1;
+    }
+
+    let motifs: Vec<String> = l4
+        .motifs
+        .iter()
+        .map(|m| {
+            format!(
+                "#{} {:?} scope={} actor={:?} status={:?}",
+                m.id, m.kind, m.scope_id, m.actor, m.status
+            )
+        })
+        .collect();
+
+    ClassifyDebug {
+        rule,
+        grammar_check,
+        intent_primary: intent.primary_motifs.clone(),
+        intent_secondary: intent.secondary_motifs.clone(),
+        motif_kinds,
+        motifs,
     }
 }
 
@@ -659,11 +762,7 @@ fn cached_raw_to_raw(c: &CachedRawTx) -> anyhow::Result<RawTransaction> {
         value: parse_u256(&c.value)?,
         gas_used: parse_u256(&c.gas_used)?,
         effective_gas_price: parse_u256(&c.effective_gas_price)?,
-        base_fee: c
-            .base_fee
-            .as_deref()
-            .map(parse_u256)
-            .transpose()?,
+        base_fee: c.base_fee.as_deref().map(parse_u256).transpose()?,
         miner: c.miner.as_deref().map(parse_address).transpose()?,
         status: c.status,
         logs: c
@@ -710,16 +809,8 @@ fn cached_raw_to_raw(c: &CachedRawTx) -> anyhow::Result<RawTransaction> {
                         .transpose()?,
                     author: t.author.as_deref().map(parse_address).transpose()?,
                     reward_type: t.reward_type.clone(),
-                    refund_address: t
-                        .refund_address
-                        .as_deref()
-                        .map(parse_address)
-                        .transpose()?,
-                    balance: t
-                        .balance
-                        .as_deref()
-                        .map(parse_u256)
-                        .transpose()?,
+                    refund_address: t.refund_address.as_deref().map(parse_address).transpose()?,
+                    balance: t.balance.as_deref().map(parse_u256).transpose()?,
                 })
             })
             .collect::<anyhow::Result<_>>()?,
@@ -789,7 +880,11 @@ fn cached_trace_to_normalized(c: &CachedTraceFrame) -> anyhow::Result<Normalized
             .map(|log| {
                 Ok(NormalizedCallFrameLog {
                     address: parse_address(&log.address)?,
-                    topics: log.topics.iter().map(|t| parse_b256(t)).collect::<anyhow::Result<_>>()?,
+                    topics: log
+                        .topics
+                        .iter()
+                        .map(|t| parse_b256(t))
+                        .collect::<anyhow::Result<_>>()?,
                     data: parse_hex_bytes(&log.data)?,
                     index: log.index,
                     position: log.position,
@@ -826,12 +921,8 @@ async fn main() -> anyhow::Result<()> {
             txs
         }
         None => {
-            let txs = fetch_wallet_transactions(
-                &cli.address,
-                cli.from_block,
-                cli.to_block_excl,
-            )
-            .await?;
+            let txs =
+                fetch_wallet_transactions(&cli.address, cli.from_block, cli.to_block_excl).await?;
             let cache = WalletCacheFile {
                 address: cli.address.clone(),
                 transactions: txs.clone(),
@@ -880,6 +971,9 @@ async fn main() -> anyhow::Result<()> {
             tx.block_number,
             outcome.classification
         );
+        if let Some(debug) = outcome.debug {
+            dbg!(&tx.hash, &outcome.classification, debug);
+        }
     }
 
     eprintln!("\n=== Summary ===");
