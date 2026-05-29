@@ -104,6 +104,39 @@ pub struct StructuralPrimitive {
 pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<StructuralPrimitive> {
     let mut primitives = Vec::new();
     let mut next_id = 0u32;
+    let mut globally_claimed_edges = BTreeSet::new();
+    if let Some(root_scope) = scopes.scopes.get(&scopes.root) {
+        let root_edge_ids: BTreeSet<EdgeId> = scopes.edge_to_leaf.keys().copied().collect();
+        if let Some(decomposed) = decompose_cross_asset_closed_system(
+            next_id,
+            root_scope.id,
+            root_scope,
+            &root_edge_ids,
+            tvfg,
+            scopes,
+            false,
+        ) {
+            for primitive in &decomposed {
+                globally_claimed_edges.extend(primitive.edge_ids.iter().copied());
+            }
+            next_id = next_id.saturating_add(decomposed.len() as u32);
+            primitives.extend(decomposed);
+        } else if let Some(decomposed) = decompose_consecutive_exchange_legs(
+            next_id,
+            root_scope.id,
+            root_scope,
+            &root_edge_ids,
+            tvfg,
+            scopes,
+            false,
+        ) {
+            for primitive in &decomposed {
+                globally_claimed_edges.extend(primitive.edge_ids.iter().copied());
+            }
+            next_id = next_id.saturating_add(decomposed.len() as u32);
+            primitives.extend(decomposed);
+        }
+    }
     let leaf_scope_ids: Vec<u32> = scopes
         .edge_to_leaf
         .values()
@@ -118,7 +151,11 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
             continue;
         }
 
-        let mut remaining = scope.edge_ids.clone();
+        let mut remaining: BTreeSet<EdgeId> = scope
+            .edge_ids
+            .difference(&globally_claimed_edges)
+            .copied()
+            .collect();
         while let Some(round_trip) = detect_round_trip(next_id, scope_id, scope, &remaining, tvfg) {
             for edge_id in &round_trip.edge_ids {
                 remaining.remove(edge_id);
@@ -131,11 +168,297 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
             continue;
         }
 
+        if let Some(decomposed) = decompose_cross_asset_closed_system(
+            next_id,
+            scope_id,
+            scope,
+            &remaining,
+            tvfg,
+            scopes,
+            true,
+        ) {
+            next_id = next_id.saturating_add(decomposed.len() as u32);
+            primitives.extend(decomposed);
+            continue;
+        }
+
+        if let Some(decomposed) = decompose_consecutive_exchange_legs(
+            next_id,
+            scope_id,
+            scope,
+            &remaining,
+            tvfg,
+            scopes,
+            true,
+        ) {
+            next_id = next_id.saturating_add(decomposed.len() as u32);
+            primitives.extend(decomposed);
+            continue;
+        }
+
         primitives.push(classify_edge_set(next_id, scope_id, scope, remaining, tvfg));
         next_id += 1;
     }
 
     primitives
+}
+
+fn scope_id_for_edges(edge_ids: &[EdgeId], scopes: &ScopeTree, fallback: u32) -> u32 {
+    let mut counts = BTreeMap::<u32, usize>::new();
+    for edge_id in edge_ids {
+        if let Some(leaf_scope) = scopes.edge_to_leaf.get(edge_id) {
+            *counts.entry(*leaf_scope).or_default() += 1;
+        }
+    }
+    counts
+        .into_iter()
+        .max_by_key(|(_, count)| *count)
+        .map(|(scope_id, _)| scope_id)
+        .unwrap_or(fallback)
+}
+
+fn decompose_cross_asset_closed_system(
+    first_id: u32,
+    scope_id: u32,
+    scope: &crate::l3_structure::scope_tree::FlowScope,
+    edge_ids: &BTreeSet<EdgeId>,
+    tvfg: &TVFG,
+    scopes: &ScopeTree,
+    include_residual: bool,
+) -> Option<Vec<StructuralPrimitive>> {
+    let ordered_edges = ordered_edges_for(edge_ids, tvfg);
+    let participants = participants_for_edges(&ordered_edges, tvfg);
+    let lanes = lanes_for_edges(&ordered_edges, tvfg);
+    if ordered_edges.len() <= 2
+        || lanes.len() < 2
+        || !ordered_by_execution(&ordered_edges, tvfg)
+        || ordered_edges.iter().any(|edge_id| {
+            let edge = &tvfg.edges[*edge_id as usize];
+            edge.mint || edge.burn || edge.provenance.origin_uncertain
+        })
+        || !edge_closed(scope_id, &ordered_edges, &participants, &lanes, tvfg)
+    {
+        return None;
+    }
+
+    let net_deltas = net_deltas_for_edges(&ordered_edges, &participants, tvfg);
+    let conduits: BTreeSet<NodeId> = participants
+        .iter()
+        .copied()
+        .filter(|node_id| node_is_neutral(*node_id, &net_deltas))
+        .collect();
+    if conduits.is_empty() {
+        return None;
+    }
+
+    let economic_nodes: Vec<NodeId> = participants
+        .iter()
+        .copied()
+        .filter(|node_id| !conduits.contains(node_id))
+        .filter(|node_id| node_has_non_zero_delta(*node_id, &net_deltas))
+        .collect();
+    if economic_nodes.len() < 2 {
+        return None;
+    }
+
+    let mut candidates = Vec::new();
+    for left_index in 0..economic_nodes.len() {
+        for right in &economic_nodes[(left_index + 1)..] {
+            let left = economic_nodes[left_index];
+            let Some(pair_lanes) = opposite_two_lane_deltas(left, *right, &net_deltas) else {
+                continue;
+            };
+            if other_non_conduit_participates_in_lanes(
+                left,
+                *right,
+                &economic_nodes,
+                &pair_lanes,
+                &net_deltas,
+            ) {
+                continue;
+            }
+            let candidate_edges =
+                conduit_pair_edges(left, *right, &conduits, &pair_lanes, &ordered_edges, tvfg);
+            if candidate_edges.len() < 2 {
+                continue;
+            }
+            let first_execution = candidate_edges
+                .iter()
+                .map(|edge_id| tvfg.edges[*edge_id as usize].provenance.execution_index)
+                .min()
+                .unwrap_or_default();
+            candidates.push((first_execution, left, *right, pair_lanes, candidate_edges));
+        }
+    }
+    candidates
+        .sort_by_key(|(first_execution, left, right, _, _)| (*first_execution, *left, *right));
+
+    let mut next_id = first_id;
+    let mut consumed_edges = BTreeSet::new();
+    let mut primitives = Vec::new();
+    for (_, left, right, pair_lanes, candidate_edges) in candidates {
+        if candidate_edges
+            .iter()
+            .any(|edge_id| consumed_edges.contains(edge_id))
+        {
+            continue;
+        }
+        let candidate_set: BTreeSet<EdgeId> = candidate_edges.iter().copied().collect();
+        let participant_nodes = participants_for_edges(&candidate_edges, tvfg);
+        let lanes = pair_lanes.iter().copied().collect();
+        let net_deltas = net_deltas_for_edges(&candidate_edges, &participant_nodes, tvfg);
+        let leg_scope_id = scope_id_for_edges(&candidate_edges, scopes, scope_id);
+        primitives.push(StructuralPrimitive {
+            id: next_id,
+            kind: StructuralPrimitiveKind::ExchangeLeg,
+            scope_id: leg_scope_id,
+            actor: actor_for_decomposed_pair(left, right, &candidate_edges, scope, tvfg),
+            participant_nodes,
+            lanes,
+            edge_ids: candidate_set,
+            ordered_edges: candidate_edges.clone(),
+            net_deltas,
+            invariants: vec![
+                StructuralInvariant::EdgeClosed,
+                StructuralInvariant::OrderedByExecutionIndex,
+                StructuralInvariant::NoMintOrBurn,
+                StructuralInvariant::LaneClosed,
+            ],
+            evidence: scope.evidence.clone(),
+            refusal_reasons: Vec::new(),
+            residual_reasons: Vec::new(),
+        });
+        next_id = next_id.saturating_add(1);
+        consumed_edges.extend(candidate_edges);
+    }
+
+    if primitives.is_empty() {
+        return None;
+    }
+
+    let remaining_edges: BTreeSet<EdgeId> = edge_ids.difference(&consumed_edges).copied().collect();
+    if include_residual && !remaining_edges.is_empty() {
+        let ordered_remaining = ordered_edges_for(&remaining_edges, tvfg);
+        let participants = participants_for_edges(&ordered_remaining, tvfg);
+        let lanes = lanes_for_edges(&ordered_remaining, tvfg);
+        let net_deltas = net_deltas_for_edges(&ordered_remaining, &participants, tvfg);
+        primitives.push(StructuralPrimitive {
+            id: next_id,
+            kind: StructuralPrimitiveKind::AmbiguousClosedSystem,
+            scope_id,
+            actor: scope.actor_candidates.first().copied(),
+            participant_nodes: participants,
+            lanes,
+            edge_ids: remaining_edges,
+            ordered_edges: ordered_remaining,
+            net_deltas,
+            invariants: vec![
+                StructuralInvariant::OrderedByExecutionIndex,
+                StructuralInvariant::NoMintOrBurn,
+                StructuralInvariant::OriginCertain,
+            ],
+            evidence: scope.evidence.clone(),
+            refusal_reasons: Vec::new(),
+            residual_reasons: Vec::new(),
+        });
+    }
+
+    Some(primitives)
+}
+
+/// Split a closed multi-edge scope into `ExchangeLeg` primitives by scanning consecutive
+/// execution-ordered edge pairs (conduit-mediated swaps: `A→B` then `B→A` on different assets).
+fn decompose_consecutive_exchange_legs(
+    first_id: u32,
+    scope_id: u32,
+    scope: &crate::l3_structure::scope_tree::FlowScope,
+    edge_ids: &BTreeSet<EdgeId>,
+    tvfg: &TVFG,
+    scopes: &ScopeTree,
+    include_residual: bool,
+) -> Option<Vec<StructuralPrimitive>> {
+    let ordered_edges = ordered_edges_for(edge_ids, tvfg);
+    if ordered_edges.len() < 2 {
+        return None;
+    }
+
+    let mut next_id = first_id;
+    let mut consumed_edges = BTreeSet::new();
+    let mut primitives = Vec::new();
+    let mut index = 0usize;
+    while index + 1 < ordered_edges.len() {
+        let pair = [ordered_edges[index], ordered_edges[index + 1]];
+        if !exchange_leg_closed(&pair, tvfg) {
+            index += 1;
+            continue;
+        }
+        let participant_nodes = participants_for_edges(&pair, tvfg);
+        let lanes = lanes_for_edges(&pair, tvfg);
+        let net_deltas = net_deltas_for_edges(&pair, &participant_nodes, tvfg);
+        let edge0 = &tvfg.edges[pair[0] as usize];
+        let actor = if edge0.from != tvfg.mint_source && edge0.from != tvfg.burn_sink {
+            Some(tvfg.nodes[&edge0.from].address)
+        } else {
+            scope.actor_candidates.first().copied()
+        };
+        let leg_scope_id = scope_id_for_edges(&pair, scopes, scope_id);
+        primitives.push(StructuralPrimitive {
+            id: next_id,
+            kind: StructuralPrimitiveKind::ExchangeLeg,
+            scope_id: leg_scope_id,
+            actor,
+            participant_nodes,
+            lanes,
+            edge_ids: BTreeSet::from(pair),
+            ordered_edges: pair.to_vec(),
+            net_deltas,
+            invariants: vec![
+                StructuralInvariant::EdgeClosed,
+                StructuralInvariant::OrderedByExecutionIndex,
+                StructuralInvariant::NoMintOrBurn,
+                StructuralInvariant::LaneClosed,
+            ],
+            evidence: scope.evidence.clone(),
+            refusal_reasons: Vec::new(),
+            residual_reasons: Vec::new(),
+        });
+        next_id = next_id.saturating_add(1);
+        consumed_edges.extend(pair);
+        index += 2;
+    }
+
+    if primitives.is_empty() {
+        return None;
+    }
+
+    let remaining_edges: BTreeSet<EdgeId> = edge_ids.difference(&consumed_edges).copied().collect();
+    if include_residual && !remaining_edges.is_empty() {
+        let ordered_remaining = ordered_edges_for(&remaining_edges, tvfg);
+        let participants = participants_for_edges(&ordered_remaining, tvfg);
+        let lanes = lanes_for_edges(&ordered_remaining, tvfg);
+        let net_deltas = net_deltas_for_edges(&ordered_remaining, &participants, tvfg);
+        primitives.push(StructuralPrimitive {
+            id: next_id,
+            kind: StructuralPrimitiveKind::AmbiguousClosedSystem,
+            scope_id,
+            actor: scope.actor_candidates.first().copied(),
+            participant_nodes: participants,
+            lanes,
+            edge_ids: remaining_edges,
+            ordered_edges: ordered_remaining,
+            net_deltas,
+            invariants: vec![
+                StructuralInvariant::OrderedByExecutionIndex,
+                StructuralInvariant::NoMintOrBurn,
+                StructuralInvariant::OriginCertain,
+            ],
+            evidence: scope.evidence.clone(),
+            refusal_reasons: Vec::new(),
+            residual_reasons: Vec::new(),
+        });
+    }
+
+    Some(primitives)
 }
 
 fn classify_edge_set(
@@ -145,7 +468,6 @@ fn classify_edge_set(
     edge_ids: BTreeSet<EdgeId>,
     tvfg: &TVFG,
 ) -> StructuralPrimitive {
-    // dbg!(&tvfg,&scope);
     let ordered_edges = ordered_edges_for(&edge_ids, tvfg);
     let participants = participants_for_edges(&ordered_edges, tvfg);
     let lanes = lanes_for_edges(&ordered_edges, tvfg);
@@ -387,6 +709,127 @@ fn exchange_leg_closed(edge_ids: &[EdgeId], tvfg: &TVFG) -> bool {
         && first.from == second.to
         && first.to == second.from
         && first.provenance.execution_index < second.provenance.execution_index
+}
+
+fn node_is_neutral(node_id: NodeId, net_deltas: &BTreeMap<NodeId, BTreeMap<LaneId, I256>>) -> bool {
+    net_deltas
+        .get(&node_id)
+        .is_some_and(|deltas| deltas.values().all(|delta| delta.is_zero()))
+}
+
+fn node_has_non_zero_delta(
+    node_id: NodeId,
+    net_deltas: &BTreeMap<NodeId, BTreeMap<LaneId, I256>>,
+) -> bool {
+    net_deltas
+        .get(&node_id)
+        .is_some_and(|deltas| deltas.values().any(|delta| !delta.is_zero()))
+}
+
+fn opposite_two_lane_deltas(
+    left: NodeId,
+    right: NodeId,
+    net_deltas: &BTreeMap<NodeId, BTreeMap<LaneId, I256>>,
+) -> Option<[LaneId; 2]> {
+    let left_deltas = non_zero_lane_deltas(left, net_deltas);
+    let right_deltas = non_zero_lane_deltas(right, net_deltas);
+    if left_deltas.len() != 2 || right_deltas.len() != 2 {
+        return None;
+    }
+    let left_lanes: BTreeSet<LaneId> = left_deltas.iter().map(|(lane, _)| *lane).collect();
+    let right_lanes: BTreeSet<LaneId> = right_deltas.iter().map(|(lane, _)| *lane).collect();
+    if left_lanes != right_lanes {
+        return None;
+    }
+    for (lane, left_delta) in &left_deltas {
+        let right_delta = right_deltas
+            .iter()
+            .find_map(|(right_lane, delta)| (*right_lane == *lane).then_some(*delta))?;
+        if *left_delta != -right_delta {
+            return None;
+        }
+    }
+    let mut lanes: Vec<LaneId> = left_lanes.into_iter().collect();
+    lanes.sort_unstable();
+    Some([lanes[0], lanes[1]])
+}
+
+fn non_zero_lane_deltas(
+    node_id: NodeId,
+    net_deltas: &BTreeMap<NodeId, BTreeMap<LaneId, I256>>,
+) -> Vec<(LaneId, I256)> {
+    net_deltas
+        .get(&node_id)
+        .into_iter()
+        .flat_map(|deltas| deltas.iter())
+        .filter_map(|(lane, delta)| (!delta.is_zero()).then_some((*lane, *delta)))
+        .collect()
+}
+
+fn other_non_conduit_participates_in_lanes(
+    left: NodeId,
+    right: NodeId,
+    economic_nodes: &[NodeId],
+    lanes: &[LaneId; 2],
+    net_deltas: &BTreeMap<NodeId, BTreeMap<LaneId, I256>>,
+) -> bool {
+    economic_nodes
+        .iter()
+        .copied()
+        .filter(|node_id| *node_id != left && *node_id != right)
+        .any(|node_id| {
+            net_deltas.get(&node_id).is_some_and(|deltas| {
+                lanes
+                    .iter()
+                    .any(|lane| !deltas.get(lane).copied().unwrap_or(I256::ZERO).is_zero())
+            })
+        })
+}
+
+fn conduit_pair_edges(
+    left: NodeId,
+    right: NodeId,
+    conduits: &BTreeSet<NodeId>,
+    lanes: &[LaneId; 2],
+    ordered_edges: &[EdgeId],
+    tvfg: &TVFG,
+) -> Vec<EdgeId> {
+    let allowed_nodes: BTreeSet<NodeId> = conduits.iter().copied().chain([left, right]).collect();
+    let pair_lanes = BTreeSet::from(*lanes);
+    ordered_edges
+        .iter()
+        .copied()
+        .filter(|edge_id| {
+            let edge = &tvfg.edges[*edge_id as usize];
+            pair_lanes.contains(&edge.asset)
+                && allowed_nodes.contains(&edge.from)
+                && allowed_nodes.contains(&edge.to)
+        })
+        .collect()
+}
+
+fn actor_for_decomposed_pair(
+    left: NodeId,
+    right: NodeId,
+    ordered_edges: &[EdgeId],
+    scope: &crate::l3_structure::scope_tree::FlowScope,
+    tvfg: &TVFG,
+) -> Option<alloy_primitives::Address> {
+    ordered_edges
+        .iter()
+        .find_map(|edge_id| {
+            let edge = &tvfg.edges[*edge_id as usize];
+            (edge.from == left || edge.from == right)
+                .then(|| tvfg.nodes.get(&edge.from).map(|node| node.address))
+                .flatten()
+        })
+        .or_else(|| {
+            [left, right]
+                .into_iter()
+                .filter_map(|node_id| tvfg.nodes.get(&node_id).map(|node| node.address))
+                .find(|address| scope.actor_candidates.contains(address))
+        })
+        .or_else(|| scope.actor_candidates.first().copied())
 }
 
 fn ordered_edges_for(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<EdgeId> {
