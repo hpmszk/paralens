@@ -188,6 +188,67 @@ fn single_structural_exchange_composes_partially_proven_swap() {
 }
 
 #[test]
+fn single_structural_exchange_with_transfer_stays_swap() {
+    let actor = addr(1);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::StructuralExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::Swap);
+    assert_eq!(intent.primary_motifs, vec![0, 1]);
+}
+
+#[test]
+fn structural_exchanges_with_related_transfer_compose_aggregated_swap() {
+    let actor = addr(1);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::ApprovalGrant,
+            MotifStatus::Proven,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::StructuralExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            2,
+            MotifKind::StructuralExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            3,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::AggregatedSwap);
+    assert_eq!(intent.primary_motifs, vec![1, 2, 3]);
+    assert_eq!(intent.secondary_motifs, vec![0]);
+}
+
+#[test]
 fn flash_loan_with_inner_swap_composes_arbitrage() {
     let l4 = l4(vec![
         motif(
@@ -257,6 +318,97 @@ fn lending_deposit_composes_lending_deposit() {
 }
 
 #[test]
+fn lending_deposit_with_unknown_actor_transfer_uses_same_actor() {
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::LendingDeposit,
+            MotifStatus::Proven,
+            Some(addr(1)),
+        ),
+        motif(
+            1,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            None,
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::LendingDeposit);
+    assert_eq!(intent.primary_motifs, vec![0, 1]);
+}
+
+#[test]
+fn repay_with_unknown_actor_transfer_uses_same_actor() {
+    let l4 = l4(vec![
+        motif(0, MotifKind::Repay, MotifStatus::Proven, Some(addr(1))),
+        motif(
+            1,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            None,
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::Repay);
+    assert_eq!(intent.primary_motifs, vec![0, 1]);
+}
+
+#[test]
+fn borrow_and_deposit_composes_leveraged_position_before_deposit_transfer() {
+    let actor = addr(1);
+    let l4 = l4(vec![
+        motif(0, MotifKind::Borrow, MotifStatus::Proven, Some(actor)),
+        motif(
+            1,
+            MotifKind::LendingDeposit,
+            MotifStatus::Proven,
+            Some(actor),
+        ),
+        motif(
+            2,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::LeveragedPositionOpen);
+    assert_eq!(intent.primary_motifs, vec![0, 1]);
+}
+
+#[test]
+fn repay_and_withdraw_composes_leveraged_position_before_repay_transfer() {
+    let actor = addr(1);
+    let l4 = l4(vec![
+        motif(0, MotifKind::Repay, MotifStatus::Proven, Some(actor)),
+        motif(
+            1,
+            MotifKind::LendingWithdraw,
+            MotifStatus::Proven,
+            Some(actor),
+        ),
+        motif(
+            2,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::LeveragedPositionClose);
+    assert_eq!(intent.primary_motifs, vec![0, 1]);
+}
+
+#[test]
 fn approval_only_composes_approval_only() {
     let l4 = l4(vec![motif(
         0,
@@ -273,7 +425,7 @@ fn approval_only_composes_approval_only() {
 }
 
 #[test]
-fn approval_plus_swap_composes_approval_and_action() {
+fn approval_plus_swap_composes_swap_with_approval_secondary() {
     let l4 = l4(vec![
         motif(
             0,
@@ -291,9 +443,141 @@ fn approval_plus_swap_composes_approval_and_action() {
 
     let intent = compose(&l4);
 
-    assert_eq!(intent.kind, IntentKind::ApprovalAndAction);
+    assert_eq!(intent.kind, IntentKind::Swap);
     assert_eq!(intent.status, IntentStatus::Proven);
     assert_eq!(intent.primary_motifs, vec![1]);
+    assert_eq!(intent.secondary_motifs, vec![0]);
+}
+
+#[test]
+fn bridge_deposit_with_routing_transfers_composes_bridge_deposit() {
+    let user = addr(0xaa);
+    let bridge = addr(0xbb);
+    let l4 = l4(vec![
+        motif(
+            2,
+            MotifKind::BridgeDepositLocal,
+            MotifStatus::Proven,
+            Some(user),
+        ),
+        motif(
+            0,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(bridge),
+        ),
+        motif(
+            1,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(bridge),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::BridgeDeposit);
+    assert_eq!(intent.status, IntentStatus::PartiallyProven);
+    assert_eq!(intent.primary_motifs, vec![0, 1, 2]);
+}
+
+#[test]
+fn liquidity_remove_with_pool_transfers_composes_liquidity_removal() {
+    let user = addr(0xaa);
+    let pool = addr(0xbb);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::LiquidityRemove,
+            MotifStatus::Candidate,
+            Some(user),
+        ),
+        motif(
+            1,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(pool),
+        ),
+        motif(
+            2,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(pool),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::LiquidityRemoval);
+    assert_eq!(intent.primary_motifs, vec![0, 1, 2]);
+}
+
+#[test]
+fn liquidity_remove_with_exit_swap_composes_liquidity_removal() {
+    let user = addr(0xaa);
+    let pool = addr(0xbb);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::LiquidityRemove,
+            MotifStatus::Candidate,
+            Some(user),
+        ),
+        motif(
+            1,
+            MotifKind::StructuralExchange,
+            MotifStatus::StructurallyClosed,
+            Some(user),
+        ),
+        motif(
+            2,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(pool),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::LiquidityRemoval);
+    assert_eq!(intent.primary_motifs, vec![0, 1, 2]);
+}
+
+#[test]
+fn swap_with_router_transfers_and_approval_composes_swap() {
+    let user = addr(0xaa);
+    let router = addr(0xbb);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::ApprovalGrant,
+            MotifStatus::Proven,
+            Some(user),
+        ),
+        motif(
+            1,
+            MotifKind::StructuralExchange,
+            MotifStatus::StructurallyClosed,
+            Some(router),
+        ),
+        motif(
+            2,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(user),
+        ),
+        motif(
+            3,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(router),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::Swap);
+    assert_eq!(intent.primary_motifs, vec![1, 2, 3]);
     assert_eq!(intent.secondary_motifs, vec![0]);
 }
 
