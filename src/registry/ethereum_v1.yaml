@@ -523,7 +523,17 @@ contracts:
     confidence: "Medium"
     source_url: "https://docs.gondi.xyz/contracts"
     source_note: "MultiSourceLoan contract"
-
+  - address: "0xED14e2a569e7BB0EDaF92E0cD4C4Dd29Cb84C1Ba"
+    chain_id: 1
+    protocol: "c1evm"
+    version: null
+    role: "Bridge"
+    valid_from_block: 0
+    valid_to_block: null
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://github.com/C1-Labs/C1Evm"
+    source_note: "C1Evm bridge for ETH→L2 transfers"
 
 events:
   # Token standards
@@ -684,6 +694,20 @@ events:
     source: "Authoritative"
     confidence: "Medium"
     source_url: "https://curve.readthedocs.io/ref-addresses.html"
+
+  - topic0: "0x40d0efd1a53d60ecbf40971b9daf7dc90178c3aadc7aab1765632738fa8b8f01"
+    signature: "Collect(address indexed tokenId, address recipient, uint256 amount0, uint256 amount1)"
+    protocol: "uniswap_v3"
+    action: "Collect"
+    semantic: "RemoveLiquidity"
+    schema:
+      fields:
+        User: { Topic: 2 }   # recipient
+        # asset fields are not directly indexed; amounts are in data, so edge binding will need to find the asset by movement
+    valid_emitter_roles: ["PositionManager"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/core/NonfungiblePositionManager"
   - topic0: "0xd6cc314a0b1e3b2579f8e64248e82434072e8271290eef8ad0886709304195f5"
     signature: "RemoveLiquidity(address,uint256[3],uint256)"
     protocol: "curve"
@@ -740,7 +764,7 @@ events:
     confidence: "High"
     source_url: "https://etherscan.io/tx/0xdb0d71113620c36ded98f0e37a6f5e2b3e8d01afbed727174240717c6c51c7ad"
 
-  - topic0: "0x2b627736bca15cd5381dcf80b0bf11fd197d01a037c52b927a881a10fb73ba61"
+  - topic0: "0x148495197ca4e41426a434485ade98ba3ad5a70de482b8ab0aa9596e17d2d9f9"
     signature: "Supply(address,address,uint256,uint16)"
     protocol: "aave_v3"
     action: "Supply"
@@ -767,7 +791,7 @@ events:
     source: "Authoritative"
     confidence: "Medium"
     source_url: "https://aave.com/help/aave-101/accessing-aave"
-  - topic0: "0xb718f0b14f03d8c3adf35b15e3da52421b042ac879e5a689011a8b1e0036773d"
+  - topic0: "0x6bea0d006d238c046cf0c29afd7ccf9fc3b9c526446983fa313e5c72a6af0cb7"
     signature: "Repay(address indexed reserve, address indexed user, address indexed repayer, uint256 amount)"
     protocol: "aave_v1"
     action: "Repay"
@@ -899,7 +923,7 @@ events:
     confidence: "Medium"
     source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
   # Gondi – LoanRefinanced
-  - topic0: "0x05ff99c6f7e97b6a8a71cfc68f38acaad22981d6e3b79164c1c3c569cff19d7f"
+  - topic0: "0x33d08e3ccb796ed57766049b434e9b07d25e1cbb6ebb01b2e11a34f735682554"
     signature: "LoanRefinanced(uint256 renegotiationId, uint256 oldLoanId, uint256 newLoanId, (address borrower, uint256 principal, address principalAsset, uint256 repayment, uint256 duration, uint256 expiration, uint256 interestRate, address collateralAsset, uint256 collateralTokenId, uint256 collateralAmount) loan, uint256 fee)"
     protocol: "gondi"
     action: "LoanRefinanced"
@@ -913,6 +937,21 @@ events:
     confidence: "Medium"
     source_url: "https://docs.gondi.xyz/contracts"
     source_note: "LoanRefinanced event emitted by MultiSourceLoan"
+
+    # Event: Transfer → BridgeDepositLocal
+  - topic0: "0x248dab06fb4e9f81edd7105d1c2e28a5385b74177ac5ab394a069133337d3fb6"
+    signature: "Transfer(uint256,uint256,address,uint256,bytes)"
+    protocol: "c1evm"
+    action: "Transfer"
+    semantic: "BridgeDepositLocal"
+    schema:
+      fields:
+        User: { DataWord: 0 }       # recipient (L2 beneficiary)
+    valid_emitter_roles: ["Bridge"]
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://etherscan.io/address/0xED14e2a569e7BB0EDaF92E0cD4C4Dd29Cb84C1Ba#code"
+    source_note: "C1Evm Transfer event marks a user deposit into the bridge"
 selectors:
   # Generic standards
   - selector: "0x095ea7b3"
