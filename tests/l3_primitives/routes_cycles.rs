@@ -61,6 +61,37 @@ fn test_l3_prim_011_three_hop_route_four_lanes() {
 }
 
 #[test]
+fn router_conduit_closed_system_decomposes_to_exchange_leg() {
+    let user = addr(0x37);
+    let input_router = addr(0x50);
+    let output_router = addr(0x52);
+    let pool = addr(0x51);
+    let usdc = token(0xF1);
+    let weth = token(0xF2);
+    let evidence = evidence(
+        0x36,
+        vec![
+            movement(160, user, input_router, usdc, 1_000, 0, 60),
+            movement(161, input_router, pool, usdc, 1_000, 1, 61),
+            movement(162, pool, output_router, weth, 10, 2, 62),
+            movement(163, output_router, user, weth, 10, 3, 63),
+        ],
+    );
+
+    let (_, l3) = analyze(&evidence);
+
+    let legs = primitives_of_kind(&l3, StructuralPrimitiveKind::ExchangeLeg);
+    assert_eq!(legs.len(), 1);
+    assert_eq!(legs[0].actor, Some(user));
+    assert_eq!(legs[0].ordered_edges, vec![0, 1, 2, 3]);
+    assert_eq!(legs[0].lanes.len(), 2);
+    assert_eq!(
+        primitives_of_kind(&l3, StructuralPrimitiveKind::AmbiguousClosedSystem).len(),
+        0
+    );
+}
+
+#[test]
 fn test_l3_prim_016_simple_three_party_profitable_closed_cycle() {
     let arb = addr(0x33);
     let cheap_pool = addr(0x46);
