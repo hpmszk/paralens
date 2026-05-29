@@ -200,7 +200,149 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
         next_id += 1;
     }
 
+    merge_cross_scope_ambiguous_closed_systems(&mut primitives, &mut next_id, tvfg, scopes);
     primitives
+}
+
+/// Merge single-asset `AmbiguousClosedSystem` primitives from different scopes when their
+/// combined edges form a cross-asset exchange (aggregator / executor conduit patterns).
+fn merge_cross_scope_ambiguous_closed_systems(
+    primitives: &mut Vec<StructuralPrimitive>,
+    next_id: &mut u32,
+    tvfg: &TVFG,
+    scopes: &ScopeTree,
+) {
+    loop {
+        let ambiguous_indices: Vec<usize> = primitives
+            .iter()
+            .enumerate()
+            .filter(|(_, primitive)| {
+                primitive.kind == StructuralPrimitiveKind::AmbiguousClosedSystem
+            })
+            .map(|(index, _)| index)
+            .collect();
+        if ambiguous_indices.len() < 2 {
+            return;
+        }
+
+        let mut merged = None;
+        'pairs: for left_pos in 0..ambiguous_indices.len() {
+            for right_pos in (left_pos + 1)..ambiguous_indices.len() {
+                let left = &primitives[ambiguous_indices[left_pos]];
+                let right = &primitives[ambiguous_indices[right_pos]];
+                if left.scope_id == right.scope_id {
+                    continue;
+                }
+                if left.lanes.len() != 1 || right.lanes.len() != 1 {
+                    continue;
+                }
+                if let Some(decomposed) = try_decompose_merged_ambiguous_systems(
+                    left,
+                    right,
+                    *next_id,
+                    tvfg,
+                    scopes,
+                ) {
+                    merged = Some((
+                        ambiguous_indices[left_pos],
+                        ambiguous_indices[right_pos],
+                        decomposed,
+                    ));
+                    break 'pairs;
+                }
+            }
+        }
+
+        let Some((left_index, right_index, decomposed)) = merged else {
+            return;
+        };
+
+        let remove_hi = left_index.max(right_index);
+        let remove_lo = left_index.min(right_index);
+        primitives.remove(remove_hi);
+        primitives.remove(remove_lo);
+        *next_id = decomposed
+            .iter()
+            .map(|primitive| primitive.id)
+            .max()
+            .map_or(*next_id, |id| id.saturating_add(1))
+            .max(*next_id);
+        primitives.extend(decomposed);
+    }
+}
+
+fn try_decompose_merged_ambiguous_systems(
+    left: &StructuralPrimitive,
+    right: &StructuralPrimitive,
+    first_id: u32,
+    tvfg: &TVFG,
+    scopes: &ScopeTree,
+) -> Option<Vec<StructuralPrimitive>> {
+    let merged_edges: BTreeSet<EdgeId> = left
+        .edge_ids
+        .union(&right.edge_ids)
+        .copied()
+        .collect();
+    let merged_edge_list: Vec<EdgeId> = merged_edges.iter().copied().collect();
+    let ordered_merged = ordered_edges_for(&merged_edges, tvfg);
+    let merged_lanes = lanes_for_edges(&ordered_merged, tvfg);
+    if merged_lanes.len() < 2 {
+        return None;
+    }
+    let first_lane = tvfg.edges[*ordered_merged.first()? as usize].asset;
+    let last_lane = tvfg.edges[*ordered_merged.last()? as usize].asset;
+    if first_lane == last_lane {
+        return None;
+    }
+
+    let scope_id = scope_id_for_edges(&merged_edge_list, scopes, left.scope_id);
+    let scope = scopes.scopes.get(&scope_id)?;
+
+    let classified = classify_edge_set(first_id, scope_id, scope, merged_edges.clone(), tvfg);
+    match classified.kind {
+        StructuralPrimitiveKind::ProfitableClosedCycle => return Some(vec![classified]),
+        StructuralPrimitiveKind::ExchangeLeg | StructuralPrimitiveKind::MultiHopRoute => {
+            return Some(vec![classified]);
+        }
+        _ => {}
+    }
+
+    let next_id = first_id.saturating_add(1);
+    if let Some(decomposed) = decompose_cross_asset_closed_system(
+        next_id,
+        scope_id,
+        scope,
+        &merged_edges,
+        tvfg,
+        scopes,
+        true,
+    ) {
+        if decomposed
+            .iter()
+            .any(|primitive| primitive.kind == StructuralPrimitiveKind::ExchangeLeg)
+        {
+            return Some(decomposed);
+        }
+    }
+
+    if let Some(decomposed) = decompose_consecutive_exchange_legs(
+        next_id,
+        scope_id,
+        scope,
+        &merged_edges,
+        tvfg,
+        scopes,
+        true,
+    ) {
+        if decomposed
+            .iter()
+            .any(|primitive| primitive.kind == StructuralPrimitiveKind::ExchangeLeg)
+        {
+            return Some(decomposed);
+        }
+    }
+
+    None
 }
 
 fn scope_id_for_edges(edge_ids: &[EdgeId], scopes: &ScopeTree, fallback: u32) -> u32 {
