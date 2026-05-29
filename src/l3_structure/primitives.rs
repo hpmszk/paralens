@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use alloy_primitives::{I256, U256};
 
 use crate::l1_evidence::EvidenceRef;
-use crate::l2_ledger::tvfg::{EdgeId, LaneId, NodeId, TVFG};
+use crate::l2_ledger::tvfg::{AssetKind, EdgeId, LaneId, NodeId, TVFG};
 use crate::l3_structure::scope_tree::ScopeTree;
 
 const PROFIT_THRESHOLD_DENOMINATOR: u64 = 10_000;
@@ -204,8 +204,7 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
     primitives
 }
 
-/// Merge single-asset `AmbiguousClosedSystem` primitives from different scopes when their
-/// combined edges form a cross-asset exchange (aggregator / executor conduit patterns).
+/// Merge cross-scope structural fragments when their combined edges form an exchange route.
 fn merge_cross_scope_ambiguous_closed_systems(
     primitives: &mut Vec<StructuralPrimitive>,
     next_id: &mut u32,
@@ -213,30 +212,33 @@ fn merge_cross_scope_ambiguous_closed_systems(
     scopes: &ScopeTree,
 ) {
     loop {
-        let ambiguous_indices: Vec<usize> = primitives
+        let fragment_indices: Vec<usize> = primitives
             .iter()
             .enumerate()
-            .filter(|(_, primitive)| {
-                primitive.kind == StructuralPrimitiveKind::AmbiguousClosedSystem
-            })
+            .filter(|(_, primitive)| is_cross_scope_merge_fragment(primitive))
             .map(|(index, _)| index)
             .collect();
-        if ambiguous_indices.len() < 2 {
+        if fragment_indices.len() < 2 {
             return;
         }
 
         let mut merged = None;
-        'pairs: for left_pos in 0..ambiguous_indices.len() {
+        let ambiguous_indices: Vec<usize> = fragment_indices
+            .iter()
+            .copied()
+            .filter(|index| {
+                primitives[*index].kind == StructuralPrimitiveKind::AmbiguousClosedSystem
+            })
+            .collect();
+
+        'ambiguous_pairs: for left_pos in 0..ambiguous_indices.len() {
             for right_pos in (left_pos + 1)..ambiguous_indices.len() {
                 let left = &primitives[ambiguous_indices[left_pos]];
                 let right = &primitives[ambiguous_indices[right_pos]];
-                if left.scope_id == right.scope_id {
+                if !cross_scope_merge_allowed(left, right, tvfg) {
                     continue;
                 }
-                if left.lanes.len() != 1 || right.lanes.len() != 1 {
-                    continue;
-                }
-                if let Some(decomposed) = try_decompose_merged_ambiguous_systems(
+                if let Some(decomposed) = try_decompose_merged_cross_scope_primitives(
                     left,
                     right,
                     *next_id,
@@ -248,7 +250,33 @@ fn merge_cross_scope_ambiguous_closed_systems(
                         ambiguous_indices[right_pos],
                         decomposed,
                     ));
-                    break 'pairs;
+                    break 'ambiguous_pairs;
+                }
+            }
+        }
+
+        if merged.is_none() {
+            'pairs: for left_pos in 0..fragment_indices.len() {
+                for right_pos in (left_pos + 1)..fragment_indices.len() {
+                    let left = &primitives[fragment_indices[left_pos]];
+                    let right = &primitives[fragment_indices[right_pos]];
+                    if !cross_scope_merge_allowed(left, right, tvfg) {
+                        continue;
+                    }
+                    if let Some(decomposed) = try_decompose_merged_cross_scope_primitives(
+                        left,
+                        right,
+                        *next_id,
+                        tvfg,
+                        scopes,
+                    ) {
+                        merged = Some((
+                            fragment_indices[left_pos],
+                            fragment_indices[right_pos],
+                            decomposed,
+                        ));
+                        break 'pairs;
+                    }
                 }
             }
         }
@@ -271,7 +299,156 @@ fn merge_cross_scope_ambiguous_closed_systems(
     }
 }
 
-fn try_decompose_merged_ambiguous_systems(
+fn is_cross_scope_merge_fragment(primitive: &StructuralPrimitive) -> bool {
+    match primitive.kind {
+        StructuralPrimitiveKind::AmbiguousClosedSystem => primitive.lanes.len() == 1,
+        StructuralPrimitiveKind::LinearFlow => {
+            primitive.lanes.len() == 1 && primitive.edge_ids.len() == 1
+        }
+        StructuralPrimitiveKind::MultiHopRoute
+        | StructuralPrimitiveKind::ExchangeLeg
+        | StructuralPrimitiveKind::ClosedCycle
+        | StructuralPrimitiveKind::ProfitableClosedCycle => true,
+        _ => false,
+    }
+}
+
+fn is_single_edge_linear(primitive: &StructuralPrimitive) -> bool {
+    primitive.kind == StructuralPrimitiveKind::LinearFlow && primitive.edge_ids.len() == 1
+}
+
+fn cross_scope_merge_allowed(
+    left: &StructuralPrimitive,
+    right: &StructuralPrimitive,
+    tvfg: &TVFG,
+) -> bool {
+    if left.scope_id == right.scope_id {
+        return false;
+    }
+    if left.kind == StructuralPrimitiveKind::AmbiguousClosedSystem
+        && right.kind == StructuralPrimitiveKind::AmbiguousClosedSystem
+        && left.lanes.len() == 1
+        && right.lanes.len() == 1
+        && !is_native_actor_envelope(left, tvfg)
+        && !is_native_actor_envelope(right, tvfg)
+    {
+        return true;
+    }
+    if is_external_actor_boundary_leg(left, right, tvfg)
+        || is_external_actor_boundary_leg(right, left, tvfg)
+    {
+        return false;
+    }
+    if shared_merge_anchor(left, right, tvfg) {
+        return true;
+    }
+    if is_single_edge_linear(left) && linear_extends_envelope(left, right, tvfg) {
+        return true;
+    }
+    is_single_edge_linear(right) && linear_extends_envelope(right, left, tvfg)
+}
+
+fn shared_merge_anchor(
+    left: &StructuralPrimitive,
+    right: &StructuralPrimitive,
+    tvfg: &TVFG,
+) -> bool {
+    left.participant_nodes
+        .intersection(&right.participant_nodes)
+        .any(|node| !is_actor_node(*node, left, tvfg) && !is_actor_node(*node, right, tvfg))
+}
+
+fn is_actor_node(node: NodeId, primitive: &StructuralPrimitive, tvfg: &TVFG) -> bool {
+    primitive
+        .actor
+        .and_then(|actor| tvfg.by_address.get(&actor).copied())
+        == Some(node)
+}
+
+fn is_external_actor_boundary_leg(
+    linear: &StructuralPrimitive,
+    envelope: &StructuralPrimitive,
+    tvfg: &TVFG,
+) -> bool {
+    if !is_single_edge_linear(linear) {
+        return false;
+    }
+    let Some(edge_id) = linear.ordered_edges.first() else {
+        return false;
+    };
+    let Some(edge) = tvfg.edges.get(*edge_id as usize) else {
+        return false;
+    };
+    let from_in = envelope.participant_nodes.contains(&edge.from);
+    let to_in = envelope.participant_nodes.contains(&edge.to);
+    if from_in && to_in {
+        return false;
+    }
+    let Some(actor) = envelope.actor else {
+        return false;
+    };
+    let Some(&actor_node) = tvfg.by_address.get(&actor) else {
+        return false;
+    };
+    (actor_node == edge.to && !from_in) || (actor_node == edge.from && !to_in)
+}
+
+fn linear_extends_envelope(
+    linear: &StructuralPrimitive,
+    envelope: &StructuralPrimitive,
+    tvfg: &TVFG,
+) -> bool {
+    let Some(edge_id) = linear.ordered_edges.first() else {
+        return false;
+    };
+    let Some(edge) = tvfg.edges.get(*edge_id as usize) else {
+        return false;
+    };
+    let from_in = envelope.participant_nodes.contains(&edge.from);
+    let to_in = envelope.participant_nodes.contains(&edge.to);
+    if from_in && to_in {
+        return true;
+    }
+    if from_in != to_in {
+        if let Some(actor) = envelope.actor {
+            if let Some(&actor_node) = tvfg.by_address.get(&actor) {
+                if actor_node == edge.to && !from_in {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+    false
+}
+
+fn is_native_actor_envelope(primitive: &StructuralPrimitive, tvfg: &TVFG) -> bool {
+    if primitive.kind != StructuralPrimitiveKind::AmbiguousClosedSystem {
+        return false;
+    }
+    if primitive.ordered_edges.is_empty() {
+        return false;
+    }
+    if !primitive
+        .ordered_edges
+        .iter()
+        .all(|edge_id| tvfg.edges[*edge_id as usize].asset_kind == AssetKind::Native)
+    {
+        return false;
+    }
+    let Some(actor) = primitive.actor else {
+        return primitive.ordered_edges.len() <= 2;
+    };
+    let Some(&actor_node) = tvfg.by_address.get(&actor) else {
+        return false;
+    };
+    primitive.ordered_edges.iter().all(|edge_id| {
+        let edge = &tvfg.edges[*edge_id as usize];
+        edge.from == actor_node || edge.to == actor_node
+    })
+}
+
+fn try_decompose_merged_cross_scope_primitives(
     left: &StructuralPrimitive,
     right: &StructuralPrimitive,
     first_id: u32,
@@ -291,16 +468,33 @@ fn try_decompose_merged_ambiguous_systems(
     }
     let first_lane = tvfg.edges[*ordered_merged.first()? as usize].asset;
     let last_lane = tvfg.edges[*ordered_merged.last()? as usize].asset;
-    if first_lane == last_lane {
-        return None;
-    }
 
     let scope_id = scope_id_for_edges(&merged_edge_list, scopes, left.scope_id);
     let scope = scopes.scopes.get(&scope_id)?;
 
     let classified = classify_edge_set(first_id, scope_id, scope, merged_edges.clone(), tvfg);
+    let merge_has_native = merged_edges
+        .iter()
+        .any(|edge_id| tvfg.edges[*edge_id as usize].asset_kind == AssetKind::Native);
+
+    if first_lane == last_lane {
+        return match classified.kind {
+            StructuralPrimitiveKind::ProfitableClosedCycle
+            | StructuralPrimitiveKind::ClosedCycle => {
+                if merge_has_native {
+                    None
+                } else {
+                    Some(vec![classified])
+                }
+            }
+            _ => None,
+        };
+    }
+
     match classified.kind {
-        StructuralPrimitiveKind::ProfitableClosedCycle => return Some(vec![classified]),
+        StructuralPrimitiveKind::ProfitableClosedCycle if !merge_has_native => {
+            return Some(vec![classified]);
+        }
         StructuralPrimitiveKind::ExchangeLeg | StructuralPrimitiveKind::MultiHopRoute => {
             return Some(vec![classified]);
         }
