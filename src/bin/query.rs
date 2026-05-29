@@ -191,9 +191,7 @@ pub struct WalletTxRef {
 }
 
 /// Extract transaction hashes from a HyperSync response (order not guaranteed).
-pub fn transaction_hashes_from_response(
-    response: &hypersync_client::QueryResponse,
-) -> Vec<String> {
+pub fn transaction_hashes_from_response(response: &hypersync_client::QueryResponse) -> Vec<String> {
     wallet_transactions_from_response(response)
         .into_iter()
         .map(|tx| tx.hash)
@@ -234,8 +232,7 @@ pub fn dedupe_wallet_transactions(txs: Vec<WalletTxRef>) -> Vec<WalletTxRef> {
 
     let mut best: HashMap<String, WalletTxRef> = HashMap::new();
     for tx in txs {
-        best
-            .entry(tx.hash.clone())
+        best.entry(tx.hash.clone())
             .and_modify(|existing| {
                 if (tx.block_number, tx.tx_index) > (existing.block_number, existing.tx_index) {
                     *existing = tx.clone();
