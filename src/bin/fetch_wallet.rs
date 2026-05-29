@@ -17,6 +17,7 @@
 mod query;
 
 use std::collections::BTreeMap;
+use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
@@ -463,7 +464,6 @@ struct ClassifyOutcome {
 }
 
 /// Extra motif/intent detail for grammar labels that are hard to eyeball.
-#[derive(Debug)]
 struct ClassifyDebug {
     rule: &'static str,
     grammar_check: String,
@@ -471,6 +471,21 @@ struct ClassifyDebug {
     intent_secondary: Vec<u32>,
     motif_kinds: BTreeMap<String, usize>,
     motifs: Vec<String>,
+}
+
+impl fmt::Display for ClassifyDebug {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f, "  rule: {}", self.rule)?;
+        writeln!(f, "  grammar_check: {}", self.grammar_check)?;
+        writeln!(f, "  intent_primary: {:?}", self.intent_primary)?;
+        writeln!(f, "  intent_secondary: {:?}", self.intent_secondary)?;
+        writeln!(f, "  motif_kinds: {:?}", self.motif_kinds)?;
+        writeln!(f, "  motifs:")?;
+        for line in &self.motifs {
+            writeln!(f, "    {line}")?;
+        }
+        Ok(())
+    }
 }
 
 async fn classify_transaction(
@@ -972,7 +987,10 @@ async fn main() -> anyhow::Result<()> {
             outcome.classification
         );
         if let Some(debug) = outcome.debug {
-            dbg!(&tx.hash, &outcome.classification, debug);
+            eprintln!(
+                "fetch_wallet debug {} {}:\n{debug}",
+                tx.hash, outcome.classification
+            );
         }
     }
 
