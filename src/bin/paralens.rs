@@ -103,7 +103,7 @@ async fn run() -> Result<()> {
     // dbg!(&l3);
     println!("scopes={}", l3.scopes.scopes.len());
     println!("primitives={}", l3.primitives.len());
-    
+
     for p in &l3.primitives {
         println!("  - {:?} scope_id={:?}", p.kind, p.scope_id);
     }
