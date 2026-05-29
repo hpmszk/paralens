@@ -35,6 +35,7 @@ pub struct Intent {
 /// Canonical top-level intent labels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum IntentKind {
+    BridgeDeposit,
     // Movement-only
     SimpleTransfer,
     BatchTransfer,
