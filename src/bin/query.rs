@@ -11,6 +11,66 @@ use hypersync_client::net_types::{
     TraceFilter, TransactionFilter,
 };
 
+/// Lightweight wallet tx index: hash + block metadata only (no logs/traces join).
+///
+/// Use with [`Client::stream`](hypersync_client::Client::stream) for wallet listing;
+/// per-tx enrichment is fetched separately during classification.
+pub fn wallet_index_query(
+    addresses: Vec<String>,
+    from_block: u64,
+    to_block_excl: Option<u64>,
+) -> anyhow::Result<Query> {
+    let from_filter = TransactionFilter::all().and_from(addresses.clone())?;
+    let to_filter = TransactionFilter::all().and_to(addresses)?;
+    let mut query = Query::new()
+        .from_block(from_block)
+        .where_transactions(from_filter.or(to_filter))
+        .select_transaction_fields([
+            TransactionField::Hash,
+            TransactionField::BlockNumber,
+            TransactionField::TransactionIndex,
+        ]);
+    if let Some(to) = to_block_excl {
+        query = query.to_block_excl(to);
+    }
+    Ok(query)
+}
+
+/// Row counts in one streamed HyperSync chunk.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct HyperSyncChunkStats {
+    pub blocks: usize,
+    pub txs: usize,
+    pub logs: usize,
+    pub traces: usize,
+}
+
+pub fn hypersync_chunk_stats(response: &hypersync_client::QueryResponse) -> HyperSyncChunkStats {
+    HyperSyncChunkStats {
+        blocks: response.data.blocks.iter().map(|b| b.len()).sum(),
+        txs: response.data.transactions.iter().map(|b| b.len()).sum(),
+        logs: response.data.logs.iter().map(|b| b.len()).sum(),
+        traces: response.data.traces.iter().map(|b| b.len()).sum(),
+    }
+}
+
+/// Number of unique transaction hashes in a flat wallet ref list.
+pub fn unique_wallet_transaction_count(txs: &[WalletTxRef]) -> usize {
+    use std::collections::HashMap;
+
+    let mut best: HashMap<&str, (u64, u32)> = HashMap::new();
+    for tx in txs {
+        best.entry(tx.hash.as_str())
+            .and_modify(|existing| {
+                if (tx.block_number, tx.tx_index) > *existing {
+                    *existing = (tx.block_number, tx.tx_index);
+                }
+            })
+            .or_insert((tx.block_number, tx.tx_index));
+    }
+    best.len()
+}
+
 /// Builds a query that returns only wallet transactions and their logs/traces.
 ///
 /// Filter: transactions where `from` or `to` is in `addresses`.
