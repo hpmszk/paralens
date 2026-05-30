@@ -86,6 +86,8 @@ pub enum MotifKind {
     StructuralMultiHopExchange,
     /// A registry-proven multi-hop exchange route.
     ProtocolMultiHopExchange,
+    /// A structurally observed multi-venue route consistent with price convergence.
+    CrossPoolPriceConvergence,
     /// A closed cycle without same-lane profit proof.
     CyclicExchange,
     /// A profitable closed same-lane cycle.

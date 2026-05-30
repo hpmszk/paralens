@@ -57,6 +57,9 @@ pub enum SemanticScopeKind {
     FlashLoanEnvelopeCandidate {
         provider: Address,
     },
+    CallbackSettlement {
+        callback: Address,
+    },
     BridgeLocal {
         bridge: Address,
     },
@@ -136,6 +139,24 @@ pub fn build_semantic_annotations(
         let event_evidence = resolver.resolve_event(chain_id, log, block_number);
         if !event_evidence.is_empty() {
             annotations.events.insert(log.log_index, event_evidence);
+        }
+        let pool_composition = resolver.resolve_pool_composition_event(chain_id, log, block_number);
+        if !pool_composition.is_empty() {
+            annotations
+                .events
+                .entry(log.log_index)
+                .or_default()
+                .extend(pool_composition);
+            annotations
+                .events
+                .get_mut(&log.log_index)
+                .expect("inserted")
+                .sort();
+            annotations
+                .events
+                .get_mut(&log.log_index)
+                .expect("inserted")
+                .dedup();
         }
     }
 
@@ -234,6 +255,13 @@ pub fn build_semantic_scopes(
                     aggregator: target,
                     item_index: 0,
                 },
+                registry_evidence: refs.clone(),
+                evidence: vec![EvidenceRef::Frame(frame.frame_index)],
+            });
+        } else if selector_semantics.contains(&SelectorSemantic::CallbackSettlement) {
+            by_scope.entry(scope_id).or_default().push(SemanticScope {
+                scope_id,
+                kind: SemanticScopeKind::CallbackSettlement { callback: target },
                 registry_evidence: refs.clone(),
                 evidence: vec![EvidenceRef::Frame(frame.frame_index)],
             });
