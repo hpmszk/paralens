@@ -24,7 +24,7 @@ const GRAMMAR_VERSION: u32 = 1;
 pub fn compose_primary_intent(
     motifs: &[Motif],
     semantic_scopes: &BTreeMap<ScopeId, Vec<SemanticScope>>,
-    _evidence: &Evidence,
+    evidence: &Evidence,
     attribution: &AttributionContext,
     classifier_version: u32,
 ) -> Intent {
@@ -37,11 +37,11 @@ pub fn compose_primary_intent(
         attribution,
         classifier_version,
     };
+    if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
+        return ctx.build_empty_value_intent(IntentKind::ContractDeployment);
+    }
     rule_transaction_reverted(&ctx)
         .or_else(|| rule_multi_user_operation_unsupported(&ctx))
-        .or_else(|| rule_native_wrap_only(&ctx))
-        .or_else(|| rule_unwrap_with_transfers(&ctx))
-        .or_else(|| rule_native_unwrap_only(&ctx))
         .or_else(|| rule_simple_transfer(&ctx))
         .or_else(|| rule_swap_with_transfers(&ctx))
         .or_else(|| rule_swap(&ctx))
@@ -49,12 +49,14 @@ pub fn compose_primary_intent(
         .or_else(|| rule_aggregated_swap(&ctx))
         .or_else(|| rule_exchange_route(&ctx))
         .or_else(|| rule_structural_exchange_only(&ctx))
+        .or_else(|| rule_arbitrage(&ctx))
+        .or_else(|| rule_arbitrage_from_cycle_and_route(&ctx))
+        .or_else(|| rule_aggregated_swap_or_arbitrage(&ctx))
         .or_else(|| rule_cyclic_exchange(&ctx))
         .or_else(|| rule_liquidation_with_swap(&ctx))
         .or_else(|| rule_leveraged_position_open(&ctx))
         .or_else(|| rule_leveraged_position_close(&ctx))
         .or_else(|| rule_lending_deposit_with_transfers(&ctx))
-        .or_else(|| rule_arbitrage(&ctx))
         .or_else(|| rule_repay_with_transfers(&ctx))
         .or_else(|| rule_loan_refinanced_with_transfers(&ctx))
         .or_else(|| rule_nft_sale_with_transfers(&ctx))
@@ -115,10 +117,14 @@ pub fn compose_primary_intent(
             )
         })
         .or_else(|| rule_single_value_motif(&ctx, MotifKind::NftSale, IntentKind::NftSale))
+        .or_else(|| rule_unwrap_with_transfers(&ctx))
+        .or_else(|| rule_native_unwrap_only(&ctx))
+        .or_else(|| rule_native_wrap_only(&ctx))
         .or_else(|| rule_approval_only(&ctx))
         .or_else(|| rule_approval_and_action(&ctx))
         .or_else(|| rule_batch_transfer(&ctx))
         .or_else(|| rule_batch(&ctx))
+        .or_else(|| rule_non_economic(&ctx))
         .unwrap_or_else(|| rule_unknown_complex_flow(&ctx))
 }
 
@@ -189,6 +195,29 @@ impl GrammarCtx<'_> {
             },
         }
     }
+
+    fn build_empty_value_intent(&self, kind: IntentKind) -> Intent {
+        Intent {
+            id: 0,
+            kind,
+            status: IntentStatus::Proven,
+            confidence: ClaimConfidence::High,
+            primary_motifs: Vec::new(),
+            secondary_motifs: Vec::new(),
+            actor: None,
+            scope_id: ROOT_SCOPE_ID,
+            provenance: IntentProvenance {
+                grammar_version: GRAMMAR_VERSION,
+                classifier_version: self.classifier_version,
+            },
+        }
+    }
+}
+
+fn rule_non_economic(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    ctx.motifs
+        .is_empty()
+        .then(|| ctx.build_empty_value_intent(IntentKind::NonEconomic))
 }
 
 fn rule_transaction_reverted(ctx: &GrammarCtx<'_>) -> Option<Intent> {
@@ -239,7 +268,10 @@ fn rule_approval_and_action(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         return None;
     }
     // Swap / LP / lending envelopes are classified by earlier compound rules even with approvals.
-    if values.iter().any(|motif| is_dominant_defi_value_kind(motif.kind)) {
+    if values
+        .iter()
+        .any(|motif| is_dominant_defi_value_kind(motif.kind))
+    {
         return None;
     }
     Some(ctx.build_intent(IntentKind::ApprovalAndAction, values, approvals, None))
@@ -262,7 +294,10 @@ fn rule_native_unwrap_only(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 }
 
 fn rule_unwrap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    let unwrap = ctx.motifs_of_kind(MotifKind::IdentityUnwrap).into_iter().next()?;
+    let unwrap = ctx
+        .motifs_of_kind(MotifKind::IdentityUnwrap)
+        .into_iter()
+        .next()?;
     let transfers: Vec<_> = ctx.motifs_of_kind(MotifKind::LinearTransfer);
 
     if transfers.is_empty() {
@@ -315,15 +350,17 @@ fn rule_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let swaps: Vec<_> = ctx
         .value_motifs()
         .into_iter()
-        .filter(|motif| is_exchange_kind(motif.kind))
+        .filter(|motif| is_single_swap_kind(motif.kind))
         .collect();
     if swaps.len() != 1 {
         return None;
     }
     let swap = swaps[0];
-    if ctx.value_motifs().iter().any(|motif| {
-        motif.id != swap.id && !is_ancillary_value_kind(motif.kind)
-    }) {
+    if ctx
+        .value_motifs()
+        .iter()
+        .any(|motif| motif.id != swap.id && !is_ancillary_value_kind(motif.kind))
+    {
         return None;
     }
 
@@ -351,12 +388,14 @@ fn rule_bridge_deposit_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         return None;
     }
     let deposit = deposits[0];
-    if ctx.value_motifs().iter().any(|motif| {
-        motif.id != deposit.id && !is_ancillary_value_kind(motif.kind)
-    }) {
+    if ctx
+        .value_motifs()
+        .iter()
+        .any(|motif| motif.id != deposit.id && !is_ancillary_value_kind(motif.kind))
+    {
         return None;
     }
-    let  primary = vec![deposit];
+    let primary = vec![deposit];
     let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
     let secondary: Vec<_> = ctx
         .motifs
@@ -373,6 +412,7 @@ fn rule_aggregated_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         MotifKind::ProtocolMultiHopExchange,
         MotifKind::StructuralSplitExchange,
         MotifKind::StructuralMultiHopExchange,
+        MotifKind::CrossPoolPriceConvergence,
     ] {
         let motifs = ctx.motifs_of_kind(kind);
         if motifs.len() == 1 && ctx.value_motifs().len() == 1 {
@@ -391,9 +431,11 @@ fn rule_aggregated_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         return None;
     }
     let exchange_ids: std::collections::BTreeSet<_> = exchanges.iter().map(|m| m.id).collect();
-    if ctx.value_motifs().iter().any(|motif| {
-        !exchange_ids.contains(&motif.id) && !is_ancillary_value_kind(motif.kind)
-    }) {
+    if ctx
+        .value_motifs()
+        .iter()
+        .any(|motif| !exchange_ids.contains(&motif.id) && !is_ancillary_value_kind(motif.kind))
+    {
         return None;
     }
 
@@ -449,12 +491,71 @@ fn rule_structural_exchange_only(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     None
 }
 
+fn rule_aggregated_swap_or_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let route = [
+        MotifKind::CrossPoolPriceConvergence,
+        MotifKind::ProtocolMultiHopExchange,
+        MotifKind::StructuralMultiHopExchange,
+        MotifKind::ProtocolSplitSwap,
+        MotifKind::StructuralSplitExchange,
+    ]
+    .into_iter()
+    .find_map(|kind| ctx.motifs_of_kind(kind).into_iter().next())?;
+
+    let primary = vec![route];
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| motif.id != route.id)
+        .collect();
+    Some(ctx.build_intent(IntentKind::AggregatedSwap, primary, secondary, None))
+}
+
+fn rule_arbitrage_from_cycle_and_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if ctx.motifs_of_kind(MotifKind::CyclicExchange).is_empty() {
+        return None;
+    }
+
+    let mut primary = Vec::new();
+    for kind in [
+        MotifKind::CrossPoolPriceConvergence,
+        MotifKind::ProtocolMultiHopExchange,
+        MotifKind::StructuralMultiHopExchange,
+        MotifKind::ProtocolSplitSwap,
+        MotifKind::StructuralSplitExchange,
+        MotifKind::ProtocolSwap,
+        MotifKind::StructuralExchange,
+    ] {
+        primary.extend(ctx.motifs_of_kind(kind));
+    }
+    if primary.is_empty() {
+        return None;
+    }
+
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| !primary_ids.contains(&motif.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::Arbitrage, primary, secondary, None))
+}
+
 fn rule_cyclic_exchange(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let cycles = ctx.motifs_of_kind(MotifKind::CyclicExchange);
-    if cycles.len() == 1 {
-        return Some(ctx.build_intent(IntentKind::CyclicExchange, cycles, Vec::new(), None));
+    if cycles.is_empty() {
+        return None;
     }
-    None
+    let cycle_ids: Vec<_> = cycles.iter().map(|motif| motif.id).collect();
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| !cycle_ids.contains(&motif.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::CyclicExchange, cycles, secondary, None))
 }
 
 fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
@@ -568,7 +669,7 @@ fn rule_liquidity_provision_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Inten
 
 fn rule_liquidity_removal_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let mut removals = ctx.motifs_of_kind(MotifKind::LiquidityRemove);
-    if removals.is_empty(){
+    if removals.is_empty() {
         return None;
     }
     removals.sort_by_key(|m| m.status != MotifStatus::Proven);
@@ -743,6 +844,7 @@ fn rule_leveraged_position_open(ctx: &GrammarCtx<'_>) -> Option<Intent> {
                         | MotifKind::ProtocolMultiHopExchange
                         | MotifKind::StructuralSplitExchange
                         | MotifKind::StructuralMultiHopExchange
+                        | MotifKind::CrossPoolPriceConvergence
                 )
         })
         .collect();
@@ -816,6 +918,7 @@ fn is_dominant_defi_value_kind(kind: MotifKind) -> bool {
             | MotifKind::ProtocolMultiHopExchange
             | MotifKind::StructuralSplitExchange
             | MotifKind::StructuralMultiHopExchange
+            | MotifKind::CrossPoolPriceConvergence
             | MotifKind::LiquidityAdd
             | MotifKind::LiquidityRemove
             | MotifKind::LendingDeposit
@@ -885,6 +988,14 @@ fn is_exchange_kind(kind: MotifKind) -> bool {
             | MotifKind::ProtocolMultiHopExchange
             | MotifKind::StructuralSplitExchange
             | MotifKind::StructuralMultiHopExchange
+            | MotifKind::CrossPoolPriceConvergence
+    )
+}
+
+fn is_single_swap_kind(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::ProtocolSwap | MotifKind::StructuralExchange
     )
 }
 
@@ -897,6 +1008,7 @@ fn is_exchange_or_arbitrage_kind(kind: MotifKind) -> bool {
             | MotifKind::ProtocolMultiHopExchange
             | MotifKind::StructuralSplitExchange
             | MotifKind::StructuralMultiHopExchange
+            | MotifKind::CrossPoolPriceConvergence
             | MotifKind::CyclicArbitrage
             | MotifKind::FlashLoan
     )
