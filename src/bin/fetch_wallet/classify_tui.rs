@@ -23,7 +23,7 @@ use ratatui::Frame;
 use serde::{Deserialize, Serialize};
 
 use crate::query::WalletTxRef;
-use crate::FileCachedProvider;
+use paralens::reconstruction::ingestion::ChainProvider;
 use crate::{classify_transaction, display_motifs, print_classify_table, print_summary_table};
 
 const CACHE_DIR: &str = ".cache";
@@ -902,7 +902,7 @@ async fn classify_with_tui(
     terminal: &mut ratatui::DefaultTerminal,
     wallet: &str,
     to_classify: &[WalletTxRef],
-    provider: &FileCachedProvider,
+    provider: &impl ChainProvider,
     registry: &RegistryResolverImpl,
     chain_id: ChainId,
     resume: bool,
@@ -987,7 +987,7 @@ async fn classify_with_tui(
 
 async fn classify_plain(
     to_classify: &[WalletTxRef],
-    provider: &FileCachedProvider,
+    provider: &impl ChainProvider,
     registry: &RegistryResolverImpl,
     chain_id: ChainId,
 ) -> anyhow::Result<ClassifyRunResult> {
@@ -1029,7 +1029,7 @@ async fn classify_plain(
 pub async fn run_classification(
     wallet: &str,
     to_classify: &[WalletTxRef],
-    provider: &FileCachedProvider,
+    provider: &impl ChainProvider,
     registry: &RegistryResolverImpl,
     chain_id: ChainId,
     resume_classify: bool,
