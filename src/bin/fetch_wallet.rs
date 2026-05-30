@@ -13,14 +13,16 @@
 //!   CHAINNODES_RPC_URL or similar (see paralens ChainnodesProvider)
 //!   HYPERSYNC_URL (optional)
 
+#[path = "classify_tui.rs"]
+mod classify_tui;
+
 #[path = "query.rs"]
 mod query;
 
 use std::collections::BTreeMap;
-use std::fmt;
 use std::fs;
 use std::future::Future;
-use std::io::{self, Write};
+use std::io::{self, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::time::{Duration, Instant};
@@ -28,11 +30,15 @@ use std::time::{Duration, Instant};
 use alloy_primitives::{Address, B256, U256};
 use anyhow::Context;
 use async_trait::async_trait;
+use classify_tui::run_classification;
+use comfy_table::modifiers::UTF8_ROUND_CORNERS;
+use comfy_table::presets::UTF8_FULL;
+use comfy_table::{Cell, CellAlignment, ContentArrangement, Table};
 use hypersync_client::{Client, StreamConfig};
 use paralens::l1_evidence::{Evidence, EvidenceTx};
 use paralens::l2_ledger::build_tvfg;
 use paralens::l3_structure::build_l3_structure;
-use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions, L4Meaning, MotifKind};
+use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions, L4Meaning};
 use paralens::l5_composition::{compose_intents, Intent, IntentKind};
 use paralens::process_transaction_full;
 use paralens::reconstruction::attribution::CallType;
@@ -44,8 +50,9 @@ use paralens::reconstruction::trace_rpc::{
 use paralens::reconstruction::{ExecutionOutcome, ReconstructionError};
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl};
 use query::{
-    dedupe_wallet_transactions, take_recent, wallet_enrichment_query,
-    wallet_transactions_from_response, WalletTxRef,
+    dedupe_wallet_transactions, hypersync_chunk_stats, take_recent,
+    unique_wallet_transaction_count, wallet_index_query, wallet_transactions_from_response,
+    WalletTxRef,
 };
 use serde::{Deserialize, Serialize};
 
@@ -168,6 +175,7 @@ struct Cli {
     limit: usize,
     refresh_wallet: bool,
     refresh_txns: bool,
+    resume_classify: bool,
 }
 
 fn print_usage() {
@@ -188,8 +196,12 @@ Options:
   --from-block <n>       Inclusive start (default: 0)
   --to-block-excl <n>    Exclusive end (default: chain tip)
   --limit <n>            Max transactions to classify (default: {DEFAULT_LIMIT})
-  --refresh              Re-fetch wallet tx list from Envio
+  --refresh              Re-fetch wallet tx list from HyperSync
   --refresh-txns         Re-fetch transaction details from Chainnodes
+  --resume-classify      Resume a saved classification checkpoint
+
+Wallet list uses a lightweight HyperSync stream (newest-first) with per-chunk progress.
+Classification uses a live Ratatui TUI (newest first): p pause, s save & stop, q quit.
 
 Environment: ENVIO_API_TOKEN, HYPERSYNC_URL, Chainnodes RPC env (see paralens)
 "
@@ -208,6 +220,7 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
     let mut limit = DEFAULT_LIMIT;
     let mut refresh_wallet = false;
     let mut refresh_txns = false;
+    let mut resume_classify = false;
     let mut positionals: Vec<String> = Vec::new();
 
     let mut i = 0usize;
@@ -219,6 +232,10 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
             }
             "--refresh-txns" => {
                 refresh_txns = true;
+                i += 1;
+            }
+            "--resume-classify" => {
+                resume_classify = true;
                 i += 1;
             }
             "--from-block" => {
@@ -280,6 +297,7 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
         limit,
         refresh_wallet,
         refresh_txns,
+        resume_classify,
     }))
 }
 
@@ -365,30 +383,80 @@ async fn fetch_wallet_transactions(
     address: &str,
     from_block: u64,
     to_block_excl: Option<u64>,
+    limit: usize,
 ) -> anyhow::Result<Vec<WalletTxRef>> {
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
     })?;
     let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
     let client = Client::builder().url(&url).api_token(api_token).build()?;
-    let query = wallet_enrichment_query(vec![address.to_string()], from_block, to_block_excl)?;
+    let query = wallet_index_query(vec![address.to_string()], from_block, to_block_excl)?;
+    let stream_config = StreamConfig {
+        reverse: true,
+        ..StreamConfig::default()
+    };
     progress(format!(
-        "HyperSync endpoint={url} address={address} from_block={from_block} to_block_excl={}",
+        "HyperSync endpoint={url} address={address} from_block={from_block} to_block_excl={} limit={limit} mode=stream-reverse index-only",
         to_block_excl
             .map(|block| block.to_string())
             .unwrap_or_else(|| "tip".to_string())
     ));
-    let response = progress_while("HyperSync collect wallet transactions", async {
-        client
-            .collect(query, StreamConfig::default())
-            .await
-            .context("hypersync collect")
-    })
-    .await?;
-    let transactions = dedupe_wallet_transactions(wallet_transactions_from_response(&response));
+    let mut receiver = client
+        .stream(query, stream_config)
+        .await
+        .context("hypersync stream")?;
+
+    let started = Instant::now();
+    let mut accumulated: Vec<WalletTxRef> = Vec::new();
+    let mut chunk_idx = 0u64;
+    let mut total_blocks = 0usize;
+    let mut total_tx_rows = 0usize;
+    let mut total_logs = 0usize;
+    let mut total_traces = 0usize;
+    let mut early_stop = false;
+
+    while let Some(chunk) = receiver.recv().await {
+        let chunk = chunk.context("hypersync stream chunk")?;
+        chunk_idx += 1;
+        let stats = hypersync_chunk_stats(&chunk);
+        total_blocks += stats.blocks;
+        total_tx_rows += stats.txs;
+        total_logs += stats.logs;
+        total_traces += stats.traces;
+
+        let chunk_txs = wallet_transactions_from_response(&chunk);
+        let chunk_unique = chunk_txs.len();
+        accumulated.extend(chunk_txs);
+        let unique_total = unique_wallet_transaction_count(&accumulated);
+
+        progress(format!(
+            "HyperSync chunk #{chunk_idx} next_block={} +blocks={} +tx_rows={} +tx_unique={} +logs={} +traces={} cumulative_unique_txs={unique_total} elapsed={}ms",
+            chunk.next_block,
+            stats.blocks,
+            stats.txs,
+            chunk_unique,
+            stats.logs,
+            stats.traces,
+            started.elapsed().as_millis()
+        ));
+
+        if unique_total >= limit {
+            progress(format!(
+                "HyperSync early stop: reached wallet limit ({limit} unique txs)"
+            ));
+            early_stop = true;
+            break;
+        }
+    }
+
+    let mut transactions = dedupe_wallet_transactions(accumulated);
+    if transactions.len() > limit {
+        transactions.truncate(limit);
+    }
     progress(format!(
-        "HyperSync returned {} deduped transactions for {address}",
-        transactions.len()
+        "HyperSync stream finished chunks={chunk_idx} early_stop={early_stop} rows_tx={total_tx_rows} rows_log={total_logs} rows_trace={total_traces} rows_block={total_blocks} deduped_txs={} elapsed={}ms",
+        transactions.len(),
+        started.elapsed().as_millis()
     ));
     Ok(transactions)
 }
@@ -396,16 +464,24 @@ async fn fetch_wallet_transactions(
 struct FileCachedProvider {
     inner: ChainnodesProvider,
     refresh_txns: bool,
+    quiet: bool,
     /// In-memory trace roots loaded from disk for the current tx.
     trace_by_hash: std::sync::Mutex<BTreeMap<B256, NormalizedCallFrame>>,
 }
 
 impl FileCachedProvider {
-    fn new(inner: ChainnodesProvider, refresh_txns: bool) -> Self {
+    fn new(inner: ChainnodesProvider, refresh_txns: bool, quiet: bool) -> Self {
         Self {
             inner,
             refresh_txns,
+            quiet,
             trace_by_hash: std::sync::Mutex::new(BTreeMap::new()),
+        }
+    }
+
+    fn log(&self, message: impl AsRef<str>) {
+        if !self.quiet {
+            progress(message);
         }
     }
 
@@ -457,40 +533,48 @@ impl ChainProvider for FileCachedProvider {
         if !self.refresh_txns {
             match self.load_from_disk(tx_hash) {
                 Ok(Some((raw, trace))) => {
-                    progress(format!("tx {tx_hash:#x}: cache hit"));
+                    self.log(format!("tx {tx_hash:#x}: cache hit"));
                     self.trace_by_hash
                         .lock()
                         .expect("trace cache lock")
                         .insert(tx_hash, trace);
                     return Ok(raw);
                 }
-                Ok(None) => progress(format!("tx {tx_hash:#x}: cache miss")),
-                Err(err) => progress(format!("tx {tx_hash:#x}: cache read failed: {err:#}")),
+                Ok(None) => self.log(format!("tx {tx_hash:#x}: cache miss")),
+                Err(err) => self.log(format!("tx {tx_hash:#x}: cache read failed: {err:#}")),
             }
         } else {
-            progress(format!(
+            self.log(format!(
                 "tx {tx_hash:#x}: refresh-txns enabled, bypassing cache"
             ));
         }
 
-        let raw = progress_while(
-            format!("tx {tx_hash:#x}: fetch transaction"),
-            self.inner.fetch_transaction(tx_hash),
-        )
-        .await?;
-        let trace = progress_while(
-            format!("tx {tx_hash:#x}: fetch trace"),
-            self.inner.fetch_trace(tx_hash),
-        )
-        .await?;
+        let raw = if self.quiet {
+            self.inner.fetch_transaction(tx_hash).await?
+        } else {
+            progress_while(
+                format!("tx {tx_hash:#x}: fetch transaction"),
+                self.inner.fetch_transaction(tx_hash),
+            )
+            .await?
+        };
+        let trace = if self.quiet {
+            self.inner.fetch_trace(tx_hash).await?
+        } else {
+            progress_while(
+                format!("tx {tx_hash:#x}: fetch trace"),
+                self.inner.fetch_trace(tx_hash),
+            )
+            .await?
+        };
         self.trace_by_hash
             .lock()
             .expect("trace cache lock")
             .insert(tx_hash, trace.clone());
         if let Err(err) = self.save_to_disk(&raw, &trace) {
-            progress(format!("warning: failed to cache {tx_hash:#x}: {err:#}"));
+            self.log(format!("warning: failed to cache {tx_hash:#x}: {err:#}"));
         } else {
-            progress(format!("tx {tx_hash:#x}: cached transaction + trace"));
+            self.log(format!("tx {tx_hash:#x}: cached transaction + trace"));
         }
         Ok(raw)
     }
@@ -503,14 +587,18 @@ impl ChainProvider for FileCachedProvider {
             .get(&tx_hash)
             .cloned()
         {
-            progress(format!("tx {tx_hash:#x}: trace memory-cache hit"));
+            self.log(format!("tx {tx_hash:#x}: trace memory-cache hit"));
             return Ok(trace);
         }
-        progress_while(
-            format!("tx {tx_hash:#x}: fetch trace fallback"),
-            self.inner.fetch_trace(tx_hash),
-        )
-        .await
+        if self.quiet {
+            self.inner.fetch_trace(tx_hash).await
+        } else {
+            progress_while(
+                format!("tx {tx_hash:#x}: fetch trace fallback"),
+                self.inner.fetch_trace(tx_hash),
+            )
+            .await
+        }
     }
 }
 
@@ -524,38 +612,13 @@ fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
     Ok(RegistryResolverImpl::new(snapshot))
 }
 
-struct ClassifyOutcome {
-    classification: String,
+pub(crate) struct ClassifyOutcome {
+    intent: String,
+    motifs: String,
     unclassified: bool,
-    debug: Option<ClassifyDebug>,
 }
 
-/// Extra motif/intent detail for grammar labels that are hard to eyeball.
-struct ClassifyDebug {
-    rule: &'static str,
-    grammar_check: String,
-    intent_primary: Vec<u32>,
-    intent_secondary: Vec<u32>,
-    motif_kinds: BTreeMap<String, usize>,
-    motifs: Vec<String>,
-}
-
-impl fmt::Display for ClassifyDebug {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        writeln!(f, "  rule: {}", self.rule)?;
-        writeln!(f, "  grammar_check: {}", self.grammar_check)?;
-        writeln!(f, "  intent_primary: {:?}", self.intent_primary)?;
-        writeln!(f, "  intent_secondary: {:?}", self.intent_secondary)?;
-        writeln!(f, "  motif_kinds: {:?}", self.motif_kinds)?;
-        writeln!(f, "  motifs:")?;
-        for line in &self.motifs {
-            writeln!(f, "    {line}")?;
-        }
-        Ok(())
-    }
-}
-
-async fn classify_transaction(
+pub(crate) async fn classify_transaction(
     provider: &FileCachedProvider,
     registry: &RegistryResolverImpl,
     tx_hash: B256,
@@ -564,9 +627,9 @@ async fn classify_transaction(
     match classify_transaction_inner(provider, registry, tx_hash, chain_id).await {
         Ok(outcome) => outcome,
         Err(err) => ClassifyOutcome {
-            classification: format!("error: {err:#}"),
+            intent: format!("error: {err:#}"),
+            motifs: String::new(),
             unclassified: true,
-            debug: None,
         },
     }
 }
@@ -577,21 +640,11 @@ async fn classify_transaction_inner(
     tx_hash: B256,
     chain_id: ChainId,
 ) -> anyhow::Result<ClassifyOutcome> {
-    let started = Instant::now();
-    progress(format!("tx {tx_hash:#x}: classify start"));
-    let (reconstruction, attribution) =
-        progress_while(format!("tx {tx_hash:#x}: L0 reconstruction"), async {
-            process_transaction_full(provider, tx_hash).await
-        })
+    let (reconstruction, attribution) = process_transaction_full(provider, tx_hash)
         .await
         .map_err(|e| anyhow::anyhow!("{e}"))?;
     let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
-    progress(format!(
-        "tx {tx_hash:#x}: L0 done block={} outcome={:?}",
-        reconstruction.block_number, reconstruction.outcome
-    ));
 
-    progress(format!("tx {tx_hash:#x}: build L1 evidence"));
     let evidence = Evidence::from_parts(
         EvidenceTx {
             hash: tx_hash,
@@ -607,29 +660,9 @@ async fn classify_transaction_inner(
         reconstruction.movements,
         &attribution,
     );
-    progress(format!(
-        "tx {tx_hash:#x}: L1 evidence movements={} frames={} logs={} non_value_events={}",
-        evidence.movements.economic.len(),
-        evidence.frames.len(),
-        evidence.logs.len(),
-        evidence.non_value_events.len()
-    ));
 
-    progress(format!("tx {tx_hash:#x}: build L2 TVFG"));
     let tvfg = build_tvfg(&evidence)?;
-    progress(format!(
-        "tx {tx_hash:#x}: L2 TVFG edges={} nodes={}",
-        tvfg.edges.len(),
-        tvfg.nodes.len()
-    ));
-    progress(format!("tx {tx_hash:#x}: build L3 structure"));
     let l3 = build_l3_structure(&evidence, &tvfg);
-    progress(format!(
-        "tx {tx_hash:#x}: L3 scopes={} primitives={}",
-        l3.scopes.scopes.len(),
-        l3.primitives.len()
-    ));
-    progress(format!("tx {tx_hash:#x}: build L4 meaning"));
     let l4_meaning = build_l4_meaning_from_evidence(
         &evidence,
         &tvfg,
@@ -640,27 +673,35 @@ async fn classify_transaction_inner(
             tx_reverted,
         },
     );
-    progress(format!(
-        "tx {tx_hash:#x}: L4 motifs={} coverage_scopes={}",
-        l4_meaning.motifs.len(),
-        l4_meaning.edge_coverage.len()
-    ));
-    progress(format!("tx {tx_hash:#x}: compose L5 intents"));
     let intents = compose_intents(&l4_meaning, &l3.attribution, &evidence, 1);
-    progress(format!(
-        "tx {tx_hash:#x}: L5 intents={} done in {} ms",
-        intents.len(),
-        started.elapsed().as_millis()
-    ));
     Ok(classification_from_intents(&intents, &l4_meaning))
 }
 
+fn format_motifs_compact(l4: &L4Meaning) -> String {
+    let mut kinds: BTreeMap<String, usize> = BTreeMap::new();
+    for motif in &l4.motifs {
+        *kinds.entry(format!("{:?}", motif.kind)).or_default() += 1;
+    }
+    kinds
+        .into_iter()
+        .map(|(kind, count)| {
+            if count > 1 {
+                format!("{kind}×{count}")
+            } else {
+                kind
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 fn classification_from_intents(intents: &[Intent], l4: &L4Meaning) -> ClassifyOutcome {
+    let motifs = format_motifs_compact(l4);
     if intents.is_empty() {
         return ClassifyOutcome {
-            classification: "unclassified".to_string(),
+            intent: "unclassified".to_string(),
+            motifs,
             unclassified: true,
-            debug: None,
         };
     }
 
@@ -672,95 +713,67 @@ fn classification_from_intents(intents: &[Intent], l4: &L4Meaning) -> ClassifyOu
         .iter()
         .all(|intent| intent.kind == IntentKind::UnknownComplexFlow);
 
-    let classification = labels.join(" + ");
-    let debug = intents.first().and_then(|intent| {
-        if matches!(
-            intent.kind,
-            IntentKind::ApprovalAndAction | IntentKind::Batch
-        ) {
-            Some(classify_debug_detail(l4, intent))
-        } else {
-            None
-        }
-    });
-
     ClassifyOutcome {
-        classification,
-        unclassified,
-        debug,
-    }
-}
-
-fn is_approval_motif_kind(kind: MotifKind) -> bool {
-    matches!(
-        kind,
-        MotifKind::ApprovalGrant
-            | MotifKind::ApprovalRevoke
-            | MotifKind::ApprovalForAllGrant
-            | MotifKind::Permit
-    )
-}
-
-fn is_value_motif_kind(kind: MotifKind) -> bool {
-    !is_approval_motif_kind(kind) && kind != MotifKind::TransactionReverted
-}
-
-fn classify_debug_detail(l4: &L4Meaning, intent: &Intent) -> ClassifyDebug {
-    let approvals: Vec<_> = l4
-        .motifs
-        .iter()
-        .filter(|m| is_approval_motif_kind(m.kind))
-        .collect();
-    let values: Vec<_> = l4
-        .motifs
-        .iter()
-        .filter(|m| is_value_motif_kind(m.kind))
-        .collect();
-
-    let (rule, grammar_check) = match intent.kind {
-        IntentKind::ApprovalAndAction => (
-            "rule_approval_and_action",
-            format!(
-                "approvals={} (need ≥1), value_motifs={} (need ≥1); primary=value, secondary=approval",
-                approvals.len(),
-                values.len()
-            ),
-        ),
-        IntentKind::Batch => (
-            "rule_batch",
-            format!(
-                "value_motifs={} (need >1), approval_motifs={} (secondary)",
-                values.len(),
-                approvals.len()
-            ),
-        ),
-        _ => ("", String::new()),
-    };
-
-    let mut motif_kinds: BTreeMap<String, usize> = BTreeMap::new();
-    for motif in &l4.motifs {
-        *motif_kinds.entry(format!("{:?}", motif.kind)).or_default() += 1;
-    }
-
-    let motifs: Vec<String> = l4
-        .motifs
-        .iter()
-        .map(|m| {
-            format!(
-                "#{} {:?} scope={} actor={:?} status={:?}",
-                m.id, m.kind, m.scope_id, m.actor, m.status
-            )
-        })
-        .collect();
-
-    ClassifyDebug {
-        rule,
-        grammar_check,
-        intent_primary: intent.primary_motifs.clone(),
-        intent_secondary: intent.secondary_motifs.clone(),
-        motif_kinds,
+        intent: labels.join(" + "),
         motifs,
+        unclassified,
     }
+}
+
+fn styled_table() -> Table {
+    let mut table = Table::new();
+    table
+        .load_preset(UTF8_FULL)
+        .apply_modifier(UTF8_ROUND_CORNERS)
+        .set_content_arrangement(ContentArrangement::DynamicFullWidth);
+    table
+}
+
+pub(crate) fn display_motifs(motifs: &str) -> &str {
+    if motifs.is_empty() {
+        "—"
+    } else {
+        motifs
+    }
+}
+
+pub(crate) fn print_classify_table(rows: &[classify_tui::ClassifyRow]) {
+    if rows.is_empty() {
+        return;
+    }
+    let mut table = styled_table();
+    table.set_header(vec!["#", "tx_hash", "intent", "motifs"]);
+    for (index, row) in rows.iter().enumerate().rev() {
+        table.add_row(vec![
+            Cell::new(index + 1),
+            Cell::new(&row.hash),
+            Cell::new(&row.intent),
+            Cell::new(display_motifs(&row.motifs)),
+        ]);
+    }
+    if let Some(column) = table.column_mut(0) {
+        column.set_cell_alignment(CellAlignment::Right);
+    }
+    println!("\n{table}");
+}
+
+pub(crate) fn print_summary_table(
+    summary: &BTreeMap<String, usize>,
+    classified: usize,
+    unclassified: usize,
+    elapsed_ms: u128,
+) {
+    let mut table = styled_table();
+    table.set_header(vec!["intent", "count"]);
+    for (intent, count) in summary {
+        table.add_row(vec![Cell::new(intent), Cell::new(*count)]);
+    }
+    if let Some(column) = table.column_mut(1) {
+        column.set_cell_alignment(CellAlignment::Right);
+    }
+    eprintln!("\n=== Summary ===");
+    eprintln!("{table}");
+    eprintln!("classified: {classified}  unclassified: {unclassified}  elapsed: {elapsed_ms} ms");
 }
 
 fn hex_bytes(data: &[u8]) -> String {
@@ -1058,8 +1071,13 @@ async fn main() -> anyhow::Result<()> {
             txs
         }
         None => {
-            let txs =
-                fetch_wallet_transactions(&cli.address, cli.from_block, cli.to_block_excl).await?;
+            let txs = fetch_wallet_transactions(
+                &cli.address,
+                cli.from_block,
+                cli.to_block_excl,
+                cli.limit,
+            )
+            .await?;
             let cache = WalletCacheFile {
                 address: cli.address.clone(),
                 transactions: txs.clone(),
@@ -1085,7 +1103,7 @@ async fn main() -> anyhow::Result<()> {
     progress("initializing Chainnodes provider");
     let inner = ChainnodesProvider::from_env(chain_id)
         .map_err(|e| anyhow::anyhow!("Chainnodes provider: {e}"))?;
-    let provider = FileCachedProvider::new(inner, cli.refresh_txns);
+    let provider = FileCachedProvider::new(inner, cli.refresh_txns, true);
     progress("loading semantic registry");
     let registry = load_default_registry()?;
     progress(format!(
@@ -1096,55 +1114,30 @@ async fn main() -> anyhow::Result<()> {
         registry.snapshot().selectors.len()
     ));
 
-    let started = Instant::now();
-    let mut summary: BTreeMap<String, usize> = BTreeMap::new();
-    let mut unclassified_count = 0usize;
+    let result = run_classification(
+        &cli.address,
+        &to_classify,
+        &provider,
+        &registry,
+        chain_id,
+        cli.resume_classify,
+    )
+    .await?;
 
-    for (i, tx) in to_classify.iter().enumerate() {
-        progress(format!(
-            "classify tx {}/{} hash={} block={}",
-            i + 1,
-            to_classify.len(),
-            tx.hash,
-            tx.block_number
-        ));
-        let tx_hash: B256 = tx
-            .hash
-            .parse()
-            .with_context(|| format!("invalid tx hash {}", tx.hash))?;
-        let outcome = classify_transaction(&provider, &registry, tx_hash, chain_id).await;
-        if outcome.unclassified {
-            unclassified_count += 1;
-        }
-        *summary.entry(outcome.classification.clone()).or_default() += 1;
-        println!(
-            "{:>4}. {}  block={}  {}",
-            i + 1,
-            tx.hash,
-            tx.block_number,
-            outcome.classification
+    if io::stdout().is_terminal() {
+        eprintln!(
+            "\nclassified: {}  unclassified: {}  intent_kinds: {}  elapsed: {} ms{}",
+            result.rows.len(),
+            result.unclassified_count,
+            result.summary.len(),
+            result.elapsed_ms,
+            if result.stopped_early {
+                "  (stopped early — use --resume-classify to continue)"
+            } else {
+                ""
+            }
         );
-        if let Some(debug) = outcome.debug {
-            progress(format!(
-                "fetch_wallet debug {} {}:\n{debug}",
-                tx.hash, outcome.classification
-            ));
-        }
-        progress(format!(
-            "completed tx {}/{} classification={}",
-            i + 1,
-            to_classify.len(),
-            outcome.classification
-        ));
     }
-
-    eprintln!("\n=== Summary ===");
-    eprintln!("classified: {}", to_classify.len());
-    eprintln!("unclassified: {unclassified_count}");
-    for (label, count) in &summary {
-        eprintln!("  {count:>5}  {label}");
-    }
-    eprintln!("elapsed: {} ms", started.elapsed().as_millis());
 
     Ok(())
 }
