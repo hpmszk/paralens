@@ -19,9 +19,11 @@ mod query;
 use std::collections::BTreeMap;
 use std::fmt;
 use std::fs;
+use std::future::Future;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use alloy_primitives::{Address, B256, U256};
 use anyhow::Context;
@@ -50,6 +52,36 @@ use serde::{Deserialize, Serialize};
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const DEFAULT_LIMIT: usize = 1000;
 const CACHE_DIR: &str = ".cache";
+const PROGRESS_TICK_SECS: u64 = 10;
+
+fn progress(message: impl AsRef<str>) {
+    eprintln!("fetch_wallet: {}", message.as_ref());
+    let _ = io::stderr().flush();
+}
+
+async fn progress_while<T, E, F>(label: impl AsRef<str>, future: F) -> Result<T, E>
+where
+    F: Future<Output = Result<T, E>>,
+{
+    let label = label.as_ref().to_string();
+    let started = Instant::now();
+    progress(format!("{label} …"));
+    tokio::pin!(future);
+    loop {
+        tokio::select! {
+            result = &mut future => {
+                match &result {
+                    Ok(_) => progress(format!("{label} done in {} ms", started.elapsed().as_millis())),
+                    Err(_) => progress(format!("{label} failed after {} ms", started.elapsed().as_millis())),
+                }
+                return result;
+            }
+            () = tokio::time::sleep(Duration::from_secs(PROGRESS_TICK_SECS)) => {
+                progress(format!("{label} still running ({} ms elapsed)", started.elapsed().as_millis()));
+            }
+        }
+    }
+}
 
 #[derive(Debug, Serialize, Deserialize)]
 struct WalletCacheFile {
@@ -340,14 +372,25 @@ async fn fetch_wallet_transactions(
     let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
     let client = Client::builder().url(&url).api_token(api_token).build()?;
     let query = wallet_enrichment_query(vec![address.to_string()], from_block, to_block_excl)?;
-    eprintln!("fetch_wallet: HyperSync collect for {address} …");
-    let response = client
-        .collect(query, StreamConfig::default())
-        .await
-        .context("hypersync collect")?;
-    Ok(dedupe_wallet_transactions(
-        wallet_transactions_from_response(&response),
-    ))
+    progress(format!(
+        "HyperSync endpoint={url} address={address} from_block={from_block} to_block_excl={}",
+        to_block_excl
+            .map(|block| block.to_string())
+            .unwrap_or_else(|| "tip".to_string())
+    ));
+    let response = progress_while("HyperSync collect wallet transactions", async {
+        client
+            .collect(query, StreamConfig::default())
+            .await
+            .context("hypersync collect")
+    })
+    .await?;
+    let transactions = dedupe_wallet_transactions(wallet_transactions_from_response(&response));
+    progress(format!(
+        "HyperSync returned {} deduped transactions for {address}",
+        transactions.len()
+    ));
+    Ok(transactions)
 }
 
 struct FileCachedProvider {
@@ -412,23 +455,42 @@ impl ChainProvider for FileCachedProvider {
         tx_hash: B256,
     ) -> Result<RawTransaction, ReconstructionError> {
         if !self.refresh_txns {
-            if let Ok(Some((raw, trace))) = self.load_from_disk(tx_hash) {
-                self.trace_by_hash
-                    .lock()
-                    .expect("trace cache lock")
-                    .insert(tx_hash, trace);
-                return Ok(raw);
+            match self.load_from_disk(tx_hash) {
+                Ok(Some((raw, trace))) => {
+                    progress(format!("tx {tx_hash:#x}: cache hit"));
+                    self.trace_by_hash
+                        .lock()
+                        .expect("trace cache lock")
+                        .insert(tx_hash, trace);
+                    return Ok(raw);
+                }
+                Ok(None) => progress(format!("tx {tx_hash:#x}: cache miss")),
+                Err(err) => progress(format!("tx {tx_hash:#x}: cache read failed: {err:#}")),
             }
+        } else {
+            progress(format!(
+                "tx {tx_hash:#x}: refresh-txns enabled, bypassing cache"
+            ));
         }
 
-        let raw = self.inner.fetch_transaction(tx_hash).await?;
-        let trace = self.inner.fetch_trace(tx_hash).await?;
+        let raw = progress_while(
+            format!("tx {tx_hash:#x}: fetch transaction"),
+            self.inner.fetch_transaction(tx_hash),
+        )
+        .await?;
+        let trace = progress_while(
+            format!("tx {tx_hash:#x}: fetch trace"),
+            self.inner.fetch_trace(tx_hash),
+        )
+        .await?;
         self.trace_by_hash
             .lock()
             .expect("trace cache lock")
             .insert(tx_hash, trace.clone());
         if let Err(err) = self.save_to_disk(&raw, &trace) {
-            eprintln!("fetch_wallet: warning: failed to cache {tx_hash:#x}: {err:#}");
+            progress(format!("warning: failed to cache {tx_hash:#x}: {err:#}"));
+        } else {
+            progress(format!("tx {tx_hash:#x}: cached transaction + trace"));
         }
         Ok(raw)
     }
@@ -441,9 +503,14 @@ impl ChainProvider for FileCachedProvider {
             .get(&tx_hash)
             .cloned()
         {
+            progress(format!("tx {tx_hash:#x}: trace memory-cache hit"));
             return Ok(trace);
         }
-        self.inner.fetch_trace(tx_hash).await
+        progress_while(
+            format!("tx {tx_hash:#x}: fetch trace fallback"),
+            self.inner.fetch_trace(tx_hash),
+        )
+        .await
     }
 }
 
@@ -510,11 +577,21 @@ async fn classify_transaction_inner(
     tx_hash: B256,
     chain_id: ChainId,
 ) -> anyhow::Result<ClassifyOutcome> {
-    let (reconstruction, attribution) = process_transaction_full(provider, tx_hash)
+    let started = Instant::now();
+    progress(format!("tx {tx_hash:#x}: classify start"));
+    let (reconstruction, attribution) =
+        progress_while(format!("tx {tx_hash:#x}: L0 reconstruction"), async {
+            process_transaction_full(provider, tx_hash).await
+        })
         .await
         .map_err(|e| anyhow::anyhow!("{e}"))?;
     let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
+    progress(format!(
+        "tx {tx_hash:#x}: L0 done block={} outcome={:?}",
+        reconstruction.block_number, reconstruction.outcome
+    ));
 
+    progress(format!("tx {tx_hash:#x}: build L1 evidence"));
     let evidence = Evidence::from_parts(
         EvidenceTx {
             hash: tx_hash,
@@ -530,9 +607,29 @@ async fn classify_transaction_inner(
         reconstruction.movements,
         &attribution,
     );
+    progress(format!(
+        "tx {tx_hash:#x}: L1 evidence movements={} frames={} logs={} non_value_events={}",
+        evidence.movements.economic.len(),
+        evidence.frames.len(),
+        evidence.logs.len(),
+        evidence.non_value_events.len()
+    ));
 
+    progress(format!("tx {tx_hash:#x}: build L2 TVFG"));
     let tvfg = build_tvfg(&evidence)?;
+    progress(format!(
+        "tx {tx_hash:#x}: L2 TVFG edges={} nodes={}",
+        tvfg.edges.len(),
+        tvfg.nodes.len()
+    ));
+    progress(format!("tx {tx_hash:#x}: build L3 structure"));
     let l3 = build_l3_structure(&evidence, &tvfg);
+    progress(format!(
+        "tx {tx_hash:#x}: L3 scopes={} primitives={}",
+        l3.scopes.scopes.len(),
+        l3.primitives.len()
+    ));
+    progress(format!("tx {tx_hash:#x}: build L4 meaning"));
     let l4_meaning = build_l4_meaning_from_evidence(
         &evidence,
         &tvfg,
@@ -543,7 +640,18 @@ async fn classify_transaction_inner(
             tx_reverted,
         },
     );
+    progress(format!(
+        "tx {tx_hash:#x}: L4 motifs={} coverage_scopes={}",
+        l4_meaning.motifs.len(),
+        l4_meaning.edge_coverage.len()
+    ));
+    progress(format!("tx {tx_hash:#x}: compose L5 intents"));
     let intents = compose_intents(&l4_meaning, &l3.attribution, &evidence, 1);
+    progress(format!(
+        "tx {tx_hash:#x}: L5 intents={} done in {} ms",
+        intents.len(),
+        started.elapsed().as_millis()
+    ));
     Ok(classification_from_intents(&intents, &l4_meaning))
 }
 
@@ -631,9 +739,7 @@ fn classify_debug_detail(l4: &L4Meaning, intent: &Intent) -> ClassifyDebug {
 
     let mut motif_kinds: BTreeMap<String, usize> = BTreeMap::new();
     for motif in &l4.motifs {
-        *motif_kinds
-            .entry(format!("{:?}", motif.kind))
-            .or_default() += 1;
+        *motif_kinds.entry(format!("{:?}", motif.kind)).or_default() += 1;
     }
 
     let motifs: Vec<String> = l4
@@ -916,11 +1022,27 @@ async fn main() -> anyhow::Result<()> {
     let Some(cli) = parse_cli()? else {
         return Ok(());
     };
+    progress(format!(
+        "start wallet={} from_block={} to_block_excl={} limit={} refresh_wallet={} refresh_txns={}",
+        cli.address,
+        cli.from_block,
+        cli.to_block_excl
+            .map(|block| block.to_string())
+            .unwrap_or_else(|| "tip".to_string()),
+        cli.limit,
+        cli.refresh_wallet,
+        cli.refresh_txns
+    ));
 
     let wallet_cache_path = wallet_cache_path(&cli.address);
     let transactions = if cli.refresh_wallet {
+        progress("wallet cache bypassed by --refresh");
         None
     } else {
+        progress(format!(
+            "checking wallet cache {}",
+            wallet_cache_path.display()
+        ));
         load_wallet_cache(&wallet_cache_path)?
             .filter(|c| c.address == cli.address)
             .map(|c| c.transactions)
@@ -960,16 +1082,32 @@ async fn main() -> anyhow::Result<()> {
     );
 
     let chain_id = ChainId::Ethereum;
+    progress("initializing Chainnodes provider");
     let inner = ChainnodesProvider::from_env(chain_id)
         .map_err(|e| anyhow::anyhow!("Chainnodes provider: {e}"))?;
     let provider = FileCachedProvider::new(inner, cli.refresh_txns);
+    progress("loading semantic registry");
     let registry = load_default_registry()?;
+    progress(format!(
+        "registry loaded snapshot={} contracts={} events={} selectors={}",
+        registry.snapshot().id,
+        registry.snapshot().contracts.len(),
+        registry.snapshot().events.len(),
+        registry.snapshot().selectors.len()
+    ));
 
     let started = Instant::now();
     let mut summary: BTreeMap<String, usize> = BTreeMap::new();
     let mut unclassified_count = 0usize;
 
     for (i, tx) in to_classify.iter().enumerate() {
+        progress(format!(
+            "classify tx {}/{} hash={} block={}",
+            i + 1,
+            to_classify.len(),
+            tx.hash,
+            tx.block_number
+        ));
         let tx_hash: B256 = tx
             .hash
             .parse()
@@ -987,11 +1125,17 @@ async fn main() -> anyhow::Result<()> {
             outcome.classification
         );
         if let Some(debug) = outcome.debug {
-            eprintln!(
+            progress(format!(
                 "fetch_wallet debug {} {}:\n{debug}",
                 tx.hash, outcome.classification
-            );
+            ));
         }
+        progress(format!(
+            "completed tx {}/{} classification={}",
+            i + 1,
+            to_classify.len(),
+            outcome.classification
+        ));
     }
 
     eprintln!("\n=== Summary ===");
