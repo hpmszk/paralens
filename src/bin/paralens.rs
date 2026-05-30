@@ -9,6 +9,8 @@ use paralens::l3_structure::build_l3_structure;
 use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions};
 use paralens::l5_composition::compose_intents;
 use paralens::process_transaction_full;
+use paralens::datastore::DataStore;
+use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
 use paralens::reconstruction::{ChainId, ChainnodesProvider, ExecutionOutcome};
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl, RegistrySnapshot};
 
@@ -39,8 +41,13 @@ fn empty_registry_resolver() -> RegistryResolverImpl {
 async fn run() -> Result<()> {
     dotenvy::dotenv().ok();
     let args = Args::parse(env::args().skip(1))?;
-    let provider =
-        ChainnodesProvider::from_env(args.chain_id).context("failed to initialize provider")?;
+    let chainnodes_url = trace_rpc_url_from_env().context("CHAINNODES_API_KEY or TRACE_RPC_URL")?;
+    let hypersync_url = std::env::var("HYPERSYNC_URL")
+        .unwrap_or_else(|_| "https://eth-traces.hypersync.xyz".to_string());
+    let store = DataStore::from_env(args.chain_id, &chainnodes_url, &hypersync_url, false, false)
+        .context("open paralens datastore")?;
+    let provider = ChainnodesProvider::from_env_with_store(args.chain_id, Some(store))
+        .context("failed to initialize provider")?;
     let (reconstruction, attribution) = process_transaction_full(&provider, args.tx_hash).await?;
     let block_number = reconstruction.block_number;
     let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
