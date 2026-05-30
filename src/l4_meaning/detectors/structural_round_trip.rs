@@ -153,6 +153,21 @@ fn flash_loan_registry_evidence(
                 }),
         );
     }
+    for frame in ctx.frames.iter().filter(|frame| frame.to == Some(provider)) {
+        evidence.extend(
+            ctx.registry_resolver
+                .resolve_selector(ctx.chain_id, frame, ctx.block_number)
+                .into_iter()
+                .filter(|reference| {
+                    ctx.registry_resolver.selector_semantic(reference)
+                        == Some(crate::registry::SelectorSemantic::FlashLoan)
+                        && matches!(
+                            reference.confidence,
+                            RegistryConfidence::High | RegistryConfidence::Medium
+                        )
+                }),
+        );
+    }
     evidence.sort();
     evidence.dedup();
     evidence
