@@ -7,7 +7,9 @@ use paralens::l4_meaning::{
     ClaimConfidence, EdgeCoverage, L4Meaning, L4Quality, Motif, MotifKind, MotifProvenance,
     MotifStatus, SemanticAnnotations, SemanticScope, SemanticScopeKind,
 };
-use paralens::l5_composition::{compose_intents, IntentKind, IntentStatus};
+use paralens::l5_composition::{
+    compose_intent_composition, compose_intents, IntentKind, IntentStatus,
+};
 use paralens::reconstruction::Movements;
 
 const CLASSIFIER_VERSION: u32 = 42;
@@ -63,11 +65,15 @@ fn l4(motifs: Vec<Motif>) -> L4Meaning {
 }
 
 fn evidence() -> Evidence {
+    evidence_with_to(Some(addr(0x91)))
+}
+
+fn evidence_with_to(to: Option<Address>) -> Evidence {
     Evidence {
         tx: EvidenceTx {
             hash: B256::ZERO,
             from: addr(0x90),
-            to: Some(addr(0x91)),
+            to,
             chain_id: 1,
             block_number: 100,
         },
@@ -76,6 +82,13 @@ fn evidence() -> Evidence {
         logs: Vec::new(),
         non_value_events: Vec::new(),
     }
+}
+
+fn compose_with_evidence(l4: &L4Meaning, evidence: &Evidence) -> paralens::l5_composition::Intent {
+    compose_intents(l4, &attribution(), evidence, CLASSIFIER_VERSION)
+        .into_iter()
+        .next()
+        .expect("one primary intent")
 }
 
 fn attribution() -> AttributionContext {
@@ -155,6 +168,30 @@ fn unwrap_only_composes_native_unwrap_only() {
 
     assert_eq!(intent.kind, IntentKind::NativeUnwrapOnly);
     assert_eq!(intent.status, IntentStatus::Proven);
+}
+
+#[test]
+fn unwrap_with_transfer_still_composes_native_unwrap_only_without_defi_route() {
+    let actor = addr(1);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::IdentityUnwrap,
+            MotifStatus::Proven,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::NativeUnwrapOnly);
+    assert_eq!(intent.primary_motifs, vec![0, 1]);
 }
 
 #[test]
@@ -266,6 +303,197 @@ fn flash_loan_with_inner_swap_composes_arbitrage() {
     assert_eq!(intent.status, IntentStatus::Proven);
     assert_eq!(intent.primary_motifs, vec![1]);
     assert_eq!(intent.secondary_motifs, vec![2]);
+}
+
+#[test]
+fn v2_composition_exposes_flash_funded_arbitrage_fragment() {
+    let l4 = l4(vec![
+        motif(0, MotifKind::FlashLoan, MotifStatus::Proven, Some(addr(1))),
+        motif(
+            1,
+            MotifKind::CyclicArbitrage,
+            MotifStatus::StructurallyClosed,
+            Some(addr(1)),
+        ),
+    ]);
+
+    let composition =
+        compose_intent_composition(&l4, &attribution(), &evidence(), CLASSIFIER_VERSION);
+
+    assert_eq!(composition.projected_intent.kind, IntentKind::Arbitrage);
+    assert_eq!(composition.fragments.len(), 1);
+    assert_eq!(
+        composition.fragments[0].kind,
+        IntentKind::FlashFundedArbitrage
+    );
+    assert_eq!(composition.fragments[0].primary_motifs, vec![0, 1]);
+}
+
+#[test]
+fn cyclic_exchange_with_transfers_does_not_compose_batch_transfer() {
+    let actor = addr(0xa1);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::CyclicExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            2,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::CyclicExchange);
+    assert_eq!(intent.primary_motifs, vec![0]);
+    assert_eq!(intent.secondary_motifs, vec![1, 2]);
+}
+
+#[test]
+fn mev_route_with_unwrap_and_builder_payment_composes_arbitrage() {
+    let actor = addr(0xa1);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::LinearTransfer,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::CyclicExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            2,
+            MotifKind::CyclicExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            3,
+            MotifKind::StructuralMultiHopExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            4,
+            MotifKind::ApprovalGrant,
+            MotifStatus::Candidate,
+            Some(actor),
+        ),
+        motif(
+            5,
+            MotifKind::ApprovalRevoke,
+            MotifStatus::Candidate,
+            Some(actor),
+        ),
+        motif(
+            6,
+            MotifKind::IdentityUnwrap,
+            MotifStatus::Proven,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::Arbitrage);
+    assert_eq!(intent.primary_motifs, vec![3]);
+    assert_eq!(intent.secondary_motifs, vec![0, 1, 2, 4, 5, 6]);
+}
+
+#[test]
+fn cyclic_route_with_unwrap_composes_arbitrage_not_native_unwrap() {
+    let actor = addr(0xa2);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::StructuralMultiHopExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::CyclicExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            2,
+            MotifKind::IdentityUnwrap,
+            MotifStatus::Proven,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::Arbitrage);
+    assert_eq!(intent.primary_motifs, vec![0]);
+    assert_eq!(intent.secondary_motifs, vec![1, 2]);
+}
+
+#[test]
+fn cycle_plus_route_composes_arbitrage() {
+    let actor = addr(0xa3);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::CyclicExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::StructuralMultiHopExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::Arbitrage);
+    assert_eq!(intent.primary_motifs, vec![1]);
+    assert_eq!(intent.secondary_motifs, vec![0]);
+}
+
+#[test]
+fn route_without_cycle_stays_aggregated_swap() {
+    let actor = addr(0xa4);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::StructuralMultiHopExchange,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::IdentityUnwrap,
+            MotifStatus::Proven,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::AggregatedSwap);
+    assert_eq!(intent.primary_motifs, vec![0]);
+    assert_eq!(intent.secondary_motifs, vec![1]);
 }
 
 #[test]
@@ -477,8 +705,8 @@ fn bridge_deposit_with_routing_transfers_composes_bridge_deposit() {
     let intent = compose(&l4);
 
     assert_eq!(intent.kind, IntentKind::BridgeDeposit);
-    assert_eq!(intent.status, IntentStatus::PartiallyProven);
-    assert_eq!(intent.primary_motifs, vec![0, 1, 2]);
+    assert_eq!(intent.status, IntentStatus::Proven);
+    assert_eq!(intent.primary_motifs, vec![2]);
 }
 
 #[test]
@@ -548,12 +776,7 @@ fn swap_with_router_transfers_and_approval_composes_swap() {
     let user = addr(0xaa);
     let router = addr(0xbb);
     let l4 = l4(vec![
-        motif(
-            0,
-            MotifKind::ApprovalGrant,
-            MotifStatus::Proven,
-            Some(user),
-        ),
+        motif(0, MotifKind::ApprovalGrant, MotifStatus::Proven, Some(user)),
         motif(
             1,
             MotifKind::StructuralExchange,
@@ -625,12 +848,25 @@ fn unknown_complex_fallback_handles_unmatched_value_motif() {
 }
 
 #[test]
-fn unknown_complex_fallback_handles_empty_motifs() {
+fn empty_motifs_compose_non_economic() {
     let l4 = l4(Vec::new());
 
     let intent = compose(&l4);
 
-    assert_eq!(intent.kind, IntentKind::UnknownComplexFlow);
-    assert_eq!(intent.status, IntentStatus::UnknownComplex);
+    assert_eq!(intent.kind, IntentKind::NonEconomic);
+    assert_eq!(intent.status, IntentStatus::Proven);
+    assert_eq!(intent.confidence, ClaimConfidence::High);
+    assert!(intent.primary_motifs.is_empty());
+}
+
+#[test]
+fn empty_contract_creation_composes_contract_deployment() {
+    let l4 = l4(Vec::new());
+    let evidence = evidence_with_to(None);
+
+    let intent = compose_with_evidence(&l4, &evidence);
+
+    assert_eq!(intent.kind, IntentKind::ContractDeployment);
+    assert_eq!(intent.status, IntentStatus::Proven);
     assert!(intent.primary_motifs.is_empty());
 }
