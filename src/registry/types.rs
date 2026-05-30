@@ -35,6 +35,8 @@ pub struct RegistrySnapshot {
     #[serde(default)]
     pub selectors: Vec<SelectorEntry>,
     #[serde(default)]
+    pub capabilities: Vec<ProtocolCapability>,
+    #[serde(default)]
     pub asset_relations: Vec<AssetRelation>,
     #[serde(default)]
     pub factories: Vec<FactoryEntry>,
@@ -119,6 +121,36 @@ pub struct SelectorEntry {
     pub source_url: Option<String>,
     #[serde(default)]
     pub source_note: Option<String>,
+}
+
+/// Protocol-level capabilities that guide semantic interpretation without
+/// requiring every pool or route to be enumerated.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct ProtocolCapability {
+    pub protocol: ProtocolId,
+    #[serde(default)]
+    pub provides: Vec<ProtocolCapabilityKind>,
+    #[serde(default)]
+    pub callback_selectors: Vec<String>,
+    #[serde(default)]
+    pub invariant_semantics: Vec<ProtocolInvariant>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum ProtocolCapabilityKind {
+    Swap,
+    FlashBorrow,
+    Callback,
+    PoolComposition,
+    Router,
+    Solver,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum ProtocolInvariant {
+    BorrowRepaySameAsset,
+    RepayGreaterThanOrEqualBorrow,
+    PoolConservation,
 }
 
 /// Registered asset relationship.
@@ -252,6 +284,7 @@ pub enum EventSemantic {
     Permit,
     Swap,
     FlashLoan,
+    CallbackSettlement,
     LoanRefinanced,
     Deposit,
     Withdraw,
@@ -290,6 +323,7 @@ pub enum SelectorSemantic {
     Borrow,
     Repay,
     FlashLoan,
+    CallbackSettlement,
     LoanRefinanced,
     Liquidation,
     AddLiquidity,

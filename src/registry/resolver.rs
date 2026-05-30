@@ -9,8 +9,8 @@ use crate::reconstruction::AssetId;
 use crate::registry::types::{
     AssetRelation, AssetRelationKind, BridgeEntry, CodeHashFingerprint, ContractEntry,
     ContractRole, EntryPointEntry, EventEntry, EventFieldSchema, EventSemantic, FactoryEntry,
-    RegistryConfidence, RegistryEntryId, RegistryEvidenceRef, RegistryMatchKind, RegistrySnapshot,
-    SelectorEntry, SelectorSemantic,
+    ProtocolCapability, RegistryConfidence, RegistryEntryId, RegistryEvidenceRef,
+    RegistryMatchKind, RegistrySnapshot, SelectorEntry, SelectorSemantic,
 };
 
 /// Pure registry resolver interface used by L4 semantic detectors.
@@ -57,6 +57,16 @@ pub trait RegistryResolver {
         at_block: u64,
     ) -> Vec<RegistryEvidenceRef>;
 
+    /// Resolve a factory pool-creation log into pool-composition evidence.
+    fn resolve_pool_composition_event(
+        &self,
+        _chain_id: u64,
+        _log: &AttributedLog,
+        _at_block: u64,
+    ) -> Vec<RegistryEvidenceRef> {
+        Vec::new()
+    }
+
     /// Return the event semantic for a registry evidence reference, when known.
     fn event_semantic(&self, _evidence: &RegistryEvidenceRef) -> Option<EventSemantic> {
         None
@@ -91,6 +101,11 @@ pub trait RegistryResolver {
     fn protocol(&self, _evidence: &RegistryEvidenceRef) -> Option<String> {
         None
     }
+
+    /// Return protocol capabilities for a protocol id.
+    fn protocol_capabilities(&self, _protocol: &str) -> Vec<ProtocolCapability> {
+        Vec::new()
+    }
 }
 
 /// Indexed immutable registry snapshot.
@@ -102,6 +117,7 @@ pub struct RegistryResolverImpl {
     selectors_by_selector: BTreeMap<[u8; 4], Vec<usize>>,
     asset_relations_by_asset: BTreeMap<(u64, String), Vec<usize>>,
     factories_by_address: BTreeMap<(u64, Address), usize>,
+    factories_by_pool_created_topic: BTreeMap<(u64, B256), Vec<usize>>,
     fingerprints_by_codehash: BTreeMap<B256, Vec<usize>>,
     aa_entrypoints_by_address: BTreeMap<(u64, Address), usize>,
 }
@@ -117,6 +133,7 @@ impl RegistryResolverImpl {
             selectors_by_selector: BTreeMap::new(),
             asset_relations_by_asset: BTreeMap::new(),
             factories_by_address: BTreeMap::new(),
+            factories_by_pool_created_topic: BTreeMap::new(),
             fingerprints_by_codehash: BTreeMap::new(),
             aa_entrypoints_by_address: BTreeMap::new(),
         };
@@ -184,6 +201,12 @@ impl RegistryResolverImpl {
         for (index, entry) in self.snapshot.factories.iter().enumerate() {
             self.factories_by_address
                 .insert((entry.chain_id, entry.factory), index);
+            if let Some(topic) = entry.pool_created_event {
+                self.factories_by_pool_created_topic
+                    .entry((entry.chain_id, topic))
+                    .or_default()
+                    .push(index);
+            }
         }
         for (index, entry) in self.snapshot.fingerprints.iter().enumerate() {
             self.fingerprints_by_codehash
@@ -378,6 +401,32 @@ impl RegistryResolver for RegistryResolverImpl {
         }]
     }
 
+    fn resolve_pool_composition_event(
+        &self,
+        chain_id: u64,
+        log: &AttributedLog,
+        at_block: u64,
+    ) -> Vec<RegistryEvidenceRef> {
+        let Some(topic0) = log.topics.first().copied() else {
+            return Vec::new();
+        };
+        self.factories_by_pool_created_topic
+            .get(&(chain_id, topic0))
+            .into_iter()
+            .flat_map(|indices| indices.iter())
+            .filter_map(|index| {
+                let entry = &self.snapshot.factories[*index];
+                (entry.factory == log.address).then(|| RegistryEvidenceRef {
+                    entry: entry.id,
+                    matched_on: RegistryMatchKind::PoolComposition,
+                    source: entry.source.clone(),
+                    confidence: entry.confidence.clone(),
+                    valid_at: at_block,
+                })
+            })
+            .collect()
+    }
+
     fn event_semantic(&self, evidence: &RegistryEvidenceRef) -> Option<EventSemantic> {
         event_entry_by_id(&self.snapshot, evidence.entry).map(|entry| entry.semantic)
     }
@@ -404,6 +453,15 @@ impl RegistryResolver for RegistryResolverImpl {
 
     fn protocol(&self, evidence: &RegistryEvidenceRef) -> Option<String> {
         protocol_for_evidence(&self.snapshot, evidence).map(str::to_string)
+    }
+
+    fn protocol_capabilities(&self, protocol: &str) -> Vec<ProtocolCapability> {
+        self.snapshot
+            .capabilities
+            .iter()
+            .filter(|capability| capability.protocol == protocol)
+            .cloned()
+            .collect()
     }
 }
 
