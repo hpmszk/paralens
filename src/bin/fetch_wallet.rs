@@ -4,14 +4,16 @@
 //!   cargo run --bin fetch_wallet -- <address>
 //!   cargo run --bin fetch_wallet -- --refresh <address>
 //!
-//! Caches:
-//!   .cache/wallets/<address>.json  — transaction hashes (+ block metadata)
-//!   .cache/txns/<tx_hash>.json     — Chainnodes-fetched transaction + trace
+//! Persistent datastore (see `paralens::datastore`):
+//!   `.paralens_data/` by default (`PARALENS_DATA_DIR` to override) stores every HyperSync
+//!   stream chunk and Chainnodes JSON-RPC / trace response. Re-runs skip network when data
+//!   is already on disk (`--refresh` / `--refresh-txns` bypass HyperSync / Chainnodes reads).
 //!
 //! Environment:
 //!   ENVIO_API_TOKEN (required)
-//!   CHAINNODES_RPC_URL or similar (see paralens ChainnodesProvider)
+//!   CHAINNODES_API_KEY or TRACE_RPC_URL (Chainnodes)
 //!   HYPERSYNC_URL (optional)
+//!   PARALENS_DATA_DIR (optional)
 
 #[path = "fetch_wallet/classify_tui.rs"]
 mod classify_tui;
@@ -20,152 +22,42 @@ mod classify_tui;
 mod query;
 
 use std::collections::BTreeMap;
-use std::fs;
-use std::future::Future;
 use std::io::{self, IsTerminal, Write};
-use std::path::{Path, PathBuf};
-use std::str::FromStr;
-use std::time::{Duration, Instant};
+use std::sync::Arc;
+use std::time::Instant;
 
-use alloy_primitives::{Address, B256, U256};
+use alloy_primitives::B256;
 use anyhow::Context;
-use async_trait::async_trait;
 use classify_tui::run_classification;
 use comfy_table::modifiers::UTF8_ROUND_CORNERS;
 use comfy_table::presets::UTF8_FULL;
 use comfy_table::{Cell, CellAlignment, ContentArrangement, Table};
 use hypersync_client::{Client, StreamConfig};
+use paralens::datastore::{
+    dedupe_wallet_transactions, wallet_txs_from_stored_chunk, HyperSyncWalletManifest, DataStore,
+    StoredHyperSyncChunk, DEFAULT_DATA_DIR, SCHEMA_VERSION,
+};
 use paralens::l1_evidence::{Evidence, EvidenceTx};
 use paralens::l2_ledger::build_tvfg;
 use paralens::l3_structure::build_l3_structure;
 use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions, L4Meaning};
 use paralens::l5_composition::{compose_intents, Intent, IntentKind};
 use paralens::process_transaction_full;
-use paralens::reconstruction::attribution::CallType;
-use paralens::reconstruction::boundary::{RawLog, RawTrace, RawTransaction};
 use paralens::reconstruction::ingestion::{ChainId, ChainProvider, ChainnodesProvider};
-use paralens::reconstruction::trace_rpc::{
-    NormalizedCallFrame, NormalizedCallFrameLog, ProviderId,
-};
-use paralens::reconstruction::{ExecutionOutcome, ReconstructionError};
+use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
+use paralens::reconstruction::ExecutionOutcome;
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl};
 use query::{
-    dedupe_wallet_transactions, hypersync_chunk_stats, take_recent,
-    unique_wallet_transaction_count, wallet_index_query, wallet_transactions_from_response,
-    WalletTxRef,
+    hypersync_chunk_stats, take_recent, unique_wallet_transaction_count, wallet_index_query,
+    wallet_transactions_from_response, WalletTxRef,
 };
-use serde::{Deserialize, Serialize};
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const DEFAULT_LIMIT: usize = 1000;
-const CACHE_DIR: &str = ".cache";
-const PROGRESS_TICK_SECS: u64 = 10;
 
 fn progress(message: impl AsRef<str>) {
     eprintln!("fetch_wallet: {}", message.as_ref());
     let _ = io::stderr().flush();
-}
-
-async fn progress_while<T, E, F>(label: impl AsRef<str>, future: F) -> Result<T, E>
-where
-    F: Future<Output = Result<T, E>>,
-{
-    let label = label.as_ref().to_string();
-    let started = Instant::now();
-    progress(format!("{label} …"));
-    tokio::pin!(future);
-    loop {
-        tokio::select! {
-            result = &mut future => {
-                match &result {
-                    Ok(_) => progress(format!("{label} done in {} ms", started.elapsed().as_millis())),
-                    Err(_) => progress(format!("{label} failed after {} ms", started.elapsed().as_millis())),
-                }
-                return result;
-            }
-            () = tokio::time::sleep(Duration::from_secs(PROGRESS_TICK_SECS)) => {
-                progress(format!("{label} still running ({} ms elapsed)", started.elapsed().as_millis()));
-            }
-        }
-    }
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct WalletCacheFile {
-    address: String,
-    transactions: Vec<WalletTxRef>,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct TxnCacheFile {
-    raw: CachedRawTx,
-    trace: CachedTraceFrame,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct CachedRawTx {
-    hash: String,
-    block_number: u64,
-    tx_index: u32,
-    from: String,
-    to: Option<String>,
-    value: String,
-    gas_used: String,
-    effective_gas_price: String,
-    base_fee: Option<String>,
-    miner: Option<String>,
-    status: u8,
-    logs: Vec<CachedRawLog>,
-    traces: Vec<CachedRawTrace>,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct CachedRawLog {
-    address: String,
-    topics: Vec<String>,
-    data: String,
-    log_index: u32,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct CachedRawTrace {
-    frame_index: u32,
-    from: String,
-    to: Option<String>,
-    value: String,
-    trace_address: Vec<u32>,
-    error: Option<String>,
-    trace_type: Option<String>,
-    call_type: Option<String>,
-    created_address: Option<String>,
-    author: Option<String>,
-    reward_type: Option<String>,
-    refund_address: Option<String>,
-    balance: Option<String>,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct CachedTraceFrame {
-    call_type: String,
-    from: String,
-    to: Option<String>,
-    value: String,
-    sighash: Option<String>,
-    gas: String,
-    gas_used: String,
-    error: Option<String>,
-    revert_reason: Option<String>,
-    calls: Vec<CachedTraceFrame>,
-    logs: Vec<CachedTraceFrameLog>,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct CachedTraceFrameLog {
-    address: String,
-    topics: Vec<String>,
-    data: String,
-    index: u32,
-    position: u32,
 }
 
 struct Cli {
@@ -203,7 +95,7 @@ Options:
 Wallet list uses a lightweight HyperSync stream (newest-first) with per-chunk progress.
 Classification uses a live Ratatui TUI (newest first): p pause, s save & stop, q quit.
 
-Environment: ENVIO_API_TOKEN, HYPERSYNC_URL, Chainnodes RPC env (see paralens)
+Environment: ENVIO_API_TOKEN, HYPERSYNC_URL, Chainnodes RPC env, PARALENS_DATA_DIR
 "
     );
 }
@@ -334,57 +226,76 @@ fn looks_like_raw_address(s: &str) -> bool {
     s.len() == 40 && s.chars().all(|c| c.is_ascii_hexdigit())
 }
 
-fn wallet_cache_path(address: &str) -> PathBuf {
-    Path::new(CACHE_DIR)
-        .join("wallets")
-        .join(format!("{address}.json"))
-}
+fn load_wallet_index_from_store(
+    store: &DataStore,
+    query_id: &str,
+    limit: usize,
+) -> anyhow::Result<Option<Vec<WalletTxRef>>> {
+    if let Some(txs) = store
+        .load_hypersync_wallet_result(query_id)
+        .context("load hypersync wallet result")?
+    {
+        progress(format!(
+            "HyperSync datastore hit (result.json) query_id={query_id} txs={}",
+            txs.len()
+        ));
+        return Ok(Some(txs));
+    }
 
-fn txn_cache_path(hash: &str) -> PathBuf {
-    let name = hash.trim_start_matches("0x").to_lowercase();
-    Path::new(CACHE_DIR)
-        .join("txns")
-        .join(format!("{name}.json"))
-}
-
-fn load_wallet_cache(path: &Path) -> anyhow::Result<Option<WalletCacheFile>> {
-    if !path.exists() {
+    let manifest = store
+        .load_hypersync_wallet_manifest(query_id)
+        .context("load hypersync manifest")?;
+    let Some(manifest) = manifest else {
+        return Ok(None);
+    };
+    if !manifest.completed {
         return Ok(None);
     }
-    let bytes = fs::read(path).with_context(|| format!("read {}", path.display()))?;
-    Ok(Some(serde_json::from_slice(&bytes)?))
-}
 
-fn save_wallet_cache(path: &Path, cache: &WalletCacheFile) -> anyhow::Result<()> {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    fs::write(path, serde_json::to_vec_pretty(cache)?)?;
-    Ok(())
-}
-
-fn load_txn_cache(path: &Path) -> anyhow::Result<Option<TxnCacheFile>> {
-    if !path.exists() {
+    let indices = store
+        .list_hypersync_chunk_indices(query_id)
+        .context("list hypersync chunks")?;
+    if indices.is_empty() {
         return Ok(None);
     }
-    let bytes = fs::read(path).with_context(|| format!("read {}", path.display()))?;
-    Ok(Some(serde_json::from_slice(&bytes)?))
-}
 
-fn save_txn_cache(path: &Path, cache: &TxnCacheFile) -> anyhow::Result<()> {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
+    progress(format!(
+        "HyperSync datastore hit ({} chunks) query_id={query_id}",
+        indices.len()
+    ));
+    let mut accumulated = Vec::new();
+    for idx in indices {
+        let Some(chunk) = store
+            .load_hypersync_chunk(query_id, idx)
+            .context("load hypersync chunk")?
+        else {
+            continue;
+        };
+        accumulated.extend(wallet_txs_from_stored_chunk(&chunk));
     }
-    fs::write(path, serde_json::to_vec_pretty(cache)?)?;
-    Ok(())
+    let mut transactions = dedupe_wallet_transactions(accumulated);
+    if transactions.len() > limit {
+        transactions.truncate(limit);
+    }
+    store
+        .store_hypersync_wallet_result(query_id, &transactions)
+        .context("write hypersync wallet result")?;
+    Ok(Some(transactions))
 }
 
 async fn fetch_wallet_transactions(
+    store: Arc<DataStore>,
     address: &str,
     from_block: u64,
     to_block_excl: Option<u64>,
     limit: usize,
 ) -> anyhow::Result<Vec<WalletTxRef>> {
+    let reverse = true;
+    let query_id = store.hypersync_wallet_query_id(address, from_block, to_block_excl, reverse);
+    if let Some(txs) = load_wallet_index_from_store(store.as_ref(), &query_id, limit)? {
+        return Ok(txs);
+    }
+
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
     })?;
@@ -424,6 +335,11 @@ async fn fetch_wallet_transactions(
         total_logs += stats.logs;
         total_traces += stats.traces;
 
+        let stored = StoredHyperSyncChunk::from(&chunk);
+        store
+            .store_hypersync_chunk(&query_id, chunk_idx, &stored)
+            .context("store hypersync chunk")?;
+
         let chunk_txs = wallet_transactions_from_response(&chunk);
         let chunk_unique = chunk_txs.len();
         accumulated.extend(chunk_txs);
@@ -458,148 +374,27 @@ async fn fetch_wallet_transactions(
         transactions.len(),
         started.elapsed().as_millis()
     ));
+
+    store
+        .store_hypersync_wallet_result(&query_id, &transactions)
+        .context("store hypersync wallet result")?;
+    let manifest = HyperSyncWalletManifest {
+        schema_version: SCHEMA_VERSION,
+        kind: "wallet_index".to_string(),
+        address: address.to_string(),
+        from_block,
+        to_block_excl,
+        reverse,
+        endpoint_id: store.hypersync_endpoint_id().to_string(),
+        chunk_count: chunk_idx,
+        completed: true,
+        limit,
+    };
+    store
+        .store_hypersync_wallet_manifest(&query_id, &manifest)
+        .context("store hypersync manifest")?;
+
     Ok(transactions)
-}
-
-struct FileCachedProvider {
-    inner: ChainnodesProvider,
-    refresh_txns: bool,
-    quiet: bool,
-    /// In-memory trace roots loaded from disk for the current tx.
-    trace_by_hash: std::sync::Mutex<BTreeMap<B256, NormalizedCallFrame>>,
-}
-
-impl FileCachedProvider {
-    fn new(inner: ChainnodesProvider, refresh_txns: bool, quiet: bool) -> Self {
-        Self {
-            inner,
-            refresh_txns,
-            quiet,
-            trace_by_hash: std::sync::Mutex::new(BTreeMap::new()),
-        }
-    }
-
-    fn log(&self, message: impl AsRef<str>) {
-        if !self.quiet {
-            progress(message);
-        }
-    }
-
-    fn cache_path_for(&self, tx_hash: B256) -> PathBuf {
-        txn_cache_path(&format!("{tx_hash:#x}"))
-    }
-
-    fn load_from_disk(
-        &self,
-        tx_hash: B256,
-    ) -> anyhow::Result<Option<(RawTransaction, NormalizedCallFrame)>> {
-        let path = self.cache_path_for(tx_hash);
-        let Some(file) = load_txn_cache(&path)? else {
-            return Ok(None);
-        };
-        let raw = cached_raw_to_raw(&file.raw)?;
-        let trace = cached_trace_to_normalized(&file.trace)?;
-        Ok(Some((raw, trace)))
-    }
-
-    fn save_to_disk(
-        &self,
-        raw: &RawTransaction,
-        trace: &NormalizedCallFrame,
-    ) -> anyhow::Result<()> {
-        let path = self.cache_path_for(raw.hash);
-        let file = TxnCacheFile {
-            raw: raw_to_cached(raw)?,
-            trace: normalized_to_cached(trace)?,
-        };
-        save_txn_cache(&path, &file)
-    }
-}
-
-#[async_trait]
-impl ChainProvider for FileCachedProvider {
-    fn chain_id(&self) -> ChainId {
-        self.inner.chain_id()
-    }
-
-    fn provider_id(&self) -> ProviderId {
-        self.inner.provider_id()
-    }
-
-    async fn fetch_transaction(
-        &self,
-        tx_hash: B256,
-    ) -> Result<RawTransaction, ReconstructionError> {
-        if !self.refresh_txns {
-            match self.load_from_disk(tx_hash) {
-                Ok(Some((raw, trace))) => {
-                    self.log(format!("tx {tx_hash:#x}: cache hit"));
-                    self.trace_by_hash
-                        .lock()
-                        .expect("trace cache lock")
-                        .insert(tx_hash, trace);
-                    return Ok(raw);
-                }
-                Ok(None) => self.log(format!("tx {tx_hash:#x}: cache miss")),
-                Err(err) => self.log(format!("tx {tx_hash:#x}: cache read failed: {err:#}")),
-            }
-        } else {
-            self.log(format!(
-                "tx {tx_hash:#x}: refresh-txns enabled, bypassing cache"
-            ));
-        }
-
-        let raw = if self.quiet {
-            self.inner.fetch_transaction(tx_hash).await?
-        } else {
-            progress_while(
-                format!("tx {tx_hash:#x}: fetch transaction"),
-                self.inner.fetch_transaction(tx_hash),
-            )
-            .await?
-        };
-        let trace = if self.quiet {
-            self.inner.fetch_trace(tx_hash).await?
-        } else {
-            progress_while(
-                format!("tx {tx_hash:#x}: fetch trace"),
-                self.inner.fetch_trace(tx_hash),
-            )
-            .await?
-        };
-        self.trace_by_hash
-            .lock()
-            .expect("trace cache lock")
-            .insert(tx_hash, trace.clone());
-        if let Err(err) = self.save_to_disk(&raw, &trace) {
-            self.log(format!("warning: failed to cache {tx_hash:#x}: {err:#}"));
-        } else {
-            self.log(format!("tx {tx_hash:#x}: cached transaction + trace"));
-        }
-        Ok(raw)
-    }
-
-    async fn fetch_trace(&self, tx_hash: B256) -> Result<NormalizedCallFrame, ReconstructionError> {
-        if let Some(trace) = self
-            .trace_by_hash
-            .lock()
-            .expect("trace cache lock")
-            .get(&tx_hash)
-            .cloned()
-        {
-            self.log(format!("tx {tx_hash:#x}: trace memory-cache hit"));
-            return Ok(trace);
-        }
-        if self.quiet {
-            self.inner.fetch_trace(tx_hash).await
-        } else {
-            progress_while(
-                format!("tx {tx_hash:#x}: fetch trace fallback"),
-                self.inner.fetch_trace(tx_hash),
-            )
-            .await
-        }
-    }
 }
 
 fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
@@ -618,8 +413,8 @@ pub(crate) struct ClassifyOutcome {
     unclassified: bool,
 }
 
-pub(crate) async fn classify_transaction(
-    provider: &FileCachedProvider,
+pub(crate) async fn classify_transaction<P: ChainProvider>(
+    provider: &P,
     registry: &RegistryResolverImpl,
     tx_hash: B256,
     chain_id: ChainId,
@@ -634,8 +429,8 @@ pub(crate) async fn classify_transaction(
     }
 }
 
-async fn classify_transaction_inner(
-    provider: &FileCachedProvider,
+async fn classify_transaction_inner<P: ChainProvider>(
+    provider: &P,
     registry: &RegistryResolverImpl,
     tx_hash: B256,
     chain_id: ChainId,
@@ -776,258 +571,6 @@ pub(crate) fn print_summary_table(
     eprintln!("classified: {classified}  unclassified: {unclassified}  elapsed: {elapsed_ms} ms");
 }
 
-fn hex_bytes(data: &[u8]) -> String {
-    format!("0x{}", hex::encode(data))
-}
-
-fn parse_hex_bytes(value: &str) -> anyhow::Result<Vec<u8>> {
-    let raw = value.trim().strip_prefix("0x").unwrap_or(value);
-    hex::decode(raw).context("hex decode")
-}
-
-fn parse_address(value: &str) -> anyhow::Result<Address> {
-    value.parse().context("address parse")
-}
-
-fn parse_b256(value: &str) -> anyhow::Result<B256> {
-    B256::from_str(value).context("b256 parse")
-}
-
-fn u256_hex(v: U256) -> String {
-    format!("{v:#x}")
-}
-
-fn parse_u256(value: &str) -> anyhow::Result<U256> {
-    let normalized = value.trim();
-    if let Ok(v) = U256::from_str(normalized) {
-        return Ok(v);
-    }
-    let bytes = parse_hex_bytes(normalized)?;
-    Ok(U256::from_be_slice(if bytes.len() > 32 {
-        &bytes[bytes.len() - 32..]
-    } else {
-        &bytes
-    }))
-}
-
-fn call_type_to_str(ct: CallType) -> &'static str {
-    match ct {
-        CallType::Call => "Call",
-        CallType::StaticCall => "StaticCall",
-        CallType::DelegateCall => "DelegateCall",
-        CallType::CallCode => "CallCode",
-        CallType::Create => "Create",
-        CallType::Create2 => "Create2",
-        CallType::SelfDestruct => "SelfDestruct",
-        CallType::TopLevel => "TopLevel",
-    }
-}
-
-fn call_type_from_str(s: &str) -> anyhow::Result<CallType> {
-    Ok(match s {
-        "Call" => CallType::Call,
-        "StaticCall" => CallType::StaticCall,
-        "DelegateCall" => CallType::DelegateCall,
-        "CallCode" => CallType::CallCode,
-        "Create" => CallType::Create,
-        "Create2" => CallType::Create2,
-        "SelfDestruct" => CallType::SelfDestruct,
-        "TopLevel" => CallType::TopLevel,
-        other => anyhow::bail!("unknown call type {other}"),
-    })
-}
-
-fn raw_to_cached(raw: &RawTransaction) -> anyhow::Result<CachedRawTx> {
-    Ok(CachedRawTx {
-        hash: format!("{:#x}", raw.hash),
-        block_number: raw.block_number,
-        tx_index: raw.tx_index,
-        from: format!("{:#x}", raw.from),
-        to: raw.to.map(|a| format!("{:#x}", a)),
-        value: u256_hex(raw.value),
-        gas_used: u256_hex(raw.gas_used),
-        effective_gas_price: u256_hex(raw.effective_gas_price),
-        base_fee: raw.base_fee.map(u256_hex),
-        miner: raw.miner.map(|a| format!("{:#x}", a)),
-        status: raw.status,
-        logs: raw
-            .logs
-            .iter()
-            .map(|log| {
-                Ok(CachedRawLog {
-                    address: format!("{:#x}", log.address),
-                    topics: log.topics.iter().map(|t| hex_bytes(t)).collect(),
-                    data: hex_bytes(&log.data),
-                    log_index: log.log_index,
-                })
-            })
-            .collect::<anyhow::Result<_>>()?,
-        traces: raw
-            .traces
-            .iter()
-            .map(|t| {
-                Ok(CachedRawTrace {
-                    frame_index: t.frame_index,
-                    from: format!("{:#x}", t.from),
-                    to: t.to.map(|a| format!("{:#x}", a)),
-                    value: u256_hex(t.value),
-                    trace_address: t.trace_address.clone(),
-                    error: t.error.clone(),
-                    trace_type: t.trace_type.clone(),
-                    call_type: t.call_type.clone(),
-                    created_address: t.created_address.map(|a| format!("{:#x}", a)),
-                    author: t.author.map(|a| format!("{:#x}", a)),
-                    reward_type: t.reward_type.clone(),
-                    refund_address: t.refund_address.map(|a| format!("{:#x}", a)),
-                    balance: t.balance.map(u256_hex),
-                })
-            })
-            .collect::<anyhow::Result<_>>()?,
-    })
-}
-
-fn cached_raw_to_raw(c: &CachedRawTx) -> anyhow::Result<RawTransaction> {
-    Ok(RawTransaction {
-        hash: parse_b256(&c.hash)?,
-        block_number: c.block_number,
-        tx_index: c.tx_index,
-        from: parse_address(&c.from)?,
-        to: c.to.as_deref().map(parse_address).transpose()?,
-        value: parse_u256(&c.value)?,
-        gas_used: parse_u256(&c.gas_used)?,
-        effective_gas_price: parse_u256(&c.effective_gas_price)?,
-        base_fee: c.base_fee.as_deref().map(parse_u256).transpose()?,
-        miner: c.miner.as_deref().map(parse_address).transpose()?,
-        status: c.status,
-        logs: c
-            .logs
-            .iter()
-            .map(|log| {
-                Ok(RawLog {
-                    address: parse_address(&log.address)?,
-                    topics: log
-                        .topics
-                        .iter()
-                        .map(|t| {
-                            let bytes = parse_hex_bytes(t)?;
-                            if bytes.len() != 32 {
-                                anyhow::bail!("expected 32-byte topic");
-                            }
-                            let mut arr = [0u8; 32];
-                            arr.copy_from_slice(&bytes);
-                            Ok(arr)
-                        })
-                        .collect::<anyhow::Result<_>>()?,
-                    data: parse_hex_bytes(&log.data)?,
-                    log_index: log.log_index,
-                })
-            })
-            .collect::<anyhow::Result<_>>()?,
-        traces: c
-            .traces
-            .iter()
-            .map(|t| {
-                Ok(RawTrace {
-                    frame_index: t.frame_index,
-                    from: parse_address(&t.from)?,
-                    to: t.to.as_deref().map(parse_address).transpose()?,
-                    value: parse_u256(&t.value)?,
-                    trace_address: t.trace_address.clone(),
-                    error: t.error.clone(),
-                    trace_type: t.trace_type.clone(),
-                    call_type: t.call_type.clone(),
-                    created_address: t
-                        .created_address
-                        .as_deref()
-                        .map(parse_address)
-                        .transpose()?,
-                    author: t.author.as_deref().map(parse_address).transpose()?,
-                    reward_type: t.reward_type.clone(),
-                    refund_address: t.refund_address.as_deref().map(parse_address).transpose()?,
-                    balance: t.balance.as_deref().map(parse_u256).transpose()?,
-                })
-            })
-            .collect::<anyhow::Result<_>>()?,
-    })
-}
-
-fn normalized_to_cached(frame: &NormalizedCallFrame) -> anyhow::Result<CachedTraceFrame> {
-    Ok(CachedTraceFrame {
-        call_type: call_type_to_str(frame.call_type).to_string(),
-        from: format!("{:#x}", frame.from),
-        to: frame.to.map(|a| format!("{:#x}", a)),
-        value: u256_hex(frame.value),
-        sighash: frame.sighash.map(|s| hex_bytes(&s)),
-        gas: u256_hex(frame.gas),
-        gas_used: u256_hex(frame.gas_used),
-        error: frame.error.clone(),
-        revert_reason: frame.revert_reason.clone(),
-        calls: frame
-            .calls
-            .iter()
-            .map(normalized_to_cached)
-            .collect::<anyhow::Result<_>>()?,
-        logs: frame
-            .logs
-            .iter()
-            .map(|log| {
-                Ok(CachedTraceFrameLog {
-                    address: format!("{:#x}", log.address),
-                    topics: log.topics.iter().map(|t| format!("{t:#x}")).collect(),
-                    data: hex_bytes(&log.data),
-                    index: log.index,
-                    position: log.position,
-                })
-            })
-            .collect::<anyhow::Result<_>>()?,
-    })
-}
-
-fn cached_trace_to_normalized(c: &CachedTraceFrame) -> anyhow::Result<NormalizedCallFrame> {
-    Ok(NormalizedCallFrame {
-        call_type: call_type_from_str(&c.call_type)?,
-        from: parse_address(&c.from)?,
-        to: c.to.as_deref().map(parse_address).transpose()?,
-        value: parse_u256(&c.value)?,
-        sighash: match c.sighash.as_deref() {
-            None => None,
-            Some(s) => {
-                let bytes = parse_hex_bytes(s)?;
-                let arr: [u8; 4] = bytes
-                    .try_into()
-                    .map_err(|_| anyhow::anyhow!("invalid sighash length"))?;
-                Some(arr)
-            }
-        },
-        gas: parse_u256(&c.gas)?,
-        gas_used: parse_u256(&c.gas_used)?,
-        error: c.error.clone(),
-        revert_reason: c.revert_reason.clone(),
-        calls: c
-            .calls
-            .iter()
-            .map(cached_trace_to_normalized)
-            .collect::<anyhow::Result<_>>()?,
-        logs: c
-            .logs
-            .iter()
-            .map(|log| {
-                Ok(NormalizedCallFrameLog {
-                    address: parse_address(&log.address)?,
-                    topics: log
-                        .topics
-                        .iter()
-                        .map(|t| parse_b256(t))
-                        .collect::<anyhow::Result<_>>()?,
-                    data: parse_hex_bytes(&log.data)?,
-                    index: log.index,
-                    position: log.position,
-                })
-            })
-            .collect::<anyhow::Result<_>>()?,
-    })
-}
-
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let _ = dotenvy::dotenv();
@@ -1047,50 +590,38 @@ async fn main() -> anyhow::Result<()> {
         cli.refresh_txns
     ));
 
-    let wallet_cache_path = wallet_cache_path(&cli.address);
-    let transactions = if cli.refresh_wallet {
-        progress("wallet cache bypassed by --refresh");
-        None
-    } else {
-        progress(format!(
-            "checking wallet cache {}",
-            wallet_cache_path.display()
-        ));
-        load_wallet_cache(&wallet_cache_path)?
-            .filter(|c| c.address == cli.address)
-            .map(|c| c.transactions)
-    };
+    let chain_id = ChainId::Ethereum;
+    let hypersync_url =
+        std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    let chainnodes_url = trace_rpc_url_from_env()
+        .ok_or_else(|| anyhow::anyhow!("CHAINNODES_API_KEY or TRACE_RPC_URL required"))?;
 
-    let transactions = match transactions {
-        Some(txs) => {
-            eprintln!(
-                "fetch_wallet: loaded {} txs from cache {}",
-                txs.len(),
-                wallet_cache_path.display()
-            );
-            txs
-        }
-        None => {
-            let txs = fetch_wallet_transactions(
-                &cli.address,
-                cli.from_block,
-                cli.to_block_excl,
-                cli.limit,
-            )
-            .await?;
-            let cache = WalletCacheFile {
-                address: cli.address.clone(),
-                transactions: txs.clone(),
-            };
-            save_wallet_cache(&wallet_cache_path, &cache)?;
-            eprintln!(
-                "fetch_wallet: cached {} txs at {}",
-                txs.len(),
-                wallet_cache_path.display()
-            );
-            txs
-        }
-    };
+    let store = DataStore::from_env(
+        chain_id,
+        &chainnodes_url,
+        &hypersync_url,
+        cli.refresh_txns,
+        cli.refresh_wallet,
+    )
+    .context("open paralens datastore")?;
+    progress(format!(
+        "datastore root={} (default {DEFAULT_DATA_DIR}, override PARALENS_DATA_DIR)",
+        store.root().display()
+    ));
+
+    let transactions = fetch_wallet_transactions(
+        store.clone(),
+        &cli.address,
+        cli.from_block,
+        cli.to_block_excl,
+        cli.limit,
+    )
+    .await?;
+    eprintln!(
+        "fetch_wallet: wallet index ready ({} txs, persisted under {})",
+        transactions.len(),
+        store.root().display()
+    );
 
     let to_classify = take_recent(transactions, cli.limit);
     eprintln!(
@@ -1099,11 +630,9 @@ async fn main() -> anyhow::Result<()> {
         cli.limit
     );
 
-    let chain_id = ChainId::Ethereum;
-    progress("initializing Chainnodes provider");
-    let inner = ChainnodesProvider::from_env(chain_id)
+    progress("initializing Chainnodes provider (RPC/trace reads use datastore)");
+    let provider = ChainnodesProvider::from_env_with_store(chain_id, Some(store))
         .map_err(|e| anyhow::anyhow!("Chainnodes provider: {e}"))?;
-    let provider = FileCachedProvider::new(inner, cli.refresh_txns, true);
     progress("loading semantic registry");
     let registry = load_default_registry()?;
     progress(format!(
