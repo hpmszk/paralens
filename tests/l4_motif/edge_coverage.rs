@@ -40,6 +40,7 @@ fn envelope_shared_claim_wins_over_exclusive_coverage() {
         &l3.primitives,
         &l3.non_value_events,
         &[],
+        &[],
         &NoopResolver,
         1,
         100,
