@@ -27,6 +27,7 @@ fn empty_registry_resolver() -> RegistryResolverImpl {
         contracts: Vec::new(),
         events: Vec::new(),
         selectors: Vec::new(),
+        capabilities: Vec::new(),
         asset_relations: Vec::new(),
         factories: Vec::new(),
         bridges: Vec::new(),
