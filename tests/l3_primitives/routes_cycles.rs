@@ -30,6 +30,9 @@ fn test_l3_prim_010_uniswap_v3_style_two_hop_multi_hop_route() {
     assert_eq!(legs.len(), 2);
     assert!(legs.iter().all(|leg| leg.lanes.len() == 2));
     assert_ordered_edges_sorted(&tvfg, &legs);
+    let routes = primitives_of_kind(&l3, StructuralPrimitiveKind::TransactionRoute);
+    assert_eq!(routes.len(), 1);
+    assert_eq!(routes[0].ordered_edges, vec![0, 1, 2, 3]);
 }
 
 #[test]

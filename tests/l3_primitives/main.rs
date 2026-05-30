@@ -4,4 +4,5 @@ mod common;
 mod cross_scope_merge;
 mod flash;
 mod routes_cycles;
+mod triangular_arb;
 mod v3_callback_repayment;
