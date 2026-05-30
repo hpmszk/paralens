@@ -69,3 +69,13 @@ fn resolves_asset_relations() {
     assert_eq!(evidence[0].matched_on, RegistryMatchKind::AssetRelation);
     assert_eq!(evidence[0].confidence, RegistryConfidence::High);
 }
+
+#[test]
+fn resolves_pool_composition_from_factory_event() {
+    let resolver = RegistryResolverImpl::new(sample_snapshot());
+    let evidence = resolver.resolve_pool_composition_event(1, &log(addr(0xf1), b256(0xaa)), 50);
+
+    assert_eq!(evidence.len(), 1);
+    assert_eq!(evidence[0].matched_on, RegistryMatchKind::PoolComposition);
+    assert_eq!(evidence[0].confidence, RegistryConfidence::High);
+}
