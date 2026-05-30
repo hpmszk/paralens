@@ -696,7 +696,7 @@ events:
     source_url: "https://curve.readthedocs.io/ref-addresses.html"
 
   - topic0: "0x40d0efd1a53d60ecbf40971b9daf7dc90178c3aadc7aab1765632738fa8b8f01"
-    signature: "Collect(address indexed tokenId, address recipient, uint256 amount0, uint256 amount1)"
+    signature: "Collect(uint256,address,uint256,uint256)"
     protocol: "uniswap_v3"
     action: "Collect"
     semantic: "RemoveLiquidity"
@@ -1212,6 +1212,24 @@ selectors:
     source: "Authoritative"
     confidence: "Low"
     source_url: "https://aave.com/help/aave-101/accessing-aave"
+
+  # Callback settlement
+  - selector: "0xfa461e33"
+    signature: "uniswapV3SwapCallback(int256,int256,bytes)"
+    protocol: "uniswap_v3"
+    action: "SwapCallback"
+    semantic: "CallbackSettlement"
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/core/interfaces/callback/IUniswapV3SwapCallback"
+  - selector: "0xd3487997"
+    signature: "uniswapV3MintCallback(uint256,uint256,bytes)"
+    protocol: "uniswap_v3"
+    action: "MintCallback"
+    semantic: "CallbackSettlement"
+    source: "Authoritative"
+    confidence: "Low"
+    source_url: "https://docs.uniswap.org/contracts/v3/reference/core/interfaces/callback/IUniswapV3MintCallback"
   - selector: "0xf2b9fdb8"
     signature: "supply(address,uint256)"
     protocol: "compound_v3"
@@ -1313,6 +1331,17 @@ selectors:
     source: "Authoritative"
     confidence: "Low"
     source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
+
+capabilities:
+  - protocol: "uniswap_v3"
+    provides: ["Swap", "FlashBorrow", "Callback", "PoolComposition"]
+    callback_selectors:
+      - "uniswapV3SwapCallback(int256,int256,bytes)"
+      - "uniswapV3MintCallback(uint256,uint256,bytes)"
+    invariant_semantics: ["PoolConservation", "BorrowRepaySameAsset", "RepayGreaterThanOrEqualBorrow"]
+  - protocol: "aave_v3"
+    provides: ["FlashBorrow", "PoolComposition"]
+    invariant_semantics: ["BorrowRepaySameAsset", "RepayGreaterThanOrEqualBorrow"]
 
 asset_relations:
   - asset: "native:1"
