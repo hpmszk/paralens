@@ -45,13 +45,14 @@ pub fn compose_primary_intent(
         .or_else(|| rule_simple_transfer(&ctx))
         .or_else(|| rule_swap_with_transfers(&ctx))
         .or_else(|| rule_swap(&ctx))
-        .or_else(|| rule_aggregated_swap_with_transfers(&ctx))
-        .or_else(|| rule_aggregated_swap(&ctx))
         .or_else(|| rule_exchange_route(&ctx))
         .or_else(|| rule_structural_exchange_only(&ctx))
         .or_else(|| rule_arbitrage(&ctx))
+        .or_else(|| rule_arbitrage_from_convergence_or_cycle(&ctx))
         .or_else(|| rule_arbitrage_from_cycle_and_route(&ctx))
         .or_else(|| rule_aggregated_swap_or_arbitrage(&ctx))
+        .or_else(|| rule_aggregated_swap_with_transfers(&ctx))
+        .or_else(|| rule_aggregated_swap(&ctx))
         .or_else(|| rule_cyclic_exchange(&ctx))
         .or_else(|| rule_liquidation_with_swap(&ctx))
         .or_else(|| rule_leveraged_position_open(&ctx))
@@ -412,7 +413,6 @@ fn rule_aggregated_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         MotifKind::ProtocolMultiHopExchange,
         MotifKind::StructuralSplitExchange,
         MotifKind::StructuralMultiHopExchange,
-        MotifKind::CrossPoolPriceConvergence,
     ] {
         let motifs = ctx.motifs_of_kind(kind);
         if motifs.len() == 1 && ctx.value_motifs().len() == 1 {
@@ -493,7 +493,6 @@ fn rule_structural_exchange_only(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 
 fn rule_aggregated_swap_or_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let route = [
-        MotifKind::CrossPoolPriceConvergence,
         MotifKind::ProtocolMultiHopExchange,
         MotifKind::StructuralMultiHopExchange,
         MotifKind::ProtocolSplitSwap,
@@ -510,6 +509,23 @@ fn rule_aggregated_swap_or_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         .filter(|motif| motif.id != route.id)
         .collect();
     Some(ctx.build_intent(IntentKind::AggregatedSwap, primary, secondary, None))
+}
+
+fn rule_arbitrage_from_convergence_or_cycle(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let convergence = ctx
+        .motifs_of_kind(MotifKind::CrossPoolPriceConvergence)
+        .into_iter()
+        .next()?;
+
+    let primary = vec![convergence];
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
+    let secondary: Vec<_> = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| !primary_ids.contains(&motif.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::Arbitrage, primary, secondary, None))
 }
 
 fn rule_arbitrage_from_cycle_and_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
@@ -529,6 +545,7 @@ fn rule_arbitrage_from_cycle_and_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     ] {
         primary.extend(ctx.motifs_of_kind(kind));
     }
+    dbg!(&primary);
     if primary.is_empty() {
         return None;
     }

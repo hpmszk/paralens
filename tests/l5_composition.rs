@@ -472,6 +472,48 @@ fn cycle_plus_route_composes_arbitrage() {
 }
 
 #[test]
+fn cross_pool_convergence_only_composes_arbitrage() {
+    let actor = addr(0xa5);
+    let l4 = l4(vec![motif(
+        0,
+        MotifKind::CrossPoolPriceConvergence,
+        MotifStatus::StructurallyClosed,
+        Some(actor),
+    )]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::Arbitrage);
+    assert_eq!(intent.primary_motifs, vec![0]);
+    assert!(intent.secondary_motifs.is_empty());
+}
+
+#[test]
+fn cross_pool_convergence_with_unwrap_composes_arbitrage() {
+    let actor = addr(0xa6);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::CrossPoolPriceConvergence,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::IdentityUnwrap,
+            MotifStatus::Proven,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::Arbitrage);
+    assert_eq!(intent.primary_motifs, vec![0]);
+    assert_eq!(intent.secondary_motifs, vec![1]);
+}
+
+#[test]
 fn route_without_cycle_stays_aggregated_swap() {
     let actor = addr(0xa4);
     let l4 = l4(vec![
