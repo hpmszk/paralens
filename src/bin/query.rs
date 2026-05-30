@@ -54,23 +54,6 @@ pub fn hypersync_chunk_stats(response: &hypersync_client::QueryResponse) -> Hype
     }
 }
 
-/// Number of unique transaction hashes in a flat wallet ref list.
-pub fn unique_wallet_transaction_count(txs: &[WalletTxRef]) -> usize {
-    use std::collections::HashMap;
-
-    let mut best: HashMap<&str, (u64, u32)> = HashMap::new();
-    for tx in txs {
-        best.entry(tx.hash.as_str())
-            .and_modify(|existing| {
-                if (tx.block_number, tx.tx_index) > *existing {
-                    *existing = (tx.block_number, tx.tx_index);
-                }
-            })
-            .or_insert((tx.block_number, tx.tx_index));
-    }
-    best.len()
-}
-
 /// Builds a query that returns only wallet transactions and their logs/traces.
 ///
 /// Filter: transactions where `from` or `to` is in `addresses`.
@@ -242,13 +225,10 @@ pub fn traces_for_block_range_query(from_block: u64, to_block_excl: u64) -> Quer
         ])
 }
 
-/// Wallet transaction reference extracted from a HyperSync `collect` response.
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct WalletTxRef {
-    pub hash: String,
-    pub block_number: u64,
-    pub tx_index: u32,
-}
+pub use paralens::datastore::wallet_index::{
+    take_recent, unique_wallet_transaction_count, WalletTxRef,
+};
+use paralens::datastore::{StoredHyperSyncChunk, wallet_txs_from_stored_chunk};
 
 /// Extract transaction hashes from a HyperSync response (order not guaranteed).
 pub fn transaction_hashes_from_response(response: &hypersync_client::QueryResponse) -> Vec<String> {
@@ -262,64 +242,7 @@ pub fn transaction_hashes_from_response(response: &hypersync_client::QueryRespon
 pub fn wallet_transactions_from_response(
     response: &hypersync_client::QueryResponse,
 ) -> Vec<WalletTxRef> {
-    use hypersync_client::format::Hex;
-
-    let mut out = Vec::new();
-    for chunk in &response.data.transactions {
-        for tx in chunk {
-            let Some(hash) = tx.hash.as_ref() else {
-                continue;
-            };
-            let hash = hash.encode_hex();
-            let block_number = tx.block_number.map(u64::from).unwrap_or(0);
-            let tx_index = tx
-                .transaction_index
-                .map(|i| u64::from(i).min(u32::MAX as u64) as u32)
-                .unwrap_or(0);
-            out.push(WalletTxRef {
-                hash,
-                block_number,
-                tx_index,
-            });
-        }
-    }
-    out
-}
-
-/// Deduplicate by hash, keeping the entry with the highest `(block_number, tx_index)`.
-pub fn dedupe_wallet_transactions(txs: Vec<WalletTxRef>) -> Vec<WalletTxRef> {
-    use std::collections::HashMap;
-
-    let mut best: HashMap<String, WalletTxRef> = HashMap::new();
-    for tx in txs {
-        best.entry(tx.hash.clone())
-            .and_modify(|existing| {
-                if (tx.block_number, tx.tx_index) > (existing.block_number, existing.tx_index) {
-                    *existing = tx.clone();
-                }
-            })
-            .or_insert(tx);
-    }
-    let mut out: Vec<_> = best.into_values().collect();
-    sort_wallet_transactions_recent_first(&mut out);
-    out
-}
-
-/// Sort transactions newest-first by `(block_number, tx_index)`.
-pub fn sort_wallet_transactions_recent_first(txs: &mut [WalletTxRef]) {
-    txs.sort_by(|a, b| {
-        b.block_number
-            .cmp(&a.block_number)
-            .then(b.tx_index.cmp(&a.tx_index))
-            .then(a.hash.cmp(&b.hash))
-    });
-}
-
-/// Keep only the `limit` most recent transactions.
-pub fn take_recent(mut txs: Vec<WalletTxRef>, limit: usize) -> Vec<WalletTxRef> {
-    sort_wallet_transactions_recent_first(&mut txs);
-    txs.truncate(limit);
-    txs
+    wallet_txs_from_stored_chunk(&StoredHyperSyncChunk::from(response))
 }
 
 pub fn main() -> anyhow::Result<()> {
