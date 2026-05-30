@@ -10,9 +10,13 @@ use crate::l3_structure::AttributionContext;
 use crate::l4_meaning::L4Meaning;
 
 pub mod grammar;
+pub mod graph;
 pub mod intent;
 
-pub use intent::{Intent, IntentId, IntentKind, IntentProvenance, IntentStatus};
+pub use graph::compose_intent_composition;
+pub use intent::{
+    Intent, IntentComposition, IntentFragment, IntentId, IntentKind, IntentProvenance, IntentStatus,
+};
 
 /// Compose L4 motifs into deterministic transaction-level intents.
 ///
@@ -26,11 +30,8 @@ pub fn compose_intents(
     evidence: &Evidence,
     classifier_version: u32,
 ) -> Vec<Intent> {
-    vec![grammar::compose_primary_intent(
-        &l4.motifs,
-        &l4.semantic_scopes,
-        evidence,
-        attribution,
-        classifier_version,
-    )]
+    vec![
+        graph::compose_intent_composition(l4, attribution, evidence, classifier_version)
+            .projected_intent,
+    ]
 }

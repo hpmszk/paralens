@@ -32,11 +32,35 @@ pub struct Intent {
     pub provenance: IntentProvenance,
 }
 
+/// Hierarchical v2 composition that preserves multiple semantic fragments and
+/// a v1-compatible projection for existing callers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IntentComposition {
+    pub id: IntentId,
+    pub fragments: Vec<IntentFragment>,
+    pub projected_intent: Intent,
+    pub provenance: IntentProvenance,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IntentFragment {
+    pub id: IntentId,
+    pub kind: IntentKind,
+    pub status: IntentStatus,
+    pub confidence: ClaimConfidence,
+    pub primary_motifs: Vec<MotifId>,
+    pub secondary_motifs: Vec<MotifId>,
+    pub actor: Option<Address>,
+    pub scope_id: ScopeId,
+}
+
 /// Canonical top-level intent labels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum IntentKind {
     BridgeDeposit,
     // Movement-only
+    NonEconomic,
+    ContractDeployment,
     SimpleTransfer,
     BatchTransfer,
     NativeWrapOnly,
@@ -59,6 +83,8 @@ pub enum IntentKind {
     LeveragedPositionClose,
     LiquidationArbitrage,
     Arbitrage,
+    AtomicArbitrage,
+    FlashFundedArbitrage,
     // Approvals
     ApprovalOnly,
     ApprovalAndAction,
