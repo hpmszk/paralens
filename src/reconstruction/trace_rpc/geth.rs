@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use alloy_primitives::B256;
@@ -5,6 +6,7 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use serde_json::json;
 
+use crate::datastore::DataStore;
 use crate::reconstruction::trace_rpc::normalize::{normalize_call_frame, NormalizedCallFrame};
 use crate::reconstruction::trace_rpc::schema::{JsonRpcEnvelope, RpcCallFrame};
 
@@ -15,6 +17,7 @@ pub struct GethTraceClient {
     http: reqwest::Client,
     url: String,
     provider_id: ProviderId,
+    store: Option<Arc<DataStore>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -70,7 +73,13 @@ impl GethTraceClient {
             http,
             url: url.into(),
             provider_id,
+            store: None,
         })
+    }
+
+    pub fn with_store(mut self, store: Option<Arc<DataStore>>) -> Self {
+        self.store = store;
+        self
     }
 
     pub fn from_env() -> Result<Self, TraceError> {
@@ -98,15 +107,33 @@ impl GethTraceClient {
             ]
         });
 
-        let bytes = self
-            .http
-            .post(&self.url)
-            .json(&body)
-            .send()
-            .await?
-            .error_for_status()?
-            .bytes()
-            .await?;
+        let bytes = if let Some(store) = &self.store {
+            if let Ok(Some(cached)) = store.load_trace_response_bytes(tx_hash) {
+                cached
+            } else {
+                let bytes = self
+                    .http
+                    .post(&self.url)
+                    .json(&body)
+                    .send()
+                    .await?
+                    .error_for_status()?
+                    .bytes()
+                    .await?;
+                let _ = store.store_trace_exchange("chainnodes", tx_hash, &body, &bytes);
+                bytes.to_vec()
+            }
+        } else {
+            self.http
+                .post(&self.url)
+                .json(&body)
+                .send()
+                .await?
+                .error_for_status()?
+                .bytes()
+                .await?
+                .to_vec()
+        };
 
         if let Ok(err) = serde_json::from_slice::<JsonRpcErrorEnvelope>(&bytes) {
             if let Some(error) = err.error {

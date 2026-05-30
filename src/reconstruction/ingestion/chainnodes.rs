@@ -4,6 +4,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use alloy_primitives::{Address, B256, U256};
+
+use crate::datastore::DataStore;
 use async_trait::async_trait;
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
@@ -26,6 +28,7 @@ pub struct ChainnodesProvider {
     provider_id: ProviderId,
     trace: GethTraceClient,
     trace_cache: Arc<RwLock<HashMap<B256, NormalizedCallFrame>>>,
+    store: Option<Arc<DataStore>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -79,6 +82,14 @@ struct RpcBlock {
 
 impl ChainnodesProvider {
     pub fn new(url: impl Into<String>, chain_id: ChainId) -> Result<Self, ReconstructionError> {
+        Self::new_with_store(url, chain_id, None)
+    }
+
+    pub fn new_with_store(
+        url: impl Into<String>,
+        chain_id: ChainId,
+        store: Option<Arc<DataStore>>,
+    ) -> Result<Self, ReconstructionError> {
         let url = url.into();
         let provider_id = ProviderId::Chainnodes;
         let http = reqwest::Client::builder()
@@ -86,7 +97,7 @@ impl ChainnodesProvider {
             .timeout(Duration::from_secs(60))
             .build()
             .map_err(TraceError::from)?;
-        let trace = GethTraceClient::new(url.clone(), provider_id.clone())?;
+        let trace = GethTraceClient::new(url.clone(), provider_id.clone())?.with_store(store.clone());
         Ok(Self {
             http,
             url,
@@ -94,12 +105,28 @@ impl ChainnodesProvider {
             provider_id,
             trace,
             trace_cache: Arc::new(RwLock::new(HashMap::new())),
+            store,
         })
     }
 
     pub fn from_env(chain_id: ChainId) -> Result<Self, ReconstructionError> {
         let url = trace_rpc_url_from_env().ok_or(TraceError::MissingUrl)?;
         Self::new(url, chain_id)
+    }
+
+    pub fn from_env_with_store(
+        chain_id: ChainId,
+        store: Option<Arc<DataStore>>,
+    ) -> Result<Self, ReconstructionError> {
+        let url = trace_rpc_url_from_env().ok_or(TraceError::MissingUrl)?;
+        Self::new_with_store(url, chain_id, store)
+    }
+
+    pub fn with_store(mut self, store: Option<Arc<DataStore>>) -> Result<Self, ReconstructionError> {
+        self.store = store.clone();
+        self.trace = GethTraceClient::new(self.url.clone(), self.provider_id.clone())?
+            .with_store(store);
+        Ok(self)
     }
 
     async fn post_rpc<T: DeserializeOwned>(
@@ -111,8 +138,23 @@ impl ChainnodesProvider {
             "jsonrpc": "2.0",
             "id": 1,
             "method": method,
-            "params": params,
+            "params": params.clone(),
         });
+        if let Some(store) = &self.store {
+            if let Ok(Some(cached)) = store.load_rpc_response_value(method, &params) {
+                let response: RpcResponse<T> =
+                    serde_json::from_value(cached).map_err(TraceError::from)?;
+                if let Some(error) = response.error {
+                    return Err(TraceError::JsonRpc {
+                        code: error.code,
+                        message: error.message,
+                    }
+                    .into());
+                }
+                return response.result.ok_or(TraceError::Empty.into());
+            }
+        }
+
         let bytes = self
             .http
             .post(&self.url)
@@ -125,6 +167,17 @@ impl ChainnodesProvider {
             .bytes()
             .await
             .map_err(TraceError::from)?;
+
+        if let Some(store) = &self.store {
+            let _ = store.store_rpc_exchange(
+                "chainnodes",
+                method,
+                &params,
+                &body,
+                &bytes,
+            );
+        }
+
         let response: RpcResponse<T> = serde_json::from_slice(&bytes).map_err(TraceError::from)?;
         if let Some(error) = response.error {
             return Err(TraceError::JsonRpc {
