@@ -13,7 +13,7 @@
 //!   CHAINNODES_RPC_URL or similar (see paralens ChainnodesProvider)
 //!   HYPERSYNC_URL (optional)
 
-#[path = "classify_tui.rs"]
+#[path = "fetch_wallet/classify_tui.rs"]
 mod classify_tui;
 
 #[path = "query.rs"]
