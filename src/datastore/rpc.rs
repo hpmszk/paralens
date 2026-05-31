@@ -135,7 +135,9 @@ impl DataStore {
                 format!("decode trace {}: {err}", path.display()),
             )
         })?;
-        serde_json::to_vec(&record.response).map(Some).map_err(Into::into)
+        serde_json::to_vec(&record.response)
+            .map(Some)
+            .map_err(Into::into)
     }
 
     pub fn store_trace_exchange(
