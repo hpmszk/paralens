@@ -125,4 +125,10 @@ pub struct IntentProvenance {
     pub grammar_version: u32,
     /// Artifact classifier version passed by the orchestrator.
     pub classifier_version: u32,
+    /// Registry rule that produced this intent, when available.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matched_rule: Option<String>,
+    /// Version of the matched rule, when available.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rule_version: Option<u32>,
 }
