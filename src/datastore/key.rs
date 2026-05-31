@@ -15,7 +15,13 @@ pub fn hash_id(parts: &[&[u8]]) -> String {
 
 pub fn rpc_request_id(endpoint_id: &str, method: &str, params: &Value) -> String {
     let params_canon = canonical_json(params);
-    hash_id(&[endpoint_id.as_bytes(), b"|", method.as_bytes(), b"|", &params_canon])
+    hash_id(&[
+        endpoint_id.as_bytes(),
+        b"|",
+        method.as_bytes(),
+        b"|",
+        &params_canon,
+    ])
 }
 
 pub fn endpoint_id(url: &str) -> String {

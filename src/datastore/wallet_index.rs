@@ -17,9 +17,7 @@ pub fn wallet_txs_from_stored_chunk(chunk: &StoredHyperSyncChunk) -> Vec<WalletT
     wallet_txs_from_transaction_batches(&chunk.transactions)
 }
 
-pub fn wallet_txs_from_transaction_batches(
-    batches: &[Vec<Transaction>],
-) -> Vec<WalletTxRef> {
+pub fn wallet_txs_from_transaction_batches(batches: &[Vec<Transaction>]) -> Vec<WalletTxRef> {
     let mut out = Vec::new();
     for chunk in batches {
         for tx in chunk {
