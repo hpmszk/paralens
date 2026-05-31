@@ -34,7 +34,7 @@ use comfy_table::presets::UTF8_FULL;
 use comfy_table::{Cell, CellAlignment, ContentArrangement, Table};
 use hypersync_client::{Client, StreamConfig};
 use paralens::datastore::{
-    dedupe_wallet_transactions, wallet_txs_from_stored_chunk, HyperSyncWalletManifest, DataStore,
+    dedupe_wallet_transactions, wallet_txs_from_stored_chunk, DataStore, HyperSyncWalletManifest,
     StoredHyperSyncChunk, DEFAULT_DATA_DIR, SCHEMA_VERSION,
 };
 use paralens::l1_evidence::{Evidence, EvidenceTx};
@@ -591,8 +591,7 @@ async fn main() -> anyhow::Result<()> {
     ));
 
     let chain_id = ChainId::Ethereum;
-    let hypersync_url =
-        std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    let hypersync_url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
     let chainnodes_url = trace_rpc_url_from_env()
         .ok_or_else(|| anyhow::anyhow!("CHAINNODES_API_KEY or TRACE_RPC_URL required"))?;
 
