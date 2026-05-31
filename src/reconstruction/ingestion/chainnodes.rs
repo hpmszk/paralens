@@ -97,7 +97,8 @@ impl ChainnodesProvider {
             .timeout(Duration::from_secs(60))
             .build()
             .map_err(TraceError::from)?;
-        let trace = GethTraceClient::new(url.clone(), provider_id.clone())?.with_store(store.clone());
+        let trace =
+            GethTraceClient::new(url.clone(), provider_id.clone())?.with_store(store.clone());
         Ok(Self {
             http,
             url,
@@ -122,10 +123,13 @@ impl ChainnodesProvider {
         Self::new_with_store(url, chain_id, store)
     }
 
-    pub fn with_store(mut self, store: Option<Arc<DataStore>>) -> Result<Self, ReconstructionError> {
+    pub fn with_store(
+        mut self,
+        store: Option<Arc<DataStore>>,
+    ) -> Result<Self, ReconstructionError> {
         self.store = store.clone();
-        self.trace = GethTraceClient::new(self.url.clone(), self.provider_id.clone())?
-            .with_store(store);
+        self.trace =
+            GethTraceClient::new(self.url.clone(), self.provider_id.clone())?.with_store(store);
         Ok(self)
     }
 
@@ -169,13 +173,7 @@ impl ChainnodesProvider {
             .map_err(TraceError::from)?;
 
         if let Some(store) = &self.store {
-            let _ = store.store_rpc_exchange(
-                "chainnodes",
-                method,
-                &params,
-                &body,
-                &bytes,
-            );
+            let _ = store.store_rpc_exchange("chainnodes", method, &params, &body, &bytes);
         }
 
         let response: RpcResponse<T> = serde_json::from_slice(&bytes).map_err(TraceError::from)?;
