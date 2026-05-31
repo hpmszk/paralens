@@ -228,7 +228,7 @@ pub fn traces_for_block_range_query(from_block: u64, to_block_excl: u64) -> Quer
 pub use paralens::datastore::wallet_index::{
     take_recent, unique_wallet_transaction_count, WalletTxRef,
 };
-use paralens::datastore::{StoredHyperSyncChunk, wallet_txs_from_stored_chunk};
+use paralens::datastore::{wallet_txs_from_stored_chunk, StoredHyperSyncChunk};
 
 /// Extract transaction hashes from a HyperSync response (order not guaranteed).
 pub fn transaction_hashes_from_response(response: &hypersync_client::QueryResponse) -> Vec<String> {
