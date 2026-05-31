@@ -9,14 +9,21 @@ use crate::l1_evidence::Evidence;
 use crate::l3_structure::AttributionContext;
 use crate::l4_meaning::L4Meaning;
 
+pub mod build;
+pub mod classify;
+pub mod ctx;
 pub mod grammar;
 pub mod graph;
 pub mod intent;
+pub mod registry;
+pub mod rule;
+pub mod rules;
 
 pub use graph::compose_intent_composition;
 pub use intent::{
     Intent, IntentComposition, IntentFragment, IntentId, IntentKind, IntentProvenance, IntentStatus,
 };
+pub use registry::{default_rule_names, explain_rules, L5RuleExplanation};
 
 /// Compose L4 motifs into deterministic transaction-level intents.
 ///
