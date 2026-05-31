@@ -8,7 +8,8 @@ use paralens::l4_meaning::{
     MotifStatus, SemanticAnnotations, SemanticScope, SemanticScopeKind,
 };
 use paralens::l5_composition::{
-    compose_intent_composition, compose_intents, IntentKind, IntentStatus,
+    compose_intent_composition, compose_intents, default_rule_names, explain_rules, IntentKind,
+    IntentStatus,
 };
 use paralens::reconstruction::Movements;
 
@@ -327,6 +328,45 @@ fn v2_composition_exposes_flash_funded_arbitrage_fragment() {
         IntentKind::FlashFundedArbitrage
     );
     assert_eq!(composition.fragments[0].primary_motifs, vec![0, 1]);
+}
+
+#[test]
+fn rule_registry_order_keeps_swap_before_generic_batch() {
+    let names = default_rule_names();
+    let swap = names
+        .iter()
+        .position(|name| *name == "swap")
+        .expect("swap rule");
+    let batch = names
+        .iter()
+        .position(|name| *name == "batch")
+        .expect("batch rule");
+
+    assert!(swap < batch);
+}
+
+#[test]
+fn rule_explain_and_provenance_identify_matched_rule() {
+    let l4 = l4(vec![motif(
+        0,
+        MotifKind::LinearTransfer,
+        MotifStatus::StructurallyClosed,
+        Some(addr(1)),
+    )]);
+
+    let explanations = explain_rules(&l4, &attribution(), &evidence(), CLASSIFIER_VERSION);
+    let first_match = explanations
+        .iter()
+        .find(|explanation| explanation.matched)
+        .expect("matched rule");
+    let intent = compose(&l4);
+
+    assert_eq!(first_match.name, "simple_transfer");
+    assert_eq!(
+        intent.provenance.matched_rule.as_deref(),
+        Some("simple_transfer")
+    );
+    assert_eq!(intent.provenance.rule_version, Some(1));
 }
 
 #[test]
