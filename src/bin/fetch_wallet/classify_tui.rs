@@ -23,8 +23,8 @@ use ratatui::Frame;
 use serde::{Deserialize, Serialize};
 
 use crate::query::WalletTxRef;
-use paralens::reconstruction::ingestion::ChainProvider;
 use crate::{classify_transaction, display_motifs, print_classify_table, print_summary_table};
+use paralens::reconstruction::ingestion::ChainProvider;
 
 const CACHE_DIR: &str = ".cache";
 /// Cap redraws during classification (~30 fps).
@@ -488,7 +488,10 @@ fn try_pipe_copy(command: &str, text: &str) -> bool {
 fn hash_display_lines(hash: &str, width: u16) -> Vec<Line<'_>> {
     let usable = width.saturating_sub(2).max(20) as usize;
     if hash.len() <= usable {
-        return vec![Line::from(Span::styled(hash, Style::new().fg(theme_text())))];
+        return vec![Line::from(Span::styled(
+            hash,
+            Style::new().fg(theme_text()),
+        ))];
     }
     hash.chars()
         .collect::<Vec<_>>()
@@ -890,8 +893,7 @@ fn ui_poll(
         }
     }
 
-    let should_draw =
-        force || (app.dirty && app.last_draw.elapsed() >= DRAW_INTERVAL);
+    let should_draw = force || (app.dirty && app.last_draw.elapsed() >= DRAW_INTERVAL);
     if should_draw {
         draw_frame(terminal, app)?;
     }
