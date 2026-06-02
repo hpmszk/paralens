@@ -20,7 +20,7 @@ pub struct IdentityWrapDetector;
 
 impl Detector for IdentityWrapDetector {
     fn id(&self) -> DetectorId {
-        8
+        10
     }
 
     fn version(&self) -> u32 {

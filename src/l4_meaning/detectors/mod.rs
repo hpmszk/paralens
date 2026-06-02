@@ -1,5 +1,6 @@
 //! Structural L4 motif detectors.
 
+pub mod closed_value_flow;
 pub mod cyclic_arbitrage;
 pub mod cyclic_exchange;
 pub mod identity_wrap;
@@ -11,6 +12,7 @@ pub mod structural_round_trip;
 pub mod structural_split_exchange;
 pub mod transaction_reverted;
 
+pub use closed_value_flow::ClosedValueFlowDetector;
 pub use cyclic_arbitrage::CyclicArbitrageDetector;
 pub use cyclic_exchange::CyclicExchangeDetector;
 pub use identity_wrap::IdentityWrapDetector;
