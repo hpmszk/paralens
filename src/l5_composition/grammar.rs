@@ -315,6 +315,7 @@ pub(crate) fn rule_structural_exchange_only(ctx: &GrammarCtx<'_>) -> Option<Inte
 
 pub(crate) fn rule_aggregated_swap_or_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let route = [
+        MotifKind::CrossPoolPriceConvergence,
         MotifKind::ProtocolMultiHopExchange,
         MotifKind::StructuralMultiHopExchange,
         MotifKind::ProtocolSplitSwap,
@@ -351,13 +352,17 @@ pub(crate) fn rule_arbitrage_from_convergence_or_cycle(ctx: &GrammarCtx<'_>) -> 
 }
 
 pub(crate) fn rule_arbitrage_from_cycle_and_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    if ctx.motifs_of_kind(MotifKind::CyclicExchange).is_empty() {
+    if ctx.motifs_of_kind(MotifKind::CyclicExchange).is_empty()
+        && ctx.motifs_of_kind(MotifKind::CyclicArbitrage).is_empty()
+        && ctx.motifs_of_kind(MotifKind::ClosedValueFlow).is_empty()
+    {
         return None;
     }
 
     let mut primary = Vec::new();
     for kind in [
         MotifKind::CrossPoolPriceConvergence,
+        MotifKind::CyclicArbitrage,
         MotifKind::ProtocolMultiHopExchange,
         MotifKind::StructuralMultiHopExchange,
         MotifKind::ProtocolSplitSwap,
@@ -531,7 +536,26 @@ pub(crate) fn rule_liquidity_removal_with_transfers(ctx: &GrammarCtx<'_>) -> Opt
 
     Some(ctx.build_intent(IntentKind::LiquidityRemoval, primary, secondary, None))
 }
-
+pub(crate) fn rule_liquidation_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let liquidations = ctx.motifs_of_kind(MotifKind::Liquidate);
+    if liquidations.is_empty() {
+        return None;
+    }
+    let round_trips = ctx.motifs_of_kind(MotifKind::StructuralRoundTrip);
+    if round_trips.is_empty() {
+        return None;
+    }
+    let liquidation = liquidations[0];
+    let primary = vec![liquidation];
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|m| !primary_ids.contains(&m.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::LiquidationArbitrage, primary, secondary, None))
+}
 pub(crate) fn rule_liquidity_removal_with_exchange(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let removals = ctx.motifs_of_kind(MotifKind::LiquidityRemove);
     if removals.is_empty() {
@@ -714,6 +738,8 @@ fn sorted_motifs(mut motifs: Vec<&Motif>) -> Vec<&Motif> {
 fn same_actor(left: &Motif, right: &Motif) -> bool {
     match (left.actor, right.actor) {
         (Some(left), Some(right)) => left == right,
-        _ => true,
+        (None, None) => true,
+        (Some(_), None) => is_ancillary_value_kind(right.kind),
+        (None, Some(_)) => is_ancillary_value_kind(left.kind),
     }
 }
