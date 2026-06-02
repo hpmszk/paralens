@@ -93,7 +93,7 @@ Options:
   --resume-classify      Resume a saved classification checkpoint
 
 Wallet list uses a lightweight HyperSync stream (newest-first) with per-chunk progress.
-Classification uses a live Ratatui TUI (newest first): p pause, s save & stop, q quit.
+Classification uses a live Ratatui TUI (newest first): a copy all, c copy hash, p pause, s save & stop, q quit.
 
 Environment: ENVIO_API_TOKEN, HYPERSYNC_URL, Chainnodes RPC env, PARALENS_DATA_DIR
 "
