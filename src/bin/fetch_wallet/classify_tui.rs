@@ -333,8 +333,93 @@ impl App {
 
     fn copy_selected_hash(&mut self) {
         let message = match self.selected_row() {
-            Some(row) => copy_text_to_clipboard(&row.hash),
+            Some(row) => {
+                if copy_text_to_clipboard(&row.hash) {
+                    format!("Copied hash: {}", short_hash(&row.hash))
+                } else {
+                    "Clipboard unavailable — hash shown below".to_string()
+                }
+            }
             None => "No row selected".to_string(),
+        };
+        self.copy_notice = Some((Instant::now(), message));
+        self.mark_dirty();
+    }
+
+    /// Plain-text dump of the current session (header, all rows, summary) for clipboard export.
+    fn format_snapshot(&self) -> String {
+        use std::fmt::Write;
+
+        let mut out = String::new();
+        let _ = writeln!(out, "fetch_wallet classification snapshot");
+        let _ = writeln!(out, "wallet: {}", self.wallet);
+        let _ = writeln!(out, "status: {}", self.status_label());
+        let _ = writeln!(
+            out,
+            "progress: {}/{} ({}%)",
+            self.next_index,
+            self.total,
+            self.progress_percent()
+        );
+        let _ = writeln!(out, "elapsed_ms: {}", self.elapsed_ms());
+        let _ = writeln!(
+            out,
+            "classified_rows: {}  unclassified: {}",
+            self.rows.len(),
+            self.unclassified_count
+        );
+        if let Some(hash) = &self.current_hash {
+            let _ = writeln!(out, "in_progress_tx: {hash}");
+        }
+        if let Some(row) = self.selected_row() {
+            let _ = writeln!(
+                out,
+                "selected_row: #{}  intent={}  tx={}",
+                self.display_rows
+                    .get(self.selected_display_index())
+                    .map(|r| r.seq)
+                    .unwrap_or(0),
+                row.intent,
+                row.hash
+            );
+        }
+        let _ = writeln!(out);
+        let _ = writeln!(out, "intent_summary:");
+        if self.summary.is_empty() {
+            let _ = writeln!(out, "  (none yet)");
+        } else {
+            let mut entries: Vec<_> = self.summary.iter().collect();
+            entries.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));
+            for (intent, count) in entries {
+                let _ = writeln!(out, "  {count:>5}  {intent}");
+            }
+        }
+        let _ = writeln!(out);
+        let _ = writeln!(out, "classifications (newest first):");
+        let _ = writeln!(out, "#\ttx_hash\tintent\tmotifs");
+        for row in self.display_rows.iter() {
+            let full = self
+                .rows
+                .get(row.seq.saturating_sub(1))
+                .map(|r| r.hash.as_str())
+                .unwrap_or("");
+            let _ = writeln!(
+                out,
+                "{}\t{}\t{}\t{}",
+                row.seq, full, row.intent, row.motifs
+            );
+        }
+        out
+    }
+
+    fn copy_full_snapshot(&mut self) {
+        let text = self.format_snapshot();
+        let rows = self.rows.len();
+        let bytes = text.len();
+        let message = if copy_text_to_clipboard(&text) {
+            format!("Copied all ({rows} rows, {bytes} bytes)")
+        } else {
+            format!("Clipboard unavailable ({rows} rows, {bytes} bytes)")
         };
         self.copy_notice = Some((Instant::now(), message));
         self.mark_dirty();
@@ -427,20 +512,15 @@ impl App {
                 self.set_selection(last);
             }
             KeyCode::Char('c') | KeyCode::Char('y') => self.copy_selected_hash(),
+            KeyCode::Char('a') | KeyCode::Char('A') => self.copy_full_snapshot(),
             KeyCode::Enter => self.copy_selected_hash(),
             _ => {}
         }
     }
 }
 
-fn copy_text_to_clipboard(text: &str) -> String {
-    if try_arboard_copy(text) {
-        return format!("Copied: {text}");
-    }
-    if try_platform_copy(text) {
-        return format!("Copied: {text}");
-    }
-    format!("Clipboard unavailable — full hash shown below")
+fn copy_text_to_clipboard(text: &str) -> bool {
+    try_arboard_copy(text) || try_platform_copy(text)
 }
 
 fn try_arboard_copy(text: &str) -> bool {
@@ -774,7 +854,7 @@ fn draw_selected_tx(frame: &mut Frame, app: &App, area: Rect) {
         lines.extend(hash_display_lines(hash, inner_width));
     } else {
         lines.push(Line::from(Span::styled(
-            "Click a row or use ↑↓ · c copies full hash",
+            "↑↓ select · c copies hash · a copies full report",
             Style::new().fg(theme_muted()),
         )));
     }
@@ -782,7 +862,7 @@ fn draw_selected_tx(frame: &mut Frame, app: &App, area: Rect) {
     let block_title = if app
         .copy_notice
         .as_ref()
-        .is_some_and(|(_, m)| m.starts_with("Copied:"))
+        .is_some_and(|(_, m)| m.starts_with("Copied"))
     {
         " Selected · copied "
     } else {
@@ -840,9 +920,9 @@ fn draw_summary(frame: &mut Frame, app: &App, area: Rect) {
 
 fn draw_footer(frame: &mut Frame, app: &App, area: Rect) {
     let help = if app.finished {
-        "click/↑↓ select · c copy · q quit"
+        "↑↓ select · c hash · a copy all · q quit"
     } else {
-        "click/↑↓ · c copy · p pause · s stop · g newest · q quit"
+        "↑↓ · c hash · a copy all · p pause · s stop · g newest · q quit"
     };
     let follow = if app.auto_follow {
         Span::styled(" follow ", Style::new().fg(theme_border_done()))
@@ -852,7 +932,7 @@ fn draw_footer(frame: &mut Frame, app: &App, area: Rect) {
     let mut spans = vec![follow, Span::styled(help, Style::new().fg(theme_muted()))];
     if let Some((_, msg)) = &app.copy_notice {
         spans.push(Span::styled(" │ ", Style::new().fg(theme_muted())));
-        let style = if msg.starts_with("Copied:") {
+        let style = if msg.starts_with("Copied") {
             Style::new().fg(theme_border_done())
         } else {
             Style::new().fg(theme_border_paused())
