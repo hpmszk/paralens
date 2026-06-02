@@ -33,17 +33,8 @@ pub(crate) fn default_rule_set() -> RuleSet {
         ))
         .rule(LegacyRule::new("swap", grammar::rule_swap))
         .rule(LegacyRule::new(
-            "exchange_route",
-            grammar::rule_exchange_route,
-        ))
-        .rule(LegacyRule::new(
-            "structural_exchange_only",
-            grammar::rule_structural_exchange_only,
-        ))
-        .rule(LegacyRule::with_fragments(
-            "arbitrage",
-            grammar::rule_arbitrage,
-            arbitrage_fragments,
+            "liquidation_arbitrage",
+            grammar::rule_liquidation_arbitrage,
         ))
         .rule(LegacyRule::with_fragments(
             "arbitrage_from_convergence_or_cycle",
@@ -54,6 +45,19 @@ pub(crate) fn default_rule_set() -> RuleSet {
             "arbitrage_from_cycle_and_route",
             grammar::rule_arbitrage_from_cycle_and_route,
             arbitrage_fragments,
+        ))
+        .rule(LegacyRule::with_fragments(
+            "arbitrage",
+            grammar::rule_arbitrage,
+            arbitrage_fragments,
+        ))
+        .rule(LegacyRule::new(
+            "exchange_route",
+            grammar::rule_exchange_route,
+        ))
+        .rule(LegacyRule::new(
+            "structural_exchange_only",
+            grammar::rule_structural_exchange_only,
         ))
         .rule(LegacyRule::new(
             "aggregated_swap_or_arbitrage",
