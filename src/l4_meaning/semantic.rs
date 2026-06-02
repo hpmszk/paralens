@@ -382,6 +382,12 @@ pub fn apply_semantic_upgrades(
                     motif.registry_evidence = event_refs;
                 }
             }
+            MotifKind::CrossPoolPriceConvergence => {
+                if has_high_event_semantic(&event_refs, resolver, EventSemantic::Swap) {
+                    motif.status = MotifStatus::Proven;
+                    motif.registry_evidence = event_refs;
+                }
+            }
             MotifKind::StructuralRoundTrip => {
                 if has_high_event_semantic(&event_refs, resolver, EventSemantic::FlashLoan) {
                     motif.kind = MotifKind::FlashLoan;

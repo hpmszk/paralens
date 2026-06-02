@@ -7,9 +7,10 @@ use crate::l2_ledger::tvfg::TVFG;
 use crate::l3_structure::{L3Structure, ScopeId};
 use crate::l4_meaning::detector::{run_detectors, Detector};
 use crate::l4_meaning::detectors::{
-    CyclicArbitrageDetector, CyclicExchangeDetector, IdentityWrapDetector, LinearTransferDetector,
-    StructuralExchangeDetector, StructuralMultiHopExchangeDetector, StructuralRoundTripDetector,
-    StructuralSplitExchangeDetector, TransactionRevertedDetector, TransactionRouteDetector,
+    ClosedValueFlowDetector, CyclicArbitrageDetector, CyclicExchangeDetector, IdentityWrapDetector,
+    LinearTransferDetector, StructuralExchangeDetector, StructuralMultiHopExchangeDetector,
+    StructuralRoundTripDetector, StructuralSplitExchangeDetector, TransactionRevertedDetector,
+    TransactionRouteDetector,
 };
 use crate::registry::{RegistryResolver, RegistrySnapshotId};
 
@@ -205,6 +206,7 @@ fn structural_detectors() -> Vec<Box<dyn Detector>> {
         Box::new(StructuralSplitExchangeDetector),
         Box::new(StructuralMultiHopExchangeDetector),
         Box::new(StructuralExchangeDetector),
+        Box::new(ClosedValueFlowDetector),
         Box::new(IdentityWrapDetector),
         Box::new(LinearTransferDetector),
     ]
