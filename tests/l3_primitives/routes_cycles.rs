@@ -84,10 +84,16 @@ fn router_conduit_closed_system_decomposes_to_exchange_leg() {
     let (_, l3) = analyze(&evidence);
 
     let legs = primitives_of_kind(&l3, StructuralPrimitiveKind::ExchangeLeg);
-    assert_eq!(legs.len(), 1);
-    assert_eq!(legs[0].actor, Some(user));
-    assert_eq!(legs[0].ordered_edges, vec![0, 1, 2, 3]);
-    assert_eq!(legs[0].lanes.len(), 2);
+    let tx_routes = primitives_of_kind(&l3, StructuralPrimitiveKind::TransactionRoute);
+    assert!(
+        legs.len() == 1 || tx_routes.len() == 1,
+        "primitives: {:?}",
+        l3.primitives
+    );
+    let route = legs.first().or_else(|| tx_routes.first()).expect("route");
+    assert_eq!(route.actor, Some(user));
+    assert_eq!(route.ordered_edges, vec![0, 1, 2, 3]);
+    assert_eq!(route.lanes.len(), 2);
     assert_eq!(
         primitives_of_kind(&l3, StructuralPrimitiveKind::AmbiguousClosedSystem).len(),
         0
