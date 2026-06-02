@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use crate::l1_evidence::Evidence;
 use crate::l2_ledger::tvfg::TVFG;
+use crate::l3_structure::route_synthesis;
 use crate::l3_structure::attribution::{attribution_context_from_evidence, AttributionContext};
 use crate::l3_structure::primitives::StructuralPrimitiveKind;
 use crate::l3_structure::primitives::{detect_structural_primitives, StructuralPrimitive};
@@ -41,7 +42,13 @@ pub struct L3Structure {
 pub fn build_l3_structure(evidence: &Evidence, tvfg: &TVFG) -> L3Structure {
     let attribution = attribution_context_from_evidence(evidence);
     let mut scopes = build_scope_tree(tvfg);
-    let primitives = detect_structural_primitives(tvfg, &scopes);
+    let mut primitives = detect_structural_primitives(tvfg, &scopes);
+    let mut next_id = primitives
+        .iter()
+        .map(|primitive| primitive.id)
+        .max()
+        .map_or(0, |id| id.saturating_add(1));
+    route_synthesis::synthesize_actor_swap_routes(&mut primitives, &mut next_id, tvfg, &scopes);
     for primitive in &primitives {
         if primitive.kind == StructuralPrimitiveKind::Residual {
             continue;
