@@ -19,7 +19,7 @@ pub struct StructuralSplitExchangeDetector;
 
 impl Detector for StructuralSplitExchangeDetector {
     fn id(&self) -> DetectorId {
-        3
+        9
     }
 
     fn version(&self) -> u32 {
