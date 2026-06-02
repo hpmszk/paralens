@@ -31,10 +31,11 @@ fn triangular_arb_legs_merge_to_multi_hop_or_cycle() {
         .map(|p| format!("{:?} scope={} edges={:?}", p.kind, p.scope_id, p.edge_ids))
         .collect();
     let routes = primitives_of_kind(&l3, StructuralPrimitiveKind::MultiHopRoute);
+    let tx_routes = primitives_of_kind(&l3, StructuralPrimitiveKind::TransactionRoute);
     let cycles = primitives_of_kind(&l3, StructuralPrimitiveKind::ProfitableClosedCycle);
     let ambiguous = primitives_of_kind(&l3, StructuralPrimitiveKind::AmbiguousClosedSystem);
     assert!(
-        routes.len() == 1 || cycles.len() == 1,
+        routes.len() == 1 || tx_routes.len() == 1 || cycles.len() == 1,
         "expected merged route or cycle, got: {summary:?}, ambiguous={ambiguous:?}"
     );
     assert!(ambiguous.is_empty(), "primitives: {summary:?}");

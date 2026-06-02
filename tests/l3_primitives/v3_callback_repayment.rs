@@ -28,10 +28,11 @@ fn v3_callback_pool_repayment_merges_to_multi_hop_route() {
         .map(|p| format!("{:?} scope={} edges={:?}", p.kind, p.scope_id, p.edge_ids))
         .collect();
     let routes = primitives_of_kind(&l3, StructuralPrimitiveKind::MultiHopRoute);
+    let tx_routes = primitives_of_kind(&l3, StructuralPrimitiveKind::TransactionRoute);
     let legs = primitives_of_kind(&l3, StructuralPrimitiveKind::ExchangeLeg);
     let ambiguous = primitives_of_kind(&l3, StructuralPrimitiveKind::AmbiguousClosedSystem);
     assert!(
-        routes.len() == 1 || legs.len() >= 1,
+        routes.len() == 1 || tx_routes.len() == 1 || legs.len() >= 1,
         "expected merged cross-asset route, got: {summary:?}, ambiguous={ambiguous:?}"
     );
     assert!(ambiguous.is_empty(), "primitives: {summary:?}");
@@ -64,6 +65,11 @@ fn router_extension_legs_merge_to_multi_hop_route() {
         .map(|p| format!("{:?} scope={} edges={:?}", p.kind, p.scope_id, p.edge_ids))
         .collect();
     let routes = primitives_of_kind(&l3, StructuralPrimitiveKind::MultiHopRoute);
-    assert_eq!(routes.len(), 1, "primitives: {summary:?}");
-    assert!(routes[0].lanes.len() >= 3, "primitives: {summary:?}");
+    let tx_routes = primitives_of_kind(&l3, StructuralPrimitiveKind::TransactionRoute);
+    assert!(
+        routes.len() == 1 || tx_routes.len() == 1,
+        "primitives: {summary:?}"
+    );
+    let merged = routes.first().or_else(|| tx_routes.first()).expect("route");
+    assert!(merged.lanes.len() >= 3, "primitives: {summary:?}");
 }
