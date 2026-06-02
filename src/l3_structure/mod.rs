@@ -3,6 +3,7 @@
 pub mod attribution;
 pub mod economics;
 mod lib;
+pub mod route_synthesis;
 pub mod primitives;
 pub mod scope_tree;
 
