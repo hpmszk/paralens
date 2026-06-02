@@ -33,7 +33,6 @@ pub(crate) fn is_dominant_defi_value_kind(kind: MotifKind) -> bool {
             | MotifKind::ProtocolMultiHopExchange
             | MotifKind::StructuralSplitExchange
             | MotifKind::StructuralMultiHopExchange
-            | MotifKind::CrossPoolPriceConvergence
             | MotifKind::LiquidityAdd
             | MotifKind::LiquidityRemove
             | MotifKind::LendingDeposit
@@ -103,7 +102,6 @@ pub(crate) fn is_exchange_kind(kind: MotifKind) -> bool {
             | MotifKind::ProtocolMultiHopExchange
             | MotifKind::StructuralSplitExchange
             | MotifKind::StructuralMultiHopExchange
-            | MotifKind::CrossPoolPriceConvergence
     )
 }
 
