@@ -683,10 +683,26 @@ fn shared_merge_anchor(
         .any(|node| !is_actor_node(*node, left, tvfg) && !is_actor_node(*node, right, tvfg))
 }
 
+fn swap_edge_count_in_primitive(primitive: &StructuralPrimitive, tvfg: &TVFG) -> usize {
+    primitive
+        .edge_ids
+        .iter()
+        .filter(|edge_id| {
+            let edge = &tvfg.edges[**edge_id as usize];
+            !edge.mint
+                && !edge.burn
+                && !edge.provenance.origin_uncertain
+                && edge.asset_kind != AssetKind::Native
+        })
+        .count()
+}
+
 fn is_swap_route_fragment(primitive: &StructuralPrimitive, tvfg: &TVFG) -> bool {
     match primitive.kind {
         StructuralPrimitiveKind::AmbiguousClosedSystem => {
-            primitive.lanes.len() == 1 && !is_native_settlement_envelope(primitive, tvfg)
+            (!is_native_settlement_envelope(primitive, tvfg)
+                && primitive.lanes.len() == 1)
+                || swap_edge_count_in_primitive(primitive, tvfg) >= 3
         }
         StructuralPrimitiveKind::LinearFlow => {
             is_single_edge_linear(primitive)
@@ -1020,7 +1036,7 @@ fn try_build_cross_scope_route(
     })
 }
 
-fn scope_id_for_edges(edge_ids: &[EdgeId], scopes: &ScopeTree, fallback: u32) -> u32 {
+pub(crate) fn scope_id_for_edges(edge_ids: &[EdgeId], scopes: &ScopeTree, fallback: u32) -> u32 {
     let mut counts = BTreeMap::<u32, usize>::new();
     for edge_id in edge_ids {
         if let Some(leaf_scope) = scopes.edge_to_leaf.get(edge_id) {
@@ -1649,7 +1665,7 @@ fn actor_for_decomposed_pair(
         .or_else(|| scope.actor_candidates.first().copied())
 }
 
-fn ordered_edges_for(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<EdgeId> {
+pub(crate) fn ordered_edges_for(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<EdgeId> {
     let mut ordered_edges: Vec<EdgeId> = edge_ids.iter().copied().collect();
     ordered_edges.sort_by_key(|edge_id| {
         let edge = &tvfg.edges[*edge_id as usize];
@@ -1664,7 +1680,7 @@ fn ordered_edges_for(edge_ids: &BTreeSet<EdgeId>, tvfg: &TVFG) -> Vec<EdgeId> {
     ordered_edges
 }
 
-fn participants_for_edges(edge_ids: &[EdgeId], tvfg: &TVFG) -> BTreeSet<NodeId> {
+pub(crate) fn participants_for_edges(edge_ids: &[EdgeId], tvfg: &TVFG) -> BTreeSet<NodeId> {
     let mut participants = BTreeSet::new();
     for edge_id in edge_ids {
         let edge = &tvfg.edges[*edge_id as usize];
@@ -1678,14 +1694,14 @@ fn participants_for_edges(edge_ids: &[EdgeId], tvfg: &TVFG) -> BTreeSet<NodeId> 
     participants
 }
 
-fn lanes_for_edges(edge_ids: &[EdgeId], tvfg: &TVFG) -> BTreeSet<LaneId> {
+pub(crate) fn lanes_for_edges(edge_ids: &[EdgeId], tvfg: &TVFG) -> BTreeSet<LaneId> {
     edge_ids
         .iter()
         .map(|edge_id| tvfg.edges[*edge_id as usize].asset)
         .collect()
 }
 
-fn net_deltas_for_edges(
+pub(crate) fn net_deltas_for_edges(
     edge_ids: &[EdgeId],
     participants: &BTreeSet<NodeId>,
     tvfg: &TVFG,
@@ -1711,7 +1727,7 @@ fn net_deltas_for_edges(
     deltas
 }
 
-fn ordered_by_execution(edge_ids: &[EdgeId], tvfg: &TVFG) -> bool {
+pub(crate) fn ordered_by_execution(edge_ids: &[EdgeId], tvfg: &TVFG) -> bool {
     edge_ids.windows(2).all(|window| {
         let lhs = &tvfg.edges[window[0] as usize];
         let rhs = &tvfg.edges[window[1] as usize];
@@ -1858,7 +1874,7 @@ fn contains_under_repaid_round_trip(edge_ids: &[EdgeId], tvfg: &TVFG) -> bool {
     false
 }
 
-fn intermediate_lane_neutrality(
+pub(crate) fn intermediate_lane_neutrality(
     ordered_edges: &[EdgeId],
     net_deltas: &BTreeMap<NodeId, BTreeMap<LaneId, I256>>,
     tvfg: &TVFG,
