@@ -554,6 +554,31 @@ fn cross_pool_convergence_with_unwrap_composes_arbitrage() {
 }
 
 #[test]
+fn cross_pool_convergence_with_protocol_swap_composes_arbitrage_not_aggregated_swap() {
+    let actor = addr(0xa7);
+    let l4 = l4(vec![
+        motif(
+            0,
+            MotifKind::CrossPoolPriceConvergence,
+            MotifStatus::StructurallyClosed,
+            Some(actor),
+        ),
+        motif(
+            1,
+            MotifKind::ProtocolSwap,
+            MotifStatus::Proven,
+            Some(actor),
+        ),
+    ]);
+
+    let intent = compose(&l4);
+
+    assert_eq!(intent.kind, IntentKind::Arbitrage);
+    assert_eq!(intent.primary_motifs, vec![0]);
+    assert_eq!(intent.secondary_motifs, vec![1]);
+}
+
+#[test]
 fn route_without_cycle_stays_aggregated_swap() {
     let actor = addr(0xa4);
     let l4 = l4(vec![
