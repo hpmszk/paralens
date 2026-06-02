@@ -90,6 +90,8 @@ pub enum MotifKind {
     CrossPoolPriceConvergence,
     /// A closed cycle without same-lane profit proof.
     CyclicExchange,
+    /// A closed traced value system without a stronger structural classification.
+    ClosedValueFlow,
     /// A profitable closed same-lane cycle.
     CyclicArbitrage,
     /// A registry-proven native-to-wrapper conversion.
@@ -106,6 +108,8 @@ pub enum MotifKind {
     LiquidityAdd,
     /// A registry-proven liquidity remove.
     LiquidityRemove,
+    /// A MEV form of liquidation.
+    LiquidationArbitrage,
     /// A registry-proven lending deposit/supply.
     LendingDeposit,
     /// A registry-proven lending withdraw/redeem.
