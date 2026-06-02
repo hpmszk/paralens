@@ -192,6 +192,7 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
     merge_cross_scope_ambiguous_closed_systems(&mut primitives, &mut next_id, tvfg, scopes);
     upgrade_profitable_routes(&mut primitives, tvfg);
     build_transaction_routes(&mut primitives, &mut next_id, tvfg, scopes);
+    assemble_routes_from_exchange_legs(&mut primitives, &mut next_id, tvfg, scopes);
     primitives
 }
 
@@ -303,14 +304,80 @@ fn build_transaction_routes(
     primitives.extend(routes);
 }
 
-fn transaction_route_fragments_connect(
+fn assemble_routes_from_exchange_legs(
+    primitives: &mut Vec<StructuralPrimitive>,
+    next_id: &mut u32,
+    tvfg: &TVFG,
+    scopes: &ScopeTree,
+) {
+    let leg_indices: Vec<usize> = primitives
+        .iter()
+        .enumerate()
+        .filter(|(_, primitive)| primitive.kind == StructuralPrimitiveKind::ExchangeLeg)
+        .map(|(index, _)| index)
+        .collect();
+    if leg_indices.len() < 2 {
+        return;
+    }
+
+    let mut consumed = BTreeSet::new();
+    for &start in &leg_indices {
+        if consumed.contains(&start) {
+            continue;
+        }
+        let mut chain = vec![start];
+        consumed.insert(start);
+        loop {
+            let Some(&last_index) = chain.last() else {
+                break;
+            };
+            let Some(next_index) = leg_indices.iter().copied().find(|index| {
+                !consumed.contains(index)
+                    && route_exchange_legs_connect(&primitives[last_index], &primitives[*index], tvfg)
+            }) else {
+                break;
+            };
+            consumed.insert(next_index);
+            chain.push(next_index);
+        }
+        if chain.len() < 2 {
+            continue;
+        }
+        let edge_ids: BTreeSet<EdgeId> = chain
+            .iter()
+            .flat_map(|index| primitives[*index].edge_ids.iter().copied())
+            .collect();
+        if edge_ids.len() < 3
+            || primitives.iter().any(|primitive| {
+                primitive.edge_ids == edge_ids && is_route_like_kind(primitive.kind)
+            })
+        {
+            continue;
+        }
+        let ordered_edges = ordered_edges_for(&edge_ids, tvfg);
+        if lanes_for_edges(&ordered_edges, tvfg).len() < 2 {
+            continue;
+        }
+        let fallback_scope = primitives[chain[0]].scope_id;
+        let edge_list: Vec<EdgeId> = edge_ids.iter().copied().collect();
+        let scope_id = scope_id_for_edges(&edge_list, scopes, fallback_scope);
+        let Some(scope) = scopes.scopes.get(&scope_id) else {
+            continue;
+        };
+        if let Some(route) =
+            build_transaction_route_primitive(*next_id, scope_id, scope, edge_ids, tvfg)
+        {
+            *next_id = next_id.saturating_add(1);
+            primitives.push(route);
+        }
+    }
+}
+
+fn route_exchange_legs_connect(
     left: &StructuralPrimitive,
     right: &StructuralPrimitive,
     tvfg: &TVFG,
 ) -> bool {
-    if cross_scope_merge_allowed(left, right, tvfg) {
-        return true;
-    }
     let (Some(left_last_id), Some(right_first_id)) = (
         left.ordered_edges.last().copied(),
         right.ordered_edges.first().copied(),
@@ -319,10 +386,66 @@ fn transaction_route_fragments_connect(
     };
     let left_last = &tvfg.edges[left_last_id as usize];
     let right_first = &tvfg.edges[right_first_id as usize];
-    if left_last.provenance.execution_index > right_first.provenance.execution_index {
+    if left_last.provenance.execution_index >= right_first.provenance.execution_index {
         return false;
     }
-    left_last.to == right_first.from || left_last.from == right_first.to
+    if left_last.to != right_first.from || left_last.asset != right_first.asset {
+        return false;
+    }
+    let bridge = left_last.to;
+    let merged: BTreeSet<EdgeId> = left.edge_ids.union(&right.edge_ids).copied().collect();
+    let ordered = ordered_edges_for(&merged, tvfg);
+    if ordered.len() < 3 {
+        return false;
+    }
+    let participants = participants_for_edges(&ordered, tvfg);
+    let net_deltas = net_deltas_for_edges(&ordered, &participants, tvfg);
+    let bridge_lane = left_last.asset;
+    net_deltas
+        .get(&bridge)
+        .and_then(|lanes| lanes.get(&bridge_lane))
+        .copied()
+        .unwrap_or(I256::ZERO)
+        .is_zero()
+}
+
+fn transaction_route_fragments_connect(
+    left: &StructuralPrimitive,
+    right: &StructuralPrimitive,
+    tvfg: &TVFG,
+) -> bool {
+    if left.kind == StructuralPrimitiveKind::ExchangeLeg
+        && right.kind == StructuralPrimitiveKind::ExchangeLeg
+    {
+        return route_exchange_legs_connect(left, right, tvfg);
+    }
+
+    let (Some(left_last_id), Some(right_first_id)) = (
+        left.ordered_edges.last().copied(),
+        right.ordered_edges.first().copied(),
+    ) else {
+        return false;
+    };
+    let left_last = &tvfg.edges[left_last_id as usize];
+    let right_first = &tvfg.edges[right_first_id as usize];
+    if left_last.provenance.execution_index >= right_first.provenance.execution_index {
+        return false;
+    }
+    if left_last.to != right_first.from {
+        return false;
+    }
+    let bridge = left_last.to;
+    let merged: BTreeSet<EdgeId> = left.edge_ids.union(&right.edge_ids).copied().collect();
+    let ordered = ordered_edges_for(&merged, tvfg);
+    let participants = participants_for_edges(&ordered, tvfg);
+    let net_deltas = net_deltas_for_edges(&ordered, &participants, tvfg);
+    let bridge_lane = left_last.asset;
+    net_deltas
+        .get(&bridge)
+        .and_then(|lanes| lanes.get(&bridge_lane))
+        .copied()
+        .unwrap_or(I256::ZERO)
+        .is_zero()
 }
 
 fn is_route_like_kind(kind: StructuralPrimitiveKind) -> bool {
@@ -930,7 +1053,7 @@ fn decompose_cross_asset_closed_system(
             let edge = &tvfg.edges[*edge_id as usize];
             edge.mint || edge.burn || edge.provenance.origin_uncertain
         })
-        || !edge_closed(scope_id, &ordered_edges, &participants, &lanes, tvfg)
+        || !edge_closed(edge_ids, &ordered_edges, &participants, &lanes, tvfg)
     {
         return None;
     }
@@ -1252,7 +1375,7 @@ fn classify_edge_set(
         };
     }
 
-    if !has_mint_or_burn && edge_closed(scope_id, &ordered_edges, &participants, &lanes, tvfg) {
+    if !has_mint_or_burn && edge_closed(&edge_ids, &ordered_edges, &participants, &lanes, tvfg) {
         if lanes.len() < 2 {
             let mut invariants = vec![
                 StructuralInvariant::EdgeClosed,
@@ -1597,19 +1720,19 @@ fn ordered_by_execution(edge_ids: &[EdgeId], tvfg: &TVFG) -> bool {
 }
 
 fn edge_closed(
-    scope_id: u32,
-    edge_ids: &[EdgeId],
+    enclosing_edge_ids: &BTreeSet<EdgeId>,
+    classified_edge_ids: &[EdgeId],
     participants: &BTreeSet<NodeId>,
     lanes: &BTreeSet<LaneId>,
     tvfg: &TVFG,
 ) -> bool {
-    let scope_edges: BTreeSet<EdgeId> = edge_ids.iter().copied().collect();
-    let _ = scope_id;
-    for edge in &tvfg.edges {
+    let classified: BTreeSet<EdgeId> = classified_edge_ids.iter().copied().collect();
+    for edge_id in enclosing_edge_ids {
+        let edge = &tvfg.edges[*edge_id as usize];
         let touches_lane = lanes.contains(&edge.asset);
         let touches_participant =
             participants.contains(&edge.from) || participants.contains(&edge.to);
-        if touches_lane && touches_participant && !scope_edges.contains(&edge.id) {
+        if touches_lane && touches_participant && !classified.contains(edge_id) {
             return false;
         }
     }
@@ -1623,7 +1746,7 @@ fn is_profitable_closed_cycle(
     base_lane: LaneId,
     tvfg: &TVFG,
 ) -> bool {
-    if participants.len() < 3 {
+    if participants.len() < 2 {
         return false;
     }
 

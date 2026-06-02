@@ -8,7 +8,8 @@ pub mod scope_tree;
 
 pub use attribution::{attribution_context_from_evidence, AttributionContext, AuthorityStatus};
 pub use economics::{
-    economic_sheet_for_route, has_multi_venue_price_convergence, EconomicLeg, EconomicSheet,
+    actor_node_for_primitive, economic_sheet_for_route, has_multi_venue_price_convergence,
+    non_actor_venues, EconomicLeg, EconomicSheet,
 };
 pub use lib::{build_l3_structure, L3StructuralQuality, L3Structure, L3UnsupportedReason};
 pub use primitives::{
