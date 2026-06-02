@@ -58,7 +58,7 @@ fn closed_cycle_becomes_cyclic_exchange() {
 }
 
 #[test]
-fn ambiguous_closed_system_stays_grouped_as_cyclic_exchange() {
+fn ambiguous_closed_system_becomes_closed_value_flow() {
     let asset_a = lane(1);
     let tvfg = tvfg(&[
         edge_spec(1, 2, asset_a, 100),
@@ -77,7 +77,7 @@ fn ambiguous_closed_system_stays_grouped_as_cyclic_exchange() {
 
     assert_eq!(l4.motifs.len(), 1);
     let motif = &l4.motifs[0];
-    assert_eq!(motif.kind, MotifKind::CyclicExchange);
+    assert_eq!(motif.kind, MotifKind::ClosedValueFlow);
     assert_eq!(motif.status, MotifStatus::StructurallyClosed);
     assert_eq!(motif.structural_primitives, vec![0]);
     assert_eq!(l4.edge_coverage[&0].exclusive.len(), 3);
