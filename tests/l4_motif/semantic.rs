@@ -171,6 +171,45 @@ fn approval_log_emits_semantic_approval_motif() {
 }
 
 #[test]
+fn wallet_tax_sent_log_emits_tax_extraction_motif() {
+    let tvfg = tvfg(&[]);
+    let l3 = l3(&tvfg, Vec::new());
+    let tax_topic = B256::repeat_byte(0x7a);
+    let evidence = evidence_with_logs(
+        &tvfg,
+        vec![log(40, addr(0xaa), tax_topic, vec![0u8; 96])],
+        vec![OpaqueNonValueEvent {
+            id: 40,
+            log_index: 40,
+            frame_index: 0,
+            emitter: addr(0xaa),
+            topic0: Some(tax_topic),
+            data_len: 96,
+            evidence: Vec::new(),
+        }],
+    );
+    let resolver = resolver_with_event(
+        addr(0xaa),
+        ContractRole::Token,
+        tax_topic,
+        EventSemantic::WalletTaxSent,
+    );
+
+    let l4 = build_l4_meaning_from_evidence(
+        &evidence,
+        &tvfg,
+        &l3,
+        &resolver,
+        &L4BuildOptions::default(),
+    );
+
+    assert_eq!(l4.motifs.len(), 1);
+    assert_eq!(l4.motifs[0].kind, MotifKind::TaxExtraction);
+    assert_eq!(l4.motifs[0].status, MotifStatus::Proven);
+    assert_eq!(l4.motifs[0].non_value_events, vec![40]);
+}
+
+#[test]
 fn liquidation_with_schema_binds_data_word_liquidator() {
     let liquidator = addr(0x02);
     let pool = addr(0x03);

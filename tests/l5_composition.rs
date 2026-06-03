@@ -563,12 +563,7 @@ fn cross_pool_convergence_with_protocol_swap_composes_arbitrage_not_aggregated_s
             MotifStatus::StructurallyClosed,
             Some(actor),
         ),
-        motif(
-            1,
-            MotifKind::ProtocolSwap,
-            MotifStatus::Proven,
-            Some(actor),
-        ),
+        motif(1, MotifKind::ProtocolSwap, MotifStatus::Proven, Some(actor)),
     ]);
 
     let intent = compose(&l4);
