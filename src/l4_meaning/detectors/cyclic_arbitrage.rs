@@ -13,6 +13,7 @@ use crate::l4_meaning::motif::{
     ClaimConfidence, CoverageClaim, CoverageClaimKind, DetectorId, Motif, MotifKind, MotifStatus,
     ResidualReason,
 };
+use crate::registry::ContractRole;
 
 /// Converts L3 `ProfitableClosedCycle` primitives into cyclic arbitrage motifs.
 pub struct CyclicArbitrageDetector;
@@ -114,13 +115,32 @@ fn profit_beneficiary(
     for (node_id, deltas) in &primitive.net_deltas {
         let delta = deltas.get(&base_lane).copied().unwrap_or(I256::ZERO);
         if delta.is_positive() {
+            let Some(address) = ctx.tvfg.nodes.get(node_id).map(|node| node.address) else {
+                continue;
+            };
+            let passive = ctx
+                .registry_resolver
+                .resolve_contract(ctx.chain_id, address, ctx.block_number)
+                .iter()
+                .filter_map(|reference| ctx.registry_resolver.contract_role(reference))
+                .any(is_passive_profit_role);
+            if passive {
+                continue;
+            }
             if winner.is_some() {
                 return None;
             }
-            winner = ctx.tvfg.nodes.get(node_id).map(|node| node.address);
+            winner = Some(address);
         }
     }
     winner
+}
+
+fn is_passive_profit_role(role: ContractRole) -> bool {
+    matches!(
+        role,
+        ContractRole::Pool | ContractRole::FeeCollector | ContractRole::Wrapper | ContractRole::Vault
+    )
 }
 
 fn refused_motif(
