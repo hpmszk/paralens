@@ -125,9 +125,26 @@ async fn run() -> Result<()> {
         );
     }
     println!("edge_coverage_scopes={}", l4_meaning.edge_coverage.len());
+    let mechanism_veto_warnings = if l4_meaning
+        .motifs
+        .iter()
+        .any(|motif| motif.kind == paralens::l4_meaning::MotifKind::TaxExtraction)
+        && l4_meaning.motifs.iter().any(|motif| {
+            matches!(
+                motif.kind,
+                paralens::l4_meaning::MotifKind::CyclicArbitrage
+                    | paralens::l4_meaning::MotifKind::CyclicExchange
+                    | paralens::l4_meaning::MotifKind::ClosedValueFlow
+            )
+        }) {
+        1
+    } else {
+        0
+    };
     println!(
-        "l4_quality structural_motifs_without_registry={} unsupported={:?}",
+        "l4_quality structural_motifs_without_registry={} mechanism_veto_warnings={} unsupported={:?}",
         l4_meaning.quality.structural_motifs_without_registry,
+        mechanism_veto_warnings,
         l4_meaning.quality.unsupported_reasons
     );
     println!("\n=== L5 Intent Composition ===");
