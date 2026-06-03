@@ -6,9 +6,9 @@ use alloy_primitives::Address;
 
 use crate::l2_ledger::tvfg::{AssetKind, EdgeId, LaneId, NodeId, TVFG};
 use crate::l3_structure::primitives::{
-    ordered_by_execution, ordered_edges_for, participants_for_edges, lanes_for_edges,
-    net_deltas_for_edges, scope_id_for_edges, intermediate_lane_neutrality,
-    StructuralInvariant, StructuralPrimitive, StructuralPrimitiveKind,
+    intermediate_lane_neutrality, lanes_for_edges, net_deltas_for_edges, ordered_by_execution,
+    ordered_edges_for, participants_for_edges, scope_id_for_edges, StructuralInvariant,
+    StructuralPrimitive, StructuralPrimitiveKind,
 };
 use crate::l3_structure::scope_tree::ScopeTree;
 
@@ -21,6 +21,7 @@ pub fn synthesize_actor_swap_routes(
 ) {
     synthesize_routes_from_ambiguous_swap_blobs(primitives, next_id, tvfg, scopes);
     synthesize_cross_scope_actor_routes(primitives, next_id, tvfg, scopes);
+    merge_orphan_exchange_legs_into_routes(primitives, next_id, tvfg, scopes);
 }
 
 fn synthesize_routes_from_ambiguous_swap_blobs(
@@ -101,9 +102,9 @@ fn synthesize_cross_scope_actor_routes(
         if swap_edges.is_empty() {
             continue;
         }
-        let entry = by_actor.entry(actor).or_insert_with(|| {
-            (BTreeSet::new(), primitive.scope_id)
-        });
+        let entry = by_actor
+            .entry(actor)
+            .or_insert_with(|| (BTreeSet::new(), primitive.scope_id));
         entry.0.extend(swap_edges);
     }
 
@@ -152,6 +153,69 @@ fn synthesize_cross_scope_actor_routes(
     }
 }
 
+fn merge_orphan_exchange_legs_into_routes(
+    primitives: &mut Vec<StructuralPrimitive>,
+    next_id: &mut u32,
+    tvfg: &TVFG,
+    scopes: &ScopeTree,
+) {
+    loop {
+        let routes: Vec<_> = primitives
+            .iter()
+            .filter(|primitive| primitive.kind == StructuralPrimitiveKind::TransactionRoute)
+            .cloned()
+            .collect();
+        let legs: Vec<_> = primitives
+            .iter()
+            .filter(|primitive| primitive.kind == StructuralPrimitiveKind::ExchangeLeg)
+            .cloned()
+            .collect();
+        let mut merged_route = None;
+
+        'outer: for route in &routes {
+            let Some(actor) = route.actor else {
+                continue;
+            };
+            for leg in &legs {
+                if leg.actor != Some(actor) || leg.edge_ids.is_subset(&route.edge_ids) {
+                    continue;
+                }
+                let mut edge_ids = route.edge_ids.clone();
+                edge_ids.extend(leg.edge_ids.iter().copied());
+                if edge_ids.len() == route.edge_ids.len()
+                    || route_edge_set_exists(primitives, &edge_ids)
+                {
+                    continue;
+                }
+                if let Some(route) = build_transaction_route_for_actor(
+                    *next_id,
+                    actor,
+                    edge_ids,
+                    tvfg,
+                    scopes,
+                    route.scope_id,
+                ) {
+                    merged_route = Some((route, leg.id));
+                    break 'outer;
+                }
+            }
+        }
+
+        let Some((route, absorbed_leg_id)) = merged_route else {
+            break;
+        };
+        primitives.retain(|primitive| {
+            primitive.id != absorbed_leg_id
+                && !(primitive.kind == StructuralPrimitiveKind::TransactionRoute
+                    && primitive.actor == route.actor
+                    && primitive.edge_ids.is_subset(&route.edge_ids))
+        });
+        *next_id = next_id.saturating_add(1);
+        absorb_route_sources(primitives, &route);
+        primitives.push(route);
+    }
+}
+
 fn is_swap_source_primitive(kind: StructuralPrimitiveKind) -> bool {
     matches!(
         kind,
@@ -165,9 +229,9 @@ fn is_swap_source_primitive(kind: StructuralPrimitiveKind) -> bool {
 }
 
 fn route_edge_set_exists(primitives: &[StructuralPrimitive], edge_ids: &BTreeSet<EdgeId>) -> bool {
-    primitives.iter().any(|primitive| {
-        is_route_like_kind(primitive.kind) && primitive.edge_ids == *edge_ids
-    })
+    primitives
+        .iter()
+        .any(|primitive| is_route_like_kind(primitive.kind) && primitive.edge_ids == *edge_ids)
 }
 
 fn is_route_like_kind(kind: StructuralPrimitiveKind) -> bool {
@@ -264,9 +328,9 @@ fn actor_swap_route_neutral(
     let Some(delta_by_lane) = net_deltas.get(&actor_node) else {
         return false;
     };
-    delta_by_lane.iter().all(|(lane, delta)| {
-        *lane == first_lane || *lane == last_lane || delta.is_zero()
-    })
+    delta_by_lane
+        .iter()
+        .all(|(lane, delta)| *lane == first_lane || *lane == last_lane || delta.is_zero())
 }
 
 fn longest_swap_chain_for_actor(
