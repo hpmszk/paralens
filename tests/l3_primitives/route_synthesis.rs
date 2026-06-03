@@ -31,9 +31,7 @@ fn multi_lane_ambiguous_swap_blob_becomes_transaction_route() {
     assert_eq!(tx_routes[0].actor, Some(bot));
     assert!(tx_routes[0].ordered_edges.len() >= 3);
     assert!(tx_routes[0].lanes.len() >= 2);
-    assert!(
-        primitives_of_kind(&l3, StructuralPrimitiveKind::AmbiguousClosedSystem).is_empty()
-    );
+    assert!(primitives_of_kind(&l3, StructuralPrimitiveKind::AmbiguousClosedSystem).is_empty());
 }
 
 #[test]
@@ -58,7 +56,8 @@ fn cross_scope_exchange_legs_merge_into_transaction_route() {
 
     let tx_routes = primitives_of_kind(&l3, StructuralPrimitiveKind::TransactionRoute);
     assert!(
-        !tx_routes.is_empty() || !primitives_of_kind(&l3, StructuralPrimitiveKind::MultiHopRoute).is_empty(),
+        !tx_routes.is_empty()
+            || !primitives_of_kind(&l3, StructuralPrimitiveKind::MultiHopRoute).is_empty(),
         "primitives: {:?}",
         l3.primitives
     );
