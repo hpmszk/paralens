@@ -205,6 +205,32 @@ pub(crate) fn rule_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     Some(ctx.build_intent(IntentKind::Swap, primary, secondary, None))
 }
 
+pub(crate) fn rule_taxed_sell(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    // println!("rule_taxed_sell: {:?}", ctx.motifs);
+    let tax = ctx
+        .motifs_of_kind(MotifKind::TaxExtraction)
+        .into_iter()
+        .next()?;
+    let sell = ctx.value_motifs().into_iter().find(|motif| {
+        motif.id != tax.id
+            && matches!(
+                motif.kind,
+                MotifKind::ProtocolSwap | MotifKind::StructuralExchange | MotifKind::LinearTransfer
+            )
+    });
+
+    let mut primary = sell.map_or_else(|| vec![tax], |sell| vec![sell, tax]);
+    primary.sort_by_key(|motif| (motif.scope_id, motif.id));
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| !primary_ids.contains(&motif.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::TaxedSell, primary, secondary, None))
+}
+
 pub(crate) fn rule_bridge_deposit_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let deposits = ctx.motifs_of_kind(MotifKind::BridgeDepositLocal);
     if deposits.len() != 1 {
@@ -335,6 +361,9 @@ pub(crate) fn rule_aggregated_swap_or_arbitrage(ctx: &GrammarCtx<'_>) -> Option<
 }
 
 pub(crate) fn rule_arbitrage_from_convergence_or_cycle(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if mechanism_vetoes_arbitrage(ctx) {
+        return None;
+    }
     let convergence = ctx
         .motifs_of_kind(MotifKind::CrossPoolPriceConvergence)
         .into_iter()
@@ -352,10 +381,12 @@ pub(crate) fn rule_arbitrage_from_convergence_or_cycle(ctx: &GrammarCtx<'_>) -> 
 }
 
 pub(crate) fn rule_arbitrage_from_cycle_and_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    if ctx.motifs_of_kind(MotifKind::CyclicExchange).is_empty()
-        && ctx.motifs_of_kind(MotifKind::CyclicArbitrage).is_empty()
-        && ctx.motifs_of_kind(MotifKind::ClosedValueFlow).is_empty()
-    {
+    if mechanism_vetoes_arbitrage(ctx) {
+        return None;
+    }
+    let has_cycle = !ctx.motifs_of_kind(MotifKind::CyclicExchange).is_empty()
+        || !ctx.motifs_of_kind(MotifKind::CyclicArbitrage).is_empty();
+    if !has_cycle {
         return None;
     }
 
@@ -402,11 +433,14 @@ pub(crate) fn rule_cyclic_exchange(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 }
 
 pub(crate) fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if mechanism_vetoes_arbitrage(ctx) {
+        return None;
+    }
     let flash_loans = ctx.motifs_of_kind(MotifKind::FlashLoan);
     let cyclic_arbs = ctx.motifs_of_kind(MotifKind::CyclicArbitrage);
     let primary = if !flash_loans.is_empty() {
         vec![flash_loans[0]]
-    } else if !cyclic_arbs.is_empty() {
+    } else if !cyclic_arbs.is_empty() && has_arbitrage_route_evidence(ctx) {
         vec![cyclic_arbs[0]]
     } else {
         return None;
@@ -546,7 +580,14 @@ pub(crate) fn rule_liquidation_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent>
         return None;
     }
     let liquidation = liquidations[0];
-    let primary = vec![liquidation];
+    let mut primary = vec![liquidation];
+    if let Some(convergence) = ctx
+        .motifs_of_kind(MotifKind::CrossPoolPriceConvergence)
+        .into_iter()
+        .find(|motif| same_actor(liquidation, motif))
+    {
+        primary.push(convergence);
+    }
     let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
     let secondary: Vec<_> = ctx
         .motifs
@@ -742,4 +783,20 @@ fn same_actor(left: &Motif, right: &Motif) -> bool {
         (Some(_), None) => is_ancillary_value_kind(right.kind),
         (None, Some(_)) => is_ancillary_value_kind(left.kind),
     }
+}
+
+pub(crate) fn mechanism_vetoes_arbitrage(ctx: &GrammarCtx<'_>) -> bool {
+    !ctx.motifs_of_kind(MotifKind::TaxExtraction).is_empty()
+}
+
+fn has_arbitrage_route_evidence(ctx: &GrammarCtx<'_>) -> bool {
+    [
+        MotifKind::CrossPoolPriceConvergence,
+        MotifKind::ProtocolMultiHopExchange,
+        MotifKind::StructuralMultiHopExchange,
+        MotifKind::ProtocolSplitSwap,
+        MotifKind::StructuralSplitExchange,
+    ]
+    .into_iter()
+    .any(|kind| !ctx.motifs_of_kind(kind).is_empty())
 }

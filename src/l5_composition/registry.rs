@@ -23,6 +23,7 @@ pub struct L5RuleExplanation {
 pub(crate) fn default_rule_set() -> RuleSet {
     RuleSetBuilder::new()
         .extend(rules::control::early_rules())
+        .rule(LegacyRule::new("taxed_sell", grammar::rule_taxed_sell))
         .rule(LegacyRule::new(
             "simple_transfer",
             grammar::rule_simple_transfer,
