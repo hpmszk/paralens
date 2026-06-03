@@ -20,7 +20,10 @@ pub(crate) fn is_value_kind(kind: MotifKind) -> bool {
 pub(crate) fn is_ancillary_value_kind(kind: MotifKind) -> bool {
     matches!(
         kind,
-        MotifKind::LinearTransfer | MotifKind::IdentityWrap | MotifKind::IdentityUnwrap
+        MotifKind::LinearTransfer
+            | MotifKind::IdentityWrap
+            | MotifKind::IdentityUnwrap
+            | MotifKind::TaxExtraction
     )
 }
 
@@ -33,6 +36,7 @@ pub(crate) fn is_dominant_defi_value_kind(kind: MotifKind) -> bool {
             | MotifKind::ProtocolMultiHopExchange
             | MotifKind::StructuralSplitExchange
             | MotifKind::StructuralMultiHopExchange
+            | MotifKind::TaxExtraction
             | MotifKind::LiquidityAdd
             | MotifKind::LiquidityRemove
             | MotifKind::LendingDeposit
