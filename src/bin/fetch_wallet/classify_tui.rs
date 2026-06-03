@@ -403,11 +403,7 @@ impl App {
                 .get(row.seq.saturating_sub(1))
                 .map(|r| r.hash.as_str())
                 .unwrap_or("");
-            let _ = writeln!(
-                out,
-                "{}\t{}\t{}\t{}",
-                row.seq, full, row.intent, row.motifs
-            );
+            let _ = writeln!(out, "{}\t{}\t{}\t{}", row.seq, full, row.intent, row.motifs);
         }
         out
     }
