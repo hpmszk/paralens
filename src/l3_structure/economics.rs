@@ -25,10 +25,7 @@ pub struct EconomicSheet {
 }
 
 #[must_use]
-pub fn actor_node_for_primitive(
-    tvfg: &TVFG,
-    primitive: &StructuralPrimitive,
-) -> Option<NodeId> {
+pub fn actor_node_for_primitive(tvfg: &TVFG, primitive: &StructuralPrimitive) -> Option<NodeId> {
     primitive
         .actor
         .and_then(|actor| tvfg.by_address.get(&actor).copied())
