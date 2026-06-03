@@ -536,6 +536,9 @@ contracts:
     source_note: "C1Evm bridge for ETH→L2 transfers"
 
 events:
+  
+  - topic0: "0x4b1a0df20e469b24231f59741640137b104320272da39777bdf2800ac99de1e0"
+    signature: "WalletTaxSent(uint8,address,uint256,uint256)"
   # Token standards
   - topic0: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
     signature: "Transfer(address,address,uint256)"
