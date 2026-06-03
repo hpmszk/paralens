@@ -66,12 +66,10 @@ impl Detector for CyclicExchangeDetector {
                 provenance: provenance(ctx, self),
                 refusal_reasons: Vec::new(),
             });
-            coverage_claims.extend(primitive.ordered_edges.iter().map(|edge_id| {
-                CoverageClaim {
-                    edge_id: *edge_id,
-                    kind: CoverageClaimKind::Exclusive,
-                    motif_id: next_id,
-                }
+            coverage_claims.extend(primitive.ordered_edges.iter().map(|edge_id| CoverageClaim {
+                edge_id: *edge_id,
+                kind: CoverageClaimKind::Exclusive,
+                motif_id: next_id,
             }));
             next_id = next_id.saturating_add(1);
         }
