@@ -3,8 +3,8 @@
 pub mod attribution;
 pub mod economics;
 mod lib;
-pub mod route_synthesis;
 pub mod primitives;
+pub mod route_synthesis;
 pub mod scope_tree;
 
 pub use attribution::{attribution_context_from_evidence, AttributionContext, AuthorityStatus};

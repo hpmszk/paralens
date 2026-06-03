@@ -64,6 +64,7 @@ pub enum StructuralPrimitiveKind {
     ExchangeLeg,
     MultiHopRoute,
     TransactionRoute,
+    FeeRedirect,
     ClosedCycle,
     ProfitableClosedCycle,
     RoundTripEnvelope,
@@ -333,7 +334,11 @@ fn assemble_routes_from_exchange_legs(
             };
             let Some(next_index) = leg_indices.iter().copied().find(|index| {
                 !consumed.contains(index)
-                    && route_exchange_legs_connect(&primitives[last_index], &primitives[*index], tvfg)
+                    && route_exchange_legs_connect(
+                        &primitives[last_index],
+                        &primitives[*index],
+                        tvfg,
+                    )
             }) else {
                 break;
             };
@@ -700,8 +705,7 @@ fn swap_edge_count_in_primitive(primitive: &StructuralPrimitive, tvfg: &TVFG) ->
 fn is_swap_route_fragment(primitive: &StructuralPrimitive, tvfg: &TVFG) -> bool {
     match primitive.kind {
         StructuralPrimitiveKind::AmbiguousClosedSystem => {
-            (!is_native_settlement_envelope(primitive, tvfg)
-                && primitive.lanes.len() == 1)
+            (!is_native_settlement_envelope(primitive, tvfg) && primitive.lanes.len() == 1)
                 || swap_edge_count_in_primitive(primitive, tvfg) >= 3
         }
         StructuralPrimitiveKind::LinearFlow => {
