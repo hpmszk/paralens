@@ -88,6 +88,8 @@ pub enum MotifKind {
     ProtocolMultiHopExchange,
     /// A structurally observed multi-venue route consistent with price convergence.
     CrossPoolPriceConvergence,
+    /// A token- or protocol-level fee/tax redirect extracted during user flow.
+    TaxExtraction,
     /// A closed cycle without same-lane profit proof.
     CyclicExchange,
     /// A closed traced value system without a stronger structural classification.

@@ -281,6 +281,7 @@ pub fn build_semantic_scopes(
                 EvidenceRef::Log(log.log_index),
                 EvidenceRef::Frame(log.frame_index),
             ];
+            dbg!(semantic);
             match semantic {
                 EventSemantic::UserOperation => {
                     let Some(sender) = log.topics.get(2).map(topic_address) else {
@@ -317,6 +318,20 @@ pub fn build_semantic_scopes(
                         registry_evidence: vec![reference.clone()],
                         evidence: evidence_refs,
                     });
+                }
+                EventSemantic::WalletTaxSent => {
+                    println!("EventSemantic::WalletTaxSent: {:?}", reference);
+                    if let Some(protocol) = resolver.protocol(reference) {
+                        by_scope.entry(scope_id).or_default().push(SemanticScope {
+                            scope_id,
+                            kind: SemanticScopeKind::ProtocolEventGroup {
+                                protocol,
+                                action_event_log: log.log_index,
+                            },
+                            registry_evidence: vec![reference.clone()],
+                            evidence: evidence_refs,
+                        });
+                    }
                 }
                 EventSemantic::Swap
                 | EventSemantic::Deposit
@@ -922,6 +937,7 @@ fn event_motif_kind<'a>(
         EventSemantic::Borrow,
         EventSemantic::Repay,
         EventSemantic::Liquidation,
+        EventSemantic::WalletTaxSent,
         EventSemantic::AddLiquidity,
         EventSemantic::LoanRefinanced,
         EventSemantic::RemoveLiquidity,
@@ -978,6 +994,7 @@ fn event_motif_kind<'a>(
             EventSemantic::Repay => MotifKind::Repay,
             EventSemantic::LoanRefinanced => MotifKind::LoanRefinanced,
             EventSemantic::Liquidation => MotifKind::Liquidate,
+            EventSemantic::WalletTaxSent => MotifKind::TaxExtraction,
             EventSemantic::AddLiquidity => MotifKind::LiquidityAdd,
             EventSemantic::RemoveLiquidity => MotifKind::LiquidityRemove,
             EventSemantic::BridgeDepositLocal => MotifKind::BridgeDepositLocal,

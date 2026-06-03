@@ -10,6 +10,7 @@ pub mod structural_exchange;
 pub mod structural_multi_hop;
 pub mod structural_round_trip;
 pub mod structural_split_exchange;
+pub mod tax_extraction;
 pub mod transaction_reverted;
 
 pub use closed_value_flow::ClosedValueFlowDetector;
@@ -22,6 +23,7 @@ pub use structural_exchange::StructuralExchangeDetector;
 pub use structural_multi_hop::StructuralMultiHopExchangeDetector;
 pub use structural_round_trip::StructuralRoundTripDetector;
 pub use structural_split_exchange::StructuralSplitExchangeDetector;
+pub use tax_extraction::TaxExtractionDetector;
 pub use transaction_reverted::TransactionRevertedDetector;
 
 use std::collections::BTreeSet;
