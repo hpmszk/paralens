@@ -291,6 +291,7 @@ pub enum EventSemantic {
     Borrow,
     Repay,
     Liquidation,
+    WalletTaxSent,
     AddLiquidity,
     RemoveLiquidity,
     Mint,
@@ -360,6 +361,9 @@ pub enum SemanticField {
     Receiver,
     AmountRepaid,
     AmountReceived,
+    TaxId,
+    TaxRecipient,
+    TaxAmount,
     Asset,
     LpToken,
 }
