@@ -26,3 +26,4 @@ labels.csv
 *.pyc
 *.html
 *.py
+examples/
