@@ -258,18 +258,14 @@ pub(crate) fn rule_aggregated_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Optio
         return None;
     }
     let exchange_ids: std::collections::BTreeSet<_> = exchanges.iter().map(|m| m.id).collect();
-    if ctx
-        .value_motifs()
-        .iter()
-        .any(|motif| !exchange_ids.contains(&motif.id) && !is_ancillary_value_kind(motif.kind))
-    {
-        return None;
-    }
 
+    // Collect ancillary motifs (wraps, transfers) as primary alongside exchanges.
+    // Non-exchange, non-ancillary value motifs (ClosedValueFlow, StructuralRoundTrip, etc.)
+    // become secondary — they do NOT block the rule from firing.
     let ancillaries: Vec<_> = ctx
         .value_motifs()
         .into_iter()
-        .filter(|motif| !exchange_ids.contains(&motif.id))
+        .filter(|motif| !exchange_ids.contains(&motif.id) && is_ancillary_value_kind(motif.kind))
         .collect();
 
     let mut primary = exchanges;
