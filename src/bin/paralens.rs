@@ -161,9 +161,10 @@ fn print_clean_economic_outcome(
         let tx_gas = total_cost_quote_value(outcome, price_snapshot);
         let after_gas = actor_after_gas_quote_value(outcome, price_snapshot);
         let has_unpriced_actor_assets = actor_has_unpriced_assets(outcome, actor);
+        let priced_count = priced_asset_count(outcome, actor);
         println!(
             "actor_usd_before_gas={}",
-            format_usd_net(before_gas.as_ref(), has_unpriced_actor_assets)
+            format_usd_net(before_gas.as_ref(), has_unpriced_actor_assets, priced_count)
         );
         println!("tx_gas_usd={}", format_usd(tx_gas.as_ref()));
         if actor_gas.is_none() && tx_gas.is_some() {
@@ -171,7 +172,7 @@ fn print_clean_economic_outcome(
         }
         println!(
             "actor_usd_after_gas={}",
-            format_usd_net(after_gas.as_ref(), has_unpriced_actor_assets)
+            format_usd_net(after_gas.as_ref(), has_unpriced_actor_assets, priced_count)
         );
     } else {
         println!("actor_usd_before_gas=unavailable");
@@ -316,17 +317,44 @@ fn format_usd(amount: Option<&paralens::l6_economic::policy::FixedPointAmount>) 
 fn format_usd_net(
     amount: Option<&paralens::l6_economic::policy::FixedPointAmount>,
     has_unpriced_actor_assets: bool,
+    priced_count: Option<(usize, usize)>,
 ) -> String {
     if has_unpriced_actor_assets {
+        let count_label = priced_count
+            .map(|(p, t)| format!(" ({p}/{t} tokens priced)"))
+            .unwrap_or_default();
         match amount {
             Some(amount) => format!(
-                "unavailable_missing_prices (priced_subtotal={})",
-                format_usd(Some(amount))
+                "{}{count_label}",
+                format_usd(Some(amount)),
             ),
-            None => "unavailable_missing_prices".into(),
+            None => format!("unavailable_missing_prices{count_label}"),
         }
     } else {
         format_usd(amount)
+    }
+}
+
+fn priced_asset_count(
+    outcome: &TransactionEconomicOutcome,
+    actor: Address,
+) -> Option<(usize, usize)> {
+    let total: std::collections::BTreeSet<_> = outcome
+        .inventory_deltas
+        .iter()
+        .filter(|d| d.subject == actor)
+        .map(|d| d.asset)
+        .collect();
+    let priced: std::collections::BTreeSet<_> = outcome
+        .priced_deltas
+        .iter()
+        .filter(|p| p.inventory_delta.subject == actor)
+        .map(|p| p.inventory_delta.asset)
+        .collect();
+    if total.is_empty() {
+        None
+    } else {
+        Some((priced.len(), total.len()))
     }
 }
 
