@@ -83,6 +83,7 @@ fn evidence_with_to(to: Option<Address>) -> Evidence {
         frames: Vec::new(),
         logs: Vec::new(),
         non_value_events: Vec::new(),
+        balance_diff: None,
     }
 }
 

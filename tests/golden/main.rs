@@ -81,6 +81,7 @@ fn evidence(from: Address) -> Evidence {
         frames: Vec::new(),
         logs: Vec::new(),
         non_value_events: Vec::new(),
+        balance_diff: None,
     }
 }
 

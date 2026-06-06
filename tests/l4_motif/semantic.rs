@@ -411,6 +411,7 @@ fn evidence_with_logs(
         }],
         logs,
         non_value_events,
+        balance_diff: None,
     }
 }
 
