@@ -3,6 +3,8 @@
 use std::collections::BTreeSet;
 
 use crate::l1_evidence::Evidence;
+use alloy_primitives::Address;
+
 use crate::l2_ledger::tvfg::TVFG;
 use crate::l3_structure::attribution::{attribution_context_from_evidence, AttributionContext};
 use crate::l3_structure::primitives::{
@@ -43,7 +45,7 @@ pub struct L3Structure {
 pub fn build_l3_structure(evidence: &Evidence, tvfg: &TVFG) -> L3Structure {
     let attribution = attribution_context_from_evidence(evidence);
     let mut scopes = build_scope_tree(tvfg);
-    rank_scope_actor_candidates(&mut scopes, &attribution);
+    rank_scope_actor_candidates(&mut scopes, tvfg, &attribution);
     let mut primitives = detect_structural_primitives(tvfg, &scopes);
     let mut next_id = primitives
         .iter()
@@ -82,14 +84,27 @@ pub fn build_l3_structure(evidence: &Evidence, tvfg: &TVFG) -> L3Structure {
     }
 }
 
-fn rank_scope_actor_candidates(scopes: &mut ScopeTree, attribution: &AttributionContext) {
-    let Some(authority) = attribution
+/// Rank actor candidates with structural invariants.
+///
+/// The primary ranking preserves the existing authority/signer-first heuristic
+/// which works well for most transactions. On top of that, a defensive
+/// invariant ensures that addresses with **zero net delta across all lanes**
+/// (pure relays, V4 hooks, pass-through mechanisms) are always demoted below
+/// any candidate with actual economic change.
+///
+/// This prevents hook/relay addresses from winning actor election when they
+/// appear as flow initiators across multiple legs (the V4 hook bug).
+fn rank_scope_actor_candidates(
+    scopes: &mut ScopeTree,
+    tvfg: &TVFG,
+    attribution: &AttributionContext,
+) {
+    let authority = attribution
         .authority_subject
-        .or(Some(attribution.tx_signer))
-    else {
-        return;
-    };
+        .unwrap_or(attribution.tx_signer);
+
     for scope in scopes.scopes.values_mut() {
+        // First: apply the existing authority boost (move signer/authority to front)
         if let Some(index) = scope
             .actor_candidates
             .iter()
@@ -98,5 +113,27 @@ fn rank_scope_actor_candidates(scopes: &mut ScopeTree, attribution: &Attribution
             let actor = scope.actor_candidates.remove(index);
             scope.actor_candidates.insert(0, actor);
         }
+
+        // Second: defensive invariant — demote zero-net-delta candidates to the end.
+        // Stable partition preserves the authority-boosted order within each group.
+        let has_nonzero_delta = |addr: &Address| -> bool {
+            tvfg.by_address
+                .get(addr)
+                .and_then(|id| tvfg.nodes.get(id))
+                .is_some_and(|n| !n.delta.is_empty())
+        };
+
+        // Partition: candidates with deltas first, zero-delta candidates last
+        let mut with_deltas = Vec::new();
+        let mut without_deltas = Vec::new();
+        for candidate in scope.actor_candidates.drain(..) {
+            if has_nonzero_delta(&candidate) {
+                with_deltas.push(candidate);
+            } else {
+                without_deltas.push(candidate);
+            }
+        }
+        scope.actor_candidates = with_deltas;
+        scope.actor_candidates.extend(without_deltas);
     }
 }
