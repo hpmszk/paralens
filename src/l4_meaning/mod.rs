@@ -177,6 +177,7 @@ fn build_l4_meaning_impl(
     );
     motifs.append(&mut semantic_motifs);
     motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
+    subordinate_instrumental_wraps(&mut motifs);
     let structural_motifs_without_registry = motifs
         .iter()
         .filter(|motif| {
@@ -193,6 +194,67 @@ fn build_l4_meaning_impl(
             structural_motifs_without_registry,
             unsupported_reasons: BTreeSet::new(),
         },
+    }
+}
+
+/// Mark IdentityWrap / IdentityUnwrap motifs as subordinated mechanisms when
+/// any of their edges overlap with an exchange-family motif's edges.
+///
+/// A wrap/unwrap that feeds into or drains from an exchange is not an
+/// independent user intent — it is instrumental plumbing.  Marking it
+/// `mechanism = true` keeps it in the audit trail but excludes it from L5
+/// primary/secondary intent composition.
+fn subordinate_instrumental_wraps(motifs: &mut [Motif]) {
+    use crate::l2_ledger::tvfg::EdgeId;
+
+    fn is_exchange_kind(kind: MotifKind) -> bool {
+        matches!(
+            kind,
+            MotifKind::StructuralExchange
+                | MotifKind::ProtocolSwap
+                | MotifKind::StructuralSplitExchange
+                | MotifKind::ProtocolSplitSwap
+                | MotifKind::StructuralMultiHopExchange
+                | MotifKind::ProtocolMultiHopExchange
+                | MotifKind::CrossPoolPriceConvergence
+                | MotifKind::CyclicExchange
+                | MotifKind::CyclicArbitrage
+        )
+    }
+
+    // Collect all edges that belong to exchange-family motifs.
+    let exchange_edges: BTreeSet<EdgeId> = motifs
+        .iter()
+        .filter(|m| is_exchange_kind(m.kind))
+        .flat_map(|m| {
+            m.input_edges
+                .iter()
+                .chain(m.output_edges.iter())
+                .chain(m.fee_edges.iter())
+                .chain(m.envelope_shared_edges.iter())
+        })
+        .copied()
+        .collect();
+
+    if exchange_edges.is_empty() {
+        return;
+    }
+
+    for motif in motifs.iter_mut() {
+        if !matches!(
+            motif.kind,
+            MotifKind::IdentityWrap | MotifKind::IdentityUnwrap
+        ) {
+            continue;
+        }
+        let overlaps = motif
+            .input_edges
+            .iter()
+            .chain(motif.output_edges.iter())
+            .any(|e| exchange_edges.contains(e));
+        if overlaps {
+            motif.mechanism = true;
+        }
     }
 }
 

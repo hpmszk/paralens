@@ -86,6 +86,7 @@ impl Detector for CyclicArbitrageDetector {
                 evidence: primitive.evidence.clone(),
                 provenance: provenance(ctx, self),
                 refusal_reasons: Vec::new(),
+                mechanism: false,
             });
             coverage_claims.extend(primitive.ordered_edges.iter().map(|edge_id| CoverageClaim {
                 edge_id: *edge_id,
@@ -170,5 +171,6 @@ fn refused_motif(
         evidence: primitive.evidence.clone(),
         provenance: provenance(ctx, detector),
         refusal_reasons: vec![RefusalReason::OriginUncertain],
+        mechanism: false,
     }
 }

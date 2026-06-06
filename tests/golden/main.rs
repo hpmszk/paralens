@@ -51,6 +51,7 @@ fn motif(id: u32, kind: MotifKind, status: MotifStatus, actor: Option<Address>) 
             detector_id: 1,
         },
         refusal_reasons: Vec::new(),
+        mechanism: false,
     }
 }
 

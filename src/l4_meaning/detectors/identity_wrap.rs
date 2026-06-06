@@ -114,6 +114,7 @@ impl Detector for IdentityWrapDetector {
                     evidence: candidate_edges.into_iter().map(EvidenceRef::Edge).collect(),
                     provenance: provenance(ctx, self),
                     refusal_reasons: Vec::new(),
+                    mechanism: false,
                 });
                 coverage_claims.extend(candidate_edges.into_iter().map(|edge_id| CoverageClaim {
                     edge_id,
