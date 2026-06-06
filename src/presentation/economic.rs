@@ -285,13 +285,24 @@ fn net_before_gas(
     let Some(subject) = subject else {
         return DisplayMoney::unavailable("no economic subject");
     };
-    if has_unpriced_assets {
-        return DisplayMoney::unavailable("subject has unpriced assets");
+    match subject_quote_value(outcome, subject) {
+        Some(ref amount) if has_unpriced_assets => {
+            let (priced, total) = priced_asset_counts(outcome, subject);
+            DisplayMoney {
+                text: format!(
+                    "{} ({}/{} tokens priced)",
+                    format!("${}", trim_decimal(&format_fixed_point_amount(Some(amount)))),
+                    priced,
+                    total,
+                ),
+                available: true,
+                reason: Some("partial — unpriced assets excluded".into()),
+            }
+        }
+        Some(ref amount) => DisplayMoney::amount(amount),
+        None if has_unpriced_assets => DisplayMoney::unavailable("subject has unpriced assets"),
+        None => DisplayMoney::zero(),
     }
-    subject_quote_value(outcome, subject)
-        .as_ref()
-        .map(DisplayMoney::amount)
-        .unwrap_or_else(|| DisplayMoney::zero())
 }
 
 fn net_after_gas(
@@ -303,9 +314,6 @@ fn net_after_gas(
     let Some(subject) = subject else {
         return DisplayMoney::unavailable("no economic subject");
     };
-    if has_unpriced_assets {
-        return DisplayMoney::unavailable("subject has unpriced assets");
-    }
     let mut net = subject_quote_value(outcome, subject).unwrap_or(FixedPointAmount {
         value: I256::ZERO,
         scale: 8,
@@ -317,7 +325,21 @@ fn net_after_gas(
     } else if !outcome.costs.is_empty() {
         return unavailable_money_reason(price_snapshot, None, "gas price unavailable");
     }
-    DisplayMoney::amount(&net)
+    if has_unpriced_assets {
+        let (priced, total) = priced_asset_counts(outcome, subject);
+        DisplayMoney {
+            text: format!(
+                "{} ({}/{} tokens priced)",
+                format!("${}", trim_decimal(&format_fixed_point_amount(Some(&net)))),
+                priced,
+                total,
+            ),
+            available: true,
+            reason: Some("partial — unpriced assets excluded from net".into()),
+        }
+    } else {
+        DisplayMoney::amount(&net)
+    }
 }
 
 fn valuation_state(
@@ -367,6 +389,22 @@ fn valuation_state(
             })
             .collect(),
     }
+}
+
+fn priced_asset_counts(outcome: &TransactionEconomicOutcome, subject: Address) -> (usize, usize) {
+    let total: BTreeSet<_> = outcome
+        .inventory_deltas
+        .iter()
+        .filter(|d| d.subject == subject)
+        .map(|d| d.asset)
+        .collect();
+    let priced: BTreeSet<_> = outcome
+        .priced_deltas
+        .iter()
+        .filter(|p| p.inventory_delta.subject == subject)
+        .map(|p| p.inventory_delta.asset)
+        .collect();
+    (priced.len(), total.len())
 }
 
 fn unpriced_assets_for_subject(
