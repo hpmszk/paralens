@@ -129,5 +129,6 @@ fn motif(scope_id: u32, id: u32, kind: MotifKind) -> Motif {
             detector_id: 99,
         },
         refusal_reasons: Vec::new(),
+        mechanism: false,
     }
 }

@@ -271,6 +271,7 @@ fn coverage_violation(
                 detector_id: 0,
             },
             refusal_reasons: vec![crate::l3_structure::RefusalReason::CoverageInvariantViolation],
+            mechanism: false,
         });
     }
 }

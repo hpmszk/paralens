@@ -67,6 +67,10 @@ pub struct Motif {
     pub provenance: MotifProvenance,
     /// Typed refusal reasons when `status == Refused`.
     pub refusal_reasons: Vec<RefusalReason>,
+    /// When `true`, this motif is a subordinated mechanism (e.g., a wrap/unwrap
+    /// that is instrumental to an enclosing exchange) and should be excluded from
+    /// L5 primary/secondary intent composition. Remains in the full audit trail.
+    pub mechanism: bool,
 }
 
 /// Canonical L4 motif kinds implemented in the structural framework.

@@ -477,6 +477,7 @@ pub fn semantic_motifs(
                 detector_id: 10_000,
             },
             refusal_reasons: Vec::new(),
+            mechanism: false,
         });
         next_id = next_id.saturating_add(1);
     }
@@ -513,6 +514,7 @@ pub fn semantic_motifs(
                 detector_id: 10_001,
             },
             refusal_reasons: Vec::new(),
+            mechanism: false,
         });
         next_id = next_id.saturating_add(1);
     }

@@ -24,7 +24,10 @@ impl<'a> GrammarCtx<'a> {
         attribution: &'a AttributionContext,
         classifier_version: u32,
     ) -> Self {
-        let mut sorted_motifs: Vec<&Motif> = motifs.iter().collect();
+        let mut sorted_motifs: Vec<&Motif> = motifs
+            .iter()
+            .filter(|motif| !motif.mechanism)
+            .collect();
         sorted_motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
         Self {
             motifs: sorted_motifs,

@@ -92,6 +92,7 @@ impl Detector for StructuralRoundTripDetector {
                 evidence: primitive.evidence.clone(),
                 provenance: provenance(ctx, self),
                 refusal_reasons: Vec::new(),
+                mechanism: false,
             });
             coverage_claims.extend([borrow_edge, repay_edge].into_iter().map(|edge_id| {
                 CoverageClaim {
@@ -199,5 +200,6 @@ fn refused_motif(
         evidence: primitive.evidence.clone(),
         provenance: provenance(ctx, detector),
         refusal_reasons: vec![RefusalReason::OriginUncertain],
+        mechanism: false,
     }
 }

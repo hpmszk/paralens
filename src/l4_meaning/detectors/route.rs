@@ -89,6 +89,7 @@ impl Detector for TransactionRouteDetector {
                 evidence: primitive.evidence.clone(),
                 provenance: provenance(ctx, self),
                 refusal_reasons: Vec::new(),
+                mechanism: false,
             });
             coverage_claims.extend(primitive.ordered_edges.iter().map(|edge_id| CoverageClaim {
                 edge_id: *edge_id,
