@@ -1,3 +1,5 @@
+mod live_benchmarks;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use alloy_primitives::{Address, B256};

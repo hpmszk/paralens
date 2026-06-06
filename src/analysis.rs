@@ -163,6 +163,9 @@ pub async fn analyze_transaction<P: ChainProvider>(
     }
     let economic = economic_builder.build(&tvfg, &l3, &l4, &intents);
 
+    // Runtime invariant assertions (diagnostic, never panic in release)
+    debug_assert_invariants(&tvfg, &l4, &intent_composition.projected_intent, &evidence);
+
     Ok(TransactionAnalysis {
         reconstruction,
         attribution,
@@ -176,6 +179,97 @@ pub async fn analyze_transaction<P: ChainProvider>(
         price_warning,
         economic,
     })
+}
+
+/// Validate structural invariants after full pipeline.
+///
+/// These checks emit `tracing::warn!` on violation rather than panicking,
+/// so the engine degrades gracefully while surfacing issues for debugging.
+fn debug_assert_invariants(
+    tvfg: &TVFG,
+    l4: &L4Meaning,
+    intent: &crate::l5_composition::Intent,
+    evidence: &Evidence,
+) {
+    // 1. TVFG lane conservation: for each non-mint/burn lane,
+    //    sum of node deltas should be zero (inflows = outflows)
+    {
+        use std::collections::BTreeMap;
+        let mut lane_totals: BTreeMap<crate::l2_ledger::tvfg::LaneId, alloy_primitives::I256> =
+            BTreeMap::new();
+        for node in tvfg.nodes.values() {
+            if node.id == tvfg.mint_source || node.id == tvfg.burn_sink {
+                continue;
+            }
+            for (lane, delta) in &node.delta {
+                *lane_totals.entry(*lane).or_insert(alloy_primitives::I256::ZERO) += *delta;
+            }
+        }
+        for (lane, total) in &lane_totals {
+            if *total != alloy_primitives::I256::ZERO {
+                tracing::warn!(
+                    lane = ?lane,
+                    imbalance = ?total,
+                    "TVFG invariant violation: lane conservation failed (net delta ≠ 0)"
+                );
+            }
+        }
+    }
+
+    // 2. Actor should have non-zero delta if economic movements exist
+    if !evidence.movements.economic.is_empty() {
+        if let Some(actor) = intent.actor {
+            if let Some(node_id) = tvfg.by_address.get(&actor) {
+                if let Some(node) = tvfg.nodes.get(node_id) {
+                    let has_nonzero = node.delta.values().any(|v| *v != alloy_primitives::I256::ZERO);
+                    if !has_nonzero {
+                        tracing::warn!(
+                            actor = ?actor,
+                            "Actor election invariant: elected actor has zero net delta across all lanes"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    // 3. No economic movement edge should appear in more than one non-mechanism motif's evidence
+    {
+        use std::collections::BTreeMap;
+        let mut edge_to_motif: BTreeMap<crate::l2_ledger::tvfg::EdgeId, Vec<u32>> = BTreeMap::new();
+        for motif in &l4.motifs {
+            if motif.mechanism {
+                continue; // subordinated motifs are excluded from uniqueness check
+            }
+            for edge_id in motif
+                .input_edges
+                .iter()
+                .chain(motif.output_edges.iter())
+            {
+                edge_to_motif.entry(*edge_id).or_default().push(motif.id);
+            }
+        }
+        for (edge_id, motif_ids) in &edge_to_motif {
+            if motif_ids.len() > 1 {
+                tracing::warn!(
+                    edge_id = edge_id,
+                    motif_ids = ?motif_ids,
+                    "Motif edge uniqueness violation: edge claimed by multiple non-mechanism motifs"
+                );
+            }
+        }
+    }
+
+    // 4. Rule exhaustiveness: if economic movements exist but no intent was produced
+    if !evidence.movements.economic.is_empty()
+        && intent.kind == crate::l5_composition::IntentKind::UnknownComplexFlow
+    {
+        tracing::warn!(
+            movement_count = evidence.movements.economic.len(),
+            motif_count = l4.motifs.len(),
+            "Rule exhaustiveness: economic movements exist but intent is Unclassified"
+        );
+    }
 }
 
 fn gas_costs(chain_id: u64, evidence: &Evidence, gas: &GasAccounting) -> Vec<EconomicCost> {
