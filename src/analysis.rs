@@ -9,7 +9,7 @@ use alloy_primitives::B256;
 use crate::economic_valuation::{build_usd_price_snapshot, usd_quote_lane_id};
 use crate::l1_evidence::{Evidence, EvidenceTx};
 use crate::l2_ledger::tvfg::TVFG;
-use crate::l2_ledger::{asset_lane_id, build_tvfg};
+use crate::l2_ledger::{asset_lane_id, build_tvfg, collapse_relay_nodes};
 use crate::l3_structure::{build_l3_structure, L3Structure};
 use crate::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions, L4Meaning};
 use crate::l5_composition::{compose_intent_composition, Intent, IntentComposition};
@@ -72,7 +72,8 @@ pub async fn analyze_transaction<P: ChainProvider>(
         &attribution,
     );
 
-    let tvfg = build_tvfg(&evidence)?;
+    let mut tvfg = build_tvfg(&evidence)?;
+    collapse_relay_nodes(&mut tvfg, evidence.tx.from, evidence.tx.to);
     let l3 = build_l3_structure(&evidence, &tvfg);
     let l4 = build_l4_meaning_from_evidence(
         &evidence,
