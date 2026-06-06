@@ -53,6 +53,7 @@ fn frame_from_node(node: &TestNode, is_root: bool, log_index: &mut u32) -> Norma
         to: Some(addr(node.seed.wrapping_add(1))),
         value: U256::ZERO,
         sighash: Some([node.seed, 0, 0, 0]),
+        input: None,
         gas: U256::ZERO,
         gas_used: U256::ZERO,
         error: None,

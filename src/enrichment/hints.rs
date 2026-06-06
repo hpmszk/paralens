@@ -46,6 +46,7 @@ impl Eq for ProtocolHint {}
 pub enum ProtocolKind {
     UniswapV2,
     UniswapV3,
+    UniswapV4,
     CurveStableSwap,
     BalancerV2,
     AaveV2,
@@ -70,6 +71,7 @@ impl ProtocolKind {
         match self {
             Self::UniswapV2 => 0,
             Self::UniswapV3 => 1,
+            Self::UniswapV4 => 12,
             Self::CurveStableSwap => 2,
             Self::BalancerV2 => 3,
             Self::AaveV2 => 4,

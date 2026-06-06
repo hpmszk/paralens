@@ -222,6 +222,17 @@ impl ChainnodesProvider {
         self.trace_cache.write().await.insert(tx_hash, root.clone());
         Ok(root)
     }
+
+    /// Fetch `prestateTracer` with `diffMode: true` for ground-truth balance diffs.
+    pub async fn fetch_prestate_diff(
+        &self,
+        tx_hash: B256,
+    ) -> Result<crate::l1_evidence::BalanceDiff, ReconstructionError> {
+        self.trace
+            .prestate_diff(tx_hash)
+            .await
+            .map_err(ReconstructionError::from)
+    }
 }
 
 #[async_trait]
