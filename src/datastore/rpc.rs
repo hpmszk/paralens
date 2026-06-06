@@ -140,6 +140,61 @@ impl DataStore {
             .map_err(Into::into)
     }
 
+    pub fn prestate_record_path(&self, tx_hash: alloy_primitives::B256) -> std::path::PathBuf {
+        self.root
+            .join("chainnodes")
+            .join(&self.chain_segment)
+            .join(&self.endpoint_id)
+            .join("trace")
+            .join(format!("{}_prestate.json", key::trace_file_name(tx_hash)))
+    }
+
+    pub fn load_prestate_response_bytes(
+        &self,
+        tx_hash: alloy_primitives::B256,
+    ) -> std::io::Result<Option<Vec<u8>>> {
+        if self.refresh_chainnodes {
+            return Ok(None);
+        }
+        let path = self.prestate_record_path(tx_hash);
+        if !path.is_file() {
+            return Ok(None);
+        }
+        let record: RpcRecord = serde_json::from_slice(&std::fs::read(&path)?).map_err(|err| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("decode prestate {}: {err}", path.display()),
+            )
+        })?;
+        serde_json::to_vec(&record.response)
+            .map(Some)
+            .map_err(Into::into)
+    }
+
+    pub fn store_prestate_exchange(
+        &self,
+        provider: &str,
+        tx_hash: alloy_primitives::B256,
+        request: &Value,
+        response_bytes: &[u8],
+    ) -> std::io::Result<()> {
+        let response: Value = serde_json::from_slice(response_bytes).map_err(|err| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("prestate response is not JSON for {tx_hash:#x}: {err}"),
+            )
+        })?;
+        let path = self.prestate_record_path(tx_hash);
+        let record = RpcRecord::new(
+            provider,
+            "debug_traceTransaction_prestate",
+            serde_json::json!([format!("{tx_hash:#x}")]),
+            request.clone(),
+            response,
+        );
+        write_json_atomic(&path, &record)
+    }
+
     pub fn store_trace_exchange(
         &self,
         provider: &str,

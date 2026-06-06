@@ -56,6 +56,13 @@ async fn run() -> Result<()> {
     } else {
         load_default_registry(args.chain_id)?
     };
+    let balance_diff = match provider.fetch_prestate_diff(args.tx_hash).await {
+        Ok(diff) => Some(diff),
+        Err(err) => {
+            eprintln!("warning: prestateTracer unavailable: {err}");
+            None
+        }
+    };
     let analysis = analyze_transaction(
         &provider,
         args.tx_hash,
@@ -64,6 +71,7 @@ async fn run() -> Result<()> {
             registry: &registry,
             classifier_version: 1,
             price_rpc_url: Some(&valuation_rpc_url),
+            balance_diff,
         },
     )
     .await?;

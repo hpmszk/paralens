@@ -7,7 +7,7 @@
 use alloy_primitives::B256;
 
 use crate::economic_valuation::{build_usd_price_snapshot, usd_quote_lane_id};
-use crate::l1_evidence::{Evidence, EvidenceTx};
+use crate::l1_evidence::{BalanceDiff, Evidence, EvidenceTx};
 use crate::l2_ledger::tvfg::TVFG;
 use crate::l2_ledger::{asset_lane_id, build_tvfg, collapse_relay_nodes};
 use crate::l3_structure::{build_l3_structure, L3Structure};
@@ -24,12 +24,15 @@ use crate::reconstruction::{
 };
 use crate::registry::RegistryResolverImpl;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct AnalyzeOptions<'a> {
     pub chain_id: ChainId,
     pub registry: &'a RegistryResolverImpl,
     pub classifier_version: u32,
     pub price_rpc_url: Option<&'a str>,
+    /// Pre-fetched balance diff from `prestateTracer`.
+    /// When `Some`, attached to Evidence for ground-truth validation.
+    pub balance_diff: Option<BalanceDiff>,
 }
 
 #[derive(Debug, Clone)]
@@ -56,7 +59,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
     let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
     let chain_id = options.chain_id.as_u64();
 
-    let evidence = Evidence::from_parts(
+    let mut evidence = Evidence::from_parts(
         EvidenceTx {
             hash: tx_hash,
             from: attribution
@@ -71,6 +74,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         reconstruction.movements.clone(),
         &attribution,
     );
+    evidence.balance_diff = options.balance_diff.clone();
 
     let mut tvfg = build_tvfg(&evidence)?;
     collapse_relay_nodes(&mut tvfg, evidence.tx.from, evidence.tx.to);

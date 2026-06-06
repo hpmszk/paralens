@@ -436,6 +436,7 @@ async fn classify_transaction_inner<P: ChainProvider>(
             registry,
             classifier_version: 1,
             price_rpc_url: Some(rpc_url),
+            balance_diff: None,
         },
     )
     .await?;
