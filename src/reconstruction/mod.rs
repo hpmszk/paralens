@@ -11,6 +11,8 @@ pub mod outcome;
 pub mod pipeline;
 pub mod trace_rpc;
 
+use std::collections::BTreeMap;
+
 use alloy_primitives::B256;
 
 pub use boundary::{
@@ -39,6 +41,8 @@ pub struct ReconstructionOutput {
     pub movements: Movements,
     /// Block containing this transaction (from ingestion).
     pub block_number: u64,
+    /// V4 pool currency pairs resolved from swap() calldata in the trace tree.
+    pub v4_currencies: BTreeMap<B256, movements::v4::V4PoolCurrencies>,
 }
 
 pub async fn process_transaction<P: ChainProvider>(
@@ -77,6 +81,7 @@ pub async fn process_raw_transaction<P: ChainProvider>(
 
     let root = provider.fetch_trace(raw.hash).await?;
     raw.traces = synthesize_raw_traces(&root);
+    let v4_currencies = movements::v4::resolve_currencies_from_call_tree(&root);
     let mut attribution =
         attribute_from_call_tree_with_context(raw.hash, provider.provider_id(), &root);
     validate_frame_trace_identity(&attribution, &raw.traces)?;
@@ -93,6 +98,7 @@ pub async fn process_raw_transaction<P: ChainProvider>(
             gas,
             movements,
             block_number: raw.block_number,
+            v4_currencies,
         },
         attribution,
     ))

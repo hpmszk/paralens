@@ -8,6 +8,7 @@ use alloy_primitives::B256;
 
 use crate::economic_valuation::{build_usd_price_snapshot, usd_quote_lane_id};
 use crate::l1_evidence::{BalanceDiff, Evidence, EvidenceTx};
+use crate::reconstruction::movements::v4 as v4_movements;
 use crate::l2_ledger::tvfg::TVFG;
 use crate::l2_ledger::{asset_lane_id, build_tvfg, collapse_relay_nodes};
 use crate::l3_structure::{build_l3_structure, L3Structure};
@@ -55,9 +56,38 @@ pub async fn analyze_transaction<P: ChainProvider>(
     tx_hash: B256,
     options: AnalyzeOptions<'_>,
 ) -> anyhow::Result<TransactionAnalysis> {
-    let (reconstruction, attribution) = process_transaction_full(provider, tx_hash).await?;
+    let (mut reconstruction, attribution) = process_transaction_full(provider, tx_hash).await?;
     let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
     let chain_id = options.chain_id.as_u64();
+
+    // V4 Swap event → synthetic economic movements
+    if !tx_reverted && !reconstruction.v4_currencies.is_empty() {
+        let v4_events = v4_movements::decode_v4_swap_events(&attribution.attributed_logs);
+        if !v4_events.is_empty() {
+            let base_idx = reconstruction
+                .movements
+                .economic
+                .iter()
+                .map(|m| m.execution_index)
+                .max()
+                .unwrap_or(0)
+                .saturating_add(1);
+            let synthetic = v4_movements::synthesize_v4_movements(
+                &v4_events,
+                &reconstruction.v4_currencies,
+                &tx_hash,
+                base_idx,
+            );
+            if !synthetic.is_empty() {
+                tracing::debug!(
+                    count = synthetic.len(),
+                    "V4: synthesized {} economic movements from Swap events",
+                    synthetic.len()
+                );
+                reconstruction.movements.economic.extend(synthetic);
+            }
+        }
+    }
 
     let mut evidence = Evidence::from_parts(
         EvidenceTx {
