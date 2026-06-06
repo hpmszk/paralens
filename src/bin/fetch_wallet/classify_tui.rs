@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 use alloy_primitives::B256;
 use anyhow::Context;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, MouseButton, MouseEventKind};
+use paralens::presentation::economic::WalletClassifyRowV2;
 use paralens::reconstruction::ingestion::ChainId;
 use paralens::registry::RegistryResolverImpl;
 use ratatui::layout::{Constraint, Direction, Layout, Margin, Rect};
@@ -22,8 +23,8 @@ use ratatui::widgets::{
 use ratatui::Frame;
 use serde::{Deserialize, Serialize};
 
-use crate::query::WalletTxRef;
 use crate::{classify_transaction, display_motifs, print_classify_table, print_summary_table};
+use paralens::wallet_query::WalletTxRef;
 use paralens::reconstruction::ingestion::ChainProvider;
 
 const CACHE_DIR: &str = ".cache";
@@ -32,9 +33,121 @@ const DRAW_INTERVAL: Duration = Duration::from_millis(33);
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ClassifyRow {
+    #[serde(default)]
+    pub schema_version: u32,
     pub hash: String,
     pub intent: String,
+    #[serde(default)]
+    pub intent_status: String,
+    #[serde(default)]
+    pub intent_confidence: String,
+    #[serde(default)]
+    pub signer: String,
+    #[serde(default)]
+    pub actor: String,
+    #[serde(default)]
+    pub block_number: u64,
+    #[serde(default)]
+    pub reverted: bool,
+    #[serde(default, alias = "gas_usd")]
+    pub fee_usd: String,
+    #[serde(default)]
+    pub received_usd: String,
+    #[serde(default, alias = "pnl_usd")]
+    pub net_tx_usd: String,
+    #[serde(default)]
+    pub priced: String,
+    #[serde(default)]
+    pub flags: String,
     pub motifs: String,
+    #[serde(default)]
+    pub fragments: String,
+    #[serde(default)]
+    pub gas_native: String,
+    #[serde(default)]
+    pub unpriced_assets: String,
+    #[serde(default)]
+    pub warnings: String,
+    #[serde(default)]
+    pub refusals: String,
+    #[serde(default)]
+    pub legacy_pnl_usd: String,
+}
+
+/// Migrate checkpoint rows from the old `gas` / `partial $pnl` display format.
+fn sanitize_classify_row(row: &mut ClassifyRow) {
+    if row.schema_version == 0 {
+        row.schema_version = 1;
+    }
+    if row.net_tx_usd.is_empty() {
+        row.net_tx_usd = "—".into();
+    }
+    if row.intent_status.is_empty() {
+        row.intent_status = "Unknown".into();
+    }
+    if row.intent_confidence.is_empty() {
+        row.intent_confidence = "Low".into();
+    }
+    if row.signer.is_empty() {
+        row.signer = "—".into();
+    }
+    if row.actor.is_empty() {
+        row.actor = "—".into();
+    }
+    if row.priced.is_empty() {
+        row.priced = "0/0".into();
+    }
+    if row.flags.is_empty() {
+        row.flags = if row.intent.starts_with("error:") {
+            "err".into()
+        } else {
+            "legacy".into()
+        };
+    }
+    if let Some(rest) = row.net_tx_usd.strip_prefix("partial ") {
+        let value = rest.trim();
+        if row.received_usd.is_empty() || row.received_usd == "—" {
+            row.received_usd = if value.starts_with('$') {
+                value.to_string()
+            } else {
+                format!("${value}")
+            };
+        }
+        row.net_tx_usd = "—".into();
+    }
+}
+
+impl From<WalletClassifyRowV2> for ClassifyRow {
+    fn from(row: WalletClassifyRowV2) -> Self {
+        Self {
+            schema_version: row.schema_version,
+            hash: row.hash,
+            intent: row.intent,
+            intent_status: row.intent_status,
+            intent_confidence: row.intent_confidence,
+            signer: row.signer,
+            actor: row.actor,
+            block_number: row.block_number,
+            reverted: row.reverted,
+            fee_usd: row.fee_usd.text,
+            received_usd: row.received_usd.text,
+            net_tx_usd: row.net_tx_usd.text,
+            priced: row.priced,
+            flags: row.flags.join(","),
+            motifs: row.motifs,
+            fragments: row.fragments,
+            gas_native: row.gas_native,
+            unpriced_assets: row
+                .unpriced_assets
+                .into_iter()
+                .map(|asset| asset.label)
+                .collect::<Vec<_>>()
+                .join(", "),
+            warnings: row.warnings.join(", "),
+            refusals: row.refusals.join("; "),
+            legacy_pnl_usd: row.legacy_pnl_usd.unwrap_or_default(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -66,7 +179,11 @@ pub fn load_classify_checkpoint(path: &Path) -> anyhow::Result<Option<ClassifyCh
         return Ok(None);
     }
     let bytes = fs::read(path).with_context(|| format!("read {}", path.display()))?;
-    Ok(Some(serde_json::from_slice(&bytes)?))
+    let mut checkpoint: ClassifyCheckpoint = serde_json::from_slice(&bytes)?;
+    for row in &mut checkpoint.rows {
+        sanitize_classify_row(row);
+    }
+    Ok(Some(checkpoint))
 }
 
 pub fn save_classify_checkpoint(
@@ -92,7 +209,11 @@ struct DisplayRow {
     seq: usize,
     hash_short: String,
     intent: String,
-    motifs: String,
+    actor_short: String,
+    fee_usd: String,
+    net_tx_usd: String,
+    priced: String,
+    flags: String,
 }
 
 struct App {
@@ -115,6 +236,7 @@ struct App {
     table_state: TableState,
     scroll_state: ScrollbarState,
     table_area: Rect,
+    selected_panel_area: Rect,
     table_body_rows: u16,
     copy_notice: Option<(Instant, String)>,
     dirty: bool,
@@ -143,6 +265,7 @@ impl App {
             table_state: TableState::default(),
             scroll_state: ScrollbarState::default(),
             table_area: Rect::default(),
+            selected_panel_area: Rect::default(),
             table_body_rows: 1,
             copy_notice: None,
             dirty: true,
@@ -173,7 +296,11 @@ impl App {
                 seq: orig_idx + 1,
                 hash_short: short_hash(&row.hash),
                 intent: row.intent.clone(),
-                motifs: display_motifs(&row.motifs).to_string(),
+                actor_short: short_hash(&row.actor),
+                fee_usd: row.fee_usd.clone(),
+                net_tx_usd: row.net_tx_usd.clone(),
+                priced: row.priced.clone(),
+                flags: row.flags.clone(),
             })
             .collect();
     }
@@ -186,7 +313,11 @@ impl App {
                 seq,
                 hash_short: short_hash(&row.hash),
                 intent: row.intent.clone(),
-                motifs: display_motifs(&row.motifs).to_string(),
+                actor_short: short_hash(&row.actor),
+                fee_usd: row.fee_usd.clone(),
+                net_tx_usd: row.net_tx_usd.clone(),
+                priced: row.priced.clone(),
+                flags: row.flags.clone(),
             },
         );
     }
@@ -317,9 +448,7 @@ impl App {
     }
 
     fn selected_display_index(&self) -> usize {
-        self.table_state
-            .selected()
-            .unwrap_or_else(|| self.table_state.offset())
+        self.table_state.selected().unwrap_or(0)
     }
 
     fn selected_row(&self) -> Option<&ClassifyRow> {
@@ -337,13 +466,42 @@ impl App {
                 if copy_text_to_clipboard(&row.hash) {
                     format!("Copied hash: {}", short_hash(&row.hash))
                 } else {
-                    "Clipboard unavailable — hash shown below".to_string()
+                    eprintln!("fetch_wallet: copy hash (clipboard unavailable): {}", row.hash);
+                    format!(
+                        "Clipboard unavailable — full hash printed to terminal: {}",
+                        short_hash(&row.hash)
+                    )
                 }
             }
             None => "No row selected".to_string(),
         };
         self.copy_notice = Some((Instant::now(), message));
         self.mark_dirty();
+    }
+
+    fn point_in_rect(&self, x: u16, y: u16, area: Rect) -> bool {
+        x >= area.x
+            && x < area.x.saturating_add(area.width)
+            && y >= area.y
+            && y < area.y.saturating_add(area.height)
+    }
+
+    /// Column index for a click inside the classification table (0 = #, 1 = tx_hash, …).
+    fn table_column_at_x(&self, rel_x: u16) -> Option<usize> {
+        const WIDTHS: [u16; 8] = [6, 22, 22, 14, 12, 14, 10, 14];
+        const SPACING: u16 = 1;
+        let mut x = 0u16;
+        for (col, width) in WIDTHS.iter().enumerate() {
+            if rel_x >= x && rel_x < x.saturating_add(*width) {
+                return Some(col);
+            }
+            x = x.saturating_add(*width).saturating_add(SPACING);
+        }
+        if rel_x >= x {
+            Some(6)
+        } else {
+            None
+        }
     }
 
     /// Plain-text dump of the current session (header, all rows, summary) for clipboard export.
@@ -396,14 +554,34 @@ impl App {
         }
         let _ = writeln!(out);
         let _ = writeln!(out, "classifications (newest first):");
-        let _ = writeln!(out, "#\ttx_hash\tintent\tmotifs");
+        let _ = writeln!(
+            out,
+            "#\ttx_hash\tintent\tstatus\tactor\tfee\treceived\tnet(tx)\tpriced\tflags\tmotifs\tfragments\twarnings\trefusals"
+        );
         for row in self.display_rows.iter() {
             let full = self
                 .rows
                 .get(row.seq.saturating_sub(1))
-                .map(|r| r.hash.as_str())
-                .unwrap_or("");
-            let _ = writeln!(out, "{}\t{}\t{}\t{}", row.seq, full, row.intent, row.motifs);
+                .map(|r| r)
+                .unwrap_or_else(|| &self.rows[0]);
+            let _ = writeln!(
+                out,
+                "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                row.seq,
+                full.hash,
+                full.intent,
+                full.intent_status,
+                full.actor,
+                full.fee_usd,
+                full.received_usd,
+                full.net_tx_usd,
+                full.priced,
+                full.flags,
+                display_motifs(&full.motifs),
+                full.fragments,
+                full.warnings,
+                full.refusals
+            );
         }
         out
     }
@@ -445,19 +623,24 @@ impl App {
         if mouse.kind != MouseEventKind::Down(MouseButton::Left) {
             return;
         }
+        if self.point_in_rect(mouse.column, mouse.row, self.selected_panel_area) {
+            self.copy_selected_hash();
+            return;
+        }
         let area = self.table_area;
-        if mouse.column < area.x
-            || mouse.column >= area.x.saturating_add(area.width)
-            || mouse.row < area.y
-            || mouse.row >= area.y.saturating_add(area.height)
-        {
+        if !self.point_in_rect(mouse.column, mouse.row, area) {
             return;
         }
         // Top border (1) + header row (1)
         let rel_y = mouse.row.saturating_sub(area.y + 2);
         let display_idx = self.table_state.offset() + rel_y as usize;
-        if display_idx < self.display_rows.len() {
-            self.set_selection(display_idx);
+        if display_idx >= self.display_rows.len() {
+            return;
+        }
+        self.set_selection(display_idx);
+        let rel_x = mouse.column.saturating_sub(area.x);
+        if self.table_column_at_x(rel_x) == Some(1) {
+            self.copy_selected_hash();
         }
     }
 
@@ -516,6 +699,10 @@ impl App {
 }
 
 fn copy_text_to_clipboard(text: &str) -> bool {
+    #[cfg(target_os = "macos")]
+    if try_pipe_copy("pbcopy", text) {
+        return true;
+    }
     try_arboard_copy(text) || try_platform_copy(text)
 }
 
@@ -561,24 +748,32 @@ fn try_pipe_copy(command: &str, text: &str) -> bool {
         .unwrap_or(false)
 }
 
-fn hash_display_lines(hash: &str, width: u16) -> Vec<Line<'_>> {
-    let usable = width.saturating_sub(2).max(20) as usize;
-    if hash.len() <= usable {
-        return vec![Line::from(Span::styled(
-            hash,
-            Style::new().fg(theme_text()),
-        ))];
+fn tx_hash_display_lines(hash: &str, width: u16) -> Vec<Line<'_>> {
+    const LABEL: &str = "tx_hash ";
+    let label_len = LABEL.len();
+    let usable = width.saturating_sub(2).max(42) as usize;
+    let first_line_chars = usable.saturating_sub(label_len);
+    let hash_chars: Vec<char> = hash.chars().collect();
+    if hash_chars.len() <= first_line_chars {
+        return vec![Line::from(vec![
+            Span::styled(LABEL, Style::new().fg(theme_muted())),
+            Span::styled(hash, Style::new().fg(theme_accent())),
+        ])];
     }
-    hash.chars()
-        .collect::<Vec<_>>()
-        .chunks(usable)
-        .map(|chunk| {
-            Line::from(Span::styled(
-                chunk.iter().collect::<String>(),
-                Style::new().fg(theme_text()),
-            ))
-        })
-        .collect()
+    let mut lines = Vec::new();
+    let (first, rest) = hash_chars.split_at(first_line_chars);
+    lines.push(Line::from(vec![
+        Span::styled(LABEL, Style::new().fg(theme_muted())),
+        Span::styled(first.iter().collect::<String>(), Style::new().fg(theme_accent())),
+    ]));
+    let indent = " ".repeat(label_len);
+    for chunk in rest.chunks(usable.saturating_sub(label_len).max(20)) {
+        lines.push(Line::from(vec![
+            Span::raw(indent.clone()),
+            Span::styled(chunk.iter().collect::<String>(), Style::new().fg(theme_accent())),
+        ]));
+    }
+    lines
 }
 
 fn theme_border_running() -> Color {
@@ -622,6 +817,25 @@ fn intent_style(intent: &str) -> Style {
     }
 }
 
+fn number_style(value: &str) -> Style {
+    let trimmed = value.trim();
+    if trimmed == "—" || trimmed == "unpriced" {
+        Style::new().fg(Color::Rgb(210, 170, 90))
+    } else if trimmed.starts_with("$-") || trimmed.starts_with("-$") || trimmed.starts_with('-') {
+        Style::new()
+            .fg(Color::Rgb(230, 110, 110))
+            .add_modifier(Modifier::BOLD)
+    } else if trimmed.starts_with('$') || trimmed.starts_with('+') {
+        Style::new()
+            .fg(Color::Rgb(100, 210, 145))
+            .add_modifier(Modifier::BOLD)
+    } else if trimmed == "err" {
+        Style::new().fg(Color::Rgb(220, 100, 100))
+    } else {
+        Style::new().fg(theme_text())
+    }
+}
+
 fn border_color(app: &App) -> Color {
     if app.finished {
         theme_border_done()
@@ -640,8 +854,8 @@ fn draw(frame: &mut Frame, app: &mut App) {
         .constraints([
             Constraint::Length(6),
             Constraint::Min(10),
-            Constraint::Length(4),
-            Constraint::Length(7),
+            Constraint::Length(12),
+            Constraint::Length(6),
             Constraint::Length(1),
         ])
         .split(area);
@@ -735,7 +949,10 @@ fn draw_table(frame: &mut Frame, app: &mut App, area: Rect) {
     let count = app.display_rows.len();
     let title = format!(" Classifications · newest first · {count} rows ");
 
-    let header = Row::new(vec!["#", "tx_hash", "intent", "motifs"]).style(
+    let header = Row::new(vec![
+        "#", "tx_hash", "intent", "actor", "fee", "net(tx)", "priced", "flags",
+    ])
+    .style(
         Style::new()
             .fg(theme_text())
             .add_modifier(Modifier::BOLD)
@@ -764,7 +981,11 @@ fn draw_table(frame: &mut Frame, app: &mut App, area: Rect) {
                 Cell::from(format!("{:>4}", row.seq)),
                 Cell::from(row.hash_short.as_str()),
                 Cell::from(row.intent.as_str()).style(intent_style(&row.intent)),
-                Cell::from(row.motifs.as_str()),
+                Cell::from(row.actor_short.as_str()),
+                Cell::from(row.fee_usd.as_str()).style(number_style(&row.fee_usd)),
+                Cell::from(row.net_tx_usd.as_str()).style(number_style(&row.net_tx_usd)),
+                Cell::from(row.priced.as_str()),
+                Cell::from(row.flags.as_str()),
             ])
             .style(base)
         })
@@ -775,8 +996,12 @@ fn draw_table(frame: &mut Frame, app: &mut App, area: Rect) {
     let widths = [
         Constraint::Length(6),
         Constraint::Length(22),
-        Constraint::Length(24),
-        Constraint::Min(16),
+        Constraint::Length(22),
+        Constraint::Length(14),
+        Constraint::Length(12),
+        Constraint::Length(14),
+        Constraint::Length(10),
+        Constraint::Min(14),
     ];
 
     let table = Table::new(table_rows, widths)
@@ -823,7 +1048,8 @@ fn stripe_style(display_index: usize, emphasize: bool) -> Style {
     }
 }
 
-fn draw_selected_tx(frame: &mut Frame, app: &App, area: Rect) {
+fn draw_selected_tx(frame: &mut Frame, app: &mut App, area: Rect) {
+    app.selected_panel_area = area;
     let border = border_color(app);
     let inner_width = area.width.saturating_sub(4);
     let mut lines: Vec<Line> = Vec::new();
@@ -840,14 +1066,70 @@ fn draw_selected_tx(frame: &mut Frame, app: &App, area: Rect) {
             Span::styled(format!("#{seq}"), Style::new().fg(theme_accent()).bold()),
             Span::styled("  intent ", Style::new().fg(theme_muted())),
             Span::styled(row.intent.as_str(), intent_style(&row.intent)),
+            Span::styled("  status ", Style::new().fg(theme_muted())),
+            Span::styled(row.intent_status.as_str(), Style::new().fg(theme_text())),
         ]));
-        lines.extend(hash_display_lines(&row.hash, inner_width));
+        lines.extend(tx_hash_display_lines(&row.hash, inner_width));
+        lines.push(Line::from(vec![
+            Span::styled("Block ", Style::new().fg(theme_muted())),
+            Span::styled(row.block_number.to_string(), Style::new().fg(theme_text())),
+            Span::styled("  reverted ", Style::new().fg(theme_muted())),
+            Span::styled(row.reverted.to_string(), Style::new().fg(theme_text())),
+            Span::styled("  priced ", Style::new().fg(theme_muted())),
+            Span::styled(row.priced.as_str(), Style::new().fg(theme_text())),
+            Span::styled("  flags ", Style::new().fg(theme_muted())),
+            Span::styled(row.flags.as_str(), Style::new().fg(theme_accent())),
+        ]));
+        lines.push(Line::from(vec![
+            Span::styled("Actor ", Style::new().fg(theme_muted())),
+            Span::styled(row.actor.as_str(), Style::new().fg(theme_text())),
+        ]));
+        lines.push(Line::from(vec![
+            Span::styled("Signer ", Style::new().fg(theme_muted())),
+            Span::styled(row.signer.as_str(), Style::new().fg(theme_text())),
+        ]));
+        lines.push(Line::from(vec![
+            Span::styled("Fee ", Style::new().fg(theme_muted())),
+            Span::styled(row.fee_usd.as_str(), number_style(&row.fee_usd)),
+            Span::styled("  Received ", Style::new().fg(theme_muted())),
+            Span::styled(row.received_usd.as_str(), number_style(&row.received_usd)),
+            Span::styled("  Net(tx) ", Style::new().fg(theme_muted())),
+            Span::styled(row.net_tx_usd.as_str(), number_style(&row.net_tx_usd)),
+            Span::styled("  Gas wei ", Style::new().fg(theme_muted())),
+            Span::styled(row.gas_native.as_str(), Style::new().fg(theme_text())),
+        ]));
+        lines.push(Line::from(vec![
+            Span::styled("Motifs ", Style::new().fg(theme_muted())),
+            Span::styled(display_motifs(&row.motifs), Style::new().fg(theme_text())),
+        ]));
+        lines.push(Line::from(vec![
+            Span::styled("Fragments ", Style::new().fg(theme_muted())),
+            Span::styled(row.fragments.as_str(), Style::new().fg(theme_text())),
+        ]));
+        if !row.unpriced_assets.is_empty() {
+            lines.push(Line::from(vec![
+                Span::styled("Unpriced ", Style::new().fg(theme_muted())),
+                Span::styled(row.unpriced_assets.as_str(), Style::new().fg(theme_border_paused())),
+            ]));
+        }
+        if !row.warnings.is_empty() {
+            lines.push(Line::from(vec![
+                Span::styled("Warnings ", Style::new().fg(theme_muted())),
+                Span::styled(row.warnings.as_str(), Style::new().fg(theme_border_paused())),
+            ]));
+        }
+        if !row.refusals.is_empty() {
+            lines.push(Line::from(vec![
+                Span::styled("Refusals ", Style::new().fg(theme_muted())),
+                Span::styled(row.refusals.as_str(), Style::new().fg(theme_border_paused())),
+            ]));
+        }
     } else if let Some(hash) = &app.current_hash {
         lines.push(Line::from(Span::styled(
             "In progress",
             Style::new().fg(theme_muted()),
         )));
-        lines.extend(hash_display_lines(hash, inner_width));
+        lines.extend(tx_hash_display_lines(hash, inner_width));
     } else {
         lines.push(Line::from(Span::styled(
             "↑↓ select · c copies hash · a copies full report",
@@ -916,9 +1198,9 @@ fn draw_summary(frame: &mut Frame, app: &App, area: Rect) {
 
 fn draw_footer(frame: &mut Frame, app: &App, area: Rect) {
     let help = if app.finished {
-        "↑↓ select · c hash · a copy all · q quit"
+        "↑↓ · c/⏎ copy hash · click tx_hash · q quit"
     } else {
-        "↑↓ · c hash · a copy all · p pause · s stop · g newest · q quit"
+        "↑↓ · c/⏎ copy hash · click tx_hash · p pause · s stop · g newest · q quit"
     };
     let follow = if app.auto_follow {
         Span::styled(" follow ", Style::new().fg(theme_border_done()))
@@ -982,6 +1264,7 @@ async fn classify_with_tui(
     to_classify: &[WalletTxRef],
     provider: &impl ChainProvider,
     registry: &RegistryResolverImpl,
+    rpc_url: &str,
     chain_id: ChainId,
     resume: bool,
     checkpoint_path: &Path,
@@ -1025,15 +1308,11 @@ async fn classify_with_tui(
             .hash
             .parse()
             .with_context(|| format!("invalid tx hash {}", tx.hash))?;
-        let outcome = classify_transaction(provider, registry, tx_hash, chain_id).await;
+        let outcome = classify_transaction(provider, registry, rpc_url, tx_hash, chain_id).await;
 
         app.clear_current();
         app.push_row(
-            ClassifyRow {
-                hash: tx.hash.clone(),
-                intent: outcome.intent,
-                motifs: outcome.motifs,
-            },
+            ClassifyRow::from(outcome.row),
             outcome.unclassified,
         );
         ui_poll(terminal, &mut app, Duration::ZERO, true)?;
@@ -1067,6 +1346,7 @@ async fn classify_plain(
     to_classify: &[WalletTxRef],
     provider: &impl ChainProvider,
     registry: &RegistryResolverImpl,
+    rpc_url: &str,
     chain_id: ChainId,
 ) -> anyhow::Result<ClassifyRunResult> {
     let started = Instant::now();
@@ -1079,16 +1359,12 @@ async fn classify_plain(
             .hash
             .parse()
             .with_context(|| format!("invalid tx hash {}", tx.hash))?;
-        let outcome = classify_transaction(provider, registry, tx_hash, chain_id).await;
+        let outcome = classify_transaction(provider, registry, rpc_url, tx_hash, chain_id).await;
         if outcome.unclassified {
             unclassified_count += 1;
         }
-        *summary.entry(outcome.intent.clone()).or_default() += 1;
-        rows.push(ClassifyRow {
-            hash: tx.hash.clone(),
-            intent: outcome.intent,
-            motifs: outcome.motifs,
-        });
+        *summary.entry(outcome.row.intent.clone()).or_default() += 1;
+        rows.push(ClassifyRow::from(outcome.row));
     }
 
     let elapsed_ms = started.elapsed().as_millis();
@@ -1109,6 +1385,7 @@ pub async fn run_classification(
     to_classify: &[WalletTxRef],
     provider: &impl ChainProvider,
     registry: &RegistryResolverImpl,
+    rpc_url: &str,
     chain_id: ChainId,
     resume_classify: bool,
 ) -> anyhow::Result<ClassifyRunResult> {
@@ -1137,6 +1414,7 @@ pub async fn run_classification(
             to_classify,
             provider,
             registry,
+            rpc_url,
             chain_id,
             resume_classify,
             &checkpoint_path,
@@ -1145,6 +1423,6 @@ pub async fn run_classification(
         ratatui::restore();
         result
     } else {
-        classify_plain(to_classify, provider, registry, chain_id).await
+        classify_plain(to_classify, provider, registry, rpc_url, chain_id).await
     }
 }

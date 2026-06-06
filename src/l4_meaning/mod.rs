@@ -9,8 +9,8 @@ use crate::l4_meaning::detector::{run_detectors, Detector};
 use crate::l4_meaning::detectors::{
     ClosedValueFlowDetector, CyclicArbitrageDetector, CyclicExchangeDetector, IdentityWrapDetector,
     LinearTransferDetector, StructuralExchangeDetector, StructuralMultiHopExchangeDetector,
-    StructuralRoundTripDetector, StructuralSplitExchangeDetector, TaxExtractionDetector,
-    TransactionRevertedDetector, TransactionRouteDetector,
+    StructuralRoundTripDetector, StructuralSplitExchangeDetector, TransactionRevertedDetector,
+    TransactionRouteDetector,
 };
 use crate::registry::{RegistryResolver, RegistrySnapshotId};
 
@@ -199,7 +199,6 @@ fn build_l4_meaning_impl(
 fn structural_detectors() -> Vec<Box<dyn Detector>> {
     vec![
         Box::new(TransactionRevertedDetector),
-        Box::new(TaxExtractionDetector),
         Box::new(CyclicArbitrageDetector),
         Box::new(CyclicExchangeDetector),
         Box::new(TransactionRouteDetector),

@@ -137,7 +137,12 @@ pub(crate) fn rule_unwrap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent>
         .filter(|m| !primary_ids.contains(&m.id))
         .collect();
 
-    Some(ctx.build_intent(IntentKind::NativeUnwrapOnly, primary, secondary, None))
+    Some(ctx.build_intent(
+        IntentKind::NativeUnwrapOnly,
+        primary,
+        secondary,
+        None,
+    ))
 }
 pub(crate) fn rule_simple_transfer(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let transfers = ctx.motifs_of_kind(MotifKind::LinearTransfer);
@@ -203,32 +208,6 @@ pub(crate) fn rule_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         .filter(|m| !primary_ids.contains(&m.id))
         .collect();
     Some(ctx.build_intent(IntentKind::Swap, primary, secondary, None))
-}
-
-pub(crate) fn rule_taxed_sell(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    // println!("rule_taxed_sell: {:?}", ctx.motifs);
-    let tax = ctx
-        .motifs_of_kind(MotifKind::TaxExtraction)
-        .into_iter()
-        .next()?;
-    let sell = ctx.value_motifs().into_iter().find(|motif| {
-        motif.id != tax.id
-            && matches!(
-                motif.kind,
-                MotifKind::ProtocolSwap | MotifKind::StructuralExchange | MotifKind::LinearTransfer
-            )
-    });
-
-    let mut primary = sell.map_or_else(|| vec![tax], |sell| vec![sell, tax]);
-    primary.sort_by_key(|motif| (motif.scope_id, motif.id));
-    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
-    let secondary = ctx
-        .motifs
-        .iter()
-        .copied()
-        .filter(|motif| !primary_ids.contains(&motif.id))
-        .collect();
-    Some(ctx.build_intent(IntentKind::TaxedSell, primary, secondary, None))
 }
 
 pub(crate) fn rule_bridge_deposit_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
@@ -340,7 +319,7 @@ pub(crate) fn rule_structural_exchange_only(ctx: &GrammarCtx<'_>) -> Option<Inte
 }
 
 pub(crate) fn rule_aggregated_swap_or_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    let route = [
+    let primary: Vec<_> = [
         MotifKind::CrossPoolPriceConvergence,
         MotifKind::ProtocolMultiHopExchange,
         MotifKind::StructuralMultiHopExchange,
@@ -348,22 +327,22 @@ pub(crate) fn rule_aggregated_swap_or_arbitrage(ctx: &GrammarCtx<'_>) -> Option<
         MotifKind::StructuralSplitExchange,
     ]
     .into_iter()
-    .find_map(|kind| ctx.motifs_of_kind(kind).into_iter().next())?;
-
-    let primary = vec![route];
+    .flat_map(|kind| ctx.motifs_of_kind(kind))
+    .collect();
+    if primary.is_empty() {
+        return None;
+    }
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
     let secondary = ctx
         .motifs
         .iter()
         .copied()
-        .filter(|motif| motif.id != route.id)
+        .filter(|m| !primary_ids.contains(&m.id))
         .collect();
     Some(ctx.build_intent(IntentKind::AggregatedSwap, primary, secondary, None))
 }
 
 pub(crate) fn rule_arbitrage_from_convergence_or_cycle(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    if mechanism_vetoes_arbitrage(ctx) {
-        return None;
-    }
     let convergence = ctx
         .motifs_of_kind(MotifKind::CrossPoolPriceConvergence)
         .into_iter()
@@ -381,9 +360,6 @@ pub(crate) fn rule_arbitrage_from_convergence_or_cycle(ctx: &GrammarCtx<'_>) -> 
 }
 
 pub(crate) fn rule_arbitrage_from_cycle_and_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    if mechanism_vetoes_arbitrage(ctx) {
-        return None;
-    }
     let has_cycle = !ctx.motifs_of_kind(MotifKind::CyclicExchange).is_empty()
         || !ctx.motifs_of_kind(MotifKind::CyclicArbitrage).is_empty();
     if !has_cycle {
@@ -433,9 +409,6 @@ pub(crate) fn rule_cyclic_exchange(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 }
 
 pub(crate) fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    if mechanism_vetoes_arbitrage(ctx) {
-        return None;
-    }
     let flash_loans = ctx.motifs_of_kind(MotifKind::FlashLoan);
     let cyclic_arbs = ctx.motifs_of_kind(MotifKind::CyclicArbitrage);
     let primary = if !flash_loans.is_empty() {
@@ -783,10 +756,6 @@ fn same_actor(left: &Motif, right: &Motif) -> bool {
         (Some(_), None) => is_ancillary_value_kind(right.kind),
         (None, Some(_)) => is_ancillary_value_kind(left.kind),
     }
-}
-
-pub(crate) fn mechanism_vetoes_arbitrage(ctx: &GrammarCtx<'_>) -> bool {
-    !ctx.motifs_of_kind(MotifKind::TaxExtraction).is_empty()
 }
 
 fn has_arbitrage_route_evidence(ctx: &GrammarCtx<'_>) -> bool {

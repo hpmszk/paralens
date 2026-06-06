@@ -209,7 +209,7 @@ fn edge_from_movement(
         id: 0,
         from,
         to,
-        asset: lane_id(chain_id, &movement.asset),
+        asset: asset_lane_id(chain_id, &movement.asset),
         asset_kind: asset_kind(&movement.asset),
         amount: movement.amount,
         mint,
@@ -260,7 +260,8 @@ fn canonical_sort_key(
     )
 }
 
-fn lane_id(chain_id: u64, asset: &AssetId) -> alloy_primitives::B256 {
+#[must_use]
+pub fn asset_lane_id(chain_id: u64, asset: &AssetId) -> alloy_primitives::B256 {
     let mut payload = Vec::with_capacity(8 + 64);
     payload.extend_from_slice(&chain_id.to_be_bytes());
     match asset {

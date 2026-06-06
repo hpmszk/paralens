@@ -281,7 +281,6 @@ pub fn build_semantic_scopes(
                 EvidenceRef::Log(log.log_index),
                 EvidenceRef::Frame(log.frame_index),
             ];
-            dbg!(semantic);
             match semantic {
                 EventSemantic::UserOperation => {
                     let Some(sender) = log.topics.get(2).map(topic_address) else {
@@ -994,7 +993,6 @@ fn event_motif_kind<'a>(
             EventSemantic::Repay => MotifKind::Repay,
             EventSemantic::LoanRefinanced => MotifKind::LoanRefinanced,
             EventSemantic::Liquidation => MotifKind::Liquidate,
-            EventSemantic::WalletTaxSent => MotifKind::TaxExtraction,
             EventSemantic::AddLiquidity => MotifKind::LiquidityAdd,
             EventSemantic::RemoveLiquidity => MotifKind::LiquidityRemove,
             EventSemantic::BridgeDepositLocal => MotifKind::BridgeDepositLocal,

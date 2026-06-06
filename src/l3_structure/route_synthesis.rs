@@ -22,6 +22,60 @@ pub fn synthesize_actor_swap_routes(
     synthesize_routes_from_ambiguous_swap_blobs(primitives, next_id, tvfg, scopes);
     synthesize_cross_scope_actor_routes(primitives, next_id, tvfg, scopes);
     merge_orphan_exchange_legs_into_routes(primitives, next_id, tvfg, scopes);
+    dedupe_overlapping_transaction_routes(primitives);
+}
+
+fn dedupe_overlapping_transaction_routes(primitives: &mut Vec<StructuralPrimitive>) {
+    let mut remove = BTreeSet::<u32>::new();
+    let route_ids: Vec<u32> = primitives
+        .iter()
+        .filter(|primitive| primitive.kind == StructuralPrimitiveKind::TransactionRoute)
+        .map(|primitive| primitive.id)
+        .collect();
+
+    for left_id in &route_ids {
+        if remove.contains(left_id) {
+            continue;
+        }
+        let Some(left) = primitives.iter().find(|primitive| primitive.id == *left_id) else {
+            continue;
+        };
+        for right_id in &route_ids {
+            if left_id == right_id || remove.contains(right_id) {
+                continue;
+            }
+            let Some(right) = primitives.iter().find(|primitive| primitive.id == *right_id) else {
+                continue;
+            };
+            if left.scope_id != right.scope_id || left.actor != right.actor {
+                continue;
+            }
+            if left.edge_ids == right.edge_ids {
+                remove.insert(*right_id);
+                continue;
+            }
+            if left.edge_ids.is_subset(&right.edge_ids) {
+                remove.insert(*left_id);
+                break;
+            }
+            if right.edge_ids.is_subset(&left.edge_ids) {
+                remove.insert(*right_id);
+                continue;
+            }
+            if !left.edge_ids.is_disjoint(&right.edge_ids) {
+                if left.edge_ids.len() >= right.edge_ids.len() {
+                    remove.insert(*right_id);
+                } else {
+                    remove.insert(*left_id);
+                    break;
+                }
+            }
+        }
+    }
+
+    primitives.retain(|primitive| {
+        primitive.kind != StructuralPrimitiveKind::TransactionRoute || !remove.contains(&primitive.id)
+    });
 }
 
 fn synthesize_routes_from_ambiguous_swap_blobs(

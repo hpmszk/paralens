@@ -67,7 +67,6 @@ pub enum IntentKind {
     NativeUnwrapOnly,
     // Trading
     Swap,
-    TaxedSell,
     AggregatedSwap,
     StructuralExchangeOnly,
     CyclicExchange,

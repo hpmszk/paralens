@@ -1,5 +1,8 @@
 //! Transaction route structural detector.
 
+use std::collections::BTreeSet;
+
+use crate::l2_ledger::tvfg::EdgeId;
 use crate::l3_structure::{has_multi_venue_price_convergence, FlowScope, StructuralPrimitiveKind};
 use crate::l4_meaning::detector::{
     edges_available, provenance, Detector, DetectorCtx, DetectorOutput,
@@ -42,6 +45,7 @@ impl Detector for TransactionRouteDetector {
         let mut motifs = Vec::new();
         let mut coverage_claims = Vec::new();
         let mut next_id = ctx.motif_id_base;
+        let mut locally_claimed = BTreeSet::<EdgeId>::new();
 
         for primitive in primitives_in_scope(
             ctx.primitives,
@@ -53,6 +57,10 @@ impl Detector for TransactionRouteDetector {
                 .iter()
                 .any(|edge_id| scope.edge_ids.contains(edge_id))
                 || !edges_available(&primitive.edge_ids, ctx)
+                || primitive
+                    .edge_ids
+                    .iter()
+                    .any(|edge_id| locally_claimed.contains(edge_id))
             {
                 continue;
             }
@@ -87,6 +95,7 @@ impl Detector for TransactionRouteDetector {
                 kind: CoverageClaimKind::Exclusive,
                 motif_id: next_id,
             }));
+            locally_claimed.extend(primitive.ordered_edges.iter().copied());
             next_id = next_id.saturating_add(1);
         }
 

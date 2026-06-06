@@ -18,9 +18,6 @@
 #[path = "fetch_wallet/classify_tui.rs"]
 mod classify_tui;
 
-#[path = "query.rs"]
-mod query;
-
 use std::collections::BTreeMap;
 use std::io::{self, IsTerminal, Write};
 use std::sync::Arc;
@@ -33,21 +30,17 @@ use comfy_table::modifiers::UTF8_ROUND_CORNERS;
 use comfy_table::presets::UTF8_FULL;
 use comfy_table::{Cell, CellAlignment, ContentArrangement, Table};
 use hypersync_client::{Client, StreamConfig};
+use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::datastore::{
     dedupe_wallet_transactions, wallet_txs_from_stored_chunk, DataStore, HyperSyncWalletManifest,
     StoredHyperSyncChunk, DEFAULT_DATA_DIR, SCHEMA_VERSION,
 };
-use paralens::l1_evidence::{Evidence, EvidenceTx};
-use paralens::l2_ledger::build_tvfg;
-use paralens::l3_structure::build_l3_structure;
-use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions, L4Meaning};
-use paralens::l5_composition::{compose_intents, Intent, IntentKind};
-use paralens::process_transaction_full;
+use paralens::l5_composition::IntentKind;
+use paralens::presentation::economic::{DisplayMoney, WalletClassifyRowV2};
 use paralens::reconstruction::ingestion::{ChainId, ChainProvider, ChainnodesProvider};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
-use paralens::reconstruction::ExecutionOutcome;
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl};
-use query::{
+use paralens::wallet_query::{
     hypersync_chunk_stats, take_recent, unique_wallet_transaction_count, wallet_index_query,
     wallet_transactions_from_response, WalletTxRef,
 };
@@ -408,22 +401,21 @@ fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
 }
 
 pub(crate) struct ClassifyOutcome {
-    intent: String,
-    motifs: String,
+    row: WalletClassifyRowV2,
     unclassified: bool,
 }
 
 pub(crate) async fn classify_transaction<P: ChainProvider>(
     provider: &P,
     registry: &RegistryResolverImpl,
+    rpc_url: &str,
     tx_hash: B256,
     chain_id: ChainId,
 ) -> ClassifyOutcome {
-    match classify_transaction_inner(provider, registry, tx_hash, chain_id).await {
+    match classify_transaction_inner(provider, registry, rpc_url, tx_hash, chain_id).await {
         Ok(outcome) => outcome,
         Err(err) => ClassifyOutcome {
-            intent: format!("error: {err:#}"),
-            motifs: String::new(),
+            row: error_row(tx_hash, err),
             unclassified: true,
         },
     }
@@ -432,86 +424,55 @@ pub(crate) async fn classify_transaction<P: ChainProvider>(
 async fn classify_transaction_inner<P: ChainProvider>(
     provider: &P,
     registry: &RegistryResolverImpl,
+    rpc_url: &str,
     tx_hash: B256,
     chain_id: ChainId,
 ) -> anyhow::Result<ClassifyOutcome> {
-    let (reconstruction, attribution) = process_transaction_full(provider, tx_hash)
-        .await
-        .map_err(|e| anyhow::anyhow!("{e}"))?;
-    let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
-
-    let evidence = Evidence::from_parts(
-        EvidenceTx {
-            hash: tx_hash,
-            from: attribution
-                .frames
-                .first()
-                .map(|frame| frame.from)
-                .unwrap_or_default(),
-            to: attribution.frames.first().and_then(|frame| frame.to),
-            chain_id: chain_id.as_u64(),
-            block_number: reconstruction.block_number,
+    let analysis = analyze_transaction(
+        provider,
+        tx_hash,
+        AnalyzeOptions {
+            chain_id,
+            registry,
+            classifier_version: 1,
+            price_rpc_url: Some(rpc_url),
         },
-        reconstruction.movements,
-        &attribution,
-    );
-
-    let tvfg = build_tvfg(&evidence)?;
-    let l3 = build_l3_structure(&evidence, &tvfg);
-    let l4_meaning = build_l4_meaning_from_evidence(
-        &evidence,
-        &tvfg,
-        &l3,
-        registry,
-        &L4BuildOptions {
-            registry_snapshot_id: registry.snapshot().id.clone(),
-            tx_reverted,
-        },
-    );
-    let intents = compose_intents(&l4_meaning, &l3.attribution, &evidence, 1);
-    Ok(classification_from_intents(&intents, &l4_meaning))
-}
-
-fn format_motifs_compact(l4: &L4Meaning) -> String {
-    let mut kinds: BTreeMap<String, usize> = BTreeMap::new();
-    for motif in &l4.motifs {
-        *kinds.entry(format!("{:?}", motif.kind)).or_default() += 1;
-    }
-    kinds
-        .into_iter()
-        .map(|(kind, count)| {
-            if count > 1 {
-                format!("{kind}×{count}")
-            } else {
-                kind
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-
-fn classification_from_intents(intents: &[Intent], l4: &L4Meaning) -> ClassifyOutcome {
-    let motifs = format_motifs_compact(l4);
-    if intents.is_empty() {
-        return ClassifyOutcome {
-            intent: "unclassified".to_string(),
-            motifs,
-            unclassified: true,
-        };
-    }
-
-    let labels: Vec<String> = intents
-        .iter()
-        .map(|intent| format!("{:?}", intent.kind))
-        .collect();
-    let unclassified = intents
+    )
+    .await?;
+    let unclassified = analysis
+        .intents
         .iter()
         .all(|intent| intent.kind == IntentKind::UnknownComplexFlow);
-
-    ClassifyOutcome {
-        intent: labels.join(" + "),
-        motifs,
+    Ok(ClassifyOutcome {
+        row: paralens::presentation::economic::wallet_classify_row(&analysis),
         unclassified,
+    })
+}
+
+fn error_row(tx_hash: B256, err: anyhow::Error) -> WalletClassifyRowV2 {
+    let unavailable = DisplayMoney::unavailable("classification error");
+    WalletClassifyRowV2 {
+        schema_version: WalletClassifyRowV2::SCHEMA_VERSION,
+        hash: format!("{tx_hash:#x}"),
+        intent: format!("error: {err:#}"),
+        intent_status: "Error".to_string(),
+        intent_confidence: "Low".to_string(),
+        signer: "—".to_string(),
+        actor: "—".to_string(),
+        block_number: 0,
+        reverted: false,
+        fee_usd: unavailable.clone(),
+        received_usd: unavailable.clone(),
+        net_tx_usd: unavailable,
+        priced: "0/0".to_string(),
+        flags: vec!["err".to_string()],
+        motifs: String::new(),
+        fragments: String::new(),
+        gas_native: "—".to_string(),
+        unpriced_assets: Vec::new(),
+        warnings: vec!["classification_error".to_string()],
+        refusals: Vec::new(),
+        legacy_pnl_usd: None,
     }
 }
 
@@ -537,12 +498,17 @@ pub(crate) fn print_classify_table(rows: &[classify_tui::ClassifyRow]) {
         return;
     }
     let mut table = styled_table();
-    table.set_header(vec!["#", "tx_hash", "intent", "motifs"]);
+    table.set_header(vec![
+        "#", "tx_hash", "intent", "fee", "received", "pnl", "motifs",
+    ]);
     for (index, row) in rows.iter().enumerate().rev() {
         table.add_row(vec![
             Cell::new(index + 1),
             Cell::new(&row.hash),
             Cell::new(&row.intent),
+            Cell::new(&row.fee_usd),
+            Cell::new(&row.received_usd),
+            Cell::new(&row.net_tx_usd),
             Cell::new(display_motifs(&row.motifs)),
         ]);
     }
@@ -594,6 +560,8 @@ async fn main() -> anyhow::Result<()> {
     let hypersync_url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
     let chainnodes_url = trace_rpc_url_from_env()
         .ok_or_else(|| anyhow::anyhow!("CHAINNODES_API_KEY or TRACE_RPC_URL required"))?;
+    let valuation_rpc_url =
+        std::env::var("ETH_RPC_URL").unwrap_or_else(|_| chainnodes_url.clone());
 
     let store = DataStore::from_env(
         chain_id,
@@ -647,6 +615,7 @@ async fn main() -> anyhow::Result<()> {
         &to_classify,
         &provider,
         &registry,
+        &valuation_rpc_url,
         chain_id,
         cli.resume_classify,
     )
