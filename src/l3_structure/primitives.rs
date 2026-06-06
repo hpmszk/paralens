@@ -64,7 +64,6 @@ pub enum StructuralPrimitiveKind {
     ExchangeLeg,
     MultiHopRoute,
     TransactionRoute,
-    FeeRedirect,
     ClosedCycle,
     ProfitableClosedCycle,
     RoundTripEnvelope,

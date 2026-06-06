@@ -3,7 +3,7 @@
 use alloy_primitives::Address;
 
 use crate::l3_structure::ScopeId;
-use crate::l4_meaning::{ClaimConfidence, Motif, MotifId, MotifKind, SemanticScopeKind};
+use crate::l4_meaning::{ClaimConfidence, Motif, MotifId, SemanticScopeKind};
 
 use super::ctx::GrammarCtx;
 use super::intent::{Intent, IntentKind, IntentProvenance, IntentStatus};
@@ -100,12 +100,6 @@ pub(crate) fn confidence_for_status(status: IntentStatus) -> ClaimConfidence {
 
 pub(crate) fn resolve_actor(ctx: &GrammarCtx<'_>, primary: &[&Motif]) -> Option<Address> {
     root_single_user_operation_sender(ctx)
-        .or_else(|| {
-            primary
-                .iter()
-                .any(|motif| motif.kind == MotifKind::TaxExtraction)
-                .then_some(ctx.attribution.tx_signer)
-        })
         .or_else(|| {
             primary
                 .iter()

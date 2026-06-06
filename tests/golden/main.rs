@@ -106,43 +106,6 @@ fn compose(l4: &L4Meaning, from: Address) -> paralens::l5_composition::Intent {
 }
 
 #[test]
-fn meo_tax_sell_composes_taxed_sell_with_signer_actor() {
-    let pool = "0x844ba1962721b2a76fc8b3ed5422dd05eb1ddd3d"
-        .parse()
-        .expect("valid pool address");
-    let seller = vitalik();
-    let l4 = l4(vec![
-        motif(0, MotifKind::ProtocolSwap, MotifStatus::Proven, Some(pool)),
-        motif(1, MotifKind::TaxExtraction, MotifStatus::Proven, Some(pool)),
-        motif(
-            2,
-            MotifKind::ClosedValueFlow,
-            MotifStatus::StructurallyClosed,
-            Some(pool),
-        ),
-        motif(
-            3,
-            MotifKind::CyclicArbitrage,
-            MotifStatus::StructurallyClosed,
-            Some(pool),
-        ),
-        motif(
-            4,
-            MotifKind::IdentityUnwrap,
-            MotifStatus::Proven,
-            Some(pool),
-        ),
-    ]);
-
-    let intent = compose(&l4, seller);
-
-    assert_eq!(intent.kind, IntentKind::TaxedSell);
-    assert_eq!(intent.actor, Some(seller));
-    assert_eq!(intent.primary_motifs, vec![0, 1]);
-    assert!(intent.secondary_motifs.contains(&3));
-}
-
-#[test]
 fn mev_liquidation_arb_keeps_convergence_primary() {
     let bot = addr(0xb0);
     let l4 = l4(vec![
