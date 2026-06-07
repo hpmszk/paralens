@@ -9,6 +9,7 @@ use alloy_primitives::B256;
 use crate::economic_valuation::{build_usd_price_snapshot, usd_quote_lane_id};
 use crate::l1_evidence::{BalanceDiff, Evidence, EvidenceTx};
 use crate::reconstruction::movements::v4 as v4_movements;
+use crate::reconstruction::movements::{NonEconomicMovement, NonEconomicReason};
 use crate::l2_ledger::tvfg::TVFG;
 use crate::l2_ledger::{asset_lane_id, build_tvfg, collapse_relay_nodes};
 use crate::l3_structure::{build_l3_structure, L3Structure};
@@ -84,6 +85,46 @@ pub async fn analyze_transaction<P: ChainProvider>(
                     "V4: synthesized {} economic movements from Swap events",
                     synthetic.len()
                 );
+
+                // Suppress settlement Transfers that duplicate V4 synthetics.
+                // V4 PoolManager settles via WETH ERC-20 Transfers, but we've
+                // already synthesized movements from Swap events on the same
+                // WETH lane. Move duplicates to non_economic.
+                let pm = v4_movements::V4_POOL_MANAGER;
+                let weth_asset = AssetId::Erc20(v4_movements::CANONICAL_WETH_MAINNET);
+                let mut dupes = Vec::new();
+                let mut kept = Vec::new();
+                for m in reconstruction.movements.economic.drain(..) {
+                    let is_settlement = m.asset == weth_asset
+                        && (m.from == pm || m.to == pm)
+                        && synthetic.iter().any(|s| {
+                            s.asset == m.asset
+                                && ((s.from == m.from && s.to == m.to)
+                                    || (s.from == m.to && s.to == m.from))
+                        });
+                    if is_settlement {
+                        dupes.push(m);
+                    } else {
+                        kept.push(m);
+                    }
+                }
+                reconstruction.movements.economic = kept;
+                if !dupes.is_empty() {
+                    tracing::debug!(
+                        count = dupes.len(),
+                        "V4: suppressed {} settlement Transfers as duplicates of synthetics",
+                        dupes.len()
+                    );
+                    for m in dupes {
+                        reconstruction.movements.non_economic.push(
+                            NonEconomicMovement {
+                                movement: m,
+                                reason: NonEconomicReason::V4SettlementDuplicate,
+                            },
+                        );
+                    }
+                }
+
                 reconstruction.movements.economic.extend(synthetic);
             }
         }
