@@ -19,6 +19,15 @@ pub const V4_POOL_MANAGER: Address = Address::new([
     0x2e, 0x3d, 0xE0, 0x8a, 0x90,
 ]);
 
+/// Canonical WETH9 address on Ethereum mainnet.
+/// V4 uses `Address::ZERO` as the currency for native ETH pools, but settlement
+/// happens via WETH ERC-20 Transfers. We normalize V4 synthetic movements to use
+/// this WETH address so they share a single lane with settlement Transfers.
+pub const CANONICAL_WETH_MAINNET: Address = Address::new([
+    0xC0, 0x2a, 0xaA, 0x39, 0xb2, 0x23, 0xFE, 0x8D, 0x0A, 0x0e, 0x5C, 0x4F, 0x27, 0xeA, 0xD9,
+    0x08, 0x3C, 0x75, 0x6C, 0xc2,
+]);
+
 /// V4 Swap event topic0: `Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)`.
 pub const V4_SWAP_TOPIC0: [u8; 32] = [
     0x40, 0xe9, 0xce, 0xcb, 0x9f, 0x5f, 0x1f, 0x1c, 0x5b, 0x9c, 0x97, 0xde, 0xc2, 0x91, 0x7b,
@@ -182,7 +191,11 @@ pub fn synthesize_v4_movements(
         // currency0 movement
         if event.amount0 != 0 {
             let asset = if pair.currency0 == Address::ZERO {
-                AssetId::NativeEth
+                // V4 uses Address::ZERO for native ETH pools, but settlement is
+                // via WETH ERC-20 Transfers. Normalize to Erc20(WETH) so the
+                // synthetic movements share a lane with settlement Transfers,
+                // preventing duplicate lanes in the TVFG.
+                AssetId::Erc20(CANONICAL_WETH_MAINNET)
             } else {
                 AssetId::Erc20(pair.currency0)
             };
@@ -221,7 +234,7 @@ pub fn synthesize_v4_movements(
         // currency1 movement
         if event.amount1 != 0 {
             let asset = if pair.currency1 == Address::ZERO {
-                AssetId::NativeEth
+                AssetId::Erc20(CANONICAL_WETH_MAINNET)
             } else {
                 AssetId::Erc20(pair.currency1)
             };

@@ -111,6 +111,8 @@ pub struct Movement {
 pub enum NonEconomicReason {
     SelfTransfer,
     ZeroAmount,
+    /// Settlement Transfer already represented by a V4 synthetic movement.
+    V4SettlementDuplicate,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
