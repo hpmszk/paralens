@@ -5,10 +5,28 @@ use std::collections::{BTreeMap, BTreeSet};
 use alloy_primitives::{I256, U256};
 
 use crate::l1_evidence::EvidenceRef;
+use crate::l2_ledger::asset_lane_id;
 use crate::l2_ledger::tvfg::{AssetKind, EdgeId, LaneId, NodeId, TVFG};
 use crate::l3_structure::scope_tree::ScopeTree;
+use crate::reconstruction::AssetId;
+use crate::reconstruction::movements::v4::CANONICAL_WETH_MAINNET;
 
 const PROFIT_THRESHOLD_DENOMINATOR: u64 = 10_000;
+
+/// Check if two lane IDs are equivalent for cycle closure purposes.
+///
+/// Currently only NativeEth ↔ Erc20(WETH) on Ethereum mainnet is a true 1:1
+/// contractual equivalence. All other asset pairs (stETH/ETH, USDC/USDT, etc.)
+/// are NOT equivalent — they have different risk profiles and price deviations.
+pub(crate) fn lanes_equivalent(a: LaneId, b: LaneId) -> bool {
+    if a == b {
+        return true;
+    }
+    // Mainnet (chain_id=1) ETH/WETH equivalence
+    let native_lane = asset_lane_id(1, &AssetId::NativeEth);
+    let weth_lane = asset_lane_id(1, &AssetId::Erc20(CANONICAL_WETH_MAINNET));
+    (a == native_lane && b == weth_lane) || (a == weth_lane && b == native_lane)
+}
 
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
@@ -594,6 +612,8 @@ fn merge_cross_scope_ambiguous_closed_systems(
             return;
         };
 
+        let before = cross_scope_merge_fingerprint(primitives);
+
         let remove_hi = left_index.max(right_index);
         let remove_lo = left_index.min(right_index);
         primitives.remove(remove_hi);
@@ -605,7 +625,22 @@ fn merge_cross_scope_ambiguous_closed_systems(
             .map_or(*next_id, |id| id.saturating_add(1))
             .max(*next_id);
         primitives.extend(decomposed);
+
+        let after = cross_scope_merge_fingerprint(primitives);
+        if before == after {
+            break;
+        }
     }
+}
+
+fn cross_scope_merge_fingerprint(primitives: &[StructuralPrimitive]) -> Vec<BTreeSet<EdgeId>> {
+    let mut sets: Vec<_> = primitives
+        .iter()
+        .filter(|primitive| is_cross_scope_merge_fragment(primitive))
+        .map(|primitive| primitive.edge_ids.clone())
+        .collect();
+    sets.sort_by(|left, right| left.iter().next().cmp(&right.iter().next()));
+    sets
 }
 
 fn is_cross_scope_merge_fragment(primitive: &StructuralPrimitive) -> bool {
@@ -1438,7 +1473,7 @@ fn classify_edge_set(
 
         let first_lane = tvfg.edges[*ordered_edges.first().expect("non-empty") as usize].asset;
         let last_lane = tvfg.edges[*ordered_edges.last().expect("non-empty") as usize].asset;
-        let base_kind = if first_lane == last_lane {
+        let base_kind = if lanes_equivalent(first_lane, last_lane) {
             StructuralPrimitiveKind::ClosedCycle
         } else {
             if !intermediate_lane_neutrality(&ordered_edges, &net_deltas, tvfg) {
@@ -1772,11 +1807,16 @@ fn is_profitable_closed_cycle(
     let mut winners = 0usize;
     let mut profit = I256::ZERO;
     for lane_map in net_deltas.values() {
-        let base_delta = lane_map.get(&base_lane).copied().unwrap_or(I256::ZERO);
+        // Sum deltas across all lanes equivalent to base_lane (e.g. NativeEth + WETH)
+        let base_delta = lane_map
+            .iter()
+            .filter(|(lane, _)| lanes_equivalent(**lane, base_lane))
+            .map(|(_, delta)| *delta)
+            .fold(I256::ZERO, |acc, d| acc.wrapping_add(d));
         if base_delta.is_positive() {
             let other_non_zero = lane_map
                 .iter()
-                .any(|(lane, delta)| *lane != base_lane && !delta.is_zero());
+                .any(|(lane, delta)| !lanes_equivalent(*lane, base_lane) && !delta.is_zero());
             if !other_non_zero {
                 winners += 1;
                 profit = base_delta;
