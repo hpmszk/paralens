@@ -6,7 +6,7 @@ use alloy_primitives::Address;
 
 use crate::l1_evidence::EvidenceRef;
 use crate::l2_ledger::tvfg::{EdgeId, LaneId, NodeId, TVFG};
-use crate::l3_structure::primitives::StructuralPrimitiveId;
+use crate::l3_structure::primitives::{lanes_equivalent, StructuralPrimitiveId};
 
 pub type ScopeId = u32;
 
@@ -898,7 +898,7 @@ fn larger_component_is_closed_cycle(
     if lanes.len() >= 2 {
         let first_lane = tvfg.edges[*ordered.first().expect("non-empty") as usize].asset;
         let last_lane = tvfg.edges[*ordered.last().expect("non-empty") as usize].asset;
-        if first_lane == last_lane {
+        if lanes_equivalent(first_lane, last_lane) {
             return true;
         }
     }
