@@ -6,7 +6,9 @@ use alloy_primitives::{Address, I256, U256};
 use tiny_keccak::{Hasher, Keccak};
 
 use crate::l1_evidence::Evidence;
-use crate::l2_ledger::tvfg::{AssetKind, Edge, EdgeProvenance, FlowStats, Node, NodeId, TVFG};
+use crate::l2_ledger::tvfg::{
+    AssetKind, Edge, EdgeId, EdgeProvenance, FlowStats, Node, NodeId, TVFG,
+};
 use crate::reconstruction::{AssetId, Movement};
 
 pub const MINT_SOURCE_ADDRESS: Address = Address::with_last_byte(1);
@@ -209,7 +211,7 @@ fn edge_from_movement(
         id: 0,
         from,
         to,
-        asset: lane_id(chain_id, &movement.asset),
+        asset: asset_lane_id(chain_id, &movement.asset),
         asset_kind: asset_kind(&movement.asset),
         amount: movement.amount,
         mint,
@@ -260,7 +262,8 @@ fn canonical_sort_key(
     )
 }
 
-fn lane_id(chain_id: u64, asset: &AssetId) -> alloy_primitives::B256 {
+#[must_use]
+pub fn asset_lane_id(chain_id: u64, asset: &AssetId) -> alloy_primitives::B256 {
     let mut payload = Vec::with_capacity(8 + 64);
     payload.extend_from_slice(&chain_id.to_be_bytes());
     match asset {
@@ -310,4 +313,197 @@ fn apply_delta(
             .ok_or(LedgerBuildError::DeltaOverflow(movement_id))?,
     );
     Ok(())
+}
+
+/// Collapse transparent relay nodes from the TVFG.
+///
+/// A relay node is a pure pass-through address (e.g. a V4 hook callback,
+/// router intermediary) that:
+/// - Has zero net delta across ALL lanes (after the builder's zero-prune)
+/// - Is not the mint source, burn sink, tx signer, or tx recipient
+/// - Has low counterparty diversity (≤3 unique sources AND ≤3 unique targets)
+///
+/// The counterparty diversity check distinguishes relays from DEX pools:
+/// a relay routes for 1-2 counterparties, while a DEX pool aggregates from
+/// many distinct addresses. DEX pools also have non-zero per-lane deltas
+/// (receive token A, send token B) so they fail the zero-delta check anyway.
+///
+/// Collapsing rewires edges to bypass the intermediate node. For fan-out
+/// (1 in, N out), all outbound edges point back to the single inbound source.
+/// For fan-in (N in, 1 out), the outbound edge uses the nearest inbound source.
+/// For balanced (N:N), edges are paired by execution order.
+/// Collapse transparent relay nodes. `protect_tx_to` should be `false` when
+/// `tx.to` is infrastructure (a public router/aggregator), so that such a
+/// pass-through `tx.to` (e.g. the Uniswap V2 router in a `swapExactTokensForETH`
+/// sell) can be collapsed and the underlying pool exchange leg can close.
+pub fn collapse_relay_nodes(
+    tvfg: &mut TVFG,
+    tx_signer: Address,
+    tx_to: Option<Address>,
+    protect_tx_to: bool,
+) {
+    let protected: BTreeSet<NodeId> = {
+        let mut set = BTreeSet::new();
+        set.insert(tvfg.mint_source);
+        set.insert(tvfg.burn_sink);
+        if let Some(id) = tvfg.by_address.get(&tx_signer) {
+            set.insert(*id);
+        }
+        if protect_tx_to {
+            if let Some(to) = tx_to {
+                if let Some(id) = tvfg.by_address.get(&to) {
+                    set.insert(*id);
+                }
+            }
+        }
+        set
+    };
+
+    // Identify relay candidates using counterparty diversity threshold.
+    let relay_node_ids: Vec<NodeId> = tvfg
+        .nodes
+        .values()
+        .filter(|node| {
+            // Zero net delta (delta map is empty after builder's zero-prune)
+            if !node.delta.is_empty() {
+                return false;
+            }
+            if protected.contains(&node.id) {
+                return false;
+            }
+            // Must have edges in both directions
+            if node.inbound.is_empty() || node.outbound.is_empty() {
+                return false;
+            }
+            // Counterparty diversity: count unique source/target addresses.
+            // A relay routes for 1-3 counterparties; a DEX has many.
+            let unique_sources: BTreeSet<NodeId> = node
+                .inbound
+                .iter()
+                .map(|eid| tvfg.edges[*eid as usize].from)
+                .collect();
+            let unique_targets: BTreeSet<NodeId> = node
+                .outbound
+                .iter()
+                .map(|eid| tvfg.edges[*eid as usize].to)
+                .collect();
+            unique_sources.len() <= 3 && unique_targets.len() <= 3
+        })
+        .map(|node| node.id)
+        .collect();
+
+    if relay_node_ids.is_empty() {
+        return;
+    }
+
+    for relay_id in &relay_node_ids {
+        let relay_node = match tvfg.nodes.get(relay_id) {
+            Some(n) => n.clone(),
+            None => continue,
+        };
+
+        let mut inbound_ids: Vec<EdgeId> = relay_node.inbound.iter().copied().collect();
+        let mut outbound_ids: Vec<EdgeId> = relay_node.outbound.iter().copied().collect();
+        inbound_ids.sort_by_key(|eid| tvfg.edges[*eid as usize].provenance.execution_index);
+        outbound_ids.sort_by_key(|eid| tvfg.edges[*eid as usize].provenance.execution_index);
+
+        // Rewire outbound edges to bypass this relay node.
+        // Strategy depends on in/out ratio:
+        let mut inbound_to_remove = Vec::new();
+
+        if inbound_ids.len() == outbound_ids.len() {
+            // Balanced: pair by execution order (original behavior)
+            for (in_id, out_id) in inbound_ids.iter().zip(outbound_ids.iter()) {
+                let source_node_id = tvfg.edges[*in_id as usize].from;
+                tvfg.edges[*out_id as usize].from = source_node_id;
+                if let Some(source_node) = tvfg.nodes.get_mut(&source_node_id) {
+                    source_node.outbound.insert(*out_id);
+                }
+                inbound_to_remove.push(*in_id);
+            }
+        } else if inbound_ids.len() == 1 {
+            // Fan-out: single source feeds all outbound edges
+            let source_node_id = tvfg.edges[inbound_ids[0] as usize].from;
+            for out_id in &outbound_ids {
+                tvfg.edges[*out_id as usize].from = source_node_id;
+                if let Some(source_node) = tvfg.nodes.get_mut(&source_node_id) {
+                    source_node.outbound.insert(*out_id);
+                }
+            }
+            inbound_to_remove.push(inbound_ids[0]);
+        } else if outbound_ids.len() == 1 {
+            // Fan-in: use the nearest inbound source (first by execution order)
+            let source_node_id = tvfg.edges[inbound_ids[0] as usize].from;
+            tvfg.edges[outbound_ids[0] as usize].from = source_node_id;
+            if let Some(source_node) = tvfg.nodes.get_mut(&source_node_id) {
+                source_node.outbound.insert(outbound_ids[0]);
+            }
+            inbound_to_remove.extend_from_slice(&inbound_ids);
+        } else {
+            // General unequal case: pair greedily by execution proximity,
+            // rewire matched pairs, drop unmatched inbound edges.
+            let pairs = inbound_ids.len().min(outbound_ids.len());
+            for i in 0..pairs {
+                let source_node_id = tvfg.edges[inbound_ids[i] as usize].from;
+                tvfg.edges[outbound_ids[i] as usize].from = source_node_id;
+                if let Some(source_node) = tvfg.nodes.get_mut(&source_node_id) {
+                    source_node.outbound.insert(outbound_ids[i]);
+                }
+            }
+            // Remaining outbound edges (if out > in): use last inbound source
+            if outbound_ids.len() > inbound_ids.len() {
+                let last_source = tvfg.edges[inbound_ids[pairs - 1] as usize].from;
+                for out_id in &outbound_ids[pairs..] {
+                    tvfg.edges[*out_id as usize].from = last_source;
+                    if let Some(source_node) = tvfg.nodes.get_mut(&last_source) {
+                        source_node.outbound.insert(*out_id);
+                    }
+                }
+            }
+            inbound_to_remove.extend_from_slice(&inbound_ids);
+        }
+
+        // Remove inbound edge refs from source nodes
+        for in_id in &inbound_to_remove {
+            let source_node_id = tvfg.edges[*in_id as usize].from;
+            if let Some(source_node) = tvfg.nodes.get_mut(&source_node_id) {
+                source_node.outbound.remove(in_id);
+            }
+        }
+
+        // Remove the relay node from the graph
+        tvfg.nodes.remove(relay_id);
+        tvfg.by_address.retain(|_, nid| *nid != *relay_id);
+    }
+
+    // Rebuild edges vec: remove edges whose from/to is a removed relay node.
+    let removed_set: BTreeSet<NodeId> = relay_node_ids.iter().copied().collect();
+    let kept_edges: Vec<Edge> = tvfg
+        .edges
+        .iter()
+        .filter(|edge| !removed_set.contains(&edge.from) && !removed_set.contains(&edge.to))
+        .cloned()
+        .collect();
+
+    // Reassign edge IDs sequentially
+    let mut new_edges = Vec::with_capacity(kept_edges.len());
+    let mut new_by_movement = BTreeMap::new();
+    for node in tvfg.nodes.values_mut() {
+        node.inbound.clear();
+        node.outbound.clear();
+    }
+    for (new_id, mut edge) in kept_edges.into_iter().enumerate() {
+        let old_movement_id = edge.provenance.movement_id;
+        edge.id = new_id as u32;
+        new_by_movement.insert(old_movement_id, edge.id);
+        if let Some(node) = tvfg.nodes.get_mut(&edge.from) {
+            node.outbound.insert(edge.id);
+        }
+        if let Some(node) = tvfg.nodes.get_mut(&edge.to) {
+            node.inbound.insert(edge.id);
+        }
+        new_edges.push(edge);
+    }
+    tvfg.edges = new_edges;
+    tvfg.by_movement = new_by_movement;
 }

@@ -41,6 +41,7 @@ impl Detector for TransactionRevertedDetector {
                 evidence: scope.evidence.clone(),
                 provenance: provenance(ctx, self),
                 refusal_reasons: Vec::new(),
+                mechanism: false,
             }],
             coverage_claims: Vec::new(),
         }

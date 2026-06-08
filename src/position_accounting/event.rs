@@ -1,0 +1,39 @@
+//! Accounting events derived from L6 outcomes.
+
+use alloy_primitives::{Address, U256};
+
+use crate::l2_ledger::tvfg::LaneId;
+use crate::l6_economic::outcome::TransactionEconomicOutcome;
+use crate::l6_economic::policy::FixedPointAmount;
+use crate::position_accounting::lot::LotId;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountingEvent {
+    pub report_hash: String,
+    pub subject: Address,
+    pub kind: AccountingEventKind,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AccountingEventKind {
+    InventoryAcquired { asset: LaneId, quantity: U256 },
+    InventoryDisposed { asset: LaneId, quantity: U256 },
+    PositionOpened,
+    PositionModified,
+    PositionClosed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RealizationEvent {
+    pub disposal_report_hash: String,
+    pub asset: LaneId,
+    pub quantity: U256,
+    pub matched_lots: Vec<LotId>,
+    pub proceeds: Option<FixedPointAmount>,
+    pub cost_basis: Option<FixedPointAmount>,
+    pub realized_pnl: Option<FixedPointAmount>,
+}
+
+pub trait AccountingEventMapper {
+    fn events_from_outcome(&self, outcome: &TransactionEconomicOutcome) -> Vec<AccountingEvent>;
+}

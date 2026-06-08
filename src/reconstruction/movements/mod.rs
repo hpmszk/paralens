@@ -5,6 +5,7 @@ pub mod hash;
 pub(crate) mod log_host;
 pub(crate) mod timeline;
 mod types;
+pub mod v4;
 
 pub use canonicalize::canonicalize_movements;
 pub use hash::{keccak256, movement_id, movement_id_synthetic, MOVEMENT_ID_ABSENT};

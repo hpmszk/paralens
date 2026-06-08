@@ -92,6 +92,7 @@ impl Detector for StructuralRoundTripDetector {
                 evidence: primitive.evidence.clone(),
                 provenance: provenance(ctx, self),
                 refusal_reasons: Vec::new(),
+                mechanism: false,
             });
             coverage_claims.extend([borrow_edge, repay_edge].into_iter().map(|edge_id| {
                 CoverageClaim {
@@ -153,6 +154,21 @@ fn flash_loan_registry_evidence(
                 }),
         );
     }
+    for frame in ctx.frames.iter().filter(|frame| frame.to == Some(provider)) {
+        evidence.extend(
+            ctx.registry_resolver
+                .resolve_selector(ctx.chain_id, frame, ctx.block_number)
+                .into_iter()
+                .filter(|reference| {
+                    ctx.registry_resolver.selector_semantic(reference)
+                        == Some(crate::registry::SelectorSemantic::FlashLoan)
+                        && matches!(
+                            reference.confidence,
+                            RegistryConfidence::High | RegistryConfidence::Medium
+                        )
+                }),
+        );
+    }
     evidence.sort();
     evidence.dedup();
     evidence
@@ -184,5 +200,6 @@ fn refused_motif(
         evidence: primitive.evidence.clone(),
         provenance: provenance(ctx, detector),
         refusal_reasons: vec![RefusalReason::OriginUncertain],
+        mechanism: false,
     }
 }

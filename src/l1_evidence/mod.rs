@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 
-use alloy_primitives::{Address, B256};
+use std::collections::BTreeMap;
+
+use alloy_primitives::{Address, B256, I256, U256};
 
 use crate::reconstruction::attribution::{AttributedLog, AttributedTransaction, ExecutionFrame};
 use crate::reconstruction::{Movement, Movements};
@@ -40,6 +42,24 @@ pub struct OpaqueNonValueEvent {
     pub evidence: Vec<EvidenceRef>,
 }
 
+/// A single account's native ETH balance delta from `prestateTracer` with `diffMode: true`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NativeBalanceDelta {
+    pub address: Address,
+    pub pre: U256,
+    pub post: U256,
+    pub signed_delta: I256,
+}
+
+/// Ground-truth balance diffs from `prestateTracer` with `diffMode: true`.
+///
+/// Keyed by address → native ETH delta. ERC-20 diffs require storage slot
+/// interpretation and are deferred to a future phase.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct BalanceDiff {
+    pub native: BTreeMap<Address, NativeBalanceDelta>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Evidence {
     pub tx: EvidenceTx,
@@ -47,6 +67,9 @@ pub struct Evidence {
     pub frames: Vec<ExecutionFrame>,
     pub logs: Vec<AttributedLog>,
     pub non_value_events: Vec<OpaqueNonValueEvent>,
+    /// Ground-truth balance diffs from `prestateTracer`.
+    /// `None` if the prestate trace was not fetched or failed.
+    pub balance_diff: Option<BalanceDiff>,
 }
 
 impl Evidence {
@@ -64,6 +87,7 @@ impl Evidence {
             frames: attribution.frames.clone(),
             logs: attribution.attributed_logs.clone(),
             non_value_events,
+            balance_diff: None,
         }
     }
 }

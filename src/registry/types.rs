@@ -35,6 +35,8 @@ pub struct RegistrySnapshot {
     #[serde(default)]
     pub selectors: Vec<SelectorEntry>,
     #[serde(default)]
+    pub capabilities: Vec<ProtocolCapability>,
+    #[serde(default)]
     pub asset_relations: Vec<AssetRelation>,
     #[serde(default)]
     pub factories: Vec<FactoryEntry>,
@@ -119,6 +121,36 @@ pub struct SelectorEntry {
     pub source_url: Option<String>,
     #[serde(default)]
     pub source_note: Option<String>,
+}
+
+/// Protocol-level capabilities that guide semantic interpretation without
+/// requiring every pool or route to be enumerated.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct ProtocolCapability {
+    pub protocol: ProtocolId,
+    #[serde(default)]
+    pub provides: Vec<ProtocolCapabilityKind>,
+    #[serde(default)]
+    pub callback_selectors: Vec<String>,
+    #[serde(default)]
+    pub invariant_semantics: Vec<ProtocolInvariant>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum ProtocolCapabilityKind {
+    Swap,
+    FlashBorrow,
+    Callback,
+    PoolComposition,
+    Router,
+    Solver,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum ProtocolInvariant {
+    BorrowRepaySameAsset,
+    RepayGreaterThanOrEqualBorrow,
+    PoolConservation,
 }
 
 /// Registered asset relationship.
@@ -252,12 +284,14 @@ pub enum EventSemantic {
     Permit,
     Swap,
     FlashLoan,
+    CallbackSettlement,
     LoanRefinanced,
     Deposit,
     Withdraw,
     Borrow,
     Repay,
     Liquidation,
+    WalletTaxSent,
     AddLiquidity,
     RemoveLiquidity,
     Mint,
@@ -290,6 +324,7 @@ pub enum SelectorSemantic {
     Borrow,
     Repay,
     FlashLoan,
+    CallbackSettlement,
     LoanRefinanced,
     Liquidation,
     AddLiquidity,
@@ -326,6 +361,9 @@ pub enum SemanticField {
     Receiver,
     AmountRepaid,
     AmountReceived,
+    TaxId,
+    TaxRecipient,
+    TaxAmount,
     Asset,
     LpToken,
 }
@@ -399,7 +437,36 @@ pub enum ContractRole {
     PositionManager,
     Token,
     Manager,
+    /// A Uniswap V4 (or similar) hook contract: per-pool infrastructure that
+    /// intermediates between the PoolManager and the caller. Never an economic
+    /// actor.
+    Hook,
     Unknown,
+}
+
+/// True for contract roles that are transaction *infrastructure* — never the
+/// economic actor and, when on the `tx.to` path, transparent relays rather than
+/// operators (routers, pools, managers, hooks, aggregators, …).
+#[must_use]
+pub fn is_infrastructure_role(role: &ContractRole) -> bool {
+    matches!(
+        role,
+        ContractRole::Router
+            | ContractRole::Pool
+            | ContractRole::Factory
+            | ContractRole::Bridge
+            | ContractRole::EntryPoint
+            | ContractRole::LendingPool
+            | ContractRole::Vault
+            | ContractRole::Gateway
+            | ContractRole::Aggregator
+            | ContractRole::Marketplace
+            | ContractRole::Settlement
+            | ContractRole::PositionManager
+            | ContractRole::Manager
+            | ContractRole::Hook
+            | ContractRole::Token
+    )
 }
 
 /// Provenance category for a registry entry.

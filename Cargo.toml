@@ -27,6 +27,10 @@ tracing = "0.1"
 smallvec = "1.13"
 blake3 = "1.5"
 hypersync-client = "1.1.4"
+comfy-table = { version = "7.2.2", features = ["custom_styling"] }
+ratatui = "0.30.0"
+crossterm = "0.29.0"
+arboard = "3.6.1"
 
 [features]
 default = []
@@ -68,3 +72,7 @@ path = "tests/registry/main.rs"
 [[test]]
 name = "l4_motif"
 path = "tests/l4_motif/main.rs"
+
+[[test]]
+name = "golden"
+path = "tests/golden/main.rs"

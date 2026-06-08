@@ -1,0 +1,198 @@
+//! HyperSync query builders for wallet and transaction enrichment.
+
+use hypersync_client::net_types::{
+    block::BlockField,
+    log::LogField,
+    query::{JoinMode, Query},
+    trace::TraceField,
+    transaction::TransactionField,
+    TraceFilter, TransactionFilter,
+};
+
+use crate::datastore::{wallet_txs_from_stored_chunk, StoredHyperSyncChunk};
+
+pub use crate::datastore::wallet_index::{
+    take_recent as take_recent_wallet_transactions,
+    unique_wallet_transaction_count as count_unique_wallet_transactions,
+};
+
+/// Lightweight wallet tx index: hash + block metadata only (no logs/traces join).
+pub fn wallet_index_query(
+    addresses: Vec<String>,
+    from_block: u64,
+    to_block_excl: Option<u64>,
+) -> anyhow::Result<Query> {
+    let from_filter = TransactionFilter::all().and_from(addresses.clone())?;
+    let to_filter = TransactionFilter::all().and_to(addresses)?;
+    let mut query = Query::new()
+        .from_block(from_block)
+        .where_transactions(from_filter.or(to_filter))
+        .select_transaction_fields([
+            TransactionField::Hash,
+            TransactionField::BlockNumber,
+            TransactionField::TransactionIndex,
+        ]);
+    if let Some(to) = to_block_excl {
+        query = query.to_block_excl(to);
+    }
+    Ok(query)
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct HyperSyncChunkStats {
+    pub blocks: usize,
+    pub txs: usize,
+    pub logs: usize,
+    pub traces: usize,
+}
+
+pub fn hypersync_chunk_stats(response: &hypersync_client::QueryResponse) -> HyperSyncChunkStats {
+    HyperSyncChunkStats {
+        blocks: response.data.blocks.iter().map(|b| b.len()).sum(),
+        txs: response.data.transactions.iter().map(|b| b.len()).sum(),
+        logs: response.data.logs.iter().map(|b| b.len()).sum(),
+        traces: response.data.traces.iter().map(|b| b.len()).sum(),
+    }
+}
+
+pub fn wallet_enrichment_query(
+    addresses: Vec<String>,
+    from_block: u64,
+    to_block_excl: Option<u64>,
+) -> anyhow::Result<Query> {
+    let from_filter = TransactionFilter::all().and_from(addresses.clone())?;
+    let to_filter = TransactionFilter::all().and_to(addresses)?;
+    let mut query = Query::new()
+        .from_block(from_block)
+        .where_transactions(from_filter.or(to_filter))
+        .join_mode(JoinMode::JoinAll)
+        .select_block_fields([
+            BlockField::Number,
+            BlockField::Timestamp,
+            BlockField::Hash,
+            BlockField::BaseFeePerGas,
+            BlockField::Miner,
+            BlockField::GasUsed,
+            BlockField::GasLimit,
+        ])
+        .select_transaction_fields(full_transaction_fields())
+        .select_log_fields(full_log_fields())
+        .select_trace_fields(full_trace_fields());
+    if let Some(to) = to_block_excl {
+        query = query.to_block_excl(to);
+    }
+    Ok(query)
+}
+
+pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
+    Ok(Query::new()
+        .from_block(0)
+        .where_transactions(TransactionFilter::all().and_hash([tx_hash])?)
+        .join_mode(JoinMode::JoinAll)
+        .select_block_fields([
+            BlockField::Number,
+            BlockField::Timestamp,
+            BlockField::Hash,
+            BlockField::BaseFeePerGas,
+            BlockField::Miner,
+            BlockField::GasUsed,
+            BlockField::GasLimit,
+        ])
+        .select_transaction_fields(full_transaction_fields())
+        .select_log_fields(full_log_fields())
+        .select_trace_fields(full_trace_fields()))
+}
+
+pub fn traces_for_block_range_query(from_block: u64, to_block_excl: u64) -> Query {
+    Query::new()
+        .from_block(from_block)
+        .to_block_excl(to_block_excl)
+        .where_traces(TraceFilter::all())
+        .select_trace_fields([
+            TraceField::TransactionHash,
+            TraceField::Type,
+            TraceField::From,
+            TraceField::To,
+            TraceField::Value,
+            TraceField::TraceAddress,
+            TraceField::Author,
+            TraceField::RewardType,
+            TraceField::RefundAddress,
+            TraceField::Balance,
+        ])
+}
+
+pub fn transaction_hashes_from_response(response: &hypersync_client::QueryResponse) -> Vec<String> {
+    wallet_transactions_from_response(response)
+        .into_iter()
+        .map(|tx| tx.hash)
+        .collect()
+}
+
+pub fn wallet_transactions_from_response(
+    response: &hypersync_client::QueryResponse,
+) -> Vec<WalletTxRef> {
+    wallet_txs_from_stored_chunk(&StoredHyperSyncChunk::from(response))
+}
+
+pub use crate::datastore::wallet_index::{
+    take_recent, unique_wallet_transaction_count, WalletTxRef,
+};
+
+fn full_transaction_fields() -> [TransactionField; 15] {
+    [
+        TransactionField::Hash,
+        TransactionField::From,
+        TransactionField::To,
+        TransactionField::Value,
+        TransactionField::Input,
+        TransactionField::BlockNumber,
+        TransactionField::BlockHash,
+        TransactionField::Gas,
+        TransactionField::GasPrice,
+        TransactionField::GasUsed,
+        TransactionField::Nonce,
+        TransactionField::Status,
+        TransactionField::ContractAddress,
+        TransactionField::Type,
+        TransactionField::EffectiveGasPrice,
+    ]
+}
+
+fn full_log_fields() -> [LogField; 9] {
+    [
+        LogField::TransactionHash,
+        LogField::Address,
+        LogField::Topic0,
+        LogField::Topic1,
+        LogField::Topic2,
+        LogField::Topic3,
+        LogField::Data,
+        LogField::LogIndex,
+        LogField::Removed,
+    ]
+}
+
+fn full_trace_fields() -> [TraceField; 19] {
+    [
+        TraceField::TransactionHash,
+        TraceField::Type,
+        TraceField::CallType,
+        TraceField::From,
+        TraceField::To,
+        TraceField::Value,
+        TraceField::TraceAddress,
+        TraceField::Input,
+        TraceField::Output,
+        TraceField::Error,
+        TraceField::Gas,
+        TraceField::GasUsed,
+        TraceField::Subtraces,
+        TraceField::Address,
+        TraceField::Sighash,
+        TraceField::Author,
+        TraceField::RewardType,
+        TraceField::RefundAddress,
+        TraceField::Balance,
+    ]
+}

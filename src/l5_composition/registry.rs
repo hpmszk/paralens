@@ -1,0 +1,249 @@
+//! Default ordered L5 rule registry.
+
+use std::sync::OnceLock;
+
+use crate::l1_evidence::Evidence;
+use crate::l3_structure::AttributionContext;
+use crate::l4_meaning::L4Meaning;
+use crate::l4_meaning::MotifKind;
+
+use super::ctx::GrammarCtx;
+use super::grammar;
+use super::intent::IntentKind;
+use super::rule::{arbitrage_fragments, LegacyRule, RuleSet, RuleSetBuilder, SingleMotifRule};
+use super::rules;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct L5RuleExplanation {
+    pub name: &'static str,
+    pub version: u32,
+    pub matched: bool,
+}
+
+pub(crate) fn default_rule_set() -> RuleSet {
+    RuleSetBuilder::new()
+        .extend(rules::control::early_rules())
+        .rule(LegacyRule::new(
+            "simple_transfer",
+            grammar::rule_simple_transfer,
+        ))
+        .rule(LegacyRule::new(
+            "swap_with_transfers",
+            grammar::rule_swap_with_transfers,
+        ))
+        .rule(LegacyRule::new("swap", grammar::rule_swap))
+        .rule(LegacyRule::new("mev_bundle", grammar::rule_mev_bundle))
+        .rule(LegacyRule::new(
+            "liquidation_arbitrage",
+            grammar::rule_liquidation_arbitrage,
+        ))
+        .rule(LegacyRule::with_fragments(
+            "arbitrage_from_convergence_or_cycle",
+            grammar::rule_arbitrage_from_convergence_or_cycle,
+            arbitrage_fragments,
+        ))
+        .rule(LegacyRule::with_fragments(
+            "arbitrage_from_cycle_and_route",
+            grammar::rule_arbitrage_from_cycle_and_route,
+            arbitrage_fragments,
+        ))
+        .rule(LegacyRule::with_fragments(
+            "arbitrage",
+            grammar::rule_arbitrage,
+            arbitrage_fragments,
+        ))
+        .rule(LegacyRule::new(
+            "exchange_route",
+            grammar::rule_exchange_route,
+        ))
+        .rule(LegacyRule::new(
+            "structural_exchange_only",
+            grammar::rule_structural_exchange_only,
+        ))
+        .rule(LegacyRule::new(
+            "aggregated_swap_with_transfers",
+            grammar::rule_aggregated_swap_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "aggregated_swap_or_arbitrage",
+            grammar::rule_aggregated_swap_or_arbitrage,
+        ))
+        .rule(LegacyRule::new(
+            "aggregated_swap",
+            grammar::rule_aggregated_swap,
+        ))
+        .rule(LegacyRule::new(
+            "cyclic_exchange",
+            grammar::rule_cyclic_exchange,
+        ))
+        .rule(LegacyRule::new(
+            "liquidation_with_swap",
+            grammar::rule_liquidation_with_swap,
+        ))
+        .rule(LegacyRule::new(
+            "leveraged_position_open",
+            grammar::rule_leveraged_position_open,
+        ))
+        .rule(LegacyRule::new(
+            "leveraged_position_close",
+            grammar::rule_leveraged_position_close,
+        ))
+        .rule(LegacyRule::new(
+            "lending_deposit_with_transfers",
+            grammar::rule_lending_deposit_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "repay_with_transfers",
+            grammar::rule_repay_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "loan_refinanced_with_transfers",
+            grammar::rule_loan_refinanced_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "nft_sale_with_transfers",
+            grammar::rule_nft_sale_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "liquidity_provision_with_transfers",
+            grammar::rule_liquidity_provision_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "liquidity_removal_with_transfers",
+            grammar::rule_liquidity_removal_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "liquidity_removal_with_exchange",
+            grammar::rule_liquidity_removal_with_exchange,
+        ))
+        .rule(LegacyRule::new(
+            "bridge_deposit_with_transfers",
+            grammar::rule_bridge_deposit_with_transfers,
+        ))
+        .rule(SingleMotifRule::new(
+            "liquidity_add",
+            MotifKind::LiquidityAdd,
+            IntentKind::LiquidityProvision,
+        ))
+        .rule(SingleMotifRule::new(
+            "liquidity_remove",
+            MotifKind::LiquidityRemove,
+            IntentKind::LiquidityRemoval,
+        ))
+        .rule(SingleMotifRule::new(
+            "lending_deposit",
+            MotifKind::LendingDeposit,
+            IntentKind::LendingDeposit,
+        ))
+        .rule(SingleMotifRule::new(
+            "lending_withdraw",
+            MotifKind::LendingWithdraw,
+            IntentKind::LendingWithdraw,
+        ))
+        .rule(SingleMotifRule::new(
+            "loan_refinanced",
+            MotifKind::LoanRefinanced,
+            IntentKind::LoanRefinanced,
+        ))
+        .rule(SingleMotifRule::new(
+            "borrow",
+            MotifKind::Borrow,
+            IntentKind::Borrow,
+        ))
+        .rule(SingleMotifRule::new(
+            "repay",
+            MotifKind::Repay,
+            IntentKind::Repay,
+        ))
+        .rule(SingleMotifRule::new(
+            "liquidate",
+            MotifKind::Liquidate,
+            IntentKind::Liquidation,
+        ))
+        .rule(SingleMotifRule::new(
+            "bridge_deposit_local",
+            MotifKind::BridgeDepositLocal,
+            IntentKind::BridgeOutLocal,
+        ))
+        .rule(SingleMotifRule::new(
+            "bridge_withdraw_local",
+            MotifKind::BridgeWithdrawLocal,
+            IntentKind::BridgeInLocal,
+        ))
+        .rule(SingleMotifRule::new(
+            "nft_sale",
+            MotifKind::NftSale,
+            IntentKind::NftSale,
+        ))
+        .rule(SingleMotifRule::new(
+            "nft_payment_candidate",
+            MotifKind::NftPaymentCandidate,
+            IntentKind::NftPurchase,
+        ))
+        .rule(LegacyRule::new(
+            "owner_treasury_sweep",
+            grammar::rule_owner_treasury_sweep,
+        ))
+        .rule(LegacyRule::new(
+            "native_unwrap_with_transfers",
+            grammar::rule_unwrap_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "native_unwrap_only",
+            grammar::rule_native_unwrap_only,
+        ))
+        .rule(LegacyRule::new(
+            "native_wrap_only",
+            grammar::rule_native_wrap_only,
+        ))
+        .rule(LegacyRule::new(
+            "approval_only",
+            grammar::rule_approval_only,
+        ))
+        .rule(LegacyRule::new(
+            "approval_and_action",
+            grammar::rule_approval_and_action,
+        ))
+        .rule(LegacyRule::new(
+            "batch_transfer",
+            grammar::rule_batch_transfer,
+        ))
+        .rule(LegacyRule::new("batch", grammar::rule_batch))
+        .rule(LegacyRule::new("non_economic", grammar::rule_non_economic))
+        .extend(rules::utility::rules())
+        .build()
+}
+
+pub(crate) fn get_default_rule_set() -> &'static RuleSet {
+    static RULES: OnceLock<RuleSet> = OnceLock::new();
+    RULES.get_or_init(default_rule_set)
+}
+
+#[must_use]
+pub fn default_rule_names() -> Vec<&'static str> {
+    get_default_rule_set().rule_names()
+}
+
+#[must_use]
+pub fn explain_rules(
+    l4: &L4Meaning,
+    attribution: &AttributionContext,
+    _evidence: &Evidence,
+    classifier_version: u32,
+) -> Vec<L5RuleExplanation> {
+    let ctx = GrammarCtx::new(
+        &l4.motifs,
+        &l4.semantic_scopes,
+        attribution,
+        classifier_version,
+    );
+    get_default_rule_set()
+        .explain(&ctx)
+        .into_iter()
+        .map(|explanation| L5RuleExplanation {
+            name: explanation.name,
+            version: explanation.version,
+            matched: explanation.matched,
+        })
+        .collect()
+}

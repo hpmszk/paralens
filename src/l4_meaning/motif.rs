@@ -67,6 +67,10 @@ pub struct Motif {
     pub provenance: MotifProvenance,
     /// Typed refusal reasons when `status == Refused`.
     pub refusal_reasons: Vec<RefusalReason>,
+    /// When `true`, this motif is a subordinated mechanism (e.g., a wrap/unwrap
+    /// that is instrumental to an enclosing exchange) and should be excluded from
+    /// L5 primary/secondary intent composition. Remains in the full audit trail.
+    pub mechanism: bool,
 }
 
 /// Canonical L4 motif kinds implemented in the structural framework.
@@ -86,8 +90,12 @@ pub enum MotifKind {
     StructuralMultiHopExchange,
     /// A registry-proven multi-hop exchange route.
     ProtocolMultiHopExchange,
+    /// A structurally observed multi-venue route consistent with price convergence.
+    CrossPoolPriceConvergence,
     /// A closed cycle without same-lane profit proof.
     CyclicExchange,
+    /// A closed traced value system without a stronger structural classification.
+    ClosedValueFlow,
     /// A profitable closed same-lane cycle.
     CyclicArbitrage,
     /// A registry-proven native-to-wrapper conversion.
@@ -104,6 +112,8 @@ pub enum MotifKind {
     LiquidityAdd,
     /// A registry-proven liquidity remove.
     LiquidityRemove,
+    /// A MEV form of liquidation.
+    LiquidationArbitrage,
     /// A registry-proven lending deposit/supply.
     LendingDeposit,
     /// A registry-proven lending withdraw/redeem.

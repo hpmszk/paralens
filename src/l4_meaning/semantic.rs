@@ -57,6 +57,9 @@ pub enum SemanticScopeKind {
     FlashLoanEnvelopeCandidate {
         provider: Address,
     },
+    CallbackSettlement {
+        callback: Address,
+    },
     BridgeLocal {
         bridge: Address,
     },
@@ -136,6 +139,24 @@ pub fn build_semantic_annotations(
         let event_evidence = resolver.resolve_event(chain_id, log, block_number);
         if !event_evidence.is_empty() {
             annotations.events.insert(log.log_index, event_evidence);
+        }
+        let pool_composition = resolver.resolve_pool_composition_event(chain_id, log, block_number);
+        if !pool_composition.is_empty() {
+            annotations
+                .events
+                .entry(log.log_index)
+                .or_default()
+                .extend(pool_composition);
+            annotations
+                .events
+                .get_mut(&log.log_index)
+                .expect("inserted")
+                .sort();
+            annotations
+                .events
+                .get_mut(&log.log_index)
+                .expect("inserted")
+                .dedup();
         }
     }
 
@@ -237,6 +258,13 @@ pub fn build_semantic_scopes(
                 registry_evidence: refs.clone(),
                 evidence: vec![EvidenceRef::Frame(frame.frame_index)],
             });
+        } else if selector_semantics.contains(&SelectorSemantic::CallbackSettlement) {
+            by_scope.entry(scope_id).or_default().push(SemanticScope {
+                scope_id,
+                kind: SemanticScopeKind::CallbackSettlement { callback: target },
+                registry_evidence: refs.clone(),
+                evidence: vec![EvidenceRef::Frame(frame.frame_index)],
+            });
         }
     }
 
@@ -289,6 +317,20 @@ pub fn build_semantic_scopes(
                         registry_evidence: vec![reference.clone()],
                         evidence: evidence_refs,
                     });
+                }
+                EventSemantic::WalletTaxSent => {
+                    println!("EventSemantic::WalletTaxSent: {:?}", reference);
+                    if let Some(protocol) = resolver.protocol(reference) {
+                        by_scope.entry(scope_id).or_default().push(SemanticScope {
+                            scope_id,
+                            kind: SemanticScopeKind::ProtocolEventGroup {
+                                protocol,
+                                action_event_log: log.log_index,
+                            },
+                            registry_evidence: vec![reference.clone()],
+                            evidence: evidence_refs,
+                        });
+                    }
                 }
                 EventSemantic::Swap
                 | EventSemantic::Deposit
@@ -354,6 +396,12 @@ pub fn apply_semantic_upgrades(
                     motif.registry_evidence = event_refs;
                 }
             }
+            MotifKind::CrossPoolPriceConvergence => {
+                if has_high_event_semantic(&event_refs, resolver, EventSemantic::Swap) {
+                    motif.status = MotifStatus::Proven;
+                    motif.registry_evidence = event_refs;
+                }
+            }
             MotifKind::StructuralRoundTrip => {
                 if has_high_event_semantic(&event_refs, resolver, EventSemantic::FlashLoan) {
                     motif.kind = MotifKind::FlashLoan;
@@ -376,6 +424,7 @@ pub fn semantic_motifs(
     resolver: &dyn RegistryResolver,
     registry_snapshot_id: &str,
     motif_id_base: MotifId,
+    existing: &[Motif],
 ) -> Vec<Motif> {
     let Some(evidence) = evidence else {
         return Vec::new();
@@ -397,6 +446,20 @@ pub fn semantic_motifs(
         else {
             continue;
         };
+        // Dedup: a structural motif may already have been upgraded to this same
+        // kind by `apply_semantic_upgrades` citing the same registry event (e.g.,
+        // a `RoundTripEnvelope` upgraded to `FlashLoan` from this log). Emitting a
+        // standalone semantic motif for the same event would double-count it.
+        let already_present = existing.iter().any(|motif| {
+            motif.kind == kind
+                && motif
+                    .registry_evidence
+                    .iter()
+                    .any(|evidence_ref| refs.contains(evidence_ref))
+        });
+        if already_present {
+            continue;
+        }
         let bound_edges = bind_semantic_motif_edges(kind, log, tvfg, &movements_by_id, schema);
         motifs.push(Motif {
             id: next_id,
@@ -429,6 +492,7 @@ pub fn semantic_motifs(
                 detector_id: 10_000,
             },
             refusal_reasons: Vec::new(),
+            mechanism: false,
         });
         next_id = next_id.saturating_add(1);
     }
@@ -465,6 +529,7 @@ pub fn semantic_motifs(
                 detector_id: 10_001,
             },
             refusal_reasons: Vec::new(),
+            mechanism: false,
         });
         next_id = next_id.saturating_add(1);
     }
@@ -887,7 +952,9 @@ fn event_motif_kind<'a>(
         EventSemantic::Withdraw,
         EventSemantic::Borrow,
         EventSemantic::Repay,
+        EventSemantic::FlashLoan,
         EventSemantic::Liquidation,
+        EventSemantic::WalletTaxSent,
         EventSemantic::AddLiquidity,
         EventSemantic::LoanRefinanced,
         EventSemantic::RemoveLiquidity,
@@ -942,6 +1009,7 @@ fn event_motif_kind<'a>(
             EventSemantic::Withdraw => MotifKind::LendingWithdraw,
             EventSemantic::Borrow => MotifKind::Borrow,
             EventSemantic::Repay => MotifKind::Repay,
+            EventSemantic::FlashLoan => MotifKind::FlashLoan,
             EventSemantic::LoanRefinanced => MotifKind::LoanRefinanced,
             EventSemantic::Liquidation => MotifKind::Liquidate,
             EventSemantic::AddLiquidity => MotifKind::LiquidityAdd,

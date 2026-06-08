@@ -1,6 +1,7 @@
 use alloy_primitives::{Address, B256, U256};
 
 use crate::reconstruction::attribution::CallType;
+use crate::reconstruction::movements::v4::V4_POOL_MANAGER;
 
 use crate::reconstruction::trace_rpc::schema::RpcCallFrame;
 
@@ -11,6 +12,9 @@ pub struct NormalizedCallFrame {
     pub to: Option<Address>,
     pub value: U256,
     pub sighash: Option<[u8; 4]>,
+    /// Full calldata preserved only for V4 PoolManager swap calls (for currency resolution).
+    /// `None` for all other calls to minimize memory.
+    pub input: Option<Vec<u8>>,
     pub gas: U256,
     pub gas_used: U256,
     pub error: Option<String>,
@@ -56,12 +60,20 @@ fn normalize_call_frame_inner(frame: RpcCallFrame, is_root: bool) -> NormalizedC
             _ => CallType::Call,
         }
     };
+    // Preserve full input for V4 PoolManager calls (currency resolution)
+    let input = if frame.to == Some(V4_POOL_MANAGER) && frame.input.len() >= 4 {
+        Some(frame.input.clone())
+    } else {
+        None
+    };
+
     NormalizedCallFrame {
         call_type,
         from: frame.from,
         to: frame.to,
         value: frame.value.unwrap_or(U256::ZERO),
         sighash,
+        input,
         gas: frame.gas,
         gas_used: frame.gas_used,
         error: frame.error,
