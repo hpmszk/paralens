@@ -24,6 +24,11 @@ pub struct AttributionContext {
     pub authority_subject: Option<Address>,
     pub authority_status: AuthorityStatus,
     pub beneficiary_candidates: Vec<Address>,
+    /// The operating contract: `tx.to` when it is a non-infrastructure contract
+    /// that re-dispatches value (an MEV bot, DCA executor, private settlement
+    /// contract). Populated by [`crate::l3_structure::build_l3_structure_with_registry`].
+    /// The EOA only triggers such a contract; the contract is the economic actor.
+    pub operating_subject: Option<Address>,
     pub unsupported_reasons: Vec<crate::l3_structure::L3UnsupportedReason>,
 }
 
@@ -40,6 +45,7 @@ pub fn attribution_context_from_evidence(evidence: &Evidence) -> AttributionCont
         authority_subject: Some(evidence.tx.from),
         authority_status: AuthorityStatus::TxSignerOnly,
         beneficiary_candidates,
+        operating_subject: None,
         unsupported_reasons: Vec::new(),
     }
 }

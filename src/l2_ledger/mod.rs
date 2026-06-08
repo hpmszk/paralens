@@ -3,4 +3,7 @@
 mod builder;
 pub mod tvfg;
 
-pub use builder::{build_tvfg, LedgerBuildError, BURN_SINK_ADDRESS, MINT_SOURCE_ADDRESS};
+pub use builder::{
+    asset_lane_id, build_tvfg, collapse_relay_nodes, LedgerBuildError, BURN_SINK_ADDRESS,
+    MINT_SOURCE_ADDRESS,
+};

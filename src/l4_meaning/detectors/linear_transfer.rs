@@ -9,7 +9,7 @@ use crate::l4_meaning::motif::{
     ClaimConfidence, CoverageClaim, CoverageClaimKind, DetectorId, Motif, MotifKind, MotifStatus,
 };
 
-/// Converts L3 `LinearFlow` primitives into `LinearTransfer` motifs.
+/// Converts L3 transfer-like primitives into `LinearTransfer` motifs.
 pub struct LinearTransferDetector;
 
 impl Detector for LinearTransferDetector {
@@ -18,7 +18,7 @@ impl Detector for LinearTransferDetector {
     }
 
     fn version(&self) -> u32 {
-        1
+        2
     }
 
     fn applicable(&self, scope: &FlowScope, ctx: &DetectorCtx<'_>) -> bool {
@@ -63,6 +63,7 @@ impl Detector for LinearTransferDetector {
                 evidence: primitive.evidence.clone(),
                 provenance: provenance(ctx, self),
                 refusal_reasons: Vec::new(),
+                mechanism: false,
             });
             coverage_claims.extend(input_edges.iter().map(|edge_id| CoverageClaim {
                 edge_id: *edge_id,
@@ -71,7 +72,6 @@ impl Detector for LinearTransferDetector {
             }));
             next_id = next_id.saturating_add(1);
         }
-
         DetectorOutput {
             motifs,
             coverage_claims,

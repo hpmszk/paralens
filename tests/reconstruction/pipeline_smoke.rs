@@ -22,6 +22,7 @@ impl TraceRpc for EmptyTrace {
             to: Some(address!("2000000000000000000000000000000000000000")),
             value: U256::ZERO,
             sighash: None,
+            input: None,
             gas: U256::ZERO,
             gas_used: U256::ZERO,
             error: None,

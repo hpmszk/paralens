@@ -1,0 +1,1133 @@
+//! CLI-side valuation snapshot construction.
+//!
+//! This module performs the live price fetch that ParaLens Core intentionally
+//! does not perform. The fetched prices are converted into a pinned snapshot and
+//! then passed into L6 as deterministic input.
+
+use std::collections::BTreeMap;
+use std::str::FromStr;
+
+use alloy_primitives::{Address, B256, I256, U256};
+use tiny_keccak::{Hasher, Keccak};
+
+use crate::l1_evidence::Evidence;
+use crate::l2_ledger::asset_lane_id;
+use crate::l2_ledger::tvfg::LaneId;
+use crate::l6_economic::policy::{FixedPointAmount, PinnedPrice, PriceSnapshot};
+use crate::l6_economic::{EconomicCost, RealizedPnl, TransactionEconomicOutcome};
+use crate::reconstruction::{AssetId, MovementSource};
+
+const USD_PRICE_SCALE: u32 = 8;
+const USD_QUOTE_LANE: [u8; 32] = [b'U'; 32];
+const CHAINLINK_ETH_USD: &str = "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419";
+const WETH: &str = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
+const USDC: &str = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
+const USDT: &str = "0xdac17f958d2ee523a2206206994597c13d831ec7";
+const DAI: &str = "0x6b175474e89094c44da98b954eedeac495271d0f";
+const UNISWAP_V2_FACTORY: &str = "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f";
+const UNISWAP_V3_FACTORY: &str = "0x1F98431c8aD98523631AE4a59f267346ea31F984";
+const UNISWAP_V2_INIT_CODE_HASH: [u8; 32] =
+    hex32("96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f");
+const UNISWAP_V3_INIT_CODE_HASH: [u8; 32] =
+    hex32("e34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54");
+const V3_FEE_TIERS: [u32; 3] = [500, 3_000, 10_000];
+const QUOTE_TOKENS: [&str; 3] = [USDC, USDT, WETH];
+const MIN_V3_RAW_LIQUIDITY: u128 = 1_000;
+const MIN_V2_QUOTE_LIQUIDITY_USD: f64 = 10_000.0;
+const MAX_REASONABLE_TOKEN_PRICE_USD: f64 = 1_000_000.0;
+const V3_TWAP_SECONDS: u32 = 360;
+const SEL_GET_RESERVES: [u8; 4] = [0x09, 0x02, 0xf1, 0xac];
+const SEL_OBSERVE: [u8; 4] = [0x88, 0x3b, 0xde, 0xf5];
+const SEL_DECIMALS: [u8; 4] = [0x31, 0x3c, 0xe5, 0x67];
+const SEL_LIQUIDITY: [u8; 4] = [0x1a, 0x68, 0x65, 0x02];
+const SEL_LATEST_ROUND_DATA: [u8; 4] = [0xfe, 0xaf, 0x96, 0x8c];
+
+const fn hex32(value: &str) -> [u8; 32] {
+    let bytes = value.as_bytes();
+    let mut out = [0u8; 32];
+    let mut i = 0;
+    while i < 32 {
+        out[i] = (hex_nibble(bytes[i * 2]) << 4) | hex_nibble(bytes[i * 2 + 1]);
+        i += 1;
+    }
+    out
+}
+
+const fn hex_nibble(value: u8) -> u8 {
+    match value {
+        b'0'..=b'9' => value - b'0',
+        b'a'..=b'f' => value - b'a' + 10,
+        b'A'..=b'F' => value - b'A' + 10,
+        _ => panic!("invalid hex"),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AssetDisplay {
+    pub label: String,
+    pub decimals: Option<u8>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum ValuationSnapshotError {
+    #[error("valuation snapshot supports Ethereum mainnet only for live USD pricing, got chain {0}")]
+    UnsupportedChain(u64),
+    #[error("RPC call failed: {0}")]
+    Rpc(String),
+    #[error("invalid address constant: {0}")]
+    InvalidAddress(String),
+}
+
+#[derive(Clone)]
+struct RpcClient {
+    client: reqwest::Client,
+    url: String,
+}
+
+impl RpcClient {
+    fn new(url: &str) -> Self {
+        Self {
+            client: reqwest::Client::new(),
+            url: url.to_owned(),
+        }
+    }
+
+    async fn eth_call(
+        &self,
+        to: Address,
+        data: &[u8],
+        block_number: u64,
+    ) -> Result<Vec<u8>, ValuationSnapshotError> {
+        let body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "eth_call",
+            "params": [
+                {
+                    "to": format!("0x{}", hex::encode(to.as_slice())),
+                    "data": format!("0x{}", hex::encode(data)),
+                },
+                format!("0x{block_number:x}")
+            ]
+        });
+
+        let response = self
+            .client
+            .post(&self.url)
+            .json(&body)
+            .send()
+            .await
+            .map_err(|error| ValuationSnapshotError::Rpc(error.to_string()))?;
+        let status = response.status();
+        let text = response
+            .text()
+            .await
+            .map_err(|error| ValuationSnapshotError::Rpc(error.to_string()))?;
+        if !status.is_success() {
+            return Err(ValuationSnapshotError::Rpc(format!(
+                "HTTP {status}: {}",
+                &text[..text.len().min(200)]
+            )));
+        }
+
+        let value: serde_json::Value = serde_json::from_str(&text)
+            .map_err(|error| ValuationSnapshotError::Rpc(error.to_string()))?;
+        if let Some(error) = value.get("error") {
+            return Err(ValuationSnapshotError::Rpc(error.to_string()));
+        }
+        let result = value["result"]
+            .as_str()
+            .ok_or_else(|| ValuationSnapshotError::Rpc("missing result".into()))?;
+        hex::decode(result.strip_prefix("0x").unwrap_or(result))
+            .map_err(|error| ValuationSnapshotError::Rpc(error.to_string()))
+    }
+
+    async fn block_timestamp(&self, block_number: u64) -> Result<u64, ValuationSnapshotError> {
+        let body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "eth_getBlockByNumber",
+            "params": [format!("0x{block_number:x}"), false]
+        });
+
+        let response = self
+            .client
+            .post(&self.url)
+            .json(&body)
+            .send()
+            .await
+            .map_err(|error| ValuationSnapshotError::Rpc(error.to_string()))?;
+        let status = response.status();
+        let text = response
+            .text()
+            .await
+            .map_err(|error| ValuationSnapshotError::Rpc(error.to_string()))?;
+        if !status.is_success() {
+            return Err(ValuationSnapshotError::Rpc(format!(
+                "HTTP {status}: {}",
+                &text[..text.len().min(200)]
+            )));
+        }
+        let value: serde_json::Value = serde_json::from_str(&text)
+            .map_err(|error| ValuationSnapshotError::Rpc(error.to_string()))?;
+        if let Some(error) = value.get("error") {
+            return Err(ValuationSnapshotError::Rpc(error.to_string()));
+        }
+        let timestamp = value["result"]["timestamp"]
+            .as_str()
+            .ok_or_else(|| ValuationSnapshotError::Rpc("missing block timestamp".into()))?;
+        u64::from_str_radix(timestamp.strip_prefix("0x").unwrap_or(timestamp), 16)
+            .map_err(|error| ValuationSnapshotError::Rpc(error.to_string()))
+    }
+}
+
+#[must_use]
+pub fn usd_quote_lane_id() -> LaneId {
+    B256::from(USD_QUOTE_LANE)
+}
+
+pub async fn build_usd_price_snapshot(
+    rpc_url: &str,
+    chain_id: u64,
+    block_number: u64,
+    evidence: &Evidence,
+) -> Result<PriceSnapshot, ValuationSnapshotError> {
+    if chain_id != 1 {
+        return Err(ValuationSnapshotError::UnsupportedChain(chain_id));
+    }
+
+    let rpc = RpcClient::new(rpc_url);
+    let eth_usd = fetch_eth_usd_price(&rpc, block_number).await?;
+    let block_timestamp = rpc.block_timestamp(block_number).await.unwrap_or(0);
+    let mut prices = BTreeMap::new();
+
+    for asset in unique_assets(evidence) {
+        let lane = asset_lane_id(chain_id, &asset);
+        if prices.contains_key(&lane) {
+            continue;
+        }
+        if let Some(price) =
+            price_for_asset(&rpc, chain_id, block_number, block_timestamp, &asset, eth_usd).await?
+        {
+            prices.insert(lane, price);
+        }
+    }
+
+    let snapshot_id = snapshot_id(block_number, &prices);
+    Ok(PriceSnapshot {
+        snapshot_id,
+        prices,
+    })
+}
+
+#[must_use]
+pub fn net_quote_value(outcome: &TransactionEconomicOutcome) -> Option<FixedPointAmount> {
+    let mut total: Option<FixedPointAmount> = None;
+    for priced in &outcome.priced_deltas {
+        let Some(value) = &priced.quote_value else {
+            continue;
+        };
+        total = Some(match total {
+            None => value.clone(),
+            Some(mut current) => {
+                if current.scale == value.scale {
+                    current.value += value.value;
+                }
+                current
+            }
+        });
+    }
+    total
+}
+
+#[must_use]
+pub fn subject_quote_value(
+    outcome: &TransactionEconomicOutcome,
+    subject: Address,
+) -> Option<FixedPointAmount> {
+    sum_fixed_point_values(
+        outcome
+            .priced_deltas
+            .iter()
+            .filter(|priced| priced.inventory_delta.subject == subject)
+            .filter_map(|priced| priced.quote_value.as_ref()),
+    )
+}
+
+/// Sum of priced inflows for `subject` (positive inventory deltas only).
+#[must_use]
+pub fn subject_received_quote_value(
+    outcome: &TransactionEconomicOutcome,
+    subject: Address,
+) -> Option<FixedPointAmount> {
+    sum_fixed_point_values(
+        outcome
+            .priced_deltas
+            .iter()
+            .filter(|priced| priced.inventory_delta.subject == subject)
+            .filter_map(|priced| {
+                let value = priced.quote_value.as_ref()?;
+                (value.value > I256::ZERO).then_some(value)
+            }),
+    )
+}
+
+#[must_use]
+pub fn subject_cost_quote_value(
+    outcome: &TransactionEconomicOutcome,
+    price_snapshot: Option<&PriceSnapshot>,
+    subject: Address,
+) -> Option<FixedPointAmount> {
+    let snapshot = price_snapshot?;
+    sum_owned_fixed_point_values(outcome.costs.iter().filter_map(|cost| {
+        if cost.payer != Some(subject) {
+            return None;
+        }
+        cost_quote_value(cost, snapshot)
+    }))
+}
+
+#[must_use]
+pub fn total_cost_quote_value(
+    outcome: &TransactionEconomicOutcome,
+    price_snapshot: Option<&PriceSnapshot>,
+) -> Option<FixedPointAmount> {
+    let snapshot = price_snapshot?;
+    sum_owned_fixed_point_values(
+        outcome
+            .costs
+            .iter()
+            .filter_map(|cost| cost_quote_value(cost, snapshot)),
+    )
+}
+
+#[must_use]
+pub fn actor_after_gas_quote_value(
+    outcome: &TransactionEconomicOutcome,
+    price_snapshot: Option<&PriceSnapshot>,
+) -> Option<FixedPointAmount> {
+    let subject = outcome.subject?;
+    let mut net = subject_quote_value(outcome, subject)?;
+    if let Some(cost) = subject_cost_quote_value(outcome, price_snapshot, subject) {
+        if net.scale == cost.scale {
+            net.value -= cost.value;
+        }
+    }
+    Some(net)
+}
+
+/// Token-native gross surplus for a realized-PnL entry, valued in the snapshot
+/// quote asset. Returns `None` when the profit lane has no pinned price.
+#[must_use]
+pub fn realized_pnl_gross_quote_value(
+    entry: &RealizedPnl,
+    price_snapshot: Option<&PriceSnapshot>,
+) -> Option<FixedPointAmount> {
+    let snapshot = price_snapshot?;
+    let price = snapshot.price_for(entry.profit_asset)?;
+    let signed_quantity = I256::try_from(entry.gross_amount).ok()?;
+    Some(quote_value_for_signed_quantity(signed_quantity, price))
+}
+
+/// Sum of gross realized PnL across all entries, valued in the quote asset.
+#[must_use]
+pub fn realized_pnl_total_gross_quote_value(
+    outcome: &TransactionEconomicOutcome,
+    price_snapshot: Option<&PriceSnapshot>,
+) -> Option<FixedPointAmount> {
+    sum_owned_fixed_point_values(
+        outcome
+            .realized_pnl
+            .iter()
+            .filter_map(|entry| realized_pnl_gross_quote_value(entry, price_snapshot)),
+    )
+}
+
+/// Net realized PnL = total gross surplus − total transaction gas, valued in the
+/// quote asset. Returns `None` unless the gross surplus is priced; gas is only
+/// subtracted when it shares the gross value's fixed-point scale.
+#[must_use]
+pub fn realized_pnl_net_quote_value(
+    outcome: &TransactionEconomicOutcome,
+    price_snapshot: Option<&PriceSnapshot>,
+) -> Option<FixedPointAmount> {
+    let mut net = realized_pnl_total_gross_quote_value(outcome, price_snapshot)?;
+    if let Some(gas) = total_cost_quote_value(outcome, price_snapshot) {
+        if net.scale == gas.scale {
+            net.value -= gas.value;
+        }
+    }
+    Some(net)
+}
+
+#[must_use]
+pub fn asset_display_map(chain_id: u64, evidence: &Evidence) -> BTreeMap<LaneId, AssetDisplay> {
+    let mut labels = BTreeMap::new();
+    for asset in unique_assets(evidence) {
+        labels.insert(asset_lane_id(chain_id, &asset), display_for_asset(&asset));
+    }
+    labels
+}
+
+#[must_use]
+pub fn format_asset_quantity(
+    quantity: U256,
+    decimals: Option<u8>,
+    max_fraction_digits: usize,
+) -> String {
+    let Some(decimals) = decimals else {
+        return quantity.to_string();
+    };
+    let decimals = decimals as usize;
+    let raw = quantity.to_string();
+    if decimals == 0 {
+        return raw;
+    }
+    let (whole, fraction) = if raw.len() <= decimals {
+        let zeros = "0".repeat(decimals - raw.len());
+        ("0".to_string(), format!("{zeros}{raw}"))
+    } else {
+        let split = raw.len() - decimals;
+        (raw[..split].to_string(), raw[split..].to_string())
+    };
+    let fraction = fraction
+        .trim_end_matches('0')
+        .chars()
+        .take(max_fraction_digits)
+        .collect::<String>();
+    if fraction.is_empty() {
+        whole
+    } else {
+        format!("{whole}.{fraction}")
+    }
+}
+
+#[must_use]
+pub fn format_fixed_point_amount(amount: Option<&FixedPointAmount>) -> String {
+    let Some(amount) = amount else {
+        return "unpriced".into();
+    };
+    let scale = amount.scale as usize;
+    let sign = if amount.value.is_negative() { "-" } else { "" };
+    let raw = amount.value.unsigned_abs().to_string();
+    if scale == 0 {
+        return format!("{sign}{raw}");
+    }
+    if raw.len() <= scale {
+        let zeros = "0".repeat(scale - raw.len());
+        format!("{sign}0.{zeros}{raw}")
+    } else {
+        let split = raw.len() - scale;
+        format!("{sign}{}.{}", &raw[..split], &raw[split..])
+    }
+}
+
+#[must_use]
+pub fn format_usd_summary(outcome: &TransactionEconomicOutcome) -> String {
+    let has_unpriced_actor_assets = outcome
+        .subject
+        .is_some_and(|subject| actor_has_unpriced_assets(outcome, subject));
+    let usd_net = outcome
+        .subject
+        .and_then(|subject| subject_quote_value(outcome, subject));
+    let usd_display = if has_unpriced_actor_assets {
+        match usd_net.as_ref() {
+            Some(value) => format!(
+                "unavailable_missing_prices(priced_subtotal={})",
+                format_fixed_point_amount(Some(value))
+            ),
+            None => "unavailable_missing_prices".into(),
+        }
+    } else {
+        format_fixed_point_amount(usd_net.as_ref())
+    };
+    format!(
+        "actor_usd:{} inv:{} pos:{} profit:{} costs:{} refusals:{}",
+        usd_display,
+        outcome.inventory_deltas.len(),
+        outcome.position_deltas.len(),
+        outcome.structural_profit.len(),
+        outcome.costs.len(),
+        outcome.refusals.len()
+    )
+}
+
+#[must_use]
+pub fn actor_has_unpriced_assets(outcome: &TransactionEconomicOutcome, actor: Address) -> bool {
+    outcome.inventory_deltas.iter().any(|delta| {
+        delta.subject == actor
+            && !outcome.priced_deltas.iter().any(|priced| {
+                priced.inventory_delta.subject == actor
+                    && priced.inventory_delta.asset == delta.asset
+            })
+    })
+}
+
+fn sum_fixed_point_values<'a>(
+    values: impl Iterator<Item = &'a FixedPointAmount>,
+) -> Option<FixedPointAmount> {
+    let mut total: Option<FixedPointAmount> = None;
+    for value in values {
+        total = Some(match total {
+            None => value.clone(),
+            Some(mut current) => {
+                if current.scale == value.scale {
+                    current.value += value.value;
+                }
+                current
+            }
+        });
+    }
+    total
+}
+
+fn sum_owned_fixed_point_values(
+    values: impl Iterator<Item = FixedPointAmount>,
+) -> Option<FixedPointAmount> {
+    let mut total: Option<FixedPointAmount> = None;
+    for value in values {
+        total = Some(match total {
+            None => value,
+            Some(mut current) => {
+                if current.scale == value.scale {
+                    current.value += value.value;
+                }
+                current
+            }
+        });
+    }
+    total
+}
+
+fn cost_quote_value(cost: &EconomicCost, snapshot: &PriceSnapshot) -> Option<FixedPointAmount> {
+    let price = snapshot.price_for(cost.asset)?;
+    let signed_quantity = I256::try_from(cost.amount).ok()?;
+    Some(quote_value_for_signed_quantity(signed_quantity, price))
+}
+
+fn quote_value_for_signed_quantity(
+    signed_quantity: I256,
+    price: &PinnedPrice,
+) -> FixedPointAmount {
+    let divisor = I256::try_from(pow10(price.asset_decimals)).expect("10^decimals fits in I256");
+    FixedPointAmount {
+        value: signed_quantity
+            .checked_mul(price.price.value)
+            .expect("fixed-point quote multiplication overflow")
+            / divisor,
+        scale: price.price.scale,
+    }
+}
+
+fn pow10(decimals: u8) -> U256 {
+    let mut value = U256::from(1u8);
+    for _ in 0..decimals {
+        value = value.saturating_mul(U256::from(10u8));
+    }
+    value
+}
+
+fn unique_assets(evidence: &Evidence) -> Vec<AssetId> {
+    let mut assets = BTreeMap::new();
+    assets.insert(asset_sort_key(&AssetId::NativeEth), AssetId::NativeEth);
+    for movement in &evidence.movements.economic {
+        // Log-backed and trace-backed movements are both valid for valuation.
+        if matches!(movement.movement_source, MovementSource::Log | MovementSource::Trace) {
+            assets.insert(asset_sort_key(&movement.asset), movement.asset);
+        }
+    }
+    assets.into_values().collect()
+}
+
+async fn price_for_asset(
+    rpc: &RpcClient,
+    chain_id: u64,
+    block_number: u64,
+    block_timestamp: u64,
+    asset: &AssetId,
+    eth_usd: I256,
+) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
+    let quote_asset = usd_quote_lane_id();
+    match asset {
+        AssetId::NativeEth => Ok(Some(PinnedPrice {
+            asset: asset_lane_id(chain_id, asset),
+            quote_asset,
+            asset_decimals: 18,
+            price: FixedPointAmount {
+                value: eth_usd,
+                scale: USD_PRICE_SCALE,
+            },
+            source_id: "chainlink:eth-usd:latestRoundData".into(),
+            as_of_block: block_number,
+        })),
+        AssetId::Erc20(address) if *address == parse_address(WETH)? => Ok(Some(PinnedPrice {
+            asset: asset_lane_id(chain_id, asset),
+            quote_asset,
+            asset_decimals: 18,
+            price: FixedPointAmount {
+                value: eth_usd,
+                scale: USD_PRICE_SCALE,
+            },
+            source_id: "weth:eth-parity+chainlink:eth-usd".into(),
+            as_of_block: block_number,
+        })),
+        AssetId::Erc20(address) if is_stablecoin(*address)? => Ok(Some(PinnedPrice {
+            asset: asset_lane_id(chain_id, asset),
+            quote_asset,
+            asset_decimals: stablecoin_decimals(*address)?,
+            price: FixedPointAmount {
+                value: I256::try_from(100_000_000i64).expect("1e8 fits in I256"),
+                scale: USD_PRICE_SCALE,
+            },
+            source_id: "known-stablecoin-usd-peg".into(),
+            as_of_block: block_number,
+        })),
+        AssetId::Erc20(address) => resolve_erc20_price(
+            rpc,
+            chain_id,
+            block_number,
+            block_timestamp,
+            *address,
+            eth_usd,
+        )
+        .await,
+        AssetId::Nft(..) | AssetId::Erc1155(..) => Ok(None),
+    }
+}
+
+async fn resolve_erc20_price(
+    rpc: &RpcClient,
+    chain_id: u64,
+    block_number: u64,
+    block_timestamp: u64,
+    token: Address,
+    eth_usd: I256,
+) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
+    if !is_safe_token_address(token) {
+        return Ok(None);
+    }
+
+    let token_decimals = match fetch_decimals(rpc, token, block_number).await {
+        Ok(decimals) => decimals,
+        Err(_) => return Ok(None),
+    };
+
+    if let Some(price) = try_uniswap_v3_price(
+        rpc,
+        chain_id,
+        block_number,
+        block_timestamp,
+        token,
+        token_decimals,
+        eth_usd,
+    )
+    .await?
+    {
+        return Ok(Some(price));
+    }
+
+    try_uniswap_v2_price(
+        rpc,
+        chain_id,
+        block_number,
+        token,
+        token_decimals,
+        eth_usd,
+    )
+    .await
+}
+
+async fn fetch_decimals(
+    rpc: &RpcClient,
+    token: Address,
+    block_number: u64,
+) -> Result<u8, ValuationSnapshotError> {
+    if let Some(decimals) = known_decimals(token) {
+        return Ok(decimals);
+    }
+    let result = rpc.eth_call(token, &SEL_DECIMALS, block_number).await?;
+    if result.len() < 32 {
+        return Err(ValuationSnapshotError::Rpc("decimals() response too short".into()));
+    }
+    let decimals = result[31];
+    if decimals > 36 {
+        return Err(ValuationSnapshotError::Rpc(format!(
+            "unsafe token decimals: {decimals}"
+        )));
+    }
+    Ok(decimals)
+}
+
+async fn try_uniswap_v3_price(
+    rpc: &RpcClient,
+    chain_id: u64,
+    block_number: u64,
+    block_timestamp: u64,
+    token: Address,
+    token_decimals: u8,
+    eth_usd: I256,
+) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
+    let Some((pool, quote, fee)) = select_v3_pool(rpc, token, block_number).await? else {
+        return Ok(None);
+    };
+    let tick = match twap_tick(rpc, pool, block_timestamp, block_number).await {
+        Ok(tick) => tick,
+        Err(_) => return Ok(None),
+    };
+    let quote_decimals = known_decimals(quote).unwrap_or(18);
+    let quote_usd = quote_usd_f64(quote, eth_usd)?;
+
+    let token_is_token0 = token < quote;
+    let dec0 = if token_is_token0 {
+        token_decimals
+    } else {
+        quote_decimals
+    };
+    let dec1 = if token_is_token0 {
+        quote_decimals
+    } else {
+        token_decimals
+    };
+    let price_ratio = (1.0001_f64).powf(tick as f64);
+    let decimal_adjustment = 10_f64.powi(dec0 as i32 - dec1 as i32);
+    let token0_in_token1 = price_ratio * decimal_adjustment;
+    if token0_in_token1 <= 0.0 || !token0_in_token1.is_finite() {
+        return Ok(None);
+    }
+    let price_usd = if token_is_token0 {
+        token0_in_token1 * quote_usd
+    } else {
+        (1.0 / token0_in_token1) * quote_usd
+    };
+    pinned_erc20_price(
+        chain_id,
+        block_number,
+        token,
+        token_decimals,
+        price_usd,
+        format!("uniswap-v3-twap:pool:{pool:?}:quote:{quote:?}:fee:{fee}"),
+    )
+}
+
+async fn try_uniswap_v2_price(
+    rpc: &RpcClient,
+    chain_id: u64,
+    block_number: u64,
+    token: Address,
+    token_decimals: u8,
+    eth_usd: I256,
+) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
+    for quote in quote_tokens()? {
+        if quote == token {
+            continue;
+        }
+        let pair = v2_pair_address(token, quote)?;
+        let Ok((reserve0, reserve1)) = get_v2_reserves(rpc, pair, block_number).await else {
+            continue;
+        };
+        if reserve0.is_zero() || reserve1.is_zero() {
+            continue;
+        }
+        let token_is_token0 = token < quote;
+        let (reserve_token, reserve_quote) = if token_is_token0 {
+            (reserve0, reserve1)
+        } else {
+            (reserve1, reserve0)
+        };
+        let quote_decimals = known_decimals(quote).unwrap_or(18);
+        let quote_usd = quote_usd_f64(quote, eth_usd)?;
+        let quote_liquidity_usd =
+            u256_to_f64(reserve_quote) / 10_f64.powi(quote_decimals as i32) * quote_usd;
+        if quote_liquidity_usd < MIN_V2_QUOTE_LIQUIDITY_USD {
+            continue;
+        }
+
+        let numerator = u256_to_f64(reserve_quote) * 10_f64.powi(token_decimals as i32);
+        let denominator = u256_to_f64(reserve_token) * 10_f64.powi(quote_decimals as i32);
+        if denominator <= 0.0 {
+            continue;
+        }
+        let price_usd = (numerator / denominator) * quote_usd;
+        if let Some(price) = pinned_erc20_price(
+            chain_id,
+            block_number,
+            token,
+            token_decimals,
+            price_usd,
+            format!("uniswap-v2-reserves:pair:{pair:?}:quote:{quote:?}"),
+        )? {
+            return Ok(Some(price));
+        }
+    }
+    Ok(None)
+}
+
+fn pinned_erc20_price(
+    chain_id: u64,
+    block_number: u64,
+    token: Address,
+    token_decimals: u8,
+    price_usd: f64,
+    source_id: String,
+) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
+    if price_usd <= 0.0
+        || !price_usd.is_finite()
+        || price_usd > MAX_REASONABLE_TOKEN_PRICE_USD
+    {
+        return Ok(None);
+    }
+    let scaled = (price_usd * 10_f64.powi(USD_PRICE_SCALE as i32)).round();
+    if scaled <= 0.0 || scaled > i64::MAX as f64 {
+        return Ok(None);
+    }
+    Ok(Some(PinnedPrice {
+        asset: asset_lane_id(chain_id, &AssetId::Erc20(token)),
+        quote_asset: usd_quote_lane_id(),
+        asset_decimals: token_decimals,
+        price: FixedPointAmount {
+            value: I256::try_from(scaled as i64).expect("validated scaled price fits"),
+            scale: USD_PRICE_SCALE,
+        },
+        source_id,
+        as_of_block: block_number,
+    }))
+}
+
+async fn select_v3_pool(
+    rpc: &RpcClient,
+    token: Address,
+    block_number: u64,
+) -> Result<Option<(Address, Address, u32)>, ValuationSnapshotError> {
+    let mut candidates = Vec::new();
+    for (quote_priority, quote) in quote_tokens()?.into_iter().enumerate() {
+        if quote == token {
+            continue;
+        }
+        for fee in V3_FEE_TIERS {
+            let pool = v3_pool_address(token, quote, fee)?;
+            let liquidity = query_v3_liquidity(rpc, pool, block_number)
+                .await
+                .unwrap_or(0);
+            if liquidity >= MIN_V3_RAW_LIQUIDITY {
+                candidates.push((quote_priority as u8, fee, std::cmp::Reverse(liquidity), pool, quote));
+            }
+        }
+    }
+    candidates.sort();
+    Ok(candidates
+        .first()
+        .map(|(_, fee, _, pool, quote)| (*pool, *quote, *fee)))
+}
+
+async fn query_v3_liquidity(
+    rpc: &RpcClient,
+    pool: Address,
+    block_number: u64,
+) -> Result<u128, ValuationSnapshotError> {
+    let result = rpc.eth_call(pool, &SEL_LIQUIDITY, block_number).await?;
+    if result.len() < 32 {
+        return Ok(0);
+    }
+    Ok(U256::from_be_slice(&result[..32]).to::<u128>())
+}
+
+async fn twap_tick(
+    rpc: &RpcClient,
+    pool: Address,
+    _block_timestamp: u64,
+    block_number: u64,
+) -> Result<i32, ValuationSnapshotError> {
+    let mut calldata = Vec::with_capacity(4 + 32 + 32 + 64);
+    calldata.extend_from_slice(&SEL_OBSERVE);
+    calldata.extend_from_slice(&[0u8; 31]);
+    calldata.push(0x20);
+    calldata.extend_from_slice(&[0u8; 31]);
+    calldata.push(0x02);
+    let mut el0 = [0u8; 32];
+    el0[28..32].copy_from_slice(&V3_TWAP_SECONDS.to_be_bytes());
+    calldata.extend_from_slice(&el0);
+    calldata.extend_from_slice(&[0u8; 32]);
+
+    let result = rpc.eth_call(pool, &calldata, block_number).await?;
+    if result.len() < 192 {
+        return Err(ValuationSnapshotError::Rpc("observe() response too short".into()));
+    }
+    let ticks_offset = U256::from_be_slice(&result[0..32]).to::<usize>();
+    if result.len() < ticks_offset.saturating_add(96) {
+        return Err(ValuationSnapshotError::Rpc("observe() ticks out of bounds".into()));
+    }
+    let tick_cum_0 = i256_word_to_i64(&result[ticks_offset + 32..ticks_offset + 64]);
+    let tick_cum_1 = i256_word_to_i64(&result[ticks_offset + 64..ticks_offset + 96]);
+    Ok(((tick_cum_1 - tick_cum_0) / V3_TWAP_SECONDS as i64) as i32)
+}
+
+async fn get_v2_reserves(
+    rpc: &RpcClient,
+    pair: Address,
+    block_number: u64,
+) -> Result<(U256, U256), ValuationSnapshotError> {
+    let result = rpc.eth_call(pair, &SEL_GET_RESERVES, block_number).await?;
+    if result.len() < 96 {
+        return Err(ValuationSnapshotError::Rpc("getReserves() response too short".into()));
+    }
+    Ok((
+        U256::from_be_slice(&result[0..32]),
+        U256::from_be_slice(&result[32..64]),
+    ))
+}
+
+fn quote_usd_f64(quote: Address, eth_usd: I256) -> Result<f64, ValuationSnapshotError> {
+    if is_stablecoin(quote)? {
+        return Ok(1.0);
+    }
+    if quote == parse_address(WETH)? {
+        return Ok(i256_scaled_to_f64(eth_usd, USD_PRICE_SCALE));
+    }
+    Ok(0.0)
+}
+
+fn quote_tokens() -> Result<[Address; 3], ValuationSnapshotError> {
+    Ok([
+        parse_address(QUOTE_TOKENS[0])?,
+        parse_address(QUOTE_TOKENS[1])?,
+        parse_address(QUOTE_TOKENS[2])?,
+    ])
+}
+
+fn v2_pair_address(token_a: Address, token_b: Address) -> Result<Address, ValuationSnapshotError> {
+    let (token0, token1) = if token_a < token_b {
+        (token_a, token_b)
+    } else {
+        (token_b, token_a)
+    };
+    let mut inner = Vec::with_capacity(40);
+    inner.extend_from_slice(token0.as_slice());
+    inner.extend_from_slice(token1.as_slice());
+    let salt = keccak256(&inner);
+    create2(
+        parse_address(UNISWAP_V2_FACTORY)?,
+        &salt,
+        &UNISWAP_V2_INIT_CODE_HASH,
+    )
+}
+
+fn v3_pool_address(
+    token_a: Address,
+    token_b: Address,
+    fee: u32,
+) -> Result<Address, ValuationSnapshotError> {
+    let (token0, token1) = if token_a < token_b {
+        (token_a, token_b)
+    } else {
+        (token_b, token_a)
+    };
+    let mut inner = [0u8; 96];
+    inner[12..32].copy_from_slice(token0.as_slice());
+    inner[44..64].copy_from_slice(token1.as_slice());
+    inner[93] = (fee & 0xff) as u8;
+    inner[92] = ((fee >> 8) & 0xff) as u8;
+    inner[91] = ((fee >> 16) & 0xff) as u8;
+    let salt = keccak256(&inner);
+    create2(
+        parse_address(UNISWAP_V3_FACTORY)?,
+        &salt,
+        &UNISWAP_V3_INIT_CODE_HASH,
+    )
+}
+
+fn create2(
+    deployer: Address,
+    salt: &[u8; 32],
+    init_code_hash: &[u8; 32],
+) -> Result<Address, ValuationSnapshotError> {
+    let mut bytes = Vec::with_capacity(85);
+    bytes.push(0xff);
+    bytes.extend_from_slice(deployer.as_slice());
+    bytes.extend_from_slice(salt);
+    bytes.extend_from_slice(init_code_hash);
+    let hash = keccak256(&bytes);
+    Ok(Address::from_slice(&hash[12..32]))
+}
+
+fn keccak256(bytes: &[u8]) -> [u8; 32] {
+    let mut hasher = Keccak::v256();
+    let mut out = [0u8; 32];
+    hasher.update(bytes);
+    hasher.finalize(&mut out);
+    out
+}
+
+fn i256_word_to_i64(bytes: &[u8]) -> i64 {
+    let word: [u8; 32] = bytes.try_into().unwrap_or([0u8; 32]);
+    I256::from_be_bytes(word).as_i64()
+}
+
+fn u256_to_f64(value: U256) -> f64 {
+    let bytes = value.to_be_bytes::<32>();
+    let hi = u128::from_be_bytes(bytes[0..16].try_into().unwrap_or([0u8; 16]));
+    let lo = u128::from_be_bytes(bytes[16..32].try_into().unwrap_or([0u8; 16]));
+    (hi as f64) * 2.0_f64.powi(128) + lo as f64
+}
+
+fn i256_scaled_to_f64(value: I256, scale: u32) -> f64 {
+    let is_negative = value.is_negative();
+    let abs = value.unsigned_abs();
+    let raw = u256_to_f64(abs) / 10_f64.powi(scale as i32);
+    if is_negative {
+        -raw
+    } else {
+        raw
+    }
+}
+
+fn is_safe_token_address(token: Address) -> bool {
+    !token.is_zero()
+}
+
+fn display_for_asset(asset: &AssetId) -> AssetDisplay {
+    match asset {
+        AssetId::NativeEth => AssetDisplay {
+            label: "ETH".into(),
+            decimals: Some(18),
+        },
+        AssetId::Erc20(address) => {
+            let label = if *address == parse_address(WETH).expect("valid WETH address") {
+                "WETH".into()
+            } else if *address == parse_address(USDC).expect("valid USDC address") {
+                "USDC".into()
+            } else if *address == parse_address(USDT).expect("valid USDT address") {
+                "USDT".into()
+            } else if *address == parse_address(DAI).expect("valid DAI address") {
+                "DAI".into()
+            } else {
+                format!("ERC20({})", short_address(*address))
+            };
+            AssetDisplay {
+                label,
+                decimals: known_decimals(*address),
+            }
+        }
+        AssetId::Nft(address, token_id) => AssetDisplay {
+            label: format!("NFT({} #{token_id})", short_address(*address)),
+            decimals: Some(0),
+        },
+        AssetId::Erc1155(address, token_id) => AssetDisplay {
+            label: format!("ERC1155({} #{token_id})", short_address(*address)),
+            decimals: Some(0),
+        },
+    }
+}
+
+fn known_decimals(address: Address) -> Option<u8> {
+    if address == parse_address(WETH).expect("valid WETH address")
+        || address == parse_address(DAI).expect("valid DAI address")
+    {
+        Some(18)
+    } else if address == parse_address(USDC).expect("valid USDC address")
+        || address == parse_address(USDT).expect("valid USDT address")
+    {
+        Some(6)
+    } else {
+        None
+    }
+}
+
+fn short_address(address: Address) -> String {
+    let text = address.to_string();
+    format!("{}...{}", &text[..8], &text[text.len() - 6..])
+}
+
+/// Fetch the Chainlink ETH/USD answer at a specific historical block.
+///
+/// Exposed for regression tests that assert pricing reads *block-specific*
+/// (historical) state rather than chain head — the engine's ETH price must vary
+/// across historical blocks, which rules out a stale "latest block" read.
+pub async fn fetch_eth_usd_at_block(
+    rpc_url: &str,
+    block_number: u64,
+) -> Result<I256, ValuationSnapshotError> {
+    let rpc = RpcClient::new(rpc_url);
+    fetch_eth_usd_price(&rpc, block_number).await
+}
+
+async fn fetch_eth_usd_price(
+    rpc: &RpcClient,
+    block_number: u64,
+) -> Result<I256, ValuationSnapshotError> {
+    let result = rpc
+        .eth_call(parse_address(CHAINLINK_ETH_USD)?, &SEL_LATEST_ROUND_DATA, block_number)
+        .await?;
+    if result.len() < 160 {
+        return Err(ValuationSnapshotError::Rpc(
+            "Chainlink ETH/USD response too short".into(),
+        ));
+    }
+    let answer_bytes: [u8; 32] = result[32..64]
+        .try_into()
+        .map_err(|_| ValuationSnapshotError::Rpc("bad Chainlink answer".into()))?;
+    let answer = I256::from_be_bytes(answer_bytes);
+    if answer <= I256::ZERO {
+        return Err(ValuationSnapshotError::Rpc(
+            "Chainlink ETH/USD non-positive answer".into(),
+        ));
+    }
+    Ok(answer)
+}
+
+fn snapshot_id(block_number: u64, prices: &BTreeMap<LaneId, PinnedPrice>) -> String {
+    let mut hasher = blake3::Hasher::new();
+    hasher.update(&block_number.to_be_bytes());
+    for (lane, price) in prices {
+        hasher.update(lane.as_slice());
+        hasher.update(price.quote_asset.as_slice());
+        hasher.update(&price.asset_decimals.to_be_bytes());
+        hasher.update(&price.price.value.to_be_bytes::<32>());
+        hasher.update(&price.price.scale.to_be_bytes());
+        hasher.update(price.source_id.as_bytes());
+        hasher.update(&price.as_of_block.to_be_bytes());
+    }
+    hasher.finalize().to_hex().to_string()
+}
+
+fn is_stablecoin(address: Address) -> Result<bool, ValuationSnapshotError> {
+    Ok(address == parse_address(USDC)?
+        || address == parse_address(USDT)?
+        || address == parse_address(DAI)?)
+}
+
+fn stablecoin_decimals(address: Address) -> Result<u8, ValuationSnapshotError> {
+    if address == parse_address(USDC)? || address == parse_address(USDT)? {
+        Ok(6)
+    } else if address == parse_address(DAI)? {
+        Ok(18)
+    } else {
+        Ok(18)
+    }
+}
+
+fn parse_address(value: &str) -> Result<Address, ValuationSnapshotError> {
+    Address::from_str(value).map_err(|_| ValuationSnapshotError::InvalidAddress(value.into()))
+}
+
+fn asset_sort_key(asset: &AssetId) -> Vec<u8> {
+    match asset {
+        AssetId::NativeEth => vec![0],
+        AssetId::Erc20(address) => {
+            let mut key = vec![1];
+            key.extend_from_slice(address.as_slice());
+            key
+        }
+        AssetId::Nft(address, token_id) => {
+            let mut key = vec![2];
+            key.extend_from_slice(address.as_slice());
+            key.extend_from_slice(&token_id.to_be_bytes::<32>());
+            key
+        }
+        AssetId::Erc1155(address, token_id) => {
+            let mut key = vec![3];
+            key.extend_from_slice(address.as_slice());
+            key.extend_from_slice(&token_id.to_be_bytes::<32>());
+            key
+        }
+    }
+}

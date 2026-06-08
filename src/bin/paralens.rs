@@ -1,15 +1,19 @@
 use std::env;
 use std::process;
 
-use alloy_primitives::B256;
+use alloy_primitives::{Address, B256};
 use anyhow::{bail, Context, Result};
-use paralens::l1_evidence::{Evidence, EvidenceTx};
-use paralens::l2_ledger::build_tvfg;
-use paralens::l3_structure::build_l3_structure;
-use paralens::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions};
-use paralens::l5_composition::compose_intents;
-use paralens::process_transaction_full;
-use paralens::reconstruction::{ChainId, ChainnodesProvider, ExecutionOutcome};
+use paralens::analysis::{analyze_transaction, AnalyzeOptions};
+use paralens::datastore::DataStore;
+use paralens::economic_valuation::{
+    actor_after_gas_quote_value, asset_display_map, format_asset_quantity,
+    format_fixed_point_amount, realized_pnl_net_quote_value,
+    realized_pnl_total_gross_quote_value, subject_cost_quote_value, subject_quote_value,
+    total_cost_quote_value,
+};
+use paralens::l6_economic::TransactionEconomicOutcome;
+use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
+use paralens::reconstruction::{ChainId, ChainnodesProvider};
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl, RegistrySnapshot};
 
 #[tokio::main]
@@ -27,6 +31,7 @@ fn empty_registry_resolver() -> RegistryResolverImpl {
         contracts: Vec::new(),
         events: Vec::new(),
         selectors: Vec::new(),
+        capabilities: Vec::new(),
         asset_relations: Vec::new(),
         factories: Vec::new(),
         bridges: Vec::new(),
@@ -38,46 +43,49 @@ fn empty_registry_resolver() -> RegistryResolverImpl {
 async fn run() -> Result<()> {
     dotenvy::dotenv().ok();
     let args = Args::parse(env::args().skip(1))?;
-    let provider =
-        ChainnodesProvider::from_env(args.chain_id).context("failed to initialize provider")?;
-    let (reconstruction, attribution) = process_transaction_full(&provider, args.tx_hash).await?;
-    let block_number = reconstruction.block_number;
-    let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
-
-    let evidence = Evidence::from_parts(
-        EvidenceTx {
-            hash: args.tx_hash,
-            from: attribution
-                .frames
-                .first()
-                .map(|frame| frame.from)
-                .unwrap_or_default(),
-            to: attribution.frames.first().and_then(|frame| frame.to),
-            chain_id: args.chain_id.as_u64(),
-            block_number,
-        },
-        reconstruction.movements,
-        &attribution,
-    );
-
-    let tvfg = build_tvfg(&evidence)?;
-    let l3 = build_l3_structure(&evidence, &tvfg);
+    let chainnodes_url = trace_rpc_url_from_env().context("CHAINNODES_API_KEY or TRACE_RPC_URL")?;
+    let valuation_rpc_url =
+        std::env::var("ETH_RPC_URL").unwrap_or_else(|_| chainnodes_url.clone());
+    let hypersync_url = std::env::var("HYPERSYNC_URL")
+        .unwrap_or_else(|_| "https://eth-traces.hypersync.xyz".to_string());
+    let store = DataStore::from_env(args.chain_id, &chainnodes_url, &hypersync_url, false, false)
+        .context("open paralens datastore")?;
+    let provider = ChainnodesProvider::from_env_with_store(args.chain_id, Some(store))
+        .context("failed to initialize provider")?;
     let registry = if args.empty_registry {
         empty_registry_resolver()
     } else {
         load_default_registry(args.chain_id)?
     };
-    let l4_meaning = build_l4_meaning_from_evidence(
-        &evidence,
-        &tvfg,
-        &l3,
-        &registry,
-        &L4BuildOptions {
-            registry_snapshot_id: registry.snapshot().id.clone(),
-            tx_reverted,
+    let balance_diff = match provider.fetch_prestate_diff(args.tx_hash).await {
+        Ok(diff) => Some(diff),
+        Err(err) => {
+            eprintln!("warning: prestateTracer unavailable: {err}");
+            None
+        }
+    };
+    let analysis = analyze_transaction(
+        &provider,
+        args.tx_hash,
+        AnalyzeOptions {
+            chain_id: args.chain_id,
+            registry: &registry,
+            classifier_version: 1,
+            price_rpc_url: Some(&valuation_rpc_url),
+            balance_diff,
         },
-    );
-    let intents = compose_intents(&l4_meaning, &l3.attribution, &evidence, 1);
+    )
+    .await?;
+    let block_number = analysis.reconstruction.block_number;
+    let reconstruction = &analysis.reconstruction;
+    let evidence = &analysis.evidence;
+    let tvfg = &analysis.tvfg;
+    let l3 = &analysis.l3;
+    let l4_meaning = &analysis.l4;
+    let intents = &analysis.intents;
+    let price_snapshot = analysis.price_snapshot.as_ref();
+    let economic_outcome = &analysis.economic;
+    let asset_display = asset_display_map(args.chain_id.as_u64(), &evidence);
 
     println!("=== Reconstruction (L0) ===");
     println!("tx={:#x}", args.tx_hash);
@@ -103,7 +111,7 @@ async fn run() -> Result<()> {
     // dbg!(&l3);
     println!("scopes={}", l3.scopes.scopes.len());
     println!("primitives={}", l3.primitives.len());
-    
+
     for p in &l3.primitives {
         println!("  - {:?} scope_id={:?}", p.kind, p.scope_id);
     }
@@ -124,7 +132,7 @@ async fn run() -> Result<()> {
     );
     println!("\n=== L5 Intent Composition ===");
     println!("intents={}", intents.len());
-    for intent in &intents {
+    for intent in intents {
         println!(
             "  intent id={} kind={:?} status={:?} confidence={:?} actor={:?} primary={:?} secondary={:?}",
             intent.id,
@@ -137,7 +145,256 @@ async fn run() -> Result<()> {
         );
     }
 
+    print_clean_economic_outcome(
+        &economic_outcome,
+        price_snapshot,
+        &asset_display,
+    );
+
     Ok(())
+}
+
+fn print_clean_economic_outcome(
+    outcome: &TransactionEconomicOutcome,
+    price_snapshot: Option<&paralens::l6_economic::PriceSnapshot>,
+    asset_display: &std::collections::BTreeMap<paralens::l2_ledger::tvfg::LaneId, paralens::economic_valuation::AssetDisplay>,
+) {
+    println!("\n=== L6 Economic Outcome ===");
+    let actor = outcome.subject;
+    println!("actor={}", actor.map(format_address).unwrap_or_else(|| "unknown".into()));
+    println!("classification_scope=single_transaction");
+
+    if let Some(actor) = actor {
+        let before_gas = subject_quote_value(outcome, actor);
+        let actor_gas = subject_cost_quote_value(outcome, price_snapshot, actor);
+        let tx_gas = total_cost_quote_value(outcome, price_snapshot);
+        let after_gas = actor_after_gas_quote_value(outcome, price_snapshot);
+        let has_unpriced_actor_assets = actor_has_unpriced_assets(outcome, actor);
+        let priced_count = priced_asset_count(outcome, actor);
+        println!(
+            "actor_usd_before_gas={}",
+            format_usd_net(before_gas.as_ref(), has_unpriced_actor_assets, priced_count)
+        );
+        println!("tx_gas_usd={}", format_usd(tx_gas.as_ref()));
+        if actor_gas.is_none() && tx_gas.is_some() {
+            println!("actor_gas_attribution=not_charged_to_actor");
+        }
+        println!(
+            "actor_usd_after_gas={}",
+            format_usd_net(after_gas.as_ref(), has_unpriced_actor_assets, priced_count)
+        );
+    } else {
+        println!("actor_usd_before_gas=unavailable");
+        println!("gas_usd=unavailable");
+        println!("actor_usd_after_gas=unavailable");
+    }
+
+    println!(
+        "valuation={} priced_deltas={}/{}",
+        valuation_label(outcome, price_snapshot.is_some()),
+        outcome.priced_deltas.len(),
+        outcome.inventory_deltas.len()
+    );
+
+    if let Some(actor) = actor {
+        println!("\nActor inventory deltas:");
+        let actor_deltas: Vec<_> = outcome
+            .inventory_deltas
+            .iter()
+            .filter(|delta| delta.subject == actor)
+            .collect();
+        if actor_deltas.is_empty() {
+            println!("  none");
+        }
+        for delta in actor_deltas {
+            let display = asset_display.get(&delta.asset);
+            let label = display
+                .map(|display| display.label.as_str())
+                .unwrap_or("UNKNOWN_ASSET");
+            let decimals = display
+                .and_then(|display| display.decimals)
+                .or_else(|| {
+                    price_snapshot
+                        .and_then(|snapshot| snapshot.price_for(delta.asset))
+                        .map(|price| price.asset_decimals)
+                });
+            let quantity = format_asset_quantity(
+                delta.quantity,
+                decimals,
+                8,
+            );
+            let sign = if delta.signed_quantity.is_negative() { "-" } else { "+" };
+            let usd = outcome
+                .priced_deltas
+                .iter()
+                .find(|priced| {
+                    priced.inventory_delta.subject == delta.subject
+                        && priced.inventory_delta.asset == delta.asset
+                })
+                .and_then(|priced| priced.quote_value.as_ref());
+            println!("  {sign}{quantity} {label}  usd={}", format_usd(usd));
+        }
+    }
+
+    if !outcome.position_deltas.is_empty() {
+        println!("\nPosition effects:");
+        for delta in &outcome.position_deltas {
+            println!("  {:?} {:?}", delta.effect, delta.key.kind);
+        }
+    }
+
+    if !outcome.structural_profit.is_empty() {
+        let actor_profit_count = actor
+            .map(|actor| {
+                outcome
+                    .structural_profit
+                    .iter()
+                    .filter(|profit| profit.beneficiary == actor)
+                    .count()
+            })
+            .unwrap_or(0);
+        println!(
+            "\nStructural profit: {} token-native claim(s), {} attributed to actor",
+            outcome.structural_profit.len(),
+            actor_profit_count
+        );
+        println!("  note: structural profit is not realized accounting PnL");
+    }
+
+    let missing_assets = missing_price_labels(outcome, asset_display);
+    if !missing_assets.is_empty() {
+        println!("\nUnpriced assets:");
+        for asset in missing_assets {
+            println!("  {asset}");
+        }
+    }
+
+    println!("\nAccounting claims:");
+    if outcome.realized_pnl.is_empty() {
+        println!("  realized_pnl=unsupported_requires_multi_transaction_state");
+    } else {
+        let gross = realized_pnl_total_gross_quote_value(outcome, price_snapshot);
+        let net = realized_pnl_net_quote_value(outcome, price_snapshot);
+        println!(
+            "  realized_pnl=atomic_closed_cycle gross_usd={} net_usd={}",
+            format_usd(gross.as_ref()),
+            format_usd(net.as_ref())
+        );
+        for entry in &outcome.realized_pnl {
+            let display = asset_display.get(&entry.profit_asset);
+            let label = display
+                .map(|display| display.label.as_str())
+                .unwrap_or("UNKNOWN_ASSET");
+            let decimals = display.and_then(|display| display.decimals).or_else(|| {
+                price_snapshot
+                    .and_then(|snapshot| snapshot.price_for(entry.profit_asset))
+                    .map(|price| price.asset_decimals)
+            });
+            let quantity = format_asset_quantity(entry.gross_amount, decimals, 8);
+            println!(
+                "    +{quantity} {label} to {}",
+                format_address(entry.beneficiary)
+            );
+        }
+    }
+    println!("  unrealized_pnl=unsupported_requires_multi_transaction_state");
+}
+
+fn actor_has_unpriced_assets(outcome: &TransactionEconomicOutcome, actor: Address) -> bool {
+    outcome.inventory_deltas.iter().any(|delta| {
+        delta.subject == actor
+            && !outcome.priced_deltas.iter().any(|priced| {
+                priced.inventory_delta.subject == actor
+                    && priced.inventory_delta.asset == delta.asset
+            })
+    })
+}
+
+fn valuation_label(outcome: &TransactionEconomicOutcome, has_snapshot: bool) -> &'static str {
+    if !has_snapshot {
+        "token_delta_only"
+    } else if outcome.priced_deltas.len() == outcome.inventory_deltas.len() {
+        "full_usd_snapshot"
+    } else {
+        "partial_usd_snapshot"
+    }
+}
+
+fn missing_price_labels(
+    outcome: &TransactionEconomicOutcome,
+    asset_display: &std::collections::BTreeMap<paralens::l2_ledger::tvfg::LaneId, paralens::economic_valuation::AssetDisplay>,
+) -> Vec<String> {
+    let mut labels = std::collections::BTreeSet::new();
+    for refusal in &outcome.refusals {
+        if refusal.reason != paralens::l6_economic::EconomicRefusalReason::MissingPinnedPrice {
+            continue;
+        }
+        let Some(asset) = refusal.asset else {
+            continue;
+        };
+        labels.insert(
+            asset_display
+                .get(&asset)
+                .map(|display| display.label.clone())
+                .unwrap_or_else(|| format!("{asset:?}")),
+        );
+    }
+    labels.into_iter().collect()
+}
+
+fn format_usd(amount: Option<&paralens::l6_economic::policy::FixedPointAmount>) -> String {
+    match amount {
+        Some(amount) => format!("${}", format_fixed_point_amount(Some(amount))),
+        None => "unpriced".into(),
+    }
+}
+
+fn format_usd_net(
+    amount: Option<&paralens::l6_economic::policy::FixedPointAmount>,
+    has_unpriced_actor_assets: bool,
+    priced_count: Option<(usize, usize)>,
+) -> String {
+    if has_unpriced_actor_assets {
+        let count_label = priced_count
+            .map(|(p, t)| format!(" ({p}/{t} tokens priced)"))
+            .unwrap_or_default();
+        match amount {
+            Some(amount) => format!(
+                "{}{count_label}",
+                format_usd(Some(amount)),
+            ),
+            None => format!("unavailable_missing_prices{count_label}"),
+        }
+    } else {
+        format_usd(amount)
+    }
+}
+
+fn priced_asset_count(
+    outcome: &TransactionEconomicOutcome,
+    actor: Address,
+) -> Option<(usize, usize)> {
+    let total: std::collections::BTreeSet<_> = outcome
+        .inventory_deltas
+        .iter()
+        .filter(|d| d.subject == actor)
+        .map(|d| d.asset)
+        .collect();
+    let priced: std::collections::BTreeSet<_> = outcome
+        .priced_deltas
+        .iter()
+        .filter(|p| p.inventory_delta.subject == actor)
+        .map(|p| p.inventory_delta.asset)
+        .collect();
+    if total.is_empty() {
+        None
+    } else {
+        Some((priced.len(), total.len()))
+    }
+}
+
+fn format_address(address: Address) -> String {
+    address.to_string()
 }
 
 #[derive(Debug)]

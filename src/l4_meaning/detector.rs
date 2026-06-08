@@ -41,6 +41,8 @@ pub struct DetectorCtx<'a> {
     pub non_value_events: &'a [OpaqueNonValueEvent],
     /// Attributed logs.
     pub logs: &'a [AttributedLog],
+    /// Execution frames.
+    pub frames: &'a [crate::reconstruction::attribution::ExecutionFrame],
     /// Registry resolver.
     pub registry_resolver: &'a dyn RegistryResolver,
     /// Chain id.
@@ -76,6 +78,7 @@ pub fn run_detectors(
     primitives: &[StructuralPrimitive],
     non_value_events: &[OpaqueNonValueEvent],
     logs: &[AttributedLog],
+    frames: &[crate::reconstruction::attribution::ExecutionFrame],
     registry_resolver: &dyn RegistryResolver,
     chain_id: u64,
     block_number: u64,
@@ -102,6 +105,7 @@ pub fn run_detectors(
                 primitives,
                 non_value_events,
                 logs,
+                frames,
                 registry_resolver,
                 chain_id,
                 block_number,
@@ -267,6 +271,7 @@ fn coverage_violation(
                 detector_id: 0,
             },
             refusal_reasons: vec![crate::l3_structure::RefusalReason::CoverageInvariantViolation],
+            mechanism: false,
         });
     }
 }

@@ -3,11 +3,16 @@
 use std::collections::BTreeSet;
 
 use crate::l1_evidence::Evidence;
+use alloy_primitives::Address;
+
 use crate::l2_ledger::tvfg::TVFG;
 use crate::l3_structure::attribution::{attribution_context_from_evidence, AttributionContext};
-use crate::l3_structure::primitives::StructuralPrimitiveKind;
-use crate::l3_structure::primitives::{detect_structural_primitives, StructuralPrimitive};
+use crate::l3_structure::primitives::{
+    detect_structural_primitives, StructuralPrimitive, StructuralPrimitiveKind,
+};
+use crate::l3_structure::route_synthesis;
 use crate::l3_structure::scope_tree::{build_scope_tree, ScopeKind, ScopeTree};
+use crate::registry::{is_infrastructure_role, ContractRole, RegistryResolver};
 
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
@@ -37,11 +42,93 @@ pub struct L3Structure {
     pub quality: L3StructuralQuality,
 }
 
+/// A registry resolver that knows nothing. Used by the registry-free
+/// `build_l3_structure` entry point and in tests where contract roles are
+/// irrelevant. All resolution methods return empty evidence.
+struct NoRegistry;
+
+impl RegistryResolver for NoRegistry {
+    fn resolve_contract(
+        &self,
+        _chain_id: u64,
+        _address: Address,
+        _at_block: u64,
+    ) -> Vec<crate::registry::RegistryEvidenceRef> {
+        Vec::new()
+    }
+    fn resolve_event(
+        &self,
+        _chain_id: u64,
+        _log: &crate::reconstruction::attribution::AttributedLog,
+        _at_block: u64,
+    ) -> Vec<crate::registry::RegistryEvidenceRef> {
+        Vec::new()
+    }
+    fn resolve_selector(
+        &self,
+        _chain_id: u64,
+        _frame: &crate::reconstruction::attribution::ExecutionFrame,
+        _at_block: u64,
+    ) -> Vec<crate::registry::RegistryEvidenceRef> {
+        Vec::new()
+    }
+    fn resolve_asset(
+        &self,
+        _chain_id: u64,
+        _asset_id: crate::reconstruction::AssetId,
+        _at_block: u64,
+    ) -> Vec<crate::registry::RegistryEvidenceRef> {
+        Vec::new()
+    }
+    fn resolve_factory_child(
+        &self,
+        _chain_id: u64,
+        _parent: Address,
+        _child: Address,
+        _codehash: Option<alloy_primitives::B256>,
+        _at_block: u64,
+    ) -> Vec<crate::registry::RegistryEvidenceRef> {
+        Vec::new()
+    }
+}
+
+/// Registry-free L3 build. Actor election cannot exclude infrastructure by role,
+/// so prefer [`build_l3_structure_with_registry`] in production.
 #[must_use]
 pub fn build_l3_structure(evidence: &Evidence, tvfg: &TVFG) -> L3Structure {
-    let attribution = attribution_context_from_evidence(evidence);
+    build_l3_structure_with_registry(evidence, tvfg, &NoRegistry)
+}
+
+/// L3 build with a registry resolver, enabling role-based actor exclusion.
+#[must_use]
+pub fn build_l3_structure_with_registry(
+    evidence: &Evidence,
+    tvfg: &TVFG,
+    resolver: &dyn RegistryResolver,
+) -> L3Structure {
+    let mut attribution = attribution_context_from_evidence(evidence);
+    let chain_id = evidence.tx.chain_id;
+    let block = evidence.tx.block_number;
+    attribution.operating_subject =
+        compute_operating_subject(&attribution, tvfg, resolver, chain_id, block);
+    // A `tx.to` that is pure infrastructure (public router/aggregator) is never
+    // the beneficiary; drop it so actor election falls back to the signer (the
+    // user who called the router) rather than the router itself.
+    if attribution
+        .tx_to
+        .is_some_and(|to| is_infrastructure_address(resolver, chain_id, block, to))
+    {
+        attribution.beneficiary_candidates.clear();
+    }
     let mut scopes = build_scope_tree(tvfg);
-    let primitives = detect_structural_primitives(tvfg, &scopes);
+    rank_scope_actor_candidates(&mut scopes, tvfg, &attribution, resolver, chain_id, block);
+    let mut primitives = detect_structural_primitives(tvfg, &scopes);
+    let mut next_id = primitives
+        .iter()
+        .map(|primitive| primitive.id)
+        .max()
+        .map_or(0, |id| id.saturating_add(1));
+    route_synthesis::synthesize_actor_swap_routes(&mut primitives, &mut next_id, tvfg, &scopes);
     for primitive in &primitives {
         if primitive.kind == StructuralPrimitiveKind::Residual {
             continue;
@@ -70,5 +157,118 @@ pub fn build_l3_structure(evidence: &Evidence, tvfg: &TVFG) -> L3Structure {
             structural_coverage_denominator: tvfg.edges.len(),
             unsupported_reasons: BTreeSet::new(),
         },
+    }
+}
+
+/// Resolve an address to its highest-confidence registered contract role.
+fn contract_role_of(
+    resolver: &dyn RegistryResolver,
+    chain_id: u64,
+    block: u64,
+    address: Address,
+) -> Option<ContractRole> {
+    resolver
+        .resolve_contract(chain_id, address, block)
+        .iter()
+        .find_map(|evidence| resolver.contract_role(evidence))
+}
+
+fn is_infrastructure_address(
+    resolver: &dyn RegistryResolver,
+    chain_id: u64,
+    block: u64,
+    address: Address,
+) -> bool {
+    contract_role_of(resolver, chain_id, block, address)
+        .as_ref()
+        .is_some_and(is_infrastructure_role)
+}
+
+/// Determine the operating contract for the transaction: `tx.to` when it is a
+/// non-infrastructure contract that *re-dispatches* value (has at least one
+/// outgoing value edge). A pure recipient (a plain transfer target) or a public
+/// router/aggregator is excluded, leaving the signer as the actor in those cases.
+fn compute_operating_subject(
+    attribution: &AttributionContext,
+    tvfg: &TVFG,
+    resolver: &dyn RegistryResolver,
+    chain_id: u64,
+    block: u64,
+) -> Option<Address> {
+    let to = attribution.tx_to?;
+    if is_infrastructure_address(resolver, chain_id, block, to) {
+        return None;
+    }
+    let node_id = tvfg.by_address.get(&to)?;
+    let dispatches_value = tvfg.edges.iter().any(|edge| edge.from == *node_id);
+    dispatches_value.then_some(to)
+}
+
+/// Rank actor candidates so the economic actor wins `.first()`.
+///
+/// Three layered rules, applied per scope:
+/// 1. **Demote infrastructure & zero-delta candidates.** Any address registered
+///    as a router/pool/manager/hook/aggregator/etc., or with no net delta across
+///    any lane (pure relays), is moved below real economic participants. This is
+///    what keeps an unattributed V4 hook or LP pool from winning on a clean
+///    two-sided delta.
+/// 2. **Boost the operating contract.** When `tx.to` is a *non-infrastructure*
+///    contract (an MEV bot, a DCA executor, a private settlement contract), the
+///    EOA only triggers it — the contract is the economic operator, so it is
+///    moved to the front ahead of the EOA and any intermediary.
+/// 3. **Otherwise boost the authority (EOA).** For ordinary user transactions
+///    where `tx.to` is infrastructure (a public router/aggregator), the user
+///    `tx.from` is the actor.
+fn rank_scope_actor_candidates(
+    scopes: &mut ScopeTree,
+    tvfg: &TVFG,
+    attribution: &AttributionContext,
+    resolver: &dyn RegistryResolver,
+    chain_id: u64,
+    block: u64,
+) {
+    let authority = attribution
+        .authority_subject
+        .unwrap_or(attribution.tx_signer);
+
+    // The operating contract (computed once in `build_l3_structure_with_registry`).
+    let operating = attribution.operating_subject;
+
+    let has_nonzero_delta = |addr: &Address| -> bool {
+        tvfg.by_address
+            .get(addr)
+            .and_then(|id| tvfg.nodes.get(id))
+            .is_some_and(|n| !n.delta.is_empty())
+    };
+
+    for scope in scopes.scopes.values_mut() {
+        // Rule 1: stable-partition real economic participants ahead of
+        // infrastructure / zero-delta candidates.
+        let mut keep = Vec::new();
+        let mut demote = Vec::new();
+        for candidate in scope.actor_candidates.drain(..) {
+            let is_infra = is_infrastructure_address(resolver, chain_id, block, candidate);
+            if !is_infra && has_nonzero_delta(&candidate) {
+                keep.push(candidate);
+            } else {
+                demote.push(candidate);
+            }
+        }
+        keep.extend(demote);
+        scope.actor_candidates = keep;
+
+        // Rules 2 & 3: boost the operating contract if present in this scope,
+        // otherwise the authority EOA. The first matching boost takes the front.
+        for boost in [operating, Some(authority)].into_iter().flatten() {
+            if let Some(index) = scope
+                .actor_candidates
+                .iter()
+                .position(|candidate| *candidate == boost)
+            {
+                let actor = scope.actor_candidates.remove(index);
+                scope.actor_candidates.insert(0, actor);
+                break;
+            }
+        }
     }
 }

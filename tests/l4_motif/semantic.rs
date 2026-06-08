@@ -411,6 +411,7 @@ fn evidence_with_logs(
         }],
         logs,
         non_value_events,
+        balance_diff: None,
     }
 }
 
@@ -524,6 +525,7 @@ fn resolver_with_event_with_schema(
             source_note: None,
         }],
         selectors: Vec::new(),
+        capabilities: Vec::new(),
         asset_relations: Vec::new(),
         factories: Vec::new(),
         bridges: Vec::new(),

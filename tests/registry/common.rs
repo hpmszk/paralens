@@ -95,6 +95,7 @@ pub fn sample_snapshot() -> RegistrySnapshot {
             source_url: None,
             source_note: None,
         }],
+        capabilities: Vec::new(),
         asset_relations: vec![AssetRelation {
             id: 5,
             chain_id: 1,
@@ -118,7 +119,7 @@ pub fn sample_snapshot() -> RegistrySnapshot {
             version: None,
             child_role: ContractRole::Pool,
             child_codehash: Some(b256(0x96)),
-            pool_created_event: None,
+            pool_created_event: Some(b256(0xaa)),
             child_token_extraction: ChildTokenExtraction::UniswapV2,
             source: RegistrySourceKind::Curated,
             confidence: RegistryConfidence::High,

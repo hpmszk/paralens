@@ -45,6 +45,14 @@ fn normalize_snapshot_entries(snapshot: &mut RegistrySnapshot) {
         entry.valid_target_roles.sort();
         entry.valid_target_roles.dedup();
     }
+    for capability in &mut snapshot.capabilities {
+        capability.provides.sort();
+        capability.provides.dedup();
+        capability.callback_selectors.sort();
+        capability.callback_selectors.dedup();
+        capability.invariant_semantics.sort();
+        capability.invariant_semantics.dedup();
+    }
     for entry in &mut snapshot.asset_relations {
         entry.id = 0;
         entry.underlying.sort();
@@ -70,6 +78,7 @@ fn normalize_snapshot_entries(snapshot: &mut RegistrySnapshot) {
     snapshot.contracts.sort();
     snapshot.events.sort();
     snapshot.selectors.sort();
+    snapshot.capabilities.sort();
     snapshot.asset_relations.sort();
     snapshot.factories.sort();
     snapshot.bridges.sort();
