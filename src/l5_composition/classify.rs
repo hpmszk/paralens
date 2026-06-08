@@ -114,6 +114,16 @@ pub(crate) fn is_single_swap_kind(kind: MotifKind) -> bool {
     )
 }
 
+/// Round-trip or closed-cycle motifs that indicate arbitrage rather than aggregated swapping.
+pub(crate) fn is_cycle_envelope_kind(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::CyclicExchange
+            | MotifKind::CyclicArbitrage
+            | MotifKind::StructuralRoundTrip
+    )
+}
+
 pub(crate) fn is_exchange_or_arbitrage_kind(kind: MotifKind) -> bool {
     matches!(
         kind,

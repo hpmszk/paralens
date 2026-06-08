@@ -424,6 +424,7 @@ pub fn semantic_motifs(
     resolver: &dyn RegistryResolver,
     registry_snapshot_id: &str,
     motif_id_base: MotifId,
+    existing: &[Motif],
 ) -> Vec<Motif> {
     let Some(evidence) = evidence else {
         return Vec::new();
@@ -445,6 +446,20 @@ pub fn semantic_motifs(
         else {
             continue;
         };
+        // Dedup: a structural motif may already have been upgraded to this same
+        // kind by `apply_semantic_upgrades` citing the same registry event (e.g.,
+        // a `RoundTripEnvelope` upgraded to `FlashLoan` from this log). Emitting a
+        // standalone semantic motif for the same event would double-count it.
+        let already_present = existing.iter().any(|motif| {
+            motif.kind == kind
+                && motif
+                    .registry_evidence
+                    .iter()
+                    .any(|evidence_ref| refs.contains(evidence_ref))
+        });
+        if already_present {
+            continue;
+        }
         let bound_edges = bind_semantic_motif_edges(kind, log, tvfg, &movements_by_id, schema);
         motifs.push(Motif {
             id: next_id,
@@ -937,6 +952,7 @@ fn event_motif_kind<'a>(
         EventSemantic::Withdraw,
         EventSemantic::Borrow,
         EventSemantic::Repay,
+        EventSemantic::FlashLoan,
         EventSemantic::Liquidation,
         EventSemantic::WalletTaxSent,
         EventSemantic::AddLiquidity,
@@ -993,6 +1009,7 @@ fn event_motif_kind<'a>(
             EventSemantic::Withdraw => MotifKind::LendingWithdraw,
             EventSemantic::Borrow => MotifKind::Borrow,
             EventSemantic::Repay => MotifKind::Repay,
+            EventSemantic::FlashLoan => MotifKind::FlashLoan,
             EventSemantic::LoanRefinanced => MotifKind::LoanRefinanced,
             EventSemantic::Liquidation => MotifKind::Liquidate,
             EventSemantic::AddLiquidity => MotifKind::LiquidityAdd,

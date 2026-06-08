@@ -48,6 +48,7 @@ pub fn compose_intent_composition(
 
     let matched_rule = projected_intent.provenance.matched_rule.clone();
     let rule_version = projected_intent.provenance.rule_version;
+    let structural_proof = projected_intent.provenance.structural_proof;
 
     IntentComposition {
         id: 0,
@@ -58,6 +59,7 @@ pub fn compose_intent_composition(
             classifier_version,
             matched_rule,
             rule_version,
+            structural_proof,
         },
     }
 }

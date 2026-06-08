@@ -98,6 +98,7 @@ fn attribution(from: Address) -> AttributionContext {
         authority_subject: Some(from),
         authority_status: AuthorityStatus::TxSignerOnly,
         beneficiary_candidates: Vec::new(),
+        operating_subject: None,
         unsupported_reasons: Vec::new(),
     }
 }

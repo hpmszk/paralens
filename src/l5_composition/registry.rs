@@ -32,6 +32,7 @@ pub(crate) fn default_rule_set() -> RuleSet {
             grammar::rule_swap_with_transfers,
         ))
         .rule(LegacyRule::new("swap", grammar::rule_swap))
+        .rule(LegacyRule::new("mev_bundle", grammar::rule_mev_bundle))
         .rule(LegacyRule::new(
             "liquidation_arbitrage",
             grammar::rule_liquidation_arbitrage,
@@ -178,6 +179,10 @@ pub(crate) fn default_rule_set() -> RuleSet {
             "nft_payment_candidate",
             MotifKind::NftPaymentCandidate,
             IntentKind::NftPurchase,
+        ))
+        .rule(LegacyRule::new(
+            "owner_treasury_sweep",
+            grammar::rule_owner_treasury_sweep,
         ))
         .rule(LegacyRule::new(
             "native_unwrap_with_transfers",

@@ -12,7 +12,7 @@ use crate::reconstruction::movements::v4 as v4_movements;
 use crate::reconstruction::movements::{NonEconomicMovement, NonEconomicReason};
 use crate::l2_ledger::tvfg::TVFG;
 use crate::l2_ledger::{asset_lane_id, build_tvfg, collapse_relay_nodes};
-use crate::l3_structure::{build_l3_structure, L3Structure};
+use crate::l3_structure::{build_l3_structure_with_registry, L3Structure};
 use crate::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions, L4Meaning};
 use crate::l5_composition::{compose_intent_composition, Intent, IntentComposition};
 use crate::l6_economic::{
@@ -24,7 +24,7 @@ use crate::reconstruction::{
     process_transaction_full, AssetId, ChainId, ChainProvider, ExecutionOutcome, GasAccounting,
     ReconstructionOutput,
 };
-use crate::registry::RegistryResolverImpl;
+use crate::registry::{RegistryResolver, RegistryResolverImpl};
 
 #[derive(Debug, Clone)]
 pub struct AnalyzeOptions<'a> {
@@ -57,7 +57,32 @@ pub async fn analyze_transaction<P: ChainProvider>(
     tx_hash: B256,
     options: AnalyzeOptions<'_>,
 ) -> anyhow::Result<TransactionAnalysis> {
+    // #region agent log
+    {
+        use crate::agent_debug;
+        agent_debug::log(
+            "H1",
+            "analysis.rs:analyze_transaction",
+            "stage start: process_transaction_full",
+            serde_json::json!({ "tx": format!("{tx_hash:#x}") }),
+        );
+    }
+    // #endregion
     let (mut reconstruction, attribution) = process_transaction_full(provider, tx_hash).await?;
+    // #region agent log
+    {
+        use crate::agent_debug;
+        agent_debug::log(
+            "H1",
+            "analysis.rs:analyze_transaction",
+            "stage done: process_transaction_full",
+            serde_json::json!({
+                "frames": attribution.frames.len(),
+                "economic_movements": reconstruction.movements.economic.len(),
+            }),
+        );
+    }
+    // #endregion
     let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
     let chain_id = options.chain_id.as_u64();
 
@@ -148,8 +173,42 @@ pub async fn analyze_transaction<P: ChainProvider>(
     evidence.balance_diff = options.balance_diff.clone();
 
     let mut tvfg = build_tvfg(&evidence)?;
-    collapse_relay_nodes(&mut tvfg, evidence.tx.from, evidence.tx.to);
-    let l3 = build_l3_structure(&evidence, &tvfg);
+    // A `tx.to` that is registered infrastructure (a public router/aggregator) is
+    // a transparent relay, not an operator, so allow it to be collapsed — this is
+    // what lets a Uniswap V2 router sell's pool exchange leg close.
+    let protect_tx_to = !evidence.tx.to.is_some_and(|to| {
+        options
+            .registry
+            .resolve_contract(chain_id, to, evidence.tx.block_number)
+            .iter()
+            .find_map(|evidence_ref| options.registry.contract_role(evidence_ref))
+            .as_ref()
+            .is_some_and(crate::registry::is_infrastructure_role)
+    });
+    collapse_relay_nodes(&mut tvfg, evidence.tx.from, evidence.tx.to, protect_tx_to);
+    // #region agent log
+    {
+        use crate::agent_debug;
+        agent_debug::log(
+            "H4",
+            "analysis.rs:analyze_transaction",
+            "stage start: build_l3_structure",
+            serde_json::json!({ "tvfg_edges": tvfg.edges.len() }),
+        );
+    }
+    // #endregion
+    let l3 = build_l3_structure_with_registry(&evidence, &tvfg, options.registry);
+    // #region agent log
+    {
+        use crate::agent_debug;
+        agent_debug::log(
+            "H4",
+            "analysis.rs:analyze_transaction",
+            "stage done: build_l3_structure",
+            serde_json::json!({ "primitives": l3.primitives.len() }),
+        );
+    }
+    // #endregion
     let l4 = build_l4_meaning_from_evidence(
         &evidence,
         &tvfg,
@@ -168,6 +227,17 @@ pub async fn analyze_transaction<P: ChainProvider>(
     );
     let intents = vec![intent_composition.projected_intent.clone()];
 
+    // #region agent log
+    {
+        use crate::agent_debug;
+        agent_debug::log(
+            "H5",
+            "analysis.rs:analyze_transaction",
+            "stage start: build_usd_price_snapshot",
+            serde_json::json!({ "has_price_rpc": options.price_rpc_url.is_some() }),
+        );
+    }
+    // #endregion
     let (price_snapshot, price_warning) = match options.price_rpc_url {
         Some(rpc_url) => match build_usd_price_snapshot(
             rpc_url,
@@ -182,6 +252,20 @@ pub async fn analyze_transaction<P: ChainProvider>(
         },
         None => (None, None),
     };
+    // #region agent log
+    {
+        use crate::agent_debug;
+        agent_debug::log(
+            "H5",
+            "analysis.rs:analyze_transaction",
+            "stage done: build_usd_price_snapshot",
+            serde_json::json!({
+                "priced": price_snapshot.as_ref().map(|s| s.prices.len()).unwrap_or(0),
+                "warning": price_warning.is_some(),
+            }),
+        );
+    }
+    // #endregion
 
     let economic_policy = price_snapshot
         .as_ref()

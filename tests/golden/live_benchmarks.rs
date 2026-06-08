@@ -217,3 +217,35 @@ async fn live_tx_b_v4_cyclic_arb_not_native_unwrap() {
         );
     }
 }
+
+/// Pricing regression: Chainlink ETH/USD must be read at the *historical* block,
+/// not chain head. A stale "latest block" read would return identical values for
+/// two different historical blocks; correct historical reads must differ. This
+/// adjudicates the audit's "reads resolving to head state" hypothesis (§7).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires ETH_RPC_URL or TRACE_RPC_URL"]
+async fn live_chainlink_eth_usd_is_block_specific_not_head() {
+    use paralens::economic_valuation::fetch_eth_usd_at_block;
+
+    let url = std::env::var("ETH_RPC_URL")
+        .ok()
+        .or_else(trace_rpc_url_from_env)
+        .expect("ETH_RPC_URL or TRACE_RPC_URL required");
+
+    // Two corpus blocks ~280k blocks apart (TX8 vs TX9 reference blocks).
+    let early = fetch_eth_usd_at_block(&url, 24_916_016)
+        .await
+        .expect("fetch early-block ETH/USD");
+    let late = fetch_eth_usd_at_block(&url, 25_263_075)
+        .await
+        .expect("fetch late-block ETH/USD");
+
+    // Both must be positive, 8-decimal Chainlink answers (sanity).
+    assert!(early > alloy_primitives::I256::ZERO);
+    assert!(late > alloy_primitives::I256::ZERO);
+    // Non-staleness: a head-reading bug returns the same value for both blocks.
+    assert_ne!(
+        early, late,
+        "ETH/USD must vary across historical blocks; equal values imply a head/stale read"
+    );
+}

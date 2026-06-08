@@ -531,7 +531,23 @@ fn merge_cross_scope_ambiguous_closed_systems(
     tvfg: &TVFG,
     scopes: &ScopeTree,
 ) {
+    let mut iterations = 0u32;
     loop {
+        iterations = iterations.saturating_add(1);
+        // #region agent log
+        if iterations == 1 || iterations % 100 == 0 {
+            use crate::agent_debug;
+            agent_debug::log(
+                "H3",
+                "primitives.rs:merge_cross_scope_ambiguous_closed_systems",
+                "cross-scope merge loop iteration",
+                serde_json::json!({
+                    "iterations": iterations,
+                    "fragment_count": primitives.iter().filter(|p| is_cross_scope_merge_fragment(p)).count(),
+                }),
+            );
+        }
+        // #endregion
         let fragment_indices: Vec<usize> = primitives
             .iter()
             .enumerate()

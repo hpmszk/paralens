@@ -85,6 +85,13 @@ pub enum IntentKind {
     Arbitrage,
     AtomicArbitrage,
     FlashFundedArbitrage,
+    /// An MEV bundle combining a liquidation with two or more independent
+    /// trading strategies (arbitrage routes / directional swaps).
+    MevBundle,
+    /// A contract sweeping its native/wrapped balance out to its owner (e.g. an
+    /// MEV bot or treasury contract unwrapping WETH and forwarding ETH), as
+    /// opposed to a user unwrapping their own balance.
+    TreasurySweep,
     // Approvals
     ApprovalOnly,
     ApprovalAndAction,
@@ -131,4 +138,15 @@ pub struct IntentProvenance {
     /// Version of the matched rule, when available.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rule_version: Option<u32>,
+    /// True when the intent's status rests on structural closure of at least one
+    /// primary motif rather than a registry-named protocol event. This is a
+    /// provenance distinction ("we proved the shape, not the protocol name") and
+    /// deliberately does NOT lower `confidence`.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub structural_proof: bool,
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_false(value: &bool) -> bool {
+    !*value
 }

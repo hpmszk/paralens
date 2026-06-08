@@ -14,7 +14,7 @@ use crate::l1_evidence::Evidence;
 use crate::l2_ledger::asset_lane_id;
 use crate::l2_ledger::tvfg::LaneId;
 use crate::l6_economic::policy::{FixedPointAmount, PinnedPrice, PriceSnapshot};
-use crate::l6_economic::{EconomicCost, TransactionEconomicOutcome};
+use crate::l6_economic::{EconomicCost, RealizedPnl, TransactionEconomicOutcome};
 use crate::reconstruction::{AssetId, MovementSource};
 
 const USD_PRICE_SCALE: u32 = 8;
@@ -311,6 +311,50 @@ pub fn actor_after_gas_quote_value(
     if let Some(cost) = subject_cost_quote_value(outcome, price_snapshot, subject) {
         if net.scale == cost.scale {
             net.value -= cost.value;
+        }
+    }
+    Some(net)
+}
+
+/// Token-native gross surplus for a realized-PnL entry, valued in the snapshot
+/// quote asset. Returns `None` when the profit lane has no pinned price.
+#[must_use]
+pub fn realized_pnl_gross_quote_value(
+    entry: &RealizedPnl,
+    price_snapshot: Option<&PriceSnapshot>,
+) -> Option<FixedPointAmount> {
+    let snapshot = price_snapshot?;
+    let price = snapshot.price_for(entry.profit_asset)?;
+    let signed_quantity = I256::try_from(entry.gross_amount).ok()?;
+    Some(quote_value_for_signed_quantity(signed_quantity, price))
+}
+
+/// Sum of gross realized PnL across all entries, valued in the quote asset.
+#[must_use]
+pub fn realized_pnl_total_gross_quote_value(
+    outcome: &TransactionEconomicOutcome,
+    price_snapshot: Option<&PriceSnapshot>,
+) -> Option<FixedPointAmount> {
+    sum_owned_fixed_point_values(
+        outcome
+            .realized_pnl
+            .iter()
+            .filter_map(|entry| realized_pnl_gross_quote_value(entry, price_snapshot)),
+    )
+}
+
+/// Net realized PnL = total gross surplus − total transaction gas, valued in the
+/// quote asset. Returns `None` unless the gross surplus is priced; gas is only
+/// subtracted when it shares the gross value's fixed-point scale.
+#[must_use]
+pub fn realized_pnl_net_quote_value(
+    outcome: &TransactionEconomicOutcome,
+    price_snapshot: Option<&PriceSnapshot>,
+) -> Option<FixedPointAmount> {
+    let mut net = realized_pnl_total_gross_quote_value(outcome, price_snapshot)?;
+    if let Some(gas) = total_cost_quote_value(outcome, price_snapshot) {
+        if net.scale == gas.scale {
+            net.value -= gas.value;
         }
     }
     Some(net)
@@ -991,6 +1035,19 @@ fn known_decimals(address: Address) -> Option<u8> {
 fn short_address(address: Address) -> String {
     let text = address.to_string();
     format!("{}...{}", &text[..8], &text[text.len() - 6..])
+}
+
+/// Fetch the Chainlink ETH/USD answer at a specific historical block.
+///
+/// Exposed for regression tests that assert pricing reads *block-specific*
+/// (historical) state rather than chain head — the engine's ETH price must vary
+/// across historical blocks, which rules out a stale "latest block" read.
+pub async fn fetch_eth_usd_at_block(
+    rpc_url: &str,
+    block_number: u64,
+) -> Result<I256, ValuationSnapshotError> {
+    let rpc = RpcClient::new(rpc_url);
+    fetch_eth_usd_price(&rpc, block_number).await
 }
 
 async fn fetch_eth_usd_price(
