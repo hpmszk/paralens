@@ -228,10 +228,34 @@ impl ChainnodesProvider {
         &self,
         tx_hash: B256,
     ) -> Result<crate::l1_evidence::BalanceDiff, ReconstructionError> {
-        self.trace
+        // #region agent log
+        {
+            use crate::agent_debug;
+            agent_debug::log(
+                "H1",
+                "chainnodes.rs:fetch_prestate_diff",
+                "stage start: prestateTracer RPC",
+                serde_json::json!({ "tx": format!("{tx_hash:#x}") }),
+            );
+        }
+        // #endregion
+        let result = self
+            .trace
             .prestate_diff(tx_hash)
             .await
-            .map_err(ReconstructionError::from)
+            .map_err(ReconstructionError::from);
+        // #region agent log
+        {
+            use crate::agent_debug;
+            agent_debug::log(
+                "H1",
+                "chainnodes.rs:fetch_prestate_diff",
+                "stage done: prestateTracer RPC",
+                serde_json::json!({ "ok": result.is_ok() }),
+            );
+        }
+        // #endregion
+        result
     }
 }
 

@@ -19,8 +19,8 @@ pub mod structural_profit;
 pub use builder::{build_transaction_economic_outcome, EconomicOutcomeBuilder};
 pub use delta::{extract_inventory_deltas, InventoryDelta, InventoryDeltaExtractor, InventoryDirection};
 pub use outcome::{
-    AccountingClaimKind, EconomicCost, EconomicCostKind, PricedDelta, TransactionEconomicOutcome,
-    TransactionOutcomeKind, TransactionValuator,
+    AccountingClaimKind, EconomicCost, EconomicCostKind, PricedDelta, RealizedPnl,
+    RealizedPnlBasis, TransactionEconomicOutcome, TransactionOutcomeKind, TransactionValuator,
 };
 pub use policy::{EconomicPolicy, FeePolicy, GasAttribution, PricePolicy, PriceSnapshot};
 pub use position_delta::{

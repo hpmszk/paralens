@@ -2,6 +2,7 @@
 //!
 //! Public surface: transaction hash -> deterministic canonical transfers.
 
+pub(crate) mod agent_debug;
 pub mod datastore;
 pub mod analysis;
 pub mod economic_valuation;

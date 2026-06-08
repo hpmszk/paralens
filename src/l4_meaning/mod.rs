@@ -174,6 +174,7 @@ fn build_l4_meaning_impl(
             .max()
             .unwrap_or(0)
             .saturating_add(1),
+        &motifs,
     );
     motifs.append(&mut semantic_motifs);
     motifs.sort_by_key(|motif| (motif.scope_id, motif.id));

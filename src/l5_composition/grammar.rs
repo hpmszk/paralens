@@ -11,8 +11,9 @@ use crate::l3_structure::{AttributionContext, AuthorityStatus, ScopeId};
 use crate::l4_meaning::{Motif, MotifKind, MotifStatus, SemanticScope, SemanticScopeKind};
 
 use super::classify::{
-    is_ancillary_value_kind, is_dominant_defi_value_kind, is_exchange_kind,
-    is_exchange_or_arbitrage_kind, is_single_defi_envelope, is_single_swap_kind,
+    is_ancillary_value_kind, is_cycle_envelope_kind, is_dominant_defi_value_kind,
+    is_exchange_kind, is_exchange_or_arbitrage_kind, is_single_defi_envelope,
+    is_single_swap_kind,
 };
 use super::ctx::GrammarCtx;
 use super::intent::{Intent, IntentKind, IntentStatus};
@@ -257,11 +258,20 @@ pub(crate) fn rule_aggregated_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Optio
     if exchanges.len() < 2 {
         return None;
     }
+    if ctx
+        .value_motifs()
+        .iter()
+        .any(|motif| is_cycle_envelope_kind(motif.kind))
+    {
+        return None;
+    }
+    if has_flash_loan_semantic_scope(ctx) {
+        return None;
+    }
     let exchange_ids: std::collections::BTreeSet<_> = exchanges.iter().map(|m| m.id).collect();
 
     // Collect ancillary motifs (wraps, transfers) as primary alongside exchanges.
-    // Non-exchange, non-ancillary value motifs (ClosedValueFlow, StructuralRoundTrip, etc.)
-    // become secondary — they do NOT block the rule from firing.
+    // Other non-exchange, non-ancillary value motifs (ClosedValueFlow, etc.) become secondary.
     let ancillaries: Vec<_> = ctx
         .value_motifs()
         .into_iter()
@@ -356,8 +366,13 @@ pub(crate) fn rule_arbitrage_from_convergence_or_cycle(ctx: &GrammarCtx<'_>) -> 
 }
 
 pub(crate) fn rule_arbitrage_from_cycle_and_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    let has_cycle = !ctx.motifs_of_kind(MotifKind::CyclicExchange).is_empty()
-        || !ctx.motifs_of_kind(MotifKind::CyclicArbitrage).is_empty();
+    let has_cycle = [
+        MotifKind::CyclicExchange,
+        MotifKind::CyclicArbitrage,
+        MotifKind::StructuralRoundTrip,
+    ]
+    .into_iter()
+    .any(|kind| !ctx.motifs_of_kind(kind).is_empty());
     if !has_cycle {
         return None;
     }
@@ -407,19 +422,25 @@ pub(crate) fn rule_cyclic_exchange(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 pub(crate) fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let flash_loans = ctx.motifs_of_kind(MotifKind::FlashLoan);
     let cyclic_arbs = ctx.motifs_of_kind(MotifKind::CyclicArbitrage);
+    let has_flash_scope = has_flash_loan_semantic_scope(ctx);
     let primary = if !flash_loans.is_empty() {
         vec![flash_loans[0]]
     } else if !cyclic_arbs.is_empty() && has_arbitrage_route_evidence(ctx) {
         vec![cyclic_arbs[0]]
+    } else if has_flash_scope && has_arbitrage_route_evidence(ctx) {
+        arbitrage_route_motifs(ctx)
     } else {
         return None;
     };
-    let primary_id = primary[0].id;
+    if primary.is_empty() {
+        return None;
+    }
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
     let secondary = ctx
         .motifs
         .iter()
         .copied()
-        .filter(|motif| motif.id != primary_id)
+        .filter(|motif| !primary_ids.contains(&motif.id))
         .collect();
     Some(ctx.build_intent(IntentKind::Arbitrage, primary, secondary, None))
 }
@@ -566,6 +587,80 @@ pub(crate) fn rule_liquidation_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent>
         .collect();
     Some(ctx.build_intent(IntentKind::LiquidationArbitrage, primary, secondary, None))
 }
+
+/// An MEV bundle: a liquidation packaged with two or more independent trading
+/// strategies (arbitrage routes / directional swaps) in one transaction. This is
+/// more than a single liquidation-with-exit-swap (`LiquidationArbitrage`), so we
+/// require at least two exchange-kind motifs alongside the liquidation.
+pub(crate) fn rule_mev_bundle(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let liquidations = ctx.motifs_of_kind(MotifKind::Liquidate);
+    if liquidations.is_empty() {
+        return None;
+    }
+    let exchanges: Vec<_> = ctx
+        .value_motifs()
+        .into_iter()
+        .filter(|motif| is_exchange_kind(motif.kind))
+        .collect();
+    if exchanges.len() < 2 {
+        return None;
+    }
+
+    let mut primary = liquidations;
+    primary.extend(exchanges);
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|m| !primary_ids.contains(&m.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::MevBundle, primary, secondary, None))
+}
+
+/// A contract sweeping its native/wrapped balance to its owner: an operating
+/// contract (`tx.to` that re-dispatches) unwraps WETH→ETH and forwards it, with
+/// no exchange or cycle. Distinct from a user unwrapping their own balance
+/// (`NativeUnwrapOnly`), which has the signer — not a contract — as the actor.
+pub(crate) fn rule_owner_treasury_sweep(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    // Only contract-operated transactions qualify; a user's own unwrap stays
+    // `NativeUnwrapOnly`.
+    ctx.attribution.operating_subject?;
+    let unwraps = ctx.motifs_of_kind(MotifKind::IdentityUnwrap);
+    if unwraps.is_empty() {
+        return None;
+    }
+    // No trading: any exchange or cycle motif disqualifies a pure sweep.
+    if ctx
+        .value_motifs()
+        .iter()
+        .any(|motif| is_exchange_kind(motif.kind) || is_cycle_envelope_kind(motif.kind))
+    {
+        return None;
+    }
+
+    let primary: Vec<_> = ctx
+        .value_motifs()
+        .into_iter()
+        .filter(|motif| {
+            motif.kind == MotifKind::IdentityUnwrap
+                || is_ancillary_value_kind(motif.kind)
+                || motif.kind == MotifKind::ClosedValueFlow
+        })
+        .collect();
+    if primary.is_empty() {
+        return None;
+    }
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|m| !primary_ids.contains(&m.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::TreasurySweep, primary, secondary, None))
+}
+
 pub(crate) fn rule_liquidity_removal_with_exchange(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let removals = ctx.motifs_of_kind(MotifKind::LiquidityRemove);
     if removals.is_empty() {
@@ -755,13 +850,32 @@ fn same_actor(left: &Motif, right: &Motif) -> bool {
 }
 
 fn has_arbitrage_route_evidence(ctx: &GrammarCtx<'_>) -> bool {
-    [
+    !arbitrage_route_motifs(ctx).is_empty()
+}
+
+fn arbitrage_route_motifs<'a>(ctx: &'a GrammarCtx<'a>) -> Vec<&'a Motif> {
+    let mut primary = Vec::new();
+    for kind in [
         MotifKind::CrossPoolPriceConvergence,
         MotifKind::ProtocolMultiHopExchange,
         MotifKind::StructuralMultiHopExchange,
         MotifKind::ProtocolSplitSwap,
         MotifKind::StructuralSplitExchange,
-    ]
-    .into_iter()
-    .any(|kind| !ctx.motifs_of_kind(kind).is_empty())
+        MotifKind::ProtocolSwap,
+        MotifKind::StructuralExchange,
+    ] {
+        primary.extend(ctx.motifs_of_kind(kind));
+    }
+    primary.sort_by_key(|motif| (motif.scope_id, motif.id));
+    primary.dedup_by_key(|motif| motif.id);
+    primary
+}
+
+fn has_flash_loan_semantic_scope(ctx: &GrammarCtx<'_>) -> bool {
+    ctx.semantic_scopes.values().flatten().any(|scope| {
+        matches!(
+            scope.kind,
+            SemanticScopeKind::FlashLoanEnvelopeCandidate { .. }
+        )
+    })
 }

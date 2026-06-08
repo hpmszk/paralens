@@ -22,6 +22,34 @@ pub enum AccountingClaimKind {
     UnrealizedPnl,
 }
 
+/// Why a realized PnL figure is deterministically computable for this
+/// single transaction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum RealizedPnlBasis {
+    /// A position opened and closed within this one transaction (atomic or
+    /// flash-funded arbitrage), so gross profit is the closed-cycle surplus and
+    /// no future on-chain state is required to realize it.
+    AtomicClosedCycle,
+}
+
+/// Token-native realized profit-and-loss for a single self-closing transaction.
+///
+/// L6 stays token-native by design; USD valuation of `gross_amount` (and the
+/// net after gas) is performed by the valuation layer (`economic_valuation`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RealizedPnl {
+    /// Address that retains the closed-cycle surplus.
+    pub beneficiary: Address,
+    /// Lane the surplus is denominated in.
+    pub profit_asset: LaneId,
+    /// Gross token-native surplus (before gas) for `beneficiary` in this lane.
+    pub gross_amount: U256,
+    /// Why this is computable (see [`RealizedPnlBasis`]).
+    pub basis: RealizedPnlBasis,
+    /// Structural primitives that produced the surplus.
+    pub primitive_ids: Vec<crate::l3_structure::StructuralPrimitiveId>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EconomicCost {
     pub payer: Option<Address>,
@@ -94,6 +122,9 @@ pub struct TransactionEconomicOutcome {
     pub structural_profit: Vec<StructuralProfit>,
     pub costs: Vec<EconomicCost>,
     pub priced_deltas: Vec<PricedDelta>,
+    /// Token-native realized PnL for self-closing transactions. Empty unless the
+    /// intent is an arbitrage kind with a non-empty structural profit.
+    pub realized_pnl: Vec<RealizedPnl>,
     pub unsupported_accounting_claims: Vec<AccountingClaimKind>,
     pub refusals: Vec<EconomicRefusal>,
     pub policy: EconomicPolicy,
@@ -245,6 +276,7 @@ mod tests {
             structural_profit: Vec::new(),
             costs: Vec::new(),
             priced_deltas: Vec::new(),
+            realized_pnl: Vec::new(),
             unsupported_accounting_claims: vec![
                 AccountingClaimKind::RealizedPnl,
                 AccountingClaimKind::UnrealizedPnl,

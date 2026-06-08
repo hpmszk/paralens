@@ -437,7 +437,36 @@ pub enum ContractRole {
     PositionManager,
     Token,
     Manager,
+    /// A Uniswap V4 (or similar) hook contract: per-pool infrastructure that
+    /// intermediates between the PoolManager and the caller. Never an economic
+    /// actor.
+    Hook,
     Unknown,
+}
+
+/// True for contract roles that are transaction *infrastructure* — never the
+/// economic actor and, when on the `tx.to` path, transparent relays rather than
+/// operators (routers, pools, managers, hooks, aggregators, …).
+#[must_use]
+pub fn is_infrastructure_role(role: &ContractRole) -> bool {
+    matches!(
+        role,
+        ContractRole::Router
+            | ContractRole::Pool
+            | ContractRole::Factory
+            | ContractRole::Bridge
+            | ContractRole::EntryPoint
+            | ContractRole::LendingPool
+            | ContractRole::Vault
+            | ContractRole::Gateway
+            | ContractRole::Aggregator
+            | ContractRole::Marketplace
+            | ContractRole::Settlement
+            | ContractRole::PositionManager
+            | ContractRole::Manager
+            | ContractRole::Hook
+            | ContractRole::Token
+    )
 }
 
 /// Provenance category for a registry entry.

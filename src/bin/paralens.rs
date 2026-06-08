@@ -7,7 +7,8 @@ use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::datastore::DataStore;
 use paralens::economic_valuation::{
     actor_after_gas_quote_value, asset_display_map, format_asset_quantity,
-    format_fixed_point_amount, subject_cost_quote_value, subject_quote_value,
+    format_fixed_point_amount, realized_pnl_net_quote_value,
+    realized_pnl_total_gross_quote_value, subject_cost_quote_value, subject_quote_value,
     total_cost_quote_value,
 };
 use paralens::l6_economic::TransactionEconomicOutcome;
@@ -269,7 +270,33 @@ fn print_clean_economic_outcome(
     }
 
     println!("\nAccounting claims:");
-    println!("  realized_pnl=unsupported_requires_multi_transaction_state");
+    if outcome.realized_pnl.is_empty() {
+        println!("  realized_pnl=unsupported_requires_multi_transaction_state");
+    } else {
+        let gross = realized_pnl_total_gross_quote_value(outcome, price_snapshot);
+        let net = realized_pnl_net_quote_value(outcome, price_snapshot);
+        println!(
+            "  realized_pnl=atomic_closed_cycle gross_usd={} net_usd={}",
+            format_usd(gross.as_ref()),
+            format_usd(net.as_ref())
+        );
+        for entry in &outcome.realized_pnl {
+            let display = asset_display.get(&entry.profit_asset);
+            let label = display
+                .map(|display| display.label.as_str())
+                .unwrap_or("UNKNOWN_ASSET");
+            let decimals = display.and_then(|display| display.decimals).or_else(|| {
+                price_snapshot
+                    .and_then(|snapshot| snapshot.price_for(entry.profit_asset))
+                    .map(|price| price.asset_decimals)
+            });
+            let quantity = format_asset_quantity(entry.gross_amount, decimals, 8);
+            println!(
+                "    +{quantity} {label} to {}",
+                format_address(entry.beneficiary)
+            );
+        }
+    }
     println!("  unrealized_pnl=unsupported_requires_multi_transaction_state");
 }
 

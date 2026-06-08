@@ -213,7 +213,24 @@ fn merge_orphan_exchange_legs_into_routes(
     tvfg: &TVFG,
     scopes: &ScopeTree,
 ) {
+    let mut iterations = 0u32;
     loop {
+        iterations = iterations.saturating_add(1);
+        // #region agent log
+        if iterations == 1 || iterations % 100 == 0 {
+            use crate::agent_debug;
+            agent_debug::log(
+                "H2",
+                "route_synthesis.rs:merge_orphan_exchange_legs_into_routes",
+                "merge loop iteration",
+                serde_json::json!({
+                    "iterations": iterations,
+                    "route_count": primitives.iter().filter(|p| p.kind == StructuralPrimitiveKind::TransactionRoute).count(),
+                    "leg_count": primitives.iter().filter(|p| p.kind == StructuralPrimitiveKind::ExchangeLeg).count(),
+                }),
+            );
+        }
+        // #endregion
         let routes: Vec<_> = primitives
             .iter()
             .filter(|primitive| primitive.kind == StructuralPrimitiveKind::TransactionRoute)

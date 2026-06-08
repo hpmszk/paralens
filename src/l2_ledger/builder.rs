@@ -332,7 +332,16 @@ fn apply_delta(
 /// (1 in, N out), all outbound edges point back to the single inbound source.
 /// For fan-in (N in, 1 out), the outbound edge uses the nearest inbound source.
 /// For balanced (N:N), edges are paired by execution order.
-pub fn collapse_relay_nodes(tvfg: &mut TVFG, tx_signer: Address, tx_to: Option<Address>) {
+/// Collapse transparent relay nodes. `protect_tx_to` should be `false` when
+/// `tx.to` is infrastructure (a public router/aggregator), so that such a
+/// pass-through `tx.to` (e.g. the Uniswap V2 router in a `swapExactTokensForETH`
+/// sell) can be collapsed and the underlying pool exchange leg can close.
+pub fn collapse_relay_nodes(
+    tvfg: &mut TVFG,
+    tx_signer: Address,
+    tx_to: Option<Address>,
+    protect_tx_to: bool,
+) {
     let protected: BTreeSet<NodeId> = {
         let mut set = BTreeSet::new();
         set.insert(tvfg.mint_source);
@@ -340,9 +349,11 @@ pub fn collapse_relay_nodes(tvfg: &mut TVFG, tx_signer: Address, tx_to: Option<A
         if let Some(id) = tvfg.by_address.get(&tx_signer) {
             set.insert(*id);
         }
-        if let Some(to) = tx_to {
-            if let Some(id) = tvfg.by_address.get(&to) {
-                set.insert(*id);
+        if protect_tx_to {
+            if let Some(to) = tx_to {
+                if let Some(id) = tvfg.by_address.get(&to) {
+                    set.insert(*id);
+                }
             }
         }
         set

@@ -12,7 +12,10 @@ pub use economics::{
     actor_node_for_primitive, economic_sheet_for_route, has_multi_venue_price_convergence,
     non_actor_venues, EconomicLeg, EconomicSheet,
 };
-pub use lib::{build_l3_structure, L3StructuralQuality, L3Structure, L3UnsupportedReason};
+pub use lib::{
+    build_l3_structure, build_l3_structure_with_registry, L3StructuralQuality, L3Structure,
+    L3UnsupportedReason,
+};
 pub use primitives::{
     RefusalReason, ResidualReason, StructuralInvariant, StructuralPrimitive, StructuralPrimitiveId,
     StructuralPrimitiveKind,

@@ -213,6 +213,8 @@ pub fn classify_intent_position_effect(kind: IntentKind) -> (PositionEffect, Pos
         | IntentKind::Arbitrage
         | IntentKind::AtomicArbitrage
         | IntentKind::FlashFundedArbitrage
+        | IntentKind::MevBundle
+        | IntentKind::TreasurySweep
         | IntentKind::ApprovalOnly
         | IntentKind::NftTransfer
         | IntentKind::TransactionReverted => (PositionEffect::NoEffect, PositionKind::Unknown),

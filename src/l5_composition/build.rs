@@ -29,6 +29,9 @@ impl<'a, 'ctx> IntentBuilder<'a, 'ctx> {
         status_override: Option<IntentStatus>,
     ) -> Intent {
         let status = status_override.unwrap_or_else(|| status_from_primary(&primary));
+        let structural_proof = primary
+            .iter()
+            .any(|motif| motif.status == crate::l4_meaning::MotifStatus::StructurallyClosed);
         let primary_motifs = motif_ids(primary.iter().copied());
         let secondary_motifs = motif_ids(secondary.into_iter());
         let actor = resolve_actor(self.ctx, &primary);
@@ -47,6 +50,7 @@ impl<'a, 'ctx> IntentBuilder<'a, 'ctx> {
                 classifier_version: self.ctx.classifier_version,
                 matched_rule: None,
                 rule_version: None,
+                structural_proof,
             },
         }
     }
@@ -66,23 +70,39 @@ impl<'a, 'ctx> IntentBuilder<'a, 'ctx> {
                 classifier_version: self.ctx.classifier_version,
                 matched_rule: None,
                 rule_version: None,
+                structural_proof: false,
             },
         }
     }
 }
 
 pub(crate) fn status_from_primary(primary: &[&Motif]) -> IntentStatus {
+    use crate::l4_meaning::MotifStatus;
+
     if primary
         .iter()
-        .any(|motif| motif.status == crate::l4_meaning::MotifStatus::Refused)
+        .any(|motif| motif.status == MotifStatus::Refused)
     {
         return IntentStatus::Refused;
     }
-    if !primary.is_empty()
-        && primary
-            .iter()
-            .all(|motif| motif.status == crate::l4_meaning::MotifStatus::Proven)
-    {
+    if primary.is_empty() {
+        return IntentStatus::PartiallyProven;
+    }
+    // A `StructurallyClosed` motif is, by definition, closed by structural
+    // invariants (edge closure, ordered execution, lane neutrality, profitable
+    // cycle). That is conclusive proof of the value shape; the only thing a
+    // registry event would add is the protocol *name*, which we record as a
+    // provenance signal (`IntentProvenance::structural_proof`) rather than a
+    // confidence penalty. So treat `Proven` and `StructurallyClosed` primaries
+    // as equally conclusive for status, while `Candidate` (a genuinely
+    // unresolved/non-primary motif) still yields `PartiallyProven`.
+    let all_conclusive = primary.iter().all(|motif| {
+        matches!(
+            motif.status,
+            MotifStatus::Proven | MotifStatus::StructurallyClosed
+        ) && motif.refusal_reasons.is_empty()
+    });
+    if all_conclusive {
         return IntentStatus::Proven;
     }
     IntentStatus::PartiallyProven
@@ -98,19 +118,51 @@ pub(crate) fn confidence_for_status(status: IntentStatus) -> ClaimConfidence {
     }
 }
 
+/// Resolve the economic actor for the projected (transaction-level) intent.
+///
+/// The actor is a *transaction-level* principal, not a per-scope participant, so
+/// it is resolved from the transaction envelope rather than trusting the
+/// per-scope motif actor (which, for MEV/aggregator routes, is frequently a
+/// mid-flow intermediary such as a V4 hook, an LP pool, or an executor contract).
+///
+/// Order of preference:
+/// 1. ERC-4337 UserOperation sender (authoritative when present).
+/// 2. The operating contract (`tx.to` when it is a non-infrastructure contract
+///    that re-dispatches value) — the economic operator for bot/DCA/private
+///    contract transactions.
+/// 3. A primary motif actor that is itself a transaction principal (the signer,
+///    `tx.to`, or a declared beneficiary) — keeps the correct actor for ordinary
+///    user transactions where the user participates directly.
+/// 4. A declared (non-infrastructure) beneficiary, then the authority/signer.
 pub(crate) fn resolve_actor(ctx: &GrammarCtx<'_>, primary: &[&Motif]) -> Option<Address> {
-    root_single_user_operation_sender(ctx)
-        .or_else(|| {
-            primary
-                .iter()
-                .filter_map(|motif| motif.actor.map(|actor| (motif.id, actor)))
-                .min_by_key(|(id, _)| *id)
-                .map(|(_, actor)| actor)
-        })
-        .or_else(|| ctx.attribution.beneficiary_candidates.first().copied())
-        .or(ctx.attribution.authority_subject)
-        .or(ctx.attribution.account_sender)
-        .or(Some(ctx.attribution.tx_signer))
+    if let Some(sender) = root_single_user_operation_sender(ctx) {
+        return Some(sender);
+    }
+
+    let attribution = ctx.attribution;
+    let authority = attribution
+        .authority_subject
+        .unwrap_or(attribution.tx_signer);
+
+    if let Some(operating) = attribution.operating_subject {
+        return Some(operating);
+    }
+
+    let is_principal = |addr: Address| -> bool {
+        addr == authority
+            || Some(addr) == attribution.tx_to
+            || attribution.beneficiary_candidates.contains(&addr)
+    };
+
+    primary
+        .iter()
+        .filter_map(|motif| motif.actor.map(|actor| (motif.id, actor)))
+        .filter(|(_, actor)| is_principal(*actor))
+        .min_by_key(|(id, _)| *id)
+        .map(|(_, actor)| actor)
+        .or_else(|| attribution.beneficiary_candidates.first().copied())
+        .or(attribution.account_sender)
+        .or(Some(authority))
 }
 
 pub(crate) fn root_single_user_operation_sender(ctx: &GrammarCtx<'_>) -> Option<Address> {
