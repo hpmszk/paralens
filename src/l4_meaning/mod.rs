@@ -253,7 +253,14 @@ fn subordinate_instrumental_wraps(motifs: &mut [Motif]) {
             .iter()
             .chain(motif.output_edges.iter())
             .any(|e| exchange_edges.contains(e));
-        if overlaps {
+        // A wrap/unwrap with no value-flow edges is log-only evidence of
+        // ETH<->WETH conversion (e.g. a WETH `Withdrawal` that the TVFG could
+        // not bind to a movement). It carries no independent value flow, so in a
+        // transaction that already contains exchange motifs it is instrumental
+        // plumbing rather than a standalone intent. Subordinate it the same way
+        // as one whose edges overlap an exchange.
+        let edgeless = motif.input_edges.is_empty() && motif.output_edges.is_empty();
+        if overlaps || edgeless {
             motif.mechanism = true;
         }
     }
