@@ -43,7 +43,8 @@ fn empty_registry_resolver() -> RegistryResolverImpl {
 async fn run() -> Result<()> {
     dotenvy::dotenv().ok();
     let args = Args::parse(env::args().skip(1))?;
-    let chainnodes_url = trace_rpc_url_from_env().context("CHAINNODES_API_KEY or TRACE_RPC_URL")?;
+    let chainnodes_url =
+        trace_rpc_url_from_env().context("trace RPC URL required (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY)")?;
     let valuation_rpc_url =
         std::env::var("ETH_RPC_URL").unwrap_or_else(|_| chainnodes_url.clone());
     let hypersync_url = std::env::var("HYPERSYNC_URL")
