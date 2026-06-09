@@ -121,6 +121,7 @@ impl DataStore {
     pub fn load_trace_response_bytes(
         &self,
         tx_hash: alloy_primitives::B256,
+        request: &Value,
     ) -> std::io::Result<Option<Vec<u8>>> {
         if self.refresh_chainnodes {
             return Ok(None);
@@ -135,6 +136,9 @@ impl DataStore {
                 format!("decode trace {}: {err}", path.display()),
             )
         })?;
+        if record.request != *request {
+            return Ok(None);
+        }
         serde_json::to_vec(&record.response)
             .map(Some)
             .map_err(Into::into)
@@ -152,6 +156,7 @@ impl DataStore {
     pub fn load_prestate_response_bytes(
         &self,
         tx_hash: alloy_primitives::B256,
+        request: &Value,
     ) -> std::io::Result<Option<Vec<u8>>> {
         if self.refresh_chainnodes {
             return Ok(None);
@@ -166,6 +171,9 @@ impl DataStore {
                 format!("decode prestate {}: {err}", path.display()),
             )
         })?;
+        if record.request != *request {
+            return Ok(None);
+        }
         serde_json::to_vec(&record.response)
             .map(Some)
             .map_err(Into::into)
