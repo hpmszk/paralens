@@ -1,6 +1,7 @@
 //! Live golden tests for benchmark transactions.
 //!
-//! These tests require a running RPC endpoint (CHAINNODES_API_KEY or TRACE_RPC_URL).
+//! These tests require a running trace RPC endpoint (TRACE_RPC_URL, QUICKNODE_RPC_URL,
+//! or CHAINNODES_API_KEY).
 //! They use cached trace data when available under `.paralens_data/`.
 //!
 //! Run with:
@@ -48,14 +49,14 @@ fn load_ethereum_registry() -> RegistryResolverImpl {
 /// - Multiple exchange motifs captured as primary
 /// - IdentityWrap/Unwrap motifs are subordinated (mechanism=true)
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "requires TRACE_RPC_URL or CHAINNODES_API_KEY; uses cached data when available"]
+#[ignore = "requires trace RPC (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY); uses cached data when available"]
 async fn live_tx_a_mev_rebalance_classifies_as_aggregated_swap() {
     let tx_hash: B256 =
         "0x48f1494c42c04e0f6243970b1dfab3a2b17b9d27ba65682e68e384c11752cf18"
             .parse()
             .unwrap();
 
-    let _url = trace_rpc_url_from_env().expect("TRACE_RPC_URL or CHAINNODES_API_KEY required");
+    let _url = trace_rpc_url_from_env().expect("trace RPC URL required (see .env.example)");
     let provider = ChainnodesProvider::from_env(ChainId::Ethereum).expect("provider");
     let registry = load_ethereum_registry();
 
@@ -89,12 +90,23 @@ async fn live_tx_a_mev_rebalance_classifies_as_aggregated_swap() {
         intent.primary_motifs.len()
     );
 
-    // Actor should be the bot (tx signer), not a V4 hook
+    // Actor should be the MEV bot — the operating contract the EOA dispatched
+    // into — not the EOA signer and not a mid-flow V4 hook. Here the signer
+    // (`tx.from`) triggers a bot contract (`tx.to`) that re-dispatches value, so
+    // the economic actor is the operating subject, distinct from the signer.
     let actor = intent.actor.expect("Tx A should have an actor");
-    let tx_signer = result.evidence.tx.from;
+    let operating_subject = result
+        .l3
+        .attribution
+        .operating_subject
+        .expect("Tx A should resolve an operating subject (the MEV bot contract)");
     assert_eq!(
-        actor, tx_signer,
-        "Tx A actor should be tx signer {tx_signer}, got {actor}"
+        actor, operating_subject,
+        "Tx A actor should be the operating bot {operating_subject}, got {actor}"
+    );
+    assert_ne!(
+        actor, result.evidence.tx.from,
+        "Tx A actor should be the bot contract, not the dispatching EOA signer"
     );
 
     // Check subordination: any IdentityWrap/Unwrap motifs should have mechanism=true
@@ -144,14 +156,14 @@ async fn live_tx_a_mev_rebalance_classifies_as_aggregated_swap() {
 /// - L5: Arbitrage or CyclicArbitrage intent (not NativeUnwrapOnly)
 /// - L6: Positive ETH profit (~0.000238 ETH)
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "requires TRACE_RPC_URL or CHAINNODES_API_KEY; uses cached data when available"]
+#[ignore = "requires trace RPC (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY); uses cached data when available"]
 async fn live_tx_b_v4_cyclic_arb_not_native_unwrap() {
     let tx_hash: B256 =
         "0x88e7c240dd8a794aa8a1877fcffeee84d716ec2a8a46743e4fba2040fa58e623"
             .parse()
             .unwrap();
 
-    let _url = trace_rpc_url_from_env().expect("TRACE_RPC_URL or CHAINNODES_API_KEY required");
+    let _url = trace_rpc_url_from_env().expect("trace RPC URL required (see .env.example)");
     let provider = ChainnodesProvider::from_env(ChainId::Ethereum).expect("provider");
     let registry = load_ethereum_registry();
 
