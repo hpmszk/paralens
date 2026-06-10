@@ -16,8 +16,8 @@ use crate::reconstruction::boundary::{sort_logs_by_index, RawLog, RawTransaction
 use crate::reconstruction::error::ReconstructionError;
 use crate::reconstruction::ingestion::{ChainId, ChainProvider};
 use crate::reconstruction::trace_rpc::{
-    synthesize_raw_traces, trace_rpc_url_from_env, GethTraceClient, NormalizedCallFrame,
-    ProviderId, TraceError, TraceRpc,
+    synthesize_raw_traces, trace_provider_id_for_url, trace_rpc_url_from_env, GethTraceClient,
+    NormalizedCallFrame, ProviderId, TraceError, TraceRpc,
 };
 
 #[derive(Debug, Clone)]
@@ -91,10 +91,14 @@ impl ChainnodesProvider {
         store: Option<Arc<DataStore>>,
     ) -> Result<Self, ReconstructionError> {
         let url = url.into();
-        let provider_id = ProviderId::Chainnodes;
+        let provider_id = trace_provider_id_for_url(&url);
+        let timeout = match &provider_id {
+            ProviderId::QuickNode => Duration::from_secs(150),
+            _ => Duration::from_secs(60),
+        };
         let http = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(10))
-            .timeout(Duration::from_secs(60))
+            .timeout(timeout)
             .build()
             .map_err(TraceError::from)?;
         let trace =
@@ -173,7 +177,13 @@ impl ChainnodesProvider {
             .map_err(TraceError::from)?;
 
         if let Some(store) = &self.store {
-            let _ = store.store_rpc_exchange("chainnodes", method, &params, &body, &bytes);
+            let _ = store.store_rpc_exchange(
+                self.provider_id.store_slug(),
+                method,
+                &params,
+                &body,
+                &bytes,
+            );
         }
 
         let response: RpcResponse<T> = serde_json::from_slice(&bytes).map_err(TraceError::from)?;

@@ -1,4 +1,4 @@
-use crate::reconstruction::trace_rpc::{trace_rpc_url_from_env, ProviderId};
+use crate::reconstruction::trace_rpc::{trace_provider_id_from_env, trace_rpc_url_from_env, ProviderId};
 
 #[derive(Debug, Clone)]
 pub struct PipelineConfig {
@@ -11,10 +11,7 @@ pub struct PipelineConfig {
 impl PipelineConfig {
     pub fn from_env() -> Self {
         let trace_rpc_url = trace_rpc_url_from_env();
-        let trace_provider_id = std::env::var("TRACE_PROVIDER_ID")
-            .ok()
-            .map(|value| ProviderId::from_env_value(&value))
-            .unwrap_or(ProviderId::Chainnodes);
+        let trace_provider_id = trace_provider_id_from_env();
         let attribution_workers = std::env::var("ATTRIBUTION_WORKERS")
             .ok()
             .and_then(|value| value.parse().ok())

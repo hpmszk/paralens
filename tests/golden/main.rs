@@ -20,12 +20,6 @@ fn addr(last: u8) -> Address {
     Address::from(bytes)
 }
 
-fn vitalik() -> Address {
-    "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
-        .parse()
-        .expect("valid vitalik address")
-}
-
 fn motif(id: u32, kind: MotifKind, status: MotifStatus, actor: Option<Address>) -> Motif {
     Motif {
         id,

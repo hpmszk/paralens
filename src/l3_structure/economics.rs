@@ -1,6 +1,6 @@
 //! Structural economic summaries derived from TVFG routes.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use alloy_primitives::{I256, U256};
 
@@ -77,8 +77,10 @@ pub fn economic_sheet_for_route(
     Some(EconomicSheet { legs, venues })
 }
 
-/// True when a transaction route crosses at least two distinct non-actor venues and
-/// exhibits a round-trip or actor-profit convergence signal (not a plain multi-hop swap).
+/// True when a transaction route crosses at least two distinct non-actor venues
+/// and closes as a *profitable round trip*: it returns to the funding asset and
+/// the actor's net delta on that lane is positive. A directional multi-hop swap
+/// or a profitless pass-through round trip is not price-convergence arbitrage.
 #[must_use]
 pub fn has_multi_venue_price_convergence(tvfg: &TVFG, primitive: &StructuralPrimitive) -> bool {
     let Some(sheet) = economic_sheet_for_route(tvfg, primitive) else {
@@ -88,13 +90,12 @@ pub fn has_multi_venue_price_convergence(tvfg: &TVFG, primitive: &StructuralPrim
     if non_actor_venues(&sheet, actor_node).len() < 2 {
         return false;
     }
-    has_price_convergence_signal(tvfg, primitive, &sheet, actor_node)
+    has_price_convergence_signal(tvfg, primitive, actor_node)
 }
 
 fn has_price_convergence_signal(
     tvfg: &TVFG,
     primitive: &StructuralPrimitive,
-    sheet: &EconomicSheet,
     actor_node: Option<NodeId>,
 ) -> bool {
     let Some(first_edge_id) = primitive.ordered_edges.first() else {
@@ -106,12 +107,21 @@ fn has_price_convergence_signal(
     let first_lane = tvfg.edges[*first_edge_id as usize].asset;
     let last_lane = tvfg.edges[*last_edge_id as usize].asset;
 
-    if first_lane == last_lane {
-        return actor_has_profit_on_route_lanes(primitive, actor_node, &[first_lane])
-            || non_actor_venues(sheet, actor_node).len() >= 2;
+    // Price-convergence arbitrage realizes value by returning to the funding
+    // asset: the route must close on the lane it opened. A route that ends in a
+    // different asset than it started is a directional conversion — a (possibly
+    // split or fanned-out) aggregated swap — even when the same lane is touched
+    // at several venues. Treating such routes as convergence misclassifies MEV
+    // inventory rebalances as arbitrage, so only round-trip routes qualify.
+    if first_lane != last_lane {
+        return false;
     }
 
-    same_lane_from_multiple_non_actor_venues(sheet, actor_node)
+    // A same-lane round trip is arbitrage only when the actor comes out ahead on
+    // the funding asset. A profitless round trip across multiple venues is a
+    // pass-through (e.g. a V4 hook routing value back to itself), not a
+    // price-convergence capture, and must not be promoted to arbitrage.
+    actor_has_profit_on_route_lanes(primitive, actor_node, &[first_lane])
 }
 
 fn actor_has_profit_on_route_lanes(
@@ -134,26 +144,3 @@ fn actor_has_profit_on_route_lanes(
     })
 }
 
-fn same_lane_from_multiple_non_actor_venues(
-    sheet: &EconomicSheet,
-    actor_node: Option<NodeId>,
-) -> bool {
-    let mut output_venues: BTreeMap<LaneId, BTreeSet<NodeId>> = BTreeMap::new();
-    let mut input_venues: BTreeMap<LaneId, BTreeSet<NodeId>> = BTreeMap::new();
-    for leg in &sheet.legs {
-        if Some(leg.venue) != actor_node {
-            output_venues
-                .entry(leg.output_lane)
-                .or_default()
-                .insert(leg.venue);
-            input_venues
-                .entry(leg.input_lane)
-                .or_default()
-                .insert(leg.venue);
-        }
-    }
-    output_venues
-        .values()
-        .chain(input_venues.values())
-        .any(|venues| venues.len() >= 2)
-}

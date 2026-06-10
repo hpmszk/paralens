@@ -7,7 +7,10 @@ pub mod normalize;
 pub mod schema;
 pub mod synthesize;
 
-pub use geth::{trace_rpc_url_from_env, GethTraceClient};
+pub use geth::{
+    infer_provider_from_url, trace_provider_id_for_url, trace_provider_id_from_env,
+    trace_rpc_url_from_env, GethTraceClient,
+};
 pub use normalize::{normalize_call_frame, NormalizedCallFrame, NormalizedCallFrameLog};
 pub use schema::{JsonRpcEnvelope, RpcCallFrame, RpcCallFrameLog};
 pub use synthesize::{project_call_tree, synthesize_raw_traces};
@@ -26,9 +29,20 @@ impl ProviderId {
         match value.trim().to_ascii_lowercase().as_str() {
             "chainnodes" => Self::Chainnodes,
             "alchemy" => Self::Alchemy,
-            "quicknode" => Self::QuickNode,
+            "quicknode" | "quiknode" => Self::QuickNode,
             "erigon" => Self::Erigon,
             other => Self::Custom(other.to_string()),
+        }
+    }
+
+    /// Slug used when labeling on-disk RPC/trace cache records.
+    pub fn store_slug(&self) -> &str {
+        match self {
+            Self::Chainnodes => "chainnodes",
+            Self::Alchemy => "alchemy",
+            Self::QuickNode => "quicknode",
+            Self::Erigon => "erigon",
+            Self::Custom(name) => name.as_str(),
         }
     }
 }
@@ -46,7 +60,7 @@ pub enum TraceError {
     #[error("trace RPC unavailable after retries")]
     Timeout,
     #[error(
-        "trace RPC URL not configured: set TRACE_RPC_URL (e.g. https://mainnet.chainnodes.org/<key>) or CHAINNODES_API_KEY. ETH_RPC_URL is not used for debug_traceTransaction."
+        "trace RPC URL not configured: set TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY (see .env.example). ETH_RPC_URL is not used for debug_traceTransaction."
     )]
     MissingUrl,
 }

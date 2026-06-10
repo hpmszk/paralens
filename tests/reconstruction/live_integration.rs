@@ -24,7 +24,7 @@ fn tx_hash_from_env_or_cli() -> B256 {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "requires TRACE_RPC_URL or CHAINNODES_API_KEY; pass hash as trailing arg or LIVE_TX_HASH"]
+#[ignore = "requires trace RPC (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY); pass hash as trailing arg or LIVE_TX_HASH"]
 async fn live_process_transaction_from_env() {
     let hash = tx_hash_from_env_or_cli();
     let provider = ChainnodesProvider::from_env(ChainId::Ethereum).expect("provider");
