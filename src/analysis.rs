@@ -262,6 +262,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
             chain_id,
             reconstruction.block_number,
             &evidence,
+            options.registry,
         )
         .await
         {

@@ -678,6 +678,7 @@ mod net_presentation_tests {
             }),
             price_source_id: "test".into(),
             price_snapshot_id: "test".into(),
+            price_confidence: crate::l6_economic::policy::PriceConfidence::High,
         }
     }
 
