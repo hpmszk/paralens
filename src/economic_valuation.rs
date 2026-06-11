@@ -220,7 +220,11 @@ pub async fn build_usd_price_snapshot(
     }
 
     let rpc = RpcClient::new(rpc_url);
-    let eth_usd = fetch_eth_usd_price(&rpc, block_number).await?;
+    // A failed ETH/USD fetch must not collapse the whole snapshot: stablecoins
+    // ($1 peg) and USDC/USDT-quoted pools can still price without it. Assets
+    // that genuinely require ETH/USD (native ETH, WETH, WETH-quoted pools)
+    // degrade to unpriced individually.
+    let eth_usd = fetch_eth_usd_price(&rpc, block_number).await.ok();
     let block_timestamp = rpc.block_timestamp(block_number).await.unwrap_or(0);
     let mut prices = BTreeMap::new();
 
@@ -245,22 +249,12 @@ pub async fn build_usd_price_snapshot(
 
 #[must_use]
 pub fn net_quote_value(outcome: &TransactionEconomicOutcome) -> Option<FixedPointAmount> {
-    let mut total: Option<FixedPointAmount> = None;
-    for priced in &outcome.priced_deltas {
-        let Some(value) = &priced.quote_value else {
-            continue;
-        };
-        total = Some(match total {
-            None => value.clone(),
-            Some(mut current) => {
-                if current.scale == value.scale {
-                    current.value += value.value;
-                }
-                current
-            }
-        });
-    }
-    total
+    sum_fixed_point_values(
+        outcome
+            .priced_deltas
+            .iter()
+            .filter_map(|priced| priced.quote_value.as_ref()),
+    )
 }
 
 #[must_use]
@@ -486,6 +480,41 @@ pub fn actor_has_unpriced_assets(outcome: &TransactionEconomicOutcome, actor: Ad
     })
 }
 
+/// Rescale a fixed-point integer from one decimal scale to another. Scaling up
+/// is exact; scaling down truncates toward zero. Used to align mismatched
+/// scales before summing so values are never silently dropped.
+fn rescale_value(value: I256, from: u32, to: u32) -> I256 {
+    use std::cmp::Ordering;
+    match to.cmp(&from) {
+        Ordering::Equal => value,
+        Ordering::Greater => {
+            let factor = I256::try_from(pow10_u32(to - from)).expect("scale factor fits in I256");
+            value.saturating_mul(factor)
+        }
+        Ordering::Less => {
+            let factor = I256::try_from(pow10_u32(from - to)).expect("scale factor fits in I256");
+            value / factor
+        }
+    }
+}
+
+/// Add two fixed-point amounts, aligning to the larger scale so amounts with
+/// differing scales are summed correctly instead of being silently discarded.
+pub fn add_fixed_point(acc: FixedPointAmount, value: &FixedPointAmount) -> FixedPointAmount {
+    if acc.scale == value.scale {
+        return FixedPointAmount {
+            value: acc.value + value.value,
+            scale: acc.scale,
+        };
+    }
+    let target = acc.scale.max(value.scale);
+    FixedPointAmount {
+        value: rescale_value(acc.value, acc.scale, target)
+            + rescale_value(value.value, value.scale, target),
+        scale: target,
+    }
+}
+
 fn sum_fixed_point_values<'a>(
     values: impl Iterator<Item = &'a FixedPointAmount>,
 ) -> Option<FixedPointAmount> {
@@ -493,12 +522,7 @@ fn sum_fixed_point_values<'a>(
     for value in values {
         total = Some(match total {
             None => value.clone(),
-            Some(mut current) => {
-                if current.scale == value.scale {
-                    current.value += value.value;
-                }
-                current
-            }
+            Some(current) => add_fixed_point(current, value),
         });
     }
     total
@@ -511,12 +535,7 @@ fn sum_owned_fixed_point_values(
     for value in values {
         total = Some(match total {
             None => value,
-            Some(mut current) => {
-                if current.scale == value.scale {
-                    current.value += value.value;
-                }
-                current
-            }
+            Some(current) => add_fixed_point(current, &value),
         });
     }
     total
@@ -543,6 +562,10 @@ fn quote_value_for_signed_quantity(
 }
 
 fn pow10(decimals: u8) -> U256 {
+    pow10_u32(u32::from(decimals))
+}
+
+fn pow10_u32(decimals: u32) -> U256 {
     let mut value = U256::from(1u8);
     for _ in 0..decimals {
         value = value.saturating_mul(U256::from(10u8));
@@ -568,11 +591,11 @@ async fn price_for_asset(
     block_number: u64,
     block_timestamp: u64,
     asset: &AssetId,
-    eth_usd: I256,
+    eth_usd: Option<I256>,
 ) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
     let quote_asset = usd_quote_lane_id();
     match asset {
-        AssetId::NativeEth => Ok(Some(PinnedPrice {
+        AssetId::NativeEth => Ok(eth_usd.map(|eth_usd| PinnedPrice {
             asset: asset_lane_id(chain_id, asset),
             quote_asset,
             asset_decimals: 18,
@@ -583,17 +606,19 @@ async fn price_for_asset(
             source_id: "chainlink:eth-usd:latestRoundData".into(),
             as_of_block: block_number,
         })),
-        AssetId::Erc20(address) if *address == parse_address(WETH)? => Ok(Some(PinnedPrice {
-            asset: asset_lane_id(chain_id, asset),
-            quote_asset,
-            asset_decimals: 18,
-            price: FixedPointAmount {
-                value: eth_usd,
-                scale: USD_PRICE_SCALE,
-            },
-            source_id: "weth:eth-parity+chainlink:eth-usd".into(),
-            as_of_block: block_number,
-        })),
+        AssetId::Erc20(address) if *address == parse_address(WETH)? => {
+            Ok(eth_usd.map(|eth_usd| PinnedPrice {
+                asset: asset_lane_id(chain_id, asset),
+                quote_asset,
+                asset_decimals: 18,
+                price: FixedPointAmount {
+                    value: eth_usd,
+                    scale: USD_PRICE_SCALE,
+                },
+                source_id: "weth:eth-parity+chainlink:eth-usd".into(),
+                as_of_block: block_number,
+            }))
+        }
         AssetId::Erc20(address) if is_stablecoin(*address)? => Ok(Some(PinnedPrice {
             asset: asset_lane_id(chain_id, asset),
             quote_asset,
@@ -624,7 +649,7 @@ async fn resolve_erc20_price(
     block_number: u64,
     block_timestamp: u64,
     token: Address,
-    eth_usd: I256,
+    eth_usd: Option<I256>,
 ) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
     if !is_safe_token_address(token) {
         return Ok(None);
@@ -688,7 +713,7 @@ async fn try_uniswap_v3_price(
     block_timestamp: u64,
     token: Address,
     token_decimals: u8,
-    eth_usd: I256,
+    eth_usd: Option<I256>,
 ) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
     let Some((pool, quote, fee)) = select_v3_pool(rpc, token, block_number).await? else {
         return Ok(None);
@@ -738,7 +763,7 @@ async fn try_uniswap_v2_price(
     block_number: u64,
     token: Address,
     token_decimals: u8,
-    eth_usd: I256,
+    eth_usd: Option<I256>,
 ) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
     for quote in quote_tokens()? {
         if quote == token {
@@ -899,12 +924,14 @@ async fn get_v2_reserves(
     ))
 }
 
-fn quote_usd_f64(quote: Address, eth_usd: I256) -> Result<f64, ValuationSnapshotError> {
+fn quote_usd_f64(quote: Address, eth_usd: Option<I256>) -> Result<f64, ValuationSnapshotError> {
     if is_stablecoin(quote)? {
         return Ok(1.0);
     }
     if quote == parse_address(WETH)? {
-        return Ok(i256_scaled_to_f64(eth_usd, USD_PRICE_SCALE));
+        // WETH-quoted pools are unpriceable when the ETH/USD feed is unavailable.
+        // 0.0 makes the pool fail the liquidity gate and degrade to unpriced.
+        return Ok(eth_usd.map_or(0.0, |value| i256_scaled_to_f64(value, USD_PRICE_SCALE)));
     }
     Ok(0.0)
 }
@@ -1152,5 +1179,63 @@ fn asset_sort_key(asset: &AssetId) -> Vec<u8> {
             key.extend_from_slice(&token_id.to_be_bytes::<32>());
             key
         }
+    }
+}
+
+#[cfg(test)]
+mod valuation_math_tests {
+    use super::*;
+
+    fn fp(value: i64, scale: u32) -> FixedPointAmount {
+        FixedPointAmount {
+            value: I256::try_from(value).unwrap(),
+            scale,
+        }
+    }
+
+    #[test]
+    fn rescale_up_is_exact() {
+        // 1.23 at scale 2 (value 123) becomes 1.23000000 at scale 8 (value 123_000_000).
+        let scaled = rescale_value(I256::try_from(123).unwrap(), 2, 8);
+        assert_eq!(scaled, I256::try_from(123_000_000i64).unwrap());
+    }
+
+    #[test]
+    fn rescale_down_truncates_toward_zero() {
+        // 0.01234567 at scale 8 truncates to 0.01 at scale 2 (value 1).
+        let scaled = rescale_value(I256::try_from(1_234_567i64).unwrap(), 8, 2);
+        assert_eq!(scaled, I256::try_from(1i64).unwrap());
+    }
+
+    #[test]
+    fn add_fixed_point_same_scale_adds_directly() {
+        let sum = add_fixed_point(fp(100, 8), &fp(50, 8));
+        assert_eq!(sum, fp(150, 8));
+    }
+
+    #[test]
+    fn add_fixed_point_aligns_mismatched_scales_instead_of_dropping() {
+        // Regression: previously a scale mismatch silently dropped the addend.
+        // $1.00 at scale 2 (value 100) + $2.00 at scale 8 (value 200_000_000)
+        // must equal $3.00 at scale 8, not be discarded.
+        let sum = add_fixed_point(fp(100, 2), &fp(200_000_000, 8));
+        assert_eq!(sum.scale, 8);
+        assert_eq!(sum.value, I256::try_from(300_000_000i64).unwrap());
+    }
+
+    #[test]
+    fn sum_fixed_point_values_handles_mixed_scales() {
+        let values = vec![fp(100, 2), fp(50_000_000, 8), fp(1, 0)];
+        let total = sum_fixed_point_values(values.iter()).unwrap();
+        // 1.00 + 0.50 + 1.00 = 2.50 at scale 8.
+        assert_eq!(total.scale, 8);
+        assert_eq!(total.value, I256::try_from(250_000_000i64).unwrap());
+    }
+
+    #[test]
+    fn add_fixed_point_supports_negative_addend_for_gas_subtraction() {
+        // net_after_gas subtracts cost via a negated addend.
+        let net = add_fixed_point(fp(500_000_000, 8), &fp(-30_000_000, 8));
+        assert_eq!(net, fp(470_000_000, 8));
     }
 }
