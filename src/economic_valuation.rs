@@ -4,7 +4,7 @@
 //! does not perform. The fetched prices are converted into a pinned snapshot and
 //! then passed into L6 as deterministic input.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::str::FromStr;
 
 use alloy_primitives::{Address, B256, I256, U256};
@@ -184,6 +184,29 @@ impl RpcClient {
 #[must_use]
 pub fn usd_quote_lane_id() -> LaneId {
     B256::from(USD_QUOTE_LANE)
+}
+
+/// Resolve `block_number -> unix_timestamp` for a set of blocks via
+/// `eth_getBlockByNumber`. Used by the wallet report to attach a human-readable
+/// date to each transaction without threading timestamps through the engine.
+///
+/// Blocks that fail to resolve are simply omitted from the returned map; callers
+/// treat a missing entry as "date unavailable".
+#[must_use]
+pub async fn fetch_block_timestamps(
+    rpc_url: &str,
+    blocks: impl IntoIterator<Item = u64>,
+) -> BTreeMap<u64, u64> {
+    let rpc = RpcClient::new(rpc_url);
+    let mut unique: BTreeSet<u64> = BTreeSet::new();
+    unique.extend(blocks);
+    let mut out = BTreeMap::new();
+    for block in unique {
+        if let Ok(ts) = rpc.block_timestamp(block).await {
+            out.insert(block, ts);
+        }
+    }
+    out
 }
 
 pub async fn build_usd_price_snapshot(
