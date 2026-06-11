@@ -101,7 +101,9 @@ impl Default for EconomicPolicy {
     fn default() -> Self {
         Self {
             price_policy: PricePolicy::TokenDeltaOnly,
-            gas_attribution: GasAttribution::ReportOnly,
+            // Charge gas to the signer who paid it; net-after-gas only subtracts
+            // it from the actor when the actor IS the signer.
+            gas_attribution: GasAttribution::TxSigner,
             fee_policy: FeePolicy::ReportSeparately,
             require_balance_diff_for_fot_or_rebasing: true,
         }
