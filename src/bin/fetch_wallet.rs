@@ -20,8 +20,9 @@ mod classify_tui;
 
 use std::collections::BTreeMap;
 use std::io::{self, IsTerminal, Write};
+use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use alloy_primitives::B256;
 use anyhow::Context;
@@ -35,8 +36,10 @@ use paralens::datastore::{
     dedupe_wallet_transactions, wallet_txs_from_stored_chunk, DataStore, HyperSyncWalletManifest,
     StoredHyperSyncChunk, DEFAULT_DATA_DIR, SCHEMA_VERSION,
 };
+use paralens::economic_valuation::fetch_block_timestamps;
 use paralens::l5_composition::IntentKind;
 use paralens::presentation::economic::{DisplayMoney, WalletClassifyRowV2};
+use paralens::presentation::report::{unix_to_ymd, write_report, ReportMeta};
 use paralens::reconstruction::ingestion::{ChainId, ChainProvider, ChainnodesProvider};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl};
@@ -46,11 +49,35 @@ use paralens::wallet_query::{
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
-const DEFAULT_LIMIT: usize = 1000;
+const DEFAULT_LIMIT: usize =1000;
 
-fn progress(message: impl AsRef<str>) {
+pub(crate) fn progress(message: impl AsRef<str>) {
     eprintln!("fetch_wallet: {}", message.as_ref());
     let _ = io::stderr().flush();
+}
+
+pub(crate) fn progress_phase(message: impl AsRef<str>) {
+    eprintln!();
+    eprintln!("fetch_wallet: === {} ===", message.as_ref());
+    let _ = io::stderr().flush();
+}
+
+pub(crate) fn progress_step(message: impl AsRef<str>) {
+    eprintln!("fetch_wallet:   {}", message.as_ref());
+    let _ = io::stderr().flush();
+}
+
+pub(crate) fn short_hash(hash: &str) -> String {
+    let hash = hash.strip_prefix("0x").unwrap_or(hash);
+    if hash.len() <= 14 {
+        hash.to_string()
+    } else {
+        format!("{}…{}", &hash[..8], &hash[hash.len() - 4..])
+    }
+}
+
+pub(crate) fn verbose_stage(stage: &'static str) {
+    progress_step(stage);
 }
 
 struct Cli {
@@ -61,6 +88,10 @@ struct Cli {
     refresh_wallet: bool,
     refresh_txns: bool,
     resume_classify: bool,
+    verbose: bool,
+    /// When set, skip the TUI and write `wallet_report.csv` + `wallet_report.html`
+    /// into this directory.
+    report_dir: Option<PathBuf>,
 }
 
 fn print_usage() {
@@ -84,9 +115,15 @@ Options:
   --refresh              Re-fetch wallet tx list from HyperSync
   --refresh-txns         Re-fetch transaction details from Chainnodes
   --resume-classify      Resume a saved classification checkpoint
+  --verbose, -v          Live stderr progress: pipeline phase banners, per-tx lines,
+                         and L0–L6 substeps during classification
+  --report <dir>         Write wallet_report.csv + wallet_report.html to <dir>
+                         (headless; no TUI). The customer-facing artifact.
 
 Wallet list uses a lightweight HyperSync stream (newest-first) with per-chunk progress.
 Classification uses a live Ratatui TUI (newest first): a copy all, c copy hash, p pause, s save & stop, q quit.
+With --report, classification runs headless and emits the CSV + HTML report instead of the TUI.
+Use --verbose with --report to see each transaction and pipeline stage on stderr.
 
 Environment: ENVIO_API_TOKEN, HYPERSYNC_URL, Chainnodes RPC env, PARALENS_DATA_DIR
 "
@@ -106,6 +143,8 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
     let mut refresh_wallet = false;
     let mut refresh_txns = false;
     let mut resume_classify = false;
+    let mut verbose = false;
+    let mut report_dir: Option<PathBuf> = None;
     let mut positionals: Vec<String> = Vec::new();
 
     let mut i = 0usize;
@@ -121,6 +160,10 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
             }
             "--resume-classify" => {
                 resume_classify = true;
+                i += 1;
+            }
+            "--verbose" | "-v" => {
+                verbose = true;
                 i += 1;
             }
             "--from-block" => {
@@ -142,6 +185,13 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
                     .get(i + 1)
                     .ok_or_else(|| anyhow::anyhow!("--limit requires a number"))?;
                 limit = v.parse().context("--limit")?;
+                i += 2;
+            }
+            "--report" => {
+                let v = args
+                    .get(i + 1)
+                    .ok_or_else(|| anyhow::anyhow!("--report requires an output directory"))?;
+                report_dir = Some(PathBuf::from(v));
                 i += 2;
             }
             "--address" | "--wallet" => {
@@ -183,6 +233,8 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
         refresh_wallet,
         refresh_txns,
         resume_classify,
+        verbose,
+        report_dir,
     }))
 }
 
@@ -411,8 +463,9 @@ pub(crate) async fn classify_transaction<P: ChainProvider>(
     rpc_url: &str,
     tx_hash: B256,
     chain_id: ChainId,
+    on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)>,
 ) -> ClassifyOutcome {
-    match classify_transaction_inner(provider, registry, rpc_url, tx_hash, chain_id).await {
+    match classify_transaction_inner(provider, registry, rpc_url, tx_hash, chain_id, on_stage).await {
         Ok(outcome) => outcome,
         Err(err) => ClassifyOutcome {
             row: error_row(tx_hash, err),
@@ -427,6 +480,7 @@ async fn classify_transaction_inner<P: ChainProvider>(
     rpc_url: &str,
     tx_hash: B256,
     chain_id: ChainId,
+    on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)>,
 ) -> anyhow::Result<ClassifyOutcome> {
     let analysis = analyze_transaction(
         provider,
@@ -437,6 +491,7 @@ async fn classify_transaction_inner<P: ChainProvider>(
             classifier_version: 1,
             price_rpc_url: Some(rpc_url),
             balance_diff: None,
+            on_stage,
         },
     )
     .await?;
@@ -450,18 +505,99 @@ async fn classify_transaction_inner<P: ChainProvider>(
     })
 }
 
+/// Classify every transaction headlessly, returning the raw product rows (no
+/// TUI, no `ClassifyRow` display conversion). Used by `--report`.
+async fn classify_rows_headless<P: ChainProvider>(
+    to_classify: &[WalletTxRef],
+    provider: &P,
+    registry: &RegistryResolverImpl,
+    rpc_url: &str,
+    chain_id: ChainId,
+    verbose: bool,
+) -> anyhow::Result<Vec<WalletClassifyRowV2>> {
+    let mut rows = Vec::with_capacity(to_classify.len());
+    let total = to_classify.len();
+    progress_phase(format!("classify transactions (0/{total})"));
+
+    for (index, tx) in to_classify.iter().enumerate() {
+        let tx_hash: B256 = tx
+            .hash
+            .parse()
+            .with_context(|| format!("invalid tx hash {}", tx.hash))?;
+        let n = index + 1;
+        let hash_label = short_hash(&tx.hash);
+
+        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> = if verbose {
+            Some(&verbose_stage)
+        } else {
+            None
+        };
+
+        if verbose {
+            progress_step(format!(
+                "[{n}/{total}] {hash_label} block={}",
+                tx.block_number
+            ));
+        }
+
+        let started = Instant::now();
+        let outcome =
+            classify_transaction(provider, registry, rpc_url, tx_hash, chain_id, on_stage)
+                .await;
+        let elapsed_ms = started.elapsed().as_millis();
+        let intent_label = outcome.row.intent_label.clone();
+        let status = if outcome.unclassified {
+            "unclassified"
+        } else {
+            "ok"
+        };
+        progress(format!(
+            "[{n}/{total}] {hash_label} block={} intent={intent_label} status={status} {elapsed_ms}ms",
+            tx.block_number
+        ));
+        rows.push(outcome.row);
+    }
+
+    progress(format!("classification finished ({total}/{total})"));
+    Ok(rows)
+}
+
+/// Resolve block timestamps for the rows and fill `block_timestamp` + `date`.
+async fn attach_dates(rows: &mut [WalletClassifyRowV2], rpc_url: &str) {
+    let blocks: Vec<u64> = rows
+        .iter()
+        .map(|row| row.block_number)
+        .filter(|block| *block != 0)
+        .collect();
+    let timestamps = fetch_block_timestamps(rpc_url, blocks).await;
+    for row in rows.iter_mut() {
+        if let Some(ts) = timestamps.get(&row.block_number) {
+            row.block_timestamp = *ts;
+            row.date = unix_to_ymd(*ts);
+        }
+    }
+}
+
 fn error_row(tx_hash: B256, err: anyhow::Error) -> WalletClassifyRowV2 {
     let unavailable = DisplayMoney::unavailable("classification error");
+    let hash = format!("{tx_hash:#x}");
+    let etherscan_url = format!("https://etherscan.io/tx/{hash}");
     WalletClassifyRowV2 {
         schema_version: WalletClassifyRowV2::SCHEMA_VERSION,
-        hash: format!("{tx_hash:#x}"),
         intent: format!("error: {err:#}"),
+        intent_label: "Error".to_string(),
         intent_status: "Error".to_string(),
         intent_confidence: "Low".to_string(),
         signer: "—".to_string(),
         actor: "—".to_string(),
         block_number: 0,
+        block_timestamp: 0,
+        date: String::new(),
         reverted: false,
+        token_in: String::new(),
+        token_out: String::new(),
+        etherscan_url,
+        hash,
         fee_usd: unavailable.clone(),
         received_usd: unavailable.clone(),
         net_tx_usd: unavailable,
@@ -546,7 +682,7 @@ async fn main() -> anyhow::Result<()> {
         return Ok(());
     };
     progress(format!(
-        "start wallet={} from_block={} to_block_excl={} limit={} refresh_wallet={} refresh_txns={}",
+        "start wallet={} from_block={} to_block_excl={} limit={} refresh_wallet={} refresh_txns={} verbose={}",
         cli.address,
         cli.from_block,
         cli.to_block_excl
@@ -554,7 +690,8 @@ async fn main() -> anyhow::Result<()> {
             .unwrap_or_else(|| "tip".to_string()),
         cli.limit,
         cli.refresh_wallet,
-        cli.refresh_txns
+        cli.refresh_txns,
+        cli.verbose
     ));
 
     let chain_id = ChainId::Ethereum;
@@ -577,6 +714,7 @@ async fn main() -> anyhow::Result<()> {
         store.root().display()
     ));
 
+    progress_phase("wallet index (HyperSync)");
     let transactions = fetch_wallet_transactions(
         store.clone(),
         &cli.address,
@@ -585,19 +723,20 @@ async fn main() -> anyhow::Result<()> {
         cli.limit,
     )
     .await?;
-    eprintln!(
-        "fetch_wallet: wallet index ready ({} txs, persisted under {})",
+    progress(format!(
+        "wallet index ready: {} txs persisted under {}",
         transactions.len(),
         store.root().display()
-    );
+    ));
 
     let to_classify = take_recent(transactions, cli.limit);
-    eprintln!(
-        "fetch_wallet: classifying {} most recent transactions (limit {})",
+    progress(format!(
+        "selected {} most recent transactions (limit {})",
         to_classify.len(),
         cli.limit
-    );
+    ));
 
+    progress_phase("setup (provider + registry)");
     progress("initializing Chainnodes provider (RPC/trace reads use datastore)");
     let provider = ChainnodesProvider::from_env_with_store(chain_id, Some(store))
         .map_err(|e| anyhow::anyhow!("Chainnodes provider: {e}"))?;
@@ -611,6 +750,47 @@ async fn main() -> anyhow::Result<()> {
         registry.snapshot().selectors.len()
     ));
 
+    if let Some(report_dir) = &cli.report_dir {
+        progress_phase(format!(
+            "report mode ({} txs → {})",
+            to_classify.len(),
+            report_dir.display()
+        ));
+        let mut rows = classify_rows_headless(
+            &to_classify,
+            &provider,
+            &registry,
+            &valuation_rpc_url,
+            chain_id,
+            cli.verbose,
+        )
+        .await?;
+        progress_phase("block dates");
+        progress("resolving block timestamps via RPC");
+        attach_dates(&mut rows, &valuation_rpc_url).await;
+
+        progress_phase("write report");
+        let generated = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| unix_to_ymd(d.as_secs()))
+            .unwrap_or_default();
+        let meta = ReportMeta {
+            wallet: cli.address.clone(),
+            chain: "Ethereum Mainnet".to_string(),
+            generated,
+        };
+        let (csv_path, html_path) = write_report(report_dir, &meta, &rows)
+            .context("write wallet report")?;
+        eprintln!(
+            "fetch_wallet: report written\n  CSV:  {}\n  HTML: {}\n  {} txs, {} flagged for review",
+            csv_path.display(),
+            html_path.display(),
+            rows.len(),
+            paralens::presentation::report::review_queue(&rows).len(),
+        );
+        return Ok(());
+    }
+
     let result = run_classification(
         &cli.address,
         &to_classify,
@@ -619,6 +799,7 @@ async fn main() -> anyhow::Result<()> {
         &valuation_rpc_url,
         chain_id,
         cli.resume_classify,
+        cli.verbose,
     )
     .await?;
 
