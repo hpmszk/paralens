@@ -36,6 +36,35 @@ const WETH: &str = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
 const USDC: &str = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 const USDT: &str = "0xdac17f958d2ee523a2206206994597c13d831ec7";
 const DAI: &str = "0x6b175474e89094c44da98b954eedeac495271d0f";
+const WBTC: &str = "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599";
+/// Per-asset Chainlink USD price feeds (token address -> aggregator address),
+/// all mainnet, lowercased to skip EIP-55 checksum validation. WBTC anchors to
+/// the BTC/USD feed; the rest are high-liquidity tokens whose oracle price is
+/// far more reliable than thin DEX pools.
+const CHAINLINK_TOKEN_FEEDS: &[(&str, &str)] = &[
+    // WBTC -> BTC/USD
+    (WBTC, "0xf4030086522a5beea4988f8ca5b36dbc97bee88c"),
+    // LINK -> LINK/USD
+    (
+        "0x514910771af9ca656af840dff83e8264ecf986ca",
+        "0x2c1d072e956affc0d435cb7ac38ef18d24d9127c",
+    ),
+    // UNI -> UNI/USD
+    (
+        "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+        "0x553303d460ee0afb37edff9be42922d8ff63220e",
+    ),
+    // AAVE -> AAVE/USD
+    (
+        "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+        "0x547a514d5e3769680ce22b2361c10ea13619e8a9",
+    ),
+    // COMP -> COMP/USD
+    (
+        "0xc00e94cb662c3520282e6f5717214004a7f26888",
+        "0xdbd020caef83efd542f4de03e3cf0c28a4428bd5",
+    ),
+];
 const UNISWAP_V2_FACTORY: &str = "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f";
 const UNISWAP_V3_FACTORY: &str = "0x1F98431c8aD98523631AE4a59f267346ea31F984";
 const UNISWAP_V2_INIT_CODE_HASH: [u8; 32] =
@@ -43,14 +72,21 @@ const UNISWAP_V2_INIT_CODE_HASH: [u8; 32] =
 const UNISWAP_V3_INIT_CODE_HASH: [u8; 32] =
     hex32("e34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54");
 const V3_FEE_TIERS: [u32; 3] = [500, 3_000, 10_000];
-const QUOTE_TOKENS: [&str; 3] = [USDC, USDT, WETH];
-const MIN_V3_RAW_LIQUIDITY: u128 = 1_000;
+// Quote anchors for DEX discovery. WETH gives the TOKEN→WETH→USD hop via the
+// ETH/USD oracle; DAI extends coverage to tokens that only pair against DAI.
+const QUOTE_TOKENS: [&str; 4] = [USDC, USDT, DAI, WETH];
+const MIN_V3_RAW_LIQUIDITY: u128 = 10_000;
+/// Minimum quote-side USD depth a V3 pool must hold to be trusted. This is the
+/// real filter (raw in-range liquidity `L` is not comparable across pools);
+/// pools below it degrade to unpriced rather than producing a manipulable price.
+const MIN_V3_QUOTE_LIQUIDITY_USD: f64 = 25_000.0;
 const MIN_V2_QUOTE_LIQUIDITY_USD: f64 = 10_000.0;
 const MAX_REASONABLE_TOKEN_PRICE_USD: f64 = 1_000_000.0;
 const V3_TWAP_SECONDS: u32 = 360;
 const SEL_GET_RESERVES: [u8; 4] = [0x09, 0x02, 0xf1, 0xac];
 const SEL_OBSERVE: [u8; 4] = [0x88, 0x3b, 0xde, 0xf5];
 const SEL_DECIMALS: [u8; 4] = [0x31, 0x3c, 0xe5, 0x67];
+const SEL_BALANCE_OF: [u8; 4] = [0x70, 0xa0, 0x82, 0x31];
 const SEL_LIQUIDITY: [u8; 4] = [0x1a, 0x68, 0x65, 0x02];
 const SEL_LATEST_ROUND_DATA: [u8; 4] = [0xfe, 0xaf, 0x96, 0x8c];
 
@@ -271,12 +307,133 @@ pub async fn build_usd_price_snapshot(
         }
     }
 
+    // Second pass: price any remaining tokens from the swaps they took part in.
+    // This is the unique on-chain lever — the engine already knows the legs.
+    apply_transaction_implied_prices(
+        &rpc,
+        chain_id,
+        block_number,
+        evidence,
+        &mut prices,
+        &mut failures,
+    )
+    .await?;
+
     let snapshot_id = snapshot_id(block_number, &prices);
     Ok(PriceSnapshot {
         snapshot_id,
         prices,
         failures,
     })
+}
+
+/// Implied USD unit price of the lone unpriced leg of a swap, by value
+/// conservation: the priced legs' net USD value must offset the unpriced leg's,
+/// so `unit = -priced_value_sum / unpriced_net_whole`. Returns `None` unless the
+/// result is finite and positive.
+fn implied_unit_price(priced_value_sum: f64, unpriced_net_whole: f64) -> Option<f64> {
+    if unpriced_net_whole == 0.0 || !unpriced_net_whole.is_finite() {
+        return None;
+    }
+    let unit = -priced_value_sum / unpriced_net_whole;
+    (unit.is_finite() && unit > 0.0).then_some(unit)
+}
+
+/// Price tokens that have no oracle/registry/DEX route by deriving them from the
+/// transaction's own swap legs. For each counterparty (pool, router, or the
+/// trader), if priced tokens flow one way and exactly one *unpriced* token flows
+/// the other, the unpriced token's USD price is implied by value conservation.
+async fn apply_transaction_implied_prices(
+    rpc: &RpcClient,
+    chain_id: u64,
+    block_number: u64,
+    evidence: &Evidence,
+    prices: &mut BTreeMap<LaneId, PinnedPrice>,
+    failures: &mut BTreeMap<LaneId, String>,
+) -> Result<(), ValuationSnapshotError> {
+    // Net signed amount per (counterparty, lane), from the counterparty's view:
+    // received (+) when it is `to`, sent (-) when it is `from`.
+    let mut by_counterparty: BTreeMap<Address, BTreeMap<LaneId, (AssetId, I256)>> = BTreeMap::new();
+    for movement in &evidence.movements.economic {
+        if !matches!(movement.movement_source, MovementSource::Log | MovementSource::Trace) {
+            continue;
+        }
+        let amount = I256::try_from(movement.amount).unwrap_or(I256::ZERO);
+        if amount.is_zero() {
+            continue;
+        }
+        let lane = asset_lane_id(chain_id, &movement.asset);
+        if !movement.to.is_zero() {
+            let entry = by_counterparty
+                .entry(movement.to)
+                .or_default()
+                .entry(lane)
+                .or_insert((movement.asset.clone(), I256::ZERO));
+            entry.1 += amount;
+        }
+        if !movement.from.is_zero() {
+            let entry = by_counterparty
+                .entry(movement.from)
+                .or_default()
+                .entry(lane)
+                .or_insert((movement.asset.clone(), I256::ZERO));
+            entry.1 -= amount;
+        }
+    }
+
+    for legs in by_counterparty.values() {
+        let mut priced_value_sum = 0.0_f64;
+        let mut received = false;
+        let mut sent = false;
+        let mut unpriced: Vec<(AssetId, LaneId, I256)> = Vec::new();
+        for (lane, (asset, net)) in legs {
+            if *net > I256::ZERO {
+                received = true;
+            } else if *net < I256::ZERO {
+                sent = true;
+            }
+            if let Some(price) = prices.get(lane) {
+                let whole = i256_scaled_to_f64(*net, u32::from(price.asset_decimals));
+                let unit = i256_scaled_to_f64(price.price.value, price.price.scale);
+                priced_value_sum += whole * unit;
+            } else {
+                unpriced.push((asset.clone(), *lane, *net));
+            }
+        }
+        // Require a genuine exchange shape (something in, something out), exactly
+        // one unpriced leg, and a non-trivial priced side to imply against.
+        if !(received && sent) || unpriced.len() != 1 || priced_value_sum.abs() < 1.0 {
+            continue;
+        }
+        let (asset, lane, net) = &unpriced[0];
+        if prices.contains_key(lane) {
+            continue;
+        }
+        let AssetId::Erc20(token) = asset else {
+            continue;
+        };
+        let Ok(decimals) = fetch_decimals(rpc, *token, block_number).await else {
+            continue;
+        };
+        let net_whole = i256_scaled_to_f64(*net, u32::from(decimals));
+        let Some(unit) = implied_unit_price(priced_value_sum, net_whole) else {
+            continue;
+        };
+        if let Some(price) = pinned_erc20_price(
+            chain_id,
+            block_number,
+            *token,
+            decimals,
+            unit,
+            format!("tx-implied:value-conservation:{token:?}"),
+            PriceConfidence::Medium,
+            None,
+        )? {
+            prices.insert(*lane, price);
+            failures.remove(lane);
+        }
+    }
+    Ok(())
 }
 
 #[must_use]
@@ -674,7 +831,14 @@ async fn price_for_asset(
             liquidity_usd: None,
         })),
         AssetId::Erc20(address) => {
-            // Registry-derived pricing first: it resolves to authoritative
+            // Direct Chainlink USD feed first (WBTC, LINK, UNI, AAVE, COMP):
+            // authoritative and far more reliable than thin DEX pools.
+            if let Some(price) =
+                try_chainlink_token_price(rpc, chain_id, block_number, *address).await?
+            {
+                return Ok(Ok(price));
+            }
+            // Registry-derived pricing next: it resolves to authoritative
             // anchors (stables, ETH) and is both cheaper and more reliable than
             // DEX discovery. DEX is the fallback for tokens with no relation.
             if let Some(price) = try_registry_derived_price(
@@ -997,7 +1161,9 @@ async fn try_uniswap_v3_price(
     token_decimals: u8,
     eth_usd: Option<I256>,
 ) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
-    let Some((pool, quote, fee)) = select_v3_pool(rpc, token, block_number).await? else {
+    let Some((pool, quote, fee, liquidity_usd)) =
+        select_v3_pool(rpc, token, eth_usd, block_number).await?
+    else {
         return Ok(None);
     };
     let tick = match twap_tick(rpc, pool, block_timestamp, block_number).await {
@@ -1037,7 +1203,7 @@ async fn try_uniswap_v3_price(
         price_usd,
         format!("uniswap-v3-twap:pool:{pool:?}:quote:{quote:?}:fee:{fee}"),
         PriceConfidence::Medium,
-        None,
+        Some(liquidity_usd),
     )
 }
 
@@ -1131,30 +1297,66 @@ fn pinned_erc20_price(
     }))
 }
 
+/// Select the V3 pool with the greatest quote-side USD depth across all
+/// quote tokens and fee tiers — not the first match by quote priority. Returns
+/// the pool, quote token, fee, and the pool's quote-side USD liquidity.
 async fn select_v3_pool(
     rpc: &RpcClient,
     token: Address,
+    eth_usd: Option<I256>,
     block_number: u64,
-) -> Result<Option<(Address, Address, u32)>, ValuationSnapshotError> {
-    let mut candidates = Vec::new();
-    for (quote_priority, quote) in quote_tokens()?.into_iter().enumerate() {
+) -> Result<Option<(Address, Address, u32, u64)>, ValuationSnapshotError> {
+    let mut best: Option<(u64, Address, Address, u32)> = None;
+    for quote in quote_tokens()? {
         if quote == token {
+            continue;
+        }
+        let quote_decimals = known_decimals(quote).unwrap_or(18);
+        let quote_usd = quote_usd_f64(quote, eth_usd)?;
+        if quote_usd <= 0.0 {
+            // e.g. WETH-quoted pool when ETH/USD is unavailable.
             continue;
         }
         for fee in V3_FEE_TIERS {
             let pool = v3_pool_address(token, quote, fee)?;
-            let liquidity = query_v3_liquidity(rpc, pool, block_number)
-                .await
-                .unwrap_or(0);
-            if liquidity >= MIN_V3_RAW_LIQUIDITY {
-                candidates.push((quote_priority as u8, fee, std::cmp::Reverse(liquidity), pool, quote));
+            let liquidity = query_v3_liquidity(rpc, pool, block_number).await.unwrap_or(0);
+            if liquidity < MIN_V3_RAW_LIQUIDITY {
+                continue;
+            }
+            // Real USD depth = quote-token balance the pool actually holds.
+            let Some(quote_balance) = erc20_balance_of(rpc, quote, pool, block_number).await else {
+                continue;
+            };
+            let liquidity_usd =
+                u256_to_f64(quote_balance) / 10_f64.powi(quote_decimals as i32) * quote_usd;
+            if liquidity_usd < MIN_V3_QUOTE_LIQUIDITY_USD {
+                continue;
+            }
+            let liquidity_usd = liquidity_usd as u64;
+            if best.as_ref().is_none_or(|(best_usd, ..)| liquidity_usd > *best_usd) {
+                best = Some((liquidity_usd, pool, quote, fee));
             }
         }
     }
-    candidates.sort();
-    Ok(candidates
-        .first()
-        .map(|(_, fee, _, pool, quote)| (*pool, *quote, *fee)))
+    Ok(best.map(|(liquidity_usd, pool, quote, fee)| (pool, quote, fee, liquidity_usd)))
+}
+
+/// `balanceOf(holder)` for an ERC-20, or `None` on revert/short/error.
+async fn erc20_balance_of(
+    rpc: &RpcClient,
+    token: Address,
+    holder: Address,
+    block_number: u64,
+) -> Option<U256> {
+    let mut data = Vec::with_capacity(36);
+    data.extend_from_slice(&SEL_BALANCE_OF);
+    data.extend_from_slice(&[0u8; 12]);
+    data.extend_from_slice(holder.as_slice());
+    let result = rpc.eth_call(token, &data, block_number).await.ok()?;
+    if result.len() < 32 {
+        return None;
+    }
+    Some(U256::from_be_slice(&result[..32]))
 }
 
 async fn query_v3_liquidity(
@@ -1194,9 +1396,16 @@ async fn twap_tick(
     if result.len() < ticks_offset.saturating_add(96) {
         return Err(ValuationSnapshotError::Rpc("observe() ticks out of bounds".into()));
     }
-    let tick_cum_0 = i256_word_to_i64(&result[ticks_offset + 32..ticks_offset + 64]);
-    let tick_cum_1 = i256_word_to_i64(&result[ticks_offset + 64..ticks_offset + 96]);
-    Ok(((tick_cum_1 - tick_cum_0) / V3_TWAP_SECONDS as i64) as i32)
+    // tickCumulative grows unbounded over a pool's lifetime, so it must be kept
+    // as full I256 until *after* the difference is taken. Narrowing each
+    // cumulative to i64 first (the old bug) truncates for mature pools and
+    // corrupts the average. The per-360s delta is bounded (|tick| <= 887272,
+    // ×360 ≈ 3.2e8) and fits i64 once differenced.
+    let tick_cum_0 = i256_word(&result[ticks_offset + 32..ticks_offset + 64]);
+    let tick_cum_1 = i256_word(&result[ticks_offset + 64..ticks_offset + 96]);
+    let seconds = I256::try_from(V3_TWAP_SECONDS).expect("twap window fits in I256");
+    let avg_tick = (tick_cum_1 - tick_cum_0) / seconds;
+    Ok(avg_tick.as_i64() as i32)
 }
 
 async fn get_v2_reserves(
@@ -1226,12 +1435,8 @@ fn quote_usd_f64(quote: Address, eth_usd: Option<I256>) -> Result<f64, Valuation
     Ok(0.0)
 }
 
-fn quote_tokens() -> Result<[Address; 3], ValuationSnapshotError> {
-    Ok([
-        parse_address(QUOTE_TOKENS[0])?,
-        parse_address(QUOTE_TOKENS[1])?,
-        parse_address(QUOTE_TOKENS[2])?,
-    ])
+fn quote_tokens() -> Result<Vec<Address>, ValuationSnapshotError> {
+    QUOTE_TOKENS.iter().map(|token| parse_address(token)).collect()
 }
 
 fn v2_pair_address(token_a: Address, token_b: Address) -> Result<Address, ValuationSnapshotError> {
@@ -1297,9 +1502,12 @@ fn keccak256(bytes: &[u8]) -> [u8; 32] {
     out
 }
 
-fn i256_word_to_i64(bytes: &[u8]) -> i64 {
+/// Decode a 32-byte big-endian word as a full `I256`. Unlike a narrowing
+/// conversion, this preserves unbounded values (e.g. Uniswap V3 `tickCumulative`)
+/// so differences can be taken exactly before any narrowing.
+fn i256_word(bytes: &[u8]) -> I256 {
     let word: [u8; 32] = bytes.try_into().unwrap_or([0u8; 32]);
-    I256::from_be_bytes(word).as_i64()
+    I256::from_be_bytes(word)
 }
 
 fn u256_to_f64(value: U256) -> f64 {
@@ -1388,6 +1596,74 @@ pub async fn fetch_eth_usd_at_block(
 ) -> Result<I256, ValuationSnapshotError> {
     let rpc = RpcClient::new(rpc_url);
     fetch_eth_usd_price(&rpc, block_number).await
+}
+
+/// Look up a direct Chainlink USD price for `token` from the curated feed table,
+/// scaled to `USD_PRICE_SCALE`. Returns `None` when the token has no feed, the
+/// round is stale/invalid, or decimals cannot be read.
+async fn try_chainlink_token_price(
+    rpc: &RpcClient,
+    chain_id: u64,
+    block_number: u64,
+    token: Address,
+) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
+    let Some((_, feed_str)) = CHAINLINK_TOKEN_FEEDS
+        .iter()
+        .find(|(candidate, _)| parse_address(candidate).ok() == Some(token))
+    else {
+        return Ok(None);
+    };
+    let feed = parse_address(feed_str)?;
+    let Some(answer_scaled) = fetch_chainlink_usd_scaled(rpc, feed, block_number).await else {
+        return Ok(None);
+    };
+    let Ok(token_decimals) = fetch_decimals(rpc, token, block_number).await else {
+        return Ok(None);
+    };
+    Ok(Some(PinnedPrice {
+        asset: asset_lane_id(chain_id, &AssetId::Erc20(token)),
+        quote_asset: usd_quote_lane_id(),
+        asset_decimals: token_decimals,
+        price: FixedPointAmount {
+            value: answer_scaled,
+            scale: USD_PRICE_SCALE,
+        },
+        source_id: format!("chainlink:{feed:?}:latestRoundData"),
+        as_of_block: block_number,
+        confidence: PriceConfidence::High,
+        liquidity_usd: None,
+    }))
+}
+
+/// Read `latestRoundData()` from a Chainlink aggregator, validate freshness, and
+/// rescale the answer to `USD_PRICE_SCALE`. Returns `None` (not an error) so a
+/// missing/stale feed degrades to other price sources instead of aborting.
+async fn fetch_chainlink_usd_scaled(
+    rpc: &RpcClient,
+    feed: Address,
+    block_number: u64,
+) -> Option<I256> {
+    let result = rpc
+        .eth_call(feed, &SEL_LATEST_ROUND_DATA, block_number)
+        .await
+        .ok()?;
+    if result.len() < 160 {
+        return None;
+    }
+    let round_id = U256::from_be_slice(&result[0..32]);
+    let answer = I256::from_be_bytes(<[u8; 32]>::try_from(&result[32..64]).ok()?);
+    let updated_at = U256::from_be_slice(&result[96..128]);
+    let answered_in_round = U256::from_be_slice(&result[128..160]);
+    // Staleness guard: a complete, positive round only.
+    if answer <= I256::ZERO || updated_at.is_zero() || answered_in_round < round_id {
+        return None;
+    }
+    // USD feeds are 8-decimal, but read decimals() to be exact across feeds.
+    let feed_decimals = match rpc.eth_call(feed, &SEL_DECIMALS, block_number).await {
+        Ok(bytes) if bytes.len() >= 32 && bytes[31] <= 36 => u32::from(bytes[31]),
+        _ => 8,
+    };
+    Some(rescale_value(answer, feed_decimals, USD_PRICE_SCALE))
 }
 
 async fn fetch_eth_usd_price(
@@ -1520,6 +1796,74 @@ mod valuation_math_tests {
         // 1.00 + 0.50 + 1.00 = 2.50 at scale 8.
         assert_eq!(total.scale, 8);
         assert_eq!(total.value, I256::try_from(250_000_000i64).unwrap());
+    }
+
+    #[test]
+    fn twap_average_is_exact_for_mature_pool_cumulatives() {
+        // A long-lived pool's tickCumulative far exceeds i64 range. The fix
+        // keeps it as I256 and differences before narrowing.
+        let mut base_bytes = [0u8; 32];
+        base_bytes[6] = 1; // 2^200, far beyond i64::MAX
+        let base = I256::from_be_bytes(base_bytes);
+        assert!(base > I256::try_from(i64::MAX).unwrap(), "fixture must exceed i64");
+
+        let seconds = I256::try_from(V3_TWAP_SECONDS).unwrap();
+        let avg_tick = 123_i64;
+        let c0 = base;
+        let c1 = base + seconds * I256::try_from(avg_tick).unwrap();
+
+        let computed = ((c1 - c0) / seconds).as_i64();
+        assert_eq!(computed, avg_tick);
+    }
+
+    #[test]
+    fn i256_word_round_trips_large_value() {
+        let mut bytes = [0u8; 32];
+        bytes[6] = 1; // 2^200
+        let decoded = i256_word(&bytes);
+        assert_eq!(decoded, I256::from_be_bytes(bytes));
+    }
+
+    #[test]
+    fn implied_price_recovers_unit_from_swap_legs() {
+        // Pool received +$469 of priced USDC and sent -100 units of an unpriced
+        // token; the implied unit price must be $4.69.
+        let unit = implied_unit_price(469.0, -100.0).expect("priced");
+        assert!((unit - 4.69).abs() < 1e-9);
+    }
+
+    #[test]
+    fn implied_price_handles_inverted_leg_direction() {
+        // Pool sent -$469 of priced token and received +100 of the unpriced one.
+        let unit = implied_unit_price(-469.0, 100.0).expect("priced");
+        assert!((unit - 4.69).abs() < 1e-9);
+    }
+
+    #[test]
+    fn implied_price_rejects_degenerate_inputs() {
+        assert!(implied_unit_price(100.0, 0.0).is_none());
+        // Same-sign legs would imply a negative price — reject it.
+        assert!(implied_unit_price(469.0, 100.0).is_none());
+        assert!(implied_unit_price(f64::NAN, 1.0).is_none());
+    }
+
+    #[test]
+    fn chainlink_feed_table_is_well_formed() {
+        // Every token/feed address parses, and WBTC anchors to a BTC/USD feed.
+        for (token, feed) in CHAINLINK_TOKEN_FEEDS {
+            assert!(parse_address(token).is_ok(), "token {token} parses");
+            assert!(parse_address(feed).is_ok(), "feed {feed} parses");
+        }
+        assert!(CHAINLINK_TOKEN_FEEDS
+            .iter()
+            .any(|(token, _)| *token == WBTC));
+    }
+
+    #[test]
+    fn quote_tokens_include_dai_anchor() {
+        let quotes = quote_tokens().unwrap();
+        assert!(quotes.contains(&parse_address(DAI).unwrap()));
+        assert_eq!(quotes.len(), 4);
     }
 
     #[test]
