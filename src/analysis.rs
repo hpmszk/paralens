@@ -26,7 +26,7 @@ use crate::reconstruction::{
 };
 use crate::registry::{RegistryResolver, RegistryResolverImpl};
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct AnalyzeOptions<'a> {
     pub chain_id: ChainId,
     pub registry: &'a RegistryResolverImpl,
@@ -35,6 +35,17 @@ pub struct AnalyzeOptions<'a> {
     /// Pre-fetched balance diff from `prestateTracer`.
     /// When `Some`, attached to Evidence for ground-truth validation.
     pub balance_diff: Option<BalanceDiff>,
+    /// Optional hook for live progress (e.g. `fetch_wallet --verbose`).
+    #[allow(dead_code)]
+    pub on_stage: Option<&'a (dyn Fn(&'static str) + Send + Sync)>,
+}
+
+impl<'a> AnalyzeOptions<'a> {
+    fn stage(&self, label: &'static str) {
+        if let Some(cb) = self.on_stage {
+            cb(label);
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -68,6 +79,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         );
     }
     // #endregion
+    options.stage("L0 fetch transaction, trace, reconstruct");
     let (mut reconstruction, attribution) = process_transaction_full(provider, tx_hash).await?;
     // #region agent log
     {
@@ -155,6 +167,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         }
     }
 
+    options.stage("L1 build evidence");
     let mut evidence = Evidence::from_parts(
         EvidenceTx {
             hash: tx_hash,
@@ -172,6 +185,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
     );
     evidence.balance_diff = options.balance_diff.clone();
 
+    options.stage("L2 build TVFG");
     let mut tvfg = build_tvfg(&evidence)?;
     // A `tx.to` that is registered infrastructure (a public router/aggregator) is
     // a transparent relay, not an operator, so allow it to be collapsed — this is
@@ -197,6 +211,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         );
     }
     // #endregion
+    options.stage("L3 structure + primitives");
     let l3 = build_l3_structure_with_registry(&evidence, &tvfg, options.registry);
     // #region agent log
     {
@@ -209,6 +224,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         );
     }
     // #endregion
+    options.stage("L4 meaning + motifs");
     let l4 = build_l4_meaning_from_evidence(
         &evidence,
         &tvfg,
@@ -219,6 +235,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
             tx_reverted,
         },
     );
+    options.stage("L5 intent composition");
     let intent_composition = compose_intent_composition(
         &l4,
         &l3.attribution,
@@ -238,6 +255,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         );
     }
     // #endregion
+    options.stage("L6 USD pricing");
     let (price_snapshot, price_warning) = match options.price_rpc_url {
         Some(rpc_url) => match build_usd_price_snapshot(
             rpc_url,
@@ -286,6 +304,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
     if let Some(snapshot) = price_snapshot.clone() {
         economic_builder = economic_builder.with_price_snapshot(snapshot);
     }
+    options.stage("L6 economic outcome");
     let economic = economic_builder.build(&tvfg, &l3, &l4, &intents);
 
     // Runtime invariant assertions (diagnostic, never panic in release)

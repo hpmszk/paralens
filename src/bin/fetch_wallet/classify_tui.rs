@@ -23,7 +23,10 @@ use ratatui::widgets::{
 use ratatui::Frame;
 use serde::{Deserialize, Serialize};
 
-use crate::{classify_transaction, display_motifs, print_classify_table, print_summary_table};
+use crate::{
+    classify_transaction, display_motifs, print_classify_table, print_summary_table, progress,
+    progress_phase, progress_step, verbose_stage,
+};
 use paralens::wallet_query::WalletTxRef;
 use paralens::reconstruction::ingestion::ChainProvider;
 
@@ -1268,6 +1271,7 @@ async fn classify_with_tui(
     chain_id: ChainId,
     resume: bool,
     checkpoint_path: &Path,
+    verbose: bool,
 ) -> anyhow::Result<ClassifyRunResult> {
     let checkpoint = if resume {
         load_classify_checkpoint(checkpoint_path)?
@@ -1308,7 +1312,37 @@ async fn classify_with_tui(
             .hash
             .parse()
             .with_context(|| format!("invalid tx hash {}", tx.hash))?;
-        let outcome = classify_transaction(provider, registry, rpc_url, tx_hash, chain_id).await;
+        let n = app.next_index + 1;
+        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> = if verbose {
+            Some(&verbose_stage)
+        } else {
+            None
+        };
+        if verbose {
+            progress_step(format!(
+                "[{n}/{}] {} block={}",
+                app.total,
+                short_hash(&tx.hash),
+                tx.block_number
+            ));
+        }
+        let started = Instant::now();
+        let outcome =
+            classify_transaction(provider, registry, rpc_url, tx_hash, chain_id, on_stage).await;
+        if verbose {
+            let status = if outcome.unclassified {
+                "unclassified"
+            } else {
+                "ok"
+            };
+            progress(format!(
+                "[{n}/{}] {} intent={} status={status} {}ms",
+                app.total,
+                short_hash(&tx.hash),
+                outcome.row.intent_label,
+                started.elapsed().as_millis()
+            ));
+        }
 
         app.clear_current();
         app.push_row(
@@ -1348,22 +1382,52 @@ async fn classify_plain(
     registry: &RegistryResolverImpl,
     rpc_url: &str,
     chain_id: ChainId,
+    verbose: bool,
 ) -> anyhow::Result<ClassifyRunResult> {
     let started = Instant::now();
     let mut summary: BTreeMap<String, usize> = BTreeMap::new();
     let mut unclassified_count = 0usize;
     let mut rows: Vec<ClassifyRow> = Vec::with_capacity(to_classify.len());
+    let total = to_classify.len();
+    progress_phase(format!("classify transactions (0/{total})"));
 
-    for tx in to_classify {
+    for (index, tx) in to_classify.iter().enumerate() {
         let tx_hash: B256 = tx
             .hash
             .parse()
             .with_context(|| format!("invalid tx hash {}", tx.hash))?;
-        let outcome = classify_transaction(provider, registry, rpc_url, tx_hash, chain_id).await;
+        let n = index + 1;
+        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> = if verbose {
+            Some(&verbose_stage)
+        } else {
+            None
+        };
+        if verbose {
+            progress_step(format!(
+                "[{n}/{total}] {} block={}",
+                short_hash(&tx.hash),
+                tx.block_number
+            ));
+        }
+        let tx_started = Instant::now();
+        let outcome =
+            classify_transaction(provider, registry, rpc_url, tx_hash, chain_id, on_stage).await;
         if outcome.unclassified {
             unclassified_count += 1;
         }
         *summary.entry(outcome.row.intent.clone()).or_default() += 1;
+        let status = if outcome.unclassified {
+            "unclassified"
+        } else {
+            "ok"
+        };
+        progress(format!(
+            "[{n}/{total}] {} block={} intent={} status={status} {}ms",
+            short_hash(&tx.hash),
+            tx.block_number,
+            outcome.row.intent_label,
+            tx_started.elapsed().as_millis()
+        ));
         rows.push(ClassifyRow::from(outcome.row));
     }
 
@@ -1388,6 +1452,7 @@ pub async fn run_classification(
     rpc_url: &str,
     chain_id: ChainId,
     resume_classify: bool,
+    verbose: bool,
 ) -> anyhow::Result<ClassifyRunResult> {
     let checkpoint_path = classify_checkpoint_path(wallet);
     if resume_classify {
@@ -1418,11 +1483,12 @@ pub async fn run_classification(
             chain_id,
             resume_classify,
             &checkpoint_path,
+            verbose,
         )
         .await;
         ratatui::restore();
         result
     } else {
-        classify_plain(to_classify, provider, registry, rpc_url, chain_id).await
+        classify_plain(to_classify, provider, registry, rpc_url, chain_id, verbose).await
     }
 }
