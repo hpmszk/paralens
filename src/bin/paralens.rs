@@ -240,7 +240,26 @@ fn print_clean_economic_outcome(
                         && priced.inventory_delta.asset == delta.asset
                 })
                 .and_then(|priced| priced.quote_value.as_ref());
-            println!("  {sign}{quantity} {label}  usd={}", format_usd(usd));
+            // Show the on-chain price provenance: source + confidence tier when
+            // priced, or the typed failure reason when not.
+            let provenance = price_snapshot
+                .and_then(|snapshot| {
+                    snapshot
+                        .price_for(delta.asset)
+                        .map(|price| {
+                            format!(" [{:?} via {}]", price.confidence, price.source_id)
+                        })
+                        .or_else(|| {
+                            snapshot
+                                .failure_for(delta.asset)
+                                .map(|reason| format!(" [unpriced: {reason}]"))
+                        })
+                })
+                .unwrap_or_default();
+            println!(
+                "  {sign}{quantity} {label}  usd={}{provenance}",
+                format_usd(usd)
+            );
         }
     }
 

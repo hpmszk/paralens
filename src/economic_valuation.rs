@@ -13,9 +13,21 @@ use tiny_keccak::{Hasher, Keccak};
 use crate::l1_evidence::Evidence;
 use crate::l2_ledger::asset_lane_id;
 use crate::l2_ledger::tvfg::LaneId;
-use crate::l6_economic::policy::{FixedPointAmount, PinnedPrice, PriceSnapshot};
+use crate::l6_economic::policy::{FixedPointAmount, PinnedPrice, PriceConfidence, PriceSnapshot};
 use crate::l6_economic::{EconomicCost, RealizedPnl, TransactionEconomicOutcome};
+use crate::pricing::PriceFailure;
 use crate::reconstruction::{AssetId, MovementSource};
+use crate::registry::types::AssetRelationKind;
+use crate::registry::RegistryResolver;
+
+/// Outcome of pricing a single asset: a pinned price, or a typed reason it
+/// could not be priced. Distinct from the outer `Result`, which is reserved for
+/// fatal RPC failures that should abort the whole snapshot.
+type PriceResult = Result<PinnedPrice, PriceFailure>;
+
+/// Max recursion depth when deriving a derivative's price from its underlying
+/// (e.g. wstETH → stETH → ETH). Guards against cyclic registry relations.
+const MAX_DERIVATION_DEPTH: u8 = 4;
 
 const USD_PRICE_SCALE: u32 = 8;
 const USD_QUOTE_LANE: [u8; 32] = [b'U'; 32];
@@ -214,6 +226,7 @@ pub async fn build_usd_price_snapshot(
     chain_id: u64,
     block_number: u64,
     evidence: &Evidence,
+    registry: &dyn RegistryResolver,
 ) -> Result<PriceSnapshot, ValuationSnapshotError> {
     if chain_id != 1 {
         return Err(ValuationSnapshotError::UnsupportedChain(chain_id));
@@ -227,16 +240,34 @@ pub async fn build_usd_price_snapshot(
     let eth_usd = fetch_eth_usd_price(&rpc, block_number).await.ok();
     let block_timestamp = rpc.block_timestamp(block_number).await.unwrap_or(0);
     let mut prices = BTreeMap::new();
+    let mut failures: BTreeMap<LaneId, String> = BTreeMap::new();
 
     for asset in unique_assets(evidence) {
         let lane = asset_lane_id(chain_id, &asset);
         if prices.contains_key(&lane) {
             continue;
         }
-        if let Some(price) =
-            price_for_asset(&rpc, chain_id, block_number, block_timestamp, &asset, eth_usd).await?
+        match price_for_asset(
+            &rpc,
+            registry,
+            chain_id,
+            block_number,
+            block_timestamp,
+            &asset,
+            eth_usd,
+            0,
+        )
+        .await?
         {
-            prices.insert(lane, price);
+            Ok(price) => {
+                prices.insert(lane, price);
+                failures.remove(&lane);
+            }
+            Err(failure) => {
+                failures
+                    .entry(lane)
+                    .or_insert_with(|| format!("{}: {failure}", failure.code()));
+            }
         }
     }
 
@@ -244,6 +275,7 @@ pub async fn build_usd_price_snapshot(
     Ok(PriceSnapshot {
         snapshot_id,
         prices,
+        failures,
     })
 }
 
@@ -585,29 +617,36 @@ fn unique_assets(evidence: &Evidence) -> Vec<AssetId> {
     assets.into_values().collect()
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn price_for_asset(
     rpc: &RpcClient,
+    registry: &dyn RegistryResolver,
     chain_id: u64,
     block_number: u64,
     block_timestamp: u64,
     asset: &AssetId,
     eth_usd: Option<I256>,
-) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
+    depth: u8,
+) -> Result<PriceResult, ValuationSnapshotError> {
     let quote_asset = usd_quote_lane_id();
     match asset {
-        AssetId::NativeEth => Ok(eth_usd.map(|eth_usd| PinnedPrice {
-            asset: asset_lane_id(chain_id, asset),
-            quote_asset,
-            asset_decimals: 18,
-            price: FixedPointAmount {
-                value: eth_usd,
-                scale: USD_PRICE_SCALE,
-            },
-            source_id: "chainlink:eth-usd:latestRoundData".into(),
-            as_of_block: block_number,
-        })),
-        AssetId::Erc20(address) if *address == parse_address(WETH)? => {
-            Ok(eth_usd.map(|eth_usd| PinnedPrice {
+        AssetId::NativeEth => Ok(eth_usd
+            .map(|eth_usd| PinnedPrice {
+                asset: asset_lane_id(chain_id, asset),
+                quote_asset,
+                asset_decimals: 18,
+                price: FixedPointAmount {
+                    value: eth_usd,
+                    scale: USD_PRICE_SCALE,
+                },
+                source_id: "chainlink:eth-usd:latestRoundData".into(),
+                as_of_block: block_number,
+                confidence: PriceConfidence::High,
+                liquidity_usd: None,
+            })
+            .ok_or(PriceFailure::EthUsdUnavailable)),
+        AssetId::Erc20(address) if *address == parse_address(WETH)? => Ok(eth_usd
+            .map(|eth_usd| PinnedPrice {
                 asset: asset_lane_id(chain_id, asset),
                 quote_asset,
                 asset_decimals: 18,
@@ -617,9 +656,11 @@ async fn price_for_asset(
                 },
                 source_id: "weth:eth-parity+chainlink:eth-usd".into(),
                 as_of_block: block_number,
-            }))
-        }
-        AssetId::Erc20(address) if is_stablecoin(*address)? => Ok(Some(PinnedPrice {
+                confidence: PriceConfidence::High,
+                liquidity_usd: None,
+            })
+            .ok_or(PriceFailure::EthUsdUnavailable)),
+        AssetId::Erc20(address) if is_stablecoin(*address)? => Ok(Ok(PinnedPrice {
             asset: asset_lane_id(chain_id, asset),
             quote_asset,
             asset_decimals: stablecoin_decimals(*address)?,
@@ -629,17 +670,31 @@ async fn price_for_asset(
             },
             source_id: "known-stablecoin-usd-peg".into(),
             as_of_block: block_number,
+            confidence: PriceConfidence::High,
+            liquidity_usd: None,
         })),
-        AssetId::Erc20(address) => resolve_erc20_price(
-            rpc,
-            chain_id,
-            block_number,
-            block_timestamp,
-            *address,
-            eth_usd,
-        )
-        .await,
-        AssetId::Nft(..) | AssetId::Erc1155(..) => Ok(None),
+        AssetId::Erc20(address) => {
+            // Registry-derived pricing first: it resolves to authoritative
+            // anchors (stables, ETH) and is both cheaper and more reliable than
+            // DEX discovery. DEX is the fallback for tokens with no relation.
+            if let Some(price) = try_registry_derived_price(
+                rpc,
+                registry,
+                chain_id,
+                block_number,
+                block_timestamp,
+                asset,
+                eth_usd,
+                depth,
+            )
+            .await?
+            {
+                return Ok(Ok(price));
+            }
+            resolve_erc20_price(rpc, chain_id, block_number, block_timestamp, *address, eth_usd)
+                .await
+        }
+        AssetId::Nft(..) | AssetId::Erc1155(..) => Ok(Err(PriceFailure::UnsupportedAssetKind)),
     }
 }
 
@@ -650,14 +705,14 @@ async fn resolve_erc20_price(
     block_timestamp: u64,
     token: Address,
     eth_usd: Option<I256>,
-) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
+) -> Result<PriceResult, ValuationSnapshotError> {
     if !is_safe_token_address(token) {
-        return Ok(None);
+        return Ok(Err(PriceFailure::NoLiquidPool));
     }
 
     let token_decimals = match fetch_decimals(rpc, token, block_number).await {
         Ok(decimals) => decimals,
-        Err(_) => return Ok(None),
+        Err(_) => return Ok(Err(PriceFailure::DecimalsUnavailable)),
     };
 
     if let Some(price) = try_uniswap_v3_price(
@@ -671,18 +726,245 @@ async fn resolve_erc20_price(
     )
     .await?
     {
-        return Ok(Some(price));
+        return Ok(Ok(price));
     }
 
-    try_uniswap_v2_price(
+    if let Some(price) =
+        try_uniswap_v2_price(rpc, chain_id, block_number, token, token_decimals, eth_usd).await?
+    {
+        return Ok(Ok(price));
+    }
+
+    Ok(Err(PriceFailure::NoLiquidPool))
+}
+
+/// First 4 bytes of `keccak256(signature)` — an ABI function selector computed
+/// at runtime so we never hardcode the wrong bytes.
+fn selector(signature: &str) -> [u8; 4] {
+    let hash = keccak256(signature.as_bytes());
+    [hash[0], hash[1], hash[2], hash[3]]
+}
+
+/// Call a zero-argument view returning a single `uint256`. Returns `None` on
+/// revert, short response, or RPC error so callers can fall back gracefully.
+async fn call_uint256(rpc: &RpcClient, to: Address, selector: [u8; 4], block: u64) -> Option<U256> {
+    match rpc.eth_call(to, &selector, block).await {
+        Ok(bytes) if bytes.len() >= 32 => {
+            let value = U256::from_be_slice(&bytes[..32]);
+            (!value.is_zero()).then_some(value)
+        }
+        _ => None,
+    }
+}
+
+/// USD price-per-whole-token and decimals of a registry `underlying` key
+/// (`usd`, `native:<chain>`, or a token address). Recurses through
+/// [`price_for_asset`] for token underlyings, terminating at an anchor.
+async fn underlying_usd_and_decimals(
+    rpc: &RpcClient,
+    registry: &dyn RegistryResolver,
+    chain_id: u64,
+    block_number: u64,
+    block_timestamp: u64,
+    key: &str,
+    eth_usd: Option<I256>,
+    depth: u8,
+) -> Result<Option<(f64, u8)>, ValuationSnapshotError> {
+    if key.eq_ignore_ascii_case("usd") {
+        return Ok(Some((1.0, 18)));
+    }
+    if let Some(rest) = key.strip_prefix("native:") {
+        let _ = rest;
+        return Ok(eth_usd.map(|value| (i256_scaled_to_f64(value, USD_PRICE_SCALE), 18u8)));
+    }
+    let Ok(address) = Address::from_str(key) else {
+        return Ok(None);
+    };
+    let asset = AssetId::Erc20(address);
+    // Box the recursive future: price_for_asset → derivation → here → price_for_asset.
+    let priced = Box::pin(price_for_asset(
         rpc,
+        registry,
         chain_id,
         block_number,
-        token,
-        token_decimals,
+        block_timestamp,
+        &asset,
         eth_usd,
-    )
-    .await
+        depth + 1,
+    ))
+    .await?;
+    let Ok(price) = priced else {
+        return Ok(None);
+    };
+    let usd = i256_scaled_to_f64(price.price.value, price.price.scale);
+    Ok(Some((usd, price.asset_decimals)))
+}
+
+/// Derive an ERC-20's USD price from a curated registry asset relation
+/// (stables, native wrappers, staked derivatives, collateral receipts),
+/// resolving to an on-chain anchor. Returns `None` when there is no usable
+/// relation so the caller can fall back to DEX discovery.
+#[allow(clippy::too_many_arguments)]
+async fn try_registry_derived_price(
+    rpc: &RpcClient,
+    registry: &dyn RegistryResolver,
+    chain_id: u64,
+    block_number: u64,
+    block_timestamp: u64,
+    asset: &AssetId,
+    eth_usd: Option<I256>,
+    depth: u8,
+) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
+    if depth >= MAX_DERIVATION_DEPTH {
+        return Ok(None);
+    }
+    let AssetId::Erc20(token) = asset else {
+        return Ok(None);
+    };
+    let evidence = registry.resolve_asset(chain_id, *asset, block_number);
+    let Some((relation_evidence, kind)) = evidence
+        .iter()
+        .find_map(|item| registry.asset_relation_kind(item).map(|kind| (item, kind)))
+    else {
+        return Ok(None);
+    };
+    let lane = asset_lane_id(chain_id, asset);
+    let token = *token;
+
+    match kind {
+        AssetRelationKind::KnownStableUsd => {
+            let Ok(decimals) = fetch_decimals(rpc, token, block_number).await else {
+                return Ok(None);
+            };
+            Ok(Some(PinnedPrice {
+                asset: lane,
+                quote_asset: usd_quote_lane_id(),
+                asset_decimals: decimals,
+                price: FixedPointAmount {
+                    value: I256::try_from(100_000_000i64).expect("1e8 fits in I256"),
+                    scale: USD_PRICE_SCALE,
+                },
+                source_id: "registry:known-stable-usd".into(),
+                as_of_block: block_number,
+                confidence: PriceConfidence::High,
+                liquidity_usd: None,
+            }))
+        }
+        AssetRelationKind::RebasingToken => {
+            // stETH and peers track the native asset ~1:1 by design.
+            let Some(eth) = eth_usd else {
+                return Ok(None);
+            };
+            let Ok(decimals) = fetch_decimals(rpc, token, block_number).await else {
+                return Ok(None);
+            };
+            Ok(Some(PinnedPrice {
+                asset: lane,
+                quote_asset: usd_quote_lane_id(),
+                asset_decimals: decimals,
+                price: FixedPointAmount {
+                    value: eth,
+                    scale: USD_PRICE_SCALE,
+                },
+                source_id: "registry:rebasing->native-parity".into(),
+                as_of_block: block_number,
+                confidence: PriceConfidence::Medium,
+                liquidity_usd: None,
+            }))
+        }
+        AssetRelationKind::StakedDerivative => {
+            let Some(eth) = eth_usd else {
+                return Ok(None);
+            };
+            let controller = registry
+                .asset_relation_controller(relation_evidence)
+                .unwrap_or(token);
+            // wstETH exposes stEthPerToken() on its controller; rETH exposes
+            // getExchangeRate() on the token itself. Both return underlying
+            // (≈ETH) per whole token scaled by 1e18.
+            let rate = call_uint256(rpc, controller, selector("stEthPerToken()"), block_number)
+                .await
+                .or(call_uint256(rpc, token, selector("getExchangeRate()"), block_number).await);
+            let Some(rate) = rate else {
+                return Ok(None);
+            };
+            let Ok(decimals) = fetch_decimals(rpc, token, block_number).await else {
+                return Ok(None);
+            };
+            let eth_f = i256_scaled_to_f64(eth, USD_PRICE_SCALE);
+            let price_usd = eth_f * u256_to_f64(rate) / 1e18;
+            pinned_erc20_price(
+                chain_id,
+                block_number,
+                token,
+                decimals,
+                price_usd,
+                "registry:staked-derivative*exchange-rate".into(),
+                PriceConfidence::Medium,
+                None,
+            )
+        }
+        AssetRelationKind::CollateralReceipt => {
+            let underlying_keys = registry.asset_relation_underlying(relation_evidence);
+            let Some(key) = underlying_keys.first() else {
+                return Ok(None);
+            };
+            let Some((underlying_usd, underlying_decimals)) = underlying_usd_and_decimals(
+                rpc,
+                registry,
+                chain_id,
+                block_number,
+                block_timestamp,
+                key,
+                eth_usd,
+                depth,
+            )
+            .await?
+            else {
+                return Ok(None);
+            };
+            let Ok(receipt_decimals) = fetch_decimals(rpc, token, block_number).await else {
+                return Ok(None);
+            };
+            let protocol = registry.protocol(relation_evidence).unwrap_or_default();
+            if protocol == "compound_v2" {
+                // cToken: underlying-per-whole-cToken = exchangeRateStored / 10^(10 + underlyingDecimals).
+                let Some(rate) =
+                    call_uint256(rpc, token, selector("exchangeRateStored()"), block_number).await
+                else {
+                    return Ok(None);
+                };
+                let divisor = 10_f64.powi(10 + i32::from(underlying_decimals));
+                let price_usd = underlying_usd * u256_to_f64(rate) / divisor;
+                pinned_erc20_price(
+                    chain_id,
+                    block_number,
+                    token,
+                    receipt_decimals,
+                    price_usd,
+                    "registry:collateral-receipt*exchange-rate".into(),
+                    PriceConfidence::Medium,
+                    None,
+                )
+            } else {
+                // Aave aTokens and Compound III base balances track the
+                // underlying 1:1 in present-value terms.
+                pinned_erc20_price(
+                    chain_id,
+                    block_number,
+                    token,
+                    receipt_decimals,
+                    underlying_usd,
+                    "registry:collateral-receipt-1:1".into(),
+                    PriceConfidence::High,
+                    None,
+                )
+            }
+        }
+        // Native wrappers resolve to ETH/WETH which are already anchored;
+        // other relation kinds are not yet derivable on-chain.
+        _ => Ok(None),
+    }
 }
 
 async fn fetch_decimals(
@@ -754,6 +1036,8 @@ async fn try_uniswap_v3_price(
         token_decimals,
         price_usd,
         format!("uniswap-v3-twap:pool:{pool:?}:quote:{quote:?}:fee:{fee}"),
+        PriceConfidence::Medium,
+        None,
     )
 }
 
@@ -803,6 +1087,8 @@ async fn try_uniswap_v2_price(
             token_decimals,
             price_usd,
             format!("uniswap-v2-reserves:pair:{pair:?}:quote:{quote:?}"),
+            PriceConfidence::Low,
+            Some(quote_liquidity_usd as u64),
         )? {
             return Ok(Some(price));
         }
@@ -817,6 +1103,8 @@ fn pinned_erc20_price(
     token_decimals: u8,
     price_usd: f64,
     source_id: String,
+    confidence: PriceConfidence,
+    liquidity_usd: Option<u64>,
 ) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
     if price_usd <= 0.0
         || !price_usd.is_finite()
@@ -838,6 +1126,8 @@ fn pinned_erc20_price(
         },
         source_id,
         as_of_block: block_number,
+        confidence,
+        liquidity_usd,
     }))
 }
 
@@ -1237,5 +1527,74 @@ mod valuation_math_tests {
         // net_after_gas subtracts cost via a negated addend.
         let net = add_fixed_point(fp(500_000_000, 8), &fp(-30_000_000, 8));
         assert_eq!(net, fp(470_000_000, 8));
+    }
+}
+
+#[cfg(test)]
+mod registry_derivation_tests {
+    use super::*;
+    use crate::registry::{load_registry_from_yaml, RegistryResolver, RegistryResolverImpl};
+
+    fn load_registry() -> RegistryResolverImpl {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("src")
+            .join("registry")
+            .join("ethereum_v1.yaml");
+        RegistryResolverImpl::new(load_registry_from_yaml(&path).expect("registry loads"))
+    }
+
+    #[test]
+    fn selector_matches_known_decimals_selector() {
+        // Cross-check the runtime keccak selector against the hardcoded
+        // decimals() selector; this validates the mechanism used to derive
+        // stEthPerToken()/getExchangeRate()/exchangeRateStored() selectors.
+        assert_eq!(selector("decimals()"), SEL_DECIMALS);
+    }
+
+    fn relation_kind(registry: &RegistryResolverImpl, asset: AssetId) -> Option<AssetRelationKind> {
+        registry
+            .resolve_asset(1, asset, 21_000_000)
+            .iter()
+            .find_map(|e| registry.asset_relation_kind(e))
+    }
+
+    #[test]
+    fn known_stables_resolve_to_stable_relation() {
+        let registry = load_registry();
+        // FRAX — not in the hardcoded is_stablecoin set; only registry knows it.
+        let frax = AssetId::Erc20(Address::from_str("0x853d955aCEf822Db058eb8505911ED77F175b99e").unwrap());
+        assert_eq!(relation_kind(&registry, frax), Some(AssetRelationKind::KnownStableUsd));
+    }
+
+    #[test]
+    fn wsteth_is_staked_derivative_with_controller() {
+        let registry = load_registry();
+        let wsteth = AssetId::Erc20(Address::from_str("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0").unwrap());
+        let evidence = registry.resolve_asset(1, wsteth, 21_000_000);
+        let relation = evidence
+            .iter()
+            .find(|e| registry.asset_relation_kind(e) == Some(AssetRelationKind::StakedDerivative))
+            .expect("wstETH staked-derivative relation");
+        assert!(
+            registry.asset_relation_controller(relation).is_some(),
+            "wstETH relation must expose a controller for stEthPerToken()"
+        );
+    }
+
+    #[test]
+    fn aave_receipt_underlying_is_the_base_token() {
+        let registry = load_registry();
+        // aEthUSDC → underlying USDC.
+        let ausdc = AssetId::Erc20(Address::from_str("0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c").unwrap());
+        let evidence = registry.resolve_asset(1, ausdc, 21_000_000);
+        let relation = evidence
+            .iter()
+            .find(|e| registry.asset_relation_kind(e) == Some(AssetRelationKind::CollateralReceipt))
+            .expect("aEthUSDC collateral-receipt relation");
+        let underlying = registry.asset_relation_underlying(relation);
+        assert_eq!(
+            underlying.first().map(String::as_str),
+            Some("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48")
+        );
     }
 }
