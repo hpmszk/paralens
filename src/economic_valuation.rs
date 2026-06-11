@@ -265,6 +265,9 @@ pub async fn build_usd_price_snapshot(
     registry: &dyn RegistryResolver,
 ) -> Result<PriceSnapshot, ValuationSnapshotError> {
     if chain_id != 1 {
+        // Pricing is mainnet-only for now. This degrades gracefully: the caller
+        // maps the error to a `None` snapshot, L6 runs under TokenDeltaOnly, and
+        // the transaction still classifies (just without USD) instead of failing.
         return Err(ValuationSnapshotError::UnsupportedChain(chain_id));
     }
 

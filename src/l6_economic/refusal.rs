@@ -43,4 +43,16 @@ impl EconomicRefusal {
             details: Some("unrealized PnL requires open inventory or position state".into()),
         }
     }
+
+    /// Flag that a fee-on-transfer or rebasing asset's TVFG delta may not equal
+    /// the economically received/sent amount; balance-diff evidence is needed to
+    /// be exact.
+    #[must_use]
+    pub fn balance_diff_required(asset: LaneId, detail: impl Into<String>) -> Self {
+        Self {
+            reason: EconomicRefusalReason::BalanceDiffRequired,
+            asset: Some(asset),
+            details: Some(detail.into()),
+        }
+    }
 }
