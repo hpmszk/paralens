@@ -372,7 +372,7 @@ pub fn render_html(meta: &ReportMeta, rows: &[WalletClassifyRowV2]) -> String {
 
 <h2>Estimated flow (priced transactions only)</h2>
 <div class="cards">
-  <div class="card"><div class="label">Total received</div><div class="value">{received}</div></div>
+  <div class="card"><div class="label">Total inflow (gross)</div><div class="value">{received}</div></div>
   <div class="card"><div class="label">Net (after gas)</div><div class="value">{net}</div></div>
   <div class="card"><div class="label">Gas paid</div><div class="value">{gas}</div></div>
 </div>
