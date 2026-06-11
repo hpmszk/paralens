@@ -69,6 +69,7 @@ async fn live_tx_a_mev_rebalance_classifies_as_aggregated_swap() {
             classifier_version: 1,
             price_rpc_url: None,
             balance_diff: None,
+            on_stage: None,
         },
     )
     .await
@@ -176,6 +177,7 @@ async fn live_tx_b_v4_cyclic_arb_not_native_unwrap() {
             classifier_version: 1,
             price_rpc_url: None,
             balance_diff: None,
+            on_stage: None,
         },
     )
     .await
