@@ -191,11 +191,17 @@ fn print_clean_economic_outcome(
         println!("actor_usd_after_gas=unavailable");
     }
 
+    // Scope the priced/total counts to the actor's distinct assets so the CLI
+    // agrees with the actor-scoped figures the presentation/TUI layer shows,
+    // rather than counting every participant node's deltas globally.
+    let (actor_priced, actor_total) = actor
+        .and_then(|actor| priced_asset_count(outcome, actor))
+        .unwrap_or((outcome.priced_deltas.len(), outcome.inventory_deltas.len()));
     println!(
         "valuation={} priced_deltas={}/{}",
-        valuation_label(outcome, price_snapshot.is_some()),
-        outcome.priced_deltas.len(),
-        outcome.inventory_deltas.len()
+        valuation_label(price_snapshot.is_some(), actor_priced, actor_total),
+        actor_priced,
+        actor_total
     );
 
     if let Some(actor) = actor {
@@ -312,10 +318,10 @@ fn actor_has_unpriced_assets(outcome: &TransactionEconomicOutcome, actor: Addres
     })
 }
 
-fn valuation_label(outcome: &TransactionEconomicOutcome, has_snapshot: bool) -> &'static str {
+fn valuation_label(has_snapshot: bool, priced: usize, total: usize) -> &'static str {
     if !has_snapshot {
         "token_delta_only"
-    } else if outcome.priced_deltas.len() == outcome.inventory_deltas.len() {
+    } else if priced == total {
         "full_usd_snapshot"
     } else {
         "partial_usd_snapshot"
