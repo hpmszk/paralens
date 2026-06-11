@@ -12,7 +12,6 @@ Purpose.txt
 # already existing elements were commented out
 
 #/target
-docs/
 labels.csv
 *.txt
 *.ndjson

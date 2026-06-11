@@ -7,10 +7,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::analysis::TransactionAnalysis;
 use crate::economic_valuation::{
-    asset_display_map, format_fixed_point_amount, subject_cost_quote_value,
+    asset_display_map, format_asset_quantity, format_fixed_point_amount, subject_cost_quote_value,
     subject_quote_value, subject_received_quote_value, total_cost_quote_value, AssetDisplay,
 };
 use crate::l2_ledger::tvfg::LaneId;
+use crate::l6_economic::delta::InventoryDirection;
 use crate::l6_economic::policy::{FixedPointAmount, PriceSnapshot};
 use crate::l6_economic::{EconomicRefusalReason, TransactionEconomicOutcome};
 use crate::reconstruction::ExecutionOutcome;
@@ -101,12 +102,30 @@ pub struct WalletClassifyRowV2 {
     pub schema_version: u32,
     pub hash: String,
     pub intent: String,
+    /// Human-readable category for the projected intent (e.g. "Swap (via
+    /// aggregator)"). Customer-facing; `intent` keeps the raw enum name.
+    #[serde(default)]
+    pub intent_label: String,
     pub intent_status: String,
     pub intent_confidence: String,
     pub signer: String,
     pub actor: String,
     pub block_number: u64,
+    /// Unix timestamp of the block, when resolved by the report layer. `0` means
+    /// "not resolved" (the engine does not fetch this).
+    #[serde(default)]
+    pub block_timestamp: u64,
+    /// `YYYY-MM-DD` (UTC) derived from `block_timestamp`, or empty if unresolved.
+    #[serde(default)]
+    pub date: String,
     pub reverted: bool,
+    /// Tokens received by the elected actor, formatted "amount SYMBOL" and joined
+    /// with ", " when multiple. Empty when nothing flowed in.
+    #[serde(default)]
+    pub token_in: String,
+    /// Tokens sent by the elected actor, formatted like `token_in`.
+    #[serde(default)]
+    pub token_out: String,
     pub fee_usd: DisplayMoney,
     pub received_usd: DisplayMoney,
     pub net_tx_usd: DisplayMoney,
@@ -116,6 +135,9 @@ pub struct WalletClassifyRowV2 {
     pub motifs: String,
     pub fragments: String,
     pub gas_native: String,
+    /// `https://etherscan.io/tx/0x...` for one-click drill-down.
+    #[serde(default)]
+    pub etherscan_url: String,
     #[serde(default)]
     pub unpriced_assets: Vec<AssetLabel>,
     #[serde(default)]
@@ -127,7 +149,7 @@ pub struct WalletClassifyRowV2 {
 }
 
 impl WalletClassifyRowV2 {
-    pub const SCHEMA_VERSION: u32 = 2;
+    pub const SCHEMA_VERSION: u32 = 3;
 }
 
 #[must_use]
@@ -236,16 +258,53 @@ pub fn tx_economic_summary(analysis: &TransactionAnalysis) -> TxEconomicSummary 
     }
 }
 
+/// Tokens that flowed in and out of the elected actor, each formatted as
+/// `"amount SYMBOL"` and joined with `", "` when multiple assets move on the
+/// same side. Returns `(token_in, token_out)`.
+///
+/// Reuses the same `asset_display_map` + `inventory_deltas` the valuation path
+/// already builds, so this is a pure projection — no extra RPC, no engine change.
+#[must_use]
+pub fn subject_token_flows(analysis: &TransactionAnalysis) -> (String, String) {
+    let Some(subject) = economic_subject(analysis) else {
+        return (String::new(), String::new());
+    };
+    let labels = asset_display_map(analysis.evidence.tx.chain_id, &analysis.evidence);
+
+    let mut inflows: Vec<String> = Vec::new();
+    let mut outflows: Vec<String> = Vec::new();
+    for delta in &analysis.economic.inventory_deltas {
+        if delta.subject != subject {
+            continue;
+        }
+        let display = labels.get(&delta.asset);
+        let label = display
+            .map(|d| d.label.clone())
+            .unwrap_or_else(|| format!("{:?}", delta.asset));
+        let decimals = display.and_then(|d| d.decimals);
+        let amount = format_asset_quantity(delta.quantity, decimals, 6);
+        let formatted = format!("{amount} {label}");
+        match delta.direction {
+            InventoryDirection::Inflow => inflows.push(formatted),
+            InventoryDirection::Outflow => outflows.push(formatted),
+        }
+    }
+    (inflows.join(", "), outflows.join(", "))
+}
+
 #[must_use]
 pub fn wallet_classify_row(analysis: &TransactionAnalysis) -> WalletClassifyRowV2 {
     let summary = tx_economic_summary(analysis);
     let intent = &analysis.intent_composition.projected_intent;
     let reverted = matches!(analysis.reconstruction.outcome, ExecutionOutcome::Reverted { .. });
     let flags = row_flags(&summary, reverted);
+    let (token_in, token_out) = subject_token_flows(analysis);
+    let hash = format!("{:#x}", analysis.evidence.tx.hash);
+    let etherscan_url = format!("https://etherscan.io/tx/{hash}");
     WalletClassifyRowV2 {
         schema_version: WalletClassifyRowV2::SCHEMA_VERSION,
-        hash: format!("{:#x}", analysis.evidence.tx.hash),
         intent: format!("{:?}", intent.kind),
+        intent_label: crate::presentation::report::intent_label(intent.kind).to_string(),
         intent_status: format!("{:?}", intent.status),
         intent_confidence: format!("{:?}", intent.confidence),
         signer: format!("{:?}", summary.tx_signer),
@@ -254,7 +313,13 @@ pub fn wallet_classify_row(analysis: &TransactionAnalysis) -> WalletClassifyRowV
             .map(|actor| format!("{actor:?}"))
             .unwrap_or_else(|| "—".to_string()),
         block_number: analysis.reconstruction.block_number,
+        block_timestamp: 0,
+        date: String::new(),
         reverted,
+        token_in,
+        token_out,
+        etherscan_url,
+        hash,
         fee_usd: summary.fee_usd.clone(),
         received_usd: summary.inflow_usd.clone(),
         net_tx_usd: summary.net_usd_after_gas.clone(),

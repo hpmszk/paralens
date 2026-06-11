@@ -74,6 +74,7 @@ async fn run() -> Result<()> {
             classifier_version: 1,
             price_rpc_url: Some(&valuation_rpc_url),
             balance_diff,
+            on_stage: None,
         },
     )
     .await?;
