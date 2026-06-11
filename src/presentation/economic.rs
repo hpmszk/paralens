@@ -7,8 +7,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::analysis::TransactionAnalysis;
 use crate::economic_valuation::{
-    asset_display_map, format_asset_quantity, format_fixed_point_amount, subject_cost_quote_value,
-    subject_quote_value, subject_received_quote_value, total_cost_quote_value, AssetDisplay,
+    add_fixed_point, asset_display_map, format_asset_quantity, format_fixed_point_amount,
+    subject_cost_quote_value, subject_quote_value, subject_received_quote_value,
+    total_cost_quote_value, AssetDisplay,
 };
 use crate::l2_ledger::tvfg::LaneId;
 use crate::l6_economic::delta::InventoryDirection;
@@ -127,6 +128,9 @@ pub struct WalletClassifyRowV2 {
     #[serde(default)]
     pub token_out: String,
     pub fee_usd: DisplayMoney,
+    /// GROSS USD value of priced inflows to the actor (positive deltas only),
+    /// NOT an economic gain. For a $469 USDC→USDT swap this reads ~$469, not the
+    /// ~$0.23 net. Use `net_tx_usd` for the actor's net economic change.
     pub received_usd: DisplayMoney,
     pub net_tx_usd: DisplayMoney,
     pub priced: String,
@@ -253,7 +257,7 @@ pub fn tx_economic_summary(analysis: &TransactionAnalysis) -> TxEconomicSummary 
         net_usd_before_gas,
         net_usd_after_gas,
         valuation,
-        structural_profit_usd: structural_profit_usd(analysis, price_snapshot),
+        structural_profit_usd: structural_profit_usd(analysis, price_snapshot, subject),
         warnings,
     }
 }
@@ -350,22 +354,18 @@ fn net_before_gas(
     let Some(subject) = subject else {
         return DisplayMoney::unavailable("no economic subject");
     };
+    // A net figure is only meaningful when every one of the actor's assets is
+    // priced. Summing the priced subset and presenting it as "net" is a false
+    // precision lie (e.g. +1000 USDC + 5 CVX would read as +$1000). Withhold
+    // the number entirely and report the coverage instead.
+    if has_unpriced_assets {
+        let (priced, total) = priced_asset_counts(outcome, subject);
+        return DisplayMoney::unavailable(format!(
+            "net withheld — {priced}/{total} actor assets priced"
+        ));
+    }
     match subject_quote_value(outcome, subject) {
-        Some(ref amount) if has_unpriced_assets => {
-            let (priced, total) = priced_asset_counts(outcome, subject);
-            DisplayMoney {
-                text: format!(
-                    "{} ({}/{} tokens priced)",
-                    format!("${}", trim_decimal(&format_fixed_point_amount(Some(amount)))),
-                    priced,
-                    total,
-                ),
-                available: true,
-                reason: Some("partial — unpriced assets excluded".into()),
-            }
-        }
         Some(ref amount) => DisplayMoney::amount(amount),
-        None if has_unpriced_assets => DisplayMoney::unavailable("subject has unpriced assets"),
         None => DisplayMoney::zero(),
     }
 }
@@ -379,32 +379,30 @@ fn net_after_gas(
     let Some(subject) = subject else {
         return DisplayMoney::unavailable("no economic subject");
     };
+    // As with net-before-gas, a net-after-gas figure is only honest when all of
+    // the actor's assets are priced. Withhold rather than show a partial sum.
+    if has_unpriced_assets {
+        let (priced, total) = priced_asset_counts(outcome, subject);
+        return DisplayMoney::unavailable(format!(
+            "net withheld — {priced}/{total} actor assets priced"
+        ));
+    }
     let mut net = subject_quote_value(outcome, subject).unwrap_or(FixedPointAmount {
         value: I256::ZERO,
         scale: 8,
     });
     if let Some(cost) = subject_cost_quote_value(outcome, price_snapshot, subject) {
-        if net.scale == cost.scale {
-            net.value -= cost.value;
-        }
+        net = add_fixed_point(
+            net,
+            &FixedPointAmount {
+                value: -cost.value,
+                scale: cost.scale,
+            },
+        );
     } else if !outcome.costs.is_empty() {
         return unavailable_money_reason(price_snapshot, None, "gas price unavailable");
     }
-    if has_unpriced_assets {
-        let (priced, total) = priced_asset_counts(outcome, subject);
-        DisplayMoney {
-            text: format!(
-                "{} ({}/{} tokens priced)",
-                format!("${}", trim_decimal(&format_fixed_point_amount(Some(&net)))),
-                priced,
-                total,
-            ),
-            available: true,
-            reason: Some("partial — unpriced assets excluded from net".into()),
-        }
-    } else {
-        DisplayMoney::amount(&net)
-    }
+    DisplayMoney::amount(&net)
 }
 
 fn valuation_state(
@@ -501,18 +499,34 @@ fn unpriced_assets_for_subject(
     unpriced
 }
 
+/// USD value of the closed-cycle surplus retained by the economic `subject`.
+///
+/// Only profits whose `beneficiary` is the subject are counted — summing every
+/// beneficiary (pools, routers, counterparties) would conflate the protocol's
+/// structural surplus with the actor's. This mirrors the actor filter in
+/// `realized_pnl_for_atomic_arbitrage` (l6_economic/builder.rs).
 fn structural_profit_usd(
     analysis: &TransactionAnalysis,
     price_snapshot: Option<&PriceSnapshot>,
+    subject: Option<Address>,
 ) -> DisplayMoney {
-    if analysis.economic.structural_profit.is_empty() {
+    let Some(subject) = subject else {
+        return DisplayMoney::unavailable("no economic subject");
+    };
+    let actor_profits: Vec<_> = analysis
+        .economic
+        .structural_profit
+        .iter()
+        .filter(|profit| profit.beneficiary == subject)
+        .collect();
+    if actor_profits.is_empty() {
         return DisplayMoney::zero();
     }
     let Some(snapshot) = price_snapshot else {
         return DisplayMoney::unavailable("no price snapshot");
     };
     let mut total: Option<FixedPointAmount> = None;
-    for profit in &analysis.economic.structural_profit {
+    for profit in actor_profits {
         let Some(price) = snapshot.price_for(profit.asset) else {
             return DisplayMoney::unavailable("structural profit has unpriced asset");
         };
@@ -526,12 +540,7 @@ fn structural_profit_usd(
         };
         total = Some(match total {
             None => value,
-            Some(mut current) => {
-                if current.scale == value.scale {
-                    current.value += value.value;
-                }
-                current
-            }
+            Some(current) => add_fixed_point(current, &value),
         });
     }
     total
@@ -625,4 +634,109 @@ fn pow10(decimals: u8) -> I256 {
         value *= I256::try_from(10u8).expect("ten fits");
     }
     value
+}
+
+#[cfg(test)]
+mod net_presentation_tests {
+    use super::*;
+    use crate::l2_ledger::tvfg::AssetKind;
+    use crate::l6_economic::delta::InventoryDelta;
+    use crate::l6_economic::outcome::{PricedDelta, TransactionOutcomeKind};
+    use crate::l6_economic::policy::EconomicPolicy;
+    use alloy_primitives::{B256, U256};
+
+    fn delta(subject: Address, asset: B256, signed: i64) -> InventoryDelta {
+        InventoryDelta {
+            subject,
+            node_id: 0,
+            scope_id: None,
+            asset,
+            asset_kind: AssetKind::Erc20,
+            quantity: U256::from(signed.unsigned_abs()),
+            signed_quantity: I256::try_from(signed).unwrap(),
+            direction: if signed >= 0 {
+                InventoryDirection::Inflow
+            } else {
+                InventoryDirection::Outflow
+            },
+            edge_ids: Vec::new(),
+            evidence: Vec::new(),
+        }
+    }
+
+    fn priced(d: InventoryDelta, value: i64) -> PricedDelta {
+        PricedDelta {
+            inventory_delta: d,
+            quote_asset: B256::ZERO,
+            unit_price: FixedPointAmount {
+                value: I256::try_from(100_000_000i64).unwrap(),
+                scale: 8,
+            },
+            quote_value: Some(FixedPointAmount {
+                value: I256::try_from(value).unwrap(),
+                scale: 8,
+            }),
+            price_source_id: "test".into(),
+            price_snapshot_id: "test".into(),
+        }
+    }
+
+    fn outcome(
+        subject: Address,
+        inventory: Vec<InventoryDelta>,
+        priced_deltas: Vec<PricedDelta>,
+    ) -> TransactionEconomicOutcome {
+        TransactionEconomicOutcome {
+            kind: TransactionOutcomeKind::ValueAndPositionDeltas,
+            subject: Some(subject),
+            inventory_deltas: inventory,
+            position_deltas: Vec::new(),
+            structural_profit: Vec::new(),
+            costs: Vec::new(),
+            priced_deltas,
+            realized_pnl: Vec::new(),
+            unsupported_accounting_claims: Vec::new(),
+            refusals: Vec::new(),
+            policy: EconomicPolicy::default(),
+        }
+    }
+
+    #[test]
+    fn net_before_gas_is_priced_sum_when_fully_priced() {
+        let actor = Address::repeat_byte(0x11);
+        let usdc = B256::repeat_byte(0xaa);
+        let usdt = B256::repeat_byte(0xbb);
+        let d_out = delta(actor, usdc, -469);
+        let d_in = delta(actor, usdt, 469);
+        let priced_deltas = vec![
+            priced(d_out.clone(), -46_900_000_000),
+            priced(d_in.clone(), 46_923_000_000),
+        ];
+        let outcome = outcome(actor, vec![d_out, d_in], priced_deltas);
+
+        let money = net_before_gas(&outcome, Some(actor), false);
+        assert!(money.available);
+        // ~+$0.23 net.
+        assert_eq!(money.text, "$0.23");
+    }
+
+    #[test]
+    fn net_before_gas_is_withheld_when_actor_has_unpriced_assets() {
+        let actor = Address::repeat_byte(0x11);
+        let usdc = B256::repeat_byte(0xaa);
+        let cvx = B256::repeat_byte(0xcc);
+        let d_priced = delta(actor, usdc, 1000);
+        let d_unpriced = delta(actor, cvx, 5);
+        // Only one of the actor's two assets is priced.
+        let priced_deltas = vec![priced(d_priced.clone(), 100_000_000_000)];
+        let outcome = outcome(actor, vec![d_priced, d_unpriced], priced_deltas);
+
+        let money = net_before_gas(&outcome, Some(actor), true);
+        assert!(!money.available, "must not present a partial dollar figure");
+        assert_eq!(money.text, "—");
+        assert_eq!(
+            money.reason.as_deref(),
+            Some("net withheld — 1/2 actor assets priced")
+        );
+    }
 }
