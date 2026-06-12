@@ -6,7 +6,10 @@
 
 use std::collections::BTreeMap;
 
+use alloy_primitives::I256;
+
 use crate::l1_evidence::Evidence;
+use crate::l2_ledger::tvfg::LaneId;
 use crate::l3_structure::{AttributionContext, AuthorityStatus, ScopeId};
 use crate::l4_meaning::{Motif, MotifKind, MotifStatus, SemanticScope, SemanticScopeKind};
 
@@ -28,7 +31,7 @@ pub fn compose_primary_intent(
     attribution: &AttributionContext,
     classifier_version: u32,
 ) -> Intent {
-    let ctx = GrammarCtx::new(motifs, semantic_scopes, attribution, classifier_version);
+    let ctx = GrammarCtx::new(motifs, semantic_scopes, attribution, classifier_version, None);
     if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
         return ctx.build_empty_value_intent(IntentKind::ContractDeployment);
     }
@@ -443,6 +446,67 @@ pub(crate) fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         .filter(|motif| !primary_ids.contains(&motif.id))
         .collect();
     Some(ctx.build_intent(IntentKind::Arbitrage, primary, secondary, None))
+}
+
+/// Operating-contract profit-only arbitrage.
+///
+/// An MEV-bot / private settlement contract (`operating_subject`) that ends the
+/// transaction with a **profit-only** net position — at least one asset gained
+/// and *no* net outflow in any asset — has extracted value without committing
+/// capital. That is the defining signature of arbitrage and is structurally
+/// impossible for a genuine swap (a swap always shows a negative delta for the
+/// asset the user sold). When such an actor also carries real exchange / route
+/// structure, classify as `Arbitrage` rather than letting it fall through to
+/// `AggregatedSwap`.
+///
+/// This catches multi-leg / flash-funded arbitrage whose closed cycle is
+/// fragmented across many L3 primitives (so no single route upgrades to a
+/// `ProfitableClosedCycle`), and whose Uniswap V3 flash *swaps* emit no flash
+/// event (so the registry flash path never fires). It is deliberately gated to
+/// the operating contract: ordinary user swaps route via public infrastructure
+/// with no operating contract elected, so they can never reach this rule.
+pub(crate) fn rule_operating_contract_profit_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    // Gate 1: contract-operated transaction only (MEV bot / private settlement).
+    ctx.attribution.operating_subject?;
+    // Gate 2: the operating contract's whole-tx net position is profit-only.
+    let deltas = ctx.operating_subject_deltas.as_ref()?;
+    if !actor_net_is_profit_only(deltas) {
+        return None;
+    }
+    // Gate 3: real exchange / multi-hop structure is present (excludes pure
+    // reward claims / sweeps, which carry no exchange motifs).
+    let primary = arbitrage_route_motifs(ctx);
+    if primary.is_empty() {
+        return None;
+    }
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| !primary_ids.contains(&motif.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::Arbitrage, primary, secondary, None))
+}
+
+/// True when the actor gained value in at least one lane and has **no** net
+/// outflow in any lane. In an arbitrage the intermediate assets net to exactly
+/// zero by conservation and the profit lane(s) are strictly positive; a genuine
+/// swap always has a strictly-negative lane (the sold asset) and so fails here.
+/// Strict (no dust tolerance) by design — it only ever *adds* an `Arbitrage`
+/// classification when the profit-only shape is unambiguous, erring toward
+/// leaving the existing label untouched.
+fn actor_net_is_profit_only(deltas: &BTreeMap<LaneId, I256>) -> bool {
+    let mut has_positive = false;
+    for delta in deltas.values() {
+        if delta.is_negative() {
+            return false;
+        }
+        if delta.is_positive() {
+            has_positive = true;
+        }
+    }
+    has_positive
 }
 
 pub(crate) fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {

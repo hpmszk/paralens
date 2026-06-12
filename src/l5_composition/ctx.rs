@@ -2,6 +2,9 @@
 
 use std::collections::BTreeMap;
 
+use alloy_primitives::I256;
+
+use crate::l2_ledger::tvfg::LaneId;
 use crate::l3_structure::{AttributionContext, ScopeId};
 use crate::l4_meaning::{Motif, MotifKind, SemanticScope};
 
@@ -15,6 +18,12 @@ pub(crate) struct GrammarCtx<'a> {
     pub(crate) semantic_scopes: &'a BTreeMap<ScopeId, Vec<SemanticScope>>,
     pub(crate) attribution: &'a AttributionContext,
     pub(crate) classifier_version: u32,
+    /// Whole-transaction net inventory deltas (per asset lane) of the operating
+    /// contract, when one is present. Populated from the TVFG node delta at the
+    /// L5 call site. Lets a rule detect profit-only outcomes (an actor that
+    /// gained value with no net outflow — the signature of arbitrage). `None`
+    /// when there is no operating contract or on fallback/diagnostic paths.
+    pub(crate) operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
 }
 
 impl<'a> GrammarCtx<'a> {
@@ -23,6 +32,7 @@ impl<'a> GrammarCtx<'a> {
         semantic_scopes: &'a BTreeMap<ScopeId, Vec<SemanticScope>>,
         attribution: &'a AttributionContext,
         classifier_version: u32,
+        operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
     ) -> Self {
         let mut sorted_motifs: Vec<&Motif> = motifs
             .iter()
@@ -34,6 +44,7 @@ impl<'a> GrammarCtx<'a> {
             semantic_scopes,
             attribution,
             classifier_version,
+            operating_subject_deltas,
         }
     }
 
