@@ -53,6 +53,10 @@ pub(crate) fn default_rule_set() -> RuleSet {
             arbitrage_fragments,
         ))
         .rule(LegacyRule::new(
+            "operating_contract_profit_arbitrage",
+            grammar::rule_operating_contract_profit_arbitrage,
+        ))
+        .rule(LegacyRule::new(
             "exchange_route",
             grammar::rule_exchange_route,
         ))
@@ -236,6 +240,7 @@ pub fn explain_rules(
         &l4.semantic_scopes,
         attribution,
         classifier_version,
+        None,
     );
     get_default_rule_set()
         .explain(&ctx)

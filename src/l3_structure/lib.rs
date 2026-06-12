@@ -5,14 +5,14 @@ use std::collections::BTreeSet;
 use crate::l1_evidence::Evidence;
 use alloy_primitives::Address;
 
-use crate::l2_ledger::tvfg::TVFG;
+use crate::l2_ledger::tvfg::{NodeId, TVFG};
 use crate::l3_structure::attribution::{attribution_context_from_evidence, AttributionContext};
 use crate::l3_structure::primitives::{
-    detect_structural_primitives, StructuralPrimitive, StructuralPrimitiveKind,
+    detect_structural_primitives_with_passive, StructuralPrimitive, StructuralPrimitiveKind,
 };
 use crate::l3_structure::route_synthesis;
 use crate::l3_structure::scope_tree::{build_scope_tree, ScopeKind, ScopeTree};
-use crate::registry::{is_infrastructure_role, ContractRole, RegistryResolver};
+use crate::registry::{is_infrastructure_role, ContractRole, EventSemantic, RegistryResolver};
 
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
@@ -122,7 +122,8 @@ pub fn build_l3_structure_with_registry(
     }
     let mut scopes = build_scope_tree(tvfg);
     rank_scope_actor_candidates(&mut scopes, tvfg, &attribution, resolver, chain_id, block);
-    let mut primitives = detect_structural_primitives(tvfg, &scopes);
+    let passive_nodes = passive_node_set(tvfg, &evidence.logs, resolver, chain_id, block);
+    let mut primitives = detect_structural_primitives_with_passive(tvfg, &scopes, &passive_nodes);
     let mut next_id = primitives
         .iter()
         .map(|primitive| primitive.id)
@@ -158,6 +159,61 @@ pub fn build_l3_structure_with_registry(
             unsupported_reasons: BTreeSet::new(),
         },
     }
+}
+
+/// Nodes that are passive infrastructure (pools, fee collectors, wrappers,
+/// vaults). Used by L3 primitive detection to tell a flash-swap arbitrage's
+/// pool-to-pool passthrough apart from a conduit swap's delivery to an economic
+/// end-user. Mirrors `is_passive_profit_role` in the L4 cyclic-arbitrage
+/// detector.
+///
+/// A node qualifies two ways:
+/// 1. Its address resolves to a passive contract role in the registry.
+/// 2. It emitted a pool-side `Swap` event. The registry enumerates AMM `Swap`
+///    event signatures generically but not individual pool addresses, so this
+///    catches the common case of an unregistered pool that is nonetheless a pool
+///    by virtue of the swap event it emits.
+fn passive_node_set(
+    tvfg: &TVFG,
+    logs: &[crate::reconstruction::attribution::AttributedLog],
+    resolver: &dyn RegistryResolver,
+    chain_id: u64,
+    block: u64,
+) -> BTreeSet<NodeId> {
+    let mut passive: BTreeSet<NodeId> = tvfg
+        .nodes
+        .values()
+        .filter(|node| {
+            contract_role_of(resolver, chain_id, block, node.address)
+                .is_some_and(is_passive_pool_role)
+        })
+        .map(|node| node.id)
+        .collect();
+
+    for log in logs {
+        let emits_swap = resolver
+            .resolve_event(chain_id, log, block)
+            .iter()
+            .filter_map(|evidence| resolver.event_semantic(evidence))
+            .any(|semantic| semantic == EventSemantic::Swap);
+        if emits_swap {
+            if let Some(node_id) = tvfg.by_address.get(&log.address) {
+                passive.insert(*node_id);
+            }
+        }
+    }
+
+    passive
+}
+
+fn is_passive_pool_role(role: ContractRole) -> bool {
+    matches!(
+        role,
+        ContractRole::Pool
+            | ContractRole::FeeCollector
+            | ContractRole::Wrapper
+            | ContractRole::Vault
+    )
 }
 
 /// Resolve an address to its highest-confidence registered contract role.

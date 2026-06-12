@@ -97,6 +97,13 @@ pub trait RegistryResolver {
         None
     }
 
+    /// Return the underlying asset keys (addresses, `native:<chain>`, or `usd`)
+    /// for an asset relation evidence reference, when known. Used by the
+    /// valuation layer to derive a derivative's price from its underlying.
+    fn asset_relation_underlying(&self, _evidence: &RegistryEvidenceRef) -> Vec<String> {
+        Vec::new()
+    }
+
     /// Return the protocol id for a registry evidence reference, when known.
     fn protocol(&self, _evidence: &RegistryEvidenceRef) -> Option<String> {
         None
@@ -449,6 +456,12 @@ impl RegistryResolver for RegistryResolverImpl {
 
     fn asset_relation_controller(&self, evidence: &RegistryEvidenceRef) -> Option<Address> {
         asset_relation_by_id(&self.snapshot, evidence.entry).and_then(|entry| entry.controller)
+    }
+
+    fn asset_relation_underlying(&self, evidence: &RegistryEvidenceRef) -> Vec<String> {
+        asset_relation_by_id(&self.snapshot, evidence.entry)
+            .map(|entry| entry.underlying.clone())
+            .unwrap_or_default()
     }
 
     fn protocol(&self, evidence: &RegistryEvidenceRef) -> Option<String> {

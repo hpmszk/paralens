@@ -23,8 +23,21 @@ pub enum ReplayError {
     NonCanonicalChain,
 }
 
+/// A finalized L6 outcome paired with the on-chain coordinates required to
+/// replay it deterministically. The outcome itself is transaction-local and
+/// carries no block/tx context, so the replay layer supplies it here.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReplayRecord {
+    pub chain_id: u64,
+    pub block_number: u64,
+    pub block_hash: B256,
+    pub tx_index: u32,
+    pub report_hash: String,
+    pub outcome: TransactionEconomicOutcome,
+}
+
 pub trait ReportSource {
-    fn next_report(&mut self) -> Option<TransactionEconomicOutcome>;
+    fn next_report(&mut self) -> Option<ReplayRecord>;
 }
 
 pub trait ReplayEngine {
@@ -32,6 +45,6 @@ pub trait ReplayEngine {
         &mut self,
         store: &mut dyn PositionStore,
         policy: &AccountingPolicy,
-        outcome: &TransactionEconomicOutcome,
+        record: &ReplayRecord,
     ) -> Result<ReplayCursor, ReplayError>;
 }
