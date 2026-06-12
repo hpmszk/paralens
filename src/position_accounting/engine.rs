@@ -251,8 +251,21 @@ impl LotReplayEngine {
     /// Total realized PnL across all disposals so far, if any were valued.
     #[must_use]
     pub fn total_realized_pnl(&self) -> Option<FixedPointAmount> {
+        self.realized_pnl_where(|_| true)
+    }
+
+    /// Realized PnL for a single subject (wallet), summed across its disposals.
+    #[must_use]
+    pub fn realized_pnl_for(&self, subject: alloy_primitives::Address) -> Option<FixedPointAmount> {
+        self.realized_pnl_where(|event| event.subject == subject)
+    }
+
+    fn realized_pnl_where(
+        &self,
+        keep: impl Fn(&RealizationEvent) -> bool,
+    ) -> Option<FixedPointAmount> {
         let mut total: Option<FixedPointAmount> = None;
-        for event in &self.realized {
+        for event in self.realized.iter().filter(|event| keep(event)) {
             if let Some(pnl) = &event.realized_pnl {
                 total = sum_amount(total, pnl.clone());
             }
@@ -392,6 +405,7 @@ fn dispose(
     };
     RealizationEvent {
         disposal_report_hash: report_hash.to_owned(),
+        subject: account.subject.address,
         asset: account.asset,
         quantity,
         matched_lots: matched,
@@ -545,6 +559,26 @@ pub fn unrealized_pnl_for_account(
     let market = market?;
     let cost = cost.unwrap_or_else(|| zero(market.scale));
     Some(add_fixed_point(market, &negate(&cost)))
+}
+
+/// Total unrealized PnL for a subject across every inventory account it holds in
+/// `store`, marked against `snapshot`. Accounts whose asset has no price in the
+/// snapshot contribute nothing. Returns `None` if the subject holds no priced
+/// open inventory.
+#[must_use]
+pub fn unrealized_pnl_for_subject(
+    store: &dyn PositionStore,
+    subject: &AccountingSubject,
+    snapshot: &ValuationSnapshot,
+) -> Option<FixedPointAmount> {
+    let accounts = store.inventory_accounts(subject).ok()?;
+    let mut total: Option<FixedPointAmount> = None;
+    for account in &accounts {
+        if let Some(value) = unrealized_pnl_for_account(account, snapshot) {
+            total = sum_amount(total, value);
+        }
+    }
+    total
 }
 
 /// Unrealized PnL for an account, packaged as an [`UnrealizedPnl`] keyed by the
@@ -756,6 +790,46 @@ mod tests {
         assert_eq!(cursor.block_number, 2);
         // Bought $10, sold $25 => realized +$15.
         assert_eq!(engine.total_realized_pnl().unwrap(), usd(15));
+    }
+
+    #[test]
+    fn pnl_is_scoped_per_subject() {
+        let alice = Address::repeat_byte(0x11);
+        let bob = Address::repeat_byte(0x22);
+        let token = lane(0xaa);
+        let mut store = InMemoryPositionStore::new();
+        let mut engine = LotReplayEngine::new();
+        let pol = policy(LotSelectionMethod::Fifo);
+
+        // Alice buys 10 @ $10 then sells for $30 (+$20). Bob buys 10 @ $10 and holds.
+        engine.apply_report(&mut store, &pol, &record(1, vec![priced(alice, token, 10, 10)])).unwrap();
+        engine.apply_report(&mut store, &pol, &record(2, vec![priced(bob, token, 10, 10)])).unwrap();
+        engine.apply_report(&mut store, &pol, &record(3, vec![priced(alice, token, -10, -30)])).unwrap();
+
+        assert_eq!(engine.realized_pnl_for(alice), Some(usd(20)));
+        assert_eq!(engine.realized_pnl_for(bob), None);
+
+        // Mark at $2/unit: Bob's 10 units cost $10, now worth $20 => +$10 unrealized.
+        let snapshot = ValuationSnapshot {
+            snapshot_id: "snap".into(),
+            chain_id: CHAIN,
+            block_number: 9,
+            prices: BTreeMap::from([(
+                token,
+                PinnedPrice {
+                    asset: token,
+                    quote_asset: lane(0xff),
+                    asset_decimals: 0,
+                    price: FixedPointAmount { value: I256::try_from(200_000_000i64).unwrap(), scale: 8 },
+                    source_id: "test".into(),
+                    as_of_block: 9,
+                    confidence: PriceConfidence::High,
+                    liquidity_usd: None,
+                },
+            )]),
+        };
+        let bob_subject = AccountingSubject { chain_id: CHAIN, address: bob };
+        assert_eq!(unrealized_pnl_for_subject(&store, &bob_subject, &snapshot), Some(usd(10)));
     }
 
     #[test]

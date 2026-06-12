@@ -16,8 +16,8 @@ pub mod storage;
 pub mod valuation;
 
 pub use engine::{
-    unrealized_pnl_event, unrealized_pnl_for_account, CheckpointReorgHandler,
-    InMemoryPositionStore, LotReplayEngine,
+    replay_all, unrealized_pnl_event, unrealized_pnl_for_account, unrealized_pnl_for_subject,
+    CheckpointReorgHandler, InMemoryPositionStore, LotReplayEngine, VecReportSource,
 };
 pub use event::{AccountingEvent, AccountingEventKind, RealizationEvent};
 pub use lot::{DebtLot, InventoryLot, LotId};

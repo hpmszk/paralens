@@ -26,6 +26,9 @@ pub enum AccountingEventKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RealizationEvent {
     pub disposal_report_hash: String,
+    /// Holder whose lots were disposed, so realized PnL can be scoped to one
+    /// wallet when an outcome touches several subjects.
+    pub subject: Address,
     pub asset: LaneId,
     pub quantity: U256,
     pub matched_lots: Vec<LotId>,

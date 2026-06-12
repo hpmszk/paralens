@@ -24,7 +24,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use alloy_primitives::B256;
+use alloy_primitives::{Address, B256};
 use anyhow::Context;
 use classify_tui::run_classification;
 use comfy_table::modifiers::UTF8_ROUND_CORNERS;
@@ -38,8 +38,13 @@ use paralens::datastore::{
 };
 use paralens::economic_valuation::fetch_block_timestamps;
 use paralens::l5_composition::IntentKind;
+use paralens::l2_ledger::tvfg::LaneId;
+use paralens::l6_economic::policy::PinnedPrice;
+use paralens::position_accounting::ReplayRecord;
 use paralens::presentation::economic::{DisplayMoney, WalletClassifyRowV2};
-use paralens::presentation::report::{unix_to_ymd, write_report, ReportMeta};
+use paralens::presentation::report::{
+    compute_portfolio_pnl, merge_latest_prices, unix_to_ymd, write_report, ReportMeta,
+};
 use paralens::reconstruction::ingestion::{ChainId, ChainProvider, ChainnodesProvider};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl};
@@ -455,6 +460,12 @@ fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
 pub(crate) struct ClassifyOutcome {
     row: WalletClassifyRowV2,
     unclassified: bool,
+    /// Finalized economic outcome + coordinates for multi-tx PnL replay. `None`
+    /// when analysis failed.
+    record: Option<ReplayRecord>,
+    /// Pinned prices observed for this transaction (merged into the latest-price
+    /// map used to mark open lots).
+    prices: std::collections::BTreeMap<LaneId, PinnedPrice>,
 }
 
 pub(crate) async fn classify_transaction<P: ChainProvider>(
@@ -470,6 +481,8 @@ pub(crate) async fn classify_transaction<P: ChainProvider>(
         Err(err) => ClassifyOutcome {
             row: error_row(tx_hash, err),
             unclassified: true,
+            record: None,
+            prices: std::collections::BTreeMap::new(),
         },
     }
 }
@@ -499,14 +512,40 @@ async fn classify_transaction_inner<P: ChainProvider>(
         .intents
         .iter()
         .all(|intent| intent.kind == IntentKind::UnknownComplexFlow);
+    let prices = analysis
+        .price_snapshot
+        .as_ref()
+        .map(|snapshot| snapshot.prices.clone())
+        .unwrap_or_default();
+    // Pair the finalized outcome with its block coordinates for PnL replay.
+    // tx_index is assigned by the caller from run order; block_hash is unused in
+    // the report path (no reorg), so zero is fine.
+    let record = ReplayRecord {
+        chain_id: chain_id.as_u64(),
+        block_number: analysis.reconstruction.block_number,
+        block_hash: B256::ZERO,
+        tx_index: 0,
+        report_hash: format!("{tx_hash:#x}"),
+        outcome: analysis.economic.clone(),
+    };
     Ok(ClassifyOutcome {
         row: paralens::presentation::economic::wallet_classify_row(&analysis),
         unclassified,
+        record: Some(record),
+        prices,
     })
 }
 
 /// Classify every transaction headlessly, returning the raw product rows (no
 /// TUI, no `ClassifyRow` display conversion). Used by `--report`.
+/// Headless classification output: the product rows plus the inputs needed to
+/// replay multi-transaction PnL.
+struct HeadlessClassification {
+    rows: Vec<WalletClassifyRowV2>,
+    records: Vec<ReplayRecord>,
+    latest_prices: std::collections::BTreeMap<LaneId, PinnedPrice>,
+}
+
 async fn classify_rows_headless<P: ChainProvider>(
     to_classify: &[WalletTxRef],
     provider: &P,
@@ -514,8 +553,11 @@ async fn classify_rows_headless<P: ChainProvider>(
     rpc_url: &str,
     chain_id: ChainId,
     verbose: bool,
-) -> anyhow::Result<Vec<WalletClassifyRowV2>> {
+) -> anyhow::Result<HeadlessClassification> {
     let mut rows = Vec::with_capacity(to_classify.len());
+    let mut records: Vec<ReplayRecord> = Vec::with_capacity(to_classify.len());
+    let mut latest_prices: std::collections::BTreeMap<LaneId, PinnedPrice> =
+        std::collections::BTreeMap::new();
     let total = to_classify.len();
     progress_phase(format!("classify transactions (0/{total})"));
 
@@ -555,11 +597,21 @@ async fn classify_rows_headless<P: ChainProvider>(
             "[{n}/{total}] {hash_label} block={} intent={intent_label} status={status} {elapsed_ms}ms",
             tx.block_number
         ));
+        merge_latest_prices(&mut latest_prices, &outcome.prices);
+        if let Some(mut record) = outcome.record {
+            // Assign a monotonic order index so same-block txs replay in run order.
+            record.tx_index = index as u32;
+            records.push(record);
+        }
         rows.push(outcome.row);
     }
 
     progress(format!("classification finished ({total}/{total})"));
-    Ok(rows)
+    Ok(HeadlessClassification {
+        rows,
+        records,
+        latest_prices,
+    })
 }
 
 /// Resolve block timestamps for the rows and fill `block_timestamp` + `date`.
@@ -756,7 +808,11 @@ async fn main() -> anyhow::Result<()> {
             to_classify.len(),
             report_dir.display()
         ));
-        let mut rows = classify_rows_headless(
+        let HeadlessClassification {
+            mut rows,
+            records,
+            latest_prices,
+        } = classify_rows_headless(
             &to_classify,
             &provider,
             &registry,
@@ -765,6 +821,25 @@ async fn main() -> anyhow::Result<()> {
             cli.verbose,
         )
         .await?;
+
+        // Multi-transaction PnL: replay the wallet's outcomes through the
+        // accounting engine and mark open lots to the latest on-chain prices.
+        let pnl = match cli.address.parse::<Address>() {
+            Ok(wallet) => Some(compute_portfolio_pnl(
+                wallet,
+                chain_id.as_u64(),
+                records,
+                latest_prices,
+            )),
+            Err(_) => None,
+        };
+        if let Some(pnl) = &pnl {
+            progress(format!(
+                "portfolio pnl: realized={} unrealized={} ({} disposals)",
+                pnl.realized_usd.text, pnl.unrealized_usd.text, pnl.realized_disposals
+            ));
+        }
+
         progress_phase("block dates");
         progress("resolving block timestamps via RPC");
         attach_dates(&mut rows, &valuation_rpc_url).await;
@@ -779,7 +854,7 @@ async fn main() -> anyhow::Result<()> {
             chain: "Ethereum Mainnet".to_string(),
             generated,
         };
-        let (csv_path, html_path) = write_report(report_dir, &meta, &rows)
+        let (csv_path, html_path) = write_report(report_dir, &meta, &rows, pnl.as_ref())
             .context("write wallet report")?;
         eprintln!(
             "fetch_wallet: report written\n  CSV:  {}\n  HTML: {}\n  {} txs, {} flagged for review",
