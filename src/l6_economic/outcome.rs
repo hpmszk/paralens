@@ -4,7 +4,9 @@ use alloy_primitives::{Address, I256, U256};
 
 use crate::l2_ledger::tvfg::LaneId;
 use crate::l6_economic::delta::InventoryDelta;
-use crate::l6_economic::policy::{EconomicPolicy, FixedPointAmount, PinnedPrice, PriceSnapshot};
+use crate::l6_economic::policy::{
+    EconomicPolicy, FixedPointAmount, PinnedPrice, PriceConfidence, PriceSnapshot,
+};
 use crate::l6_economic::position_delta::PositionDelta;
 use crate::l6_economic::refusal::{EconomicRefusal, EconomicRefusalReason};
 use crate::l6_economic::structural_profit::StructuralProfit;
@@ -76,6 +78,8 @@ pub struct PricedDelta {
     pub quote_value: Option<FixedPointAmount>,
     pub price_source_id: String,
     pub price_snapshot_id: String,
+    /// Trust tier inherited from the pinned price used to value this delta.
+    pub price_confidence: PriceConfidence,
 }
 
 pub trait TransactionValuator {
@@ -158,6 +162,7 @@ fn priced_delta(
         quote_value: Some(quote_value),
         price_source_id: price.source_id.clone(),
         price_snapshot_id: price_snapshot_id.to_owned(),
+        price_confidence: price.confidence,
     }
 }
 
@@ -217,6 +222,7 @@ mod tests {
         let snapshot = PriceSnapshot {
             snapshot_id: "prices-1".into(),
             prices: BTreeMap::new(),
+            failures: BTreeMap::new(),
         };
 
         let (priced, refusals) =
@@ -244,10 +250,13 @@ mod tests {
             },
             source_id: "snapshot-source".into(),
             as_of_block: 42,
+            confidence: crate::l6_economic::policy::PriceConfidence::High,
+            liquidity_usd: None,
         };
         let snapshot = PriceSnapshot {
             snapshot_id: "prices-1".into(),
             prices: BTreeMap::from([(asset, price)]),
+            failures: BTreeMap::new(),
         };
 
         let (priced, refusals) =

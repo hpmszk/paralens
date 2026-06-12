@@ -15,6 +15,7 @@ pub mod l5_composition;
 pub mod l6_economic;
 pub mod position_accounting;
 pub mod presentation;
+pub mod pricing;
 pub mod profile;
 pub mod reconstruction;
 pub mod registry;

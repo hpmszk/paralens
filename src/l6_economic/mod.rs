@@ -22,7 +22,10 @@ pub use outcome::{
     AccountingClaimKind, EconomicCost, EconomicCostKind, PricedDelta, RealizedPnl,
     RealizedPnlBasis, TransactionEconomicOutcome, TransactionOutcomeKind, TransactionValuator,
 };
-pub use policy::{EconomicPolicy, FeePolicy, GasAttribution, PricePolicy, PriceSnapshot};
+pub use policy::{
+    EconomicPolicy, FeePolicy, GasAttribution, PinnedPrice, PriceConfidence, PricePolicy,
+    PriceSnapshot,
+};
 pub use position_delta::{
     classify_intent_position_effect, classify_motif_position_effect, position_deltas_from_intents,
     position_deltas_from_motifs, DebtDelta, PositionDelta, PositionDeltaClassifier, PositionEffect,

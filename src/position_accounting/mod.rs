@@ -5,6 +5,7 @@
 //! position state, realized PnL, unrealized PnL, deterministic replay, and
 //! reorg handling.
 
+pub mod engine;
 pub mod event;
 pub mod lot;
 pub mod policy;
@@ -14,11 +15,15 @@ pub mod state;
 pub mod storage;
 pub mod valuation;
 
+pub use engine::{
+    replay_all, unrealized_pnl_event, unrealized_pnl_for_account, unrealized_pnl_for_subject,
+    CheckpointReorgHandler, InMemoryPositionStore, LotReplayEngine, VecReportSource,
+};
 pub use event::{AccountingEvent, AccountingEventKind, RealizationEvent};
 pub use lot::{DebtLot, InventoryLot, LotId};
 pub use policy::{AccountingPolicy, LotSelectionMethod, MarkPolicy};
 pub use reorg::{ReorgHandler, ReorgPlan};
-pub use replay::{ReplayCursor, ReplayEngine, ReplayError, ReportSource};
+pub use replay::{ReplayCursor, ReplayEngine, ReplayError, ReportSource, ReplayRecord};
 pub use state::{AccountingSubject, InventoryAccount, PositionAccount, PositionAccountKind};
 pub use storage::{PositionStore, StoreError};
 pub use valuation::{UnrealizedPnl, ValuationSnapshot, ValuationSnapshotProvider};

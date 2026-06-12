@@ -4,7 +4,7 @@
 //! Binaries should use it for analysis and keep CLI, RPC wiring, and display
 //! logic outside the layer pipeline.
 
-use alloy_primitives::B256;
+use alloy_primitives::{Address, B256};
 
 use crate::economic_valuation::{build_usd_price_snapshot, usd_quote_lane_id};
 use crate::l1_evidence::{BalanceDiff, Evidence, EvidenceTx};
@@ -16,8 +16,8 @@ use crate::l3_structure::{build_l3_structure_with_registry, L3Structure};
 use crate::l4_meaning::{build_l4_meaning_from_evidence, L4BuildOptions, L4Meaning};
 use crate::l5_composition::{compose_intent_composition, Intent, IntentComposition};
 use crate::l6_economic::{
-    EconomicCost, EconomicCostKind, EconomicOutcomeBuilder, EconomicPolicy, PricePolicy,
-    PriceSnapshot, TransactionEconomicOutcome,
+    EconomicCost, EconomicCostKind, EconomicOutcomeBuilder, EconomicPolicy, GasAttribution,
+    PricePolicy, PriceSnapshot, TransactionEconomicOutcome,
 };
 use crate::reconstruction::attribution::AttributedTransaction;
 use crate::reconstruction::{
@@ -236,11 +236,21 @@ pub async fn analyze_transaction<P: ChainProvider>(
         },
     );
     options.stage("L5 intent composition");
+    // Whole-transaction net inventory deltas of the operating contract (an MEV
+    // bot / private settlement contract), if one was elected. L5 uses this to
+    // recognise profit-only outcomes (gain with no net outflow) as arbitrage.
+    let operating_subject_deltas = l3
+        .attribution
+        .operating_subject
+        .and_then(|address| tvfg.by_address.get(&address))
+        .and_then(|node_id| tvfg.nodes.get(node_id))
+        .map(|node| node.delta.clone());
     let intent_composition = compose_intent_composition(
         &l4,
         &l3.attribution,
         &evidence,
         options.classifier_version,
+        operating_subject_deltas,
     );
     let intents = vec![intent_composition.projected_intent.clone()];
 
@@ -262,6 +272,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
             chain_id,
             reconstruction.block_number,
             &evidence,
+            options.registry,
         )
         .await
         {
@@ -295,17 +306,25 @@ pub async fn analyze_transaction<P: ChainProvider>(
             ..EconomicPolicy::default()
         })
         .unwrap_or_default();
+    let gas_attribution = economic_policy.gas_attribution;
+    let require_balance_diff = economic_policy.require_balance_diff_for_fot_or_rebasing;
+    let economic_actor = intents.iter().find_map(|intent| intent.actor);
     let mut economic_builder =
         EconomicOutcomeBuilder::new(economic_policy).with_costs(gas_costs(
             chain_id,
             &evidence,
             &reconstruction.gas,
+            gas_attribution,
+            economic_actor,
         ));
     if let Some(snapshot) = price_snapshot.clone() {
         economic_builder = economic_builder.with_price_snapshot(snapshot);
     }
     options.stage("L6 economic outcome");
-    let economic = economic_builder.build(&tvfg, &l3, &l4, &intents);
+    let mut economic = economic_builder.build(&tvfg, &l3, &l4, &intents);
+    if require_balance_diff {
+        append_balance_diff_refusals(&mut economic, options.registry, chain_id, &evidence);
+    }
 
     // Runtime invariant assertions (diagnostic, never panic in release)
     debug_assert_invariants(&tvfg, &l4, &intent_composition.projected_intent, &evidence);
@@ -416,15 +435,116 @@ fn debug_assert_invariants(
     }
 }
 
-fn gas_costs(chain_id: u64, evidence: &Evidence, gas: &GasAccounting) -> Vec<EconomicCost> {
+/// Append a `BalanceDiffRequired` refusal for each fee-on-transfer or rebasing
+/// asset that moved in the transaction. Their TVFG transfer amount may not equal
+/// the amount actually received/sent (FOT skims, stETH rebases), so any value
+/// computed from the transfer is flagged as needing balance-diff evidence.
+fn append_balance_diff_refusals(
+    economic: &mut TransactionEconomicOutcome,
+    registry: &dyn crate::registry::RegistryResolver,
+    chain_id: u64,
+    evidence: &Evidence,
+) {
+    use crate::l2_ledger::tvfg::LaneId;
+    use crate::l6_economic::EconomicRefusal;
+    use crate::registry::types::AssetRelationKind;
+    use std::collections::BTreeSet;
+
+    let block = evidence.tx.block_number;
+    let mut flagged: BTreeSet<LaneId> = BTreeSet::new();
+    for movement in &evidence.movements.economic {
+        let lane = asset_lane_id(chain_id, &movement.asset);
+        if flagged.contains(&lane) {
+            continue;
+        }
+        let is_fot_or_rebasing = registry
+            .resolve_asset(chain_id, movement.asset.clone(), block)
+            .iter()
+            .filter_map(|evidence_ref| registry.asset_relation_kind(evidence_ref))
+            .any(|kind| {
+                matches!(
+                    kind,
+                    AssetRelationKind::RebasingToken | AssetRelationKind::FeeOnTransferToken
+                )
+            });
+        if is_fot_or_rebasing {
+            flagged.insert(lane);
+            economic.refusals.push(EconomicRefusal::balance_diff_required(
+                lane,
+                "fee-on-transfer/rebasing: transfer amount may differ from amount received",
+            ));
+        }
+    }
+}
+
+fn gas_costs(
+    chain_id: u64,
+    evidence: &Evidence,
+    gas: &GasAccounting,
+    attribution: GasAttribution,
+    actor: Option<Address>,
+) -> Vec<EconomicCost> {
     let total_cost = gas.total_cost();
     if total_cost.is_zero() {
         return Vec::new();
     }
     vec![EconomicCost {
-        payer: Some(evidence.tx.from),
+        payer: gas_payer(attribution, evidence.tx.from, actor),
         asset: asset_lane_id(chain_id, &AssetId::NativeEth),
         amount: total_cost,
         kind: EconomicCostKind::Gas,
     }]
+}
+
+/// Who the gas cost is attributed to, per policy. The payer determines whose
+/// net-after-gas it is subtracted from (see `subject_cost_quote_value`);
+/// `total_cost_quote_value` ignores payer, so gas is always reported.
+fn gas_payer(attribution: GasAttribution, signer: Address, actor: Option<Address>) -> Option<Address> {
+    match attribution {
+        // Charge the signer who actually paid the base fee.
+        GasAttribution::TxSigner => Some(signer),
+        // Charge the elected economic actor (correct for bundlers/AA/meta-tx),
+        // falling back to the signer when no actor is resolved.
+        GasAttribution::EconomicActor => actor.or(Some(signer)),
+        // Report-only: not attributed to any actor's net.
+        GasAttribution::ReportOnly => None,
+    }
+}
+
+#[cfg(test)]
+mod gas_attribution_tests {
+    use super::*;
+
+    #[test]
+    fn tx_signer_charges_the_signer() {
+        let signer = Address::repeat_byte(0x11);
+        let actor = Some(Address::repeat_byte(0x22));
+        assert_eq!(gas_payer(GasAttribution::TxSigner, signer, actor), Some(signer));
+    }
+
+    #[test]
+    fn economic_actor_charges_the_actor_when_present() {
+        let signer = Address::repeat_byte(0x11);
+        let actor = Address::repeat_byte(0x22);
+        assert_eq!(
+            gas_payer(GasAttribution::EconomicActor, signer, Some(actor)),
+            Some(actor)
+        );
+    }
+
+    #[test]
+    fn economic_actor_falls_back_to_signer_when_no_actor() {
+        let signer = Address::repeat_byte(0x11);
+        assert_eq!(
+            gas_payer(GasAttribution::EconomicActor, signer, None),
+            Some(signer)
+        );
+    }
+
+    #[test]
+    fn report_only_charges_nobody() {
+        let signer = Address::repeat_byte(0x11);
+        let actor = Some(Address::repeat_byte(0x22));
+        assert_eq!(gas_payer(GasAttribution::ReportOnly, signer, actor), None);
+    }
 }

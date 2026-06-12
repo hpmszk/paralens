@@ -121,6 +121,22 @@ pub struct StructuralPrimitive {
 
 #[must_use]
 pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<StructuralPrimitive> {
+    detect_structural_primitives_with_passive(tvfg, scopes, &BTreeSet::new())
+}
+
+/// Like [`detect_structural_primitives`], but with a set of nodes known to be
+/// passive infrastructure (pools, fee collectors, wrappers, vaults). The passive
+/// set lets [`upgrade_multi_lane_route_to_profitable_cycle`] distinguish a
+/// flash-swap arbitrage (cross-asset output is a pure pool-to-pool passthrough)
+/// from a fee-earning conduit swap (cross-asset output is delivered to an
+/// economic end-user). With an empty set the behaviour is identical to the
+/// registry-free path.
+#[must_use]
+pub fn detect_structural_primitives_with_passive(
+    tvfg: &TVFG,
+    scopes: &ScopeTree,
+    passive_nodes: &BTreeSet<NodeId>,
+) -> Vec<StructuralPrimitive> {
     let mut primitives = Vec::new();
     let mut next_id = 0u32;
     let mut globally_claimed_edges = BTreeSet::new();
@@ -208,21 +224,28 @@ pub fn detect_structural_primitives(tvfg: &TVFG, scopes: &ScopeTree) -> Vec<Stru
     }
 
     merge_cross_scope_ambiguous_closed_systems(&mut primitives, &mut next_id, tvfg, scopes);
-    upgrade_profitable_routes(&mut primitives, tvfg);
+    upgrade_profitable_routes(&mut primitives, tvfg, passive_nodes);
     build_transaction_routes(&mut primitives, &mut next_id, tvfg, scopes);
     assemble_routes_from_exchange_legs(&mut primitives, &mut next_id, tvfg, scopes);
     primitives
 }
 
-fn upgrade_profitable_routes(primitives: &mut Vec<StructuralPrimitive>, tvfg: &TVFG) {
+fn upgrade_profitable_routes(
+    primitives: &mut Vec<StructuralPrimitive>,
+    tvfg: &TVFG,
+    passive_nodes: &BTreeSet<NodeId>,
+) {
     for primitive in primitives.iter_mut() {
         if primitive.kind != StructuralPrimitiveKind::MultiHopRoute {
             continue;
         }
         let ordered_edges = primitive.ordered_edges.clone();
-        if let Some(upgraded) =
-            upgrade_multi_lane_route_to_profitable_cycle(primitive, &ordered_edges, tvfg)
-        {
+        if let Some(upgraded) = upgrade_multi_lane_route_to_profitable_cycle(
+            primitive,
+            &ordered_edges,
+            tvfg,
+            passive_nodes,
+        ) {
             *primitive = upgraded;
         }
     }
@@ -841,6 +864,7 @@ fn upgrade_multi_lane_route_to_profitable_cycle(
     route: &StructuralPrimitive,
     ordered_edges: &[EdgeId],
     tvfg: &TVFG,
+    passive_nodes: &BTreeSet<NodeId>,
 ) -> Option<StructuralPrimitive> {
     if ordered_edges.len() < 2 {
         return None;
@@ -857,7 +881,17 @@ fn upgrade_multi_lane_route_to_profitable_cycle(
         )
     })?;
     // Conduit swap: profit on the entry lane of an open cross-asset route stays a route.
-    if first_lane != last_lane && profit_lane == first_lane {
+    //
+    // Exception (flash-swap arbitrage): when the cross-asset output (`last_lane`)
+    // is never delivered to an economic end-user but is a pure pool-to-pool
+    // passthrough (the flash-swap repayment), the route is not an open conduit
+    // swap — it is a cycle that closes in `profit_lane` for the sole beneficiary.
+    // Upgrade it. Without a registry the passive set is empty, so this exception
+    // never fires and the original conduit behaviour is preserved.
+    if first_lane != last_lane
+        && profit_lane == first_lane
+        && output_delivered_to_economic_party(route, last_lane, passive_nodes)
+    {
         return None;
     }
     let lane_count = route.lanes.len();
@@ -982,9 +1016,12 @@ fn try_decompose_merged_cross_scope_primitives(
             return Some(vec![classified]);
         }
         StructuralPrimitiveKind::MultiHopRoute => {
-            if let Some(profitable) =
-                upgrade_multi_lane_route_to_profitable_cycle(&classified, &ordered_merged, tvfg)
-            {
+            if let Some(profitable) = upgrade_multi_lane_route_to_profitable_cycle(
+                &classified,
+                &ordered_merged,
+                tvfg,
+                &BTreeSet::new(),
+            ) {
                 return Some(vec![profitable]);
             }
         }
@@ -1034,9 +1071,12 @@ fn try_decompose_merged_cross_scope_primitives(
         merged_edges,
         tvfg,
     ) {
-        if let Some(profitable) =
-            upgrade_multi_lane_route_to_profitable_cycle(&route, &ordered_merged, tvfg)
-        {
+        if let Some(profitable) = upgrade_multi_lane_route_to_profitable_cycle(
+            &route,
+            &ordered_merged,
+            tvfg,
+            &BTreeSet::new(),
+        ) {
             return Some(vec![profitable]);
         }
         return Some(vec![route]);
@@ -1840,6 +1880,27 @@ fn is_profitable_closed_cycle(
         }
     }
     winners == 1 && profit_exceeds_dust_threshold(profit, ordered_edges, tvfg)
+}
+
+/// Returns true if the cross-asset output lane is delivered to an economic
+/// end-user — i.e. some participant that is **not** a passive pool/infrastructure
+/// node holds a positive net delta in `output_lane`. When true, the route is a
+/// genuine open conduit swap (the output is someone's bought asset) and must stay
+/// a route. When false, the `output_lane` only flows between passive pools (a
+/// flash-swap repayment passthrough), so the route is a closed arbitrage cycle.
+fn output_delivered_to_economic_party(
+    route: &StructuralPrimitive,
+    output_lane: LaneId,
+    passive_nodes: &BTreeSet<NodeId>,
+) -> bool {
+    route.net_deltas.iter().any(|(node_id, lanes)| {
+        !passive_nodes.contains(node_id)
+            && lanes
+                .get(&output_lane)
+                .copied()
+                .unwrap_or(I256::ZERO)
+                .is_positive()
+    })
 }
 
 fn profit_exceeds_dust_threshold(profit: I256, ordered_edges: &[EdgeId], tvfg: &TVFG) -> bool {
