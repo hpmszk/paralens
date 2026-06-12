@@ -236,11 +236,21 @@ pub async fn analyze_transaction<P: ChainProvider>(
         },
     );
     options.stage("L5 intent composition");
+    // Whole-transaction net inventory deltas of the operating contract (an MEV
+    // bot / private settlement contract), if one was elected. L5 uses this to
+    // recognise profit-only outcomes (gain with no net outflow) as arbitrage.
+    let operating_subject_deltas = l3
+        .attribution
+        .operating_subject
+        .and_then(|address| tvfg.by_address.get(&address))
+        .and_then(|node_id| tvfg.nodes.get(node_id))
+        .map(|node| node.delta.clone());
     let intent_composition = compose_intent_composition(
         &l4,
         &l3.attribution,
         &evidence,
         options.classifier_version,
+        operating_subject_deltas,
     );
     let intents = vec![intent_composition.projected_intent.clone()];
 
