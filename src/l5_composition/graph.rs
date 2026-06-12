@@ -1,6 +1,11 @@
 //! V2 intent composition graph.
 
+use std::collections::BTreeMap;
+
+use alloy_primitives::I256;
+
 use crate::l1_evidence::Evidence;
+use crate::l2_ledger::tvfg::LaneId;
 use crate::l3_structure::AttributionContext;
 use crate::l4_meaning::L4Meaning;
 
@@ -17,12 +22,14 @@ pub fn compose_intent_composition(
     attribution: &AttributionContext,
     evidence: &Evidence,
     classifier_version: u32,
+    operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
 ) -> IntentComposition {
     let ctx = GrammarCtx::new(
         &l4.motifs,
         &l4.semantic_scopes,
         attribution,
         classifier_version,
+        operating_subject_deltas,
     );
     let matched = if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
         None

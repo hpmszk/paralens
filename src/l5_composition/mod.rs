@@ -5,7 +5,12 @@
 //! intents. L5 does not mutate or reinterpret earlier layers; it only composes
 //! their claims into a stable top-level label.
 
+use std::collections::BTreeMap;
+
+use alloy_primitives::I256;
+
 use crate::l1_evidence::Evidence;
+use crate::l2_ledger::tvfg::LaneId;
 use crate::l3_structure::AttributionContext;
 use crate::l4_meaning::L4Meaning;
 
@@ -36,9 +41,16 @@ pub fn compose_intents(
     attribution: &AttributionContext,
     evidence: &Evidence,
     classifier_version: u32,
+    operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
 ) -> Vec<Intent> {
     vec![
-        graph::compose_intent_composition(l4, attribution, evidence, classifier_version)
-            .projected_intent,
+        graph::compose_intent_composition(
+            l4,
+            attribution,
+            evidence,
+            classifier_version,
+            operating_subject_deltas,
+        )
+        .projected_intent,
     ]
 }
