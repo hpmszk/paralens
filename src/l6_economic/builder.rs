@@ -72,7 +72,8 @@ impl EconomicOutcomeBuilder {
         // is fully deterministic from the closed-cycle surplus — no future
         // on-chain state is required. Emit it (token-native) instead of refusing
         // whenever the intent is an arbitrage kind and a structural profit exists.
-        let realized_pnl = realized_pnl_for_atomic_arbitrage(intents, &structural_profit);
+        let realized_pnl =
+            realized_pnl_for_atomic_arbitrage(intents, &structural_profit, &inventory_deltas);
 
         // Only `RealizedPnl` is conditionally supported; `UnrealizedPnl` always
         // requires multi-transaction state.
@@ -144,6 +145,7 @@ impl EconomicOutcomeBuilder {
 fn realized_pnl_for_atomic_arbitrage(
     intents: &[Intent],
     structural_profit: &[crate::l6_economic::structural_profit::StructuralProfit],
+    inventory_deltas: &[crate::l6_economic::delta::InventoryDelta],
 ) -> Vec<crate::l6_economic::outcome::RealizedPnl> {
     use crate::l5_composition::IntentKind;
     use crate::l6_economic::outcome::{RealizedPnl, RealizedPnlBasis};
@@ -158,7 +160,7 @@ fn realized_pnl_for_atomic_arbitrage(
                 | IntentKind::LiquidationArbitrage
         )
     });
-    if !is_atomic_arbitrage || structural_profit.is_empty() {
+    if !is_atomic_arbitrage {
         return Vec::new();
     }
 
@@ -169,6 +171,7 @@ fn realized_pnl_for_atomic_arbitrage(
         return Vec::new();
     };
 
+    // Primary basis: a structural closed cycle (single L3 `ProfitableClosedCycle`).
     // Sum the actor's surplus per lane; a single arb may close in >1 asset.
     let mut grouped: BTreeMap<
         crate::l2_ledger::tvfg::LaneId,
@@ -184,15 +187,53 @@ fn realized_pnl_for_atomic_arbitrage(
         entry.0 = entry.0.saturating_add(profit.amount);
         entry.1.push(profit.primitive_id);
     }
+    if !grouped.is_empty() {
+        return grouped
+            .into_iter()
+            .map(|(profit_asset, (gross_amount, primitive_ids))| RealizedPnl {
+                beneficiary: actor,
+                profit_asset,
+                gross_amount,
+                basis: RealizedPnlBasis::AtomicClosedCycle,
+                primitive_ids,
+            })
+            .collect();
+    }
 
-    grouped
-        .into_iter()
-        .map(|(profit_asset, (gross_amount, primitive_ids))| RealizedPnl {
+    // Fallback basis: a profit-only arbitrage whose closed cycle is fragmented
+    // across several L3 primitives (multi-leg / flash-swap arbs), so no single
+    // `ProfitableClosedCycle` surplus exists. The actor's net **inventory** is
+    // nonetheless realized PnL *iff* it is profit-only — value gained with zero
+    // net outflow means zero capital was left at risk, so the surplus is fully
+    // realized in-transaction. A single negative lane means a directional
+    // position remains open, so we decline (no overstatement).
+    realized_pnl_from_profit_only_inventory(actor, inventory_deltas)
+}
+
+/// Build realized PnL from an actor's net inventory deltas when, and only when,
+/// the actor's whole-transaction position is profit-only (no net outflow in any
+/// lane). Each net-positive lane is a realized surplus. Returns empty if any
+/// lane is negative (an open directional position) or nothing was gained.
+fn realized_pnl_from_profit_only_inventory(
+    actor: alloy_primitives::Address,
+    inventory_deltas: &[crate::l6_economic::delta::InventoryDelta],
+) -> Vec<crate::l6_economic::outcome::RealizedPnl> {
+    use crate::l6_economic::delta::InventoryDirection;
+    use crate::l6_economic::outcome::{RealizedPnl, RealizedPnlBasis};
+
+    let actor_deltas = || inventory_deltas.iter().filter(|d| d.subject == actor);
+    let has_outflow = actor_deltas().any(|d| d.direction == InventoryDirection::Outflow);
+    if has_outflow {
+        return Vec::new();
+    }
+    actor_deltas()
+        .filter(|d| d.direction == InventoryDirection::Inflow)
+        .map(|d| RealizedPnl {
             beneficiary: actor,
-            profit_asset,
-            gross_amount,
+            profit_asset: d.asset,
+            gross_amount: d.quantity,
             basis: RealizedPnlBasis::AtomicClosedCycle,
-            primitive_ids,
+            primitive_ids: Vec::new(),
         })
         .collect()
 }
@@ -252,7 +293,7 @@ mod realized_pnl_tests {
         ];
         let intents = vec![intent(IntentKind::Arbitrage, Some(actor))];
 
-        let realized = realized_pnl_for_atomic_arbitrage(&intents, &profits);
+        let realized = realized_pnl_for_atomic_arbitrage(&intents, &profits, &[]);
         assert_eq!(realized.len(), 1);
         assert_eq!(realized[0].beneficiary, actor);
         assert_eq!(realized[0].profit_asset, weth);
@@ -267,7 +308,7 @@ mod realized_pnl_tests {
         let profits = vec![profit(actor, weth, 1_000), profit(actor, weth, 500)];
         let intents = vec![intent(IntentKind::FlashFundedArbitrage, Some(actor))];
 
-        let realized = realized_pnl_for_atomic_arbitrage(&intents, &profits);
+        let realized = realized_pnl_for_atomic_arbitrage(&intents, &profits, &[]);
         assert_eq!(realized.len(), 1);
         assert_eq!(realized[0].gross_amount, U256::from(1_500u64));
     }
@@ -279,7 +320,7 @@ mod realized_pnl_tests {
         let profits = vec![profit(actor, weth, 1_000)];
         let intents = vec![intent(IntentKind::Swap, Some(actor))];
 
-        assert!(realized_pnl_for_atomic_arbitrage(&intents, &profits).is_empty());
+        assert!(realized_pnl_for_atomic_arbitrage(&intents, &profits, &[]).is_empty());
     }
 
     #[test]
@@ -288,7 +329,59 @@ mod realized_pnl_tests {
         let profits = vec![profit(Address::repeat_byte(0x22), weth, 1_000)];
         let intents = vec![intent(IntentKind::Arbitrage, None)];
 
-        assert!(realized_pnl_for_atomic_arbitrage(&intents, &profits).is_empty());
+        assert!(realized_pnl_for_atomic_arbitrage(&intents, &profits, &[]).is_empty());
+    }
+
+    fn inv(subject: Address, asset: B256, signed: i64) -> crate::l6_economic::delta::InventoryDelta {
+        use crate::l2_ledger::tvfg::AssetKind;
+        use crate::l6_economic::delta::InventoryDirection;
+        use alloy_primitives::I256;
+        let signed_quantity = I256::try_from(signed).unwrap();
+        crate::l6_economic::delta::InventoryDelta {
+            subject,
+            node_id: 0,
+            scope_id: None,
+            asset,
+            asset_kind: AssetKind::Erc20,
+            quantity: signed_quantity.unsigned_abs(),
+            signed_quantity,
+            direction: if signed >= 0 {
+                InventoryDirection::Inflow
+            } else {
+                InventoryDirection::Outflow
+            },
+            edge_ids: Vec::new(),
+            evidence: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn realized_pnl_falls_back_to_profit_only_inventory() {
+        // Fragmented arbitrage: no structural closed-cycle surplus, but the
+        // actor's net inventory is profit-only → realized PnL from the deltas.
+        let actor = Address::repeat_byte(0x11);
+        let weth = B256::repeat_byte(0xaa);
+        let intents = vec![intent(IntentKind::Arbitrage, Some(actor))];
+        let deltas = vec![inv(actor, weth, 333), inv(Address::repeat_byte(0x22), weth, -333)];
+
+        let realized = realized_pnl_for_atomic_arbitrage(&intents, &[], &deltas);
+        assert_eq!(realized.len(), 1);
+        assert_eq!(realized[0].beneficiary, actor);
+        assert_eq!(realized[0].profit_asset, weth);
+        assert_eq!(realized[0].gross_amount, U256::from(333u64));
+        assert_eq!(realized[0].basis, RealizedPnlBasis::AtomicClosedCycle);
+    }
+
+    #[test]
+    fn realized_pnl_fallback_declines_when_actor_has_outflow() {
+        // A directional position (a negative actor lane) is not realized PnL.
+        let actor = Address::repeat_byte(0x11);
+        let weth = B256::repeat_byte(0xaa);
+        let usdc = B256::repeat_byte(0xbb);
+        let intents = vec![intent(IntentKind::Arbitrage, Some(actor))];
+        let deltas = vec![inv(actor, usdc, 100), inv(actor, weth, -50)];
+
+        assert!(realized_pnl_for_atomic_arbitrage(&intents, &[], &deltas).is_empty());
     }
 }
 
