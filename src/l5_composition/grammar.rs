@@ -165,6 +165,11 @@ pub(crate) fn rule_batch_transfer(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 }
 
 pub(crate) fn rule_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    // Defer a profit-only operating-contract arbitrage to its dedicated rule
+    // (which out-ranks AggregatedSwap but is ordered after the swap rules).
+    if is_operating_contract_profit_arbitrage(ctx) {
+        return None;
+    }
     if !ctx.approval_motifs().is_empty() {
         return None;
     }
@@ -179,6 +184,11 @@ pub(crate) fn rule_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     None
 }
 pub(crate) fn rule_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    // Defer a profit-only operating-contract arbitrage to its dedicated rule
+    // (which out-ranks AggregatedSwap but is ordered after the swap rules).
+    if is_operating_contract_profit_arbitrage(ctx) {
+        return None;
+    }
     let swaps: Vec<_> = ctx
         .value_motifs()
         .into_iter()
@@ -466,19 +476,10 @@ pub(crate) fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 /// the operating contract: ordinary user swaps route via public infrastructure
 /// with no operating contract elected, so they can never reach this rule.
 pub(crate) fn rule_operating_contract_profit_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    // Gate 1: contract-operated transaction only (MEV bot / private settlement).
-    ctx.attribution.operating_subject?;
-    // Gate 2: the operating contract's whole-tx net position is profit-only.
-    let deltas = ctx.operating_subject_deltas.as_ref()?;
-    if !actor_net_is_profit_only(deltas) {
+    if !is_operating_contract_profit_arbitrage(ctx) {
         return None;
     }
-    // Gate 3: real exchange / multi-hop structure is present (excludes pure
-    // reward claims / sweeps, which carry no exchange motifs).
     let primary = arbitrage_route_motifs(ctx);
-    if primary.is_empty() {
-        return None;
-    }
     let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
     let secondary = ctx
         .motifs
@@ -487,6 +488,31 @@ pub(crate) fn rule_operating_contract_profit_arbitrage(ctx: &GrammarCtx<'_>) -> 
         .filter(|motif| !primary_ids.contains(&motif.id))
         .collect();
     Some(ctx.build_intent(IntentKind::Arbitrage, primary, secondary, None))
+}
+
+/// Predicate for the operating-contract profit-only arbitrage shape. True when
+/// **all** hold: (1) an operating contract is elected; (2) its whole-tx net
+/// position is profit-only (gained value with no net outflow); (3) real exchange
+/// / multi-hop structure is present (excludes pure reward claims / sweeps).
+///
+/// Also consulted by the swap rules so they decline this shape and let it fall
+/// through to `rule_operating_contract_profit_arbitrage` — otherwise a circular
+/// arbitrage fragmented into one exchange leg + transfers would be grabbed as a
+/// plain `Swap` first (those rules out-rank the arbitrage rule).
+pub(crate) fn is_operating_contract_profit_arbitrage(ctx: &GrammarCtx<'_>) -> bool {
+    // Gate 1: contract-operated transaction only (MEV bot / private settlement).
+    if ctx.attribution.operating_subject.is_none() {
+        return false;
+    }
+    // Gate 2: the operating contract's whole-tx net position is profit-only.
+    let Some(deltas) = ctx.operating_subject_deltas.as_ref() else {
+        return false;
+    };
+    if !actor_net_is_profit_only(deltas) {
+        return false;
+    }
+    // Gate 3: real exchange / multi-hop structure is present.
+    !arbitrage_route_motifs(ctx).is_empty()
 }
 
 /// True when the actor gained value in at least one lane and has **no** net
