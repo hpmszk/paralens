@@ -1,0 +1,228 @@
+Transaction - 0xe29bb639740979a8115d471eed99238adbc1bdb38da604ccb849a2ff00c965cd
+
+Etheracan Overview
+
+Transaction Action
+Call
+Send To Owner
+Function by
+0x0c3F272e...542D2b89a
+on
+ MEV Bot: 0x6745...9c4
+Transaction Hash:
+0xe29bb639740979a8115d471eed99238adbc1bdb38da604ccb849a2ff00c965cd 
+Status:
+Success
+Block:
+24916016
+347276 Block Confirmations
+Timestamp:
+|Confirmed within 30 secs
+Sponsored:
+From:
+0x0c3F272e1c0467a6a586ab230643460542D2b89a 
+To:
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4 (MEV Bot: 0x6745...9c4) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+5.676105256653370725 ETH
+$9,063.71
+From
+Wrapped Ether
+To
+MEV Bot: 0x6745...9c4
+Transfer
+7.782457444473421639 ETH
+$12,427.17
+From
+MEV Bot: 0x6745...9c4
+To
+0x0c3F272e...542D2b89a
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000022375277373141 ETH
+$0.04
+Gas Price:
+0.495346071 Gwei (0.000000000495346071 ETH)
+ More Details:
+ Click to show more
+
+ Internal Transactions
+ The contract call From 0x0c3F272e...542D2b89a To 0x67450244...8C8D999C4 produced 3 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Withdraw
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	72,601
+call	
+Transfer
+Wrapped Ether
+MEV Bot: 0x6745...9c4
+5.676105256653370725 ETH	2,300
+call	
+Transfer
+MEV Bot: 0x6745...9c4
+0x0c3F272e...542D2b89a
+7.782457444473421639 ETH	54,020
+
+Logs
+Transaction Receipt Event Logs
+885
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Withdrawal (index_topic_1 address src, uint256 wad)View Source
+
+Topics
+0 0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65
+1: src
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+wad (uint256) :
+5676105256653370725
+
+Paralens Output 
+cargo run --bin paralens -- --chain ethereum 0xe29bb639740979a8115d471eed99238adbc1bdb38da604ccb849a2ff00c965cd
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running `target/debug/paralens --chain ethereum 0xe29bb639740979a8115d471eed99238adbc1bdb38da604ccb849a2ff00c965cd`
+=== Reconstruction (L0) ===
+tx=0xe29bb639740979a8115d471eed99238adbc1bdb38da604ccb849a2ff00c965cd
+block_number=24916016
+outcome=Success { gas_used: 45171 }
+gas=GasAccounting { gas_used: 45171, base_fee: Some(495236071), priority_fee_per_gas: 110000, proposer_reward: 4968810000, burned_base_fee: 22370308563141 }
+
+=== L1 Evidence ===
+economic_movements=3
+non_economic_movements=0
+execution_frames=4
+attributed_logs=1
+non_value_events=0
+
+=== L2 TVFG ===
+tvfg_edges=3
+tvfg_nodes=5
+
+=== L3 Structure ===
+scopes=5
+primitives=2
+  - LinearFlow scope_id=1
+  - AmbiguousClosedSystem scope_id=4
+
+=== L4 Meaning ===
+motifs=3
+  motif id=2 kind=IdentityUnwrap status=Proven scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=ClosedValueFlow status=StructurallyClosed scope_id=4
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=NativeUnwrapOnly status=PartiallyProven confidence=Medium actor=Some(0x6745024462abf2c049f54b381c4ad4a8c8d999c4) primary=[0, 2] secondary=[1]
+
+=== L6 Economic Outcome ===
+actor=0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+classification_scope=single_transaction
+actor_usd_before_gas=$-17860.35981765
+tx_gas_usd=$0.05135016
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$-17860.35981765
+valuation=full_usd_snapshot priced_deltas=4/4
+
+Actor inventory deltas:
+  -5.67610525 WETH  usd=$-13026.38439979
+  -2.10635218 ETH  usd=$-4833.97541786
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Completely fresh analysis, no prior context.
+
+---
+
+## Transaction — 0xe29bb639740979a8115d471eed99238adbc1bdb38da604ccb849a2ff00c965cd
+
+### What This Transaction Actually Is
+
+This is a profit withdrawal executed by the owner of an MEV bot, collecting all accumulated ETH and WETH from the bot's contract balance in a single sweep. It is an administrative treasury operation, not a trade, not an arbitrage, not an unwrap in any meaningful standalone sense. The operator is collecting profits their bot has earned across prior MEV activity.
+
+The caller is 0x0c3F272e1c0467a6a586ab230643460542D2b89a — the owner of the MEV bot. The target is 0x6745024462ABf2C049F54B381C4ad4a8C8D999C4, labeled by Etherscan as "MEV Bot: 0x6745...9c4." The Etherscan transaction action labels the function as "Send To Owner," which is a named administrative function on the bot contract itself. This is not an anonymous call — the ABI has this function name registered, indicating the bot was purpose-built with an explicit profit collection mechanism.
+
+---
+
+### What the Contract Does
+
+The execution is three steps, all trivial.
+
+Step one: The MEV bot calls Withdraw on the WETH contract, unwrapping 5.676105256653370725 WETH into native ETH. This is purely a preparation step — WETH cannot be sent as native ETH, so it must be converted first before aggregating with the bot's existing native ETH balance.
+
+Step two: The WETH contract sends 5.676105256653370725 ETH to the MEV bot. This ETH now sits in the bot's native balance alongside whatever native ETH the bot already held.
+
+Step three: The bot transfers 7.782457444473421639 ETH to the owner (0x0c3F272e). This is the full combined balance.
+
+The arithmetic is exact. The bot held 5.676105256653370725 WETH plus 2.106352187820050914 native ETH. After unwrapping the WETH, it held 7.782457444473421639 ETH total. It sent all of it to the owner. The bot's balance after this transaction is zero. This is a complete treasury sweep.
+
+The entire transaction costs 45,171 gas and $0.04 in fees to move $12,427. That ratio — essentially free — is consistent with an owner calling their own contract, with no MEV competition and no need for a priority fee. Priority fee is only 110,000 Gwei (0.00011 Gwei effective tip), confirming this is a low-urgency administrative call.
+
+---
+
+### The Economic Context
+
+The bot 0x6745 is a distinct MEV bot from any others in this series. It has accumulated 7.782457 ETH in capital or profit. Whether this represents pure MEV profit or includes initial capital the operator deposited cannot be determined from this single transaction alone. However, the "Send To Owner" naming convention and the complete balance sweep are strongly consistent with a profit collection rather than a capital withdrawal — MEV operators typically withdraw profits periodically while leaving operating capital in the bot, but a full sweep (zeroing the balance) suggests this could be: the bot being shut down, a periodic full collection cycle, or a response to a changing strategy.
+
+The gas cost of $0.04 for $12,427 moved is a 0.0003% overhead. This is only possible because it is a self-call with no competitive pressure and the simplest possible internal logic.
+
+---
+
+### Engine Output — What It Got Right
+
+The actor identification is correct. 0x6745024462ABf2C049F54B381C4ad4a8C8D999C4 is the MEV bot whose WETH and ETH balances are being drained, making it the correct economic entity for attribution. This is the right call, unlike the V4 hook misidentifications seen in the previous MEV bot session.
+
+The IdentityUnwrap motif is correctly detected and proven. The WETH Withdrawal log confirms the unwrap. Tagging it as an IdentityUnwrap is accurate.
+
+The full_usd_snapshot with priced_deltas=4/4 shows the engine had complete pricing coverage for the four economic events (WETH withdrawal from contract, ETH receipt by contract, ETH receipt from WETH, ETH transfer to owner).
+
+The two actor inventory deltas are directionally correct: the bot loses 5.676105 WETH and 2.106352 ETH. The engine correctly separated WETH from native ETH as distinct assets in the accounting.
+
+The LinearTransfer (scope_id=1) correctly captures the ETH transfer to the owner as a linear outflow.
+
+Gas accounting is accurate: 45,171 gas, $0.04, negligible priority fee.
+
+---
+
+### Engine Output — What It Got Wrong
+
+The top-level classification NativeUnwrapOnly is wrong. Not conceptually wrong about what an unwrap is, but fundamentally wrong about what this transaction's purpose is. The WETH-to-ETH conversion is a mechanical substep. The transaction's purpose is profit collection by the bot operator. Calling it NativeUnwrapOnly is like describing a paycheck as "a paper transfer operation." The unwrap is the means, not the end. The correct classification is something like OwnerWithdrawal, ProfitSweep, or TreasurySweep. This category does not appear to exist in the engine's L5 taxonomy at all, which means the taxonomy is missing an entire class of administrative MEV bot operations.
+
+The confidence of PartiallyProven at Medium is unjustifiable. This is one of the structurally simplest transactions across all sessions reviewed. Three internal calls, one log, four economic movements, complete price coverage. There is no ambiguity. The PartiallyProven designation is almost certainly a downstream artifact of the AmbiguousClosedSystem flag at L3/L4, which itself is incorrect.
+
+The AmbiguousClosedSystem label on scope_id=4 is wrong. The engine appears to have flagged the combination of WETH going into the WETH contract and ETH coming out as a "closed system" that it cannot fully resolve. But the IdentityUnwrap motif already correctly characterizes that step. There is no ambiguity: one asset is converted to its native equivalent via a well-understood canonical contract (the WETH contract), and the result is immediately transferred to the owner. The AmbiguousClosedSystem fires here because the engine likely sees three entities (WETH contract, bot, owner) with bidirectional flows and pattern-matches to its "closed system" heuristic. It should not, because the IdentityUnwrap already fully explains the structure.
+
+The ClosedValueFlow motif is designated as secondary when it should be the primary framing. The total value transfer from the bot to the owner is the primary economic event — 7.782457 ETH sent to owner is the whole point. The unwrap is secondary to that. The engine has inverted the priority.
+
+The ETH and WETH pricing is significantly wrong. The engine prices WETH at approximately $2,295 per unit, producing actor_usd_before_gas=$-17,860.36. At the block's actual prevailing price (~$1,596/ETH as shown by Etherscan: $9,063.71 for 5.676 ETH), the correct total is approximately $12,422 sent to owner. The engine is overstating the value by approximately $5,438, a 44% error. This is not a rounding issue — it is a fundamentally incorrect price feed input. Whether the engine is using a future snapshot price, a different oracle, or a stale cached rate is unclear, but the magnitude of the discrepancy is large enough to completely distort any economic analysis of this transaction or any aggregation it feeds into.
+
+structural_motifs_without_registry=2 for a three-step transaction is disproportionate. Two out of two structural patterns in this simple operation are unregistered. The treasury sweep or owner withdrawal pattern — which is a very common MEV bot operation — has no registry entry. Any analytics system operating at scale against MEV bots will encounter profit withdrawals regularly, and having no registered motif for them means every such transaction will produce ambiguous or incorrect structural outputs.
+
+The realized_pnl and unrealized_pnl are both marked unsupported. This is technically correct given the single-transaction scope constraint, but it is also the most economically interesting question about this transaction — whether the 7.782457 ETH represents net profit, and over what time horizon. The engine correctly notes it cannot answer this without multi-transaction state, but it is worth flagging that this is exactly the transaction type where multi-transaction state would be most valuable: a profit collection event is the natural moment to compute cumulative bot profitability.
+
+---
+
+### Summary Verdict
+
+This transaction is an MEV bot owner executing a complete treasury sweep, converting the bot's WETH to native ETH and sending the combined balance of 7.782457 ETH to their own wallet. The classification of NativeUnwrapOnly is wrong — the unwrap is a mechanical substep, not the intent. The correct classification is OwnerWithdrawal or TreasurySweep, a category that does not exist in the engine's current L5 taxonomy. The actor is correctly identified. The structural detection of the IdentityUnwrap is correct. But the AmbiguousClosedSystem flag is wrong, the confidence is too low, the intent priority is inverted (unwrap labeled primary, withdrawal labeled secondary), and the ETH price is off by 44%, producing a USD figure nearly $5,500 too high. Adding a TreasurySweep or OwnerWithdrawal classification to the L5 taxonomy — detectable by the "all balance sent to owner" pattern, the "Send To Owner" or equivalent function call, and zero residual balance after execution — would correctly classify this and every other periodic MEV profit collection transaction in the corpus.
+
