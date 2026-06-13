@@ -1,0 +1,1019 @@
+Transaction - 0x88e7c240dd8a794aa8a1877fcffeee84d716ec2a8a46743e4fba2040fa58e623
+
+Etheracan Overview
+
+Transaction Action
+Call
+0x00000000 ***
+Function by
+0x57372F8A...47478B24e
+on
+ 
+0x824520ad...203380b9E
+Transaction Hash:
+0x88e7c240dd8a794aa8a1877fcffeee84d716ec2a8a46743e4fba2040fa58e623 
+Status:
+Success
+Block:
+25254488
+8726 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x57372F8A11D98b2C5F242f4DA4aE4DD47478B24e 
+To:
+0x824520adeBfA988772Ae597bA1D2d81203380b9E 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.306771428980150981 ETH
+$489.62
+From
+Uniswap V4: Pool Manager
+To
+0x824520ad...203380b9E
+Transfer
+0.306771428980150981 ETH
+$489.62
+From
+0x824520ad...203380b9E
+To
+Wrapped Ether
+Transfer
+0.306533354144890306 ETH
+$489.24
+From
+Wrapped Ether
+To
+0x824520ad...203380b9E
+Transfer
+0.306533354144890306 ETH
+$489.24
+From
+0x824520ad...203380b9E
+To
+Uniswap V4: Pool Manager
+Value:
+0.000000002170291384 ETH
+$0.000003
+Transaction Fee:
+0.000206910060458242 ETH
+$0.33
+Gas Price:
+0.294870529 Gwei (0.000000000294870529 ETH)
+ More Details:
+ Click to show more
+
+Internal Transactions
+
+The contract call From 0x57372F8A...47478B24e To 0x824520ad...203380b9E produced 122 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Balance Of
+0x824520ad...203380b9E
+Wrapped Ether
+0 ETH	15,702,131
+staticcall	
+Get Price
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,696,513
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,447,991
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,445,499
+staticcall	
+Get Price
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,686,751
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,440,843
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,438,350
+staticcall	
+Get Price
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,679,312
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,433,520
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,431,028
+staticcall	
+0xe16dad47
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,671,063
+staticcall	
+0x3789748e
+0x1Aa336e2...D8936cD17
+0x1Aa336e2...D8936cD17
+0 ETH	15,425,411
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,183,479
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,182,842
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,181,028
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,658,221
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,412,651
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,412,008
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,410,251
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,646,416
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,401,031
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,400,394
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,398,603
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,635,345
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,390,133
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,389,496
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	15,387,682
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,624,070
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,615,811
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,608,304
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,599,540
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,591,281
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,583,773
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,575,192
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,566,933
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,559,425
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,550,662
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,542,403
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,534,895
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,526,314
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,518,055
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,510,547
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,501,783
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,493,525
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,486,017
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,477,436
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,469,177
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,461,669
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,452,905
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,444,646
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,437,139
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,428,558
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,420,299
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,412,791
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,404,027
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,395,768
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,388,260
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,379,680
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,371,421
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,363,913
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,355,045
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,346,786
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,339,278
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,330,697
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,322,438
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,314,930
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,306,119
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,297,860
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,290,352
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,281,124
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,272,865
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,265,357
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,256,776
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,248,518
+staticcall	
+0x3789748e
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,241,010
+call	
+Transfer*
+0x824520ad...203380b9E
+0x824520ad...203380b9E
+0 ETH	15,234,118
+staticcall	
+Balance Of
+0x824520ad...203380b9E
+Wrapped Ether
+0 ETH	14,995,559
+delegatecall	
+Swap
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	14,994,548
+staticcall	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	14,759,084
+call	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	14,756,081
+call	
+Transfer*
+Uniswap V4: Pool Manager
+0x824520ad...203380b9E
+0 ETH	14,524,251
+delegatecall	
+Unlock Callback
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	14,296,551
+delegatecall	
+Swap
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	14,071,968
+staticcall	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	13,850,920
+call	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	13,846,630
+delegatecall	
+Swap
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	14,042,791
+staticcall	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	13,822,199
+call	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	13,817,896
+delegatecall	
+Swap
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	14,014,337
+staticcall	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	13,794,189
+call	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	13,789,886
+staticcall	
+Balance Of
+0x824520ad...203380b9E
+Wrapped Ether
+0 ETH	13,766,712
+call	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	13,765,585
+call	
+Transfer
+Uniswap V4: Pool Manager
+0x824520ad...203380b9E
+0.306771428980150981 ETH	13,542,656
+call	
+Deposit
+0x824520ad...203380b9E
+Wrapped Ether
+0.306771428980150981 ETH	13,750,071
+staticcall	
+Balance Of
+0x824520ad...203380b9E
+Wrapped Ether
+0 ETH	13,744,825
+delegatecall	
+Swap
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	13,962,310
+staticcall	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	13,743,414
+call	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0 ETH	13,741,435
+call	
+Withdraw
+0x824520ad...203380b9E
+Wrapped Ether
+0 ETH	13,739,808
+call	
+Transfer
+Wrapped Ether
+0x824520ad...203380b9E
+0.306533354144890306 ETH	2,300
+call	
+Transfer*
+0x824520ad...203380b9E
+Uniswap V4: Pool Manager
+0.306533354144890306 ETH	13,723,726
+staticcall	
+Balance Of
+0x824520ad...203380b9E
+Wrapped Ether
+0 ETH	14,852,644
+staticcall	
+Balance Of
+0x824520ad...203380b9E
+Wrapped Ether
+0 ETH	15,089,934
+staticcall	
+Get Price
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,088,416
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,851,857
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,851,333
+staticcall	
+Get Price
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,085,071
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,848,564
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,846,072
+staticcall	
+Get Price
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,077,650
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,841,259
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,840,735
+staticcall	
+Get Price
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,073,610
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,837,282
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,836,758
+staticcall	
+Get Price
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,070,265
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,833,989
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,831,497
+staticcall	
+Get Price
+0x824520ad...203380b9E
+0x1Aa336e2...D8936cD17
+0 ETH	15,062,844
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,826,684
+staticcall	
+Transfer*
+0x1Aa336e2...D8936cD17
+Uniswap V4: Pool Manager
+0 ETH	14,826,161
+
+Etherscan Logs
+
+Transaction Receipt Event Logs
+269
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+72331FCB696B0151904C03584B66DC8365BC63F8A144D89A773384E3A579CA73
+2: sender
+0x824520adeBfA988772Ae597bA1D2d81203380b9E
+Data
+
+
+amount0 (int128) :
+-306533354144890306
+amount1 (int128) :
+479291763
+sqrtPriceX96 (uint160) :
+3133485246894778067911151
+liquidity (uint128) :
+121573007295177073
+tick (int24) :
+-202769
+fee (uint24) :
+500
+270
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+395F91B34AA34A477CE3BC6505639A821B286A62B1A164FC1887FA3A5EF713A5
+2: sender
+0x824520adeBfA988772Ae597bA1D2d81203380b9E
+Data
+
+
+amount0 (int128) :
+479273761
+amount1 (int128) :
+-479291763
+sqrtPriceX96 (uint160) :
+79229335867788695267314644234
+liquidity (uint128) :
+7729676883217280
+tick (int24) :
+0
+fee (uint24) :
+8
+271
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+00B9EDC1583BF6EF09FF3A09F6C23ECB57FD7D0BB75625717EC81EED181E22D7
+2: sender
+0x824520adeBfA988772Ae597bA1D2d81203380b9E
+Data
+
+
+amount0 (int128) :
+306771428980150981
+amount1 (int128) :
+-479273761
+sqrtPriceX96 (uint160) :
+3132475362056475556372451
+liquidity (uint128) :
+18104853310954314
+tick (int24) :
+-202776
+fee (uint24) :
+100
+272
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Deposit (index_topic_1 address dst, uint256 wad)View Source
+
+Topics
+0 0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c
+1: dst
+0x824520adeBfA988772Ae597bA1D2d81203380b9E
+Data
+
+
+wad (uint256) :
+306771428980150981
+273
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Withdrawal (index_topic_1 address src, uint256 wad)View Source
+
+Topics
+0 0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65
+1: src
+0x824520adeBfA988772Ae597bA1D2d81203380b9E
+Data
+
+
+wad (uint256) :
+306533354144890306
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x88e7c240dd8a794aa8a1877fcffeee84d716ec2a8a46743e4fba2040fa58e623
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running `target/debug/paralens --chain ethereum 0x88e7c240dd8a794aa8a1877fcffeee84d716ec2a8a46743e4fba2040fa58e623`
+=== Reconstruction (L0) ===
+tx=0x88e7c240dd8a794aa8a1877fcffeee84d716ec2a8a46743e4fba2040fa58e623
+block_number=25254488
+outcome=Success { gas_used: 701698 }
+gas=GasAccounting { gas_used: 701698, base_fee: Some(284870529), priority_fee_per_gas: 10000000, proposer_reward: 7016980000000, burned_base_fee: 199893080458242 }
+
+=== L1 Evidence ===
+economic_movements=13
+non_economic_movements=0
+execution_frames=123
+attributed_logs=5
+non_value_events=0
+
+=== L2 TVFG ===
+tvfg_edges=13
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=13
+primitives=6
+  - ExchangeLeg scope_id=12
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=5
+  - RoundTripEnvelope scope_id=10
+  - Residual scope_id=10
+  - TransactionRoute scope_id=11
+
+=== L4 Meaning ===
+motifs=7
+  motif id=6 kind=IdentityUnwrap status=Proven scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=5
+  motif id=2 kind=StructuralRoundTrip status=StructurallyClosed scope_id=10
+  motif id=3 kind=IdentityWrap status=Proven scope_id=10
+  motif id=4 kind=StructuralMultiHopExchange status=StructurallyClosed scope_id=11
+  motif id=5 kind=StructuralExchange status=StructurallyClosed scope_id=12
+edge_coverage_scopes=5
+l4_quality structural_motifs_without_registry=5 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Arbitrage status=PartiallyProven confidence=Medium actor=Some(0x824520adebfa988772ae597ba1d2d81203380b9e) primary=[4, 5] secondary=[0, 1, 2, 3, 6]
+
+=== L6 Economic Outcome ===
+actor=0x824520adeBfA988772Ae597bA1D2d81203380b9E
+classification_scope=single_transaction
+actor_usd_before_gas=$0.00000340
+tx_gas_usd=$0.32473085
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.00000340
+valuation=full_usd_snapshot priced_deltas=5/5
+
+Actor inventory deltas:
+  +0.00000000 ETH  usd=$0.00000340
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY 1
+## This is a MEV Arbitrage Bot Transaction
+
+This transaction was executed by a **MEV (Maximal Extractable Value) arbitrage bot** (`0x824520ad...`) on behalf of `0x57372F8A...`, exploiting a price discrepancy across **3 Uniswap V4 pools** in a single atomic transaction.
+
+---
+
+### What Happened (The Swap Path)
+
+The bot executed a **triangular arbitrage** loop:
+
+| Step | Pool ID (prefix) | Fee | Trade |
+|------|-----------------|-----|-------|
+| 1 | `72331F...` | 0.05% | Sent **0.3065 WETH** → received **~479.29 USDC** |
+| 2 | `395F91...` | 0.0008% | Swapped **~479.27 USDC** → **~479.29 USDC** (stable pool, near 1:1) |
+| 3 | `00B9ED...` | 0.01% | Sent **~479.27 USDC** → received **0.3068 WETH** |
+
+The cycle closes with more ETH than it started with — the definition of arbitrage.
+
+---
+
+### The Money
+
+| | Amount |
+|---|---|
+| ETH In | 0.306533 ETH |
+| ETH Out | 0.306771 ETH |
+| **Gross Profit** | **~0.000238 ETH (~$0.38)** |
+| Gas Fee | 0.000207 ETH (~$0.33) |
+| **Net Profit** | **~$0.05** |
+
+Tiny margin, but these bots run hundreds of times per day.
+
+---
+
+### Why 122 Internal Transactions?
+
+The massive number of internal calls breaks down into two phases:
+
+1. **Price Discovery (~90+ `staticcall`s)** — The bot is repeatedly calling `GetPrice` and the unknown function `0x3789748e` in a loop. This looks like a **binary search / iterative optimization** to find the exact optimal swap size before committing.
+
+2. **Execution (~30 calls)** — The actual `Swap`, `Transfer`, `Deposit`, and `Withdraw` calls on the WETH contract and Uniswap V4 Pool Manager.
+
+The `staticcall` type is key — these **don't change state** and cost minimal gas. The bot simulates everything on-chain before pulling the trigger.
+
+---
+
+### TL;DR
+
+> A bot found that ETH was priced slightly differently across three Uniswap V4 pools, did ~90 on-chain simulations to find the perfect trade size, then executed a three-way swap to pocket ~$0.05 profit in a single block.
+
+AI SUMMARY  2
+
+This one is genuinely unusual. Let me work through it carefully.
+
+---
+
+## Transaction — 0x88e7c240dd8a794aa8a1877fcffeee84d716ec2a8a46743e4fba2040fa58e623
+
+### What This Transaction Actually Is
+
+This is a Uniswap V4-native triangular arbitrage executed by a custom proxy-based solver contract (0x824520adeBfA988772Ae597bA1D2d81203380b9E), called by the same EOA operator (0x57372F8A11D98b2C5F242f4DA4aE4DD47478B24e) that controlled the MEV bot in Transaction 1. The arb path runs WETH → stablecoin A → stablecoin B → WETH entirely within V4 pools, with no Uniswap V3 involvement. What makes this transaction structurally unusual is an extensive on-chain price optimization phase preceding execution — over fifty iterative staticcalls running before a single swap is committed.
+
+---
+
+### The Contract Architecture
+
+The first thing to understand is the proxy pattern at play. 0x824520ad is a proxy contract. Its logic lives in 0x1Aa336e2...D8936cD17. This is confirmed by the delegatecall traces: 0x824520ad delegates to 0x1Aa336e2 for "Swap" and "Unlock Callback" execution. The implementation contract (0x1Aa336e2) holds the actual arithmetic and swap routing logic, while 0x824520ad maintains state and serves as the externally callable entrypoint.
+
+The function called by the EOA is recorded as "0x00000000" — Etherscan cannot decode it because the function selector is either a fallback, a highly compressed calldata scheme, or a custom entry point not in the public ABI. This is common among sophisticated MEV contracts that pack input data to save gas.
+
+---
+
+### The Pre-Execution Optimization Phase
+
+This is the most distinct feature of this transaction. Before any actual swap is executed, the contract makes approximately 50+ sequential staticcalls to 0x1Aa336e2 via two recurring function selectors: "Get Price" and the unresolved "0x3789748e". These are view functions on the implementation contract that simulate price points across different potential tick ranges in the target V4 pools.
+
+The pattern is: call GetPrice, call 0x3789748e, call GetPrice, call 0x3789748e, repeating across a wide range of tick values with decreasing gas limits on each call (from ~15.7M down to ~15.3M), which is the signature of a binary search or Newton-method price optimization. The contract is calculating the exact swap sizes that will generate the maximum profit from the observed price discrepancy across the three target pools, doing this computation entirely on-chain before committing.
+
+This is expensive — 122 internal transactions for what ultimately produces 13 economic movements and 5 attributed logs. The optimization computation is consuming the majority of the gas budget. This kind of on-chain simulation is unusual; most MEV bots run their optimization off-chain and submit with pre-computed parameters. Running it on-chain costs more gas but provides stronger guarantees that the final execution matches the simulated outcome, especially useful for tight arbs where off-chain simulation may diverge from the actual on-chain state at execution time.
+
+---
+
+### The Three V4 Swaps
+
+The three V4 swap events visible in the logs tell the full arb story.
+
+Swap 1 — Pool 00B9EDC1 (fee=100, tick≈-202776): The bot sends WETH into a WETH/stablecoin pool and receives the stablecoin output. Amount: 0.306771 WETH in, 479,273,761 stablecoin (6-decimal, ~$479.27) out. This is the first leg converting WETH to a stablecoin at an implied ETH price of approximately $1,562.
+
+Swap 2 — Pool 395F91B3 (fee=8, tick=0): The bot sends 479,273,761 units of stablecoin A and receives 479,291,763 units of stablecoin B. The tick being exactly zero and sqrtPriceX96 being essentially equal to 2^96 (the canonical 1:1 price) identifies this as a stablecoin-to-stablecoin pool at near-perfect parity — most likely USDC/USDT or a similar pegged pair. The 0.0008% fee is extremely low, consistent with Uniswap V4's granular fee tier system. The bot gains 18,002 units ≈ $0.018 from this hop.
+
+Swap 3 — Pool 72331FCB (fee=500, tick≈-202769): The bot sends 479,291,763 units of stablecoin B into a WETH/stablecoin pool and receives 0.306533 WETH out. Implied ETH price approximately $1,563, slightly higher than pool 00B9ED.
+
+The circuit closes: WETH in → stableA → stableB → WETH out.
+
+---
+
+### Net Economic Outcome
+
+Gross ETH balance: the V4 Pool Manager sends 0.306771 ETH to 0x824520ad (as the ETH representation of the WETH output from pool 72331F via V4 flash accounting). The bot wraps this ETH, routes it through the stablecoin leg, and returns 0.306533 ETH to the Pool Manager as settlement for the WETH input into pool 00B9ED. The net ETH retained by the bot is 0.306771 − 0.306533 = 0.000238 ETH, approximately $0.38 at prevailing prices.
+
+The stablecoin hop contributes an additional $0.018 from the USDC/USDT spread.
+
+Total gross arb profit: approximately $0.38 + $0.018 = approximately $0.40.
+
+Gas cost: 0.000206910060458242 ETH ≈ $0.33.
+
+Net profit after gas: approximately $0.07. This is a very thin margin. The operation is profitable but barely so. The dominant cost is the gas burned by the 50+ optimization staticcalls, which are computationally expensive even though they carry no token value. This is a case where on-chain optimization is eating into the arb margin significantly.
+
+---
+
+### Engine Output — What It Got Right
+
+The StructuralRoundTrip motif at L4 is the most valuable detection in this output. It correctly identifies the circular nature of the value flow: WETH exits the bot's account, passes through two intermediate pools, and returns as WETH. This is exactly the arb pattern and the engine captured it precisely.
+
+The IdentityWrap and IdentityUnwrap motifs are correct. The WETH deposit (ETH → WETH) and withdrawal (WETH → ETH) are properly identified as identity transformations that carry no economic meaning on their own.
+
+The actor attribution is correct. 0x824520adeBfA988772Ae597bA1D2d81203380b9E is the contract executing the strategy and accumulating the profit. Unlike Transaction 2 and Transaction 3 where the actor was misidentified, the engine correctly identified the actual executing contract here.
+
+The top-level classification of Arbitrage is correct.
+
+The StructuralMultiHopExchange correctly describes the three-pool route as a multi-hop path, and the ExchangeLeg correctly captures one of the atomic swap primitives within it.
+
+The Residual scope captures the negligible 0.000000002170291384 ETH sent as transaction value — a near-zero amount that is correctly identified as economically irrelevant.
+
+---
+
+### Engine Output — What It Got Wrong
+
+The economic outcome is wrong by two orders of magnitude. The engine reports actor_usd_before_gas=$0.00000340 and actor_usd_after_gas=$0.00000340, implying essentially zero profit. The actual gross profit is approximately $0.40 before gas. The engine reports "+0.00000000 ETH usd=$0.00000340" — the delta is being rounded or miscounted, likely because the V4 flash accounting creates a symmetrical-looking ETH in/out flow for the 0x824520ad contract that the engine interprets as a wash. The bot wraps and unwraps ETH, receiving and sending nearly identical amounts, and the engine appears to net them to zero instead of correctly attributing the 0.000238 ETH retained after the wrap/unwrap cycle. This is a V4 flash accounting resolution bug — the engine fails to track the small difference between the WETH deposited and WETH withdrawn as the profit.
+
+Despite reporting full_usd_snapshot with priced_deltas=5/5, the profit figure is functionally wrong. Having all five movements priced while still computing the wrong net suggests the engine is applying the correct USD pricing but summing the positions incorrectly.
+
+The classification of PartiallyProven at Medium confidence is too conservative given that the StructuralRoundTrip motif is fully resolved and all swaps are clearly priced. A round-trip WETH→stable→stable→WETH pattern with three confirmed V4 swaps should be upgradeable to Proven. The engine may be downgrading confidence because it cannot fully classify the pre-computation phase — the 50+ optimization staticcalls are invisible to the economic layer (they carry no value) but make up most of the execution trace, and the engine has no motif category for on-chain optimization loops.
+
+The engine completely ignores the pre-execution optimization phase in its structural analysis. The 122 internal transactions generate only 5 attributed logs because the other 117 frames are view calls producing no events. The engine reports 13 economic movements and 6 TVFG nodes, which correctly captures only the final execution segment. There is no motif or label that explains the extensive iterative simulation. For an analyst reading the output, the pre-computation is entirely invisible — they would not know this is a contract doing on-chain binary search optimization before trading, which is a meaningful behavioral signal worth flagging.
+
+The LinearFlow motifs in scopes 1 and 5 are labeled but unexplained in terms of what they represent. They are likely the ETH wrap/unwrap flows or the pass-through ETH movements, but the output doesn't clarify which specific flows these correspond to, making the structural decomposition harder to audit.
+
+---
+
+### Additional Note on Operator Identity
+
+The EOA 0x57372F8A11D98b2C5F242f4DA4aE4DD47478B24e appears in both Transaction 1 and this transaction. In Transaction 1 it called a simple MEV bot (0x782fFAE1) doing a flash-loan-funded triangular arb. Here it's calling a more sophisticated proxy contract (0x824520ad) doing a V4-native arb with on-chain optimization. This is the same MEV operator running at least two different execution systems — a simpler flash-loan bot and a more complex V4-specialized solver — likely deployed for different market conditions or asset classes. The engine has no cross-transaction operator attribution to surface this relationship, which would be a valuable signal for behavioral fingerprinting.
+
+---
+
+### Summary Verdict
+
+The engine's core structural classification is solid — Arbitrage with StructuralRoundTrip is the right call and the actor is correctly identified. However the economic outcome calculation is wrong by two orders of magnitude due to how V4 flash accounting is resolved in the engine's token tracking layer. The pre-execution optimization loop is entirely absent from the engine's behavioral model, representing a meaningful gap for operator fingerprinting and gas efficiency analysis. The confidence level should be Proven, not PartiallyProven, since the round-trip structure is fully resolved.

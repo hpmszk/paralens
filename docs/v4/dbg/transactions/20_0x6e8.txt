@@ -1,0 +1,1082 @@
+Transaction - 0x6e847c7fd129a3eb911b1faef0837511b486d51c3e2c4192680d86ebef8c7119
+
+Etherscan Overview
+
+Transaction Action
+Aggregated Swap of 5 Tokens
+
++1
+on
+2
+Platforms
+
+
+ Click to show more
+Transaction Hash:
+0x6e847c7fd129a3eb911b1faef0837511b486d51c3e2c4192680d86ebef8c7119 
+Status:
+Success
+Block:
+25202442
+98836 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0xFfA0f7E5Db34224eE41C29A3FA1E122c8431027e 
+To:
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd 
+ERC-20 Tokens Transferred: 13
+All Transfers
+Net Transfers
+From
+Uniswap V3: USDT 9
+To
+0x4B08528D...3D6B3f9cd
+For
+1,200.831074
+($1,199.43)
+
+Tether USD (USDT)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V2: POLS-USDT
+For
+94.673794
+($94.56)
+
+Tether USD (USDT)
+From
+Uniswap V2: POLS-USDT
+To
+Uniswap V2: POLS 13
+For
+1,157.528611869305181849
+($83.06)
+
+Polkastarter... (POLS)
+From
+Uniswap V2: POLS 13
+To
+0x4B08528D...3D6B3f9cd
+For
+0.046458330207880959
+($77.54)
+
+Wrapped Ethe... (WETH)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V2: USDT-HEZ
+For
+282.304111
+($281.98)
+
+Tether USD (USDT)
+From
+Uniswap V2: USDT-HEZ
+To
+Uniswap V2: HEZ
+For
+88.684743927144879806
+($270.49)
+
+Hermez Netwo... (HEZ)
+From
+Uniswap V2: HEZ
+To
+0x4B08528D...3D6B3f9cd
+For
+0.138270296400706174
+($230.77)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: PIKA-USDT
+To
+Uniswap V2: PIKA 28
+For
+2,434,993,506.00742125604540875
+($35.81)
+
+Pikachu (PIKA)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: PIKA-USDT
+For
+41.862768
+($41.81)
+
+Tether USD (USDT)
+From
+Uniswap V2: PIKA 28
+To
+0x4B08528D...3D6B3f9cd
+For
+0.020572919932515013
+($34.34)
+
+Wrapped Ethe... (WETH)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V2: USDT
+For
+781.990401
+($781.08)
+
+Tether USD (USDT)
+From
+Uniswap V2: USDT
+To
+0x4B08528D...3D6B3f9cd
+For
+0.382820909294341359
+($638.93)
+
+Wrapped Ethe... (WETH)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: USDT 9
+For
+0.587794785247274505
+($981.04)
+
+Wrapped Ethe... (WETH)
+ Scroll for more
+Value:
+0.000000000000004298 ETH
+< $0.000001
+Transaction Fee:
+0.00029011608755652 ETH
+$0.48
+Gas Price:
+0.59055628 Gwei (0.00000000059055628 ETH)
+
+
+Internal Transactions
+
+The contract call From 0xFfA0f7E5...c8431027e To 0x4B08528D...3D6B3f9cd produced 51 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Balance Of
+0x4B08528D...3D6B3f9cd
+Wrapped Ether
+0 ETH	354,029
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: USDT 9
+0 ETH	352,855
+call	
+Transfer
+Uniswap V3: USDT 9
+Tether: USDT Stablecoin
+0 ETH	323,884
+staticcall	
+Balance Of
+Uniswap V3: USDT 9
+Wrapped Ether
+0 ETH	312,802
+call	
+Uniswap V3Swap C...
+Uniswap V3: USDT 9
+0x4B08528D...3D6B3f9cd
+0 ETH	311,487
+staticcall	
+Token1
+0x4B08528D...3D6B3f9cd
+Uniswap V2: POLS-USDT
+0 ETH	305,940
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Tether: USDT Stablecoin
+0 ETH	305,418
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: POLS-USDT
+0 ETH	297,711
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: POLS-USDT
+0 ETH	296,852
+call	
+Transfer
+Uniswap V2: POLS-USDT
+Polkastarter: POLS Token
+0 ETH	287,415
+staticcall	
+Balance Of
+Uniswap V2: POLS-USDT
+Polkastarter: POLS Token
+0 ETH	277,500
+staticcall	
+Balance Of
+Uniswap V2: POLS-USDT
+Tether: USDT Stablecoin
+0 ETH	276,540
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: POLS 13
+0 ETH	264,567
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: POLS 13
+0 ETH	263,736
+call	
+Transfer
+Uniswap V2: POLS 13
+Wrapped Ether
+0 ETH	254,786
+staticcall	
+Balance Of
+Uniswap V2: POLS 13
+Polkastarter: POLS Token
+0 ETH	245,461
+staticcall	
+Balance Of
+Uniswap V2: POLS 13
+Wrapped Ether
+0 ETH	244,502
+staticcall	
+Token0
+0x4B08528D...3D6B3f9cd
+Uniswap V2: USDT-HEZ
+0 ETH	232,221
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Tether: USDT Stablecoin
+0 ETH	231,687
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: USDT-HEZ
+0 ETH	223,980
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: USDT-HEZ
+0 ETH	223,149
+call	
+Transfer
+Uniswap V2: USDT-HEZ
+Hermez Network: HEZ Token
+0 ETH	214,833
+staticcall	
+Balance Of
+Uniswap V2: USDT-HEZ
+Tether: USDT Stablecoin
+0 ETH	205,517
+staticcall	
+Balance Of
+Uniswap V2: USDT-HEZ
+Hermez Network: HEZ Token
+0 ETH	204,097
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: HEZ
+0 ETH	191,548
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: HEZ
+0 ETH	190,698
+call	
+Transfer
+Uniswap V2: HEZ
+Wrapped Ether
+0 ETH	182,920
+staticcall	
+Balance Of
+Uniswap V2: HEZ
+Wrapped Ether
+0 ETH	176,332
+staticcall	
+Balance Of
+Uniswap V2: HEZ
+Hermez Network: HEZ Token
+0 ETH	175,400
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: PIKA-USDT
+0 ETH	161,996
+call	
+Transfer
+Uniswap V3: PIKA-USDT
+Pika: PIKA Token
+0 ETH	135,302
+staticcall	
+Balance Of
+Uniswap V3: PIKA-USDT
+Tether: USDT Stablecoin
+0 ETH	124,968
+call	
+Uniswap V3Swap C...
+Uniswap V3: PIKA-USDT
+0x4B08528D...3D6B3f9cd
+0 ETH	123,197
+staticcall	
+Token1
+0x4B08528D...3D6B3f9cd
+Uniswap V3: PIKA-USDT
+0 ETH	120,833
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Tether: USDT Stablecoin
+0 ETH	120,382
+staticcall	
+Balance Of
+Uniswap V3: PIKA-USDT
+Tether: USDT Stablecoin
+0 ETH	114,093
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: PIKA 28
+0 ETH	111,487
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: PIKA 28
+0 ETH	110,656
+call	
+Transfer
+Uniswap V2: PIKA 28
+Wrapped Ether
+0 ETH	104,098
+staticcall	
+Balance Of
+Uniswap V2: PIKA 28
+Pika: PIKA Token
+0 ETH	97,529
+staticcall	
+Balance Of
+Uniswap V2: PIKA 28
+Wrapped Ether
+0 ETH	96,273
+staticcall	
+Token1
+0x4B08528D...3D6B3f9cd
+Uniswap V2: USDT
+0 ETH	81,622
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Tether: USDT Stablecoin
+0 ETH	81,111
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: USDT
+0 ETH	73,404
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: USDT
+0 ETH	72,554
+call	
+Transfer
+Uniswap V2: USDT
+Wrapped Ether
+0 ETH	66,622
+staticcall	
+Balance Of
+Uniswap V2: USDT
+Wrapped Ether
+0 ETH	60,034
+staticcall	
+Balance Of
+Uniswap V2: USDT
+Tether: USDT Stablecoin
+0 ETH	59,102
+call	
+Transfer From
+0x4B08528D...3D6B3f9cd
+Wrapped Ether
+0 ETH	43,625
+staticcall	
+Balance Of
+Uniswap V3: USDT 9
+Wrapped Ether
+0 ETH	42,020
+staticcall	
+Balance Of
+0x4B08528D...3D6B3f9cd
+Wrapped Ether
+0 ETH	43,146
+
+Logs
+
+Transaction Receipt Event Logs
+284
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+value (uint256) :
+1200831074
+285
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xDcdC26a12057DCd4095A9E3516D48A6408c8FC65
+Data
+
+
+value (uint256) :
+94673794
+286
+Address
+0x83e6f1e41cdd28eaceb20cb649155049fac3d5aa
+(Polkastarter: POLS Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xDcdC26a12057DCd4095A9E3516D48A6408c8FC65
+2: to
+0xFfA98A091331Df4600F87C9164cD27e8a5CD2405
+Data
+
+
+value (uint256) :
+1157528611869305181849
+287
+Address
+0xdcdc26a12057dcd4095a9e3516d48a6408c8fc65
+(Uniswap V2: POLS-USDT)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+975006859640421090527969
+reserve1 (uint112) :
+79600851731
+288
+Address
+0xdcdc26a12057dcd4095a9e3516d48a6408c8fc65
+(Uniswap V2: POLS-USDT)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xFfA98A091331Df4600F87C9164cD27e8a5CD2405
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+94673794
+amount0Out (uint256) :
+1157528611869305181849
+amount1Out (uint256) :
+0
+289
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xFfA98A091331Df4600F87C9164cD27e8a5CD2405
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+46458330207880959
+290
+Address
+0xffa98a091331df4600f87c9164cd27e8a5cd2405
+(Uniswap V2: POLS 13)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+875860448583050902632908
+reserve1 (uint112) :
+35212534030503178827
+291
+Address
+0xffa98a091331df4600f87c9164cd27e8a5cd2405
+(Uniswap V2: POLS 13)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0In (uint256) :
+1157528611869305181849
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+46458330207880959
+292
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xf6C4e4f339912541D3f8ED99Dba64a1372AF5E5B
+Data
+
+
+value (uint256) :
+282304111
+293
+Address
+0xeef9f339514298c6a857efcfc1a762af84438dee
+(Hermez Network: HEZ Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xf6C4e4f339912541D3f8ED99Dba64a1372AF5E5B
+2: to
+0x23d15EDceb5B5B3A23347Fa425846DE80a2E8e5C
+Data
+
+
+value (uint256) :
+88684743927144879806
+294
+Address
+0xf6c4e4f339912541d3f8ed99dba64a1372af5e5b
+(Uniswap V2: USDT-HEZ)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+1407947945872
+reserve1 (uint112) :
+443543343591343982917727
+295
+Address
+0xf6c4e4f339912541d3f8ed99dba64a1372af5e5b
+(Uniswap V2: USDT-HEZ)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x23d15EDceb5B5B3A23347Fa425846DE80a2E8e5C
+Data
+
+
+amount0In (uint256) :
+282304111
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+88684743927144879806
+296
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x23d15EDceb5B5B3A23347Fa425846DE80a2E8e5C
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+138270296400706174
+297
+Address
+0x23d15edceb5b5b3a23347fa425846de80a2e8e5c
+(Uniswap V2: HEZ)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+281646334429864317107
+reserve1 (uint112) :
+180190995189712427585881
+298
+Address
+0x23d15edceb5b5b3a23347fa425846de80a2e8e5c
+(Uniswap V2: HEZ)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+88684743927144879806
+amount0Out (uint256) :
+138270296400706174
+amount1Out (uint256) :
+0
+299
+Address
+0xa9d54f37ebb99f83b603cc95fc1a5f3907aaccfd
+(Pika: PIKA Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xE545E099B4A71F7181965A385709bc0D97d2D0fC
+2: to
+0x132BC4EA9E5282889fDcfE7Bc7A91Ea901a686D6
+Data
+
+
+value (uint256) :
+2434993506007421256045408750
+300
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xE545E099B4A71F7181965A385709bc0D97d2D0fC
+Data
+
+
+value (uint256) :
+41862768
+301
+Address
+0xe545e099b4a71f7181965a385709bc0d97d2d0fc
+(Uniswap V3: PIKA-USDT)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0x132BC4EA9E5282889fDcfE7Bc7A91Ea901a686D6
+Data
+
+
+amount0 (int256) :
+-2434993506007421256045408750
+amount1 (int256) :
+41862768
+sqrtPriceX96 (uint160) :
+10404378822848569166
+liquidity (uint128) :
+100004779599495973777
+tick (int24) :
+-455091
+302
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x132BC4EA9E5282889fDcfE7Bc7A91Ea901a686D6
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+20572919932515013
+303
+Address
+0x132bc4ea9e5282889fdcfe7bc7a91ea901a686d6
+(Uniswap V2: PIKA 28)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+8609522688350861110258622071277
+reserve1 (uint112) :
+72938898107813136526
+304
+Address
+0x132bc4ea9e5282889fdcfe7bc7a91ea901a686d6
+(Uniswap V2: PIKA 28)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0In (uint256) :
+2434993506007421256045408750
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+20572919932515013
+305
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852
+Data
+
+
+value (uint256) :
+781990401
+306
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+382820909294341359
+307
+Address
+0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852
+(Uniswap V2: USDT)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+3747760385369886967350
+reserve1 (uint112) :
+7633386264952
+308
+Address
+0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852
+(Uniswap V2: USDT)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+781990401
+amount0Out (uint256) :
+382820909294341359
+amount1Out (uint256) :
+0
+309
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: dst
+0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b
+Data
+
+
+wad (uint256) :
+587794785247274505
+310
+Address
+0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b
+(Uniswap V3: USDT 9)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0 (int256) :
+587794785247274505
+amount1 (int256) :
+-1200831074
+sqrtPriceX96 (uint160) :
+3581106279245085851306472
+liquidity (uint128) :
+473479192397111558
+tick (int24) :
+-200099
+
+cargo run --bin paralens -- --chain ethereum 0x6e847c7fd129a3eb911b1faef0837511b486d51c3e2c4192680d86ebef8c7119
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running `target/debug/paralens --chain ethereum 0x6e847c7fd129a3eb911b1faef0837511b486d51c3e2c4192680d86ebef8c7119`
+=== Reconstruction (L0) ===
+tx=0x6e847c7fd129a3eb911b1faef0837511b486d51c3e2c4192680d86ebef8c7119
+block_number=25202442
+outcome=Success { gas_used: 491259 }
+gas=GasAccounting { gas_used: 491259, base_fee: Some(522264148), priority_fee_per_gas: 68292132, proposer_reward: 33549124474188, burned_base_fee: 256566963082332 }
+
+=== L1 Evidence ===
+economic_movements=14
+non_economic_movements=0
+execution_frames=52
+attributed_logs=27
+non_value_events=14
+
+=== L2 TVFG ===
+tvfg_edges=14
+tvfg_nodes=12
+
+=== L3 Structure ===
+scopes=17
+primitives=3
+  - LinearFlow scope_id=1
+  - MultiHopRoute scope_id=16
+  - TransactionRoute scope_id=16
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=StructuralMultiHopExchange status=StructurallyClosed scope_id=16
+edge_coverage_scopes=6
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=AggregatedSwap status=Proven confidence=High actor=Some(0x4b08528d3c0bc46fab2701acef64cd53d6b3f9cd) primary=[1] secondary=[0]
+
+=== L6 Economic Outcome ===
+actor=0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+classification_scope=single_transaction
+actor_usd_before_gas=$0.66762882
+tx_gas_usd=$0.59111152
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.66762882
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  +0.00032767 WETH  usd=$0.66762882 [High via weth:eth-parity+chainlink:eth-usd]
+  +0.00000000 ETH  usd=$0.00000000 [High via chainlink:eth-usd:latestRoundData]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+
+AI SUMMERY
+
+### Transaction: `0x6e847c7fd129a3eb911b1faef0837511b486d51c3e2c4192680d86ebef8c7119`
+
+**Actual Classification:** Single Flash Loan Multi-Path Arbitrage — three triangular legs (POLS, HEZ, PIKA) plus one direct cross-DEX USDT/WETH arbitrage leg, all funded by a single Uniswap V3 USDT flash swap.
+
+---
+
+**What Actually Happened:**
+
+The same executor (`0x4B08528D`) — operating 60 blocks earlier than the previous transaction in block 25202442 — executes a structurally similar but architecturally simpler variant of its batched arbitrage strategy. It flash-borrows 1,200.831 USDT from the Uniswap V3 WETH/USDT pool (`0xc7bBeC68`), deploys the full borrowed amount across four simultaneous legs, collects WETH from each, repays 0.587794 WETH to the flash source, and retains the surplus as profit. Unlike the previous six-leg transaction which used two flash swap sources, this transaction uses a single USDT flash to fund all four legs.
+
+**Flash Swap: V3 USDT 9 → 1,200.831074 USDT borrowed, repaid with 0.587794 WETH**
+
+The 1,200.831 USDT is exhausted exactly across four legs:
+
+**Leg 1 — POLS triangular arbitrage:**
+94.673794 USDT → V2 POLS-USDT (buy 1,157.528611 POLS) → V2 POLS 13 (sell POLS for 0.046458 WETH). POLS output is routed directly to the V2 POLS/WETH pool, bypassing the executor's custody.
+
+**Leg 2 — HEZ triangular arbitrage:**
+282.304111 USDT → V2 USDT-HEZ (buy 88.684743 HEZ) → V2 HEZ (sell HEZ for 0.138270 WETH). HEZ is routed directly to the V2 HEZ/WETH pool.
+
+**Leg 3 — PIKA triangular arbitrage:**
+41.862768 USDT → V3 PIKA-USDT (buy 2,434,993,506 PIKA) → V2 PIKA 28 (sell PIKA for 0.020572 WETH). PIKA is routed directly to V2 PIKA 28.
+
+**Leg 4 — Direct V2/V3 WETH/USDT cross-pool arbitrage:**
+781.990401 USDT → V2 USDT (`0x0d4a11d5`, the canonical V2 WETH/USDT pool) → 0.382820 WETH. This leg does not involve an intermediate token; it directly exploits the WETH price differential between V3 USDT 9 (the flash source) and the V2 WETH/USDT pool. The implied USDT/WETH rate on V2 at the time of execution is ~2042, closely matching the V3 flash repayment rate, with the spread constituting the marginal profit from this leg.
+
+Total WETH collected: 0.046458 + 0.138270 + 0.020572 + 0.382820 = **0.588120 WETH**
+Flash repayment: **0.587794 WETH**
+**Net profit: ~0.000326 WETH (~$0.67)**, confirmed by Paralens L6 at +0.00032767 WETH. Gas cost $0.48, not attributed to the actor.
+
+---
+
+**Evidence:**
+
+The V3 USDT 9 Swap log (event 310) is the definitive flash confirmation: `amount0 (WETH) = +587794785247274505`, `amount1 (USDT) = -1200831074`, meaning V3 received WETH and released USDT. The executor initiates the swap (requesting USDT out), the pool delivers USDT first, legs 1–4 execute inside the callback, then WETH is returned via `transferFrom` at callback completion. This is a textbook V3 flash swap: zero pre-existing capital deployed.
+
+The actor's net delta is exclusively +WETH with zero net stablecoin or altcoin residual, ruling out a directional swap. The executor is simultaneously `sender` and `recipient` on the HEZ, PIKA, and V2 USDT legs, and the direct recipient of WETH on all four legs.
+
+Leg 4 is structurally distinct from legs 1–3. It is not triangular — no intermediate token exists. It directly exchanges USDT for WETH on V2 against V3 flash pricing, representing a pure pairwise cross-DEX arbitrage between the two WETH/USDT venues. At 781.990 USDT deployed out of 1,200.831 total (~65% of the flash capital), it is the dominant leg by capital allocation and the largest contributor to gross WETH return (0.382820 WETH, ~65% of total WETH collected).
+
+Legs 1–3 follow the triangular pattern from the prior transaction: token is bought cheaply in USDT terms and sold for more WETH than the USDT cost at the V3 flash rate. The POLS and HEZ legs route the intermediate token directly from the USDT pool to the WETH pool without passing through the executor, a gas-efficient chained output pattern consistent with V2's `to` parameter routing.
+
+The block number (25202442) places this 60 blocks before the six-leg transaction (25202502), confirming both are part of the same automated strategy sweeping multiple arbitrage opportunities across consecutive blocks.
+
+---
+
+**Engine Output:**
+
+The engine classified this as `AggregatedSwap`, `Proven`, `High` confidence, with two L4 motifs: `LinearTransfer` (scope 1) and `StructuralMultiHopExchange` (scope 16). L3 identifies three primitives: `LinearFlow`, `MultiHopRoute`, and `TransactionRoute`, all under scope 16. Actor correctly identified as `0x4B08528D`. Net outcome +0.00032767 WETH.
+
+---
+
+**Evaluation of Engine Output:**
+
+**Verdict: Incorrect.**
+
+**What the engine got right:**
+
+- Correctly identified the executor as the actor and computed the precise net WETH profit.
+- L1 evidence extraction is complete: 14 economic movements and 27 attributed logs account for all token flows.
+- The `StructuralMultiHopExchange` in scope 16 is structurally grounded — some multi-hop routing does occur across legs 1–3.
+
+**What the engine got wrong:**
+
+The `AggregatedSwap` classification at L5 is again the wrong intent. The actor ends with more WETH than it started with, having deployed zero pre-existing capital, which is categorically incompatible with a user swap.
+
+The L3/L4 structural decomposition is notably shallow relative to the actual transaction complexity. With four independent arbitrage legs and 14 economic movements, the engine resolves to only two motifs and three primitives. This indicates the engine collapsed all four legs into a single `StructuralMultiHopExchange`, treating the entire transaction as one extended routing path rather than four parallel independent loops. This is a structural decomposition failure, not just a labeling error.
+
+The appearance of `TransactionRoute` as a new primitive here (absent from the previous transactions) suggests the engine recognized a higher-order routing pattern but lacked the semantic machinery to distinguish between a multi-leg routing for user order fulfillment versus multi-leg circular profit extraction.
+
+The engine further fails to identify the structural distinction between legs 1–3 (triangular, USDT → token → WETH) and leg 4 (pairwise, USDT → WETH directly). These are economically distinct arbitrage mechanisms — leg 4 is a direct cross-pool arbitrage between the flash source itself and its V2 counterpart — and should be represented as separate motifs.
+
+**Correct classification the engine should have produced:** Single Flash Loan Multi-Path Arbitrage. Specifically: a V3 USDT flash swap funding three concurrent USDT→token→WETH triangular arbitrage legs (POLS, HEZ, PIKA) across Uniswap V2 and V3, plus one direct V2/V3 WETH/USDT cross-pool arbitrage leg, with all positions closed and flash debt repaid in WETH within a single transaction. No user conversion intent is present.

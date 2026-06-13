@@ -1,0 +1,904 @@
+Transaction 1 - 0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6
+
+etherscan overview
+
+Transaction Action
+Aggregated Swap of 3 Tokens
+
+on
+2
+Platforms
+
+
+ Click to show more
+Transaction Hash:
+0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6 
+Status:
+Success
+Block:
+24985205
+277626 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x57372F8A11D98b2C5F242f4DA4aE4DD47478B24e 
+To:
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4 (MEV Bot: 0x782f...3d4) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.003097461050399836 ETH
+$4.93
+From
+MEV Bot: 0x782f...3d4
+To
+Titan Builder
+ERC-20 Tokens Transferred: 7
+All Transfers
+Net Transfers
+From
+Balancer: Vault
+To
+MEV Bot: 0x782f...3d4
+For
+0.028418397832187393
+($45.24)
+
+Wrapped Ethe... (WETH)
+From
+MEV Bot: 0x782f...3d4
+To
+Uniswap V2: EARN 28
+For
+0.028418397832187393
+($45.24)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V2: EARN 28
+To
+Uniswap V2: EARN-USDC
+For
+33,807.035407642877268198
+($114.30)
+
+HOLD (EARN)
+From
+Uniswap V2: EARN-USDC
+To
+MEV Bot: 0x782f...3d4
+For
+75.995089
+($75.98)
+
+USDC (USDC)
+From
+Uniswap V3: USDC 4
+To
+MEV Bot: 0x782f...3d4
+For
+0.032512476505098794
+($51.76)
+
+Wrapped Ethe... (WETH)
+From
+MEV Bot: 0x782f...3d4
+To
+Uniswap V3: USDC 4
+For
+75.995089
+($75.98)
+
+USDC (USDC)
+From
+MEV Bot: 0x782f...3d4
+To
+Balancer: Vault
+For
+0.028418397832187393
+($45.24)
+
+Wrapped Ethe... (WETH)
+Value:
+0.000000004339795125 ETH
+$0.000007
+Transaction Fee:
+0.000444391547699358 ETH
+$0.71
+Gas Price:
+0.810599183 Gwei (0.000000000810599183 ETH)
+ More Details:
+ Click to show more
+
+Internal Transactions
+
+The contract call From 0x57372F8A...47478B24e To 0x782fFAE1...24b8573d4 produced 81 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Balance Of
+MEV Bot: 0x782f...3d4
+Wrapped Ether
+0 ETH	15,670,575
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+0x50b2C07F...C42D9fd24
+0 ETH	15,664,636
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: MEME 2
+0 ETH	15,658,896
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: AAVE 2
+0 ETH	15,652,462
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: AAVE 2
+0 ETH	15,649,681
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: AAVE-USDC
+0 ETH	15,643,969
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: AAVE-USDC
+0 ETH	15,641,185
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 3
+0 ETH	15,635,581
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 3
+0 ETH	15,632,797
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: AAVE 2
+0 ETH	15,628,875
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: AAVE 2
+0 ETH	15,628,063
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: AAVE-USDC
+0 ETH	15,626,783
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: AAVE-USDC
+0 ETH	15,625,971
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	15,622,345
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	15,619,564
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: ƎԀƎԀ 13
+0 ETH	15,613,182
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-ƎԀƎԀ
+0 ETH	15,607,499
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-USDC
+0 ETH	15,601,779
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	15,598,582
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	15,597,766
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: ƎԀƎԀ 13
+0 ETH	15,595,814
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-ƎԀƎԀ
+0 ETH	15,594,561
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-USDC
+0 ETH	15,593,270
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 3
+0 ETH	15,592,042
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 3
+0 ETH	15,591,230
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN 28
+0 ETH	15,586,817
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-USDC
+0 ETH	15,583,557
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	15,582,329
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	15,581,517
+staticcall	
+Tick Bitmap
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	15,575,777
+call	
+Flash Loan
+MEV Bot: 0x782f...3d4
+Balancer: Vault
+0 ETH	15,484,177
+staticcall	
+Balance Of
+Balancer: Vault
+Wrapped Ether
+0 ETH	15,234,099
+staticcall	
+Get Flash Loan F...
+Balancer: Vault
+Balancer V2: Protocol Fees Collector
+0 ETH	15,228,568
+call	
+Transfer
+Balancer: Vault
+Wrapped Ether
+0 ETH	15,224,876
+call	
+Receive Flash Lo...
+Balancer: Vault
+MEV Bot: 0x782f...3d4
+0 ETH	15,213,941
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN 28
+0 ETH	14,975,193
+call	
+Transfer
+MEV Bot: 0x782f...3d4
+Wrapped Ether
+0 ETH	14,974,002
+call	
+Swap
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN 28
+0 ETH	14,965,425
+call	
+Transfer
+Uniswap V2: EARN 28
+HOLD: EARN Token
+0 ETH	14,718,425
+staticcall	
+Balance Of
+Uniswap V2: EARN 28
+HOLD: EARN Token
+0 ETH	14,678,606
+staticcall	
+Balance Of
+Uniswap V2: EARN 28
+Wrapped Ether
+0 ETH	14,677,013
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-USDC
+0 ETH	14,900,919
+staticcall	
+Balance Of
+MEV Bot: 0x782f...3d4
+HOLD: EARN Token
+0 ETH	14,899,747
+call	
+Swap
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-USDC
+0 ETH	14,897,870
+call	
+Transfer
+Uniswap V2: EARN-USDC
+Circle: USDC Token
+0 ETH	14,651,895
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	14,415,828
+staticcall	
+Balance Of
+Uniswap V2: EARN-USDC
+HOLD: EARN Token
+0 ETH	14,611,276
+staticcall	
+Balance Of
+Uniswap V2: EARN-USDC
+Circle: USDC Token
+0 ETH	14,609,684
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	14,380,678
+call	
+Swap
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	14,830,503
+call	
+Transfer
+Uniswap V3: USDC 4
+Wrapped Ether
+0 ETH	14,573,410
+staticcall	
+Balance Of
+Uniswap V3: USDC 4
+Circle: USDC Token
+0 ETH	14,561,846
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	14,333,587
+call	
+Uniswap V3Swap C...
+Uniswap V3: USDC 4
+MEV Bot: 0x782f...3d4
+0 ETH	14,557,800
+call	
+Transfer
+MEV Bot: 0x782f...3d4
+Circle: USDC Token
+0 ETH	14,329,425
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	14,104,795
+staticcall	
+Balance Of
+Uniswap V3: USDC 4
+Circle: USDC Token
+0 ETH	14,548,094
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	14,320,050
+call	
+Transfer
+MEV Bot: 0x782f...3d4
+Wrapped Ether
+0 ETH	14,774,460
+staticcall	
+Balance Of
+MEV Bot: 0x782f...3d4
+Wrapped Ether
+0 ETH	14,771,092
+staticcall	
+Balance Of
+Balancer: Vault
+Wrapped Ether
+0 ETH	15,007,684
+staticcall	
+Balance Of
+MEV Bot: 0x782f...3d4
+Wrapped Ether
+0 ETH	15,246,159
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN 28
+0 ETH	15,244,339
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-USDC
+0 ETH	15,243,048
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+0x1445F32D...996120b31
+0 ETH	15,239,359
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+0x1445F32D...996120b31
+0 ETH	15,234,445
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: BIGGIE 5
+0 ETH	15,228,037
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-BIGGIE
+0 ETH	15,222,354
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-USDC
+0 ETH	15,219,095
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+SushiSwap: USDC
+0 ETH	15,215,369
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: PATRIOT 24
+0 ETH	15,208,885
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-PATRIOT
+0 ETH	15,203,190
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-USDC
+0 ETH	15,199,931
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+SushiSwap v3: USDC/WETH Pool
+0 ETH	15,196,241
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+SushiSwap v3: USDC/WETH Pool
+0 ETH	15,193,460
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: PATRIOT 24
+0 ETH	15,189,513
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-PATRIOT
+0 ETH	15,188,248
+staticcall	
+Get Reserves
+MEV Bot: 0x782f...3d4
+Uniswap V2: EARN-USDC
+0 ETH	15,186,958
+staticcall	
+Slot0
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	15,185,729
+staticcall	
+Liquidity
+MEV Bot: 0x782f...3d4
+Uniswap V3: USDC 4
+0 ETH	15,184,917
+call	
+Transfer
+MEV Bot: 0x782f...3d4
+Titan Builder
+0.003097461050399836 ETH	15,177,017
+
+Logs
+
+Transaction Receipt Event Logs
+134
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xBA12222222228d8Ba445958a75a0704d566BF2C8
+2: dst
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+Data
+
+
+wad (uint256) :
+28418397832187393
+135
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+2: dst
+0x32558F1214bd874c6CBC1AB545b28a18990ff7ee
+Data
+
+
+wad (uint256) :
+28418397832187393
+136
+Address
+0x0b61c4f33bcdef83359ab97673cb5961c6435f4e
+(HOLD: EARN Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x32558F1214bd874c6CBC1AB545b28a18990ff7ee
+2: to
+0xB55f57E28c9c8521B5d594FAe1Daa54FC0935F55
+Data
+
+
+value (uint256) :
+33807035407642877268198
+137
+Address
+0x32558f1214bd874c6cbc1ab545b28a18990ff7ee
+(Uniswap V2: EARN 28)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+780429915114340642493447
+reserve1 (uint112) :
+669401753805387872
+138
+Address
+0x32558f1214bd874c6cbc1ab545b28a18990ff7ee
+(Uniswap V2: EARN 28)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+2: to
+0xB55f57E28c9c8521B5d594FAe1Daa54FC0935F55
+Data
+
+
+amount0In (uint256) :
+1600896183682280262
+amount1In (uint256) :
+28418397832187393
+amount0Out (uint256) :
+34496974905758038028773
+amount1Out (uint256) :
+0
+139
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xB55f57E28c9c8521B5d594FAe1Daa54FC0935F55
+2: to
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+Data
+
+
+value (uint256) :
+75995089
+140
+Address
+0xb55f57e28c9c8521b5d594fae1daa54fc0935f55
+(Uniswap V2: EARN-USDC)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+481147238501943883309474
+reserve1 (uint112) :
+1008594580
+141
+Address
+0xb55f57e28c9c8521b5d594fae1daa54fc0935f55
+(Uniswap V2: EARN-USDC)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+2: to
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+Data
+
+
+amount0In (uint256) :
+33807367370127128794915
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+75995089
+142
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xE0554a476A092703abdB3Ef35c80e0D76d32939F
+2: dst
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+Data
+
+
+wad (uint256) :
+32512476505098794
+143
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+2: to
+0xE0554a476A092703abdB3Ef35c80e0D76d32939F
+Data
+
+
+value (uint256) :
+75995089
+144
+Address
+0xe0554a476a092703abdb3ef35c80e0d76d32939f
+(Uniswap V3: USDC 4)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+2: recipient
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+Data
+
+
+amount0 (int256) :
+75995089
+amount1 (int256) :
+-32512476505098794
+sqrtPriceX96 (uint160) :
+1638827464369692916444697239559089
+liquidity (uint128) :
+1036867461109982925
+tick (int24) :
+198753
+145
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+2: dst
+0xBA12222222228d8Ba445958a75a0704d566BF2C8
+Data
+
+
+wad (uint256) :
+28418397832187393
+146
+Address
+0xba12222222228d8ba445958a75a0704d566bf2c8
+(Balancer: Vault)   
+Name
+FlashLoan (index_topic_1 address recipient, index_topic_2 address token, uint256 amount, uint256 feeAmount)View Source
+
+Topics
+0 0x0d7d75e01ab95780d3cd1c8ec0dd6c2ce19e3a20427eec8bf53283b6fb8e95f0
+1: recipient
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+2: token
+0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+Data
+
+
+amount (uint256) :
+28418397832187393
+feeAmount (uint256) :
+0
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running `target/debug/paralens --chain ethereum 0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6`
+=== Reconstruction (L0) ===
+tx=0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6
+block_number=24985205
+outcome=Success { gas_used: 548226 }
+gas=GasAccounting { gas_used: 548226, base_fee: Some(810499183), priority_fee_per_gas: 100000, proposer_reward: 54822600000, burned_base_fee: 444336725099358 }
+
+=== L1 Evidence ===
+economic_movements=9
+non_economic_movements=0
+execution_frames=82
+attributed_logs=13
+non_value_events=6
+
+=== L2 TVFG ===
+tvfg_edges=8
+tvfg_nodes=8
+
+=== L3 Structure ===
+scopes=12
+primitives=4
+  - AmbiguousClosedSystem scope_id=9
+  - LinearFlow scope_id=11
+  - ExchangeLeg scope_id=11
+  - TransactionRoute scope_id=10
+
+=== L4 Meaning ===
+motifs=5
+  motif id=4 kind=FlashLoan status=Proven scope_id=0
+  motif id=0 kind=ClosedValueFlow status=StructurallyClosed scope_id=9
+  motif id=1 kind=StructuralMultiHopExchange status=StructurallyClosed scope_id=10
+  motif id=2 kind=StructuralExchange status=StructurallyClosed scope_id=11
+  motif id=3 kind=LinearTransfer status=StructurallyClosed scope_id=11
+edge_coverage_scopes=4
+l4_quality structural_motifs_without_registry=4 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Arbitrage status=Proven confidence=High actor=Some(0x782ffae1f86962c6c574a5f9216e7af24b8573d4) primary=[4] secondary=[0, 1, 2, 3]
+
+=== L6 Economic Outcome ===
+actor=0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4
+classification_scope=single_transaction
+actor_usd_before_gas=$2.33025706
+tx_gas_usd=$1.03905651
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$2.33025706
+valuation=partial_usd_snapshot priced_deltas=8/10
+
+Actor inventory deltas:
+  +0.00409407 WETH  usd=$9.57259233
+  -0.00309745 ETH  usd=$-7.24233527
+
+Unpriced assets:
+  ERC20(0x0b61C4...435F4E)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+
+AI SUMMARY
+
+Now I have everything I need. Let me write the full analysis.
+
+---
+
+## Transaction 1 — 0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6
+
+### What This Transaction Actually Is
+
+This is a triangular arbitrage executed by a MEV bot (0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4), funded entirely by a flash loan from Balancer Vault, with a bribe paid to Titan Builder for block inclusion.
+
+The bot spotted a pricing discrepancy across three pools involving WETH, EARN, and USDC. It exploited the difference by cycling through them in sequence and walking away with more WETH than it started with. No user capital was at risk at any point — the entire position was opened and closed atomically within a single block.
+
+### The Execution Path (Step by Step)
+
+Step 1: The bot borrows 0.028418 WETH from Balancer Vault via a zero-fee flash loan. Balancer's flash loans carry no fee, so this is pure working capital at no cost.
+
+Step 2: The bot sends that WETH into Uniswap V2 EARN/WETH pool (labeled "EARN 28" on Etherscan) and receives approximately 33,807 EARN tokens out.
+
+Step 3: Those EARN tokens are routed directly into the Uniswap V2 EARN/USDC pool, which spits out 75.995 USDC.
+
+Step 4: The 75.995 USDC is swapped into a Uniswap V3 WETH/USDC pool (USDC 4), which returns 0.032512 WETH.
+
+Step 5: The bot repays the Balancer flash loan — 0.028418 WETH, zero fee. The leftover is 0.032512 − 0.028418 = 0.004094 WETH gross profit, worth approximately $9.57.
+
+Step 6: The bot pays 0.003097 ETH (~$4.93) directly to Titan Builder as a proposer bribe (this is MEV payment to get the transaction included and protected in the block). Gas on top of that was 0.000444 ETH (~$0.71).
+
+Net economics: ~$9.57 gross minus ~$4.93 builder bribe minus ~$0.71 gas = roughly $3.93 actual profit retained by the bot.
+
+The internal transaction trace confirms the bot was doing a massive amount of pre-execution scouting — over 30 staticcalls reading reserves and slot0 prices across a dozen different pools (Uniswap V2, V3, SushiSwap) before committing. This is the bot's pathfinding logic checking whether the arb was still profitable at execution time after simulating all candidate routes.
+
+### What the Engine Got Right
+
+The engine correctly identified the intent as Arbitrage with Proven status and High confidence. This is accurate. The transaction is textbook triangular arbitrage — WETH in, EARN intermediate, USDC intermediate, WETH out, net positive.
+
+The flash loan motif was correctly detected and marked as Proven. Balancer flash loan, zero fee, repaid atomically — the engine picked this up cleanly.
+
+The multi-hop exchange structure (StructuralMultiHopExchange) was correctly identified alongside the individual exchange legs. The engine correctly resolved that there were nested sub-structures: one overall arb path, individual swap legs, and a flash loan wrapping the whole thing.
+
+The actor attribution is correct. 0x782fFAE1 is the MEV bot orchestrating everything, and the engine correctly names it as the actor.
+
+The economic outcome figures are largely correct. +0.00409 WETH and −0.00309745 ETH maps precisely to the gross WETH profit versus the ETH builder bribe, which are technically two different assets on-chain (WETH is an ERC-20, the builder payment goes out as native ETH). The $2.33 net figure (before gas) is arithmetically right: $9.57 minus $7.24 equals $2.33.
+
+### What the Engine Got Wrong or Missed
+
+The actor_gas_attribution is marked as "not_charged_to_actor." This is misleading. The gas was absolutely paid — it came from the ETH balance of whoever originally funded the bot's wallet. Marking it as not charged to the actor creates a false impression that the cost is zero. What the engine likely means is that gas is not coming from the same ERC-20 profit flow it's tracking, but that should be stated more precisely. As written, it understates the real cost of the operation.
+
+The priced_deltas=8/10 means two value movements weren't priced. The unpriced asset is EARN (0x0b61C4). The engine couldn't assign a USD value to the EARN token legs, which means the intermediate step of the arb is a black box to the economic accounting layer. This is acceptable behavior for an exotic low-liquidity token, but it means the gross profit figure is being inferred only from the WETH and USDC movements, not from a full trace of value through all three legs. If the EARN price were available, the engine could have verified that value was conserved through the intermediate step and confirmed the arb tightness.
+
+The realized and unrealized PnL are both marked as "unsupported_requires_multi_transaction_state." This is technically correct — true PnL requires knowing the bot's cost basis — but for an atomic arb where the position was opened and closed in the same transaction, realized PnL is fully calculable within this single transaction. The $9.57 gross WETH gain minus the $4.93 builder payment minus $0.71 gas is the realized profit, full stop. The engine's refusal to compute this is an unnecessary limitation for self-contained atomic arb transactions and should be handled as a special case.
+
+The "AmbiguousClosedSystem" scope label on scope_id=9 is a flag worth noting. The engine is saying it detected a closed value flow but couldn't fully interpret it. Given that EARN is unpriced, this makes sense — it can see the system is closed (money in equals money out plus profit) but can't fully characterize it. This is a consequence of the unpriced intermediate token, not a fundamental classification failure.
+
+### Summary Verdict
+
+The engine's top-level classification — Arbitrage, Proven, High confidence — is correct. The structural decomposition is solid. The main weaknesses are in the economic accounting layer: gas attribution is misleadingly labeled, realized PnL is incorrectly treated as multi-transaction when the arb closes atomically, and the unpriced EARN token leaves a gap in the middle of the value flow trace. None of these affect the primary classification. They would matter if the engine were being used for profit reporting or tax accounting.

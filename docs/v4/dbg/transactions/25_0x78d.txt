@@ -1,0 +1,1061 @@
+Transaction - 0x78d58e6897360840376ad8268644f9b3dd744bf239cb3ad28a6fa04dcd30dee8
+
+Etherscan Overview
+
+Transaction Action
+Aggregated Swap of 6 Tokens
+
++2
+on
+2
+Platforms
+
+
+ Click to show more
+Transaction Hash:
+0x78d58e6897360840376ad8268644f9b3dd744bf239cb3ad28a6fa04dcd30dee8 
+Status:
+Success
+Block:
+25216627
+91566 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+jaredfromsubway.eth
+ 
+To:
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387 (jaredfromsubway: MEV Bot 2) 
+ERC-20 Tokens Transferred: 11
+All Transfers
+Net Transfers
+From
+Uniswap V3: LINEA-USDC 2
+To
+jaredfromsubway: MEV Bot 2
+For
+36.786136
+($36.78)
+
+USDC (USDC)
+From
+Uniswap V3: LINEA 6
+To
+Uniswap V3: LINEA-USDC 2
+For
+10,558.27078654725322097
+($26.89)
+
+Linea (LINEA)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V3: LINEA 6
+For
+0.016803074339386723
+($28.15)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: LINEA 6
+To
+jaredfromsubway: MEV Bot 2
+For
+10,883.122492632568002722
+($27.72)
+
+Linea (LINEA)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V3: LINEA 6
+For
+0.017410212575051776
+($29.17)
+
+Wrapped Ethe... (WETH)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V4: Pool Manager
+For
+10,883.121888126457348096
+($27.72)
+
+Linea (LINEA)
+From
+Uniswap V4: Pool Manager
+To
+Uniswap V2: rust 3
+For
+48,617.591283838977561872
+
+ERC-20: rust (rust)
+From
+Uniswap V2: rust 3
+To
+jaredfromsubway: MEV Bot 2
+For
+0.017554545538236416
+($29.41)
+
+Wrapped Ethe... (WETH)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V2: RAZOR-USDP
+For
+89,967.995143339703795712
+($13.52)
+
+RAZOR (RAZOR)
+From
+Uniswap V2: RAZOR-USDP
+To
+0xD2013d0C...2ac59abcE
+For
+14.853697209811075072
+($14.85)
+
+Pax Dollar (USDP)
+From
+0xD2013d0C...2ac59abcE
+To
+jaredfromsubway: MEV Bot 2
+For
+0.0073968828547072
+($12.39)
+
+Wrapped Ethe... (WETH)
+ Scroll for more
+Value:
+91 wei
+< $0.000001
+Transaction Fee:
+0.000659406646168955 ETH
+$1.10
+Gas Price:
+1.345241915 Gwei (0.000000001345241915 ETH)
+
+Internal transactions
+The contract call From 0xae2Fc483...5ba1FaE13 To 0x1f2F10D1...FF36Df387 produced 57 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Swap
+jaredfromsubway: MEV Bot 2
+Uniswap V3: LINEA-USDC 2
+0 ETH	497,900
+call	
+Transfer
+Uniswap V3: LINEA-USDC 2
+Circle: USDC Token
+0 ETH	438,732
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	431,144
+staticcall	
+Balance Of
+Uniswap V3: LINEA-USDC 2
+Linea: LINEA Token
+0 ETH	426,982
+delegatecall	
+Balance Of
+Linea: LINEA Token
+0xe03F157d...4Ffa1BC55
+0 ETH	419,940
+call	
+Uniswap V3Swap C...
+Uniswap V3: LINEA-USDC 2
+jaredfromsubway: MEV Bot 2
+0 ETH	425,137
+call	
+Swap
+jaredfromsubway: MEV Bot 2
+Uniswap V3: LINEA 6
+0 ETH	417,954
+call	
+Transfer
+Uniswap V3: LINEA 6
+Linea: LINEA Token
+0 ETH	389,382
+delegatecall	
+Transfer
+Linea: LINEA Token
+0xe03F157d...4Ffa1BC55
+0 ETH	382,924
+staticcall	
+Balance Of
+Uniswap V3: LINEA 6
+Wrapped Ether
+0 ETH	379,508
+call	
+Uniswap V3Swap C...
+Uniswap V3: LINEA 6
+jaredfromsubway: MEV Bot 2
+0 ETH	378,207
+call	
+Transfer
+jaredfromsubway: MEV Bot 2
+Wrapped Ether
+0 ETH	371,892
+staticcall	
+Balance Of
+Uniswap V3: LINEA 6
+Wrapped Ether
+0 ETH	368,446
+staticcall	
+Balance Of
+Uniswap V3: LINEA-USDC 2
+Linea: LINEA Token
+0 ETH	376,776
+delegatecall	
+Balance Of
+Linea: LINEA Token
+0xe03F157d...4Ffa1BC55
+0 ETH	370,518
+call	
+Swap
+jaredfromsubway: MEV Bot 2
+Uniswap V3: LINEA 6
+0 ETH	379,515
+call	
+Transfer
+Uniswap V3: LINEA 6
+Linea: LINEA Token
+0 ETH	360,182
+delegatecall	
+Transfer
+Linea: LINEA Token
+0xe03F157d...4Ffa1BC55
+0 ETH	354,181
+staticcall	
+Balance Of
+Uniswap V3: LINEA 6
+Wrapped Ether
+0 ETH	353,064
+call	
+Uniswap V3Swap C...
+Uniswap V3: LINEA 6
+jaredfromsubway: MEV Bot 2
+0 ETH	351,764
+call	
+Transfer
+jaredfromsubway: MEV Bot 2
+Wrapped Ether
+0 ETH	345,863
+staticcall	
+Balance Of
+Uniswap V3: LINEA 6
+Wrapped Ether
+0 ETH	347,515
+call	
+Approve
+jaredfromsubway: MEV Bot 2
+Linea: LINEA Token
+0 ETH	349,022
+delegatecall	
+Approve
+Linea: LINEA Token
+0xe03F157d...4Ffa1BC55
+0 ETH	343,195
+call	
+Execute
+jaredfromsubway: MEV Bot 2
+Uniswap V4: Universal Router
+0 ETH	325,960
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	319,174
+call	
+Unlock Callback
+Uniswap V4: Pool Manager
+Uniswap V4: Universal Router
+0 ETH	312,962
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	304,902
+staticcall	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	283,897
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	282,285
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+Linea: LINEA Token
+0 ETH	276,940
+delegatecall	
+Balance Of
+Linea: LINEA Token
+0xe03F157d...4Ffa1BC55
+0 ETH	272,242
+call	
+Transfer From
+Uniswap V4: Universal Router
+Uniswap Protocol: Permit2
+0 ETH	279,226
+call	
+Transfer From
+Uniswap Protocol: Permit2
+Linea: LINEA Token
+0 ETH	273,745
+delegatecall	
+Transfer From
+Linea: LINEA Token
+0xe03F157d...4Ffa1BC55
+0 ETH	269,088
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	270,674
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+Linea: LINEA Token
+0 ETH	265,656
+delegatecall	
+Balance Of
+Linea: LINEA Token
+0xe03F157d...4Ffa1BC55
+0 ETH	261,135
+staticcall	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	266,463
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	264,872
+call	
+Transfer
+Uniswap V4: Pool Manager
+0x473bCd6E...B4999fa7E
+0 ETH	259,278
+call	
+Swap
+jaredfromsubway: MEV Bot 2
+Uniswap V2: rust 3
+0 ETH	266,618
+call	
+Transfer
+Uniswap V2: rust 3
+Wrapped Ether
+0 ETH	257,623
+staticcall	
+Balance Of
+Uniswap V2: rust 3
+0x473bCd6E...B4999fa7E
+0 ETH	251,055
+staticcall	
+Balance Of
+Uniswap V2: rust 3
+Wrapped Ether
+0 ETH	249,745
+call	
+Transfer
+jaredfromsubway: MEV Bot 2
+Razor Network: RAZOR Token
+0 ETH	237,990
+call	
+Swap
+jaredfromsubway: MEV Bot 2
+Uniswap V2: RAZOR-USDP
+0 ETH	228,900
+call	
+Transfer
+Uniswap V2: RAZOR-USDP
+Paxos: USDP Token
+0 ETH	220,495
+delegatecall	
+Transfer
+Paxos: USDP Token
+0xf459Ff5E...CE2c9054d
+0 ETH	216,321
+staticcall	
+Balance Of
+Uniswap V2: RAZOR-USDP
+Razor Network: RAZOR Token
+0 ETH	209,577
+staticcall	
+Balance Of
+Uniswap V2: RAZOR-USDP
+Paxos: USDP Token
+0 ETH	208,712
+delegatecall	
+Balance Of
+Paxos: USDP Token
+0xf459Ff5E...CE2c9054d
+0 ETH	204,725
+call	
+Swap
+jaredfromsubway: MEV Bot 2
+0xD2013d0C...2ac59abcE
+0 ETH	201,793
+call	
+Transfer
+0xD2013d0C...2ac59abcE
+Wrapped Ether
+0 ETH	193,704
+staticcall	
+Balance Of
+0xD2013d0C...2ac59abcE
+Paxos: USDP Token
+0 ETH	187,117
+delegatecall	
+Balance Of
+Paxos: USDP Token
+0xf459Ff5E...CE2c9054d
+0 ETH	183,467
+staticcall	
+Balance Of
+0xD2013d0C...2ac59abcE
+Wrapped Ether
+0 ETH	185,268
+
+Logs
+
+Transaction Receipt Event Logs
+113
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xc6360A062aD0cEB937198a6E23FE33494F9c80a8
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+value (uint256) :
+36786136
+114
+Address
+0x1789e0043623282d5dcc7f213d703c6d8bafbb04
+(Linea: LINEA Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x7Bd14D4230ccA852E40D45537F58988314CfCBF1
+2: to
+0xc6360A062aD0cEB937198a6E23FE33494F9c80a8
+Data
+
+
+value (uint256) :
+10558270786547253220970
+115
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: dst
+0x7Bd14D4230ccA852E40D45537F58988314CfCBF1
+Data
+
+
+wad (uint256) :
+16803074339386723
+116
+Address
+0x7bd14d4230cca852e40d45537f58988314cfcbf1
+(Uniswap V3: LINEA 6)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: recipient
+0xc6360A062aD0cEB937198a6E23FE33494F9c80a8
+Data
+
+
+amount0 (int256) :
+-10558270786547253220970
+amount1 (int256) :
+16803074339386723
+sqrtPriceX96 (uint160) :
+99574821667719636805111275
+liquidity (uint128) :
+5191048490196102255147
+tick (int24) :
+-133591
+117
+Address
+0xc6360a062ad0ceb937198a6e23fe33494f9c80a8
+(Uniswap V3: LINEA-USDC 2)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: recipient
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+amount0 (int256) :
+10558270786547253220970
+amount1 (int256) :
+-36786136
+sqrtPriceX96 (uint160) :
+4504712015161148455420
+liquidity (uint128) :
+8310277525683280
+tick (int24) :
+-333672
+118
+Address
+0x1789e0043623282d5dcc7f213d703c6d8bafbb04
+(Linea: LINEA Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x7Bd14D4230ccA852E40D45537F58988314CfCBF1
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+value (uint256) :
+10883122492632568002722
+119
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: dst
+0x7Bd14D4230ccA852E40D45537F58988314CfCBF1
+Data
+
+
+wad (uint256) :
+17410212575051776
+120
+Address
+0x7bd14d4230cca852e40d45537f58988314cfcbf1
+(Uniswap V3: LINEA 6)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: recipient
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+amount0 (int256) :
+-10883122492632568002722
+amount1 (int256) :
+17410212575051776
+sqrtPriceX96 (uint160) :
+99837887089352687675744431
+liquidity (uint128) :
+5191048490196102255147
+tick (int24) :
+-133538
+121
+Address
+0x1789e0043623282d5dcc7f213d703c6d8bafbb04
+(Linea: LINEA Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: spender
+0x000000000022D473030F116dDEE9F6B43aC78BA3
+Data
+
+
+value (uint256) :
+10883121888126457348096
+122
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+7264154F7C5C474CAAF121139A41FFA5C0DBE0A4078518750F506D8B97D09420
+2: sender
+0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af
+Data
+
+
+amount0 (int128) :
+-10883121888126457348096
+amount1 (int128) :
+48617591283838977561872
+sqrtPriceX96 (uint160) :
+167857104908701678149654803795
+liquidity (uint128) :
+4351020113532244871893020
+tick (int24) :
+15016
+fee (uint24) :
+10000
+123
+Address
+0x1789e0043623282d5dcc7f213d703c6d8bafbb04
+(Linea: LINEA Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x000000000004444c5dc75cB358380D2e3dE08A90
+Data
+
+
+value (uint256) :
+10883121888126457348096
+124
+Address
+0x473bcd6ee71d2ca1d18f8e74cdf75beb4999fa7e   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x000000000004444c5dc75cB358380D2e3dE08A90
+2: to
+0x225f5447DdD0DB84d1B33336440719df0a7CA5E5
+Data
+
+
+value (uint256) :
+48617591283838977561872
+125
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x225f5447DdD0DB84d1B33336440719df0a7CA5E5
+2: dst
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+wad (uint256) :
+17554545538236416
+126
+Address
+0x225f5447ddd0db84d1b33336440719df0a7ca5e5
+(Uniswap V2: rust 3)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+135615468443958399710583887
+reserve1 (uint112) :
+49096950856925722626
+127
+Address
+0x225f5447ddd0db84d1b33336440719df0a7ca5e5
+(Uniswap V2: rust 3)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+amount0In (uint256) :
+48617591283838977561872
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+17554545538236416
+128
+Address
+0x50de6856358cc35f3a9a57eaaa34bd4cb707d2cd
+(Razor Network: RAZOR Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x142390917526d47946A26dDa1E7a555821dcf2cd
+Data
+
+
+value (uint256) :
+89967995143339703795712
+129
+Address
+0x8e870d67f660d95d5be530380d0ec0bd388289e1
+(Paxos: USDP Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x142390917526d47946A26dDa1E7a555821dcf2cd
+2: to
+0xD2013d0C9d2Bedb6eA7922feC164Aa02ac59abcE
+Data
+
+
+value (uint256) :
+14853697209811075072
+130
+Address
+0x142390917526d47946a26dda1e7a555821dcf2cd
+(Uniswap V2: RAZOR-USDP)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+18764509877505837183725007
+reserve1 (uint112) :
+3092440306049228256579
+131
+Address
+0x142390917526d47946a26dda1e7a555821dcf2cd
+(Uniswap V2: RAZOR-USDP)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0xD2013d0C9d2Bedb6eA7922feC164Aa02ac59abcE
+Data
+
+
+amount0In (uint256) :
+89967995143339703795712
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+14853697209811075072
+132
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xD2013d0C9d2Bedb6eA7922feC164Aa02ac59abcE
+2: dst
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+wad (uint256) :
+7396882854707200
+133
+Address
+0xd2013d0c9d2bedb6ea7922fec164aa02ac59abce   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+1266416490049289862329
+reserve1 (uint112) :
+625132041029326770
+134
+Address
+0xd2013d0c9d2bedb6ea7922fec164aa02ac59abce   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+amount0In (uint256) :
+14853697209811075072
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+7396882854707200
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x78d58e6897360840376ad8268644f9b3dd744bf239cb3ad28a6fa04dcd30dee8
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running `target/debug/paralens --chain ethereum 0x78d58e6897360840376ad8268644f9b3dd744bf239cb3ad28a6fa04dcd30dee8`
+=== Reconstruction (L0) ===
+tx=0x78d58e6897360840376ad8268644f9b3dd744bf239cb3ad28a6fa04dcd30dee8
+block_number=25216627
+outcome=Success { gas_used: 490177 }
+gas=GasAccounting { gas_used: 490177, base_fee: Some(208206263), priority_fee_per_gas: 1137035652, proposer_reward: 557348724790404, burned_base_fee: 102057921378551 }
+
+=== L1 Evidence ===
+economic_movements=14
+non_economic_movements=0
+execution_frames=58
+attributed_logs=22
+non_value_events=10
+
+=== L2 TVFG ===
+tvfg_edges=12
+tvfg_nodes=10
+
+=== L3 Structure ===
+scopes=15
+primitives=7
+  - ExchangeLeg scope_id=14
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=7
+  - LinearFlow scope_id=11
+  - ExchangeLeg scope_id=13
+  - AmbiguousClosedSystem scope_id=13
+  - TransactionRoute scope_id=12
+
+=== L4 Meaning ===
+motifs=8
+  motif id=7 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=7
+  motif id=2 kind=LinearTransfer status=StructurallyClosed scope_id=11
+  motif id=3 kind=StructuralMultiHopExchange status=StructurallyClosed scope_id=12
+  motif id=4 kind=StructuralExchange status=StructurallyClosed scope_id=13
+  motif id=5 kind=ClosedValueFlow status=StructurallyClosed scope_id=13
+  motif id=6 kind=StructuralExchange status=StructurallyClosed scope_id=14
+edge_coverage_scopes=10
+l4_quality structural_motifs_without_registry=7 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=AggregatedSwap status=Proven confidence=High actor=Some(0x1f2f10d1c40777ae1da742455c65828ff36df387) primary=[0, 1, 2, 3, 4, 6] secondary=[5, 7]
+
+=== L6 Economic Outcome ===
+actor=0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+classification_scope=single_transaction
+actor_usd_before_gas=$18.20778244 (4/5 tokens priced)
+tx_gas_usd=$1.32270332
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$18.20778244 (4/5 tokens priced)
+valuation=partial_usd_snapshot priced_deltas=4/5
+
+Actor inventory deltas:
+  -0.00926185 WETH  usd=$-18.57835552 [High via weth:eth-parity+chainlink:eth-usd]
+  +0.00060450 ERC20(0x1789e0...AfBB04)  usd=$0.00000196 [Medium via tx-implied:value-conservation:0x1789e0043623282d5dcc7f213d703c6d8bafbb04]
+  +0.00000000 ETH  usd=$0.00000000 [High via chainlink:eth-usd:latestRoundData]
+  +36.786136 USDC  usd=$36.78613600 [High via known-stablecoin-usd-peg]
+  -89967995143339703795712 ERC20(0x50DE68...07d2cd)  usd=unpriced [unpriced: no_liquid_pool: no Uniswap pool cleared the liquidity floor]
+
+Unpriced assets:
+  ERC20(0x50DE68...07d2cd)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+
+AI SUMMERY
+
+### Transaction: `0x78d58e6897360840376ad8268644f9b3dd744bf239cb3ad28a6fa04dcd30dee8`
+
+---
+
+**Actual Classification:** Compound Multi-Strategy MEV Transaction — Simultaneously executing a Circular Arbitrage (WETH → LINEA → rust → WETH), a Directional Multi-Hop Path (WETH → LINEA → USDC), and an Inventory Liquidation (RAZOR → USDP → WETH)
+
+---
+
+**What Actually Happened:**
+
+`jaredfromsubway: MEV Bot 2` atomic-bundled three structurally distinct economic strategies into a single transaction touching six protocols across Uniswap V2, V3, and V4. These are not a single aggregated swap — they are independent value flows that happen to share token infrastructure and are co-executed for efficiency.
+
+**Strategy A — Directional Multi-Hop Conversion (WETH → LINEA → USDC):**
+
+The bot initiates a swap on V3: LINEA-USDC 2 first. The pool's `UniswapV3SwapCallback` fires back to the bot demanding LINEA payment. The bot satisfies this by triggering a nested swap on V3: LINEA 6, buying LINEA with 0.016803074 WETH and routing the resulting 10,558.270787 LINEA directly to V3: LINEA-USDC 2 (never touching the bot's address). V3: LINEA-USDC 2 then releases 36.786136 USDC to the bot. The full path is: 0.016803 WETH → V3: LINEA 6 → 10,558.27 LINEA → V3: LINEA-USDC 2 → 36.786136 USDC. This is an open-ended directional trade — the bot exits in a different asset than it entered.
+
+**Strategy B — Closed Circular Arbitrage (WETH → LINEA → rust → WETH):**
+
+In a separate second swap invocation on V3: LINEA 6, the bot pays 0.017410213 WETH and receives 10,883.122493 LINEA directly to its own address. It then approves via Permit2 and routes 10,883.121888 LINEA through a V4 pool (`7264154F...`, fee = 10,000) into the V4 Pool Manager. The pool outputs 48,617.591284 `rust` tokens, which are forwarded directly to V2: rust 3 (pool-to-pool, not via bot). V2: rust 3 gives 0.017554546 WETH back to the bot. Full loop: 0.017410 WETH → LINEA (V3: LINEA 6) → rust (V4) → WETH (V2: rust 3). Net profit: +0.000144 WETH (~$0.24). This is unambiguous circular arbitrage.
+
+**Strategy C — Inventory Liquidation (RAZOR → USDP → WETH):**
+
+The bot transfers 89,967.995143 RAZOR from its pre-existing inventory directly to V2: RAZOR-USDP. The pool outputs 14.853697 USDP, which flows to a second V2-style pool at `0xD2013d0C...` (USDP/WETH). That pool returns 0.007397 WETH to the bot. The RAZOR is not acquired in this transaction — the bot's net delta is -89,967 RAZOR, meaning it was spending previously held inventory. This is either a planned liquidation of a prior MEV acquisition or a separate short-term arbitrage against stale RAZOR pool pricing relative to WETH.
+
+---
+
+**Evidence:**
+
+**Contracts and protocols involved:**
+- V3: LINEA-USDC 2 — Strategy A, USDC output
+- V3: LINEA 6 (`0x7Bd14D...`) — both Strategy A and B buy leg (two separate swap calls to same pool)
+- V4: Pool Manager + Universal Router (pool `7264154F...`, fee=10,000) — Strategy B intermediate
+- V2: rust 3 (`0x225f5447...`) — Strategy B WETH output
+- V2: RAZOR-USDP (`0x14239091...`) — Strategy C USDP output
+- `0xD2013d0C...` (V2: USDP/WETH) — Strategy C WETH output
+- Uniswap Permit2 — approval routing for V4 leg
+
+**Key token flows (from logs):**
+
+| Log | From | To | Token | Amount | Strategy |
+|-----|------|----|-------|--------|----------|
+| (truncated) | V3: LINEA-USDC 2 | MEV Bot | USDC | 36.786136 | A |
+| (truncated) | MEV Bot | V3: LINEA 6 | WETH | 0.016803 | A |
+| (truncated) | V3: LINEA 6 | V3: LINEA-USDC 2 | LINEA | 10,558.271 | A (pool-to-pool) |
+| 119 | MEV Bot | V3: LINEA 6 | WETH | 0.017410 | B |
+| 120 | V3: LINEA 6 | MEV Bot | LINEA | 10,883.122 | B |
+| 123 | MEV Bot | V4 Pool Manager | LINEA | 10,883.122 | B |
+| 122/124 | V4 Pool Manager | V2: rust 3 | rust | 48,617.591 | B (pool-to-pool) |
+| 125 | V2: rust 3 | MEV Bot | WETH | 0.017554 | B |
+| 128 | MEV Bot | V2: RAZOR-USDP | RAZOR | 89,967.995 | C |
+| 129 | V2: RAZOR-USDP | 0xD2013d0C | USDP | 14.854 | C |
+| 132 | 0xD2013d0C | MEV Bot | WETH | 0.007397 | C |
+
+**Actor net deltas:**
+- WETH: -(0.016803 + 0.017410) + (0.017554 + 0.007397) = **-0.009262 WETH (-$18.58)**
+- USDC: **+36.786136 (+$36.79)**
+- LINEA: +10,883.122 - 10,883.122 = **+0.000604 dust**
+- RAZOR: **-89,967.995 (unpriced, pre-existing inventory)**
+- rust: net 0 (pool-to-pool, never touches bot)
+
+**Net USD (priced tokens only):** +$18.21 before RAZOR valuation.
+
+**Circular arbitrage confirmation for Strategy B:** WETH in = 0.017410, WETH out = 0.017554. Same base asset. rust token flows pool-to-pool without touching the bot — classic chained arbitrage signature.
+
+**rust token observation:** `0x473bCd6E...` is an unrecognised token with no liquid Uniswap pool (per engine). The arbitrage in Loop B exploits pricing in a shallow V4/V2 liquidity pool — likely a low-liquidity MEV opportunity not monitored by most searchers.
+
+**Gas:** 490,177 gas, priority fee 1.137 Gwei (non-zero, unlike some prior bot txns), total $1.10. The presence of a positive priority fee and proposer reward suggests this may have been submitted via a semi-private or competitive route rather than a fully exclusive builder deal.
+
+---
+
+**Engine Output:**
+
+- `intent kind=AggregatedSwap status=Proven confidence=High`
+- L3 primitives: 2× ExchangeLeg, 3× LinearFlow, AmbiguousClosedSystem (scope_id=13), TransactionRoute (scope_id=12)
+- L4 motifs: StructuralMultiHopExchange, 2× StructuralExchange, ClosedValueFlow (StructurallyClosed, scope_id=13), 3× LinearTransfer, ApprovalGrant
+- Net deltas: -0.00926185 WETH ($-18.58), +36.786136 USDC (+$36.79), +0.00060450 LINEA dust, -89,967,995,143,339,703,795,712 RAZOR (unpriced), +0 ETH
+- `valuation=partial_usd_snapshot priced_deltas=4/5`
+- `actor_usd_before_gas=$18.20778244` (4/5 priced)
+- `actor_gas_attribution=not_charged_to_actor`
+- `realized_pnl=unsupported_requires_multi_transaction_state`
+
+---
+
+**Evaluation of Engine Output:**
+
+**Verdict: Partially Correct.**
+
+**What the engine got right:**
+
+The L1–L4 structural decomposition is the strongest seen in this dataset. The engine correctly identified 14 economic movements, correctly accounted for all 5 actor deltas (including the unpriced RAZOR), correctly flagged partial valuation at 4/5, and produced accurate USD figures for all priced tokens. The `AmbiguousClosedSystem` primitive at scope_id=13 is particularly notable — the engine correctly detected that the RAZOR → USDP → WETH leg forms a closed value system (money flows in and out of a loop) but was uncertain how to classify it, labeling it ambiguous rather than forcing a wrong motif. This is epistemically honest and better than misclassifying it. The `TransactionRoute` and `StructuralMultiHopExchange` primitives correctly reflect the chained multi-pool routing structure of Strategy B.
+
+**What the engine got wrong:**
+
+The L5 `AggregatedSwap` label conflates three structurally distinct strategies into a single intent bucket. This is the most egregious misclassification in the dataset reviewed so far, because the transaction is not primarily a swap — it contains a confirmed closed-loop circular arbitrage (Strategy B), which should take precedence in the classification.
+
+More specifically:
+
+Strategy B (WETH → LINEA → rust → WETH) is definitionally `CircularArbitrage`. The same-base-asset closed loop is unambiguous. The engine's own TVFG (12 edges, 10 nodes) and the `ClosedValueFlow` motif on scope_id=13 hint at this, but the engine failed to elevate the circular component to the primary intent.
+
+Strategy A (WETH → LINEA → USDC) is a directional multi-hop path. It is the only leg that could plausibly be called a "swap," but given the actor identity it is more likely a deliberate position adjustment than a user-style swap.
+
+Strategy C (RAZOR → USDP → WETH) is inventory liquidation or a secondary arb. The engine's `AmbiguousClosedSystem` correctly flagged uncertainty here, but the L5 layer should propagate this ambiguity upward rather than suppressing it under `AggregatedSwap`.
+
+The engine's decision to label the entire transaction by the weakest-signal strategy (the multi-hop path in Strategy A) while demoting the strongest-signal strategy (the closed-loop arb in Strategy B) to a secondary structural motif represents a priority inversion in the intent composition layer.
+
+The `realized_pnl=unsupported` deferral is partially justified here — Strategy B's WETH profit is observable within this transaction, but Strategies A and C involve cross-transaction inventory context (existing RAZOR position, directional USDC accumulation), making full PnL attribution genuinely multi-transaction.
+
+**What the engine should have produced:**
+
+`intent kind=CompoundMEV` (or at minimum `CircularArbitrage` as the primary with `DirectionalSwap` and `InventoryLiquidation` as secondary intents). At L5, the engine needs a compositional model capable of expressing multiple co-primary intents rather than forcing a single label. This transaction is evidence that the intent composition layer's assumption of a single dominant intent per transaction breaks down for sophisticated MEV bots that bundle multiple independent strategies atomically.
