@@ -2,7 +2,7 @@
 //! summary with a review queue.
 //!
 //! This module is a pure projection over already-classified
-//! [`WalletClassifyRowV2`] rows — it performs no RPC and no classification. The
+//! [`WalletClassifyRowV4`] rows — it performs no RPC and no classification. The
 //! binary fetches + classifies, optionally resolves block timestamps, then hands
 //! the rows here for rendering.
 //!
@@ -20,7 +20,8 @@ use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use crate::presentation::economic::{DisplayMoney, WalletClassifyRowV2};
+use crate::presentation::economic::DisplayMoney;
+use crate::presentation::intel_row::{flatten_unpriced_assets, WalletClassifyRowV4};
 
 /// Metadata describing the wallet and run, shown in the HTML header.
 #[derive(Debug, Clone)]
@@ -55,7 +56,7 @@ pub struct WalletReportSummary {
 /// A transaction surfaced into the review queue, with the reasons it needs eyes.
 #[derive(Debug, Clone)]
 pub struct ReviewRow<'a> {
-    pub row: &'a WalletClassifyRowV2,
+    pub row: &'a WalletClassifyRowV4,
     pub reasons: Vec<String>,
 }
 
@@ -64,12 +65,15 @@ pub struct ReviewRow<'a> {
 // ---------------------------------------------------------------------------
 
 /// A row is "classified" when the engine produced a confident, known category.
-fn is_unclassified(row: &WalletClassifyRowV2) -> bool {
+fn is_unclassified(row: &WalletClassifyRowV4) -> bool {
     row.intent == "UnknownComplexFlow" || row.intent_status == "UnknownComplex"
 }
 
 /// Reasons a transaction belongs in the review queue. Empty == trusted.
-fn review_reasons(row: &WalletClassifyRowV2) -> Vec<String> {
+fn review_reasons(row: &WalletClassifyRowV4) -> Vec<String> {
+    if !row.review_reasons.is_empty() {
+        return row.review_reasons.split('|').map(str::to_string).collect();
+    }
     let mut reasons = Vec::new();
     if is_unclassified(row) {
         reasons.push("unclassified".to_string());
@@ -105,7 +109,7 @@ fn parse_money(money: &DisplayMoney) -> Option<f64> {
 }
 
 #[must_use]
-pub fn build_summary(rows: &[WalletClassifyRowV2]) -> WalletReportSummary {
+pub fn build_summary(rows: &[WalletClassifyRowV4]) -> WalletReportSummary {
     let mut breakdown_map: BTreeMap<String, usize> = BTreeMap::new();
     let mut classified = 0usize;
     let mut flagged = 0usize;
@@ -167,7 +171,7 @@ pub fn build_summary(rows: &[WalletClassifyRowV2]) -> WalletReportSummary {
 
 /// The human-readable category for a row, falling back to the raw intent name if
 /// the label was not populated (older rows / direct engine callers).
-fn category(row: &WalletClassifyRowV2) -> String {
+fn category(row: &WalletClassifyRowV4) -> String {
     if row.intent_label.is_empty() {
         row.intent.clone()
     } else {
@@ -176,7 +180,7 @@ fn category(row: &WalletClassifyRowV2) -> String {
 }
 
 #[must_use]
-pub fn review_queue(rows: &[WalletClassifyRowV2]) -> Vec<ReviewRow<'_>> {
+pub fn review_queue(rows: &[WalletClassifyRowV4]) -> Vec<ReviewRow<'_>> {
     rows.iter()
         .filter_map(|row| {
             let reasons = review_reasons(row);
@@ -190,6 +194,7 @@ pub fn review_queue(rows: &[WalletClassifyRowV2]) -> Vec<ReviewRow<'_>> {
 // ---------------------------------------------------------------------------
 
 const CSV_HEADER: &[&str] = &[
+    // v3 core (preserved for compatibility)
     "date",
     "block",
     "tx_hash",
@@ -207,6 +212,82 @@ const CSV_HEADER: &[&str] = &[
     "priced_coverage",
     "flags",
     "etherscan_url",
+    // schema + timing
+    "schema_version",
+    "block_timestamp",
+    "reverted",
+    // tx metadata
+    "tx_to",
+    "tx_value_wei",
+    "execution_outcome",
+    "wallet_address",
+    "tx_index",
+    // classification depth
+    "intent_actor_matches_signer",
+    "matched_rule",
+    "structural_proof",
+    "motifs",
+    "fragments",
+    "motif_details",
+    "fragment_details",
+    "behavioral_tags",
+    "primary_motif_ids",
+    "secondary_motif_ids",
+    // economics
+    "net_usd_before_gas",
+    "structural_profit_usd",
+    "structural_profit_native",
+    "realized_pnl_native",
+    "realized_pnl_usd",
+    "realized_pnl_basis",
+    "price_snapshot_id",
+    "unpriced_assets",
+    "warnings",
+    "refusals",
+    "review_reasons",
+    // protocol intelligence
+    "protocols",
+    "routers",
+    "contracts_called",
+    "semantic_scopes",
+    "flash_loan_provider",
+    "bridge_contract",
+    "registry_snapshot_id",
+    "registry_coverage_pct",
+    "unknown_contracts",
+    "registry_conflicts_count",
+    "structural_motifs_without_registry",
+    // token intelligence (structured)
+    "token_in_addrs",
+    "token_in_syms",
+    "token_in_amts",
+    "token_out_addrs",
+    "token_out_syms",
+    "token_out_amts",
+    "unique_tokens_count",
+    "asset_relations",
+    "nft_assets",
+    // trace / complexity
+    "frame_count",
+    "max_call_depth",
+    "economic_movements",
+    "non_economic_movements",
+    "internal_eth_transfer_count",
+    "tvfg_nodes",
+    "tvfg_edges",
+    "unique_contracts_count",
+    "contracts_created",
+    "v4_pools",
+    // gas + MEV indicators
+    "gas_native",
+    "gas_used",
+    "priority_fee_per_gas",
+    "has_flash_loan_motif",
+    "has_cyclic_arbitrage",
+    "has_cross_pool_convergence",
+    "has_closed_value_flow",
+    "protocol_fees_native",
+    "flash_loan_fees_native",
 ];
 
 /// RFC-4180 field quoting: wrap in double quotes and double any embedded quote
@@ -227,32 +308,103 @@ fn csv_row(values: &[String]) -> String {
         .join(",")
 }
 
+fn v4_csv_fields(row: &WalletClassifyRowV4) -> Vec<String> {
+    vec![
+        row.date.clone(),
+        row.block_number.to_string(),
+        row.hash.clone(),
+        category(row),
+        row.intent.clone(),
+        row.intent_status.clone(),
+        row.intent_confidence.clone(),
+        row.signer.clone(),
+        row.actor.clone(),
+        row.token_in.clone(),
+        row.token_out.clone(),
+        row.received_usd.text.clone(),
+        row.net_tx_usd.text.clone(),
+        row.fee_usd.text.clone(),
+        row.priced.clone(),
+        row.flags.join("|"),
+        row.etherscan_url.clone(),
+        row.schema_version.to_string(),
+        row.block_timestamp.to_string(),
+        row.reverted.to_string(),
+        row.tx_to.clone(),
+        row.tx_value_wei.clone(),
+        row.execution_outcome.clone(),
+        row.wallet_address.clone(),
+        row.tx_index.clone(),
+        row.intent_actor_matches_signer.to_string(),
+        row.matched_rule.clone(),
+        row.structural_proof.clone(),
+        row.motifs.clone(),
+        row.fragments.clone(),
+        row.motif_details.clone(),
+        row.fragment_details.clone(),
+        row.behavioral_tags.clone(),
+        row.primary_motif_ids.clone(),
+        row.secondary_motif_ids.clone(),
+        row.net_usd_before_gas.text.clone(),
+        row.structural_profit_usd.text.clone(),
+        row.structural_profit_native.clone(),
+        row.realized_pnl_native.clone(),
+        row.realized_pnl_usd.text.clone(),
+        row.realized_pnl_basis.clone(),
+        row.price_snapshot_id.clone(),
+        flatten_unpriced_assets(&row.unpriced_assets),
+        row.warnings.join("|"),
+        row.refusals.join("|"),
+        row.review_reasons.clone(),
+        row.protocols.clone(),
+        row.routers.clone(),
+        row.contracts_called.clone(),
+        row.semantic_scopes.clone(),
+        row.flash_loan_provider.clone(),
+        row.bridge_contract.clone(),
+        row.registry_snapshot_id.clone(),
+        row.registry_coverage_pct.clone(),
+        row.unknown_contracts.clone(),
+        row.registry_conflicts_count.clone(),
+        row.structural_motifs_without_registry.clone(),
+        row.token_in_addrs.clone(),
+        row.token_in_syms.clone(),
+        row.token_in_amts.clone(),
+        row.token_out_addrs.clone(),
+        row.token_out_syms.clone(),
+        row.token_out_amts.clone(),
+        row.unique_tokens_count.clone(),
+        row.asset_relations.clone(),
+        row.nft_assets.clone(),
+        row.frame_count.clone(),
+        row.max_call_depth.clone(),
+        row.economic_movements.clone(),
+        row.non_economic_movements.clone(),
+        row.internal_eth_transfer_count.clone(),
+        row.tvfg_nodes.clone(),
+        row.tvfg_edges.clone(),
+        row.unique_contracts_count.clone(),
+        row.contracts_created.clone(),
+        row.v4_pools.clone(),
+        row.gas_native.clone(),
+        row.gas_used.clone(),
+        row.priority_fee_per_gas.clone(),
+        row.has_flash_loan_motif.clone(),
+        row.has_cyclic_arbitrage.clone(),
+        row.has_cross_pool_convergence.clone(),
+        row.has_closed_value_flow.clone(),
+        row.protocol_fees_native.clone(),
+        row.flash_loan_fees_native.clone(),
+    ]
+}
+
 #[must_use]
-pub fn render_csv(rows: &[WalletClassifyRowV2]) -> String {
+pub fn render_csv(rows: &[WalletClassifyRowV4]) -> String {
     let mut out = String::new();
     out.push_str(&CSV_HEADER.iter().map(|h| h.to_string()).collect::<Vec<_>>().join(","));
     out.push('\n');
     for row in rows {
-        let fields = vec![
-            row.date.clone(),
-            row.block_number.to_string(),
-            row.hash.clone(),
-            category(row),
-            row.intent.clone(),
-            row.intent_status.clone(),
-            row.intent_confidence.clone(),
-            row.signer.clone(),
-            row.actor.clone(),
-            row.token_in.clone(),
-            row.token_out.clone(),
-            row.received_usd.text.clone(),
-            row.net_tx_usd.text.clone(),
-            row.fee_usd.text.clone(),
-            row.priced.clone(),
-            row.flags.join("|"),
-            row.etherscan_url.clone(),
-        ];
-        out.push_str(&csv_row(&fields));
+        out.push_str(&csv_row(&v4_csv_fields(row)));
         out.push('\n');
     }
     out
@@ -278,7 +430,7 @@ fn fmt_usd(value: f64) -> String {
 #[must_use]
 pub fn render_html(
     meta: &ReportMeta,
-    rows: &[WalletClassifyRowV2],
+    rows: &[WalletClassifyRowV4],
     pnl: Option<&PortfolioPnl>,
 ) -> String {
     let summary = build_summary(rows);
@@ -482,7 +634,7 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
 pub fn write_report(
     dir: &Path,
     meta: &ReportMeta,
-    rows: &[WalletClassifyRowV2],
+    rows: &[WalletClassifyRowV4],
     pnl: Option<&PortfolioPnl>,
 ) -> std::io::Result<(PathBuf, PathBuf)> {
     std::fs::create_dir_all(dir)?;
@@ -503,9 +655,9 @@ mod tests {
     use super::*;
     use crate::presentation::economic::DisplayMoney;
 
-    fn row(intent: &str, label: &str, confidence: &str) -> WalletClassifyRowV2 {
-        WalletClassifyRowV2 {
-            schema_version: WalletClassifyRowV2::SCHEMA_VERSION,
+    fn row(intent: &str, label: &str, confidence: &str) -> WalletClassifyRowV4 {
+        WalletClassifyRowV4 {
+            schema_version: WalletClassifyRowV4::SCHEMA_VERSION,
             hash: "0x1234567890abcdef1234567890abcdef".to_string(),
             intent: intent.to_string(),
             intent_label: label.to_string(),
@@ -535,6 +687,65 @@ mod tests {
             warnings: Vec::new(),
             refusals: Vec::new(),
             legacy_pnl_usd: None,
+            tx_to: String::new(),
+            tx_value_wei: String::new(),
+            execution_outcome: "Success".to_string(),
+            intent_actor_matches_signer: true,
+            matched_rule: String::new(),
+            motif_details: String::new(),
+            behavioral_tags: String::new(),
+            primary_motif_ids: String::new(),
+            net_usd_before_gas: DisplayMoney::zero(),
+            structural_profit_usd: DisplayMoney::zero(),
+            structural_profit_native: String::new(),
+            realized_pnl_native: String::new(),
+            realized_pnl_usd: DisplayMoney::zero(),
+            realized_pnl_basis: String::new(),
+            price_snapshot_id: String::new(),
+            review_reasons: String::new(),
+            protocols: String::new(),
+            routers: String::new(),
+            contracts_called: String::new(),
+            semantic_scopes: String::new(),
+            token_in_addrs: String::new(),
+            token_in_syms: String::new(),
+            token_in_amts: String::new(),
+            token_out_addrs: String::new(),
+            token_out_syms: String::new(),
+            token_out_amts: String::new(),
+            unique_tokens_count: String::new(),
+            unique_contracts_count: String::new(),
+            frame_count: String::new(),
+            max_call_depth: String::new(),
+            economic_movements: String::new(),
+            tvfg_edges: String::new(),
+            registry_coverage_pct: String::new(),
+            unknown_contracts: String::new(),
+            registry_snapshot_id: String::new(),
+            flash_loan_provider: String::new(),
+            bridge_contract: String::new(),
+            gas_used: String::new(),
+            priority_fee_per_gas: String::new(),
+            has_flash_loan_motif: "false".to_string(),
+            has_cyclic_arbitrage: "false".to_string(),
+            has_cross_pool_convergence: "false".to_string(),
+            has_closed_value_flow: "false".to_string(),
+            asset_relations: String::new(),
+            contracts_created: String::new(),
+            internal_eth_transfer_count: String::new(),
+            non_economic_movements: String::new(),
+            tvfg_nodes: String::new(),
+            protocol_fees_native: String::new(),
+            flash_loan_fees_native: String::new(),
+            structural_motifs_without_registry: String::new(),
+            registry_conflicts_count: String::new(),
+            nft_assets: String::new(),
+            v4_pools: String::new(),
+            structural_proof: String::new(),
+            secondary_motif_ids: String::new(),
+            fragment_details: String::new(),
+            wallet_address: String::new(),
+            tx_index: String::new(),
         }
     }
 
@@ -574,12 +785,52 @@ mod tests {
     }
 
     #[test]
+    fn csv_v4_schema_has_intel_columns() {
+        assert!(CSV_HEADER.contains(&"behavioral_tags"));
+        assert!(CSV_HEADER.contains(&"protocols"));
+        assert!(CSV_HEADER.contains(&"structural_profit_usd"));
+        assert!(CSV_HEADER.contains(&"realized_pnl_native"));
+        assert!(CSV_HEADER.contains(&"unknown_contracts"));
+        assert!(CSV_HEADER.contains(&"wallet_address"));
+        assert_eq!(CSV_HEADER.len(), 85);
+    }
+
+    #[test]
+    fn csv_v4_preserves_legacy_prefix_columns() {
+        let legacy: [&str; 17] = [
+            "date",
+            "block",
+            "tx_hash",
+            "category",
+            "subcategory",
+            "status",
+            "confidence",
+            "signer",
+            "actor",
+            "token_in",
+            "token_out",
+            "received_usd",
+            "net_usd",
+            "gas_usd",
+            "priced_coverage",
+            "flags",
+            "etherscan_url",
+        ];
+        for (index, name) in legacy.iter().enumerate() {
+            assert_eq!(CSV_HEADER[index], *name, "legacy column order drift at {index}");
+        }
+    }
+
+    #[test]
     fn csv_has_header_and_one_row_per_tx() {
         let rows = vec![row("Swap", "Swap", "High"), row("UnknownComplexFlow", "Unclassified", "Low")];
         let csv = render_csv(&rows);
         let lines: Vec<&str> = csv.lines().collect();
         assert_eq!(lines.len(), 3); // header + 2 rows
         assert!(lines[0].starts_with("date,block,tx_hash,category"));
+        assert!(lines[0].contains("schema_version"));
+        assert!(lines[0].contains("behavioral_tags"));
+        assert_eq!(CSV_HEADER.len(), v4_csv_fields(&rows[0]).len());
     }
 
     #[test]
