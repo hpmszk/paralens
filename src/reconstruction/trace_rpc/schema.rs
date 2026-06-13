@@ -59,8 +59,33 @@ pub struct RpcCallFrameLog {
     pub data: Vec<u8>,
     #[serde(deserialize_with = "de_u32_hex")]
     pub index: u32,
-    #[serde(deserialize_with = "de_u32_hex")]
+    /// Child-call index where the log was emitted. QuickNode sometimes omits this field;
+    /// missing values default to [`u32::MAX`] so attribution keeps them on the current frame.
+    #[serde(default = "default_missing_log_position", deserialize_with = "de_log_position")]
     pub position: u32,
+}
+
+fn default_missing_log_position() -> u32 {
+    u32::MAX
+}
+
+fn de_log_position<'de, D>(deserializer: D) -> Result<u32, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    match Option::<serde_json::Value>::deserialize(deserializer)? {
+        None | Some(serde_json::Value::Null) => Ok(u32::MAX),
+        Some(value) => match value {
+            serde_json::Value::String(value) => parse_u32_hex(&value).map_err(D::Error::custom),
+            serde_json::Value::Number(value) => value
+                .as_u64()
+                .map(|value| value.min(u32::MAX as u64) as u32)
+                .ok_or_else(|| D::Error::custom("expected unsigned u32-compatible number")),
+            value => Err(D::Error::custom(format!(
+                "expected hex string or number, got {value}"
+            ))),
+        },
+    }
 }
 
 pub(crate) fn de_u256_hex<'de, D>(deserializer: D) -> Result<U256, D::Error>
@@ -223,4 +248,34 @@ fn parse_hex_bytes(value: &str) -> Result<Vec<u8>, String> {
         format!("0{raw}")
     })
     .map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn call_frame_log_defaults_missing_position_to_max() {
+        let raw = r#"{
+            "address": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+            "data": "0x",
+            "index": "0x1",
+            "topics": ["0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+        }"#;
+        let log: RpcCallFrameLog = serde_json::from_str(raw).expect("deserialize log");
+        assert_eq!(log.position, u32::MAX);
+    }
+
+    #[test]
+    fn call_frame_log_parses_present_position() {
+        let raw = r#"{
+            "address": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+            "data": "0x",
+            "index": "0x1",
+            "position": "0x2",
+            "topics": ["0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+        }"#;
+        let log: RpcCallFrameLog = serde_json::from_str(raw).expect("deserialize log");
+        assert_eq!(log.position, 2);
+    }
 }
