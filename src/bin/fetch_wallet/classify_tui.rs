@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use alloy_primitives::B256;
 use anyhow::Context;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, MouseButton, MouseEventKind};
-use paralens::presentation::economic::WalletClassifyRowV2;
+use paralens::presentation::intel_row::{WalletClassifyRowV4, WalletRowContext};
 use paralens::reconstruction::ingestion::ChainId;
 use paralens::registry::RegistryResolverImpl;
 use ratatui::layout::{Constraint, Direction, Layout, Margin, Rect};
@@ -120,8 +120,8 @@ fn sanitize_classify_row(row: &mut ClassifyRow) {
     }
 }
 
-impl From<WalletClassifyRowV2> for ClassifyRow {
-    fn from(row: WalletClassifyRowV2) -> Self {
+impl From<WalletClassifyRowV4> for ClassifyRow {
+    fn from(row: WalletClassifyRowV4) -> Self {
         Self {
             schema_version: row.schema_version,
             hash: row.hash,
@@ -1327,8 +1327,20 @@ async fn classify_with_tui(
             ));
         }
         let started = Instant::now();
-        let outcome =
-            classify_transaction(provider, registry, rpc_url, tx_hash, chain_id, on_stage).await;
+        let ctx = WalletRowContext {
+            wallet_address: wallet.to_string(),
+            tx_index: app.next_index as u32,
+        };
+        let outcome = classify_transaction(
+            provider,
+            registry,
+            rpc_url,
+            tx_hash,
+            chain_id,
+            ctx,
+            on_stage,
+        )
+        .await;
         if verbose {
             let status = if outcome.unclassified {
                 "unclassified"
@@ -1377,6 +1389,7 @@ async fn classify_with_tui(
 }
 
 async fn classify_plain(
+    wallet: &str,
     to_classify: &[WalletTxRef],
     provider: &impl ChainProvider,
     registry: &RegistryResolverImpl,
@@ -1410,8 +1423,20 @@ async fn classify_plain(
             ));
         }
         let tx_started = Instant::now();
-        let outcome =
-            classify_transaction(provider, registry, rpc_url, tx_hash, chain_id, on_stage).await;
+        let ctx = WalletRowContext {
+            wallet_address: wallet.to_string(),
+            tx_index: index as u32,
+        };
+        let outcome = classify_transaction(
+            provider,
+            registry,
+            rpc_url,
+            tx_hash,
+            chain_id,
+            ctx,
+            on_stage,
+        )
+        .await;
         if outcome.unclassified {
             unclassified_count += 1;
         }
@@ -1489,6 +1514,15 @@ pub async fn run_classification(
         ratatui::restore();
         result
     } else {
-        classify_plain(to_classify, provider, registry, rpc_url, chain_id, verbose).await
+        classify_plain(
+            wallet,
+            to_classify,
+            provider,
+            registry,
+            rpc_url,
+            chain_id,
+            verbose,
+        )
+        .await
     }
 }
