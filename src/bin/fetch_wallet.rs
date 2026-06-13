@@ -41,7 +41,10 @@ use paralens::l5_composition::IntentKind;
 use paralens::l2_ledger::tvfg::LaneId;
 use paralens::l6_economic::policy::PinnedPrice;
 use paralens::position_accounting::ReplayRecord;
-use paralens::presentation::economic::{DisplayMoney, WalletClassifyRowV2};
+use paralens::presentation::intel_row::{wallet_classify_row_v4, WalletClassifyRowV4, WalletRowContext};
+use paralens::presentation::registry_candidates::{
+    write_registry_candidates, RegistryCandidateAccumulator,
+};
 use paralens::presentation::report::{
     compute_portfolio_pnl, merge_latest_prices, unix_to_ymd, write_report, ReportMeta,
 };
@@ -54,7 +57,7 @@ use paralens::wallet_query::{
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
-const DEFAULT_LIMIT: usize =1000;
+const DEFAULT_LIMIT: usize =1321;
 
 pub(crate) fn progress(message: impl AsRef<str>) {
     eprintln!("fetch_wallet: {}", message.as_ref());
@@ -70,15 +73,6 @@ pub(crate) fn progress_phase(message: impl AsRef<str>) {
 pub(crate) fn progress_step(message: impl AsRef<str>) {
     eprintln!("fetch_wallet:   {}", message.as_ref());
     let _ = io::stderr().flush();
-}
-
-pub(crate) fn short_hash(hash: &str) -> String {
-    let hash = hash.strip_prefix("0x").unwrap_or(hash);
-    if hash.len() <= 14 {
-        hash.to_string()
-    } else {
-        format!("{}…{}", &hash[..8], &hash[hash.len() - 4..])
-    }
 }
 
 pub(crate) fn verbose_stage(stage: &'static str) {
@@ -458,7 +452,7 @@ fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
 }
 
 pub(crate) struct ClassifyOutcome {
-    row: WalletClassifyRowV2,
+    row: WalletClassifyRowV4,
     unclassified: bool,
     /// Finalized economic outcome + coordinates for multi-tx PnL replay. `None`
     /// when analysis failed.
@@ -474,12 +468,23 @@ pub(crate) async fn classify_transaction<P: ChainProvider>(
     rpc_url: &str,
     tx_hash: B256,
     chain_id: ChainId,
+    ctx: WalletRowContext,
     on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)>,
 ) -> ClassifyOutcome {
-    match classify_transaction_inner(provider, registry, rpc_url, tx_hash, chain_id, on_stage).await {
+    match classify_transaction_inner(
+        provider,
+        registry,
+        rpc_url,
+        tx_hash,
+        chain_id,
+        ctx.clone(),
+        on_stage,
+    )
+    .await
+    {
         Ok(outcome) => outcome,
         Err(err) => ClassifyOutcome {
-            row: error_row(tx_hash, err),
+            row: WalletClassifyRowV4::classification_error(tx_hash, &err, ctx.clone()),
             unclassified: true,
             record: None,
             prices: std::collections::BTreeMap::new(),
@@ -493,6 +498,7 @@ async fn classify_transaction_inner<P: ChainProvider>(
     rpc_url: &str,
     tx_hash: B256,
     chain_id: ChainId,
+    ctx: WalletRowContext,
     on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)>,
 ) -> anyhow::Result<ClassifyOutcome> {
     let analysis = analyze_transaction(
@@ -529,7 +535,7 @@ async fn classify_transaction_inner<P: ChainProvider>(
         outcome: analysis.economic.clone(),
     };
     Ok(ClassifyOutcome {
-        row: paralens::presentation::economic::wallet_classify_row(&analysis),
+        row: wallet_classify_row_v4(&analysis, registry, ctx),
         unclassified,
         record: Some(record),
         prices,
@@ -541,13 +547,14 @@ async fn classify_transaction_inner<P: ChainProvider>(
 /// Headless classification output: the product rows plus the inputs needed to
 /// replay multi-transaction PnL.
 struct HeadlessClassification {
-    rows: Vec<WalletClassifyRowV2>,
+    rows: Vec<WalletClassifyRowV4>,
     records: Vec<ReplayRecord>,
     latest_prices: std::collections::BTreeMap<LaneId, PinnedPrice>,
 }
 
 async fn classify_rows_headless<P: ChainProvider>(
     to_classify: &[WalletTxRef],
+    wallet_address: &str,
     provider: &P,
     registry: &RegistryResolverImpl,
     rpc_url: &str,
@@ -567,7 +574,7 @@ async fn classify_rows_headless<P: ChainProvider>(
             .parse()
             .with_context(|| format!("invalid tx hash {}", tx.hash))?;
         let n = index + 1;
-        let hash_label = short_hash(&tx.hash);
+        let hash_label = &tx.hash;
 
         let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> = if verbose {
             Some(&verbose_stage)
@@ -583,9 +590,20 @@ async fn classify_rows_headless<P: ChainProvider>(
         }
 
         let started = Instant::now();
-        let outcome =
-            classify_transaction(provider, registry, rpc_url, tx_hash, chain_id, on_stage)
-                .await;
+        let ctx = WalletRowContext {
+            wallet_address: wallet_address.to_string(),
+            tx_index: index as u32,
+        };
+        let outcome = classify_transaction(
+            provider,
+            registry,
+            rpc_url,
+            tx_hash,
+            chain_id,
+            ctx,
+            on_stage,
+        )
+        .await;
         let elapsed_ms = started.elapsed().as_millis();
         let intent_label = outcome.row.intent_label.clone();
         let status = if outcome.unclassified {
@@ -615,7 +633,7 @@ async fn classify_rows_headless<P: ChainProvider>(
 }
 
 /// Resolve block timestamps for the rows and fill `block_timestamp` + `date`.
-async fn attach_dates(rows: &mut [WalletClassifyRowV2], rpc_url: &str) {
+async fn attach_dates(rows: &mut [WalletClassifyRowV4], rpc_url: &str) {
     let blocks: Vec<u64> = rows
         .iter()
         .map(|row| row.block_number)
@@ -627,41 +645,6 @@ async fn attach_dates(rows: &mut [WalletClassifyRowV2], rpc_url: &str) {
             row.block_timestamp = *ts;
             row.date = unix_to_ymd(*ts);
         }
-    }
-}
-
-fn error_row(tx_hash: B256, err: anyhow::Error) -> WalletClassifyRowV2 {
-    let unavailable = DisplayMoney::unavailable("classification error");
-    let hash = format!("{tx_hash:#x}");
-    let etherscan_url = format!("https://etherscan.io/tx/{hash}");
-    WalletClassifyRowV2 {
-        schema_version: WalletClassifyRowV2::SCHEMA_VERSION,
-        intent: format!("error: {err:#}"),
-        intent_label: "Error".to_string(),
-        intent_status: "Error".to_string(),
-        intent_confidence: "Low".to_string(),
-        signer: "—".to_string(),
-        actor: "—".to_string(),
-        block_number: 0,
-        block_timestamp: 0,
-        date: String::new(),
-        reverted: false,
-        token_in: String::new(),
-        token_out: String::new(),
-        etherscan_url,
-        hash,
-        fee_usd: unavailable.clone(),
-        received_usd: unavailable.clone(),
-        net_tx_usd: unavailable,
-        priced: "0/0".to_string(),
-        flags: vec!["err".to_string()],
-        motifs: String::new(),
-        fragments: String::new(),
-        gas_native: "—".to_string(),
-        unpriced_assets: Vec::new(),
-        warnings: vec!["classification_error".to_string()],
-        refusals: Vec::new(),
-        legacy_pnl_usd: None,
     }
 }
 
@@ -814,6 +797,7 @@ async fn main() -> anyhow::Result<()> {
             latest_prices,
         } = classify_rows_headless(
             &to_classify,
+            &cli.address,
             &provider,
             &registry,
             &valuation_rpc_url,
@@ -856,6 +840,20 @@ async fn main() -> anyhow::Result<()> {
         };
         let (csv_path, html_path) = write_report(report_dir, &meta, &rows, pnl.as_ref())
             .context("write wallet report")?;
+
+        let mut registry_acc = RegistryCandidateAccumulator::new(&cli.address);
+        for row in &rows {
+            registry_acc.record_row(row);
+        }
+        if let Some(candidates_path) =
+            write_registry_candidates(report_dir, &registry_acc).context("write registry candidates")?
+        {
+            eprintln!(
+                "fetch_wallet: registry candidates written\n  YAML: {}",
+                candidates_path.display()
+            );
+        }
+
         eprintln!(
             "fetch_wallet: report written\n  CSV:  {}\n  HTML: {}\n  {} txs, {} flagged for review",
             csv_path.display(),

@@ -1,0 +1,1072 @@
+Transaction - 0x2a88f16f2312117bb300750c501f07d78497bf38f02e9222db3213700c173e6e
+
+Etherscan Overview
+
+Transaction Action
+Remove
+0
+RLB
+And
+1.013614756195863172
+ETH
+($1,699.61)
+Liquidity From
+
+Uniswap V3
+Collect
+0
+RLB
+And
+1.014514221941766636
+ETH
+($1,701.12)
+From
+
+Uniswap V3
+Remove
+230,112.874601767870552889
+RLB
+($13,582.95)
+And
+36,796.048944
+USDT
+($36,774.78)
+Liquidity From
+
+Uniswap V3
+Collect
+230,112.874601767870552889
+RLB
+($13,582.95)
+And
+36,798.70381
+USDT
+($36,777.43)
+From
+
+Uniswap V3
+Remove
+330.656905374752480456
+ETH
+($554,442.19)
+And
+544,233.301411
+USDT
+($543,918.73)
+Liquidity From
+
+Uniswap V3
+Collect
+330.656905374752480456
+ETH
+($554,442.19)
+And
+544,233.714702
+USDT
+($543,919.14)
+From
+
+Uniswap V3
+Swap
+92,734.449516544
+OPTIMUS
+($723.62)
+for
+0.309200553689219072
+ETH
+($518.46)
+on
+
+Uniswap V2
+Swap
+68,609.817181298272239616
+DPX
+($49,194.95)
+for
+0.000870327592681472
+ETH
+($1.45)
+on
+
+Uniswap V2
+Transaction Hash:
+0x2a88f16f2312117bb300750c501f07d78497bf38f02e9222db3213700c173e6e 
+Status:
+Success
+Block:
+25216618
+91607 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+jaredfromsubway.eth
+ 
+To:
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387 (jaredfromsubway: MEV Bot 2) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.550538932717725 ETH
+$923.14
+From
+Uniswap V4: Pool Manager
+To
+jaredfromsubway: MEV Bot 2
+Transfer
+0.550538923602870272 ETH
+$923.14
+From
+jaredfromsubway: MEV Bot 2
+To
+Wrapped Ether
+ERC-20 Tokens Transferred: 10
+All Transfers
+Net Transfers
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V2: OPTIMUS 13
+For
+92,734.449516544
+($723.62)
+
+Optimus (OPTIMU...)
+From
+Uniswap V2: OPTIMUS 13
+To
+jaredfromsubway: MEV Bot 2
+For
+0.309200553689219072
+($518.46)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: RLB 2
+To
+jaredfromsubway: MEV Bot 2
+For
+1.014514221941766636
+($1,701.13)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: RLB-USDT
+To
+jaredfromsubway: MEV Bot 2
+For
+230,112.874601767870552889
+($13,582.95)
+
+Rollbit Coin (RLB)
+From
+Uniswap V3: RLB-USDT
+To
+jaredfromsubway: MEV Bot 2
+For
+36,798.70381
+($36,777.43)
+
+Tether USD (USDT)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V2: DPX 4
+For
+68,609.817181298272239616
+($49,194.95)
+
+Dopex Govern... (DPX)
+From
+Uniswap V2: DPX 4
+To
+jaredfromsubway: MEV Bot 2
+For
+0.000870327592681472
+($1.46)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: USDT 3
+To
+jaredfromsubway: MEV Bot 2
+For
+330.656905374752480456
+($554,442.19)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: USDT 3
+To
+jaredfromsubway: MEV Bot 2
+For
+544,233.714702
+($543,919.15)
+
+Tether USD (USDT)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V4: Pool Manager
+For
+1,101.971248
+($1,101.33)
+
+Tether USD (USDT)
+ Scroll for more
+Value:
+0.000000018429789167 ETH
+$0.000031
+Transaction Fee:
+0.006192829645135716 ETH
+$10.38
+Gas Price:
+10.220472609 Gwei (0.000000010220472609 ETH)
+
+Internal transactions
+
+The contract call From 0xae2Fc483...5ba1FaE13 To 0x1f2F10D1...FF36Df387 produced 38 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Transfer
+jaredfromsubway: MEV Bot 2
+Optimus AI: OPTIMUS Token
+0 ETH	579,203
+call	
+Swap
+jaredfromsubway: MEV Bot 2
+Uniswap V2: OPTIMUS 13
+0 ETH	553,989
+call	
+Transfer
+Uniswap V2: OPTIMUS 13
+Wrapped Ether
+0 ETH	540,504
+staticcall	
+Balance Of
+Uniswap V2: OPTIMUS 13
+Optimus AI: OPTIMUS Token
+0 ETH	531,179
+staticcall	
+Balance Of
+Uniswap V2: OPTIMUS 13
+Wrapped Ether
+0 ETH	528,183
+call	
+Burn
+jaredfromsubway: MEV Bot 2
+Uniswap V3: RLB 2
+0 ETH	527,175
+call	
+Collect
+jaredfromsubway: MEV Bot 2
+Uniswap V3: RLB 2
+0 ETH	439,895
+call	
+Transfer
+Uniswap V3: RLB 2
+Wrapped Ether
+0 ETH	427,471
+call	
+Burn
+jaredfromsubway: MEV Bot 2
+Uniswap V3: RLB-USDT
+0 ETH	424,567
+call	
+Collect
+jaredfromsubway: MEV Bot 2
+Uniswap V3: RLB-USDT
+0 ETH	337,987
+call	
+Transfer
+Uniswap V3: RLB-USDT
+Rollbit: RLB Token
+0 ETH	327,209
+delegatecall	
+Transfer
+Rollbit: RLB Token
+0x0D9Bdd2d...EE01307e5
+0 ETH	321,485
+call	
+Transfer
+Uniswap V3: RLB-USDT
+Tether: USDT Stablecoin
+0 ETH	313,961
+call	
+Transfer
+jaredfromsubway: MEV Bot 2
+Dopex: DPX Token
+0 ETH	305,135
+call	
+Swap
+jaredfromsubway: MEV Bot 2
+Uniswap V2: DPX 4
+0 ETH	295,927
+call	
+Transfer
+Uniswap V2: DPX 4
+Wrapped Ether
+0 ETH	286,505
+staticcall	
+Balance Of
+Uniswap V2: DPX 4
+Wrapped Ether
+0 ETH	279,916
+staticcall	
+Balance Of
+Uniswap V2: DPX 4
+Dopex: DPX Token
+0 ETH	278,985
+call	
+Burn
+jaredfromsubway: MEV Bot 2
+Uniswap V3: USDT 3
+0 ETH	273,974
+call	
+Collect
+jaredfromsubway: MEV Bot 2
+Uniswap V3: USDT 3
+0 ETH	220,210
+call	
+Transfer
+Uniswap V3: USDT 3
+Wrapped Ether
+0 ETH	211,272
+call	
+Transfer
+Uniswap V3: USDT 3
+Tether: USDT Stablecoin
+0 ETH	203,986
+call	
+Approve
+jaredfromsubway: MEV Bot 2
+Tether: USDT Stablecoin
+0 ETH	196,256
+call	
+Execute
+jaredfromsubway: MEV Bot 2
+Uniswap V4: Universal Router
+0 ETH	173,272
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	168,878
+call	
+Unlock Callback
+Uniswap V4: Pool Manager
+Uniswap V4: Universal Router
+0 ETH	165,020
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	159,260
+staticcall	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	137,656
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	136,044
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+Tether: USDT Stablecoin
+0 ETH	132,984
+call	
+Transfer From
+Uniswap V4: Universal Router
+Uniswap Protocol: Permit2
+0 ETH	133,027
+call	
+Transfer From
+Uniswap Protocol: Permit2
+Tether: USDT Stablecoin
+0 ETH	129,831
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	123,570
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+Tether: USDT Stablecoin
+0 ETH	120,850
+staticcall	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	119,585
+call	
+Transfer*
+Uniswap V4: Universal Router
+Uniswap V4: Pool Manager
+0 ETH	117,996
+call	
+Transfer
+Uniswap V4: Pool Manager
+jaredfromsubway: MEV Bot 2
+0.550538932717725 ETH	108,214
+call	
+Deposit
+jaredfromsubway: MEV Bot 2
+Wrapped Ether
+0.550538923602870272 ETH	108,628
+
+Logs 
+
+Transaction Receipt Event Logs
+97
+Address
+0x562e362876c8aee4744fc2c6aac8394c312d215d
+(Optimus AI: OPTIMUS Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x8DE7a9540E0eDb617D78Ca5a7c6CC18295Fd8bB9
+Data
+
+
+value (uint256) :
+92734449516544
+98
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x8DE7a9540E0eDb617D78Ca5a7c6CC18295Fd8bB9
+2: dst
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+wad (uint256) :
+309200553689219072
+99
+Address
+0x8de7a9540e0edb617d78ca5a7c6cc18295fd8bb9
+(Uniswap V2: OPTIMUS 13)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+10704287473499560
+reserve1 (uint112) :
+35488117574168192563
+100
+Address
+0x8de7a9540e0edb617d78ca5a7c6cc18295fd8bb9
+(Uniswap V2: OPTIMUS 13)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+amount0In (uint256) :
+92734449516544
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+309200553689219072
+101
+Address
+0x510100d5143e011db24e2aa38abe85d73d5b2177
+(Uniswap V3: RLB 2)   
+Name
+Burn (index_topic_1 address owner, index_topic_2 int24 tickLower, index_topic_3 int24 tickUpper, uint128 amount, uint256 amount0, uint256 amount1)View Source
+
+Topics
+0 0x0c396cd989a39f4459b5fa1aed6a9a8dcdbc45908acfd67e028cd568da98982c
+1: owner
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: tickLower
+-104280
+3: tickUpper
+-104220
+Data
+
+
+amount (uint128) :
+62004045615737262309376
+amount0 (uint256) :
+0
+amount1 (uint256) :
+1013614756195863172
+102
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x510100D5143e011Db24E2aa38abE85d73D5B2177
+2: dst
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+wad (uint256) :
+1014514221941766636
+103
+Address
+0x510100d5143e011db24e2aa38abe85d73d5b2177
+(Uniswap V3: RLB 2)   
+Name
+Collect (index_topic_1 address owner, address recipient, index_topic_2 int24 tickLower, index_topic_3 int24 tickUpper, uint128 amount0, uint128 amount1)View Source
+
+Topics
+0 0x70935338e69775456a85ddef226c395fb668b63fa0115f5f20610b388e6ca9c0
+1: owner
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: tickLower
+-104280
+3: tickUpper
+-104220
+Data
+
+
+recipient (address) :
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+amount0 (uint128) :
+0
+amount1 (uint128) :
+1014514221941766636
+104
+Address
+0x33676385160f9d8f03a0db2821029882f7c79e93
+(Uniswap V3: RLB-USDT)   
+Name
+Burn (index_topic_1 address owner, index_topic_2 int24 tickLower, index_topic_3 int24 tickUpper, uint128 amount, uint256 amount0, uint256 amount1)View Source
+
+Topics
+0 0x0c396cd989a39f4459b5fa1aed6a9a8dcdbc45908acfd67e028cd568da98982c
+1: owner
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: tickLower
+-304560
+3: tickUpper
+-304500
+Data
+
+
+amount (uint128) :
+69016735202127380480
+amount0 (uint256) :
+230112874601767870552889
+amount1 (uint256) :
+36796048944
+105
+Address
+0x046eee2cc3188071c02bfc1745a6b17c656e3f3d
+(Rollbit: RLB Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x33676385160f9d8f03a0db2821029882f7c79e93
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+value (uint256) :
+230112874601767870552889
+106
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x33676385160f9d8f03a0db2821029882f7c79e93
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+value (uint256) :
+36798703810
+107
+Address
+0x33676385160f9d8f03a0db2821029882f7c79e93
+(Uniswap V3: RLB-USDT)   
+Name
+Collect (index_topic_1 address owner, address recipient, index_topic_2 int24 tickLower, index_topic_3 int24 tickUpper, uint128 amount0, uint128 amount1)View Source
+
+Topics
+0 0x70935338e69775456a85ddef226c395fb668b63fa0115f5f20610b388e6ca9c0
+1: owner
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: tickLower
+-304560
+3: tickUpper
+-304500
+Data
+
+
+recipient (address) :
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+amount0 (uint128) :
+230112874601767870552889
+amount1 (uint128) :
+36798703810
+108
+Address
+0xeec2be5c91ae7f8a338e1e5f3b5de49d07afdc81
+(Dopex: DPX Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0xf64af01A14c31164FF7381cF966df6f2B4cB349F
+Data
+
+
+value (uint256) :
+68609817181298272239616
+109
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xf64af01A14c31164FF7381cF966df6f2B4cB349F
+2: dst
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+wad (uint256) :
+870327592681472
+110
+Address
+0xf64af01a14c31164ff7381cf966df6f2b4cb349f
+(Uniswap V2: DPX 4)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+1877236275215555
+reserve1 (uint112) :
+216151851388302051710550
+111
+Address
+0xf64af01a14c31164ff7381cf966df6f2b4cb349f
+(Uniswap V2: DPX 4)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+68609817181298272239616
+amount0Out (uint256) :
+870327592681472
+amount1Out (uint256) :
+0
+112
+Address
+0x11b815efb8f581194ae79006d24e0d814b7697f6
+(Uniswap V3: USDT 3)   
+Name
+Burn (index_topic_1 address owner, index_topic_2 int24 tickLower, index_topic_3 int24 tickUpper, uint128 amount, uint256 amount0, uint256 amount1)View Source
+
+Topics
+0 0x0c396cd989a39f4459b5fa1aed6a9a8dcdbc45908acfd67e028cd568da98982c
+1: owner
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: tickLower
+-200310
+3: tickUpper
+-200300
+Data
+
+
+amount (uint128) :
+53924703359343788032
+amount0 (uint256) :
+330656905374752480456
+amount1 (uint256) :
+544233301411
+113
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x11b815efB8f581194ae79006d24E0d814B7697F6
+2: dst
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+wad (uint256) :
+330656905374752480456
+114
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x11b815efB8f581194ae79006d24E0d814B7697F6
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+value (uint256) :
+544233714702
+115
+Address
+0x11b815efb8f581194ae79006d24e0d814b7697f6
+(Uniswap V3: USDT 3)   
+Name
+Collect (index_topic_1 address owner, address recipient, index_topic_2 int24 tickLower, index_topic_3 int24 tickUpper, uint128 amount0, uint128 amount1)View Source
+
+Topics
+0 0x70935338e69775456a85ddef226c395fb668b63fa0115f5f20610b388e6ca9c0
+1: owner
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: tickLower
+-200310
+3: tickUpper
+-200300
+Data
+
+
+recipient (address) :
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+amount0 (uint128) :
+330656905374752480456
+amount1 (uint128) :
+544233714702
+116
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: spender
+0x000000000022D473030F116dDEE9F6B43aC78BA3
+Data
+
+
+value (uint256) :
+1101971248
+117
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+72331FCB696B0151904C03584B66DC8365BC63F8A144D89A773384E3A579CA73
+2: sender
+0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af
+Data
+
+
+amount0 (int128) :
+550538932717725000
+amount1 (int128) :
+-1101971248
+sqrtPriceX96 (uint160) :
+3543814230132511206508460
+liquidity (uint128) :
+604101198877510845
+tick (int24) :
+-200308
+fee (uint24) :
+500
+118
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x000000000004444c5dc75cB358380D2e3dE08A90
+Data
+
+
+value (uint256) :
+1101971248
+119
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Deposit (index_topic_1 address dst, uint256 wad)View Source
+
+Topics
+0 0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c
+1: dst
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+wad (uint256) :
+550538923602870272
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x2a88f16f2312117bb300750c501f07d78497bf38f02e9222db3213700c173e6e
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running `target/debug/paralens --chain ethereum 0x2a88f16f2312117bb300750c501f07d78497bf38f02e9222db3213700c173e6e`
+=== Reconstruction (L0) ===
+tx=0x2a88f16f2312117bb300750c501f07d78497bf38f02e9222db3213700c173e6e
+block_number=25216618
+outcome=Success { gas_used: 605924 }
+gas=GasAccounting { gas_used: 605924, base_fee: Some(207819255), priority_fee_per_gas: 10012653354, proposer_reward: 6066906970869096, burned_base_fee: 125922674266620 }
+
+=== L1 Evidence ===
+economic_movements=16
+non_economic_movements=0
+execution_frames=39
+attributed_logs=23
+non_value_events=11
+
+=== L2 TVFG ===
+tvfg_edges=16
+tvfg_nodes=12
+
+=== L3 Structure ===
+scopes=19
+primitives=5
+  - ExchangeLeg scope_id=17
+  - ExchangeLeg scope_id=11
+  - ExchangeLeg scope_id=15
+  - ExchangeLeg scope_id=16
+  - Residual scope_id=18
+
+=== L4 Meaning ===
+motifs=9
+  motif id=5 kind=LiquidityRemove status=Candidate scope_id=0
+  motif id=6 kind=LiquidityRemove status=Candidate scope_id=0
+  motif id=7 kind=LiquidityRemove status=Candidate scope_id=0
+  motif id=8 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=ProtocolSwap status=Proven scope_id=11
+  motif id=1 kind=StructuralExchange status=StructurallyClosed scope_id=15
+  motif id=2 kind=StructuralExchange status=StructurallyClosed scope_id=16
+  motif id=3 kind=StructuralExchange status=StructurallyClosed scope_id=17
+  motif id=4 kind=IdentityWrap status=Proven scope_id=18
+edge_coverage_scopes=5
+l4_quality structural_motifs_without_registry=3 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=AggregatedSwap status=Proven confidence=High actor=Some(0x1f2f10d1c40777ae1da742455c65828ff36df387) primary=[0, 1, 2, 3, 4] secondary=[5, 6, 7, 8]
+
+=== L6 Economic Outcome ===
+actor=0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+classification_scope=single_transaction
+actor_usd_before_gas=$1246337.76449478 (5/6 tokens priced)
+tx_gas_usd=$12.42219265
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$1246337.76449478 (5/6 tokens priced)
+valuation=partial_usd_snapshot priced_deltas=5/6
+
+Actor inventory deltas:
+  +332.53202940 WETH  usd=$667025.76500420 [High via weth:eth-parity+chainlink:eth-usd]
+  +579930.447264 USDT  usd=$579930.44726400 [High via known-stablecoin-usd-peg]
+  +0.00000002 ETH  usd=$0.00005525 [High via chainlink:eth-usd:latestRoundData]
+  +230112874601767870552889 ERC20(0x046EeE...6e3f3d)  usd=unpriced [unpriced: no_liquid_pool: no Uniswap pool cleared the liquidity floor]
+  -68609.81718129 ERC20(0xEec2bE...AfdC81)  usd=$-1.74611984 [Medium via tx-implied:value-conservation:0xeec2be5c91ae7f8a338e1e5f3b5de49d07afdc81]
+  -92734.44951654 ERC20(0x562E36...2d215d)  usd=$-616.70170883 [Low via uniswap-v2-reserves:pair:0x8de7a9540e0edb617d78ca5a7c6cc18295fd8bb9:quote:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2]
+
+Unpriced assets:
+  ERC20(0x046EeE...6e3f3d)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMERY
+
+### Transaction: `0x2a88f16f2312117bb300750c501f07d78497bf38f02e9222db3213700c173e6e`
+
+---
+
+**Actual Classification:** Multi-Pool Concentrated LP Close with Concurrent Inventory Liquidations and a Minor USDT→ETH Conversion (V4)
+
+---
+
+**What Actually Happened:**
+
+`jaredfromsubway: MEV Bot 2` executed a batch liquidation of three concurrent V3 concentrated LP positions and simultaneously dumped two pre-existing token inventories via V2 pools, with a small V4 USDT→ETH tail trade. The LP closes are the dominant economic action by value (~$1.24M unlocked). This is a portfolio management transaction, not a swap or arbitrage — the bot is converting illiquid LP positions back to liquid WETH and USDT.
+
+**LP Close 1 — V3: RLB 2 (RLB/WETH pool, tick range unknown, WETH-only position):**
+
+Burn and collect 0 RLB and 1.014514221941766636 WETH. The position returned zero RLB, meaning the current RLB price is above the position's tick upper bound — the LP was fully converted to WETH by RLB appreciation moving the price through the range. Accumulated fee: 1.014514221941766636 − 1.013614756195863172 = **0.000899465745903464 WETH (~$1.51)**.
+
+**LP Close 2 — V3: RLB-USDT (tick range [−304560, −304500], 60 ticks wide):**
+
+Burn 230,112.874601767870552889 RLB + 36,796.048944 USDT in principal. Collect the same RLB + 36,798.703810 USDT, yielding **2.654866 USDT in fees (~$2.65)**. Both tokens returned confirms the current pool price sits within the [−304560, −304500] range. The tick range matches the position minted in TX 24 (0x6f2543de..., block 25216360), which is 258 blocks (~52 minutes) earlier. However, the liquidity amounts differ substantially: TX 24 minted 2,874,215,409,836,057,690,112 units of liquidity and this TX burns 69,016,735,202,127,380,480 units — a factor of ~41.6 difference — indicating this is either a separately deployed position at the same range, or a residual slice after partial removal.
+
+**LP Close 3 — V3: USDT 3 (WETH/USDT pool, tick range [−200310, −200300], 10 ticks wide):**
+
+Burn 330.656905374752480456 WETH + 544,233.301411 USDT in principal. Collect same WETH + 544,233.714702 USDT, yielding **0.413291 USDT in fees (~$0.41)** and zero WETH fees. The notional is enormous (~$1.1M) but the fee captured is negligible (0.00004%), implying this position was open for an extremely short time — possibly only a handful of blocks. The tick range of 10 ticks is narrower than standard passive LP but wider than the 1-tick JIT positions seen in TX 26/27.
+
+**Inventory Liquidation 1 — OPTIMUS → WETH on V2:**
+
+Bot transfers 92,734.449516544 OPTIMUS from its pre-existing inventory to V2: OPTIMUS 13 and receives 0.309200553689219072 WETH (~$0.0056/OPTIMUS based on V2 reserves). The engine correctly prices this at ~$616.70 using a V2-reserves quote (Low confidence), consistent with a thin illiquid pool. This is pure inventory cleanup.
+
+**Inventory Liquidation 2 — DPX → WETH on V2:**
+
+Bot transfers 68,609.817181298272239616 DPX to V2: DPX 4 and receives 0.000870327592681472 WETH (effectively $1.46 total). The Etherscan label of $49,194.95 for the DPX is a stale off-chain price — the actual V2 pool implied price (reserves: 1.877 WETH / 216,151 DPX ≈ $0.0173/DPX) confirms DPX has collapsed to near-zero market liquidity. The engine correctly prices this at $1.75 via value conservation from the WETH received.
+
+**V4 USDT→ETH Conversion:**
+
+Bot approves 1,101.971248 USDT via Permit2 and executes a swap on V4 pool `72331FCB...` (fee=500, 0.05%), receiving 0.550538932717725 native ETH, immediately wrapped to 0.550538923602870272 WETH. Implied price: $2,001.6/ETH, slightly above the ~$1,988 observed across other transactions in the dataset. The V4 swap's post-trade tick (−200308) sits within the closed V3: USDT 3 position's range [−200310, −200300], suggesting the two pools were pricing WETH/USDT similarly at the time. This is a minor portfolio conversion from the collected USDT proceeds, not a circular arbitrage (no WETH→USDT return leg).
+
+---
+
+**Evidence:**
+
+**Contracts and protocols involved:**
+- V3: RLB 2 — LP close, WETH-only position
+- V3: RLB-USDT (`0x33676385...`) — LP close at [−304560, −304500], same tick range as TX 24 mint
+- V3: USDT 3 (`0x11b815ef...`) — LP close at [−200310, −200300], 10-tick range
+- V2: OPTIMUS 13 — OPTIMUS inventory dump
+- V2: DPX 4 (`0xf64af01a...`) — DPX inventory dump
+- V4 Pool Manager + Universal Router (pool `72331FCB...`, fee=500) — USDT→ETH
+
+**Key log-level events:**
+
+| Log | Event | Key Data |
+|-----|-------|----------|
+| (truncated) | V3: RLB 2 Burn | 0 RLB, 1.013614756 WETH principal |
+| (truncated) | V3: RLB 2 Collect | 0 RLB, 1.014514222 WETH (incl. fees) |
+| 104 | V3: RLB-USDT Burn | tick [−304560,−304500], 230,112.874601 RLB, 36,796.048944 USDT |
+| 105/106 | RLB+USDT Transfer | Pool → MEV Bot |
+| 107 | V3: RLB-USDT Collect | 230,112.874601 RLB, 36,798.703810 USDT |
+| 108/109 | DPX+WETH Transfer | MEV Bot → V2 DPX 4, WETH returned |
+| 111 | V2: DPX 4 Swap | 68,609.817181 DPX in, 0.000870327592681472 WETH out |
+| 112 | V3: USDT 3 Burn | tick [−200310,−200300], 330.656905 WETH, 544,233.301411 USDT |
+| 113/114 | WETH+USDT Transfer | Pool → MEV Bot |
+| 115 | V3: USDT 3 Collect | 330.656905 WETH, 544,233.714702 USDT |
+| 117 | V4 Swap | pool `72331FCB`, 1,101.971248 USDT → 0.550539 ETH, tick −200308, fee=500 |
+| 118/119 | USDT Transfer + WETH Deposit | Bot pays USDT, wraps received ETH |
+
+**Structural observations:**
+
+The high-priority open-mempool submission (`priority_fee_per_gas=10,012,653,354` = 10 Gwei above base, `proposer_reward=$10.12`) is notable. Unlike the JIT transactions (TX 26/27 and TX 24) which used zero-tip private builder bundles, this transaction paid a substantial priority fee for fast inclusion in the open mempool. This is consistent with LP management where the bot needed timely execution but did not require a guaranteed ordering relationship with an adjacent victim swap.
+
+Fee efficiency: across three LP positions totalling ~$1.24M in recovered value, the fees collected amounted to less than $5. This suggests these positions were opened very recently and/or saw minimal swap volume through their ranges before being closed. The 10-tick V3: USDT 3 position in particular collected only $0.41 on ~$1.1M deployed.
+
+---
+
+**Engine Output:**
+
+- `intent kind=AggregatedSwap status=Proven confidence=High`
+- L3 primitives: 4× ExchangeLeg, 1× Residual
+- L4 motifs: 3× `LiquidityRemove` (Candidate, secondary), `ProtocolSwap` (Proven), 3× `StructuralExchange` (StructurallyClosed), `IdentityWrap` (Proven), `ApprovalGrant` (Candidate)
+- Net deltas: +332.532029 WETH (+$667,025.77), +579,930.447264 USDT (+$579,930.45), +230,112.874601 RLB (unpriced), −68,609.817181 DPX ($−1.75), −92,734.449516 OPTIMUS ($−616.70)
+- `actor_usd_before_gas=$1,246,337.76`, `priced_deltas=5/6`, `partial_usd_snapshot`
+- `priority_fee_per_gas=10012653354`, `proposer_reward=6,066,906,970,869,096`
+
+---
+
+**Evaluation of Engine Output:**
+
+**Verdict: Partially Correct.**
+
+**What the engine got right:**
+
+All three `LiquidityRemove` motifs were correctly detected and scoped at L4 — the strongest liquidity detection performance across the reviewed dataset. The `IdentityWrap` for the ETH→WETH conversion is correctly identified as Proven. The `ProtocolSwap` for the V4 swap is correctly labeled Proven (unlike earlier transactions where the V4 leg was absorbed into a less specific motif). The actor USD delta of $1,246,337.76 is correct. RLB is correctly unpriced. DPX is correctly valued via value conservation ($1.75) rather than accepting the stale Etherscan price ($49K). OPTIMUS is correctly valued via V2 reserves quote ($616.70).
+
+**What the engine got wrong:**
+
+The L5 `AggregatedSwap` classification is incorrect and represents the same systemic priority-inversion failure seen throughout this dataset: the three LP removals (3× `LiquidityRemove`, Candidate, secondary) are the primary economic action by every measure — notional value, strategic intent, and structural complexity — but are demoted to secondary while the minor exchange motifs (V2 dumps and V4 conversion) drive the L5 label. This is the clearest case of LP-motif demotion in the dataset because unlike TX 24 (which had a large accompanying swap for ratio adjustment), TX 28's exchange actions (OPTIMUS dump, DPX dump, V4 USDT conversion) are demonstrably peripheral — they collectively contribute less than $620 in value vs $1.246M from LP closes.
+
+The three `LiquidityRemove` motifs being `Candidate` rather than `Proven` is also worth investigating. In TX 26 and TX 28, LP burns return clear principal tokens via Burn + Collect events that are structurally unambiguous. The `Candidate` status suggests the engine's registry or motif confirmation logic for LP removals requires additional evidence it is not finding — possibly because RLB is unpriced, preventing full USD closure of the LP remove motif for the RLB-USDT position.
+
+The `AmbiguousClosedSystem` primitive used in TX 25 (for the RAZOR loop) does not appear here, suggesting the engine's V4 USDT→ETH swap is cleanly classified via `ProtocolSwap` — correct. However, calling the aggregate intent `AggregatedSwap` based primarily on non-LP motifs misrepresents a transaction whose economic purpose is entirely about capital recovery from LP positions.
+
+**What the engine should have produced:**
+
+`intent kind=LiquidityRemoval` (primary, multi-pool: V3 RLB/WETH + V3 RLB/USDT + V3 WETH/USDT) with secondary `InventoryLiquidation` (OPTIMUS via V2, DPX via V2) and `DirectionalSwap` (USDT→ETH via V4). The LP removals collectively account for 99.95% of the transaction's USD value and should be the labeled primary intent without exception.

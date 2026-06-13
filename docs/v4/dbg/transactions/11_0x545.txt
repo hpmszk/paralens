@@ -1,0 +1,398 @@
+Transaction - 0x545df9122c14aa859d04e57718f45d9988f80b7e18f5f4728a1bbfdf57b03da2
+
+Etherscan Overview
+Transaction Action
+vitalik.eth
+Swap
+50,000,001
+House
+for
+0.15723392034881371
+ETH
+($250.57)
+on
+Uniswap
+Transaction Hash:
+0x545df9122c14aa859d04e57718f45d9988f80b7e18f5f4728a1bbfdf57b03da2 
+Status:
+Success
+Block:
+25000520
+262834 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+vitalik.eth
+ 
+Interacted With (To):
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D (Uniswap V2: Router 2) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.15723392034881371 ETH
+$250.57
+From
+Wrapped Ether
+To
+Uniswap V2: Router 2
+Transfer
+0.15723392034881371 ETH
+$250.57
+From
+Uniswap V2: Router 2
+To
+ENS Name
+vitalik.eth
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+ENS Name
+vitalik.eth
+To
+Uniswap v2: WETH/House Pair
+For
+50,000,001
+
+ERC-20: Housecoin (House)
+From
+Uniswap v2: WETH/House Pair
+To
+Uniswap V2: Router 2
+For
+0.15723392034881371
+($250.48)
+
+Wrapped Ethe... (WETH)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000205286324973009 ETH
+$0.33
+Gas Price:
+1.508338109 Gwei (0.000000001508338109 ETH)
+ More Details:
+ Click to show more
+
+Internal Transactions
+
+The contract call From 0xd8dA6BF2...37aA96045 To 0x7a250d56...659F2488D produced 11 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Transfer From
+Uniswap V2: Router 2
+0xEe4e2AAc...FA462b831
+0 ETH	215,406
+staticcall	
+Get Reserves
+Uniswap V2: Router 2
+Uniswap v2: WETH/House Pair
+0 ETH	170,859
+staticcall	
+Balance Of
+Uniswap V2: Router 2
+0xEe4e2AAc...FA462b831
+0 ETH	167,874
+call	
+Swap
+Uniswap V2: Router 2
+Uniswap v2: WETH/House Pair
+0 ETH	165,731
+call	
+Transfer
+Uniswap v2: WETH/House Pair
+Wrapped Ether
+0 ETH	149,976
+staticcall	
+Balance Of
+Uniswap v2: WETH/House Pair
+Wrapped Ether
+0 ETH	119,861
+staticcall	
+Balance Of
+Uniswap v2: WETH/House Pair
+0xEe4e2AAc...FA462b831
+0 ETH	118,930
+staticcall	
+Balance Of
+Uniswap V2: Router 2
+Wrapped Ether
+0 ETH	101,358
+call	
+Withdraw
+Uniswap V2: Router 2
+Wrapped Ether
+0 ETH	100,408
+call	
+Transfer
+Wrapped Ether
+Uniswap V2: Router 2
+0.15723392034881371 ETH	2,300
+call	
+Transfer
+Uniswap V2: Router 2
+ENS Name
+vitalik.eth
+0.15723392034881371 ETH	81,769
+
+Logs 
+Transaction Receipt Event Logs
+249
+Address
+0xee4e2aaceb6ca1d2f0b6182bd30b75bfa462b831   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
+2: to
+0x3054Cba36828c380e2E4fbd2535b1d8B9519aAe3
+Data
+
+
+value (uint256) :
+50000001000000000
+250
+Address
+0xee4e2aaceb6ca1d2f0b6182bd30b75bfa462b831   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
+2: spender
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
+Data
+
+
+value (uint256) :
+115792089237316195423570985008687907853269984665640564039457534007912129639935
+251
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x3054Cba36828c380e2E4fbd2535b1d8B9519aAe3
+2: dst
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
+Data
+
+
+wad (uint256) :
+157233920348813710
+252
+Address
+0x3054cba36828c380e2e4fbd2535b1d8b9519aae3
+(Uniswap v2: WETH/House Pair)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+1427103387411239252
+reserve1 (uint112) :
+502453931598755152
+253
+Address
+0x3054cba36828c380e2e4fbd2535b1d8b9519aae3
+(Uniswap v2: WETH/House Pair)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
+2: to
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+50000001000000000
+amount0Out (uint256) :
+157233920348813710
+amount1Out (uint256) :
+0
+254
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Withdrawal (index_topic_1 address src, uint256 wad)View Source
+
+Topics
+0 0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65
+1: src
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
+Data
+
+
+wad (uint256) :
+157233920348813710
+
+Paralens Output 
+
+cargo run --bin paralens -- --chain ethereum 0x545df9122c14aa859d04e57718f45d9988f80b7e18f5f4728a1bbfdf57b03da2
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+     Running `target/debug/paralens --chain ethereum 0x545df9122c14aa859d04e57718f45d9988f80b7e18f5f4728a1bbfdf57b03da2`
+=== Reconstruction (L0) ===
+tx=0x545df9122c14aa859d04e57718f45d9988f80b7e18f5f4728a1bbfdf57b03da2
+block_number=25000520
+outcome=Success { gas_used: 136101 }
+gas=GasAccounting { gas_used: 136101, base_fee: Some(508338009), priority_fee_per_gas: 1000000100, proposer_reward: 136101013610100, burned_base_fee: 69185311362909 }
+
+=== L1 Evidence ===
+economic_movements=5
+non_economic_movements=0
+execution_frames=12
+attributed_logs=6
+non_value_events=3
+
+=== L2 TVFG ===
+tvfg_edges=5
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=7
+primitives=2
+  - LinearFlow scope_id=1
+  - Residual scope_id=6
+
+=== L4 Meaning ===
+motifs=3
+  motif id=1 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=2 kind=IdentityUnwrap status=Proven scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=NativeUnwrapOnly status=PartiallyProven confidence=Medium actor=Some(0xd8da6bf26964af9d7eed9e03e53415d37aa96045) primary=[0, 2] secondary=[1]
+
+=== L6 Economic Outcome ===
+actor=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
+classification_scope=single_transaction
+actor_usd_before_gas=$363.88398873 (1/2 tokens priced)
+tx_gas_usd=$0.47509091
+actor_usd_after_gas=$363.40889782 (1/2 tokens priced)
+valuation=partial_usd_snapshot priced_deltas=3/5
+
+Actor inventory deltas:
+  +0.15723392 ETH  usd=$363.88398873
+  -50000001000000000 ERC20(0xEe4e2A...62b831)  usd=unpriced
+
+Unpriced assets:
+  ERC20(0xEe4e2A...62b831)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Fresh analysis, no prior context.
+
+---
+
+## Transaction — 0x545df9122c14aa859d04e57718f45d9988f80b7e18f5f4728a1bbfdf57b03da2
+
+### What This Transaction Actually Is
+
+This is vitalik.eth (0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045) selling 50,000,001 Housecoin (House) tokens for 0.157233 ETH via the standard Uniswap V2 Router 2. It is a simple, single-pool token sell by a regular user through a canonical DEX router. No MEV, no arbitrage, no non-standard routing. This transaction is structurally identical to a retail token sale — one person, one pool, one asset in, one asset out, ETH received and delivered to their wallet.
+
+---
+
+### Housecoin and the Context
+
+House (0xEe4e2AacEB6cA1d2f0B6182Bd30b75bFa462b831) is a meme token. Vitalik's public address is one of the most commonly airdropped addresses on Ethereum — projects routinely send tokens to vitalik.eth as a visibility play. He periodically disposes of these positions. This transaction and what appears to be a closely related KABOSU meme token sell in block 25000709 (189 blocks later, approximately 38 minutes) form a pattern of Vitalik clearing airdrop inventory in the same block window. The House sell here happens first, at block 25000520.
+
+The House token has 9 decimal places. The raw transfer amount in log 249 is 50,000,001,000,000,000 (5.0000001 × 10^16), which at 9 decimals equals exactly 50,000,001 House — matching Etherscan's display. The pool is a dedicated Uniswap V2 WETH/House pair (0x3054Cba36828c380e2E4fbd2535b1d8B9519aAe3).
+
+---
+
+### The Execution
+
+The pattern is identical to any V2 token sell. Vitalik grants approval first — log 250 shows an Approval event for the Uniswap V2 Router with the maximum uint256 value (2^256-1), which is the standard "approve max" pattern used when the router doesn't have a prior allowance or when the existing allowance was insufficient. This fires before the actual swap.
+
+The router then calls TransferFrom on the House token contract, pulling 50,000,001 House from vitalik.eth into the WETH/House pool. The pool executes the swap: 50,000,001 House in, 0.157233920348813710 WETH out to the router. The swap event (log 253) confirms: amount1In = 50,000,001,000,000,000 (House), amount0Out = 157,233,920,348,813,710 (WETH). The router immediately withdraws the WETH to native ETH and sends 0.157233 ETH to vitalik.eth.
+
+Pool state post-swap (Sync log 252): approximately 1.427 WETH and approximately 502 million House remain in the pool. This is a small, illiquid pool — Vitalik's 50 million House sell moved the price meaningfully, draining a significant fraction of the pool's WETH.
+
+Gas: 136,101 gas at 1.508338109 Gwei, $0.33 fee.
+
+Net for vitalik.eth: spent 50 million House tokens (airdropped, so effectively zero cost basis), received 0.157233 ETH (~$250), paid $0.33 gas.
+
+---
+
+### Engine Output — What It Got Right
+
+The actor identification is correct. vitalik.eth (0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045) is the correct actor — the initiating address, the one losing tokens and gaining ETH.
+
+The IdentityUnwrap is correctly detected and proven. Log 254 confirms the WETH Withdrawal event from the router, and the engine correctly identifies this as an IdentityUnwrap at L4.
+
+The ApprovalGrant detection at L4 is new and correct as a structural detection. The Approval event (log 250) fires before the swap and is a legitimate on-chain event. Tagging it as Candidate status is reasonable — approvals can accompany many different intents and a single-transaction view cannot always confirm the purpose — so the conservative Candidate label is defensible here even though the intent is clear from context.
+
+The actor inventory direction is correct: ETH gained, House spent. The signs are right even if the amounts are mis-valued.
+
+Gas accounting is structurally accurate: 136,101 gas, base fee correctly captured, priority fee of 1 Gwei above base.
+
+---
+
+### Engine Output — What It Got Wrong
+
+The classification NativeUnwrapOnly is wrong, and it is wrong for the exact same reason as the KABOSU transaction in the prior session. The Uniswap V2 swap — the primary economic event — is completely absent from the structural layer. At L3, the engine produces only LinearFlow (scope_id=1) and Residual (scope_id=6), with the entire House-to-WETH exchange buried in the Residual because the V2 swap event signature is not recognized in the motif registry. With no exchange detected, the L5 intent composer sees only the IdentityUnwrap and the LinearTransfer (ETH to vitalik), producing NativeUnwrapOnly as the intent. The correct classification is Swap or UserSwap.
+
+This is the same V2 registry gap as the prior KABOSU transaction. Two consecutive vitalik.eth meme token sells, same router, same structural failure mode, same wrong intent label. The V2 swap pattern is absent from the registry and will produce this misclassification for every V2-routed transaction until it is added.
+
+House is unpriced (ERC20 0xEe4e2A...62b831 listed under unpriced assets), producing a partial_usd_snapshot with priced_deltas=3/5. The two unpriced movements are the House transfer from vitalik to the pool and the House balance change in the pool. This is understandable for a low-liquidity meme token — price feed coverage for long-tail assets is inherently limited. However, the consequence is that the engine cannot quantify Vitalik's economic position in House terms. The actor_usd_before_gas figure of $363.88 reflects only the ETH gain, not the value of House surrendered, making the net economics look like a pure gain of $363 when the actual net is approximately $250 (the ETH received minus whatever negligible basis the airdrop had). With House priced at approximately $0.0000050 per token (as implied by Etherscan's display of $250 for 50 million tokens), the economic outcome would show a roughly dollar-for-dollar exchange if correctly priced.
+
+The ETH price is significantly wrong. The engine values 0.15723392 ETH at $363.88, implying approximately $2,315 per ETH. Etherscan shows $250.57 for the same amount, implying approximately $1,594 per ETH at block 25000520. This is a systematic ~45% ETH price inflation, identical to the error seen in the KABOSU transaction at block 25000709 — two transactions in the same approximate time window showing the same stale price. Both blocks are in the same price epoch, and the engine's price feed appears to be caching or sourcing ETH price from a different timestamp than the actual block time.
+
+The PartiallyProven status and Medium confidence are wrong for the same reason as Transaction 10. A user selling tokens through Uniswap V2 Router 2 has one of the most structurally simple and well-documented execution patterns on Ethereum. The Swap event, Sync event, and Withdrawal event are all present and unambiguous. If the V2 swap were recognized, this would be a Proven/High classification without question. The PartiallyProven designation here is entirely a registry gap artifact, not a reflection of analytical uncertainty.
+
+The Residual at scope_id=6 is where the House token flow is being deposited when the engine cannot pattern-match it. This means the engine is aware something is happening with House but cannot classify it, which is the correct behavior for the fallback — but the existence of a Residual containing a significant token flow should itself be a signal to the engine to reduce confidence in the overall classification, since a large unresolved token movement suggests the detected intent is incomplete.
+
+structural_motifs_without_registry=1 confirms again that one pattern lacks a registry entry. As with Transaction 10, this is the V2 swap. Two transactions in the same broader session sharing the same unregistered motif confirm this is a systematic gap, not an isolated miss.
+
+---
+
+### Comparison to the KABOSU Transaction
+
+This transaction and the KABOSU sell (block 25000709) are nearly identical in structure, origin, and engine failure mode. They differ in four ways worth noting.
+
+First, this transaction has an Approval event (ApprovalGrant) that the KABOSU transaction apparently did not trigger — suggesting Vitalik had a prior approval for KABOSU on the router but needed a fresh approval for House. The engine detected this correctly here.
+
+Second, House is unpriced while KABOSU was priced. The engine achieves 3/5 coverage here versus 5/5 for KABOSU. This means the economic accounting is less complete for House.
+
+Third, the pool for House is significantly smaller and less liquid than the KABOSU pool. The price impact of Vitalik's 50 million House sell was proportionally larger relative to the pool size, which is visible in the reserve state.
+
+Fourth, this transaction occurs 189 blocks earlier, meaning Vitalik sold House first and KABOSU shortly after — a sequential meme token liquidation pattern that no single-transaction analytics engine can surface without cross-transaction context.
+
+---
+
+### Summary Verdict
+
+This is vitalik.eth selling 50,000,001 Housecoin tokens for 0.157233 ETH through Uniswap V2 Router 2, as part of a broader meme token airdrop disposal session. The engine correctly identifies the actor, detects the WETH unwrap, and appropriately flags the approval. However it produces NativeUnwrapOnly as the classification — wrong for the identical reason as the prior KABOSU transaction — because the Uniswap V2 swap event is not registered in the structural motif library and the entire exchange falls into an unresolved Residual. The ETH price is inflated by approximately 45% and House is unpriced, leaving the economic output incomplete. The correct classification is Swap. The V2 registry gap remains the dominant blocking issue. Fixing it would immediately correct the classification, confidence, and intent framing for this transaction, the KABOSU transaction, and every other V2 router sell in the dataset.
