@@ -1,0 +1,5780 @@
+https://etherscan.io/tx/0x1e443e284cc22b6fcbe05bba3b7b2ee83e554c4b7057acb45c2409881e8b2025
+
+
+Transaction Action
+Swap
+0.002746486919205762
+ETH
+($6.38)
+for
+240.393703859736026113
+BLUR
+($6.88)
+on
+
+Sushiswap
+Transaction Hash:
+0x1e443e284cc22b6fcbe05bba3b7b2ee83e554c4b7057acb45c2409881e8b2025 
+Status:
+Success
+Block:
+25071894
+356 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x7dCC00d0Da47e6982672CB1C2481A6943737af45 
+To:
+0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F (SushiSwap: Router) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.002746486919205762 ETH
+($6.39)
+From
+SushiSwap: Router
+To
+Wrapped Ether
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+SushiSwap: Router
+To
+SushiSwap: BLUR
+For
+0.002746486919205762
+($6.39)
+
+Wrapped Ethe... (WETH)
+From
+SushiSwap: BLUR
+To
+Binance
+Binance Dep: 0xa71E0c...832850
+For
+240.393703859736026113
+($6.88)
+
+Blur (BLUR)
+Value:
+0.002746486919205762 ETH
+($6.39)
+Transaction Fee:
+0.00011772676825738 ETH
+($0.27)
+Gas Price:
+1.09957193 Gwei (0.00000000109957193 ETH)
+ More Details:
+
+Paralens
+cargo run --bin paralens -- --chain ethereum 0x1e443e284cc22b6fcbe05bba3b7b2ee83e554c4b7057acb45c2409881e8b2025
+   Compiling paralens v0.1.0 (/Users/hpms/paralens/paralens)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.11s
+     Running `target/debug/paralens --chain ethereum 0x1e443e284cc22b6fcbe05bba3b7b2ee83e554c4b7057acb45c2409881e8b2025`
+=== Reconstruction (L0) ===
+tx=0x1e443e284cc22b6fcbe05bba3b7b2ee83e554c4b7057acb45c2409881e8b2025
+block_number=25071894
+outcome=Success { gas_used: 107066 }
+gas=GasAccounting { gas_used: 107066, base_fee: Some(285653666), priority_fee_per_gas: 813918264, proposer_reward: 87142972853424, burned_base_fee: 30583795403956 }
+
+=== L1 Evidence ===
+economic_movements=5
+non_economic_movements=0
+execution_frames=8
+attributed_logs=5
+non_value_events=2
+
+=== L2 TVFG ===
+tvfg_edges=5
+tvfg_nodes=7
+
+=== L3 Structure ===
+scopes=6
+primitives=2
+[src/bin/paralens.rs:102:5] &l3.primitives = [
+    StructuralPrimitive {
+        id: 0,
+        kind: LinearFlow,
+        scope_id: 4,
+        actor: Some(
+            0x90a70993d2a02f4d4769008c255873dfc9d308ff,
+        ),
+        participant_nodes: {
+            3,
+            4,
+        },
+        lanes: {
+            0xef592d398d1ee693fd8fe4c39a207036ee5cdbf553feb882324c384c02f23a66,
+        },
+        edge_ids: {
+            4,
+        },
+        ordered_edges: [
+            4,
+        ],
+        net_deltas: {
+            3: {
+                0xef592d398d1ee693fd8fe4c39a207036ee5cdbf553feb882324c384c02f23a66: -240393703859736026113,
+            },
+            4: {
+                0xef592d398d1ee693fd8fe4c39a207036ee5cdbf553feb882324c384c02f23a66: 240393703859736026113,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 1,
+        kind: Residual,
+        scope_id: 5,
+        actor: Some(
+            0x7dcc00d0da47e6982672cb1c2481a6943737af45,
+        ),
+        participant_nodes: {
+            2,
+            3,
+            5,
+            6,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+            0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2,
+        },
+        edge_ids: {
+            0,
+            1,
+            2,
+            3,
+        },
+        ordered_edges: [
+            0,
+            1,
+            2,
+            3,
+        ],
+        net_deltas: {
+            2: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: -2746486919205762,
+            },
+            3: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 2746486919205762,
+            },
+            5: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: 2746486919205762,
+            },
+            6: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 0,
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: 0,
+            },
+        },
+        invariants: [],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+            Edge(
+                3,
+            ),
+        ],
+        refusal_reasons: [
+            EdgeClosureFailed,
+        ],
+        residual_reasons: [
+            UnknownButTraced,
+        ],
+    },
+]
+[src/bin/paralens.rs:103:5] &l3.scopes = ScopeTree {
+    scopes: {
+        0: FlowScope {
+            id: 0,
+            kind: WholeTransaction,
+            parent: None,
+            children: [
+                1,
+                2,
+                3,
+                4,
+                5,
+            ],
+            frame_indices: {
+                0,
+                2,
+                3,
+                5,
+            },
+            edge_ids: {},
+            log_indices: {
+                278,
+                279,
+                280,
+            },
+            actor_candidates: [],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        1: FlowScope {
+            id: 1,
+            kind: FrameSubtree {
+                root: 0,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                0,
+            },
+            edge_ids: {},
+            log_indices: {},
+            actor_candidates: [
+                0x7dcc00d0da47e6982672cb1c2481a6943737af45,
+                0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        2: FlowScope {
+            id: 2,
+            kind: FrameSubtree {
+                root: 2,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                2,
+            },
+            edge_ids: {},
+            log_indices: {
+                278,
+            },
+            actor_candidates: [
+                0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2,
+                0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        3: FlowScope {
+            id: 3,
+            kind: FrameSubtree {
+                root: 3,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                3,
+            },
+            edge_ids: {},
+            log_indices: {
+                279,
+            },
+            actor_candidates: [
+                0x90a70993d2a02f4d4769008c255873dfc9d308ff,
+                0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        4: FlowScope {
+            id: 4,
+            kind: FrameSubtree {
+                root: 5,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                5,
+            },
+            edge_ids: {
+                4,
+            },
+            log_indices: {
+                280,
+            },
+            actor_candidates: [
+                0x90a70993d2a02f4d4769008c255873dfc9d308ff,
+                0xa71e0cf4a779d2f53042f5605f63826740832850,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        5: FlowScope {
+            id: 5,
+            kind: ClosedValueSystem {
+                primitive: None,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                0,
+                2,
+                3,
+            },
+            edge_ids: {
+                0,
+                1,
+                2,
+                3,
+            },
+            log_indices: {
+                278,
+                279,
+            },
+            actor_candidates: [
+                0x7dcc00d0da47e6982672cb1c2481a6943737af45,
+                0x90a70993d2a02f4d4769008c255873dfc9d308ff,
+                0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2,
+                0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    0,
+                ),
+                Edge(
+                    1,
+                ),
+                Edge(
+                    2,
+                ),
+                Edge(
+                    3,
+                ),
+            ],
+        },
+    },
+    root: 0,
+    edge_to_leaf: {
+        0: 5,
+        1: 5,
+        2: 5,
+        3: 5,
+        4: 4,
+    },
+}
+  - LinearFlow scope_id=4
+  - Residual scope_id=5
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=4
+  motif id=1 kind=IdentityWrap status=Proven scope_id=5
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+https://etherscan.io/tx/0x897984b608f8e1cb109fed990ef0408d37d623c129c837eecdf83e3d83c8879b
+
+
+Transaction Action
+Swap
+0.052286304796278784
+ETH
+($121.60)
+for
+121.047884
+USDC
+($121.01)
+on
+
+Uniswap V3
+Swap
+0.009270298532674042
+ETH
+($21.56)
+for
+37,627.837946613279410321
+HBOT
+($16.77)
+on
+
+Uniswap V3
+Swap
+37,627.837946613279410321
+HBOT
+($16.77)
+for
+21.55902
+USDC
+($21.55)
+on
+
+Uniswap V3
+Swap
+21.55902
+USDC
+($21.55)
+for
+0.009310569924395009
+ETH
+($21.65)
+on
+
+Uniswap V3
+Swap
+0.005147804412807686
+ETH
+($11.97)
+for
+794.693704
+LNDX
+($13.24)
+on
+
+Uniswap V3
+Swap
+794.693704
+LNDX
+($13.24)
+for
+12.015641
+USDC
+($12.01)
+on
+
+Uniswap V3
+Swap
+12.015641
+USDC
+($12.01)
+for
+0.005189111975510017
+ETH
+($12.06)
+on
+
+Uniswap V3
+Swap
+0.010123325000254498
+ETH
+($23.54)
+for
+26.659866549330127801
+Anon
+($20.01)
+on
+
+Uniswap V3
+Swap
+23.52965
+USDC
+($23.52)
+for
+0.010161559812702209
+ETH
+($23.63)
+on
+
+Uniswap V3
+Transaction Hash:
+0x897984b608f8e1cb109fed990ef0408d37d623c129c837eecdf83e3d83c8879b 
+Status:
+Success
+Block:
+24879940
+192315 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+jaredfromsubway.eth
+ 
+To:
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387 (jaredfromsubway: MEV Bot 2) 
+ERC-20 Tokens Transferred: 24
+All Transfers
+Net Transfers
+From
+Uniswap V3: USDC 4
+To
+jaredfromsubway: MEV Bot 2
+For
+121.047884
+($121.02)
+
+USDC (USDC)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V3: USDC 4
+For
+0.052286304796278784
+($121.45)
+
+Wrapped Ethe... (WETH)
+From
+jaredfromsubway: MEV Bot 2
+To
+0xC2921134...e0b08e1E7
+For
+121.047882
+($121.02)
+
+USDC (USDC)
+From
+0xC2921134...e0b08e1E7
+To
+jaredfromsubway: MEV Bot 2
+For
+120.977739760165038131
+($120.19)
+
+USDtb (USDtb)
+From
+0xD354dAFD...C06E66230
+To
+Null: 0x000...000
+For
+120.959892113649320485
+
+Aave Ethereu... (variab...)
+From
+0xD354dAFD...C06E66230
+To
+Null: 0x000...000
+For
+0.054672814029820093
+($126.71)
+
+Aave Ethereu... (aEthWE...)
+From
+Aave: Ethereum WETH V3
+To
+jaredfromsubway: MEV Bot 2
+For
+0.054675132121584233
+($127.00)
+
+Wrapped Ethe... (WETH)
+From
+Null: 0x000...000
+To
+Aave: Treasury Collector V2
+For
+0.000695938103817058
+($1.61)
+
+Aave Ethereu... (aEthWE...)
+From
+0xD354dAFD...C06E66230
+To
+Aave: Treasury Collector V2
+For
+0.000261603502974087
+($0.61)
+
+Aave Ethereu... (aEthWE...)
+From
+jaredfromsubway: MEV Bot 2
+To
+Aave V3: aEthUSDtb Token
+For
+120.962980297216751956
+($120.18)
+
+USDtb (USDtb)
+From
+Uniswap V3: USDC 4
+To
+jaredfromsubway: MEV Bot 2
+For
+0.009310569924395009
+($21.63)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: USDC-HBOT
+To
+Uniswap V3: USDC 4
+For
+21.55902
+($21.55)
+
+USDC (USDC)
+From
+Uniswap V3: HBOT
+To
+Uniswap V3: USDC-HBOT
+For
+37,627.837946613279410321
+($16.77)
+
+Hummingbot G... (HBOT)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V3: HBOT
+For
+0.009270298532674042
+($21.53)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: USDC 4
+To
+jaredfromsubway: MEV Bot 2
+For
+0.005189111975510017
+($12.05)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: LNDX-USDC
+To
+Uniswap V3: USDC 4
+For
+12.015641
+($12.01)
+
+USDC (USDC)
+From
+Uniswap V3: LNDX
+To
+Uniswap V3: LNDX-USDC
+For
+794.693704
+($13.25)
+
+LandX Govern... (LNDX)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V3: LNDX
+For
+0.005147804412807686
+($11.96)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: USDC 4
+To
+jaredfromsubway: MEV Bot 2
+For
+0.010161559812702209
+($23.60)
+
+Wrapped Ethe... (WETH)
+From
+PancakeSwap v3: Anon/USDC Pool
+To
+Uniswap V3: USDC 4
+For
+23.52965
+($23.52)
+
+USDC (USDC)
+From
+Uniswap V3: Anon 11
+To
+PancakeSwap v3: Anon/USDC Pool
+For
+26.659866549330127801
+($20.01)
+
+HeyAnon (Anon)
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V3: Anon 11
+For
+0.010123325000254498
+($23.51)
+
+Wrapped Ethe... (WETH)
+From
+0xaCDb27b2...255Fc6d07
+To
+jaredfromsubway: MEV Bot 2
+For
+1,550.312692
+($1,549.73)
+
+Tether USD (USDT)
+From
+jaredfromsubway: MEV Bot 2
+To
+0xaCDb27b2...255Fc6d07
+For
+0.67323615287826199
+($1,563.82)
+
+Wrapped Ethe... (WETH)
+ Scroll for more
+Value:
+147 wei
+< $0.000001
+Transaction Fee:
+0.00029257353030282 ETH
+$0.68
+Gas Price:
+0.22310661 Gwei (0.00000000022310661 ETH)
+ More Details:
+
+ cargo run --bin paralens -- --chain ethereum 0x897984b608f8e1cb109fed990ef0408d37d623c129c837eecdf83e3d83c8879b
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `target/debug/paralens --chain ethereum 0x897984b608f8e1cb109fed990ef0408d37d623c129c837eecdf83e3d83c8879b`
+=== Reconstruction (L0) ===
+tx=0x897984b608f8e1cb109fed990ef0408d37d623c129c837eecdf83e3d83c8879b
+block_number=24879940
+outcome=Success { gas_used: 1311362 }
+gas=GasAccounting { gas_used: 1311362, base_fee: Some(223106610), priority_fee_per_gas: 0, proposer_reward: 0, burned_base_fee: 292573530302820 }
+
+=== L1 Evidence ===
+economic_movements=25
+non_economic_movements=0
+execution_frames=171
+attributed_logs=45
+non_value_events=21
+
+=== L2 TVFG ===
+tvfg_edges=25
+tvfg_nodes=17
+
+=== L3 Structure ===
+scopes=29
+primitives=11
+[src/bin/paralens.rs:102:5] &l3.primitives = [
+    StructuralPrimitive {
+        id: 0,
+        kind: LinearFlow,
+        scope_id: 1,
+        actor: Some(
+            0xae2fc483527b8ef99eb5d9b44875f005ba1fae13,
+        ),
+        participant_nodes: {
+            2,
+            12,
+        },
+        lanes: {
+            0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2,
+        },
+        edge_ids: {
+            0,
+        },
+        ordered_edges: [
+            0,
+        ],
+        net_deltas: {
+            2: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: 147,
+            },
+            12: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: -147,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 1,
+        kind: LinearFlow,
+        scope_id: 6,
+        actor: Some(
+            0xd354dafdf4530081cb807a354cba46ec06e66230,
+        ),
+        participant_nodes: {
+            14,
+        },
+        lanes: {
+            0x2116cf73060c550eba2b3686aec716efc85ad92b8325c1e6ea4a8a4b0adfc39e,
+        },
+        edge_ids: {
+            5,
+        },
+        ordered_edges: [
+            5,
+        ],
+        net_deltas: {
+            14: {
+                0x2116cf73060c550eba2b3686aec716efc85ad92b8325c1e6ea4a8a4b0adfc39e: -120959892113649320485,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 2,
+        kind: LinearFlow,
+        scope_id: 7,
+        actor: Some(
+            0xd354dafdf4530081cb807a354cba46ec06e66230,
+        ),
+        participant_nodes: {
+            14,
+        },
+        lanes: {
+            0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482,
+        },
+        edge_ids: {
+            6,
+        },
+        ordered_edges: [
+            6,
+        ],
+        net_deltas: {
+            14: {
+                0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482: -54672814029820093,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 3,
+        kind: LinearFlow,
+        scope_id: 13,
+        actor: Some(
+            0x3ab72a32810cf72bde4aa0191dd7702f50de0f64,
+        ),
+        participant_nodes: {
+            3,
+            5,
+        },
+        lanes: {
+            0x780679f97cb6d6475bfbe0cb9daaf9e3d01aba012eeb49386e2d2fb0852099c2,
+        },
+        edge_ids: {
+            13,
+        },
+        ordered_edges: [
+            13,
+        ],
+        net_deltas: {
+            3: {
+                0x780679f97cb6d6475bfbe0cb9daaf9e3d01aba012eeb49386e2d2fb0852099c2: -37627837946613279410321,
+            },
+            5: {
+                0x780679f97cb6d6475bfbe0cb9daaf9e3d01aba012eeb49386e2d2fb0852099c2: 37627837946613279410321,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 4,
+        kind: LinearFlow,
+        scope_id: 17,
+        actor: Some(
+            0x9d87494b184286986b4358ce9217f98645ed3418,
+        ),
+        participant_nodes: {
+            8,
+            9,
+        },
+        lanes: {
+            0xf6defc66d2d5a9d4e61be5f9052942130f0a7c744a406d1c4016c1f71bb5ffdc,
+        },
+        edge_ids: {
+            17,
+        },
+        ordered_edges: [
+            17,
+        ],
+        net_deltas: {
+            8: {
+                0xf6defc66d2d5a9d4e61be5f9052942130f0a7c744a406d1c4016c1f71bb5ffdc: 794693704,
+            },
+            9: {
+                0xf6defc66d2d5a9d4e61be5f9052942130f0a7c744a406d1c4016c1f71bb5ffdc: -794693704,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 5,
+        kind: LinearFlow,
+        scope_id: 21,
+        actor: Some(
+            0xacd093a3e09e3d46b990e28f0b1b9f138a9c9770,
+        ),
+        participant_nodes: {
+            7,
+            10,
+        },
+        lanes: {
+            0x3eefb31ff3ba9d2e9e96810aabc114a9b97bcbc2ae3159be064e09ae5ae82ea0,
+        },
+        edge_ids: {
+            21,
+        },
+        ordered_edges: [
+            21,
+        ],
+        net_deltas: {
+            7: {
+                0x3eefb31ff3ba9d2e9e96810aabc114a9b97bcbc2ae3159be064e09ae5ae82ea0: 26659866549330127801,
+            },
+            10: {
+                0x3eefb31ff3ba9d2e9e96810aabc114a9b97bcbc2ae3159be064e09ae5ae82ea0: -26659866549330127801,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 6,
+        kind: LinearFlow,
+        scope_id: 23,
+        actor: Some(
+            0xacdb27b266142223e1e676841c1e809255fc6d07,
+        ),
+        participant_nodes: {
+            2,
+            11,
+        },
+        lanes: {
+            0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421,
+        },
+        edge_ids: {
+            23,
+        },
+        ordered_edges: [
+            23,
+        ],
+        net_deltas: {
+            2: {
+                0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421: 1550312692,
+            },
+            11: {
+                0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421: -1550312692,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 7,
+        kind: Residual,
+        scope_id: 25,
+        actor: Some(
+            0x464c71f6c2f760dda6093dcb91c24c39e5d6e18c,
+        ),
+        participant_nodes: {
+            4,
+            14,
+        },
+        lanes: {
+            0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482,
+        },
+        edge_ids: {
+            8,
+            9,
+        },
+        ordered_edges: [
+            8,
+            9,
+        ],
+        net_deltas: {
+            4: {
+                0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482: 957541606791145,
+            },
+            14: {
+                0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482: -261603502974087,
+            },
+        },
+        invariants: [],
+        evidence: [],
+        refusal_reasons: [
+            EdgeClosureFailed,
+        ],
+        residual_reasons: [
+            UnknownButTraced,
+        ],
+    },
+    StructuralPrimitive {
+        id: 8,
+        kind: ClosedCycle,
+        scope_id: 26,
+        actor: Some(
+            0x1f2f10d1c40777ae1da742455c65828ff36df387,
+        ),
+        participant_nodes: {
+            2,
+            5,
+            7,
+            8,
+            13,
+            15,
+        },
+        lanes: {
+            0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846,
+        },
+        edge_ids: {
+            1,
+            3,
+            12,
+            16,
+            20,
+        },
+        ordered_edges: [
+            1,
+            3,
+            12,
+            16,
+            20,
+        ],
+        net_deltas: {
+            2: {
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: 2,
+            },
+            5: {
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: -21559020,
+            },
+            7: {
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: -23529650,
+            },
+            8: {
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: -12015641,
+            },
+            13: {
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: 121047882,
+            },
+            15: {
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: -63943573,
+            },
+        },
+        invariants: [
+            EdgeClosed,
+            OrderedByExecutionIndex,
+            NoMintOrBurn,
+            IntermediateLaneNeutrality,
+            OriginCertain,
+        ],
+        evidence: [
+            Edge(
+                1,
+            ),
+            Edge(
+                3,
+            ),
+            Edge(
+                12,
+            ),
+            Edge(
+                16,
+            ),
+            Edge(
+                20,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 9,
+        kind: Residual,
+        scope_id: 27,
+        actor: Some(
+            0x1f2f10d1c40777ae1da742455c65828ff36df387,
+        ),
+        participant_nodes: {
+            2,
+            3,
+            6,
+            9,
+            10,
+            11,
+            15,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+        },
+        edge_ids: {
+            2,
+            7,
+            11,
+            14,
+            15,
+            18,
+            19,
+            22,
+            24,
+        },
+        ordered_edges: [
+            2,
+            7,
+            11,
+            14,
+            15,
+            18,
+            19,
+            22,
+            24,
+        ],
+        net_deltas: {
+            2: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: -670727511786085532,
+            },
+            3: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 9270298532674042,
+            },
+            6: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: -54675132121584233,
+            },
+            9: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 5147804412807686,
+            },
+            10: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 10123325000254498,
+            },
+            11: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 673236152878261990,
+            },
+            15: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 27625063083671549,
+            },
+        },
+        invariants: [],
+        evidence: [
+            Edge(
+                2,
+            ),
+            Edge(
+                7,
+            ),
+            Edge(
+                11,
+            ),
+            Edge(
+                14,
+            ),
+            Edge(
+                15,
+            ),
+            Edge(
+                18,
+            ),
+            Edge(
+                19,
+            ),
+            Edge(
+                22,
+            ),
+            Edge(
+                24,
+            ),
+        ],
+        refusal_reasons: [
+            EdgeClosureFailed,
+        ],
+        residual_reasons: [
+            UnknownButTraced,
+        ],
+    },
+    StructuralPrimitive {
+        id: 10,
+        kind: ClosedCycle,
+        scope_id: 28,
+        actor: Some(
+            0x1f2f10d1c40777ae1da742455c65828ff36df387,
+        ),
+        participant_nodes: {
+            2,
+            13,
+            16,
+        },
+        lanes: {
+            0x7fc6dd8594cc7c693ff278026e7df8492868765e3ec590d8b63307668f2b7cc0,
+        },
+        edge_ids: {
+            4,
+            10,
+        },
+        ordered_edges: [
+            4,
+            10,
+        ],
+        net_deltas: {
+            2: {
+                0x7fc6dd8594cc7c693ff278026e7df8492868765e3ec590d8b63307668f2b7cc0: 14759462948286175,
+            },
+            13: {
+                0x7fc6dd8594cc7c693ff278026e7df8492868765e3ec590d8b63307668f2b7cc0: -120977739760165038131,
+            },
+            16: {
+                0x7fc6dd8594cc7c693ff278026e7df8492868765e3ec590d8b63307668f2b7cc0: 120962980297216751956,
+            },
+        },
+        invariants: [
+            EdgeClosed,
+            OrderedByExecutionIndex,
+            NoMintOrBurn,
+            IntermediateLaneNeutrality,
+            OriginCertain,
+        ],
+        evidence: [
+            Edge(
+                4,
+            ),
+            Edge(
+                10,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+]
+[src/bin/paralens.rs:103:5] &l3.scopes = ScopeTree {
+    scopes: {
+        0: FlowScope {
+            id: 0,
+            kind: WholeTransaction,
+            parent: None,
+            children: [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                26,
+                27,
+                28,
+            ],
+            frame_indices: {
+                0,
+                3,
+                6,
+                9,
+                35,
+                82,
+                88,
+                91,
+                97,
+                103,
+                105,
+                111,
+                115,
+                118,
+                124,
+                130,
+                134,
+                137,
+                143,
+                149,
+                153,
+                156,
+                165,
+                168,
+            },
+            edge_ids: {},
+            log_indices: {
+                51,
+                52,
+                54,
+                55,
+                58,
+                62,
+                64,
+                65,
+                67,
+                70,
+                72,
+                73,
+                74,
+                75,
+                79,
+                80,
+                81,
+                82,
+                86,
+                87,
+                88,
+                89,
+                93,
+                94,
+            },
+            actor_candidates: [],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        1: FlowScope {
+            id: 1,
+            kind: FrameSubtree {
+                root: 0,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                0,
+            },
+            edge_ids: {
+                0,
+            },
+            log_indices: {},
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xae2fc483527b8ef99eb5d9b44875f005ba1fae13,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        2: FlowScope {
+            id: 2,
+            kind: FrameSubtree {
+                root: 3,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                3,
+            },
+            edge_ids: {},
+            log_indices: {
+                51,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        3: FlowScope {
+            id: 3,
+            kind: FrameSubtree {
+                root: 6,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                6,
+            },
+            edge_ids: {},
+            log_indices: {
+                52,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        4: FlowScope {
+            id: 4,
+            kind: FrameSubtree {
+                root: 9,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                9,
+            },
+            edge_ids: {},
+            log_indices: {
+                54,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xc2921134073151490193ac7369313c8e0b08e1e7,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        5: FlowScope {
+            id: 5,
+            kind: FrameSubtree {
+                root: 35,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                35,
+            },
+            edge_ids: {},
+            log_indices: {
+                55,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xc2921134073151490193ac7369313c8e0b08e1e7,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        6: FlowScope {
+            id: 6,
+            kind: FrameSubtree {
+                root: 82,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                82,
+            },
+            edge_ids: {
+                5,
+            },
+            log_indices: {
+                58,
+            },
+            actor_candidates: [
+                0xd354dafdf4530081cb807a354cba46ec06e66230,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        7: FlowScope {
+            id: 7,
+            kind: FrameSubtree {
+                root: 88,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                88,
+            },
+            edge_ids: {
+                6,
+            },
+            log_indices: {
+                62,
+            },
+            actor_candidates: [
+                0xd354dafdf4530081cb807a354cba46ec06e66230,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        8: FlowScope {
+            id: 8,
+            kind: FrameSubtree {
+                root: 91,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                91,
+            },
+            edge_ids: {},
+            log_indices: {
+                64,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        9: FlowScope {
+            id: 9,
+            kind: FrameSubtree {
+                root: 97,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [
+                25,
+            ],
+            frame_indices: {
+                97,
+            },
+            edge_ids: {},
+            log_indices: {
+                65,
+                67,
+            },
+            actor_candidates: [
+                0x464c71f6c2f760dda6093dcb91c24c39e5d6e18c,
+                0xd354dafdf4530081cb807a354cba46ec06e66230,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        10: FlowScope {
+            id: 10,
+            kind: FrameSubtree {
+                root: 103,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                103,
+            },
+            edge_ids: {},
+            log_indices: {
+                70,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xec4ef66d4fceeba34abb4de69db391bc5476ccc8,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        11: FlowScope {
+            id: 11,
+            kind: FrameSubtree {
+                root: 105,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                105,
+            },
+            edge_ids: {},
+            log_indices: {
+                72,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        12: FlowScope {
+            id: 12,
+            kind: FrameSubtree {
+                root: 111,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                111,
+            },
+            edge_ids: {},
+            log_indices: {
+                73,
+            },
+            actor_candidates: [
+                0x47541d068e1289297e1ef66277507116a26de860,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        13: FlowScope {
+            id: 13,
+            kind: FrameSubtree {
+                root: 115,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                115,
+            },
+            edge_ids: {
+                13,
+            },
+            log_indices: {
+                74,
+            },
+            actor_candidates: [
+                0x3ab72a32810cf72bde4aa0191dd7702f50de0f64,
+                0x47541d068e1289297e1ef66277507116a26de860,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        14: FlowScope {
+            id: 14,
+            kind: FrameSubtree {
+                root: 118,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                118,
+            },
+            edge_ids: {},
+            log_indices: {
+                75,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0x3ab72a32810cf72bde4aa0191dd7702f50de0f64,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        15: FlowScope {
+            id: 15,
+            kind: FrameSubtree {
+                root: 124,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                124,
+            },
+            edge_ids: {},
+            log_indices: {
+                79,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        16: FlowScope {
+            id: 16,
+            kind: FrameSubtree {
+                root: 130,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                130,
+            },
+            edge_ids: {},
+            log_indices: {
+                80,
+            },
+            actor_candidates: [
+                0x8a694ef09ccfb2180003c0e542c71c07de583918,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        17: FlowScope {
+            id: 17,
+            kind: FrameSubtree {
+                root: 134,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                134,
+            },
+            edge_ids: {
+                17,
+            },
+            log_indices: {
+                81,
+            },
+            actor_candidates: [
+                0x8a694ef09ccfb2180003c0e542c71c07de583918,
+                0x9d87494b184286986b4358ce9217f98645ed3418,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        18: FlowScope {
+            id: 18,
+            kind: FrameSubtree {
+                root: 137,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                137,
+            },
+            edge_ids: {},
+            log_indices: {
+                82,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0x9d87494b184286986b4358ce9217f98645ed3418,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        19: FlowScope {
+            id: 19,
+            kind: FrameSubtree {
+                root: 143,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                143,
+            },
+            edge_ids: {},
+            log_indices: {
+                86,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        20: FlowScope {
+            id: 20,
+            kind: FrameSubtree {
+                root: 149,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                149,
+            },
+            edge_ids: {},
+            log_indices: {
+                87,
+            },
+            actor_candidates: [
+                0x858da22cdc4185306f789bd599ff0bf3d48c5fb2,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        21: FlowScope {
+            id: 21,
+            kind: FrameSubtree {
+                root: 153,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                153,
+            },
+            edge_ids: {
+                21,
+            },
+            log_indices: {
+                88,
+            },
+            actor_candidates: [
+                0x858da22cdc4185306f789bd599ff0bf3d48c5fb2,
+                0xacd093a3e09e3d46b990e28f0b1b9f138a9c9770,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        22: FlowScope {
+            id: 22,
+            kind: FrameSubtree {
+                root: 156,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                156,
+            },
+            edge_ids: {},
+            log_indices: {
+                89,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xacd093a3e09e3d46b990e28f0b1b9f138a9c9770,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        23: FlowScope {
+            id: 23,
+            kind: FrameSubtree {
+                root: 165,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                165,
+            },
+            edge_ids: {
+                23,
+            },
+            log_indices: {
+                93,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xacdb27b266142223e1e676841c1e809255fc6d07,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        24: FlowScope {
+            id: 24,
+            kind: FrameSubtree {
+                root: 168,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                168,
+            },
+            edge_ids: {},
+            log_indices: {
+                94,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xacdb27b266142223e1e676841c1e809255fc6d07,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        25: FlowScope {
+            id: 25,
+            kind: OrderedComponent {
+                first_edge: 8,
+                last_edge: 9,
+            },
+            parent: Some(
+                9,
+            ),
+            children: [],
+            frame_indices: {
+                97,
+            },
+            edge_ids: {
+                8,
+                9,
+            },
+            log_indices: {
+                65,
+                67,
+            },
+            actor_candidates: [
+                0x464c71f6c2f760dda6093dcb91c24c39e5d6e18c,
+                0xd354dafdf4530081cb807a354cba46ec06e66230,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        26: FlowScope {
+            id: 26,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    8,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                3,
+                9,
+                111,
+                130,
+                149,
+            },
+            edge_ids: {
+                1,
+                3,
+                12,
+                16,
+                20,
+            },
+            log_indices: {
+                51,
+                54,
+                73,
+                80,
+                87,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0x47541d068e1289297e1ef66277507116a26de860,
+                0x858da22cdc4185306f789bd599ff0bf3d48c5fb2,
+                0x8a694ef09ccfb2180003c0e542c71c07de583918,
+                0xc2921134073151490193ac7369313c8e0b08e1e7,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    1,
+                ),
+                Edge(
+                    3,
+                ),
+                Edge(
+                    12,
+                ),
+                Edge(
+                    16,
+                ),
+                Edge(
+                    20,
+                ),
+            ],
+        },
+        27: FlowScope {
+            id: 27,
+            kind: ClosedValueSystem {
+                primitive: None,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                6,
+                91,
+                105,
+                118,
+                124,
+                137,
+                143,
+                156,
+                168,
+            },
+            edge_ids: {
+                2,
+                7,
+                11,
+                14,
+                15,
+                18,
+                19,
+                22,
+                24,
+            },
+            log_indices: {
+                52,
+                64,
+                72,
+                75,
+                79,
+                82,
+                86,
+                89,
+                94,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0x3ab72a32810cf72bde4aa0191dd7702f50de0f64,
+                0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8,
+                0x9d87494b184286986b4358ce9217f98645ed3418,
+                0xacd093a3e09e3d46b990e28f0b1b9f138a9c9770,
+                0xacdb27b266142223e1e676841c1e809255fc6d07,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    2,
+                ),
+                Edge(
+                    7,
+                ),
+                Edge(
+                    11,
+                ),
+                Edge(
+                    14,
+                ),
+                Edge(
+                    15,
+                ),
+                Edge(
+                    18,
+                ),
+                Edge(
+                    19,
+                ),
+                Edge(
+                    22,
+                ),
+                Edge(
+                    24,
+                ),
+            ],
+        },
+        28: FlowScope {
+            id: 28,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    10,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                35,
+                103,
+            },
+            edge_ids: {
+                4,
+                10,
+            },
+            log_indices: {
+                55,
+                70,
+            },
+            actor_candidates: [
+                0x1f2f10d1c40777ae1da742455c65828ff36df387,
+                0xc2921134073151490193ac7369313c8e0b08e1e7,
+                0xec4ef66d4fceeba34abb4de69db391bc5476ccc8,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    4,
+                ),
+                Edge(
+                    10,
+                ),
+            ],
+        },
+    },
+    root: 0,
+    edge_to_leaf: {
+        0: 1,
+        1: 26,
+        2: 27,
+        3: 26,
+        4: 28,
+        5: 6,
+        6: 7,
+        7: 27,
+        8: 25,
+        9: 25,
+        10: 28,
+        11: 27,
+        12: 26,
+        13: 13,
+        14: 27,
+        15: 27,
+        16: 26,
+        17: 17,
+        18: 27,
+        19: 27,
+        20: 26,
+        21: 21,
+        22: 27,
+        23: 23,
+        24: 27,
+    },
+}
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=6
+  - LinearFlow scope_id=7
+  - LinearFlow scope_id=13
+  - LinearFlow scope_id=17
+  - LinearFlow scope_id=21
+  - LinearFlow scope_id=23
+  - Residual scope_id=25
+  - ClosedCycle scope_id=26
+  - Residual scope_id=27
+  - ClosedCycle scope_id=28
+
+=== L4 Meaning ===
+motifs=10
+  motif id=7 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=8 kind=ApprovalRevoke status=Candidate scope_id=0
+  motif id=9 kind=Liquidate status=Proven scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=6
+  motif id=2 kind=LinearTransfer status=StructurallyClosed scope_id=7
+  motif id=3 kind=LinearTransfer status=StructurallyClosed scope_id=13
+  motif id=4 kind=LinearTransfer status=StructurallyClosed scope_id=17
+  motif id=5 kind=LinearTransfer status=StructurallyClosed scope_id=21
+  motif id=6 kind=LinearTransfer status=StructurallyClosed scope_id=23
+edge_coverage_scopes=11
+l4_quality structural_motifs_without_registry=7 unsupported={}
+
+https://etherscan.io/tx/0xf9f982058557275a250ab39b9250b25adb387605ffda66a37f7cbdba652f9712
+
+Transaction Action
+Swap
+0.0471837528739454
+ETH
+($109.60)
+for
+1,199,994.798999857
+Neiro
+($118.36)
+on
+
+Uniswap V3
+Transaction Hash:
+0xf9f982058557275a250ab39b9250b25adb387605ffda66a37f7cbdba652f9712 
+Status:
+Success
+Block:
+24940906
+131352 Block Confirmations
+Timestamp:
+|Confirmed within 30 secs
+Sponsored:
+From:
+0x07A7B858C800Aa102417174DDE597337A7be8f2C 
+Interacted With (To):
+0x278d858f05b94576C1E6f73285886876ff6eF8D2 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+Uniswap V3: Neiro 20
+To
+0x278d858f...6ff6eF8D2
+For
+1,199,994.798999857
+($118.37)
+
+Neiro (Neiro)
+From
+0x278d858f...6ff6eF8D2
+To
+Uniswap V3: Neiro 20
+For
+0.0471837528739454
+($109.60)
+
+Wrapped Ethe... (WETH)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.0000564688489286 ETH
+$0.13
+Gas Price:
+0.387170716 Gwei (0.000000000387170716 ETH)
+
+paralens 
+
+cargo run --bin paralens -- --chain ethereum 0xf9f982058557275a250ab39b9250b25adb387605ffda66a37f7cbdba652f9712
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `target/debug/paralens --chain ethereum 0xf9f982058557275a250ab39b9250b25adb387605ffda66a37f7cbdba652f9712`
+=== Reconstruction (L0) ===
+tx=0xf9f982058557275a250ab39b9250b25adb387605ffda66a37f7cbdba652f9712
+block_number=24940906
+outcome=Success { gas_used: 145850 }
+gas=GasAccounting { gas_used: 145850, base_fee: Some(377170715), priority_fee_per_gas: 10000001, proposer_reward: 1458500145850, burned_base_fee: 55010348782750 }
+
+=== L1 Evidence ===
+economic_movements=2
+non_economic_movements=0
+execution_frames=9
+attributed_logs=3
+non_value_events=1
+
+=== L2 TVFG ===
+tvfg_edges=2
+tvfg_nodes=4
+
+=== L3 Structure ===
+scopes=4
+primitives=1
+[src/bin/paralens.rs:102:5] &l3.primitives = [
+    StructuralPrimitive {
+        id: 0,
+        kind: ExchangeLeg,
+        scope_id: 3,
+        actor: Some(
+            0x15153da0e9e13cfc167b3d417d3721bf545479bb,
+        ),
+        participant_nodes: {
+            2,
+            3,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+            0x880db5fb5709381712f3153608ac705a016ea2a0132c7e57e7247bde69fb84cc,
+        },
+        edge_ids: {
+            0,
+            1,
+        },
+        ordered_edges: [
+            0,
+            1,
+        ],
+        net_deltas: {
+            2: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 47183752873945400,
+                0x880db5fb5709381712f3153608ac705a016ea2a0132c7e57e7247bde69fb84cc: -1199994798999857,
+            },
+            3: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: -47183752873945400,
+                0x880db5fb5709381712f3153608ac705a016ea2a0132c7e57e7247bde69fb84cc: 1199994798999857,
+            },
+        },
+        invariants: [
+            EdgeClosed,
+            OrderedByExecutionIndex,
+            NoMintOrBurn,
+            LaneClosed,
+        ],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+]
+[src/bin/paralens.rs:103:5] &l3.scopes = ScopeTree {
+    scopes: {
+        0: FlowScope {
+            id: 0,
+            kind: WholeTransaction,
+            parent: None,
+            children: [
+                1,
+                2,
+                3,
+            ],
+            frame_indices: {
+                3,
+                7,
+            },
+            edge_ids: {},
+            log_indices: {
+                1461,
+                1462,
+            },
+            actor_candidates: [],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        1: FlowScope {
+            id: 1,
+            kind: FrameSubtree {
+                root: 3,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                3,
+            },
+            edge_ids: {},
+            log_indices: {
+                1461,
+            },
+            actor_candidates: [
+                0x15153da0e9e13cfc167b3d417d3721bf545479bb,
+                0x278d858f05b94576c1e6f73285886876ff6ef8d2,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        2: FlowScope {
+            id: 2,
+            kind: FrameSubtree {
+                root: 7,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                7,
+            },
+            edge_ids: {},
+            log_indices: {
+                1462,
+            },
+            actor_candidates: [
+                0x15153da0e9e13cfc167b3d417d3721bf545479bb,
+                0x278d858f05b94576c1e6f73285886876ff6ef8d2,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        3: FlowScope {
+            id: 3,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    0,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                3,
+                7,
+            },
+            edge_ids: {
+                0,
+                1,
+            },
+            log_indices: {
+                1461,
+                1462,
+            },
+            actor_candidates: [
+                0x15153da0e9e13cfc167b3d417d3721bf545479bb,
+                0x278d858f05b94576c1e6f73285886876ff6ef8d2,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    0,
+                ),
+                Edge(
+                    1,
+                ),
+            ],
+        },
+    },
+    root: 0,
+    edge_to_leaf: {
+        0: 3,
+        1: 3,
+    },
+}
+  - ExchangeLeg scope_id=3
+
+=== L4 Meaning ===
+motifs=1
+  motif id=0 kind=StructuralExchange status=StructurallyClosed scope_id=3
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+https://etherscan.io/tx/0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6
+
+Transaction Action
+Aggregated Swap of 3 Tokens
+
+on
+2
+Platforms
+
+
+ Click to show more
+Transaction Hash:
+0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6 
+Status:
+Success
+Block:
+24985205
+87057 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x57372F8A11D98b2C5F242f4DA4aE4DD47478B24e 
+To:
+0x782fFAE1f86962c6c574A5f9216E7aF24b8573d4 (MEV Bot: 0x782f...3d4) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.003097461050399836 ETH
+$7.20
+From
+MEV Bot: 0x782f...3d4
+To
+Titan Builder
+ERC-20 Tokens Transferred: 7
+All Transfers
+Net Transfers
+From
+Balancer: Vault
+To
+MEV Bot: 0x782f...3d4
+For
+0.028418397832187393
+($66.03)
+
+Wrapped Ethe... (WETH)
+From
+MEV Bot: 0x782f...3d4
+To
+Uniswap V2: EARN 28
+For
+0.028418397832187393
+($66.03)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V2: EARN 28
+To
+Uniswap V2: EARN-USDC
+For
+33,807.035407642877268198
+($119.24)
+
+HOLD (EARN)
+From
+Uniswap V2: EARN-USDC
+To
+MEV Bot: 0x782f...3d4
+For
+75.995089
+($75.98)
+
+USDC (USDC)
+From
+Uniswap V3: USDC 4
+To
+MEV Bot: 0x782f...3d4
+For
+0.032512476505098794
+($75.54)
+
+Wrapped Ethe... (WETH)
+From
+MEV Bot: 0x782f...3d4
+To
+Uniswap V3: USDC 4
+For
+75.995089
+($75.98)
+
+USDC (USDC)
+From
+MEV Bot: 0x782f...3d4
+To
+Balancer: Vault
+For
+0.028418397832187393
+($66.03)
+
+Wrapped Ethe... (WETH)
+Value:
+0.000000004339795125 ETH
+$0.00001
+Transaction Fee:
+0.000444391547699358 ETH
+$1.03
+Gas Price:
+0.810599183 Gwei (0.000000000810599183 ETH)
+ More Details:
+
+ paralens
+
+ cargo run --bin paralens -- --chain ethereum 0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running `target/debug/paralens --chain ethereum 0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6`
+=== Reconstruction (L0) ===
+tx=0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6
+block_number=24985205
+outcome=Success { gas_used: 548226 }
+gas=GasAccounting { gas_used: 548226, base_fee: Some(810499183), priority_fee_per_gas: 100000, proposer_reward: 54822600000, burned_base_fee: 444336725099358 }
+
+=== L1 Evidence ===
+economic_movements=9
+non_economic_movements=0
+execution_frames=82
+attributed_logs=13
+non_value_events=6
+
+=== L2 TVFG ===
+tvfg_edges=9
+tvfg_nodes=9
+
+=== L3 Structure ===
+scopes=12
+primitives=3
+[src/bin/paralens.rs:102:5] &l3.primitives = [
+    StructuralPrimitive {
+        id: 0,
+        kind: RoundTripEnvelope,
+        scope_id: 10,
+        actor: Some(
+            0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+        ),
+        participant_nodes: {
+            5,
+            7,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+        },
+        edge_ids: {
+            1,
+            7,
+        },
+        ordered_edges: [
+            1,
+            7,
+        ],
+        net_deltas: {
+            5: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 0,
+            },
+            7: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 0,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+            EdgeClosed,
+        ],
+        evidence: [
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+            Edge(
+                3,
+            ),
+            Edge(
+                4,
+            ),
+            Edge(
+                5,
+            ),
+            Edge(
+                6,
+            ),
+            Edge(
+                7,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 1,
+        kind: Residual,
+        scope_id: 10,
+        actor: Some(
+            0x32558f1214bd874c6cbc1ab545b28a18990ff7ee,
+        ),
+        participant_nodes: {
+            2,
+            5,
+            6,
+            8,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+            0x5c3034f80355a5ac56c511d61e2a84456568c31b2a09233260f4ece23b2e1a05,
+            0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846,
+        },
+        edge_ids: {
+            2,
+            3,
+            4,
+            5,
+            6,
+        },
+        ordered_edges: [
+            2,
+            3,
+            4,
+            5,
+            6,
+        ],
+        net_deltas: {
+            2: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 28418397832187393,
+                0x5c3034f80355a5ac56c511d61e2a84456568c31b2a09233260f4ece23b2e1a05: -33807035407642877268198,
+            },
+            5: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 4094078672911401,
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: 0,
+            },
+            6: {
+                0x5c3034f80355a5ac56c511d61e2a84456568c31b2a09233260f4ece23b2e1a05: 33807035407642877268198,
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: -75995089,
+            },
+            8: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: -32512476505098794,
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: 75995089,
+            },
+        },
+        invariants: [],
+        evidence: [
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+            Edge(
+                3,
+            ),
+            Edge(
+                4,
+            ),
+            Edge(
+                5,
+            ),
+            Edge(
+                6,
+            ),
+            Edge(
+                7,
+            ),
+        ],
+        refusal_reasons: [
+            EdgeClosureFailed,
+        ],
+        residual_reasons: [
+            UnknownButTraced,
+        ],
+    },
+    StructuralPrimitive {
+        id: 2,
+        kind: ProfitableClosedCycle,
+        scope_id: 11,
+        actor: Some(
+            0x4838b106fce9647bdf1e7877bf73ce8b0bad5f97,
+        ),
+        participant_nodes: {
+            3,
+            4,
+            5,
+        },
+        lanes: {
+            0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2,
+        },
+        edge_ids: {
+            0,
+            8,
+        },
+        ordered_edges: [
+            0,
+            8,
+        ],
+        net_deltas: {
+            3: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: 3097461050399836,
+            },
+            4: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: -4339795125,
+            },
+            5: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: -3097456710604711,
+            },
+        },
+        invariants: [
+            EdgeClosed,
+            OrderedByExecutionIndex,
+            NoMintOrBurn,
+            IntermediateLaneNeutrality,
+            OriginCertain,
+            UniqueProfitBeneficiary,
+            SameLaneProfit,
+        ],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                8,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+]
+[src/bin/paralens.rs:103:5] &l3.scopes = ScopeTree {
+    scopes: {
+        0: FlowScope {
+            id: 0,
+            kind: WholeTransaction,
+            parent: None,
+            children: [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+            ],
+            frame_indices: {
+                0,
+                34,
+                37,
+                39,
+                46,
+                51,
+                56,
+                59,
+                81,
+            },
+            edge_ids: {},
+            log_indices: {
+                134,
+                135,
+                136,
+                139,
+                142,
+                143,
+                145,
+            },
+            actor_candidates: [],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        1: FlowScope {
+            id: 1,
+            kind: FrameSubtree {
+                root: 0,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                0,
+            },
+            edge_ids: {},
+            log_indices: {},
+            actor_candidates: [
+                0x57372f8a11d98b2c5f242f4da4ae4dd47478b24e,
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        2: FlowScope {
+            id: 2,
+            kind: FrameSubtree {
+                root: 34,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                34,
+            },
+            edge_ids: {},
+            log_indices: {
+                134,
+            },
+            actor_candidates: [
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+                0xba12222222228d8ba445958a75a0704d566bf2c8,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        3: FlowScope {
+            id: 3,
+            kind: FrameSubtree {
+                root: 37,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                37,
+            },
+            edge_ids: {},
+            log_indices: {
+                135,
+            },
+            actor_candidates: [
+                0x32558f1214bd874c6cbc1ab545b28a18990ff7ee,
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        4: FlowScope {
+            id: 4,
+            kind: FrameSubtree {
+                root: 39,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                39,
+            },
+            edge_ids: {},
+            log_indices: {
+                136,
+            },
+            actor_candidates: [
+                0x32558f1214bd874c6cbc1ab545b28a18990ff7ee,
+                0xb55f57e28c9c8521b5d594fae1daa54fc0935f55,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        5: FlowScope {
+            id: 5,
+            kind: FrameSubtree {
+                root: 46,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                46,
+            },
+            edge_ids: {},
+            log_indices: {
+                139,
+            },
+            actor_candidates: [
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+                0xb55f57e28c9c8521b5d594fae1daa54fc0935f55,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        6: FlowScope {
+            id: 6,
+            kind: FrameSubtree {
+                root: 51,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                51,
+            },
+            edge_ids: {},
+            log_indices: {
+                142,
+            },
+            actor_candidates: [
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        7: FlowScope {
+            id: 7,
+            kind: FrameSubtree {
+                root: 56,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                56,
+            },
+            edge_ids: {},
+            log_indices: {
+                143,
+            },
+            actor_candidates: [
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        8: FlowScope {
+            id: 8,
+            kind: FrameSubtree {
+                root: 59,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                59,
+            },
+            edge_ids: {},
+            log_indices: {
+                145,
+            },
+            actor_candidates: [
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+                0xba12222222228d8ba445958a75a0704d566bf2c8,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        9: FlowScope {
+            id: 9,
+            kind: FrameSubtree {
+                root: 81,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                81,
+            },
+            edge_ids: {},
+            log_indices: {},
+            actor_candidates: [
+                0x4838b106fce9647bdf1e7877bf73ce8b0bad5f97,
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        10: FlowScope {
+            id: 10,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    0,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                34,
+                37,
+                39,
+                46,
+                51,
+                56,
+                59,
+            },
+            edge_ids: {
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+            },
+            log_indices: {
+                134,
+                135,
+                136,
+                139,
+                142,
+                143,
+                145,
+            },
+            actor_candidates: [
+                0x32558f1214bd874c6cbc1ab545b28a18990ff7ee,
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+                0xb55f57e28c9c8521b5d594fae1daa54fc0935f55,
+                0xba12222222228d8ba445958a75a0704d566bf2c8,
+                0xe0554a476a092703abdb3ef35c80e0d76d32939f,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    1,
+                ),
+                Edge(
+                    2,
+                ),
+                Edge(
+                    3,
+                ),
+                Edge(
+                    4,
+                ),
+                Edge(
+                    5,
+                ),
+                Edge(
+                    6,
+                ),
+                Edge(
+                    7,
+                ),
+            ],
+        },
+        11: FlowScope {
+            id: 11,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    2,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                0,
+                81,
+            },
+            edge_ids: {
+                0,
+                8,
+            },
+            log_indices: {},
+            actor_candidates: [
+                0x4838b106fce9647bdf1e7877bf73ce8b0bad5f97,
+                0x57372f8a11d98b2c5f242f4da4ae4dd47478b24e,
+                0x782ffae1f86962c6c574a5f9216e7af24b8573d4,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    0,
+                ),
+                Edge(
+                    8,
+                ),
+            ],
+        },
+    },
+    root: 0,
+    edge_to_leaf: {
+        0: 11,
+        1: 10,
+        2: 10,
+        3: 10,
+        4: 10,
+        5: 10,
+        6: 10,
+        7: 10,
+        8: 11,
+    },
+}
+  - RoundTripEnvelope scope_id=10
+  - Residual scope_id=10
+  - ProfitableClosedCycle scope_id=11
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=FlashLoan status=Proven scope_id=10
+  motif id=1 kind=CyclicArbitrage status=StructurallyClosed scope_id=11
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+https://etherscan.io/tx/0xbdec39a74e620fc624f90483aff067b17044f81138e6c30038daf7f873159db4 (explicitly labeled as X-PEPE-EXPLOIT in some platforms)
+
+Transaction Action
+Swap
+149,726,505,139.210442859969419714
+XPEPE
+for
+0.680568466516036487
+ETH
+($1,584.25)
+on
+
+Uniswap V3
+Transaction Hash:
+0xbdec39a74e620fc624f90483aff067b17044f81138e6c30038daf7f873159db4 
+Status:
+Success
+Block:
+21699659
+3372695 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x269ff4d056252A30CAd249a4CD75cb9Bcfb1F46c 
+Interacted With (To):
+[  0xd3612ce98633cb3499c0211c02fa7e731b2612e4 Created ] 
+[  0x64dc84faa300b5f27c7ebae8d867d039337e5999 Created ] 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.680568466516036487 ETH
+$1,584.25
+From
+Wrapped Ether
+To
+0x64dc84fa...9337e5999
+Transfer
+0.001 ETH
+$2.33
+From
+0x64dc84fa...9337e5999
+To
+beaverbuild
+Transfer
+0.679568466516036487 ETH
+$1,581.93
+From
+0x64dc84fa...9337e5999
+To
+0x269ff4d0...Bcfb1F46c
+ERC-20 Tokens Transferred: 13
+All Transfers
+Net Transfers
+From
+Uniswap V3: XPEPE 5
+To
+0x64dc84fa...9337e5999
+For
+49,498,286,779.167448503344113631
+
+ERC-20: X Pepe (XPEPE)
+From
+0x64dc84fa...9337e5999
+To
+0x444156f2...6BDc61423
+For
+49,498,286,779.167448503344113631
+
+ERC-20: X Pepe (XPEPE)
+From
+0x444156f2...6BDc61423
+To
+0x64dc84fa...9337e5999
+For
+49,498,286,779.167448503344113631
+
+ERC-20: X Pepe (XPEPE)
+From
+0x444156f2...6BDc61423
+To
+0x64dc84fa...9337e5999
+For
+49,498,286,779.167448503344113631
+
+ERC-20: X Pepe (XPEPE)
+From
+0x64dc84fa...9337e5999
+To
+0x444156f2...6BDc61423
+For
+98,996,573,558.334897006688227262
+
+ERC-20: X Pepe (XPEPE)
+From
+0x444156f2...6BDc61423
+To
+0x64dc84fa...9337e5999
+For
+98,996,573,558.334897006688227262
+
+ERC-20: X Pepe (XPEPE)
+From
+0x444156f2...6BDc61423
+To
+0x64dc84fa...9337e5999
+For
+98,996,573,558.334897006688227262
+
+ERC-20: X Pepe (XPEPE)
+From
+0x64dc84fa...9337e5999
+To
+0x444156f2...6BDc61423
+For
+197,993,147,116.669794013376454524
+
+ERC-20: X Pepe (XPEPE)
+From
+0x444156f2...6BDc61423
+To
+0x64dc84fa...9337e5999
+For
+197,993,147,116.669794013376454524
+
+ERC-20: X Pepe (XPEPE)
+From
+0x444156f2...6BDc61423
+To
+0x64dc84fa...9337e5999
+For
+1,380,139,662.045599695447111162
+
+ERC-20: X Pepe (XPEPE)
+From
+0x64dc84fa...9337e5999
+To
+Uniswap V3: XPEPE 5
+For
+49,646,781,639.504950848854145972
+
+ERC-20: X Pepe (XPEPE)
+From
+Uniswap V3: XPEPE 5
+To
+0x64dc84fa...9337e5999
+For
+0.680568466516036487
+($1,584.25)
+
+Wrapped Ethe... (WETH)
+From
+0x64dc84fa...9337e5999
+To
+Uniswap V3: XPEPE 5
+For
+149,726,505,139.210442859969419714
+
+ERC-20: X Pepe (XPEPE)
+ Scroll for more
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.010602988112041453 ETH
+$24.68
+Gas Price:
+5.053732303 Gwei (0.000000005053732303 ETH)
+
+paralens 
+
+cargo run --bin paralens -- --chain ethereum 0xbdec39a74e620fc624f90483aff067b17044f81138e6c30038daf7f873159db4
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `target/debug/paralens --chain ethereum 0xbdec39a74e620fc624f90483aff067b17044f81138e6c30038daf7f873159db4`
+=== Reconstruction (L0) ===
+tx=0xbdec39a74e620fc624f90483aff067b17044f81138e6c30038daf7f873159db4
+block_number=21699659
+outcome=Success { gas_used: 2098051 }
+gas=GasAccounting { gas_used: 2098051, base_fee: Some(4448513944), priority_fee_per_gas: 605218359, proposer_reward: 1269778983318309, burned_base_fee: 9333209128723144 }
+
+=== L1 Evidence ===
+economic_movements=17
+non_economic_movements=0
+execution_frames=61
+attributed_logs=31
+non_value_events=17
+
+=== L2 TVFG ===
+tvfg_edges=17
+tvfg_nodes=8
+
+=== L3 Structure ===
+scopes=20
+primitives=7
+[src/bin/paralens.rs:102:5] &l3.primitives = [
+    StructuralPrimitive {
+        id: 0,
+        kind: LinearFlow,
+        scope_id: 14,
+        actor: Some(
+            0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+        ),
+        participant_nodes: {
+            5,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+        },
+        edge_ids: {
+            14,
+        },
+        ordered_edges: [
+            14,
+        ],
+        net_deltas: {
+            5: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: -680568466516036487,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 1,
+        kind: RoundTripEnvelope,
+        scope_id: 18,
+        actor: Some(
+            0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+        ),
+        participant_nodes: {
+            4,
+            5,
+        },
+        lanes: {
+            0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615,
+        },
+        edge_ids: {
+            0,
+            10,
+        },
+        ordered_edges: [
+            0,
+            10,
+        ],
+        net_deltas: {
+            4: {
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: 148494860337502345510032341,
+            },
+            5: {
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: -148494860337502345510032341,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+            EdgeClosed,
+        ],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+            Edge(
+                3,
+            ),
+            Edge(
+                4,
+            ),
+            Edge(
+                5,
+            ),
+            Edge(
+                6,
+            ),
+            Edge(
+                7,
+            ),
+            Edge(
+                8,
+            ),
+            Edge(
+                9,
+            ),
+            Edge(
+                10,
+            ),
+            Edge(
+                11,
+            ),
+            Edge(
+                12,
+            ),
+            Edge(
+                13,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 2,
+        kind: RoundTripEnvelope,
+        scope_id: 18,
+        actor: Some(
+            0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+        ),
+        participant_nodes: {
+            3,
+            5,
+        },
+        lanes: {
+            0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615,
+        },
+        edge_ids: {
+            1,
+            2,
+        },
+        ordered_edges: [
+            1,
+            2,
+        ],
+        net_deltas: {
+            3: {
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: 0,
+            },
+            5: {
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: 0,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+            EdgeClosed,
+        ],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+            Edge(
+                3,
+            ),
+            Edge(
+                4,
+            ),
+            Edge(
+                5,
+            ),
+            Edge(
+                6,
+            ),
+            Edge(
+                7,
+            ),
+            Edge(
+                8,
+            ),
+            Edge(
+                9,
+            ),
+            Edge(
+                10,
+            ),
+            Edge(
+                11,
+            ),
+            Edge(
+                12,
+            ),
+            Edge(
+                13,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 3,
+        kind: RoundTripEnvelope,
+        scope_id: 18,
+        actor: Some(
+            0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+        ),
+        participant_nodes: {
+            3,
+            5,
+        },
+        lanes: {
+            0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615,
+        },
+        edge_ids: {
+            3,
+            4,
+        },
+        ordered_edges: [
+            3,
+            4,
+        ],
+        net_deltas: {
+            3: {
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: 49498286779167448503344113631,
+            },
+            5: {
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: -49498286779167448503344113631,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+            EdgeClosed,
+        ],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+            Edge(
+                3,
+            ),
+            Edge(
+                4,
+            ),
+            Edge(
+                5,
+            ),
+            Edge(
+                6,
+            ),
+            Edge(
+                7,
+            ),
+            Edge(
+                8,
+            ),
+            Edge(
+                9,
+            ),
+            Edge(
+                10,
+            ),
+            Edge(
+                11,
+            ),
+            Edge(
+                12,
+            ),
+            Edge(
+                13,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 4,
+        kind: RoundTripEnvelope,
+        scope_id: 18,
+        actor: Some(
+            0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+        ),
+        participant_nodes: {
+            3,
+            5,
+        },
+        lanes: {
+            0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615,
+        },
+        edge_ids: {
+            5,
+            7,
+        },
+        ordered_edges: [
+            5,
+            7,
+        ],
+        net_deltas: {
+            3: {
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: 98996573558334897006688227262,
+            },
+            5: {
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: -98996573558334897006688227262,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+            EdgeClosed,
+        ],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+            Edge(
+                3,
+            ),
+            Edge(
+                4,
+            ),
+            Edge(
+                5,
+            ),
+            Edge(
+                6,
+            ),
+            Edge(
+                7,
+            ),
+            Edge(
+                8,
+            ),
+            Edge(
+                9,
+            ),
+            Edge(
+                10,
+            ),
+            Edge(
+                11,
+            ),
+            Edge(
+                12,
+            ),
+            Edge(
+                13,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 5,
+        kind: Residual,
+        scope_id: 18,
+        actor: Some(
+            0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+        ),
+        participant_nodes: {
+            3,
+            4,
+            5,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+            0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615,
+        },
+        edge_ids: {
+            6,
+            8,
+            9,
+            12,
+            13,
+        },
+        ordered_edges: [
+            6,
+            8,
+            9,
+            12,
+            13,
+        ],
+        net_deltas: {
+            3: {
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: -298369860337050290715511792948,
+            },
+            4: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: -680568466516036487,
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: 149726505139210442859969419714,
+            },
+            5: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 680568466516036487,
+                0xec9f7d686603331ea6abf552c6b4b16bd18c2646716c8ef285810e023fb08615: 148643355197839847855542373234,
+            },
+        },
+        invariants: [],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+            Edge(
+                3,
+            ),
+            Edge(
+                4,
+            ),
+            Edge(
+                5,
+            ),
+            Edge(
+                6,
+            ),
+            Edge(
+                7,
+            ),
+            Edge(
+                8,
+            ),
+            Edge(
+                9,
+            ),
+            Edge(
+                10,
+            ),
+            Edge(
+                11,
+            ),
+            Edge(
+                12,
+            ),
+            Edge(
+                13,
+            ),
+        ],
+        refusal_reasons: [
+            EdgeClosureFailed,
+        ],
+        residual_reasons: [
+            UnknownButTraced,
+        ],
+    },
+    StructuralPrimitive {
+        id: 6,
+        kind: ClosedCycle,
+        scope_id: 19,
+        actor: Some(
+            0x269ff4d056252a30cad249a4cd75cb9bcfb1f46c,
+        ),
+        participant_nodes: {
+            2,
+            5,
+            6,
+            7,
+        },
+        lanes: {
+            0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2,
+        },
+        edge_ids: {
+            11,
+            15,
+            16,
+        },
+        ordered_edges: [
+            11,
+            15,
+            16,
+        ],
+        net_deltas: {
+            2: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: 679568466516036487,
+            },
+            5: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: 0,
+            },
+            6: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: 1000000000000000,
+            },
+            7: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: -680568466516036487,
+            },
+        },
+        invariants: [
+            EdgeClosed,
+            OrderedByExecutionIndex,
+            NoMintOrBurn,
+            IntermediateLaneNeutrality,
+            OriginCertain,
+        ],
+        evidence: [
+            Edge(
+                11,
+            ),
+            Edge(
+                15,
+            ),
+            Edge(
+                16,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+]
+[src/bin/paralens.rs:103:5] &l3.scopes = ScopeTree {
+    scopes: {
+        0: FlowScope {
+            id: 0,
+            kind: WholeTransaction,
+            parent: None,
+            children: [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+            ],
+            frame_indices: {
+                8,
+                14,
+                18,
+                21,
+                25,
+                29,
+                32,
+                36,
+                40,
+                43,
+                44,
+                51,
+                54,
+                57,
+                58,
+                59,
+                60,
+            },
+            edge_ids: {},
+            log_indices: {
+                303,
+                305,
+                308,
+                311,
+                312,
+                315,
+                318,
+                319,
+                322,
+                325,
+                326,
+                329,
+                331,
+                333,
+            },
+            actor_candidates: [],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        1: FlowScope {
+            id: 1,
+            kind: FrameSubtree {
+                root: 8,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                8,
+            },
+            edge_ids: {},
+            log_indices: {
+                303,
+            },
+            actor_candidates: [
+                0x58e278a7b4a3e94a6c74f0b584452f7f46ece163,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        2: FlowScope {
+            id: 2,
+            kind: FrameSubtree {
+                root: 14,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                14,
+            },
+            edge_ids: {},
+            log_indices: {
+                305,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        3: FlowScope {
+            id: 3,
+            kind: FrameSubtree {
+                root: 18,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                18,
+            },
+            edge_ids: {},
+            log_indices: {
+                308,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        4: FlowScope {
+            id: 4,
+            kind: FrameSubtree {
+                root: 21,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                21,
+            },
+            edge_ids: {},
+            log_indices: {
+                311,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        5: FlowScope {
+            id: 5,
+            kind: FrameSubtree {
+                root: 25,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                25,
+            },
+            edge_ids: {},
+            log_indices: {
+                312,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        6: FlowScope {
+            id: 6,
+            kind: FrameSubtree {
+                root: 29,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                29,
+            },
+            edge_ids: {},
+            log_indices: {
+                315,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        7: FlowScope {
+            id: 7,
+            kind: FrameSubtree {
+                root: 32,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                32,
+            },
+            edge_ids: {},
+            log_indices: {
+                318,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        8: FlowScope {
+            id: 8,
+            kind: FrameSubtree {
+                root: 36,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                36,
+            },
+            edge_ids: {},
+            log_indices: {
+                319,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        9: FlowScope {
+            id: 9,
+            kind: FrameSubtree {
+                root: 40,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                40,
+            },
+            edge_ids: {},
+            log_indices: {
+                322,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        10: FlowScope {
+            id: 10,
+            kind: FrameSubtree {
+                root: 43,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                43,
+            },
+            edge_ids: {},
+            log_indices: {
+                325,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        11: FlowScope {
+            id: 11,
+            kind: FrameSubtree {
+                root: 44,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                44,
+            },
+            edge_ids: {},
+            log_indices: {
+                326,
+            },
+            actor_candidates: [
+                0x58e278a7b4a3e94a6c74f0b584452f7f46ece163,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        12: FlowScope {
+            id: 12,
+            kind: FrameSubtree {
+                root: 51,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                51,
+            },
+            edge_ids: {},
+            log_indices: {
+                329,
+            },
+            actor_candidates: [
+                0x58e278a7b4a3e94a6c74f0b584452f7f46ece163,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        13: FlowScope {
+            id: 13,
+            kind: FrameSubtree {
+                root: 54,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                54,
+            },
+            edge_ids: {},
+            log_indices: {
+                331,
+            },
+            actor_candidates: [
+                0x58e278a7b4a3e94a6c74f0b584452f7f46ece163,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        14: FlowScope {
+            id: 14,
+            kind: FrameSubtree {
+                root: 57,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                57,
+            },
+            edge_ids: {
+                14,
+            },
+            log_indices: {
+                333,
+            },
+            actor_candidates: [
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        15: FlowScope {
+            id: 15,
+            kind: FrameSubtree {
+                root: 58,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                58,
+            },
+            edge_ids: {},
+            log_indices: {},
+            actor_candidates: [
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+                0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        16: FlowScope {
+            id: 16,
+            kind: FrameSubtree {
+                root: 59,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                59,
+            },
+            edge_ids: {},
+            log_indices: {},
+            actor_candidates: [
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+                0x95222290dd7278aa3ddd389cc1e1d165cc4bafe5,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        17: FlowScope {
+            id: 17,
+            kind: FrameSubtree {
+                root: 60,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                60,
+            },
+            edge_ids: {},
+            log_indices: {},
+            actor_candidates: [
+                0x269ff4d056252a30cad249a4cd75cb9bcfb1f46c,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        18: FlowScope {
+            id: 18,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    1,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                8,
+                14,
+                18,
+                21,
+                25,
+                29,
+                32,
+                36,
+                40,
+                43,
+                44,
+                51,
+                54,
+                58,
+            },
+            edge_ids: {
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                12,
+                13,
+            },
+            log_indices: {
+                303,
+                305,
+                308,
+                311,
+                312,
+                315,
+                318,
+                319,
+                322,
+                325,
+                326,
+                329,
+                331,
+            },
+            actor_candidates: [
+                0x444156f2440d4cd7ab84b4d0679476c6bdc61423,
+                0x58e278a7b4a3e94a6c74f0b584452f7f46ece163,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+                0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    0,
+                ),
+                Edge(
+                    1,
+                ),
+                Edge(
+                    2,
+                ),
+                Edge(
+                    3,
+                ),
+                Edge(
+                    4,
+                ),
+                Edge(
+                    5,
+                ),
+                Edge(
+                    6,
+                ),
+                Edge(
+                    7,
+                ),
+                Edge(
+                    8,
+                ),
+                Edge(
+                    9,
+                ),
+                Edge(
+                    10,
+                ),
+                Edge(
+                    11,
+                ),
+                Edge(
+                    12,
+                ),
+                Edge(
+                    13,
+                ),
+            ],
+        },
+        19: FlowScope {
+            id: 19,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    6,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                58,
+                59,
+                60,
+            },
+            edge_ids: {
+                11,
+                15,
+                16,
+            },
+            log_indices: {},
+            actor_candidates: [
+                0x269ff4d056252a30cad249a4cd75cb9bcfb1f46c,
+                0x64dc84faa300b5f27c7ebae8d867d039337e5999,
+                0x95222290dd7278aa3ddd389cc1e1d165cc4bafe5,
+                0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    11,
+                ),
+                Edge(
+                    15,
+                ),
+                Edge(
+                    16,
+                ),
+            ],
+        },
+    },
+    root: 0,
+    edge_to_leaf: {
+        0: 18,
+        1: 18,
+        2: 18,
+        3: 18,
+        4: 18,
+        5: 18,
+        6: 18,
+        7: 18,
+        8: 18,
+        9: 18,
+        10: 18,
+        11: 19,
+        12: 18,
+        13: 18,
+        14: 14,
+        15: 19,
+        16: 19,
+    },
+}
+  - LinearFlow scope_id=14
+  - RoundTripEnvelope scope_id=18
+  - RoundTripEnvelope scope_id=18
+  - RoundTripEnvelope scope_id=18
+  - RoundTripEnvelope scope_id=18
+  - Residual scope_id=18
+  - ClosedCycle scope_id=19
+
+=== L4 Meaning ===
+motifs=15
+  motif id=5 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=6 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=7 kind=ApprovalRevoke status=Candidate scope_id=0
+  motif id=8 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=9 kind=ApprovalRevoke status=Candidate scope_id=0
+  motif id=10 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=11 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=12 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=13 kind=ApprovalRevoke status=Candidate scope_id=0
+  motif id=14 kind=IdentityUnwrap status=Proven scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=14
+  motif id=1 kind=StructuralRoundTrip status=StructurallyClosed scope_id=18
+  motif id=2 kind=StructuralRoundTrip status=StructurallyClosed scope_id=18
+  motif id=3 kind=StructuralRoundTrip status=StructurallyClosed scope_id=18
+  motif id=4 kind=StructuralRoundTrip status=StructurallyClosed scope_id=18
+edge_coverage_scopes=3
+l4_quality structural_motifs_without_registry=5 unsupported={}
+
+
+https://etherscan.io/tx/0x7d1583756920f2c8d027a7c6794f81cc4baf65adf64b4869ed578c0020787be1
+
+
+Transaction Action
+Call
+Flash Loan
+Function by
+0x269ff4d0...Bcfb1F46c
+on
+ Balancer: Vault
+Transaction Hash:
+0x7d1583756920f2c8d027a7c6794f81cc4baf65adf64b4869ed578c0020787be1 
+Status:
+Success
+Block:
+21679474
+3392887 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x269ff4d056252A30CAd249a4CD75cb9Bcfb1F46c 
+Interacted With (To):
+0xBA12222222228d8Ba445958a75a0704d566BF2C8 (Balancer: Vault) 
+ERC-20 Tokens Transferred: 3
+All Transfers
+Net Transfers
+From
+Balancer: Vault
+To
+0xA7A88F1f...A87bb7A80
+For
+20,000
+($19,995.18)
+
+USDC (USDC)
+From
+0xA7A88F1f...A87bb7A80
+To
+0x269ff4d0...Bcfb1F46c
+For
+0.013158041101297635
+($30.62)
+
+Wrapped Ethe... (WETH)
+From
+0xA7A88F1f...A87bb7A80
+To
+Balancer: Vault
+For
+20,000
+($19,995.18)
+
+USDC (USDC)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.00114186554527098 ETH
+$2.66
+Gas Price:
+8.132250415 Gwei (0.000000008132250415 ETH)
+
+paralens
+
+cargo run --bin paralens -- --chain ethereum 0x7d1583756920f2c8d027a7c6794f81cc4baf65adf64b4869ed578c0020787be1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `target/debug/paralens --chain ethereum 0x7d1583756920f2c8d027a7c6794f81cc4baf65adf64b4869ed578c0020787be1`
+=== Reconstruction (L0) ===
+tx=0x7d1583756920f2c8d027a7c6794f81cc4baf65adf64b4869ed578c0020787be1
+block_number=21679474
+outcome=Success { gas_used: 140412 }
+gas=GasAccounting { gas_used: 140412, base_fee: Some(7200584815), priority_fee_per_gas: 931665600, proposer_reward: 130817030227200, burned_base_fee: 1011048515043780 }
+
+=== L1 Evidence ===
+economic_movements=3
+non_economic_movements=0
+execution_frames=13
+attributed_logs=5
+non_value_events=2
+
+=== L2 TVFG ===
+tvfg_edges=3
+tvfg_nodes=5
+
+=== L3 Structure ===
+scopes=5
+primitives=2
+[src/bin/paralens.rs:102:5] &l3.primitives = [
+    StructuralPrimitive {
+        id: 0,
+        kind: RoundTripEnvelope,
+        scope_id: 4,
+        actor: Some(
+            0xa7a88f1f9640af5bce947bbe3cf52a3a87bb7a80,
+        ),
+        participant_nodes: {
+            3,
+            4,
+        },
+        lanes: {
+            0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846,
+        },
+        edge_ids: {
+            0,
+            2,
+        },
+        ordered_edges: [
+            0,
+            2,
+        ],
+        net_deltas: {
+            3: {
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: 0,
+            },
+            4: {
+                0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846: 0,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+            EdgeClosed,
+        ],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 1,
+        kind: LinearFlow,
+        scope_id: 4,
+        actor: Some(
+            0xa7a88f1f9640af5bce947bbe3cf52a3a87bb7a80,
+        ),
+        participant_nodes: {
+            2,
+            3,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+        },
+        edge_ids: {
+            1,
+        },
+        ordered_edges: [
+            1,
+        ],
+        net_deltas: {
+            2: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 13158041101297635,
+            },
+            3: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: -13158041101297635,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+            Edge(
+                2,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+]
+[src/bin/paralens.rs:103:5] &l3.scopes = ScopeTree {
+    scopes: {
+        0: FlowScope {
+            id: 0,
+            kind: WholeTransaction,
+            parent: None,
+            children: [
+                1,
+                2,
+                3,
+                4,
+            ],
+            frame_indices: {
+                5,
+                8,
+                10,
+            },
+            edge_ids: {},
+            log_indices: {
+                161,
+                163,
+                164,
+            },
+            actor_candidates: [],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        1: FlowScope {
+            id: 1,
+            kind: FrameSubtree {
+                root: 5,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                5,
+            },
+            edge_ids: {},
+            log_indices: {
+                161,
+            },
+            actor_candidates: [
+                0xa7a88f1f9640af5bce947bbe3cf52a3a87bb7a80,
+                0xba12222222228d8ba445958a75a0704d566bf2c8,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        2: FlowScope {
+            id: 2,
+            kind: FrameSubtree {
+                root: 8,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                8,
+            },
+            edge_ids: {},
+            log_indices: {
+                163,
+            },
+            actor_candidates: [
+                0x269ff4d056252a30cad249a4cd75cb9bcfb1f46c,
+                0xa7a88f1f9640af5bce947bbe3cf52a3a87bb7a80,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        3: FlowScope {
+            id: 3,
+            kind: FrameSubtree {
+                root: 10,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                10,
+            },
+            edge_ids: {},
+            log_indices: {
+                164,
+            },
+            actor_candidates: [
+                0xa7a88f1f9640af5bce947bbe3cf52a3a87bb7a80,
+                0xba12222222228d8ba445958a75a0704d566bf2c8,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        4: FlowScope {
+            id: 4,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    0,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                5,
+                8,
+                10,
+            },
+            edge_ids: {
+                0,
+                1,
+                2,
+            },
+            log_indices: {
+                161,
+                163,
+                164,
+            },
+            actor_candidates: [
+                0x269ff4d056252a30cad249a4cd75cb9bcfb1f46c,
+                0xa7a88f1f9640af5bce947bbe3cf52a3a87bb7a80,
+                0xba12222222228d8ba445958a75a0704d566bf2c8,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    0,
+                ),
+                Edge(
+                    1,
+                ),
+                Edge(
+                    2,
+                ),
+            ],
+        },
+    },
+    root: 0,
+    edge_to_leaf: {
+        0: 4,
+        1: 4,
+        2: 4,
+    },
+}
+  - RoundTripEnvelope scope_id=4
+  - LinearFlow scope_id=4
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=FlashLoan status=Proven scope_id=4
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=4
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+
+https://etherscan.io/tx/0x7f51d562e7736fb88c680d85cea66c5cded3d1ada67308aca58535ea23bf65c7
+
+Transaction Action
+Swap
+0.055895641733557396
+ETH
+($130.11)
+for
+2,352.210899355705222972
+CELL
+($110.82)
+on
+
+Uniswap V2
+Transaction Hash:
+0x7f51d562e7736fb88c680d85cea66c5cded3d1ada67308aca58535ea23bf65c7 
+Status:
+Success
+Block:
+25019899
+52469 Block Confirmations
+Timestamp:
+|Confirmed within 4 secs
+Sponsored:
+From:
+0x5087043Bb9490e6ea84A324A104b03C4E00DC3E6 (Bundler: 0x508...3e6) 
+Interacted With (To):
+0x0000000071727De22E5E9d8BAf0edAc6f37da032 (Entry Point 0.7.0) 
+[  0x5e275c632660e2299a37cb62b6e28c0363e7fcfd Created ] 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.055895641733557396 ETH
+$130.12
+From
+Uniswap V4: Pool Manager
+To
+0x163F3103...7EC1856E0
+Transfer
+0.055895641733557396 ETH
+$130.12
+From
+0x163F3103...7EC1856E0
+To
+Wrapped Ether
+ERC-20 Tokens Transferred: 8
+All Transfers
+Net Transfers
+From
+0x3f98bEB4...bDc84f83f
+To
+0x5e275C63...363e7fCFd
+For
+133.309471
+($133.26)
+
+Tether USD (USDT)
+From
+0x5e275C63...363e7fCFd
+To
+OKX: Dex Router 6
+For
+1.13313
+($1.13)
+
+Tether USD (USDT)
+From
+OKX: Dex Router 6
+To
+0x31C241ef...36e5Bf0DC
+For
+1.13313
+($1.13)
+
+Tether USD (USDT)
+From
+0x5e275C63...363e7fCFd
+To
+0x163F3103...7EC1856E0
+For
+132.17634
+($132.13)
+
+Tether USD (USDT)
+From
+0x163F3103...7EC1856E0
+To
+Uniswap V4: Pool Manager
+For
+132.17634
+($132.13)
+
+Tether USD (USDT)
+From
+0x163F3103...7EC1856E0
+To
+OKX: Dex Router 6
+For
+0.055895641733557396
+($130.12)
+
+Wrapped Ethe... (WETH)
+From
+OKX: Dex Router 6
+To
+Uniswap V2: CELL 2
+For
+0.055895641733557396
+($130.12)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V2: CELL 2
+To
+0x5e275C63...363e7fCFd
+For
+2,352.210899355705222972
+($110.82)
+
+Cellframe To... (CELL)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.00051762056531412 ETH
+$1.20
+Gas Price:
+0.66006698 Gwei (0.00000000066006698 ETH)
+cargo run --bin paralens -- --chain ethereum 0x7f51d562e7736fb88c680d85cea66c5cded3d1ada67308aca58535ea23bf65c7
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running `target/debug/paralens --chain ethereum 0x7f51d562e7736fb88c680d85cea66c5cded3d1ada67308aca58535ea23bf65c7`
+=== Reconstruction (L0) ===
+tx=0x7f51d562e7736fb88c680d85cea66c5cded3d1ada67308aca58535ea23bf65c7
+block_number=25019899
+outcome=Success { gas_used: 784194 }
+gas=GasAccounting { gas_used: 784194, base_fee: Some(160066980), priority_fee_per_gas: 500000000, proposer_reward: 392097000000000, burned_base_fee: 125523565314120 }
+
+=== L1 Evidence ===
+economic_movements=11
+non_economic_movements=0
+execution_frames=58
+attributed_logs=28
+non_value_events=19
+
+=== L2 TVFG ===
+tvfg_edges=11
+tvfg_nodes=10
+
+=== L3 Structure ===
+scopes=13
+primitives=6
+[src/bin/paralens.rs:102:5] &l3.primitives = [
+    StructuralPrimitive {
+        id: 0,
+        kind: LinearFlow,
+        scope_id: 7,
+        actor: Some(
+            0x163f3103de041d25464e2c8a4f8f3187ec1856e0,
+        ),
+        participant_nodes: {
+            3,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+        },
+        edge_ids: {
+            7,
+        },
+        ordered_edges: [
+            7,
+        ],
+        net_deltas: {
+            3: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 55895641733557396,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 1,
+        kind: LinearFlow,
+        scope_id: 8,
+        actor: Some(
+            0x163f3103de041d25464e2c8a4f8f3187ec1856e0,
+        ),
+        participant_nodes: {
+            3,
+            4,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+        },
+        edge_ids: {
+            8,
+        },
+        ordered_edges: [
+            8,
+        ],
+        net_deltas: {
+            3: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: -55895641733557396,
+            },
+            4: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 55895641733557396,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 2,
+        kind: LinearFlow,
+        scope_id: 9,
+        actor: Some(
+            0x28b1dc1a5e3699a428bc51d234dfab7c9cb2a183,
+        ),
+        participant_nodes: {
+            4,
+            8,
+        },
+        lanes: {
+            0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec,
+        },
+        edge_ids: {
+            9,
+        },
+        ordered_edges: [
+            9,
+        ],
+        net_deltas: {
+            4: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: -55895641733557396,
+            },
+            8: {
+                0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 55895641733557396,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 3,
+        kind: LinearFlow,
+        scope_id: 10,
+        actor: Some(
+            0x9c4cc862f51b1ba90485de3502aa058ca4331f32,
+        ),
+        participant_nodes: {
+            7,
+            8,
+        },
+        lanes: {
+            0x3aa8f9b3a5c03432b2da31ceab0876849e65de954b44e7c7b8d3e4f7e2a1fa5d,
+        },
+        edge_ids: {
+            10,
+        },
+        ordered_edges: [
+            10,
+        ],
+        net_deltas: {
+            7: {
+                0x3aa8f9b3a5c03432b2da31ceab0876849e65de954b44e7c7b8d3e4f7e2a1fa5d: 2352210899355705222972,
+            },
+            8: {
+                0x3aa8f9b3a5c03432b2da31ceab0876849e65de954b44e7c7b8d3e4f7e2a1fa5d: -2352210899355705222972,
+            },
+        },
+        invariants: [
+            OrderedByExecutionIndex,
+        ],
+        evidence: [],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 4,
+        kind: ProfitableClosedCycle,
+        scope_id: 11,
+        actor: Some(
+            0x000000000004444c5dc75cb358380d2e3de08a90,
+        ),
+        participant_nodes: {
+            2,
+            3,
+            9,
+        },
+        lanes: {
+            0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2,
+        },
+        edge_ids: {
+            0,
+            1,
+        },
+        ordered_edges: [
+            0,
+            1,
+        ],
+        net_deltas: {
+            2: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: -55895641733557396,
+            },
+            3: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: 0,
+            },
+            9: {
+                0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2: 55895641733557396,
+            },
+        },
+        invariants: [
+            EdgeClosed,
+            OrderedByExecutionIndex,
+            NoMintOrBurn,
+            IntermediateLaneNeutrality,
+            OriginCertain,
+            UniqueProfitBeneficiary,
+            SameLaneProfit,
+        ],
+        evidence: [
+            Edge(
+                0,
+            ),
+            Edge(
+                1,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+    StructuralPrimitive {
+        id: 5,
+        kind: ClosedCycle,
+        scope_id: 12,
+        actor: Some(
+            0x000000000004444c5dc75cb358380d2e3de08a90,
+        ),
+        participant_nodes: {
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+        },
+        lanes: {
+            0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421,
+        },
+        edge_ids: {
+            2,
+            3,
+            4,
+            5,
+            6,
+        },
+        ordered_edges: [
+            2,
+            3,
+            4,
+            5,
+            6,
+        ],
+        net_deltas: {
+            2: {
+                0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421: 132176340,
+            },
+            3: {
+                0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421: 0,
+            },
+            4: {
+                0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421: 0,
+            },
+            5: {
+                0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421: 1133130,
+            },
+            6: {
+                0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421: -133309471,
+            },
+            7: {
+                0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421: 1,
+            },
+        },
+        invariants: [
+            EdgeClosed,
+            OrderedByExecutionIndex,
+            NoMintOrBurn,
+            IntermediateLaneNeutrality,
+            OriginCertain,
+        ],
+        evidence: [
+            Edge(
+                2,
+            ),
+            Edge(
+                3,
+            ),
+            Edge(
+                4,
+            ),
+            Edge(
+                5,
+            ),
+            Edge(
+                6,
+            ),
+        ],
+        refusal_reasons: [],
+        residual_reasons: [],
+    },
+]
+[src/bin/paralens.rs:103:5] &l3.scopes = ScopeTree {
+    scopes: {
+        0: FlowScope {
+            id: 0,
+            kind: WholeTransaction,
+            parent: None,
+            children: [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+            ],
+            frame_indices: {
+                17,
+                24,
+                26,
+                29,
+                36,
+                42,
+                43,
+                44,
+                46,
+                52,
+            },
+            edge_ids: {},
+            log_indices: {
+                25,
+                31,
+                32,
+                34,
+                35,
+                38,
+                39,
+                40,
+                41,
+            },
+            actor_candidates: [],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        1: FlowScope {
+            id: 1,
+            kind: FrameSubtree {
+                root: 17,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                17,
+            },
+            edge_ids: {},
+            log_indices: {
+                25,
+            },
+            actor_candidates: [
+                0x3f98beb42c618d31c4f60008de15401bdc84f83f,
+                0x5e275c632660e2299a37cb62b6e28c0363e7fcfd,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        2: FlowScope {
+            id: 2,
+            kind: FrameSubtree {
+                root: 24,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                24,
+            },
+            edge_ids: {},
+            log_indices: {
+                31,
+            },
+            actor_candidates: [
+                0x28b1dc1a5e3699a428bc51d234dfab7c9cb2a183,
+                0x5e275c632660e2299a37cb62b6e28c0363e7fcfd,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        3: FlowScope {
+            id: 3,
+            kind: FrameSubtree {
+                root: 26,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                26,
+            },
+            edge_ids: {},
+            log_indices: {
+                32,
+            },
+            actor_candidates: [
+                0x28b1dc1a5e3699a428bc51d234dfab7c9cb2a183,
+                0x31c241ef4d6a191ce474a02f4c5122536e5bf0dc,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        4: FlowScope {
+            id: 4,
+            kind: FrameSubtree {
+                root: 29,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                29,
+            },
+            edge_ids: {},
+            log_indices: {
+                34,
+            },
+            actor_candidates: [
+                0x163f3103de041d25464e2c8a4f8f3187ec1856e0,
+                0x5e275c632660e2299a37cb62b6e28c0363e7fcfd,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        5: FlowScope {
+            id: 5,
+            kind: FrameSubtree {
+                root: 36,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                36,
+            },
+            edge_ids: {},
+            log_indices: {
+                35,
+            },
+            actor_candidates: [
+                0x000000000004444c5dc75cb358380d2e3de08a90,
+                0x163f3103de041d25464e2c8a4f8f3187ec1856e0,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        6: FlowScope {
+            id: 6,
+            kind: FrameSubtree {
+                root: 42,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                42,
+            },
+            edge_ids: {},
+            log_indices: {},
+            actor_candidates: [
+                0x000000000004444c5dc75cb358380d2e3de08a90,
+                0x163f3103de041d25464e2c8a4f8f3187ec1856e0,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        7: FlowScope {
+            id: 7,
+            kind: FrameSubtree {
+                root: 43,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                43,
+            },
+            edge_ids: {
+                7,
+            },
+            log_indices: {
+                38,
+            },
+            actor_candidates: [
+                0x163f3103de041d25464e2c8a4f8f3187ec1856e0,
+                0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        8: FlowScope {
+            id: 8,
+            kind: FrameSubtree {
+                root: 44,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                44,
+            },
+            edge_ids: {
+                8,
+            },
+            log_indices: {
+                39,
+            },
+            actor_candidates: [
+                0x163f3103de041d25464e2c8a4f8f3187ec1856e0,
+                0x28b1dc1a5e3699a428bc51d234dfab7c9cb2a183,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        9: FlowScope {
+            id: 9,
+            kind: FrameSubtree {
+                root: 46,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                46,
+            },
+            edge_ids: {
+                9,
+            },
+            log_indices: {
+                40,
+            },
+            actor_candidates: [
+                0x28b1dc1a5e3699a428bc51d234dfab7c9cb2a183,
+                0x9c4cc862f51b1ba90485de3502aa058ca4331f32,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        10: FlowScope {
+            id: 10,
+            kind: FrameSubtree {
+                root: 52,
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                52,
+            },
+            edge_ids: {
+                10,
+            },
+            log_indices: {
+                41,
+            },
+            actor_candidates: [
+                0x5e275c632660e2299a37cb62b6e28c0363e7fcfd,
+                0x9c4cc862f51b1ba90485de3502aa058ca4331f32,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [],
+        },
+        11: FlowScope {
+            id: 11,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    4,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                42,
+                43,
+            },
+            edge_ids: {
+                0,
+                1,
+            },
+            log_indices: {},
+            actor_candidates: [
+                0x000000000004444c5dc75cb358380d2e3de08a90,
+                0x163f3103de041d25464e2c8a4f8f3187ec1856e0,
+                0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    0,
+                ),
+                Edge(
+                    1,
+                ),
+            ],
+        },
+        12: FlowScope {
+            id: 12,
+            kind: ClosedValueSystem {
+                primitive: Some(
+                    5,
+                ),
+            },
+            parent: Some(
+                0,
+            ),
+            children: [],
+            frame_indices: {
+                17,
+                24,
+                26,
+                29,
+                36,
+            },
+            edge_ids: {
+                2,
+                3,
+                4,
+                5,
+                6,
+            },
+            log_indices: {
+                25,
+                31,
+                32,
+                34,
+                35,
+            },
+            actor_candidates: [
+                0x000000000004444c5dc75cb358380d2e3de08a90,
+                0x163f3103de041d25464e2c8a4f8f3187ec1856e0,
+                0x28b1dc1a5e3699a428bc51d234dfab7c9cb2a183,
+                0x31c241ef4d6a191ce474a02f4c5122536e5bf0dc,
+                0x3f98beb42c618d31c4f60008de15401bdc84f83f,
+                0x5e275c632660e2299a37cb62b6e28c0363e7fcfd,
+            ],
+            operator_candidates: [],
+            status: Established,
+            evidence: [
+                Edge(
+                    2,
+                ),
+                Edge(
+                    3,
+                ),
+                Edge(
+                    4,
+                ),
+                Edge(
+                    5,
+                ),
+                Edge(
+                    6,
+                ),
+            ],
+        },
+    },
+    root: 0,
+    edge_to_leaf: {
+        0: 11,
+        1: 11,
+        2: 12,
+        3: 12,
+        4: 12,
+        5: 12,
+        6: 12,
+        7: 7,
+        8: 8,
+        9: 9,
+        10: 10,
+    },
+}
+  - LinearFlow scope_id=7
+  - LinearFlow scope_id=8
+  - LinearFlow scope_id=9
+  - LinearFlow scope_id=10
+  - ProfitableClosedCycle scope_id=11
+  - ClosedCycle scope_id=12
+
+=== L4 Meaning ===
+motifs=7
+  motif id=5 kind=ApprovalRevoke status=Candidate scope_id=0
+  motif id=6 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=7
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=8
+  motif id=2 kind=LinearTransfer status=StructurallyClosed scope_id=9
+  motif id=3 kind=LinearTransfer status=StructurallyClosed scope_id=10
+  motif id=4 kind=CyclicArbitrage status=StructurallyClosed scope_id=11
+edge_coverage_scopes=6
+l4_quality structural_motifs_without_registry=5 unsupported={}
+
+
