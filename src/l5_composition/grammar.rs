@@ -604,14 +604,15 @@ pub(crate) fn rule_liquidity_provision_with_transfers(ctx: &GrammarCtx<'_>) -> O
         .into_iter()
         .next()?;
     let liquidity_add_actor = liquidity_adds.actor;
+    // The mint is the deliberate action; same-actor token transfers are the
+    // funding legs. Any other value motifs (e.g. a ratio-adjustment swap) are
+    // instrumental and become secondary. Mirrors `rule_liquidity_removal_with_transfers`:
+    // a liquidity add alone is sufficient to classify as provision.
     let transfers: Vec<_> = ctx
         .motifs_of_kind(MotifKind::LinearTransfer)
         .into_iter()
         .filter(|m| m.actor == liquidity_add_actor)
         .collect();
-    if transfers.is_empty() {
-        return None;
-    }
     let mut primary = vec![liquidity_adds];
     primary.extend(transfers);
     let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
