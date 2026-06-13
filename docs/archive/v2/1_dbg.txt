@@ -1,0 +1,1178 @@
+cargo run --bin paralens -- --chain ethereum 0x897984b608f8e1cb109fed990ef0408d37d623c129c837eecdf83e3d83c8879b
+   Compiling paralens v0.1.0 (/Users/hpms/paralens/paralens)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.96s
+     Running `target/debug/paralens --chain ethereum 0x897984b608f8e1cb109fed990ef0408d37d623c129c837eecdf83e3d83c8879b`
+══════════════════════════════════════════════════════════════════════════════
+ PARALENS — transaction report
+══════════════════════════════════════════════════════════════════════════════
+
+  Transaction  0x897984b608f8e1cb109fed990ef0408d37d623c129c837eecdf83e3d83c8879b
+  Chain        ethereum (chain_id=1)
+  Trace source Chainnodes
+  Data quality canonical
+
+──────────────────────────────────────────────────────────────────────────────
+ L3 Classification gates
+──────────────────────────────────────────────────────────────────────────────
+  status              partial
+  tx_signer           0xae2fc4..1fae13
+  economic_initiator  0xae2fc4..1fae13  (Candidate)
+  operator            none
+  gas_payer           0xae2fc4..1fae13
+  intents
+    Unknown status=unknown confidence=Unknown evidence=0 unknown=[no_specific_intent_evidence, protocol_classifier_missing]
+  unknown_reasons     [no_specific_intent_evidence, event_only_ledger_no_state_diff, protocol_classifier_missing]
+
+──────────────────────────────────────────────────────────────────────────────
+ Execution
+──────────────────────────────────────────────────────────────────────────────
+  Status       success
+  Gas used     1311362
+  Gas accounting
+    gas_used × priority_fee_per_gas → proposer_reward  0
+    gas_used × base_fee (if any)    → burned_base_fee 292573530302820
+    total_cost (payer)                292573530302820
+    base_fee_per_gas                  223106610
+    priority_fee_per_gas              0
+
+──────────────────────────────────────────────────────────────────────────────
+ Attribution (171 frames, 45 receipt logs, 1 native/value legs)
+──────────────────────────────────────────────────────────────────────────────
+   idx depth call          child           from             to                    value   gas_used
+     0     1 TOPLEVEL          0 0xae2fc4..1fae13 0x1f2f10..6df387                      147    1311362
+     1     2 CALL              0 0x1f2f10..6df387 0xe0554a..32939f                        0      53344
+     2     3 CALL              0 0xe0554a..32939f 0xa0b869..06eb48                        0      11052
+     3     4 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0      10263
+     4     3 STATICCALL        1 0xe0554a..32939f 0xc02aaa..756cc2                        0        534
+     5     3 CALL              2 0xe0554a..32939f 0x1f2f10..6df387                        0       9274
+     6     4 CALL              0 0x1f2f10..6df387 0xc02aaa..756cc2                        0       8862
+     7     3 STATICCALL        3 0xe0554a..32939f 0xc02aaa..756cc2                        0        534
+     8     2 CALL              1 0x1f2f10..6df387 0xa0b869..06eb48                        0       8252
+     9     3 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0       7463
+    10     2 CALL              2 0x1f2f10..6df387 0xc29211..08e1e7                        0      61223
+    11     3 STATICCALL        0 0xc29211..08e1e7 0x000000..000004                        0         24
+    12     3 STATICCALL        1 0xc29211..08e1e7 0x000000..000004                        0         24
+    13     3 STATICCALL        2 0xc29211..08e1e7 0x000000..000004                        0         24
+    14     3 STATICCALL        3 0xc29211..08e1e7 0x000000..000004                        0         24
+    15     3 STATICCALL        4 0xc29211..08e1e7 0x000000..000004                        0         24
+    16     3 STATICCALL        5 0xc29211..08e1e7 0x000000..000004                        0         24
+    17     3 STATICCALL        6 0xc29211..08e1e7 0x000000..000004                        0         24
+    18     3 STATICCALL        7 0xc29211..08e1e7 0x000000..000004                        0         24
+    19     3 STATICCALL        8 0xc29211..08e1e7 0xa0b869..06eb48                        0       1339
+    20     4 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0        553
+    21     3 STATICCALL        9 0xc29211..08e1e7 0x000000..000004                        0         24
+    22     3 STATICCALL       10 0xc29211..08e1e7 0x000000..000004                        0         24
+    23     3 STATICCALL       11 0xc29211..08e1e7 0x000000..000004                        0         24
+    24     3 STATICCALL       12 0xc29211..08e1e7 0x000000..000004                        0         24
+    25     3 STATICCALL       13 0xc29211..08e1e7 0x000000..000004                        0         24
+    26     3 STATICCALL       14 0xc29211..08e1e7 0x000000..000004                        0         24
+    27     3 STATICCALL       15 0xc29211..08e1e7 0x000000..000004                        0         21
+    28     3 STATICCALL       16 0xc29211..08e1e7 0x000000..000004                        0         21
+    29     3 STATICCALL       17 0xc29211..08e1e7 0x000000..000004                        0         24
+    30     3 STATICCALL       18 0xc29211..08e1e7 0x000000..000004                        0         21
+    31     3 STATICCALL       19 0xc29211..08e1e7 0x000000..000004                        0         21
+    32     3 STATICCALL       20 0xc29211..08e1e7 0x000000..000004                        0         21
+    33     3 STATICCALL       21 0xc29211..08e1e7 0x000000..000004                        0         21
+    34     3 CALL             22 0xc29211..08e1e7 0xc13919..18ac1c                        0      10004
+    35     4 DELEGATECALL      0 0xc13919..18ac1c 0x9d6d77..e79589                        0       9406
+    36     2 CALL              3 0x1f2f10..6df387 0xc13919..18ac1c                        0      23159
+    37     3 DELEGATECALL      0 0xc13919..18ac1c 0x9d6d77..e79589                        0      22561
+    38     2 CALL              4 0x1f2f10..6df387 0x87870b..4fa4e2                        0     203123
+    39     3 DELEGATECALL      0 0x87870b..4fa4e2 0x8147b9..f119bd                        0     202585
+    40     4 STATICCALL        0 0x87870b..4fa4e2 0x2f39d2..d94e9e                        0        402
+    41     4 STATICCALL        1 0x87870b..4fa4e2 0x2f39d2..d94e9e                        0        382
+    42     4 DELEGATECALL      2 0x87870b..4fa4e2 0x8dc095..bb8104                        0     198812
+    43     5 STATICCALL        0 0x87870b..4fa4e2 0xea85a0..06252c                        0        979
+    44     6 DELEGATECALL      0 0xea85a0..06252c 0xb27c52..6ae330                        0        373
+    45     5 STATICCALL        1 0x87870b..4fa4e2 0xea51d7..be0ffe                        0        922
+    46     6 DELEGATECALL      0 0xea51d7..be0ffe 0xb27c52..6ae330                        0        373
+    47     5 STATICCALL        2 0x87870b..4fa4e2 0x54586b..0ca0c2                        0       3173
+    48     6 STATICCALL        0 0x54586b..0ca0c2 0x542438..45215e                        0       2151
+    49     7 STATICCALL        0 0x542438..45215e 0x7c7fdf..20e3f8                        0       1155
+    50     5 STATICCALL        3 0x87870b..4fa4e2 0x4d5f47..c514e8                        0       1185
+    51     6 DELEGATECALL      0 0x4d5f47..c514e8 0xadc45d..b97ada                        0        665
+    52     5 STATICCALL        4 0x87870b..4fa4e2 0x54586b..0ca0c2                        0       4617
+    53     6 STATICCALL        0 0x54586b..0ca0c2 0x3f73f0..32095b                        0       3595
+    54     7 STATICCALL        0 0x3f73f0..32095b 0xea674b..5b496b                        0       2897
+    55     8 STATICCALL        0 0xea674b..5b496b 0xe13faf..88eff7                        0       1901
+    56     5 STATICCALL        5 0x87870b..4fa4e2 0x98c23e..e16f5c                        0       1185
+    57     6 DELEGATECALL      0 0x98c23e..e16f5c 0xadc45d..b97ada                        0        665
+    58     5 STATICCALL        6 0x87870b..4fa4e2 0x54586b..0ca0c2                        0       3814
+    59     6 STATICCALL        0 0x54586b..0ca0c2 0x36964c..3549ee                        0       2792
+    60     7 STATICCALL        0 0x36964c..3549ee 0x8f1df6..918fb1                        0       2094
+    61     8 STATICCALL        0 0x8f1df6..918fb1 0x39e317..60e884                        0       1098
+    62     5 STATICCALL        7 0x87870b..4fa4e2 0x57b67e..664546                        0       1185
+    63     6 DELEGATECALL      0 0x57b67e..664546 0xb27c52..6ae330                        0        665
+    64     5 STATICCALL        8 0x87870b..4fa4e2 0x54586b..0ca0c2                        0       1224
+    65     6 STATICCALL        0 0x54586b..0ca0c2 0x880250..93d6c0                        0        202
+    66     5 STATICCALL        9 0x87870b..4fa4e2 0xea85a0..06252c                        0       1274
+    67     6 DELEGATECALL      0 0xea85a0..06252c 0xb27c52..6ae330                        0        665
+    68     5 STATICCALL       10 0x87870b..4fa4e2 0x54586b..0ca0c2                        0       1345
+    69     6 STATICCALL        0 0x54586b..0ca0c2 0x8adb51..1931da                        0        323
+    70     5 STATICCALL       11 0x87870b..4fa4e2 0xe35e6a..36b98d                        0       1268
+    71     6 DELEGATECALL      0 0xe35e6a..36b98d 0xb27c52..6ae330                        0        665
+    72     5 STATICCALL       12 0x87870b..4fa4e2 0x4d5f47..c514e8                        0       1185
+    73     6 DELEGATECALL      0 0x4d5f47..c514e8 0xadc45d..b97ada                        0        665
+    74     5 STATICCALL       13 0x87870b..4fa4e2 0xea85a0..06252c                        0       1274
+    75     6 DELEGATECALL      0 0xea85a0..06252c 0xb27c52..6ae330                        0        665
+    76     5 STATICCALL       14 0x87870b..4fa4e2 0x54586b..0ca0c2                        0       3173
+    77     6 STATICCALL        0 0x54586b..0ca0c2 0x542438..45215e                        0       2151
+    78     7 STATICCALL        0 0x542438..45215e 0x7c7fdf..20e3f8                        0       1155
+    79     5 STATICCALL       15 0x87870b..4fa4e2 0x54586b..0ca0c2                        0       1224
+    80     6 STATICCALL        0 0x54586b..0ca0c2 0x880250..93d6c0                        0        202
+    81     5 CALL             16 0x87870b..4fa4e2 0xea85a0..06252c                        0      15795
+    82     6 DELEGATECALL      0 0xea85a0..06252c 0xb27c52..6ae330                        0      15174
+    83     7 CALL              0 0xea85a0..06252c 0x8164cc..80bfcb                        0       1201
+    84     8 DELEGATECALL      0 0x8164cc..80bfcb 0xe7b67f..4cd2b2                        0        675
+    85     5 STATICCALL       17 0x87870b..4fa4e2 0x9ec6f0..e3fdfb                        0       3705
+    86     5 STATICCALL       18 0x87870b..4fa4e2 0x9ec6f0..e3fdfb                        0       3705
+    87     5 CALL             19 0x87870b..4fa4e2 0x4d5f47..c514e8                        0      22285
+    88     6 DELEGATECALL      0 0x4d5f47..c514e8 0xadc45d..b97ada                        0      21712
+    89     7 CALL              0 0x4d5f47..c514e8 0x8164cc..80bfcb                        0       1201
+    90     8 DELEGATECALL      0 0x8164cc..80bfcb 0xe7b67f..4cd2b2                        0        675
+    91     7 CALL              1 0x4d5f47..c514e8 0xc02aaa..756cc2                        0       6062
+    92     5 STATICCALL       20 0x87870b..4fa4e2 0x4d5f47..c514e8                        0       1185
+    93     6 DELEGATECALL      0 0x4d5f47..c514e8 0xadc45d..b97ada                        0        665
+    94     5 STATICCALL       21 0x87870b..4fa4e2 0x4d5f47..c514e8                        0        872
+    95     6 DELEGATECALL      0 0x4d5f47..c514e8 0xadc45d..b97ada                        0        323
+    96     5 CALL             22 0x87870b..4fa4e2 0x4d5f47..c514e8                        0      19864
+    97     6 DELEGATECALL      0 0x4d5f47..c514e8 0xadc45d..b97ada                        0      19326
+    98     7 CALL              0 0x4d5f47..c514e8 0x8164cc..80bfcb                        0       1201
+    99     8 DELEGATECALL      0 0x8164cc..80bfcb 0xe7b67f..4cd2b2                        0        675
+   100     7 CALL              1 0x4d5f47..c514e8 0x8164cc..80bfcb                        0       1201
+   101     8 DELEGATECALL      0 0x8164cc..80bfcb 0xe7b67f..4cd2b2                        0        675
+   102     5 CALL             23 0x87870b..4fa4e2 0xc13919..18ac1c                        0       9856
+   103     6 DELEGATECALL      0 0xc13919..18ac1c 0x9d6d77..e79589                        0       9252
+   104     2 CALL              5 0x1f2f10..6df387 0xe0554a..32939f                        0     121061
+   105     3 CALL              0 0xe0554a..32939f 0xc02aaa..756cc2                        0       3262
+   106     3 STATICCALL        1 0xe0554a..32939f 0xa0b869..06eb48                        0       1339
+   107     4 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0        553
+   108     3 CALL              2 0xe0554a..32939f 0x1f2f10..6df387                        0      93621
+   109     4 CALL              0 0x1f2f10..6df387 0x47541d..6de860                        0      92993
+   110     5 CALL              0 0x47541d..6de860 0xa0b869..06eb48                        0       8252
+   111     6 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0       7463
+   112     5 STATICCALL        1 0x47541d..6de860 0xe5097d..f9e9cb                        0        863
+   113     5 CALL              2 0x47541d..6de860 0x1f2f10..6df387                        0      49772
+   114     6 CALL              0 0x1f2f10..6df387 0x3ab72a..de0f64                        0      49178
+   115     7 CALL              0 0x3ab72a..de0f64 0xe5097d..f9e9cb                        0       9648
+   116     7 STATICCALL        1 0x3ab72a..de0f64 0xc02aaa..756cc2                        0        534
+   117     7 CALL              2 0x3ab72a..de0f64 0x1f2f10..6df387                        0       6474
+   118     8 CALL              0 0x1f2f10..6df387 0xc02aaa..756cc2                        0       6062
+   119     7 STATICCALL        3 0x3ab72a..de0f64 0xc02aaa..756cc2                        0        534
+   120     5 STATICCALL        3 0x47541d..6de860 0xe5097d..f9e9cb                        0        863
+   121     3 STATICCALL        3 0xe0554a..32939f 0xa0b869..06eb48                        0       1339
+   122     4 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0        553
+   123     2 CALL              6 0x1f2f10..6df387 0xe0554a..32939f                        0     116312
+   124     3 CALL              0 0xe0554a..32939f 0xc02aaa..756cc2                        0       3262
+   125     3 STATICCALL        1 0xe0554a..32939f 0xa0b869..06eb48                        0       1339
+   126     4 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0        553
+   127     3 CALL              2 0xe0554a..32939f 0x1f2f10..6df387                        0      91672
+   128     4 CALL              0 0x1f2f10..6df387 0x8a694e..583918                        0      91044
+   129     5 CALL              0 0x8a694e..583918 0xa0b869..06eb48                        0       8252
+   130     6 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0       7463
+   131     5 STATICCALL        1 0x8a694e..583918 0x08a1c3..742539                        0        952
+   132     5 CALL              2 0x8a694e..583918 0x1f2f10..6df387                        0      49482
+   133     6 CALL              0 0x1f2f10..6df387 0x9d8749..ed3418                        0      48887
+   134     7 CALL              0 0x9d8749..ed3418 0x08a1c3..742539                        0       9446
+   135     7 STATICCALL        1 0x9d8749..ed3418 0xc02aaa..756cc2                        0        534
+   136     7 CALL              2 0x9d8749..ed3418 0x1f2f10..6df387                        0       6474
+   137     8 CALL              0 0x1f2f10..6df387 0xc02aaa..756cc2                        0       6062
+   138     7 STATICCALL        3 0x9d8749..ed3418 0xc02aaa..756cc2                        0        534
+   139     5 STATICCALL        3 0x8a694e..583918 0x08a1c3..742539                        0        952
+   140     3 STATICCALL        3 0xe0554a..32939f 0xa0b869..06eb48                        0       1339
+   141     4 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0        553
+   142     2 CALL              7 0x1f2f10..6df387 0xe0554a..32939f                        0     119451
+   143     3 CALL              0 0xe0554a..32939f 0xc02aaa..756cc2                        0       3262
+   144     3 STATICCALL        1 0xe0554a..32939f 0xa0b869..06eb48                        0       1339
+   145     4 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0        553
+   146     3 CALL              2 0xe0554a..32939f 0x1f2f10..6df387                        0      94811
+   147     4 CALL              0 0x1f2f10..6df387 0x858da2..8c5fb2                        0      94183
+   148     5 CALL              0 0x858da2..8c5fb2 0xa0b869..06eb48                        0       8252
+   149     6 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0       7463
+   150     5 STATICCALL        1 0x858da2..8c5fb2 0x79bbf4..b0e07c                        0        596
+   151     5 CALL              2 0x858da2..8c5fb2 0x1f2f10..6df387                        0      49273
+   152     6 CALL              0 0x1f2f10..6df387 0xacd093..9c9770                        0      48563
+   153     7 CALL              0 0xacd093..9c9770 0x79bbf4..b0e07c                        0       8754
+   154     7 STATICCALL        1 0xacd093..9c9770 0xc02aaa..756cc2                        0        534
+   155     7 CALL              2 0xacd093..9c9770 0x1f2f10..6df387                        0       6474
+   156     8 CALL              0 0x1f2f10..6df387 0xc02aaa..756cc2                        0       6062
+   157     7 STATICCALL        3 0xacd093..9c9770 0xc02aaa..756cc2                        0        534
+   158     5 STATICCALL        3 0x858da2..8c5fb2 0x79bbf4..b0e07c                        0        596
+   159     3 STATICCALL        3 0xe0554a..32939f 0xa0b869..06eb48                        0       1339
+   160     4 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0        553
+   161     2 CALL              8 0x1f2f10..6df387 0xacdb27..fc6d07                        0      89839
+   162     3 CALL              0 0xacdb27..fc6d07 0x13ffc1..e48832                        0       9618
+   163     4 STATICCALL        0 0x13ffc1..e48832 0x556b93..2cd59e                        0       1440
+   164     3 CALL              1 0xacdb27..fc6d07 0x13ffc1..e48832                        0        628
+   165     3 CALL              2 0xacdb27..fc6d07 0xdac17f..831ec7                        0      10501
+   166     3 STATICCALL        3 0xacdb27..fc6d07 0xc02aaa..756cc2                        0        534
+   167     3 CALL              4 0xacdb27..fc6d07 0x1f2f10..6df387                        0       6589
+   168     4 CALL              0 0x1f2f10..6df387 0xc02aaa..756cc2                        0       6062
+   169     3 STATICCALL        5 0xacdb27..fc6d07 0xc02aaa..756cc2                        0        534
+   170     2 STATICCALL        9 0x1f2f10..6df387 0xc02aaa..756cc2                        0        534
+
+  Native / call-value legs (attributed):
+    frame=0  0xae2fc4..1fae13 → 0x1f2f10..6df387  amount=147  CallValue
+
+──────────────────────────────────────────────────────────────────────────────
+ Receipt logs (showing first 12 of 45)
+──────────────────────────────────────────────────────────────────────────────
+  log_index=51  frame=3  contract=0xa0b869..06eb48  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=52  frame=6  contract=0xc02aaa..756cc2  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=53  frame=1  contract=0xe0554a..32939f  topic0=0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+  log_index=54  frame=9  contract=0xa0b869..06eb48  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=55  frame=35  contract=0xc13919..18ac1c  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=56  frame=10  contract=0xc29211..08e1e7  topic0=0x8b3e96f2b889fa771c53c981b40daf005f63f637f1869f707052d15a3dd97140
+  log_index=57  frame=37  contract=0xc13919..18ac1c  topic0=0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+  log_index=58  frame=82  contract=0xea85a0..06252c  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=59  frame=82  contract=0xea85a0..06252c  topic0=0x4cf25bc1d991c17529c25213d3cc0cda295eeaad5f13f361969b12ea48015f90
+  log_index=60  frame=42  contract=0x87870b..4fa4e2  topic0=0x804c9b842b2748a22bb64b345453a3de7ca54a6ca45ce00d415894979e22897a
+  log_index=61  frame=42  contract=0x87870b..4fa4e2  topic0=0x804c9b842b2748a22bb64b345453a3de7ca54a6ca45ce00d415894979e22897a
+  log_index=62  frame=88  contract=0x4d5f47..c514e8  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  … 33 more logs
+
+──────────────────────────────────────────────────────────────────────────────
+ Movements (canonical L1 ledger, n=25)
+──────────────────────────────────────────────────────────────────────────────
+  id=14121441143258524270  ex=0  frame=Some(0)  0xae2fc4..1fae13 → 0x1f2f10..6df387  ETH  amount=147  Trace / TxValue
+  id=14478275878326670303  ex=1  frame=Some(3)  0xe0554a..32939f → 0x1f2f10..6df387  ERC20(0xa0b869..06eb48)  amount=121047884  Log / Erc20TransferLog
+  id=10697798349693051153  ex=2  frame=Some(6)  0x1f2f10..6df387 → 0xe0554a..32939f  ERC20(0xc02aaa..756cc2)  amount=52286304796278784  Log / Erc20TransferLog
+  id=8511157027737900002  ex=3  frame=Some(9)  0x1f2f10..6df387 → 0xc29211..08e1e7  ERC20(0xa0b869..06eb48)  amount=121047882  Log / Erc20TransferLog
+  id=7582262352946370445  ex=4  frame=Some(35)  0xc29211..08e1e7 → 0x1f2f10..6df387  ERC20(0xc13919..18ac1c)  amount=120977739760165038131  Log / Erc20TransferLog
+  id=14379697230566815130  ex=5  frame=Some(82)  0xd354da..e66230 → 0x000000..000000  ERC20(0xea85a0..06252c)  amount=120959892113649320485  Log / Erc20TransferLog
+  id=12408018627276625055  ex=6  frame=Some(88)  0xd354da..e66230 → 0x000000..000000  ERC20(0x4d5f47..c514e8)  amount=54672814029820093  Log / Erc20TransferLog
+  id=3395160005698496968  ex=7  frame=Some(91)  0x4d5f47..c514e8 → 0x1f2f10..6df387  ERC20(0xc02aaa..756cc2)  amount=54675132121584233  Log / Erc20TransferLog
+  id=13550508182454036339  ex=8  frame=Some(97)  0x000000..000000 → 0x464c71..d6e18c  ERC20(0x4d5f47..c514e8)  amount=695938103817058  Log / Erc20TransferLog
+  id=7768528586698511034  ex=9  frame=Some(97)  0xd354da..e66230 → 0x464c71..d6e18c  ERC20(0x4d5f47..c514e8)  amount=261603502974087  Log / Erc20TransferLog
+  id=4436507732473088580  ex=10  frame=Some(103)  0x1f2f10..6df387 → 0xec4ef6..76ccc8  ERC20(0xc13919..18ac1c)  amount=120962980297216751956  Log / Erc20TransferLog
+  id=17134956932237429888  ex=11  frame=Some(105)  0xe0554a..32939f → 0x1f2f10..6df387  ERC20(0xc02aaa..756cc2)  amount=9310569924395009  Log / Erc20TransferLog
+  id=8357101271483579676  ex=12  frame=Some(111)  0x47541d..6de860 → 0xe0554a..32939f  ERC20(0xa0b869..06eb48)  amount=21559020  Log / Erc20TransferLog
+  id=3275547208523699324  ex=13  frame=Some(115)  0x3ab72a..de0f64 → 0x47541d..6de860  ERC20(0xe5097d..f9e9cb)  amount=37627837946613279410321  Log / Erc20TransferLog
+  id=8788045423590150430  ex=14  frame=Some(118)  0x1f2f10..6df387 → 0x3ab72a..de0f64  ERC20(0xc02aaa..756cc2)  amount=9270298532674042  Log / Erc20TransferLog
+  id=17867297772111140434  ex=15  frame=Some(124)  0xe0554a..32939f → 0x1f2f10..6df387  ERC20(0xc02aaa..756cc2)  amount=5189111975510017  Log / Erc20TransferLog
+  id=17816418222687615616  ex=16  frame=Some(130)  0x8a694e..583918 → 0xe0554a..32939f  ERC20(0xa0b869..06eb48)  amount=12015641  Log / Erc20TransferLog
+  id=3619801841263993098  ex=17  frame=Some(134)  0x9d8749..ed3418 → 0x8a694e..583918  ERC20(0x08a1c3..742539)  amount=794693704  Log / Erc20TransferLog
+  id=8547432629602157228  ex=18  frame=Some(137)  0x1f2f10..6df387 → 0x9d8749..ed3418  ERC20(0xc02aaa..756cc2)  amount=5147804412807686  Log / Erc20TransferLog
+  id=14655667345240930405  ex=19  frame=Some(143)  0xe0554a..32939f → 0x1f2f10..6df387  ERC20(0xc02aaa..756cc2)  amount=10161559812702209  Log / Erc20TransferLog
+  id=10009661308616074942  ex=20  frame=Some(149)  0x858da2..8c5fb2 → 0xe0554a..32939f  ERC20(0xa0b869..06eb48)  amount=23529650  Log / Erc20TransferLog
+  id=13639947399677163413  ex=21  frame=Some(153)  0xacd093..9c9770 → 0x858da2..8c5fb2  ERC20(0x79bbf4..b0e07c)  amount=26659866549330127801  Log / Erc20TransferLog
+  id=5158981408995366282  ex=22  frame=Some(156)  0x1f2f10..6df387 → 0xacd093..9c9770  ERC20(0xc02aaa..756cc2)  amount=10123325000254498  Log / Erc20TransferLog
+  id=2721146270599163469  ex=23  frame=Some(165)  0xacdb27..fc6d07 → 0x1f2f10..6df387  ERC20(0xdac17f..831ec7)  amount=1550312692  Log / Erc20TransferLog
+  id=1206192973908119260  ex=24  frame=Some(168)  0x1f2f10..6df387 → 0xacdb27..fc6d07  ERC20(0xc02aaa..756cc2)  amount=673236152878261990  Log / Erc20TransferLog
+
+──────────────────────────────────────────────────────────────────────────────
+ Transfers + L2 enrichment (n_transfers=25, n_enriched=25)
+──────────────────────────────────────────────────────────────────────────────
+  transfer_id=14121441143258524270  ex_idx=0  frame=Some(0)  log_idx=None
+    movement_source=Trace  origin_uncertain=false  host_trace_depth=0
+    ledger  0xae2fc4..1fae13 → 0x1f2f10..6df387  ETH  147
+    L2      call_type=TopLevel  caller=0xae2fc4..1fae13  storage_owner (proxy/delegate seat)=0x1f2f10..6df387
+    raw_endpoints  0xae2fc4..1fae13 → 0x1f2f10..6df387
+    sighash=0x2b66e055  event_topic0=—  chain_spec_tags=[—]
+    transfer_ref=0  cosmetic_hints: —
+
+  transfer_id=14478275878326670303  ex_idx=1  frame=Some(3)  log_idx=Some(51)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=3
+    ledger  0xe0554a..32939f → 0x1f2f10..6df387  ERC20(0xa0b869..06eb48)  121047884
+    L2      call_type=DelegateCall  caller=0xa0b869..06eb48  storage_owner (proxy/delegate seat)=0xa0b869..06eb48
+    raw_endpoints  0xe0554a..32939f → 0x1f2f10..6df387
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=1  cosmetic_hints: —
+
+  transfer_id=10697798349693051153  ex_idx=2  frame=Some(6)  log_idx=Some(52)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=3
+    ledger  0x1f2f10..6df387 → 0xe0554a..32939f  ERC20(0xc02aaa..756cc2)  52286304796278784
+    L2      call_type=Call  caller=0x1f2f10..6df387  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x1f2f10..6df387 → 0xe0554a..32939f
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=2  cosmetic_hints: —
+
+  transfer_id=8511157027737900002  ex_idx=3  frame=Some(9)  log_idx=Some(54)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=2
+    ledger  0x1f2f10..6df387 → 0xc29211..08e1e7  ERC20(0xa0b869..06eb48)  121047882
+    L2      call_type=DelegateCall  caller=0xa0b869..06eb48  storage_owner (proxy/delegate seat)=0xa0b869..06eb48
+    raw_endpoints  0x1f2f10..6df387 → 0xc29211..08e1e7
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=3  cosmetic_hints: —
+
+  transfer_id=7582262352946370445  ex_idx=4  frame=Some(35)  log_idx=Some(55)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=3
+    ledger  0xc29211..08e1e7 → 0x1f2f10..6df387  ERC20(0xc13919..18ac1c)  120977739760165038131
+    L2      call_type=DelegateCall  caller=0xc13919..18ac1c  storage_owner (proxy/delegate seat)=0xc13919..18ac1c
+    raw_endpoints  0xc29211..08e1e7 → 0x1f2f10..6df387
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=4  cosmetic_hints: —
+
+  transfer_id=14379697230566815130  ex_idx=5  frame=Some(82)  log_idx=Some(58)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0xd354da..e66230 → 0x000000..000000  ERC20(0xea85a0..06252c)  120959892113649320485
+    L2      call_type=DelegateCall  caller=0xea85a0..06252c  storage_owner (proxy/delegate seat)=0xea85a0..06252c
+    raw_endpoints  0xd354da..e66230 → 0x000000..000000
+    sighash=0xf5298aca  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=5  cosmetic_hints: —
+
+  transfer_id=12408018627276625055  ex_idx=6  frame=Some(88)  log_idx=Some(62)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0xd354da..e66230 → 0x000000..000000  ERC20(0x4d5f47..c514e8)  54672814029820093
+    L2      call_type=DelegateCall  caller=0x4d5f47..c514e8  storage_owner (proxy/delegate seat)=0x4d5f47..c514e8
+    raw_endpoints  0xd354da..e66230 → 0x000000..000000
+    sighash=0xb18d6afd  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=6  cosmetic_hints: —
+
+  transfer_id=3395160005698496968  ex_idx=7  frame=Some(91)  log_idx=Some(64)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=6
+    ledger  0x4d5f47..c514e8 → 0x1f2f10..6df387  ERC20(0xc02aaa..756cc2)  54675132121584233
+    L2      call_type=Call  caller=0x4d5f47..c514e8  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x4d5f47..c514e8 → 0x1f2f10..6df387
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=7  cosmetic_hints: —
+
+  transfer_id=13550508182454036339  ex_idx=8  frame=Some(97)  log_idx=Some(65)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0x000000..000000 → 0x464c71..d6e18c  ERC20(0x4d5f47..c514e8)  695938103817058
+    L2      call_type=DelegateCall  caller=0x4d5f47..c514e8  storage_owner (proxy/delegate seat)=0x4d5f47..c514e8
+    raw_endpoints  0x000000..000000 → 0x464c71..d6e18c
+    sighash=0x353b7b9a  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=8  cosmetic_hints: —
+
+  transfer_id=7768528586698511034  ex_idx=9  frame=Some(97)  log_idx=Some(67)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0xd354da..e66230 → 0x464c71..d6e18c  ERC20(0x4d5f47..c514e8)  261603502974087
+    L2      call_type=DelegateCall  caller=0x4d5f47..c514e8  storage_owner (proxy/delegate seat)=0x4d5f47..c514e8
+    raw_endpoints  0xd354da..e66230 → 0x464c71..d6e18c
+    sighash=0x353b7b9a  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=9  cosmetic_hints: —
+
+  transfer_id=4436507732473088580  ex_idx=10  frame=Some(103)  log_idx=Some(70)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0x1f2f10..6df387 → 0xec4ef6..76ccc8  ERC20(0xc13919..18ac1c)  120962980297216751956
+    L2      call_type=DelegateCall  caller=0xc13919..18ac1c  storage_owner (proxy/delegate seat)=0xc13919..18ac1c
+    raw_endpoints  0x1f2f10..6df387 → 0xec4ef6..76ccc8
+    sighash=0x23b872dd  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=10  cosmetic_hints: —
+
+  transfer_id=17134956932237429888  ex_idx=11  frame=Some(105)  log_idx=Some(72)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=2
+    ledger  0xe0554a..32939f → 0x1f2f10..6df387  ERC20(0xc02aaa..756cc2)  9310569924395009
+    L2      call_type=Call  caller=0xe0554a..32939f  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0xe0554a..32939f → 0x1f2f10..6df387
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=11  cosmetic_hints: —
+
+  transfer_id=8357101271483579676  ex_idx=12  frame=Some(111)  log_idx=Some(73)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0x47541d..6de860 → 0xe0554a..32939f  ERC20(0xa0b869..06eb48)  21559020
+    L2      call_type=DelegateCall  caller=0xa0b869..06eb48  storage_owner (proxy/delegate seat)=0xa0b869..06eb48
+    raw_endpoints  0x47541d..6de860 → 0xe0554a..32939f
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=12  cosmetic_hints: —
+
+  transfer_id=3275547208523699324  ex_idx=13  frame=Some(115)  log_idx=Some(74)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=6
+    ledger  0x3ab72a..de0f64 → 0x47541d..6de860  ERC20(0xe5097d..f9e9cb)  37627837946613279410321
+    L2      call_type=Call  caller=0x3ab72a..de0f64  storage_owner (proxy/delegate seat)=0xe5097d..f9e9cb
+    raw_endpoints  0x3ab72a..de0f64 → 0x47541d..6de860
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=13  cosmetic_hints: —
+
+  transfer_id=8788045423590150430  ex_idx=14  frame=Some(118)  log_idx=Some(75)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=7
+    ledger  0x1f2f10..6df387 → 0x3ab72a..de0f64  ERC20(0xc02aaa..756cc2)  9270298532674042
+    L2      call_type=Call  caller=0x1f2f10..6df387  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x1f2f10..6df387 → 0x3ab72a..de0f64
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=14  cosmetic_hints: —
+
+  transfer_id=17867297772111140434  ex_idx=15  frame=Some(124)  log_idx=Some(79)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=2
+    ledger  0xe0554a..32939f → 0x1f2f10..6df387  ERC20(0xc02aaa..756cc2)  5189111975510017
+    L2      call_type=Call  caller=0xe0554a..32939f  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0xe0554a..32939f → 0x1f2f10..6df387
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=15  cosmetic_hints: —
+
+  transfer_id=17816418222687615616  ex_idx=16  frame=Some(130)  log_idx=Some(80)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0x8a694e..583918 → 0xe0554a..32939f  ERC20(0xa0b869..06eb48)  12015641
+    L2      call_type=DelegateCall  caller=0xa0b869..06eb48  storage_owner (proxy/delegate seat)=0xa0b869..06eb48
+    raw_endpoints  0x8a694e..583918 → 0xe0554a..32939f
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=16  cosmetic_hints: —
+
+  transfer_id=3619801841263993098  ex_idx=17  frame=Some(134)  log_idx=Some(81)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=6
+    ledger  0x9d8749..ed3418 → 0x8a694e..583918  ERC20(0x08a1c3..742539)  794693704
+    L2      call_type=Call  caller=0x9d8749..ed3418  storage_owner (proxy/delegate seat)=0x08a1c3..742539
+    raw_endpoints  0x9d8749..ed3418 → 0x8a694e..583918
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=17  cosmetic_hints: —
+
+  transfer_id=8547432629602157228  ex_idx=18  frame=Some(137)  log_idx=Some(82)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=7
+    ledger  0x1f2f10..6df387 → 0x9d8749..ed3418  ERC20(0xc02aaa..756cc2)  5147804412807686
+    L2      call_type=Call  caller=0x1f2f10..6df387  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x1f2f10..6df387 → 0x9d8749..ed3418
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=18  cosmetic_hints: —
+
+  transfer_id=14655667345240930405  ex_idx=19  frame=Some(143)  log_idx=Some(86)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=2
+    ledger  0xe0554a..32939f → 0x1f2f10..6df387  ERC20(0xc02aaa..756cc2)  10161559812702209
+    L2      call_type=Call  caller=0xe0554a..32939f  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0xe0554a..32939f → 0x1f2f10..6df387
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=19  cosmetic_hints: —
+
+  transfer_id=10009661308616074942  ex_idx=20  frame=Some(149)  log_idx=Some(87)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0x858da2..8c5fb2 → 0xe0554a..32939f  ERC20(0xa0b869..06eb48)  23529650
+    L2      call_type=DelegateCall  caller=0xa0b869..06eb48  storage_owner (proxy/delegate seat)=0xa0b869..06eb48
+    raw_endpoints  0x858da2..8c5fb2 → 0xe0554a..32939f
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=20  cosmetic_hints: —
+
+  transfer_id=13639947399677163413  ex_idx=21  frame=Some(153)  log_idx=Some(88)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=6
+    ledger  0xacd093..9c9770 → 0x858da2..8c5fb2  ERC20(0x79bbf4..b0e07c)  26659866549330127801
+    L2      call_type=Call  caller=0xacd093..9c9770  storage_owner (proxy/delegate seat)=0x79bbf4..b0e07c
+    raw_endpoints  0xacd093..9c9770 → 0x858da2..8c5fb2
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=21  cosmetic_hints: —
+
+  transfer_id=5158981408995366282  ex_idx=22  frame=Some(156)  log_idx=Some(89)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=7
+    ledger  0x1f2f10..6df387 → 0xacd093..9c9770  ERC20(0xc02aaa..756cc2)  10123325000254498
+    L2      call_type=Call  caller=0x1f2f10..6df387  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x1f2f10..6df387 → 0xacd093..9c9770
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=22  cosmetic_hints: —
+
+  transfer_id=2721146270599163469  ex_idx=23  frame=Some(165)  log_idx=Some(93)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=2
+    ledger  0xacdb27..fc6d07 → 0x1f2f10..6df387  ERC20(0xdac17f..831ec7)  1550312692
+    L2      call_type=Call  caller=0xacdb27..fc6d07  storage_owner (proxy/delegate seat)=0xdac17f..831ec7
+    raw_endpoints  0xacdb27..fc6d07 → 0x1f2f10..6df387
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=23  cosmetic_hints: —
+
+  transfer_id=1206192973908119260  ex_idx=24  frame=Some(168)  log_idx=Some(94)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=3
+    ledger  0x1f2f10..6df387 → 0xacdb27..fc6d07  ERC20(0xc02aaa..756cc2)  673236152878261990
+    L2      call_type=Call  caller=0x1f2f10..6df387  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x1f2f10..6df387 → 0xacdb27..fc6d07
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=24  cosmetic_hints: —
+
+──────────────────────────────────────────────────────────────────────────────
+ L3 TVFG (transaction value flow graph)
+──────────────────────────────────────────────────────────────────────────────
+  builder_version    2
+  graph              17 nodes, 25 edges
+  actor (graph seat) node 12 @ 0xae2fc4..1fae13
+  gas_payer          node 12 @ 0xae2fc4..1fae13
+  operator (4337)    none
+  total_minted (logical)   {0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482: 695938103817058}
+  total_burned (logical)   {0x2116cf73060c550eba2b3686aec716efc85ad92b8325c1e6ea4a8a4b0adfc39e: 120959892113649320485, 0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482: 54672814029820093}
+
+  Nodes (id → address, roles, net Δ lanes):
+        0  0x000000..000010  roles=[Source]  Δ=∅
+        1  0x000000..000020  roles=[Sink]  Δ=∅
+        2  0x1f2f10..6df387  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=-670727511786085532; 0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..=147; 0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..=1550312692; 0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..=2; 0x7fc6dd8594cc7c693ff278026e7df8492868765e3ec590d8b63307668f2b7cc0..=14759462948286175
+        3  0x3ab72a..de0f64  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=9270298532674042; 0x780679f97cb6d6475bfbe0cb9daaf9e3d01aba012eeb49386e2d2fb0852099c2..=-37627837946613279410321
+        4  0x464c71..d6e18c  roles=[Source]  Δ=0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482..=957541606791145
+        5  0x47541d..6de860  roles=[Counterparty]  Δ=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..=-21559020; 0x780679f97cb6d6475bfbe0cb9daaf9e3d01aba012eeb49386e2d2fb0852099c2..=37627837946613279410321
+        6  0x4d5f47..c514e8  roles=[Sink]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=-54675132121584233
+        7  0x858da2..8c5fb2  roles=[Counterparty]  Δ=0x3eefb31ff3ba9d2e9e96810aabc114a9b97bcbc2ae3159be064e09ae5ae82ea0..=26659866549330127801; 0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..=-23529650
+        8  0x8a694e..583918  roles=[Counterparty]  Δ=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..=-12015641; 0xf6defc66d2d5a9d4e61be5f9052942130f0a7c744a406d1c4016c1f71bb5ffdc..=794693704
+        9  0x9d8749..ed3418  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=5147804412807686; 0xf6defc66d2d5a9d4e61be5f9052942130f0a7c744a406d1c4016c1f71bb5ffdc..=-794693704
+       10  0xacd093..9c9770  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=10123325000254498; 0x3eefb31ff3ba9d2e9e96810aabc114a9b97bcbc2ae3159be064e09ae5ae82ea0..=-26659866549330127801
+       11  0xacdb27..fc6d07  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=673236152878261990; 0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..=-1550312692
+       12  0xae2fc4..1fae13  roles=[Actor,Sink]  Δ=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..=-147
+       13  0xc29211..08e1e7  roles=[Counterparty]  Δ=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..=121047882; 0x7fc6dd8594cc7c693ff278026e7df8492868765e3ec590d8b63307668f2b7cc0..=-120977739760165038131
+       14  0xd354da..e66230  roles=[Sink]  Δ=0x2116cf73060c550eba2b3686aec716efc85ad92b8325c1e6ea4a8a4b0adfc39e..=-120959892113649320485; 0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482..=-54934417532794180
+       15  0xe0554a..32939f  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=27625063083671549; 0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..=-63943573
+       16  0xec4ef6..76ccc8  roles=[Source]  Δ=0x7fc6dd8594cc7c693ff278026e7df8492868765e3ec590d8b63307668f2b7cc0..=120962980297216751956
+
+  Role histogram: Actor=1, Counterparty=10, Sink=4, Source=3
+
+  Edges (ledger spine, first 40):
+    fi=0  ref=0  0xae2fc4..1fae13 → 0x1f2f10..6df387  asset=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..  amt=147  mint=false burn=false  kind=Native/Transfer  tags=[—]  storage_host=0x1f2f10..6df387
+    fi=3  ref=1  0xe0554a..32939f → 0x1f2f10..6df387  asset=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..  amt=121047884  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xa0b869..06eb48
+    fi=6  ref=2  0x1f2f10..6df387 → 0xe0554a..32939f  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=52286304796278784  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=9  ref=3  0x1f2f10..6df387 → 0xc29211..08e1e7  asset=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..  amt=121047882  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xa0b869..06eb48
+    fi=35  ref=4  0xc29211..08e1e7 → 0x1f2f10..6df387  asset=0x7fc6dd8594cc7c693ff278026e7df8492868765e3ec590d8b63307668f2b7cc0..  amt=120977739760165038131  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc13919..18ac1c
+    fi=82  ref=5  0xd354da..e66230 → 0x000000..000020  asset=0x2116cf73060c550eba2b3686aec716efc85ad92b8325c1e6ea4a8a4b0adfc39e..  amt=120959892113649320485  mint=false burn=true  kind=Erc20/Transfer  tags=[—]  storage_host=0xea85a0..06252c
+    fi=88  ref=6  0xd354da..e66230 → 0x000000..000020  asset=0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482..  amt=54672814029820093  mint=false burn=true  kind=Erc20/Transfer  tags=[—]  storage_host=0x4d5f47..c514e8
+    fi=91  ref=7  0x4d5f47..c514e8 → 0x1f2f10..6df387  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=54675132121584233  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=97  ref=8  0x000000..000010 → 0x464c71..d6e18c  asset=0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482..  amt=695938103817058  mint=true burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0x4d5f47..c514e8
+    fi=97  ref=9  0xd354da..e66230 → 0x464c71..d6e18c  asset=0xdd8cd959858af678fd536264b8b4eaf28b9e5e17e59f5aba4da0224be20d5482..  amt=261603502974087  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0x4d5f47..c514e8
+    fi=103  ref=10  0x1f2f10..6df387 → 0xec4ef6..76ccc8  asset=0x7fc6dd8594cc7c693ff278026e7df8492868765e3ec590d8b63307668f2b7cc0..  amt=120962980297216751956  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc13919..18ac1c
+    fi=105  ref=11  0xe0554a..32939f → 0x1f2f10..6df387  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=9310569924395009  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=111  ref=12  0x47541d..6de860 → 0xe0554a..32939f  asset=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..  amt=21559020  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xa0b869..06eb48
+    fi=115  ref=13  0x3ab72a..de0f64 → 0x47541d..6de860  asset=0x780679f97cb6d6475bfbe0cb9daaf9e3d01aba012eeb49386e2d2fb0852099c2..  amt=37627837946613279410321  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xe5097d..f9e9cb
+    fi=118  ref=14  0x1f2f10..6df387 → 0x3ab72a..de0f64  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=9270298532674042  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=124  ref=15  0xe0554a..32939f → 0x1f2f10..6df387  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=5189111975510017  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=130  ref=16  0x8a694e..583918 → 0xe0554a..32939f  asset=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..  amt=12015641  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xa0b869..06eb48
+    fi=134  ref=17  0x9d8749..ed3418 → 0x8a694e..583918  asset=0xf6defc66d2d5a9d4e61be5f9052942130f0a7c744a406d1c4016c1f71bb5ffdc..  amt=794693704  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0x08a1c3..742539
+    fi=137  ref=18  0x1f2f10..6df387 → 0x9d8749..ed3418  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=5147804412807686  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=143  ref=19  0xe0554a..32939f → 0x1f2f10..6df387  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=10161559812702209  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=149  ref=20  0x858da2..8c5fb2 → 0xe0554a..32939f  asset=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..  amt=23529650  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xa0b869..06eb48
+    fi=153  ref=21  0xacd093..9c9770 → 0x858da2..8c5fb2  asset=0x3eefb31ff3ba9d2e9e96810aabc114a9b97bcbc2ae3159be064e09ae5ae82ea0..  amt=26659866549330127801  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0x79bbf4..b0e07c
+    fi=156  ref=22  0x1f2f10..6df387 → 0xacd093..9c9770  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=10123325000254498  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=165  ref=23  0xacdb27..fc6d07 → 0x1f2f10..6df387  asset=0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..  amt=1550312692  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xdac17f..831ec7
+    fi=168  ref=24  0x1f2f10..6df387 → 0xacdb27..fc6d07  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=673236152878261990  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+
+  Check I-T2 (TVFG edge count vs enrichment): OK  (edges=25  enriched=25)
+
+══════════════════════════════════════════════════════════════════════════════
+
+
+cargo run --bin paralens -- --chain ethereum 0xf9f982058557275a250ab39b9250b25adb387605ffda66a37f7cbdba652f9712
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running `target/debug/paralens --chain ethereum 0xf9f982058557275a250ab39b9250b25adb387605ffda66a37f7cbdba652f9712`
+══════════════════════════════════════════════════════════════════════════════
+ PARALENS — transaction report
+══════════════════════════════════════════════════════════════════════════════
+
+  Transaction  0xf9f982058557275a250ab39b9250b25adb387605ffda66a37f7cbdba652f9712
+  Chain        ethereum (chain_id=1)
+  Trace source Chainnodes
+  Data quality canonical
+
+──────────────────────────────────────────────────────────────────────────────
+ L3 Classification gates
+──────────────────────────────────────────────────────────────────────────────
+  status              partial
+  tx_signer           0x07a7b8..be8f2c
+  economic_initiator  0x07a7b8..be8f2c  (Candidate)
+  operator            none
+  gas_payer           0x07a7b8..be8f2c
+  intents
+    Unknown status=unknown confidence=Unknown evidence=0 unknown=[no_specific_intent_evidence, protocol_classifier_missing]
+  unknown_reasons     [no_specific_intent_evidence, event_only_ledger_no_state_diff, protocol_classifier_missing]
+
+──────────────────────────────────────────────────────────────────────────────
+ Execution
+──────────────────────────────────────────────────────────────────────────────
+  Status       success
+  Gas used     145850
+  Gas accounting
+    gas_used × priority_fee_per_gas → proposer_reward  1458500145850
+    gas_used × base_fee (if any)    → burned_base_fee 55010348782750
+    total_cost (payer)                56468848928600
+    base_fee_per_gas                  377170715
+    priority_fee_per_gas              10000001
+
+──────────────────────────────────────────────────────────────────────────────
+ Attribution (9 frames, 3 receipt logs, 0 native/value legs)
+──────────────────────────────────────────────────────────────────────────────
+   idx depth call          child           from             to                    value   gas_used
+     0     1 TOPLEVEL          0 0x07a7b8..be8f2c 0x278d85..6ef8d2                        0     145850
+     1     2 DELEGATECALL      0 0x278d85..6ef8d2 0x617e16..b59a7c                        0     138221
+     2     3 CALL              0 0x278d85..6ef8d2 0x15153d..5479bb                        0     109268
+     3     4 CALL              0 0x15153d..5479bb 0x812ba4..a853ee                        0      42196
+     4     4 STATICCALL        1 0x15153d..5479bb 0xc02aaa..756cc2                        0       2534
+     5     4 CALL              2 0x15153d..5479bb 0x278d85..6ef8d2                        0      15436
+     6     5 DELEGATECALL      0 0x278d85..6ef8d2 0x617e16..b59a7c                        0      14957
+     7     6 CALL              0 0x278d85..6ef8d2 0xc02aaa..756cc2                        0      10862
+     8     4 STATICCALL        3 0x15153d..5479bb 0xc02aaa..756cc2                        0        534
+
+──────────────────────────────────────────────────────────────────────────────
+ Receipt logs (showing first 3 of 3)
+──────────────────────────────────────────────────────────────────────────────
+  log_index=1461  frame=3  contract=0x812ba4..a853ee  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=1462  frame=7  contract=0xc02aaa..756cc2  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=1463  frame=2  contract=0x15153d..5479bb  topic0=0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+
+──────────────────────────────────────────────────────────────────────────────
+ Movements (canonical L1 ledger, n=2)
+──────────────────────────────────────────────────────────────────────────────
+  id=9197654376554539665  ex=0  frame=Some(3)  0x15153d..5479bb → 0x278d85..6ef8d2  ERC20(0x812ba4..a853ee)  amount=1199994798999857  Log / Erc20TransferLog
+  id=2238515885102010327  ex=1  frame=Some(7)  0x278d85..6ef8d2 → 0x15153d..5479bb  ERC20(0xc02aaa..756cc2)  amount=47183752873945400  Log / Erc20TransferLog
+
+──────────────────────────────────────────────────────────────────────────────
+ Transfers + L2 enrichment (n_transfers=2, n_enriched=2)
+──────────────────────────────────────────────────────────────────────────────
+  transfer_id=9197654376554539665  ex_idx=0  frame=Some(3)  log_idx=Some(1461)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=3
+    ledger  0x15153d..5479bb → 0x278d85..6ef8d2  ERC20(0x812ba4..a853ee)  1199994798999857
+    L2      call_type=Call  caller=0x15153d..5479bb  storage_owner (proxy/delegate seat)=0x812ba4..a853ee
+    raw_endpoints  0x15153d..5479bb → 0x278d85..6ef8d2
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=0  cosmetic_hints: —
+
+  transfer_id=2238515885102010327  ex_idx=1  frame=Some(7)  log_idx=Some(1462)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0x278d85..6ef8d2 → 0x15153d..5479bb  ERC20(0xc02aaa..756cc2)  47183752873945400
+    L2      call_type=Call  caller=0x278d85..6ef8d2  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x278d85..6ef8d2 → 0x15153d..5479bb
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=1  cosmetic_hints: —
+
+──────────────────────────────────────────────────────────────────────────────
+ L3 TVFG (transaction value flow graph)
+──────────────────────────────────────────────────────────────────────────────
+  builder_version    2
+  graph              5 nodes, 2 edges
+  actor (graph seat) node 2 @ 0x07a7b8..be8f2c
+  gas_payer          node 2 @ 0x07a7b8..be8f2c
+  operator (4337)    none
+
+  Nodes (id → address, roles, net Δ lanes):
+        0  0x000000..000010  roles=[Source]  Δ=∅
+        1  0x000000..000020  roles=[Sink]  Δ=∅
+        2  0x07a7b8..be8f2c  roles=[Actor,Conduit]  Δ=∅
+        3  0x15153d..5479bb  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=47183752873945400; 0x880db5fb5709381712f3153608ac705a016ea2a0132c7e57e7247bde69fb84cc..=-1199994798999857
+        4  0x278d85..6ef8d2  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=-47183752873945400; 0x880db5fb5709381712f3153608ac705a016ea2a0132c7e57e7247bde69fb84cc..=1199994798999857
+
+  Role histogram: Actor=1, Conduit=1, Counterparty=2, Sink=1, Source=1
+
+  Edges (ledger spine, first 40):
+    fi=3  ref=0  0x15153d..5479bb → 0x278d85..6ef8d2  asset=0x880db5fb5709381712f3153608ac705a016ea2a0132c7e57e7247bde69fb84cc..  amt=1199994798999857  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0x812ba4..a853ee
+    fi=7  ref=1  0x278d85..6ef8d2 → 0x15153d..5479bb  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=47183752873945400  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+
+  Check I-T2 (TVFG edge count vs enrichment): OK  (edges=2  enriched=2)
+
+══════════════════════════════════════════════════════════════════════════════
+
+cargo run --bin paralens -- --chain ethereum 0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `target/debug/paralens --chain ethereum 0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6`
+══════════════════════════════════════════════════════════════════════════════
+ PARALENS — transaction report
+══════════════════════════════════════════════════════════════════════════════
+
+  Transaction  0x1a9c0eed8fe4c4083c4acdfe1f8cb51ce5baf1d362e30e4331bb1af094e6c9d6
+  Chain        ethereum (chain_id=1)
+  Trace source Chainnodes
+  Data quality canonical
+
+──────────────────────────────────────────────────────────────────────────────
+ L3 Classification gates
+──────────────────────────────────────────────────────────────────────────────
+  status              partial
+  tx_signer           0x57372f..78b24e
+  economic_initiator  0x57372f..78b24e  (Candidate)
+  operator            none
+  gas_payer           0x57372f..78b24e
+  intents
+    Unknown status=unknown confidence=Unknown evidence=0 unknown=[no_specific_intent_evidence, protocol_classifier_missing]
+  unknown_reasons     [no_specific_intent_evidence, event_only_ledger_no_state_diff, protocol_classifier_missing]
+
+──────────────────────────────────────────────────────────────────────────────
+ Execution
+──────────────────────────────────────────────────────────────────────────────
+  Status       success
+  Gas used     548226
+  Gas accounting
+    gas_used × priority_fee_per_gas → proposer_reward  54822600000
+    gas_used × base_fee (if any)    → burned_base_fee 444336725099358
+    total_cost (payer)                444391547699358
+    base_fee_per_gas                  810499183
+    priority_fee_per_gas              100000
+
+──────────────────────────────────────────────────────────────────────────────
+ Attribution (82 frames, 13 receipt logs, 2 native/value legs)
+──────────────────────────────────────────────────────────────────────────────
+   idx depth call          child           from             to                    value   gas_used
+     0     1 TOPLEVEL          0 0x57372f..78b24e 0x782ffa..8573d4               4339795125     548226
+     1     2 STATICCALL        0 0x782ffa..8573d4 0xc02aaa..756cc2                        0       2534
+     2     2 STATICCALL        1 0x782ffa..8573d4 0x50b2c0..d9fd24                        0       2504
+     3     2 STATICCALL        2 0x782ffa..8573d4 0x5dfbe9..a1a583                        0       2504
+     4     2 STATICCALL        3 0x782ffa..8573d4 0x4674ab..9eaa34                        0       2696
+     5     2 STATICCALL        4 0x782ffa..8573d4 0x4674ab..9eaa34                        0       2428
+     6     2 STATICCALL        5 0x782ffa..8573d4 0xdceaf5..b1d706                        0       2696
+     7     2 STATICCALL        6 0x782ffa..8573d4 0xdceaf5..b1d706                        0       2428
+     8     2 STATICCALL        7 0x782ffa..8573d4 0x88e6a0..3f5640                        0       2696
+     9     2 STATICCALL        8 0x782ffa..8573d4 0x88e6a0..3f5640                        0       2428
+    10     2 STATICCALL        9 0x782ffa..8573d4 0x4674ab..9eaa34                        0        696
+    11     2 STATICCALL       10 0x782ffa..8573d4 0x4674ab..9eaa34                        0        428
+    12     2 STATICCALL       11 0x782ffa..8573d4 0xdceaf5..b1d706                        0        696
+    13     2 STATICCALL       12 0x782ffa..8573d4 0xdceaf5..b1d706                        0        428
+    14     2 STATICCALL       13 0x782ffa..8573d4 0xe0554a..32939f                        0       2696
+    15     2 STATICCALL       14 0x782ffa..8573d4 0xe0554a..32939f                        0       2428
+    16     2 STATICCALL       15 0x782ffa..8573d4 0x30fc63..9f6983                        0       2504
+    17     2 STATICCALL       16 0x782ffa..8573d4 0xe7df85..5eb7ad                        0       2504
+    18     2 STATICCALL       17 0x782ffa..8573d4 0xb55f57..935f55                        0       2504
+    19     2 STATICCALL       18 0x782ffa..8573d4 0xe0554a..32939f                        0        696
+    20     2 STATICCALL       19 0x782ffa..8573d4 0xe0554a..32939f                        0        428
+    21     2 STATICCALL       20 0x782ffa..8573d4 0x30fc63..9f6983                        0        504
+    22     2 STATICCALL       21 0x782ffa..8573d4 0xe7df85..5eb7ad                        0        504
+    23     2 STATICCALL       22 0x782ffa..8573d4 0xb55f57..935f55                        0        504
+    24     2 STATICCALL       23 0x782ffa..8573d4 0x88e6a0..3f5640                        0        696
+    25     2 STATICCALL       24 0x782ffa..8573d4 0x88e6a0..3f5640                        0        428
+    26     2 STATICCALL       25 0x782ffa..8573d4 0x32558f..0ff7ee                        0       2504
+    27     2 STATICCALL       26 0x782ffa..8573d4 0xb55f57..935f55                        0        504
+    28     2 STATICCALL       27 0x782ffa..8573d4 0xe0554a..32939f                        0        696
+    29     2 STATICCALL       28 0x782ffa..8573d4 0xe0554a..32939f                        0        428
+    30     2 STATICCALL       29 0x782ffa..8573d4 0xe0554a..32939f                        0       2525
+    31     2 CALL             30 0x782ffa..8573d4 0xba1222..6bf2c8                        0     241633
+    32     3 STATICCALL        0 0xba1222..6bf2c8 0xc02aaa..756cc2                        0       2534
+    33     3 STATICCALL        1 0xba1222..6bf2c8 0xce8868..109f9f                        0       2350
+    34     3 CALL              2 0xba1222..6bf2c8 0xc02aaa..756cc2                        0       8862
+    35     3 CALL              3 0xba1222..6bf2c8 0x782ffa..8573d4                        0     208960
+    36     4 STATICCALL        0 0x782ffa..8573d4 0x32558f..0ff7ee                        0        504
+    37     4 CALL              1 0x782ffa..8573d4 0xc02aaa..756cc2                        0       8062
+    38     4 CALL              2 0x782ffa..8573d4 0x32558f..0ff7ee                        0      64964
+    39     5 CALL              0 0x32558f..0ff7ee 0x0b61c4..435f4e                        0      39820
+    40     5 STATICCALL        1 0x32558f..0ff7ee 0x0b61c4..435f4e                        0       1206
+    41     5 STATICCALL        2 0x32558f..0ff7ee 0xc02aaa..756cc2                        0        534
+    42     4 STATICCALL        3 0x782ffa..8573d4 0xb55f57..935f55                        0        504
+    43     4 STATICCALL        4 0x782ffa..8573d4 0x0b61c4..435f4e                        0       1206
+    44     4 CALL              5 0x782ffa..8573d4 0xb55f57..935f55                        0      66604
+    45     5 CALL              0 0xb55f57..935f55 0xa0b869..06eb48                        0      40652
+    46     6 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0      33363
+    47     5 STATICCALL        1 0xb55f57..935f55 0x0b61c4..435f4e                        0       1206
+    48     5 STATICCALL        2 0xb55f57..935f55 0xa0b869..06eb48                        0       1339
+    49     6 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0        553
+    50     4 CALL              6 0x782ffa..8573d4 0xe0554a..32939f                        0      56540
+    51     5 CALL              0 0xe0554a..32939f 0xc02aaa..756cc2                        0      10862
+    52     5 STATICCALL        1 0xe0554a..32939f 0xa0b869..06eb48                        0       3339
+    53     6 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0       2553
+    54     5 CALL              2 0xe0554a..32939f 0x782ffa..8573d4                        0       9217
+    55     6 CALL              0 0x782ffa..8573d4 0xa0b869..06eb48                        0       8252
+    56     7 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0       7463
+    57     5 STATICCALL        3 0xe0554a..32939f 0xa0b869..06eb48                        0       1339
+    58     6 DELEGATECALL      0 0xa0b869..06eb48 0x435068..4402dd                        0        553
+    59     4 CALL              7 0x782ffa..8573d4 0xc02aaa..756cc2                        0       3262
+    60     4 STATICCALL        8 0x782ffa..8573d4 0xc02aaa..756cc2                        0        534
+    61     3 STATICCALL        4 0xba1222..6bf2c8 0xc02aaa..756cc2                        0        534
+    62     2 STATICCALL       31 0x782ffa..8573d4 0xc02aaa..756cc2                        0        534
+    63     2 STATICCALL       32 0x782ffa..8573d4 0x32558f..0ff7ee                        0        504
+    64     2 STATICCALL       33 0x782ffa..8573d4 0xb55f57..935f55                        0        504
+    65     2 STATICCALL       34 0x782ffa..8573d4 0x1445f3..120b31                        0       4863
+    66     2 STATICCALL       35 0x782ffa..8573d4 0x1445f3..120b31                        0       2428
+    67     2 STATICCALL       36 0x782ffa..8573d4 0x6d59b6..71474a                        0       2504
+    68     2 STATICCALL       37 0x782ffa..8573d4 0xc33dd4..205281                        0       2504
+    69     2 STATICCALL       38 0x782ffa..8573d4 0xb55f57..935f55                        0        504
+    70     2 STATICCALL       39 0x782ffa..8573d4 0x397ff1..47aca0                        0       2517
+    71     2 STATICCALL       40 0x782ffa..8573d4 0x32c6d4..acff09                        0       2504
+    72     2 STATICCALL       41 0x782ffa..8573d4 0xb7e397..4fb210                        0       2504
+    73     2 STATICCALL       42 0x782ffa..8573d4 0xb55f57..935f55                        0        504
+    74     2 STATICCALL       43 0x782ffa..8573d4 0x35644f..be5014                        0       2696
+    75     2 STATICCALL       44 0x782ffa..8573d4 0x35644f..be5014                        0       2428
+    76     2 STATICCALL       45 0x782ffa..8573d4 0x32c6d4..acff09                        0        504
+    77     2 STATICCALL       46 0x782ffa..8573d4 0xb7e397..4fb210                        0        504
+    78     2 STATICCALL       47 0x782ffa..8573d4 0xb55f57..935f55                        0        504
+    79     2 STATICCALL       48 0x782ffa..8573d4 0xe0554a..32939f                        0        696
+    80     2 STATICCALL       49 0x782ffa..8573d4 0xe0554a..32939f                        0        428
+    81     2 CALL             50 0x782ffa..8573d4 0x4838b1..ad5f97         3097461050399836          0
+
+  Native / call-value legs (attributed):
+    frame=0  0x57372f..78b24e → 0x782ffa..8573d4  amount=4339795125  CallValue
+    frame=81  0x782ffa..8573d4 → 0x4838b1..ad5f97  amount=3097461050399836  CallValue
+
+──────────────────────────────────────────────────────────────────────────────
+ Receipt logs (showing first 12 of 13)
+──────────────────────────────────────────────────────────────────────────────
+  log_index=134  frame=34  contract=0xc02aaa..756cc2  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=135  frame=37  contract=0xc02aaa..756cc2  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=136  frame=39  contract=0x0b61c4..435f4e  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=137  frame=38  contract=0x32558f..0ff7ee  topic0=0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+  log_index=138  frame=38  contract=0x32558f..0ff7ee  topic0=0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+  log_index=139  frame=46  contract=0xa0b869..06eb48  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=140  frame=44  contract=0xb55f57..935f55  topic0=0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+  log_index=141  frame=44  contract=0xb55f57..935f55  topic0=0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+  log_index=142  frame=51  contract=0xc02aaa..756cc2  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=143  frame=56  contract=0xa0b869..06eb48  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=144  frame=50  contract=0xe0554a..32939f  topic0=0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+  log_index=145  frame=59  contract=0xc02aaa..756cc2  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  … 1 more logs
+
+──────────────────────────────────────────────────────────────────────────────
+ Movements (canonical L1 ledger, n=9)
+──────────────────────────────────────────────────────────────────────────────
+  id=7127836212185152289  ex=0  frame=Some(0)  0x57372f..78b24e → 0x782ffa..8573d4  ETH  amount=4339795125  Trace / TxValue
+  id=15579584971141256921  ex=1  frame=Some(34)  0xba1222..6bf2c8 → 0x782ffa..8573d4  ERC20(0xc02aaa..756cc2)  amount=28418397832187393  Log / Erc20TransferLog
+  id=253006473332261390  ex=2  frame=Some(37)  0x782ffa..8573d4 → 0x32558f..0ff7ee  ERC20(0xc02aaa..756cc2)  amount=28418397832187393  Log / Erc20TransferLog
+  id=12103940084881503420  ex=3  frame=Some(39)  0x32558f..0ff7ee → 0xb55f57..935f55  ERC20(0x0b61c4..435f4e)  amount=33807035407642877268198  Log / Erc20TransferLog
+  id=1165417185423625356  ex=4  frame=Some(46)  0xb55f57..935f55 → 0x782ffa..8573d4  ERC20(0xa0b869..06eb48)  amount=75995089  Log / Erc20TransferLog
+  id=11454554862422620446  ex=5  frame=Some(51)  0xe0554a..32939f → 0x782ffa..8573d4  ERC20(0xc02aaa..756cc2)  amount=32512476505098794  Log / Erc20TransferLog
+  id=13794550797253217088  ex=6  frame=Some(56)  0x782ffa..8573d4 → 0xe0554a..32939f  ERC20(0xa0b869..06eb48)  amount=75995089  Log / Erc20TransferLog
+  id=9808610805121519984  ex=7  frame=Some(59)  0x782ffa..8573d4 → 0xba1222..6bf2c8  ERC20(0xc02aaa..756cc2)  amount=28418397832187393  Log / Erc20TransferLog
+  id=7730002829094203464  ex=8  frame=Some(81)  0x782ffa..8573d4 → 0x4838b1..ad5f97  ETH  amount=3097461050399836  Trace / TraceCall
+
+──────────────────────────────────────────────────────────────────────────────
+ Transfers + L2 enrichment (n_transfers=9, n_enriched=9)
+──────────────────────────────────────────────────────────────────────────────
+  transfer_id=7127836212185152289  ex_idx=0  frame=Some(0)  log_idx=None
+    movement_source=Trace  origin_uncertain=false  host_trace_depth=0
+    ledger  0x57372f..78b24e → 0x782ffa..8573d4  ETH  4339795125
+    L2      call_type=TopLevel  caller=0x57372f..78b24e  storage_owner (proxy/delegate seat)=0x782ffa..8573d4
+    raw_endpoints  0x57372f..78b24e → 0x782ffa..8573d4
+    sighash=0x00000000  event_topic0=—  chain_spec_tags=[—]
+    transfer_ref=0  cosmetic_hints: —
+
+  transfer_id=15579584971141256921  ex_idx=1  frame=Some(34)  log_idx=Some(134)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=2
+    ledger  0xba1222..6bf2c8 → 0x782ffa..8573d4  ERC20(0xc02aaa..756cc2)  28418397832187393
+    L2      call_type=Call  caller=0xba1222..6bf2c8  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0xba1222..6bf2c8 → 0x782ffa..8573d4
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=1  cosmetic_hints: —
+
+  transfer_id=253006473332261390  ex_idx=2  frame=Some(37)  log_idx=Some(135)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=3
+    ledger  0x782ffa..8573d4 → 0x32558f..0ff7ee  ERC20(0xc02aaa..756cc2)  28418397832187393
+    L2      call_type=Call  caller=0x782ffa..8573d4  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x782ffa..8573d4 → 0x32558f..0ff7ee
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=2  cosmetic_hints: —
+
+  transfer_id=12103940084881503420  ex_idx=3  frame=Some(39)  log_idx=Some(136)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=4
+    ledger  0x32558f..0ff7ee → 0xb55f57..935f55  ERC20(0x0b61c4..435f4e)  33807035407642877268198
+    L2      call_type=Call  caller=0x32558f..0ff7ee  storage_owner (proxy/delegate seat)=0x0b61c4..435f4e
+    raw_endpoints  0x32558f..0ff7ee → 0xb55f57..935f55
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=3  cosmetic_hints: —
+
+  transfer_id=1165417185423625356  ex_idx=4  frame=Some(46)  log_idx=Some(139)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0xb55f57..935f55 → 0x782ffa..8573d4  ERC20(0xa0b869..06eb48)  75995089
+    L2      call_type=DelegateCall  caller=0xa0b869..06eb48  storage_owner (proxy/delegate seat)=0xa0b869..06eb48
+    raw_endpoints  0xb55f57..935f55 → 0x782ffa..8573d4
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=4  cosmetic_hints: —
+
+  transfer_id=11454554862422620446  ex_idx=5  frame=Some(51)  log_idx=Some(142)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=4
+    ledger  0xe0554a..32939f → 0x782ffa..8573d4  ERC20(0xc02aaa..756cc2)  32512476505098794
+    L2      call_type=Call  caller=0xe0554a..32939f  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0xe0554a..32939f → 0x782ffa..8573d4
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=5  cosmetic_hints: —
+
+  transfer_id=13794550797253217088  ex_idx=6  frame=Some(56)  log_idx=Some(143)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=6
+    ledger  0x782ffa..8573d4 → 0xe0554a..32939f  ERC20(0xa0b869..06eb48)  75995089
+    L2      call_type=DelegateCall  caller=0xa0b869..06eb48  storage_owner (proxy/delegate seat)=0xa0b869..06eb48
+    raw_endpoints  0x782ffa..8573d4 → 0xe0554a..32939f
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=6  cosmetic_hints: —
+
+  transfer_id=9808610805121519984  ex_idx=7  frame=Some(59)  log_idx=Some(145)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=3
+    ledger  0x782ffa..8573d4 → 0xba1222..6bf2c8  ERC20(0xc02aaa..756cc2)  28418397832187393
+    L2      call_type=Call  caller=0x782ffa..8573d4  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x782ffa..8573d4 → 0xba1222..6bf2c8
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=7  cosmetic_hints: —
+
+  transfer_id=7730002829094203464  ex_idx=8  frame=Some(81)  log_idx=None
+    movement_source=Trace  origin_uncertain=false  host_trace_depth=1
+    ledger  0x782ffa..8573d4 → 0x4838b1..ad5f97  ETH  3097461050399836
+    L2      call_type=Call  caller=0x782ffa..8573d4  storage_owner (proxy/delegate seat)=0x4838b1..ad5f97
+    raw_endpoints  0x782ffa..8573d4 → 0x4838b1..ad5f97
+    sighash=—  event_topic0=—  chain_spec_tags=[—]
+    transfer_ref=8  cosmetic_hints: —
+
+──────────────────────────────────────────────────────────────────────────────
+ L3 TVFG (transaction value flow graph)
+──────────────────────────────────────────────────────────────────────────────
+  builder_version    2
+  graph              9 nodes, 9 edges
+  actor (graph seat) node 4 @ 0x57372f..78b24e
+  gas_payer          node 4 @ 0x57372f..78b24e
+  operator (4337)    none
+
+  Nodes (id → address, roles, net Δ lanes):
+        0  0x000000..000010  roles=[Source]  Δ=∅
+        1  0x000000..000020  roles=[Sink]  Δ=∅
+        2  0x32558f..0ff7ee  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=28418397832187393; 0x5c3034f80355a5ac56c511d61e2a84456568c31b2a09233260f4ece23b2e1a05..=-33807035407642877268198
+        3  0x4838b1..ad5f97  roles=[Source]  Δ=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..=3097461050399836
+        4  0x57372f..78b24e  roles=[Actor,Sink]  Δ=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..=-4339795125
+        5  0x782ffa..8573d4  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=4094078672911401; 0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..=-3097456710604711
+        6  0xb55f57..935f55  roles=[Counterparty]  Δ=0x5c3034f80355a5ac56c511d61e2a84456568c31b2a09233260f4ece23b2e1a05..=33807035407642877268198; 0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..=-75995089
+        7  0xba1222..6bf2c8  roles=[Counterparty,Conduit]  Δ=∅
+        8  0xe0554a..32939f  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=-32512476505098794; 0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..=75995089
+
+  Role histogram: Actor=1, Conduit=1, Counterparty=5, Sink=2, Source=2
+
+  Edges (ledger spine, first 40):
+    fi=0  ref=0  0x57372f..78b24e → 0x782ffa..8573d4  asset=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..  amt=4339795125  mint=false burn=false  kind=Native/Transfer  tags=[—]  storage_host=0x782ffa..8573d4
+    fi=34  ref=1  0xba1222..6bf2c8 → 0x782ffa..8573d4  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=28418397832187393  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=37  ref=2  0x782ffa..8573d4 → 0x32558f..0ff7ee  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=28418397832187393  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=39  ref=3  0x32558f..0ff7ee → 0xb55f57..935f55  asset=0x5c3034f80355a5ac56c511d61e2a84456568c31b2a09233260f4ece23b2e1a05..  amt=33807035407642877268198  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0x0b61c4..435f4e
+    fi=46  ref=4  0xb55f57..935f55 → 0x782ffa..8573d4  asset=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..  amt=75995089  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xa0b869..06eb48
+    fi=51  ref=5  0xe0554a..32939f → 0x782ffa..8573d4  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=32512476505098794  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=56  ref=6  0x782ffa..8573d4 → 0xe0554a..32939f  asset=0x75e1c3e884c3d72dd931908ea09261a977d36cb811394ceddd39c9e9f9776846..  amt=75995089  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xa0b869..06eb48
+    fi=59  ref=7  0x782ffa..8573d4 → 0xba1222..6bf2c8  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=28418397832187393  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=81  ref=8  0x782ffa..8573d4 → 0x4838b1..ad5f97  asset=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..  amt=3097461050399836  mint=false burn=false  kind=Native/Transfer  tags=[—]  storage_host=0x4838b1..ad5f97
+
+  Check I-T2 (TVFG edge count vs enrichment): OK  (edges=9  enriched=9)
+
+══════════════════════════════════════════════════════════════════════════════
+
+cargo run --bin paralens -- --chain ethereum 0x7f51d562e7736fb88c680d85cea66c5cded3d1ada67308aca58535ea23bf65c7
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `target/debug/paralens --chain ethereum 0x7f51d562e7736fb88c680d85cea66c5cded3d1ada67308aca58535ea23bf65c7`
+══════════════════════════════════════════════════════════════════════════════
+ PARALENS — transaction report
+══════════════════════════════════════════════════════════════════════════════
+
+  Transaction  0x7f51d562e7736fb88c680d85cea66c5cded3d1ada67308aca58535ea23bf65c7
+  Chain        ethereum (chain_id=1)
+  Trace source Chainnodes
+  Data quality canonical
+
+──────────────────────────────────────────────────────────────────────────────
+ L3 Classification gates
+──────────────────────────────────────────────────────────────────────────────
+  status              partial
+  tx_signer           0x508704..0dc3e6
+  economic_initiator  0x5e275c..e7fcfd  (Proven)
+  operator            0x508704..0dc3e6
+  gas_payer           0x5e275c..e7fcfd
+  user_operations     1
+    log=45 sender=0x5e275c..e7fcfd paymaster=none user_op_hash=0xe09c7627e2e5eee1a4e6cdd3316335489078d1840ec93370a7b835962bbe8387
+  intents
+    Wrap status=complete confidence=Proven evidence=3 unknown=[—]
+    Wrap status=complete confidence=Proven evidence=3 unknown=[—]
+  unknown_reasons     [event_only_ledger_no_state_diff]
+
+──────────────────────────────────────────────────────────────────────────────
+ Execution
+──────────────────────────────────────────────────────────────────────────────
+  Status       success
+  Gas used     784194
+  Gas accounting
+    gas_used × priority_fee_per_gas → proposer_reward  392097000000000
+    gas_used × base_fee (if any)    → burned_base_fee 125523565314120
+    total_cost (payer)                517620565314120
+    base_fee_per_gas                  160066980
+    priority_fee_per_gas              500000000
+
+──────────────────────────────────────────────────────────────────────────────
+ Attribution (58 frames, 28 receipt logs, 2 native/value legs)
+──────────────────────────────────────────────────────────────────────────────
+   idx depth call          child           from             to                    value   gas_used
+     0     1 TOPLEVEL          0 0x508704..0dc3e6 0x000000..7da032                        0     784194
+     1     2 CALL              0 0x000000..7da032 0xefc2c1..7a167c                        0     255475
+     2     3 CALL              0 0xefc2c1..7a167c 0x5c328f..f86295                        0     252282
+     3     4 STATICCALL        0 0x5c328f..f86295 0x000000..000004                        0         18
+     4     4 CREATE2           1 0x5c328f..f86295 0x5e275c..e7fcfd                        0      40743
+     5     4 CALL              2 0x5c328f..f86295 0x5e275c..e7fcfd                        0     172641
+     6     5 DELEGATECALL      0 0x5e275c..e7fcfd 0x36d3cb..528c0d                        0     169847
+     7     2 CALL              1 0x000000..7da032 0x5e275c..e7fcfd                        0      22192
+     8     3 DELEGATECALL      0 0x5e275c..e7fcfd 0x36d3cb..528c0d                        0      21053
+     9     4 STATICCALL        0 0x5e275c..e7fcfd 0x000000..000002                        0        144
+    10     4 STATICCALL        1 0x5e275c..e7fcfd 0x000000..000002                        0         96
+    11     4 STATICCALL        2 0x5e275c..e7fcfd 0x000000..000100                        0       6900
+    12     2 CALL              2 0x000000..7da032 0x000000..7da032                        0     480878
+    13     3 CALL              0 0x000000..7da032 0x5e275c..e7fcfd                        0     474238
+    14     4 DELEGATECALL      0 0x5e275c..e7fcfd 0x36d3cb..528c0d                        0     473108
+    15     5 CALL              0 0x5e275c..e7fcfd 0x3f98be..84f83f                        0      85397
+    16     6 STATICCALL        0 0x3f98be..84f83f 0x000000..000001                        0       3000
+    17     6 CALL              1 0x3f98be..84f83f 0xdac17f..831ec7                        0      41601
+    18     5 CALL              1 0x5e275c..e7fcfd 0xdac17f..831ec7                        0       4860
+    19     5 CALL              2 0x5e275c..e7fcfd 0xdac17f..831ec7                        0      22953
+    20     5 CALL              3 0x5e275c..e7fcfd 0x28b1dc..b2a183                        0     347959
+    21     6 STATICCALL        0 0x28b1dc..b2a183 0x26c8af..ffe099                        0       2467
+    22     6 CALL              1 0x28b1dc..b2a183 0x70cbb8..222f58                        0      40915
+    23     7 CALL              0 0x70cbb8..222f58 0x40aa95..4bcd7f                        0      33144
+    24     8 CALL              0 0x40aa95..4bcd7f 0xdac17f..831ec7                        0      29224
+    25     6 STATICCALL        2 0x28b1dc..b2a183 0xdac17f..831ec7                        0       1031
+    26     6 CALL              3 0x28b1dc..b2a183 0xdac17f..831ec7                        0      11701
+    27     6 CALL              4 0x28b1dc..b2a183 0x70cbb8..222f58                        0      30415
+    28     7 CALL              0 0x70cbb8..222f58 0x40aa95..4bcd7f                        0      29144
+    29     8 CALL              0 0x40aa95..4bcd7f 0xdac17f..831ec7                        0      27224
+    30     6 CALL              5 0x28b1dc..b2a183 0x163f31..1856e0                        0     133608
+    31     7 CALL              0 0x163f31..1856e0 0x000000..e08a90                        0     127960
+    32     8 CALL              0 0x000000..e08a90 0x163f31..1856e0                        0     125934
+    33     9 STATICCALL        0 0x163f31..1856e0 0xdac17f..831ec7                        0       1031
+    34     9 CALL              1 0x163f31..1856e0 0x000000..e08a90                        0       4404
+    35    10 STATICCALL        0 0x000000..e08a90 0xdac17f..831ec7                        0       3031
+    36     9 CALL              2 0x163f31..1856e0 0xdac17f..831ec7                        0       9701
+    37     9 CALL              3 0x163f31..1856e0 0x000000..e08a90                        0       3020
+    38    10 STATICCALL        0 0x000000..e08a90 0xdac17f..831ec7                        0       1031
+    39     9 CALL              4 0x163f31..1856e0 0x000000..e08a90                        0      28749
+    40     9 STATICCALL        5 0x163f31..1856e0 0x000000..e08a90                        0        859
+    41     9 CALL              6 0x163f31..1856e0 0x000000..e08a90                        0       9534
+    42    10 CALL              0 0x000000..e08a90 0x163f31..1856e0        55895641733557396       1406
+    43     9 CALL              7 0x163f31..1856e0 0xc02aaa..756cc2        55895641733557396      23974
+    44     9 CALL              8 0x163f31..1856e0 0xc02aaa..756cc2                        0      25162
+    45     6 STATICCALL        6 0x28b1dc..b2a183 0xc02aaa..756cc2                        0        534
+    46     6 CALL              7 0x28b1dc..b2a183 0xc02aaa..756cc2                        0       8062
+    47     6 CALL              8 0x28b1dc..b2a183 0x031f1a..12023a                        0      70417
+    48     7 STATICCALL        0 0x031f1a..12023a 0x9c4cc8..331f32                        0       2357
+    49     7 STATICCALL        1 0x031f1a..12023a 0x9c4cc8..331f32                        0       2504
+    50     7 STATICCALL        2 0x031f1a..12023a 0xc02aaa..756cc2                        0        534
+    51     7 CALL              3 0x031f1a..12023a 0x9c4cc8..331f32                        0      58391
+    52     8 CALL              0 0x9c4cc8..331f32 0x26c8af..ffe099                        0      28067
+    53     8 STATICCALL        1 0x9c4cc8..331f32 0x26c8af..ffe099                        0        467
+    54     8 STATICCALL        2 0x9c4cc8..331f32 0xc02aaa..756cc2                        0        534
+    55     6 STATICCALL        9 0x28b1dc..b2a183 0x26c8af..ffe099                        0       2467
+    56     6 STATICCALL       10 0x28b1dc..b2a183 0x26c8af..ffe099                        0        467
+    57     2 CALL              3 0x000000..7da032 0x508704..0dc3e6                        0          0
+
+  Native / call-value legs (attributed):
+    frame=42  0x000000..e08a90 → 0x163f31..1856e0  amount=55895641733557396  CallValue
+    frame=43  0x163f31..1856e0 → 0xc02aaa..756cc2  amount=55895641733557396  CallValue
+
+──────────────────────────────────────────────────────────────────────────────
+ Receipt logs (showing first 12 of 28)
+──────────────────────────────────────────────────────────────────────────────
+  log_index=18  frame=6  contract=0x5e275c..e7fcfd  topic0=0xa4715788e87597f0794c5c3d35a25a5357d7ed7eb7f09f1ca1270964a44b6e36
+  log_index=19  frame=6  contract=0x5e275c..e7fcfd  topic0=0xa4715788e87597f0794c5c3d35a25a5357d7ed7eb7f09f1ca1270964a44b6e36
+  log_index=20  frame=6  contract=0x5e275c..e7fcfd  topic0=0xc28d69c72a1c080ce369b1a81a9ab494a916f5f90ca73cee3782143e6e32f51d
+  log_index=21  frame=6  contract=0x5e275c..e7fcfd  topic0=0xc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2
+  log_index=22  frame=2  contract=0x5c328f..f86295  topic0=0x9a853a2bc77529c3c50b3d07ec2cc449ec7631e0649f4655a9144e3606a6f624
+  log_index=23  frame=0  contract=0x000000..7da032  topic0=0xd51a9c61267aa6196961883ecf5ff2da6619c37dac0fa92122513fb32c032d2d
+  log_index=24  frame=0  contract=0x000000..7da032  topic0=0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972
+  log_index=25  frame=17  contract=0xdac17f..831ec7  topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+  log_index=26  frame=15  contract=0x3f98be..84f83f  topic0=0x8e7cffd3059dabab9850e8d5537f8a291f7c5ed69254d02609751c9afdaaeb1d
+  log_index=27  frame=18  contract=0xdac17f..831ec7  topic0=0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+  log_index=28  frame=19  contract=0xdac17f..831ec7  topic0=0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+  log_index=29  frame=20  contract=0x28b1dc..b2a183  topic0=0x7724394874fdd8ad13292ec739b441f85c6559f10dc4141b8d4c0fa4cbf55bdb
+  … 16 more logs
+
+──────────────────────────────────────────────────────────────────────────────
+ Movements (canonical L1 ledger, n=11)
+──────────────────────────────────────────────────────────────────────────────
+  id=10870118746259483221  ex=0  frame=Some(42)  0x000000..e08a90 → 0x163f31..1856e0  ETH  amount=55895641733557396  Trace / TraceCall
+  id=9218805832517124677  ex=1  frame=Some(43)  0x163f31..1856e0 → 0xc02aaa..756cc2  ETH  amount=55895641733557396  Trace / TraceCall
+  id=14639494002077595553  ex=2  frame=Some(17)  0x3f98be..84f83f → 0x5e275c..e7fcfd  ERC20(0xdac17f..831ec7)  amount=133309471  Log / Erc20TransferLog
+  id=10350823350206116240  ex=3  frame=Some(24)  0x5e275c..e7fcfd → 0x28b1dc..b2a183  ERC20(0xdac17f..831ec7)  amount=1133130  Log / Erc20TransferLog
+  id=4254179829337908599  ex=4  frame=Some(26)  0x28b1dc..b2a183 → 0x31c241..5bf0dc  ERC20(0xdac17f..831ec7)  amount=1133130  Log / Erc20TransferLog
+  id=18001764490681478346  ex=5  frame=Some(29)  0x5e275c..e7fcfd → 0x163f31..1856e0  ERC20(0xdac17f..831ec7)  amount=132176340  Log / Erc20TransferLog
+  id=8763461808488357759  ex=6  frame=Some(36)  0x163f31..1856e0 → 0x000000..e08a90  ERC20(0xdac17f..831ec7)  amount=132176340  Log / Erc20TransferLog
+  id=11100839427617703554  ex=7  frame=Some(43)  0x000000..000000 → 0x163f31..1856e0  ERC20(0xc02aaa..756cc2)  amount=55895641733557396  Log / Erc20TransferLog
+  id=13210017161668016462  ex=8  frame=Some(44)  0x163f31..1856e0 → 0x28b1dc..b2a183  ERC20(0xc02aaa..756cc2)  amount=55895641733557396  Log / Erc20TransferLog
+  id=16657774709478085121  ex=9  frame=Some(46)  0x28b1dc..b2a183 → 0x9c4cc8..331f32  ERC20(0xc02aaa..756cc2)  amount=55895641733557396  Log / Erc20TransferLog
+  id=9058102727333355721  ex=10  frame=Some(52)  0x9c4cc8..331f32 → 0x5e275c..e7fcfd  ERC20(0x26c8af..ffe099)  amount=2352210899355705222972  Log / Erc20TransferLog
+
+──────────────────────────────────────────────────────────────────────────────
+ Transfers + L2 enrichment (n_transfers=11, n_enriched=11)
+──────────────────────────────────────────────────────────────────────────────
+  transfer_id=10870118746259483221  ex_idx=0  frame=Some(42)  log_idx=None
+    movement_source=Trace  origin_uncertain=false  host_trace_depth=9
+    ledger  0x000000..e08a90 → 0x163f31..1856e0  ETH  55895641733557396
+    L2      call_type=Call  caller=0x000000..e08a90  storage_owner (proxy/delegate seat)=0x163f31..1856e0
+    raw_endpoints  0x000000..e08a90 → 0x163f31..1856e0
+    sighash=—  event_topic0=—  chain_spec_tags=[—]
+    transfer_ref=0  cosmetic_hints: —
+
+  transfer_id=9218805832517124677  ex_idx=1  frame=Some(43)  log_idx=None
+    movement_source=Trace  origin_uncertain=false  host_trace_depth=8
+    ledger  0x163f31..1856e0 → 0xc02aaa..756cc2  ETH  55895641733557396
+    L2      call_type=Call  caller=0x163f31..1856e0  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x163f31..1856e0 → 0xc02aaa..756cc2
+    sighash=0xd0e30db0  event_topic0=—  chain_spec_tags=[WrappedNativeDeposit]
+    transfer_ref=1  cosmetic_hints: —
+
+  transfer_id=14639494002077595553  ex_idx=2  frame=Some(17)  log_idx=Some(25)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0x3f98be..84f83f → 0x5e275c..e7fcfd  ERC20(0xdac17f..831ec7)  133309471
+    L2      call_type=Call  caller=0x3f98be..84f83f  storage_owner (proxy/delegate seat)=0xdac17f..831ec7
+    raw_endpoints  0x3f98be..84f83f → 0x5e275c..e7fcfd
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=2  cosmetic_hints: —
+
+  transfer_id=10350823350206116240  ex_idx=3  frame=Some(24)  log_idx=Some(31)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=7
+    ledger  0x5e275c..e7fcfd → 0x28b1dc..b2a183  ERC20(0xdac17f..831ec7)  1133130
+    L2      call_type=Call  caller=0x40aa95..4bcd7f  storage_owner (proxy/delegate seat)=0xdac17f..831ec7
+    raw_endpoints  0x5e275c..e7fcfd → 0x28b1dc..b2a183
+    sighash=0x23b872dd  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=3  cosmetic_hints: —
+
+  transfer_id=4254179829337908599  ex_idx=4  frame=Some(26)  log_idx=Some(32)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0x28b1dc..b2a183 → 0x31c241..5bf0dc  ERC20(0xdac17f..831ec7)  1133130
+    L2      call_type=Call  caller=0x28b1dc..b2a183  storage_owner (proxy/delegate seat)=0xdac17f..831ec7
+    raw_endpoints  0x28b1dc..b2a183 → 0x31c241..5bf0dc
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=4  cosmetic_hints: —
+
+  transfer_id=18001764490681478346  ex_idx=5  frame=Some(29)  log_idx=Some(34)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=7
+    ledger  0x5e275c..e7fcfd → 0x163f31..1856e0  ERC20(0xdac17f..831ec7)  132176340
+    L2      call_type=Call  caller=0x40aa95..4bcd7f  storage_owner (proxy/delegate seat)=0xdac17f..831ec7
+    raw_endpoints  0x5e275c..e7fcfd → 0x163f31..1856e0
+    sighash=0x23b872dd  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=5  cosmetic_hints: —
+
+  transfer_id=8763461808488357759  ex_idx=6  frame=Some(36)  log_idx=Some(35)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=8
+    ledger  0x163f31..1856e0 → 0x000000..e08a90  ERC20(0xdac17f..831ec7)  132176340
+    L2      call_type=Call  caller=0x163f31..1856e0  storage_owner (proxy/delegate seat)=0xdac17f..831ec7
+    raw_endpoints  0x163f31..1856e0 → 0x000000..e08a90
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=6  cosmetic_hints: —
+
+  transfer_id=11100839427617703554  ex_idx=7  frame=Some(43)  log_idx=Some(38)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=8
+    ledger  0x000000..000000 → 0x163f31..1856e0  ERC20(0xc02aaa..756cc2)  55895641733557396
+    L2      call_type=Call  caller=0x163f31..1856e0  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x000000..000000 → 0x163f31..1856e0
+    sighash=0xd0e30db0  event_topic0=0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c  chain_spec_tags=[WrappedNativeDeposit]
+    transfer_ref=7  cosmetic_hints: —
+
+  transfer_id=13210017161668016462  ex_idx=8  frame=Some(44)  log_idx=Some(39)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=8
+    ledger  0x163f31..1856e0 → 0x28b1dc..b2a183  ERC20(0xc02aaa..756cc2)  55895641733557396
+    L2      call_type=Call  caller=0x163f31..1856e0  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x163f31..1856e0 → 0x28b1dc..b2a183
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=8  cosmetic_hints: —
+
+  transfer_id=16657774709478085121  ex_idx=9  frame=Some(46)  log_idx=Some(40)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=5
+    ledger  0x28b1dc..b2a183 → 0x9c4cc8..331f32  ERC20(0xc02aaa..756cc2)  55895641733557396
+    L2      call_type=Call  caller=0x28b1dc..b2a183  storage_owner (proxy/delegate seat)=0xc02aaa..756cc2
+    raw_endpoints  0x28b1dc..b2a183 → 0x9c4cc8..331f32
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=9  cosmetic_hints: —
+
+  transfer_id=9058102727333355721  ex_idx=10  frame=Some(52)  log_idx=Some(41)
+    movement_source=Log  origin_uncertain=false  host_trace_depth=7
+    ledger  0x9c4cc8..331f32 → 0x5e275c..e7fcfd  ERC20(0x26c8af..ffe099)  2352210899355705222972
+    L2      call_type=Call  caller=0x9c4cc8..331f32  storage_owner (proxy/delegate seat)=0x26c8af..ffe099
+    raw_endpoints  0x9c4cc8..331f32 → 0x5e275c..e7fcfd
+    sighash=0xa9059cbb  event_topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef  chain_spec_tags=[—]
+    transfer_ref=10  cosmetic_hints: —
+
+──────────────────────────────────────────────────────────────────────────────
+ L3 TVFG (transaction value flow graph)
+──────────────────────────────────────────────────────────────────────────────
+  builder_version    2
+  graph              12 nodes, 11 edges
+  actor (graph seat) node 9 @ 0x5e275c..e7fcfd
+  gas_payer          node 9 @ 0x5e275c..e7fcfd
+  operator (4337)    node 8 @ 0x508704..0dc3e6
+  total_minted (logical)   {0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec: 55895641733557396}
+  total_burned (logical)   {}
+
+  Nodes (id → address, roles, net Δ lanes):
+        0  0x000000..000010  roles=[Source]  Δ=∅
+        1  0x000000..000020  roles=[Sink]  Δ=∅
+        2  0x000000..e08a90  roles=[Counterparty]  Δ=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..=-55895641733557396; 0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..=132176340
+        3  0x000000..7da032  roles=[Conduit]  Δ=∅
+        4  0x163f31..1856e0  roles=[Counterparty,Conduit]  Δ=∅
+        5  0x28b1dc..b2a183  roles=[Counterparty,Conduit]  Δ=∅
+        6  0x31c241..5bf0dc  roles=[Source]  Δ=0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..=1133130
+        7  0x3f98be..84f83f  roles=[Sink]  Δ=0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..=-133309471
+        8  0x508704..0dc3e6  roles=[Conduit]  Δ=∅
+        9  0x5e275c..e7fcfd  roles=[Actor,Counterparty,Source]  Δ=0x3aa8f9b3a5c03432b2da31ceab0876849e65de954b44e7c7b8d3e4f7e2a1fa5d..=2352210899355705222972; 0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..=1
+       10  0x9c4cc8..331f32  roles=[Counterparty]  Δ=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..=55895641733557396; 0x3aa8f9b3a5c03432b2da31ceab0876849e65de954b44e7c7b8d3e4f7e2a1fa5d..=-2352210899355705222972
+       11  0xc02aaa..756cc2  roles=[Source]  Δ=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..=55895641733557396
+
+  Role histogram: Actor=1, Conduit=4, Counterparty=5, Sink=2, Source=4
+
+  Edges (ledger spine, first 40):
+    fi=17  ref=2  0x3f98be..84f83f → 0x5e275c..e7fcfd  asset=0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..  amt=133309471  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xdac17f..831ec7
+    fi=24  ref=3  0x5e275c..e7fcfd → 0x28b1dc..b2a183  asset=0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..  amt=1133130  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xdac17f..831ec7
+    fi=26  ref=4  0x28b1dc..b2a183 → 0x31c241..5bf0dc  asset=0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..  amt=1133130  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xdac17f..831ec7
+    fi=29  ref=5  0x5e275c..e7fcfd → 0x163f31..1856e0  asset=0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..  amt=132176340  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xdac17f..831ec7
+    fi=36  ref=6  0x163f31..1856e0 → 0x000000..e08a90  asset=0x5a25b96bf94e4d84f2e1661a2f7449e90cbd96c67652a57c35213a2ad48d7421..  amt=132176340  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xdac17f..831ec7
+    fi=42  ref=0  0x000000..e08a90 → 0x163f31..1856e0  asset=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..  amt=55895641733557396  mint=false burn=false  kind=Native/Transfer  tags=[—]  storage_host=0x163f31..1856e0
+    fi=43  ref=1  0x163f31..1856e0 → 0xc02aaa..756cc2  asset=0x4ca50a38e76ab659f435e61e6b5aaf81ce1b52eb5330ec73caddf64f28162253..  amt=55895641733557396  mint=false burn=false  kind=Native/Wrap  tags=[WrappedNativeDeposit]  storage_host=0xc02aaa..756cc2
+    fi=43  ref=7  0x000000..000010 → 0x163f31..1856e0  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=55895641733557396  mint=true burn=false  kind=Erc20/Wrap  tags=[WrappedNativeDeposit]  storage_host=0xc02aaa..756cc2
+    fi=44  ref=8  0x163f31..1856e0 → 0x28b1dc..b2a183  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=55895641733557396  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=46  ref=9  0x28b1dc..b2a183 → 0x9c4cc8..331f32  asset=0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec..  amt=55895641733557396  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0xc02aaa..756cc2
+    fi=52  ref=10  0x9c4cc8..331f32 → 0x5e275c..e7fcfd  asset=0x3aa8f9b3a5c03432b2da31ceab0876849e65de954b44e7c7b8d3e4f7e2a1fa5d..  amt=2352210899355705222972  mint=false burn=false  kind=Erc20/Transfer  tags=[—]  storage_host=0x26c8af..ffe099
+
+  Check I-T2 (TVFG edge count vs enrichment): OK  (edges=11  enriched=11)
+
+══════════════════════════════════════════════════════════════════════════════

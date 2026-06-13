@@ -1,0 +1,414 @@
+Transaction - 0x36b4989f5ff5aed2c34494957bddf3f429d73359e72aa7f754917f028ad19117
+
+Etherscan Overview
+
+Transaction Action
+Aggregated Swap of 3 Tokens
+
+on
+2
+Platforms
+
+
+ Click to show more
+Transaction Hash:
+0x36b4989f5ff5aed2c34494957bddf3f429d73359e72aa7f754917f028ad19117 
+Status:
+Success
+Block:
+25291180
+598 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x8d7b8B84c1C11e123590Ec13cF7b0Db2Be89B866 
+To:
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4 (MEV Bot: 0x6745...9c4) 
+ERC-20 Tokens Transferred: 4
+All Transfers
+Net Transfers
+From
+0x2a73c679...A568bedB2
+To
+Uniswap V2: ELIEN 9
+For
+4,345.353120393
+
+ERC-20: Elien Musk (ELIEN)
+From
+Uniswap V2: ELIEN 9
+To
+MEV Bot: 0x6745...9c4
+For
+0.001724754089129183
+($2.85)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: USDC 4
+To
+0x2a73c679...A568bedB2
+For
+2.735218
+($2.73)
+
+USDC (USDC)
+From
+MEV Bot: 0x6745...9c4
+To
+Uniswap V3: USDC 4
+For
+0.001666890940952702
+($2.75)
+
+Wrapped Ethe... (WETH)
+Value:
+0.000000000269223628 ETH
+(< $0.000001)
+Transaction Fee:
+0.000050637395723274 ETH
+($0.08)
+Gas Price:
+0.217422126 Gwei (0.000000000217422126 ETH)
+
+Internal Txns
+The contract call From 0x8d7b8B84...2Be89B866 To 0x67450244...8C8D999C4 produced 22 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Balance Of
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	958,847
+call	
+Swap
+MEV Bot: 0x6745...9c4
+0x2a73c679...A568bedB2
+0 ETH	951,500
+call	
+Transfer
+0x2a73c679...A568bedB2
+0xC7e4254a...F642dAF7e
+0 ETH	902,073
+staticcall	
+Balance Of
+0x2a73c679...A568bedB2
+Circle: USDC Token
+0 ETH	861,959
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	841,363
+call	
+Uniswap V3Swap C...
+0x2a73c679...A568bedB2
+MEV Bot: 0x6745...9c4
+0 ETH	851,502
+staticcall	
+Get Reserves
+MEV Bot: 0x6745...9c4
+Uniswap V2: ELIEN 9
+0 ETH	834,524
+call	
+Swap
+MEV Bot: 0x6745...9c4
+Uniswap V2: ELIEN 9
+0 ETH	830,963
+call	
+Transfer
+Uniswap V2: ELIEN 9
+Wrapped Ether
+0 ETH	807,275
+staticcall	
+Balance Of
+Uniswap V2: ELIEN 9
+Wrapped Ether
+0 ETH	795,961
+staticcall	
+Balance Of
+Uniswap V2: ELIEN 9
+0xC7e4254a...F642dAF7e
+0 ETH	795,030
+call	
+Swap
+MEV Bot: 0x6745...9c4
+Uniswap V3: USDC 4
+0 ETH	794,073
+call	
+Transfer
+Uniswap V3: USDC 4
+Circle: USDC Token
+0 ETH	750,291
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	737,835
+staticcall	
+Balance Of
+Uniswap V3: USDC 4
+Wrapped Ether
+0 ETH	734,604
+call	
+Uniswap V3Swap C...
+Uniswap V3: USDC 4
+MEV Bot: 0x6745...9c4
+0 ETH	731,354
+call	
+Transfer
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	719,032
+staticcall	
+Balance Of
+Uniswap V3: USDC 4
+Wrapped Ether
+0 ETH	723,819
+staticcall	
+Balance Of
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	731,673
+staticcall	
+Balance Of
+0x2a73c679...A568bedB2
+Circle: USDC Token
+0 ETH	743,786
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	731,434
+staticcall	
+Balance Of
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	753,297
+
+Logs
+Transaction Receipt Event Logs
+388
+Address
+0xc7e4254a72169fdf7a2e080462724f2f642daf7e   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x2a73c67974D6B942F706D4f91863a73A568bedB2
+2: to
+0xa682Edb626e90bBF54DeD4538C5bC1fa92B8e918
+Data
+
+
+value (uint256) :
+4345353120393
+389
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xa682Edb626e90bBF54DeD4538C5bC1fa92B8e918
+2: dst
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+wad (uint256) :
+1724754089129183
+390
+Address
+0xa682edb626e90bbf54ded4538c5bc1fa92b8e918
+(Uniswap V2: ELIEN 9)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+26626407272787767604
+reserve1 (uint112) :
+66885786150354079
+391
+Address
+0xa682edb626e90bbf54ded4538c5bc1fa92b8e918
+(Uniswap V2: ELIEN 9)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: to
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+4345353120393
+amount0Out (uint256) :
+1724754089129183
+amount1Out (uint256) :
+0
+392
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xE0554a476A092703abdB3Ef35c80e0D76d32939F
+2: to
+0x2a73c67974D6B942F706D4f91863a73A568bedB2
+Data
+
+
+value (uint256) :
+2735218
+393
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: dst
+0xE0554a476A092703abdB3Ef35c80e0D76d32939F
+Data
+
+
+wad (uint256) :
+1666890940952702
+394
+Address
+0xe0554a476a092703abdb3ef35c80e0d76d32939f
+(Uniswap V3: USDC 4)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: recipient
+0x2a73c67974D6B942F706D4f91863a73A568bedB2
+Data
+
+
+amount0 (int256) :
+-2735218
+amount1 (int256) :
+1666890940952702
+sqrtPriceX96 (uint160) :
+1955759926162884785220225933469367
+liquidity (uint128) :
+266929240339433416
+tick (int24) :
+202289
+395
+Address
+0x2a73c67974d6b942f706d4f91863a73a568bedb2   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: recipient
+0xa682Edb626e90bBF54DeD4538C5bC1fa92B8e918
+Data
+
+
+amount0 (int256) :
+2735218
+amount1 (int256) :
+-4345353120393
+sqrtPriceX96 (uint160) :
+98384973378036970492687346624754
+liquidity (uint128) :
+86107971791
+tick (int24) :
+142493
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x36b4989f5ff5aed2c34494957bddf3f429d73359e72aa7f754917f028ad19117
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running `target/debug/paralens --chain ethereum 0x36b4989f5ff5aed2c34494957bddf3f429d73359e72aa7f754917f028ad19117`
+=== Reconstruction (L0) ===
+tx=0x36b4989f5ff5aed2c34494957bddf3f429d73359e72aa7f754917f028ad19117
+block_number=25291180
+outcome=Success { gas_used: 232899 }
+gas=GasAccounting { gas_used: 232899, base_fee: Some(111754209), priority_fee_per_gas: 105667917, proposer_reward: 24609952201383, burned_base_fee: 26027443521891 }
+
+=== L1 Evidence ===
+economic_movements=5
+non_economic_movements=0
+execution_frames=23
+attributed_logs=8
+non_value_events=4
+
+=== L2 TVFG ===
+tvfg_edges=5
+tvfg_nodes=7
+
+=== L3 Structure ===
+scopes=7
+primitives=2
+  - LinearFlow scope_id=1
+  - ProfitableClosedCycle scope_id=6
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=CyclicArbitrage status=StructurallyClosed scope_id=6
+edge_coverage_scopes=4
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Arbitrage status=Proven confidence=High actor=Some(0x6745024462abf2c049f54b381c4ad4a8c8d999c4) primary=[1] secondary=[0]
+
+=== L6 Economic Outcome ===
+actor=0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+classification_scope=single_transaction
+actor_usd_before_gas=$0.09523255
+tx_gas_usd=$0.08333985
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.09523255
+valuation=full_usd_snapshot priced_deltas=9/9
+
+Actor inventory deltas:
+  +0.00005786 WETH  usd=$0.09523211
+  +0.00000000 ETH  usd=$0.00000044
+
+Structural profit: 4 token-native claim(s), 1 attributed to actor
+  note: structural profit is not realized accounting PnL
+
+Accounting claims:
+  realized_pnl=atomic_closed_cycle gross_usd=$0.09523211 net_usd=$0.01189226
+    +0.00005786 WETH to 0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+  unrealized_pnl=unsupported_requires_multi_transaction_state

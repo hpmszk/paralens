@@ -1,0 +1,1754 @@
+Transaction - 0x2e88b3ea77420631c76f2860bb6bdb4ddf0f29120d624625eaf33278921263d0
+
+Etherscan Overview
+Transaction Action
+Aggregated Swap of 9 Tokens
+
++5
+on
+3
+Platforms
+
+
+
+ Click to show more
+Transaction Hash:
+0x2e88b3ea77420631c76f2860bb6bdb4ddf0f29120d624625eaf33278921263d0 
+Status:
+Success
+Block:
+25202502
+98763 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0xFfA0f7E5Db34224eE41C29A3FA1E122c8431027e 
+To:
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd 
+ERC-20 Tokens Transferred: 24
+All Transfers
+Net Transfers
+From
+Uniswap V3: USDT 9
+To
+0x4B08528D...3D6B3f9cd
+For
+85.623038
+($85.52)
+
+Tether USD (USDT)
+From
+Uniswap V3: ZERO-USDT
+To
+0x4B08528D...3D6B3f9cd
+For
+36,767.829925265769644384
+($18.02)
+
+MEOW (MEOW)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: ZERO-USDT
+For
+22.944178
+($22.92)
+
+Tether USD (USDT)
+From
+Uniswap V3: MEOW 8
+To
+0x4B08528D...3D6B3f9cd
+For
+0.011322963498391399
+($18.90)
+
+Wrapped Ethe... (WETH)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: MEOW 8
+For
+36,767.829925265769644384
+($18.02)
+
+MEOW (MEOW)
+From
+Uniswap V3: ZIK-USDT 2
+To
+Uniswap V2: ZIK
+For
+187,646.800562656501402069
+($17.20)
+
+ZIK coin (ZIK)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: ZIK-USDT 2
+For
+20.474638
+($20.45)
+
+Tether USD (USDT)
+From
+Uniswap V2: ZIK
+To
+0x4B08528D...3D6B3f9cd
+For
+0.010086304185990645
+($16.84)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: LK99-USDT
+To
+0x4B08528D...3D6B3f9cd
+For
+2,943,262,147.724946040963914225
+
+ERC-20: LK99 (LK99)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: LK99-USDT
+For
+23.609195
+($23.58)
+
+Tether USD (USDT)
+From
+Uniswap V3: LK99 9
+To
+0x4B08528D...3D6B3f9cd
+For
+0.011629572001136306
+($19.41)
+
+Wrapped Ethe... (WETH)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: LK99 9
+For
+2,943,262,147.724946040963914225
+
+ERC-20: LK99 (LK99)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V2: TIOx-USDT
+For
+18.595027
+($18.57)
+
+Tether USD (USDT)
+From
+Uniswap V2: TIOx-USDT
+To
+Uniswap V2: TIOx
+For
+716.897077731030508917
+
+Trade Token ... (TIOx)
+From
+Uniswap V2: TIOx
+To
+0x4B08528D...3D6B3f9cd
+For
+0.009156761380728046
+($15.28)
+
+Wrapped Ethe... (WETH)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: USDT 9
+For
+0.041971798785722086
+($70.06)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: DAI 2
+To
+0x4B08528D...3D6B3f9cd
+For
+35.22334281818963968
+($35.21)
+
+Dai Stableco... (DAI)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V2: SLICE-DAI
+For
+25.996359967969378304
+($25.99)
+
+Dai Stableco... (DAI)
+From
+Uniswap V2: SLICE-DAI
+To
+Uniswap V2: SLICE
+For
+3,208.294991142379017411
+($22.14)
+
+Tranche Fina... (SLICE)
+From
+Uniswap V2: SLICE
+To
+0x4B08528D...3D6B3f9cd
+For
+0.012814457785999951
+($21.39)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: DAI-TORN
+To
+SushiSwap: TORN
+For
+1.455269013563433022
+($8.05)
+
+TORN Token (TORN)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: DAI-TORN
+For
+9.226982850220261376
+($9.22)
+
+Dai Stableco... (DAI)
+From
+SushiSwap: TORN
+To
+0x4B08528D...3D6B3f9cd
+For
+0.00458343614287223
+($7.65)
+
+Wrapped Ethe... (WETH)
+From
+0x4B08528D...3D6B3f9cd
+To
+Uniswap V3: DAI 2
+For
+0.017288120901265076
+($28.86)
+
+Wrapped Ethe... (WETH)
+ Scroll for more
+Value:
+0.000000000000004742 ETH
+< $0.000001
+Transaction Fee:
+0.000317882679160564 ETH
+$0.53
+Gas Price:
+0.347216198 Gwei (0.000000000347216198 ETH)
+
+Internal Transactions
+
+The contract call From 0xFfA0f7E5...c8431027e To 0x4B08528D...3D6B3f9cd produced 94 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Balance Of
+0x4B08528D...3D6B3f9cd
+Wrapped Ether
+0 ETH	683,616
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: USDT 9
+0 ETH	682,436
+call	
+Transfer
+Uniswap V3: USDT 9
+Tether: USDT Stablecoin
+0 ETH	651,069
+staticcall	
+Balance Of
+Uniswap V3: USDT 9
+Wrapped Ether
+0 ETH	639,987
+call	
+Uniswap V3Swap C...
+Uniswap V3: USDT 9
+0x4B08528D...3D6B3f9cd
+0 ETH	638,669
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: ZERO-USDT
+0 ETH	627,984
+call	
+Transfer
+Uniswap V3: ZERO-USDT
+Meow: MEOW Token
+0 ETH	593,000
+delegatecall	
+Transfer
+Meow: MEOW Token
+0xcDb3C5e9...2cE3704f6
+0 ETH	582,954
+staticcall	
+Balance Of
+Uniswap V3: ZERO-USDT
+Tether: USDT Stablecoin
+0 ETH	565,866
+call	
+Uniswap V3Swap C...
+Uniswap V3: ZERO-USDT
+0x4B08528D...3D6B3f9cd
+0 ETH	564,095
+staticcall	
+Token1
+0x4B08528D...3D6B3f9cd
+Uniswap V3: ZERO-USDT
+0 ETH	554,841
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Tether: USDT Stablecoin
+0 ETH	554,391
+staticcall	
+Balance Of
+Uniswap V3: ZERO-USDT
+Tether: USDT Stablecoin
+0 ETH	554,991
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: MEOW 8
+0 ETH	559,604
+call	
+Transfer
+Uniswap V3: MEOW 8
+Wrapped Ether
+0 ETH	525,450
+staticcall	
+Balance Of
+Uniswap V3: MEOW 8
+Meow: MEOW Token
+0 ETH	515,855
+delegatecall	
+Balance Of
+Meow: MEOW Token
+0xcDb3C5e9...2cE3704f6
+0 ETH	507,018
+call	
+Uniswap V3Swap C...
+Uniswap V3: MEOW 8
+0x4B08528D...3D6B3f9cd
+0 ETH	513,623
+staticcall	
+Token0
+0x4B08528D...3D6B3f9cd
+Uniswap V3: MEOW 8
+0 ETH	505,155
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Meow: MEOW Token
+0 ETH	504,746
+delegatecall	
+Transfer
+Meow: MEOW Token
+0xcDb3C5e9...2cE3704f6
+0 ETH	496,079
+staticcall	
+Balance Of
+Uniswap V3: MEOW 8
+Meow: MEOW Token
+0 ETH	505,462
+delegatecall	
+Balance Of
+Meow: MEOW Token
+0xcDb3C5e9...2cE3704f6
+0 ETH	496,787
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: ZIK-USDT 2
+0 ETH	508,271
+call	
+Transfer
+Uniswap V3: ZIK-USDT 2
+The Zikland cash: ZIK Token
+0 ETH	474,755
+staticcall	
+Balance Of
+Uniswap V3: ZIK-USDT 2
+Tether: USDT Stablecoin
+0 ETH	465,153
+call	
+Uniswap V3Swap C...
+Uniswap V3: ZIK-USDT 2
+0x4B08528D...3D6B3f9cd
+0 ETH	463,382
+staticcall	
+Token1
+0x4B08528D...3D6B3f9cd
+Uniswap V3: ZIK-USDT 2
+0 ETH	455,702
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Tether: USDT Stablecoin
+0 ETH	455,251
+staticcall	
+Balance Of
+Uniswap V3: ZIK-USDT 2
+Tether: USDT Stablecoin
+0 ETH	454,279
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: ZIK
+0 ETH	457,082
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: ZIK
+0 ETH	456,232
+call	
+Transfer
+Uniswap V2: ZIK
+Wrapped Ether
+0 ETH	444,305
+staticcall	
+Balance Of
+Uniswap V2: ZIK
+Wrapped Ether
+0 ETH	437,717
+staticcall	
+Balance Of
+Uniswap V2: ZIK
+The Zikland cash: ZIK Token
+0 ETH	436,785
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: LK99-USDT
+0 ETH	427,461
+call	
+Transfer
+Uniswap V3: LK99-USDT
+0xaaBeb130...B16364Bae
+0 ETH	395,600
+staticcall	
+Balance Of
+Uniswap V3: LK99-USDT
+Tether: USDT Stablecoin
+0 ETH	369,524
+call	
+Uniswap V3Swap C...
+Uniswap V3: LK99-USDT
+0x4B08528D...3D6B3f9cd
+0 ETH	367,753
+staticcall	
+Token1
+0x4B08528D...3D6B3f9cd
+Uniswap V3: LK99-USDT
+0 ETH	361,567
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Tether: USDT Stablecoin
+0 ETH	361,116
+staticcall	
+Balance Of
+Uniswap V3: LK99-USDT
+Tether: USDT Stablecoin
+0 ETH	358,650
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: LK99 9
+0 ETH	360,130
+call	
+Transfer
+Uniswap V3: LK99 9
+Wrapped Ether
+0 ETH	328,805
+staticcall	
+Balance Of
+Uniswap V3: LK99 9
+0xaaBeb130...B16364Bae
+0 ETH	321,967
+call	
+Uniswap V3Swap C...
+Uniswap V3: LK99 9
+0x4B08528D...3D6B3f9cd
+0 ETH	320,689
+staticcall	
+Token0
+0x4B08528D...3D6B3f9cd
+Uniswap V3: LK99 9
+0 ETH	315,236
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+0xaaBeb130...B16364Bae
+0 ETH	314,826
+staticcall	
+Balance Of
+Uniswap V3: LK99 9
+0xaaBeb130...B16364Bae
+0 ETH	313,587
+staticcall	
+Token1
+0x4B08528D...3D6B3f9cd
+Uniswap V2: TIOx-USDT
+0 ETH	314,267
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Tether: USDT Stablecoin
+0 ETH	313,756
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: TIOx-USDT
+0 ETH	306,050
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: TIOx-USDT
+0 ETH	305,199
+call	
+Transfer
+Uniswap V2: TIOx-USDT
+Trade.io Token
+0 ETH	295,632
+staticcall	
+Balance Of
+Uniswap V2: TIOx-USDT
+Trade.io Token
+0 ETH	285,808
+staticcall	
+Balance Of
+Uniswap V2: TIOx-USDT
+Tether: USDT Stablecoin
+0 ETH	284,734
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: TIOx
+0 ETH	272,892
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: TIOx
+0 ETH	272,041
+call	
+Transfer
+Uniswap V2: TIOx
+Wrapped Ether
+0 ETH	262,992
+staticcall	
+Balance Of
+Uniswap V2: TIOx
+Wrapped Ether
+0 ETH	256,404
+staticcall	
+Balance Of
+Uniswap V2: TIOx
+Trade.io Token
+0 ETH	255,472
+call	
+Transfer From
+0x4B08528D...3D6B3f9cd
+Wrapped Ether
+0 ETH	243,459
+staticcall	
+Balance Of
+Uniswap V3: USDT 9
+Wrapped Ether
+0 ETH	246,965
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: DAI 2
+0 ETH	252,812
+call	
+Transfer
+Uniswap V3: DAI 2
+Sky: Dai Stablecoin
+0 ETH	227,277
+staticcall	
+Balance Of
+Uniswap V3: DAI 2
+Wrapped Ether
+0 ETH	217,475
+call	
+Uniswap V3Swap C...
+Uniswap V3: DAI 2
+0x4B08528D...3D6B3f9cd
+0 ETH	216,175
+staticcall	
+Token1
+0x4B08528D...3D6B3f9cd
+Uniswap V2: SLICE-DAI
+0 ETH	212,118
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Sky: Dai Stablecoin
+0 ETH	211,595
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: SLICE-DAI
+0 ETH	205,293
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: SLICE-DAI
+0 ETH	204,434
+call	
+Transfer
+Uniswap V2: SLICE-DAI
+Tranche Finance: SLICE Token
+0 ETH	196,441
+staticcall	
+Balance Of
+Uniswap V2: SLICE-DAI
+Tranche Finance: SLICE Token
+0 ETH	185,466
+staticcall	
+Balance Of
+Uniswap V2: SLICE-DAI
+Sky: Dai Stablecoin
+0 ETH	184,441
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+Uniswap V2: SLICE
+0 ETH	171,446
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V2: SLICE
+0 ETH	170,615
+call	
+Transfer
+Uniswap V2: SLICE
+Wrapped Ether
+0 ETH	163,120
+staticcall	
+Balance Of
+Uniswap V2: SLICE
+Tranche Finance: SLICE Token
+0 ETH	156,552
+staticcall	
+Balance Of
+Uniswap V2: SLICE
+Wrapped Ether
+0 ETH	155,527
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+Uniswap V3: DAI-TORN
+0 ETH	141,755
+call	
+Transfer
+Uniswap V3: DAI-TORN
+Tornado.Cash: TORN Token
+0 ETH	108,668
+staticcall	
+Balance Of
+Uniswap V3: DAI-TORN
+Sky: Dai Stablecoin
+0 ETH	98,526
+call	
+Uniswap V3Swap C...
+Uniswap V3: DAI-TORN
+0x4B08528D...3D6B3f9cd
+0 ETH	97,177
+staticcall	
+Token0
+0x4B08528D...3D6B3f9cd
+Uniswap V3: DAI-TORN
+0 ETH	95,216
+call	
+Transfer
+0x4B08528D...3D6B3f9cd
+Sky: Dai Stablecoin
+0 ETH	94,807
+staticcall	
+Balance Of
+Uniswap V3: DAI-TORN
+Sky: Dai Stablecoin
+0 ETH	89,516
+staticcall	
+Get Reserves
+0x4B08528D...3D6B3f9cd
+SushiSwap: TORN
+0 ETH	87,013
+call	
+Swap
+0x4B08528D...3D6B3f9cd
+SushiSwap: TORN
+0 ETH	86,170
+call	
+Transfer
+SushiSwap: TORN
+Wrapped Ether
+0 ETH	79,887
+staticcall	
+Balance Of
+SushiSwap: TORN
+Tornado.Cash: TORN Token
+0 ETH	73,301
+staticcall	
+Balance Of
+SushiSwap: TORN
+Wrapped Ether
+0 ETH	72,210
+call	
+Transfer From
+0x4B08528D...3D6B3f9cd
+Wrapped Ether
+0 ETH	57,213
+staticcall	
+Balance Of
+Uniswap V3: DAI 2
+Wrapped Ether
+0 ETH	54,119
+staticcall	
+Balance Of
+0x4B08528D...3D6B3f9cd
+Wrapped Ether
+0 ETH	53,690
+
+Logs
+Transaction Receipt Event Logs
+539
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+value (uint256) :
+85623038
+540
+Address
+0x0ec78ed49c2d27b315d462d43b5bab94d2c79bf8
+(Meow: MEOW Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xaf2E0Ae99960d6d532dAd7cF10d1dF82119F1532
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+value (uint256) :
+36767829925265769644384
+541
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xaf2E0Ae99960d6d532dAd7cF10d1dF82119F1532
+Data
+
+
+value (uint256) :
+22944178
+542
+Address
+0xaf2e0ae99960d6d532dad7cf10d1df82119f1532
+(Uniswap V3: ZERO-USDT)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0 (int256) :
+-36767829925265769644384
+amount1 (int256) :
+22944178
+sqrtPriceX96 (uint160) :
+1980964110430730888518
+liquidity (uint128) :
+190170694875300415
+tick (int24) :
+-350103
+543
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xA8ef445350D3Da2bFF5157b71996799423e3D491
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+11322963498391399
+544
+Address
+0x0ec78ed49c2d27b315d462d43b5bab94d2c79bf8
+(Meow: MEOW Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xA8ef445350D3Da2bFF5157b71996799423e3D491
+Data
+
+
+value (uint256) :
+36767829925265769644384
+545
+Address
+0xa8ef445350d3da2bff5157b71996799423e3d491
+(Uniswap V3: MEOW 8)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0 (int256) :
+36767829925265769644384
+amount1 (int256) :
+-11322963498391399
+sqrtPriceX96 (uint160) :
+43993860870297703322782169
+liquidity (uint128) :
+11461690527549689104223
+tick (int24) :
+-149929
+546
+Address
+0xd4419c2d3daa986dc30444fa333a846be44fd1eb
+(The Zikland cash: ZIK Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xd7933e639D7FFFca31ba9cF72fE497dad799DB71
+2: to
+0x7640C9d86536b81C831F3a9A4191C4C3220c2DBE
+Data
+
+
+value (uint256) :
+187646800562656501402069
+547
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xd7933e639D7FFFca31ba9cF72fE497dad799DB71
+Data
+
+
+value (uint256) :
+20474638
+548
+Address
+0xd7933e639d7fffca31ba9cf72fe497dad799db71
+(Uniswap V3: ZIK-USDT 2)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0x7640C9d86536b81C831F3a9A4191C4C3220c2DBE
+Data
+
+
+amount0 (int256) :
+-187646800562656501402069
+amount1 (int256) :
+20474638
+sqrtPriceX96 (uint160) :
+824820098218624303247
+liquidity (uint128) :
+584515752531464588
+tick (int24) :
+-367628
+549
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x7640C9d86536b81C831F3a9A4191C4C3220c2DBE
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+10086304185990645
+550
+Address
+0x7640c9d86536b81c831f3a9a4191c4c3220c2dbe
+(Uniswap V2: ZIK)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+5755005299731596273
+reserve1 (uint112) :
+106933248248519748603327883
+551
+Address
+0x7640c9d86536b81c831f3a9a4191c4c3220c2dbe
+(Uniswap V2: ZIK)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+187646800562656501402069
+amount0Out (uint256) :
+10086304185990645
+amount1Out (uint256) :
+0
+552
+Address
+0xaabeb130b002e82b9ab37fbb90487e5b16364bae   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 amount)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xA3F53C8773163Bc6b1CeBaB297b4C69257f6b142
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount (uint256) :
+2943262147724946040963914225
+553
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xA3F53C8773163Bc6b1CeBaB297b4C69257f6b142
+Data
+
+
+value (uint256) :
+23609195
+554
+Address
+0xa3f53c8773163bc6b1cebab297b4c69257f6b142
+(Uniswap V3: LK99-USDT)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0 (int256) :
+-2943262147724946040963914225
+amount1 (int256) :
+23609195
+sqrtPriceX96 (uint160) :
+7094304488788059944
+liquidity (uint128) :
+102696083374721196375
+tick (int24) :
+-462750
+555
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x1b134c709D780e11778F331BB5d0550f868d8516
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+11629572001136306
+556
+Address
+0xaabeb130b002e82b9ab37fbb90487e5b16364bae   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 amount)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x1b134c709D780e11778F331BB5d0550f868d8516
+Data
+
+
+amount (uint256) :
+2943262147724946040963914225
+557
+Address
+0x1b134c709d780e11778f331bb5d0550f868d8516
+(Uniswap V3: LK99 9)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0 (int256) :
+2943262147724946040963914225
+amount1 (int256) :
+-11629572001136306
+sqrtPriceX96 (uint160) :
+157532611458388668914403
+liquidity (uint128) :
+2398300844691848411268248
+tick (int24) :
+-262578
+558
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x5237C9edbf5298D81bb07A70A99cbF7D003108e0
+Data
+
+
+value (uint256) :
+18595027
+559
+Address
+0xd947b0ceab2a8885866b9a04a06ae99de852a3d4
+(Trade.io Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x5237C9edbf5298D81bb07A70A99cbF7D003108e0
+2: to
+0xE6eBc7F1AEe3AE243812A540FF8E7233E34b26d5
+Data
+
+
+value (uint256) :
+716897077731030508917
+560
+Address
+0x5237c9edbf5298d81bb07a70a99cbf7d003108e0
+(Uniswap V2: TIOx-USDT)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+283023140591125917529800
+reserve1 (uint112) :
+7337685361
+561
+Address
+0x5237c9edbf5298d81bb07a70a99cbf7d003108e0
+(Uniswap V2: TIOx-USDT)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xE6eBc7F1AEe3AE243812A540FF8E7233E34b26d5
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+18595027
+amount0Out (uint256) :
+716897077731030508917
+amount1Out (uint256) :
+0
+562
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xE6eBc7F1AEe3AE243812A540FF8E7233E34b26d5
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+9156761380728046
+563
+Address
+0xe6ebc7f1aee3ae243812a540ff8e7233e34b26d5
+(Uniswap V2: TIOx)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+4038518751833377571
+reserve1 (uint112) :
+315950260125918112682657
+564
+Address
+0xe6ebc7f1aee3ae243812a540ff8e7233e34b26d5
+(Uniswap V2: TIOx)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+716897077731030508917
+amount0Out (uint256) :
+9156761380728046
+amount1Out (uint256) :
+0
+565
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: dst
+0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b
+Data
+
+
+wad (uint256) :
+41971798785722086
+566
+Address
+0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b
+(Uniswap V3: USDT 9)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0 (int256) :
+41971798785722086
+amount1 (int256) :
+-85623038
+sqrtPriceX96 (uint160) :
+3578631283078714103655055
+liquidity (uint128) :
+472637622606925793
+tick (int24) :
+-200113
+567
+Address
+0x6b175474e89094c44da98b954eedeac495271d0f
+(Sky: Dai Stablecoin)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x60594a405d53811d3BC4766596EFD80fd545A270
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+35223342818189639680
+568
+Address
+0x6b175474e89094c44da98b954eedeac495271d0f
+(Sky: Dai Stablecoin)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: dst
+0x896EEBEB02F81445F5A88ff7884AF8d937294ee8
+Data
+
+
+wad (uint256) :
+25996359967969378304
+569
+Address
+0x0aee8703d34dd9ae107386d3eff22ae75dd616d1
+(Tranche Finance: SLICE Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x896EEBEB02F81445F5A88ff7884AF8d937294ee8
+2: to
+0xa21ECe44Cc5dAc03E3805362bd3f68F22a49Ea1e
+Data
+
+
+value (uint256) :
+3208294991142379017411
+570
+Address
+0x896eebeb02f81445f5a88ff7884af8d937294ee8
+(Uniswap V2: SLICE-DAI)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+1072739158779811098578890
+reserve1 (uint112) :
+8692173086287776878403
+571
+Address
+0x896eebeb02f81445f5a88ff7884af8d937294ee8
+(Uniswap V2: SLICE-DAI)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0xa21ECe44Cc5dAc03E3805362bd3f68F22a49Ea1e
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+25996359967969378304
+amount0Out (uint256) :
+3208294991142379017411
+amount1Out (uint256) :
+0
+572
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xa21ECe44Cc5dAc03E3805362bd3f68F22a49Ea1e
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+12814457785999951
+573
+Address
+0xa21ece44cc5dac03e3805362bd3f68f22a49ea1e
+(Uniswap V2: SLICE)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+5132707625252659475197081
+reserve1 (uint112) :
+20549712989839446915
+574
+Address
+0xa21ece44cc5dac03e3805362bd3f68f22a49ea1e
+(Uniswap V2: SLICE)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0In (uint256) :
+3208294991142379017411
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+12814457785999951
+575
+Address
+0x77777feddddffc19ff86db637967013e6c6a116c
+(Tornado.Cash: TORN Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x02e10162c8b06D1077a25d8ED0A91c6C44a35589
+2: to
+0xb270176bA6075196dF88B855c3Ec7776871Fdb33
+Data
+
+
+value (uint256) :
+1455269013563433022
+576
+Address
+0x6b175474e89094c44da98b954eedeac495271d0f
+(Sky: Dai Stablecoin)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: dst
+0x02e10162c8b06D1077a25d8ED0A91c6C44a35589
+Data
+
+
+wad (uint256) :
+9226982850220261376
+577
+Address
+0x02e10162c8b06d1077a25d8ed0a91c6c44a35589
+(Uniswap V3: DAI-TORN)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0xb270176bA6075196dF88B855c3Ec7776871Fdb33
+Data
+
+
+amount0 (int256) :
+9226982850220261376
+amount1 (int256) :
+-1455269013563433022
+sqrtPriceX96 (uint160) :
+31319383799584395149797797213
+liquidity (uint128) :
+391979360409612895020
+tick (int24) :
+-18563
+578
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xb270176bA6075196dF88B855c3Ec7776871Fdb33
+2: dst
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+wad (uint256) :
+4583436142872230
+579
+Address
+0xb270176ba6075196df88b855c3ec7776871fdb33
+(SushiSwap: TORN)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+1074097920462571926254
+reserve1 (uint112) :
+3388502468624616829
+580
+Address
+0xb270176ba6075196df88b855c3ec7776871fdb33
+(SushiSwap: TORN)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: to
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0In (uint256) :
+1455269013563433022
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+4583436142872230
+581
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: dst
+0x60594a405d53811d3BC4766596EFD80fd545A270
+Data
+
+
+wad (uint256) :
+17288120901265076
+582
+Address
+0x60594a405d53811d3bc4766596efd80fd545a270
+(Uniswap V3: DAI 2)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+2: recipient
+0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+Data
+
+
+amount0 (int256) :
+-35223342818189639680
+amount1 (int256) :
+17288120901265076
+sqrtPriceX96 (uint160) :
+1754816935087699791282660386
+liquidity (uint128) :
+76196753700225671076001
+tick (int24) :
+-76204
+
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x2e88b3ea77420631c76f2860bb6bdb4ddf0f29120d624625eaf33278921263d0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running `target/debug/paralens --chain ethereum 0x2e88b3ea77420631c76f2860bb6bdb4ddf0f29120d624625eaf33278921263d0`
+=== Reconstruction (L0) ===
+tx=0x2e88b3ea77420631c76f2860bb6bdb4ddf0f29120d624625eaf33278921263d0
+block_number=25202502
+outcome=Success { gas_used: 915518 }
+gas=GasAccounting { gas_used: 915518, base_fee: Some(346984597), priority_fee_per_gas: 231601, proposer_reward: 212034884318, burned_base_fee: 317670644276246 }
+
+=== L1 Evidence ===
+economic_movements=25
+non_economic_movements=0
+execution_frames=95
+attributed_logs=44
+non_value_events=20
+
+=== L2 TVFG ===
+tvfg_edges=25
+tvfg_nodes=18
+
+=== L3 Structure ===
+scopes=31
+primitives=6
+  - ExchangeLeg scope_id=27
+  - ExchangeLeg scope_id=28
+  - ExchangeLeg scope_id=29
+  - ExchangeLeg scope_id=29
+  - LinearFlow scope_id=1
+  - MultiHopRoute scope_id=28
+
+=== L4 Meaning ===
+motifs=6
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=StructuralExchange status=StructurallyClosed scope_id=27
+  motif id=2 kind=StructuralMultiHopExchange status=StructurallyClosed scope_id=28
+  motif id=3 kind=StructuralExchange status=StructurallyClosed scope_id=28
+  motif id=4 kind=StructuralExchange status=StructurallyClosed scope_id=29
+  motif id=5 kind=StructuralExchange status=StructurallyClosed scope_id=29
+edge_coverage_scopes=10
+l4_quality structural_motifs_without_registry=6 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=AggregatedSwap status=Proven confidence=High actor=Some(0x4b08528d3c0bc46fab2701acef64cd53d6b3f9cd) primary=[0, 1, 2, 3, 4, 5] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0x4B08528D3C0Bc46FAb2701ACEf64CD53D6B3f9cd
+classification_scope=single_transaction
+actor_usd_before_gas=$0.67965969
+tx_gas_usd=$0.64768595
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.67965969
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  +0.00033357 WETH  usd=$0.67965969 [High via weth:eth-parity+chainlink:eth-usd]
+  +0.00000000 ETH  usd=$0.00000000 [High via chainlink:eth-usd:latestRoundData]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMERY
+
+### Transaction: `0x2e88b3ea77420631c76f2860bb6bdb4ddf0f29120d624625eaf33278921263d0`
+
+**Actual Classification:** Batched Multi-Path Flash Loan Triangular Arbitrage across Uniswap V2, V3, and SushiSwap.
+
+---
+
+**What Actually Happened:**
+
+The same executor contract (`0x4B08528D`) from the previous transaction runs a significantly more complex operation here. It orchestrates two simultaneous flash swaps — one borrowing USDT from a Uniswap V3 WETH/USDT pool, one borrowing DAI from a Uniswap V3 WETH/DAI pool — and uses the borrowed stablecoins as capital to execute six independent triangular arbitrage legs concurrently. Each leg follows the same template: buy a low-cap token cheaply using a stablecoin-denominated pool, then sell that same token for WETH in a separate WETH-denominated pool, pocketing the spread. The WETH proceeds from all legs are aggregated to repay both flash swaps, and the surplus is retained as profit.
+
+**Flash Swap 1: V3 WETH/USDT → 85.623 USDT borrowed**
+
+The 85.623 USDT is split across four triangular legs:
+
+- **MEOW leg:** 22.944 USDT → V3 ZERO-USDT (buy 36,767 MEOW) → V3 MEOW 8 (sell MEOW for 0.011322 WETH)
+- **ZIK leg:** 20.474 USDT → V3 ZIK-USDT 2 (buy ZIK) → V2 ZIK (sell ZIK for 0.010086 WETH)
+- **LK99 leg:** 23.609 USDT → V3 LK99-USDT (buy 2.94B LK99 tokens) → V3 LK99 9 (sell LK99 for 0.011629 WETH)
+- **TIOx leg:** 18.595 USDT → V2 TIOx-USDT → V2 TIOx (sell TIOx for 0.009156 WETH)
+
+Total USDT deployed: 85.622 USDT (exhausts the flash borrow). Total WETH collected: ~0.042193 WETH. Flash repayment: 0.041971 WETH. **Net profit from Flash 1: ~0.000222 WETH.**
+
+**Flash Swap 2: V3 WETH/DAI → 35.223 DAI borrowed**
+
+The 35.223 DAI is split across two triangular legs:
+
+- **SLICE leg:** 25.996 DAI → V2 SLICE-DAI (buy 3,208 SLICE) → V2 SLICE (sell SLICE for 0.012814 WETH)
+- **TORN leg:** 9.226 DAI → V3 DAI-TORN (buy 1.455 TORN) → SushiSwap TORN (sell TORN for 0.004583 WETH)
+
+Total DAI deployed: 35.222 DAI. Total WETH collected: ~0.017397 WETH. Flash repayment: 0.017288 WETH. **Net profit from Flash 2: ~0.000109 WETH.**
+
+**Combined net profit: ~0.000333 WETH (~$0.68),** exactly matching Paralens L6. Gas cost was $0.53, not attributed to the actor. The executor never held any of its own capital at risk; all positions were funded by flash and closed within the same transaction.
+
+---
+
+**Evidence:**
+
+The executor (`0x4B08528D`) is the `sender` on every swap initiation and the `recipient` on every WETH output, confirming no external user receives converted assets. The actor's net delta is exclusively +WETH and +ETH(0), with zero net stablecoin or altcoin position change — the defining signature of arbitrage, not a swap.
+
+Each triangular leg is structurally identical: the executor pays a stablecoin into a stablecoin/token pool, receives the token, then immediately sells that token into a token/WETH pool. The profit on each leg arises because the WETH-equivalent value of the token at the stablecoin pool's price exceeds the WETH cost to acquire it. Six different tokens (MEOW, ZIK, LK99, TIOx, SLICE, TORN) are each exploited for this discrepancy simultaneously.
+
+The ZIK and TIOx legs route through V2, the SLICE and TORN legs include SushiSwap, confirming this is genuine cross-DEX arbitrage rather than intra-protocol routing. The V3 USDT 9 and V3 DAI 2 pools function purely as flash capital sources, repaid in WETH at the end of their respective callbacks. Neither pool is part of any arbitrage leg itself; they are financing vehicles.
+
+The transaction spends 915,518 gas (versus 133,978 in the prior ORAI transaction), consistent with the significantly higher execution complexity of six concurrent swap sequences across 12 pool interactions.
+
+---
+
+**Engine Output:**
+
+The engine classified this as `AggregatedSwap`, `Proven`, `High` confidence, with six motifs detected at L4: one `LinearTransfer`, one `StructuralMultiHopExchange`, one `StructuralExchange` (scope 27), two `StructuralExchange` (scope 29), and one additional `StructuralExchange` (scope 28). The actor is correctly identified as `0x4B08528D`. Net outcome is +0.00033357 WETH.
+
+---
+
+**Evaluation of Engine Output:**
+
+**Verdict: Incorrect.**
+
+**What the engine got right:**
+
+- Correctly identified the executor as the actor.
+- Accurately computed the net economic outcome (+0.00033357 WETH).
+- L1 evidence collection is thorough: 25 economic movements, 44 attributed logs, 95 execution frames. The raw signal extraction is sound.
+- L3 correctly identifies structural primitives including exchange legs and a multi-hop route, reflecting genuine structural complexity.
+- L4 motif detection finds 6 real structural units, none of which are hallucinated. The `StructuralMultiHopExchange` in scope 28 correctly captures one of the two-hop triangular legs.
+
+**What the engine got wrong:**
+
+The L5 intent assignment of `AggregatedSwap` is again the critical failure, and the error is more severe here than in the ORAI transaction because the evidence for arbitrage is overwhelming.
+
+The actor starts and ends holding only WETH with no net exposure to any stablecoin or altcoin. All capital is flash-borrowed with zero pre-existing inventory deployed. There are six structurally independent profit loops executing in parallel, each circular in asset flow. The executor is simultaneously the sender and the recipient across every meaningful swap event.
+
+An aggregated swap serves a user converting one token to another across multiple venues for execution quality. Here there is no such user, no input token being converted for portfolio purposes, and no directional exposure being established. The engine's pattern matcher apparently triggered on the multi-pool routing structure and the multi-hop motif without checking whether the flows were circular or directional, and without recognizing the flash loan mechanics as a zero-input funding structure.
+
+The engine also does not appear to have decomposed the two distinct flash swap scopes or identified that the USDT and DAI legs are independently funded and closed. This suggests the L3/L4 structural decomposition did not separate the two flash callbacks as distinct financing units, which would be required to correctly reconstruct the transaction's actual architecture.
+
+**Correct classification the engine should have produced:** Batched Multi-Path Flash Loan Triangular Arbitrage. More precisely: concurrent execution of six stablecoin→token→WETH triangular arbitrage legs across Uniswap V2, V3, and SushiSwap, funded by two simultaneous flash swaps (USDT and DAI) from Uniswap V3 liquidity pools, with all positions closed and flash debt repaid in WETH within a single transaction.

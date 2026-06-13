@@ -1,0 +1,567 @@
+Transaction - 0xfe2aab7118ab42984dbdd6c7bae88dff2cd59ad0c277e2e3b9ce6b0f7578a4d2
+
+FYI - When i aggregate this 
+
+Etherscan Overview
+Transaction Action
+Swap
+0.0704696091909092
+ETH
+($112.50)
+for
+1,767,989.037890395
+Neiro
+($114.12)
+on
+
+Uniswap V3
+Transaction Hash:
+0xfe2aab7118ab42984dbdd6c7bae88dff2cd59ad0c277e2e3b9ce6b0f7578a4d2 
+Status:
+Success
+Block:
+25195439
+67827 Block Confirmations
+Timestamp:
+|Confirmed within 3 secs
+Sponsored:
+From:
+0x07A7B858C800Aa102417174DDE597337A7be8f2C 
+Interacted With (To):
+0x278d858f05b94576C1E6f73285886876ff6eF8D2 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+Uniswap V3: Neiro 20
+To
+0x278d858f...6ff6eF8D2
+For
+1,767,989.037890395
+($114.12)
+
+Neiro (Neiro)
+From
+0x278d858f...6ff6eF8D2
+To
+Uniswap V3: Neiro 20
+For
+0.0704696091909092
+($112.51)
+
+Wrapped Ethe... (WETH)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.00007653836189937 ETH
+$0.12
+Gas Price:
+0.524716945 Gwei (0.000000000524716945 ETH)
+ More Details:
+ Click to show more
+
+Internal Transactions
+
+The contract call From 0x07A7B858...7A7be8f2C To 0x278d858f...6ff6eF8D2 produced 8 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+delegatecall	
+0x42e3dcf3
+0x278d858f...6ff6eF8D2
+0x617E169f...b94b59A7c
+0 ETH	563,558
+call	
+Swap
+0x278d858f...6ff6eF8D2
+Uniswap V3: Neiro 20
+0 ETH	526,949
+call	
+Transfer
+Uniswap V3: Neiro 20
+Neiro: Neiro Token
+0 ETH	479,267
+staticcall	
+Balance Of
+Uniswap V3: Neiro 20
+Wrapped Ether
+0 ETH	434,399
+call	
+Uniswap V3Swap C...
+Uniswap V3: Neiro 20
+0x278d858f...6ff6eF8D2
+0 ETH	431,146
+delegatecall	
+Uniswap V3Swap C...
+0x278d858f...6ff6eF8D2
+0x617E169f...b94b59A7c
+0 ETH	423,978
+call	
+Transfer
+0x278d858f...6ff6eF8D2
+Wrapped Ether
+0 ETH	416,025
+staticcall	
+Balance Of
+Uniswap V3: Neiro 20
+Wrapped Ether
+0 ETH	415,319
+
+Logs
+Transaction Receipt Event Logs
+46
+Address
+0x812ba41e071c7b7fa4ebcfb62df5f45f6fa853ee
+(Neiro: Neiro Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x15153Da0E9e13cfC167b3D417d3721bF545479bB
+2: to
+0x278d858f05b94576C1E6f73285886876ff6eF8D2
+Data
+
+
+value (uint256) :
+1767989037890395
+47
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x278d858f05b94576C1E6f73285886876ff6eF8D2
+2: dst
+0x15153Da0E9e13cfC167b3D417d3721bF545479bB
+Data
+
+
+wad (uint256) :
+70469609190909200
+48
+Address
+0x15153da0e9e13cfc167b3d417d3721bf545479bb
+(Uniswap V3: Neiro 20)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x278d858f05b94576C1E6f73285886876ff6eF8D2
+2: recipient
+0x278d858f05b94576C1E6f73285886876ff6eF8D2
+Data
+
+
+amount0 (int256) :
+-1767989037890395
+amount1 (int256) :
+70469609190909200
+sqrtPriceX96 (uint160) :
+499723945274625405788586820820
+liquidity (uint128) :
+10006846285415221461
+tick (int24) :
+36836
+
+State balances (FYI)
+State Differences
+Advanced
+A set of information that represents the current state is updated when a transaction takes place on the network. Below is a summary of those changes:
+
+Address	 	Before	After	State Difference
+0x07A7B858...7A7be8f2C		
+0.102758015190682212 Eth
+Nonce: 7031
+0.102681476828782842 Eth
+Nonce: 7032
+ 0.00007653836189937
+0x15153Da0...F545479bB	
+Uniswap V3: Neiro 20
+Storage
+4
+Storage Address: 0x0000000000000000000000000000000000000000000000000000000000000000
+Offset	Variable	Data Type	Before	After
+N/A	N/A	N/A	0x000166000100010000008fce00000000000000064ce5d47d31b11476946183f7	0x000166000100010000008fe400000000000000064eb1f58b7d22a0ca2dd8c4d4
+Storage Address: 0x0000000000000000000000000000000000000000000000000000000000000002
+Offset	Variable	Data Type	Before	After
+N/A	N/A	N/A	0x00000000000000000000000000000006ec5c020d8d64cfb9dc1f95c96e75b79d	0x00000000000000000000000000000006ec5d296bf3855223a66337ed98d9f726
+Storage Address: 0x0000000000000000000000000000000000000000000000000000000000000003
+Offset	Variable	Data Type	Before	After
+N/A	N/A	N/A	0x0000000000000000000041d98fce97d000000000000000000000a24a5c1b6028	0x0000000000000000000061e54dd192ce00000000000000000000a24a5c1b6028
+Storage Address: 0x0000000000000000000000000000000000000000000000000000000000000008
+Offset	Variable	Data Type	Before	After
+N/A	N/A	N/A	0x0100037b0c000000043bedba1812077f2ec473a00c0002560b21a4046a186f7f	0x0100037b0c000000043bedd8404807bf259d3033ea0002561452320c6a187fdb
+0x4aE37E0f...7570A5ac1Producer		0.008158051841514643 Eth	0.008159510501660509 Eth	 0.000001458660145866
+0x812Ba41e...f6fA853Ee	
+
+Neiro
+Storage
+2
+Storage Address: 0x2f55e639ac68e8ab8e804d5386b2b29720ec10beb5a86919e36cea5c5c0c35a3
+Variable Slot: 1Input: 0x278d858f05b94576c1e6f73285886876ff6ef8d2 address
+Dec
+Hex
+Offset	Variable	Data Type	Before	After
+0	_balances	mapping (address => uint256)	2807599.810254972	4575588.848145367
+Storage Address: 0xe3062eb7452a4963f8a1593c47676d2f617a65613e1bdfce5adb71ca3847a8fa
+Variable Slot: 1Input: 0x15153da0e9e13cfc167b3d417d3721bf545479bb address
+Dec
+Hex
+Offset	Variable	Data Type	Before	After
+0	_balances	mapping (address => uint256)	1317244659.835004581	1315476670.797114186
+0xC02aaA39...83C756Cc2	
+
+WETH
+Storage
+2
+Storage Address: 0x592aeb7ad511ee59238be0b105ceaa41b4c9d767664193982b5467d8da2abc2a
+Variable Slot: 3Input: 0x278d858f05b94576c1e6f73285886876ff6ef8d2 address
+Dec
+Hex
+Offset	Variable	Data Type	Before	After
+0	tokenbalances	mapping (address => uint256)	79.633523693642343871	79.563054084451434671
+Storage Address: 0xbc02ff6d1a65fde0b6f2840f963d5a57c8fd0658548e2959154cb88949337a5f
+Variable Slot: 3Input: 0x15153da0e9e13cfc167b3d417d3721bf545479bb address
+Dec
+Hex
+Offset	Variable	Data Type	Before	After
+0	tokenbalances	mapping (address => uint256)	4.475156662687870291	4.545626271878779491
+
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0xfe2aab7118ab42984dbdd6c7bae88dff2cd59ad0c277e2e3b9ce6b0f7578a4d2
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running `target/debug/paralens --chain ethereum 0xfe2aab7118ab42984dbdd6c7bae88dff2cd59ad0c277e2e3b9ce6b0f7578a4d2`
+=== Reconstruction (L0) ===
+tx=0xfe2aab7118ab42984dbdd6c7bae88dff2cd59ad0c277e2e3b9ce6b0f7578a4d2
+block_number=25195439
+outcome=Success { gas_used: 145866 }
+gas=GasAccounting { gas_used: 145866, base_fee: Some(514716944), priority_fee_per_gas: 10000001, proposer_reward: 1458660145866, burned_base_fee: 75079701753504 }
+
+=== L1 Evidence ===
+economic_movements=2
+non_economic_movements=0
+execution_frames=9
+attributed_logs=3
+non_value_events=1
+
+=== L2 TVFG ===
+tvfg_edges=2
+tvfg_nodes=4
+
+=== L3 Structure ===
+scopes=4
+primitives=1
+  - ExchangeLeg scope_id=3
+
+=== L4 Meaning ===
+motifs=1
+  motif id=0 kind=StructuralExchange status=StructurallyClosed scope_id=3
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Swap status=PartiallyProven confidence=Medium actor=Some(0x15153da0e9e13cfc167b3d417d3721bf545479bb) primary=[0] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0x15153Da0E9e13cfC167b3D417d3721bF545479bB
+classification_scope=single_transaction
+actor_usd_before_gas=$0.47690185
+tx_gas_usd=$0.15411844
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.47690185
+valuation=full_usd_snapshot priced_deltas=4/4
+
+Actor inventory deltas:
+  +0.07046960 WETH  usd=$141.89834499
+  -1767989.03789039 ERC20(0x812Ba4...A853Ee)  usd=$-141.42144314
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+FYI
+
+When i aggregate over this wallet it always use the same pattern and the same tokens
+ Latest 25 from a total of 7,741 transactions
+
+HIDE LOW VALUE
+
+Transaction Hash	
+Method 
+Block
+Age
+From
+To
+Amount
+Txn Fee
+0xbca68ebc25533007e15c511b8b599e4b3a2a7314e0bbabfee93eef03bcca81f7
+0x42e3dcf3
+25263035	50 mins ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001047
+0x9e07c1adaafc4e7071d8f71b17db136345b507290a77a394eb7aa4721d4cf279
+0x42e3dcf3
+25263017	53 mins ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00000935
+0x2e00b272a91a3e8a2f6b2b91fa160d47994f8c12fd098a73905fabe6ea0a432c
+0x42e3dcf3
+25262874	1 hr ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001129
+0xc96001276023ebfb268f72c5169454b78d668a4c28db9e9d1702852479afc315
+0x42e3dcf3
+25262661	2 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00000941
+0xeb0d67ddeeb09e299cf1e96d144ab79c4612d26d6ca5c9ef19a1738a84229f39
+0x42e3dcf3
+25262659	2 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00000913
+0xd46e7a5f106aa3bfd94065c4c814a0cd5e76e0eece4c58082a19f04dc31ea07e
+0x42e3dcf3
+25262559	2 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001153
+0xe0695ebda7e09854521faed7ea6d06b28663ef8840f49dc89fe707a6621ebb2b
+0x42e3dcf3
+25262533	2 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001247
+0x63a31454d81768ca11daa5f1148b4e1f47c1b62ffe02bb6bc8dc00c87999900d
+0x42e3dcf3
+25262508	2 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001781
+0x459042845964ede5e90d8552494513630918c8a6ac72b2197dc71f00458de862
+0x42e3dcf3
+25262498	2 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001168
+0x7c534ea7ee336de17989c7d5bf5f22eb7f567ab3c6e2e20808b7a2e129ade17f
+0x42e3dcf3
+25262464	2 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00000995
+0xc4ea1694757b514f794a03266dbf7c5278bd9becbca0c119248e6868aded6069
+0x42e3dcf3
+25262278	3 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001052
+0xe01c497e8e3dcd3c2da83ad0e1b2a5658cb0b544790e9827d0a9d520311cf84c
+0x42e3dcf3
+25262223	3 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001014
+0xc74e217893a0b7ac4ca31d02ee725fbc3a2ab603ec01d32af42f0341e9301cca
+0x42e3dcf3
+25262220	3 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00000888
+0xc85d7f114d076452f903bb63316bb337cf51cee0d5f0d892b0147a14d92ff956
+0x42e3dcf3
+25262208	3 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001187
+0x34d2b4e0849e490b6b460bb4d03a60661a0c18f4eb18920f58ba05444af594d9
+0x42e3dcf3
+25262198	3 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001391
+0x0aa906ea15b17768726150de64b69d683f00433203fc8c334c2ac23d75d6e987
+0x42e3dcf3
+25262146	3 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001128
+0x102a072e143904510196091b9386f1348dfd0e46ac10bcd181b7c4deb23e1f98
+0x42e3dcf3
+25262144	3 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001189
+0xd92df001d84ca49bbf3859e8e17c43d2e5227a19f05aaa21b4f3c415af6db641
+0x42e3dcf3
+25262139	3 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00000863
+0x7182f24e1f7bbc05837e1b0595034eee860b282d073c29fdeb6710e877656a13
+0x42e3dcf3
+25261955	4 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001156
+0xb8aa4cc6c16b13d7534655b5f23f771aa88ef233fd8ca4e092562a3bc1effed8
+0x42e3dcf3
+25261572	5 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001134
+0xaa17aa11496926c480cd3f2eab1e266d18a382c66a4df9d417b6f4b3a7ad1973
+0x42e3dcf3
+25261530	5 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001217
+0xa750c958b3f734846415fb2b50c2b9bcf537c6a176e94bfb31eb4fa7427ebc45
+0x42e3dcf3
+25261356	6 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001329
+0x7f236af99e091da38adcb45b1f0f1fda2cd020d30fedcde07157826dd6481ff3
+0x42e3dcf3
+25261338	6 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001412
+0x4e86852e46b7060efc7bf9107f12b6ded9d2a06a3d31de3fa5e8b282a6906fb9
+0x42e3dcf3
+25261315	6 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.00001035
+0x63def79bc357213eb3b1e6ded99050556ae208a32f33962e01af42baa8f1440b
+0x42e3dcf3
+25261313	6 hrs ago	
+0x07A7B858...7A7be8f2C
+OUT	
+0x278d858f...6ff6eF8D2
+0 ETH	0.000013
+
+AI SUMMARY
+
+This is a completely different character from every previous transaction in this series. Let me analyze it fresh.
+
+---
+
+## Transaction — 0xfe2aab7118ab42984dbdd6c7bae88dff2cd59ad0c277e2e3b9ce6b0f7578a4d2
+
+### What This Transaction Actually Is
+
+This is a single execution of an automated dollar-cost averaging accumulation bot. It is not a user swap, not an arbitrage, not an MEV operation. It is one transaction out of 7,741+ identical programmatic purchases, where a smart contract is systematically buying Neiro tokens in regular intervals using pre-deposited WETH, triggered by an EOA sending a zero-value call.
+
+The transaction is structurally simple: the contract 0x278d858f05b94576C1E6f73285886876ff6eF8D2 spends 0.070469 WETH from its own balance to acquire 1,767,989 Neiro from the Uniswap V3 Neiro 20 pool and retains those Neiro tokens in its own balance. The EOA (0x07A7B858C800Aa102417174DDE597337A7be8f2C) sends zero ETH with the call — it is purely a trigger. No capital flows from the EOA. The economic actor is the contract itself.
+
+---
+
+### The Execution Architecture
+
+0x278d858f is a proxy contract. The internal trace shows the EOA's call is immediately handled via delegatecall to 0x617E169f...b94b59A7c, which is the implementation contract. The function selector 0x42e3dcf3 is the same across all 7,741+ transactions — it is a proprietary function on the implementation, not a standard swap router interface. The implementation delegates the swap execution to the Uniswap V3 Neiro pool by calling Swap directly on 0x15153Da0 (Uniswap V3: Neiro 20).
+
+The contract uses its own capital. The state differences confirm this clearly: 0x278d858f's WETH balance decreases by exactly 0.070469 WETH (from 79.633523 to 79.563054), and its Neiro balance increases by exactly 1,767,989 Neiro (from 2,807,599 to 4,575,588). The pool receives WETH and gives Neiro. The EOA's balance changes only by the gas fee (0.000076 ETH). This is a capital-funded contract executing on behalf of whoever deposited the WETH into it.
+
+---
+
+### The Systematic Pattern
+
+The user-supplied transaction history is the most important piece of context in this file. The last 25 transactions from this EOA show:
+
+Every single transaction uses function selector 0x42e3dcf3. Every single transaction goes from the same EOA to the same contract 0x278d858f. Every transaction sends zero ETH. Gas fees are in the 0.00001 ETH range ($0.01–0.02), extremely low. The transactions occur multiple times per hour, and there are 7,741 total.
+
+The nonce of the EOA confirms the sequence: nonce was 7031 in this transaction, meaning this was the 7,032nd call. The most recent 25 in the history start around nonce 7741 and are all the same pattern.
+
+This is a systematic, high-frequency DCA strategy. The operator has:
+1. Deployed a proxy contract (0x278d858f) with an implementation (0x617E169f)
+2. Deposited WETH into the contract as working capital (at least 79+ WETH based on state before this transaction)
+3. Set up an automated trigger that calls the contract repeatedly, every few minutes, buying Neiro each time
+4. The contract accumulates Neiro in its own balance over thousands of transactions
+
+At the pace visible in the history (roughly every 3–15 minutes per transaction in recent blocks), with 7,741+ total transactions and each buying ~1.7 million Neiro for ~$112, the operator has deployed hundreds of thousands of dollars into Neiro accumulation over an extended period. This is one of the largest systematic accumulation operations visible on-chain for a meme token.
+
+Why DCA at this scale? Buying through thousands of small transactions rather than one large one prevents catastrophic price impact. A single buy of the equivalent total capital would push the Neiro price dramatically, leading to terrible average entry. By spreading buys over thousands of blocks, the operator pays a market price with minimal slippage each time, at the cost of gas fees — which are extremely cheap here ($0.12 per transaction at 145,866 gas).
+
+---
+
+### The Token: Neiro
+
+Neiro (0x812ba41e071c7b7fa4ebcfb62df5f45f6fa853ee) is a meme token, "First Neiro on ETH," themed around the Shiba Inu dog of Dogecoin creator Kabosu, named Neiro. It is a high-volatility, speculative meme asset. At the time of this transaction it was valued at approximately $0.0000645/token. The operator is building what appears to be a massive long position in a meme coin using a purpose-built accumulation infrastructure.
+
+---
+
+### What the Engine Got Right
+
+The basic structural identification is correct. The StructuralExchange motif is the right primitive for a two-sided swap. The transaction is simple enough that the structure is unambiguous: two token transfers, one swap event, one liquidity pool.
+
+The full_usd_snapshot with priced_deltas=4/4 shows the engine had pricing for both WETH and Neiro. This is notable — Neiro is a meme token and having it priced reflects adequate data coverage for this token class.
+
+The gas accounting is correct: 145,866 gas, $0.12 in fees.
+
+The economic direction is correct in that the engine correctly identifies WETH flowing into the pool and Neiro flowing out. The net $0.477 figure represents approximately the LP fee collected by the pool from this swap, and that arithmetic is not wrong from the pool's perspective.
+
+---
+
+### What the Engine Got Wrong
+
+The actor identification is completely wrong. The engine assigned actor=0x15153Da0E9e13cfC167b3D417d3721bF545479bB, which is the Uniswap V3 Neiro 20 liquidity pool. A liquidity pool is not an actor. It is a passive contract. It does not initiate transactions, hold strategic intent, or direct capital. The true actor is 0x278d858f05b94576C1E6f73285886876ff6eF8D2, the contract whose WETH balance decreases and whose Neiro balance increases. The economic outcome should reflect 0x278d858f's position: spent 0.070469 WETH, gained 1,767,989 Neiro.
+
+By choosing the pool as actor, the engine computes the pool's fee income ($0.477) rather than the accumulation strategy's economics. This renders the economic outcome section useless for understanding what actually happened. The relevant economics are: 0x278d858f now holds ~4.57 million Neiro, having added ~1.77 million in this transaction, using 0.07 WETH from a pre-funded pool of at least 79 WETH.
+
+The WETH price used by the engine appears incorrect. The engine prices 0.07046960 WETH at $141.90, implying an ETH price of approximately $2,013. Etherscan shows $112.50 for the same amount, implying approximately $1,596/ETH. The engine is using a stale or different WETH price, which cascades into incorrect Neiro pricing as well. All USD figures in the economic output are therefore unreliable.
+
+The Swap classification at L5, while not structurally wrong (it is a swap), misses the behavioral classification entirely. The correct classification for this transaction — and the 7,741 others like it — is Systematic Accumulation or Programmatic DCA. The distinction matters because a one-off swap implies a user with an immediate exchange need, while a DCA bot implies a directional conviction strategy with long-term position building intent. These carry completely different risk profiles, market impact interpretations, and downstream implications for understanding the token's order flow.
+
+The PartiallyProven status and Medium confidence are not justified for a transaction this structurally simple. Two ERC-20 transfers, one Uniswap V3 swap event, full price data, no multi-hop complexity. This should be Proven at High confidence. The PartiallyProven likely stems from the actor misidentification — the engine cannot prove economic intent for the pool because pools are not agents — but if the correct actor (0x278d858f) were identified, the swap intent would be trivially proven.
+
+The engine has no mechanism to detect or flag the multi-transaction pattern at all. It sees this transaction in isolation and produces a classification without any awareness that the same EOA has made 7,741 identical calls to the same contract. A Swap classification for isolated transaction analysis may be technically accurate, but it communicates nothing about the actual strategy, which requires cross-transaction context. This is a limitation of single-transaction classification scope, and it is most acute in cases like this where the true intent is only visible across thousands of transactions.
+
+---
+
+### Summary Verdict
+
+This transaction is one instance of an automated Neiro accumulation strategy running through a custom proxy contract funded with WETH, triggered at high frequency by a dedicated EOA. The engine correctly identifies the structural exchange primitive but fails on every analytical layer above it: wrong actor (LP pool instead of accumulation contract), wrong confidence (Medium/PartiallyProven instead of High/Proven), wrong economic framing (LP fee capture instead of position accumulation), and completely absent behavioral context (7,741 identical prior transactions are invisible). The WETH pricing discrepancy (~$2,013 vs ~$1,596) further corrupts the economic output. For single-transaction analysis, fixing the actor detection to exclude passive LP pools is the most impactful correction. For full analytical coverage of this strategy type, cross-transaction behavioral fingerprinting — detecting repeated function selectors to the same contract from the same EOA — would be required to surface the DCA pattern and produce the correct top-level classification.
