@@ -3,8 +3,8 @@
 use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-const LOG_PATH: &str = "/Users/hpms/paralens/paralens/.cursor/debug-2136b6.log";
-const SESSION_ID: &str = "2136b6";
+const LOG_PATH: &str = "/Users/hpms/paralens/paralens/.cursor/debug-4ff158.log";
+const SESSION_ID: &str = "4ff158";
 
 // #region agent log
 pub(crate) fn log(hypothesis_id: &str, location: &str, message: &str, data: serde_json::Value) {
