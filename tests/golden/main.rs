@@ -98,7 +98,7 @@ fn attribution(from: Address) -> AttributionContext {
 }
 
 fn compose(l4: &L4Meaning, from: Address) -> paralens::l5_composition::Intent {
-    compose_intents(l4, &attribution(from), &evidence(from), CLASSIFIER_VERSION, None)
+    compose_intents(l4, &attribution(from), &evidence(from), CLASSIFIER_VERSION, None, false)
         .into_iter()
         .next()
         .expect("one primary intent")
