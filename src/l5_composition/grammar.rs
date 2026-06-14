@@ -31,7 +31,14 @@ pub fn compose_primary_intent(
     attribution: &AttributionContext,
     classifier_version: u32,
 ) -> Intent {
-    let ctx = GrammarCtx::new(motifs, semantic_scopes, attribution, classifier_version, None);
+    let ctx = GrammarCtx::new(
+        motifs,
+        semantic_scopes,
+        attribution,
+        classifier_version,
+        None,
+        false,
+    );
     if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
         return ctx.build_empty_value_intent(IntentKind::ContractDeployment);
     }
@@ -479,7 +486,13 @@ pub(crate) fn rule_operating_contract_profit_arbitrage(ctx: &GrammarCtx<'_>) -> 
     if !is_operating_contract_profit_arbitrage(ctx) {
         return None;
     }
-    let primary = arbitrage_route_motifs(ctx);
+    // Prefer the decoded exchange/route motifs as primary evidence. When the
+    // trade structure was not decoded into exchange motifs (the swap-event
+    // fallback path), attach the actor's value legs so the intent is not empty.
+    let mut primary = arbitrage_route_motifs(ctx);
+    if primary.is_empty() {
+        primary = ctx.value_motifs();
+    }
     let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
     let secondary = ctx
         .motifs
@@ -511,8 +524,13 @@ pub(crate) fn is_operating_contract_profit_arbitrage(ctx: &GrammarCtx<'_>) -> bo
     if !actor_net_is_profit_only(deltas) {
         return false;
     }
-    // Gate 3: real exchange / multi-hop structure is present.
-    !arbitrage_route_motifs(ctx).is_empty()
+    // Gate 3: real trading structure is present — either decoded exchange/route
+    // motifs, or (fallback) a registry-recognised `Swap` event occurred. The
+    // fallback covers venues whose swap cycle L3 could not assemble into an
+    // exchange motif (e.g. a Bancor native-ETH flash arb that lands in a
+    // Residual scope); a profit-only operating contract that traded is an
+    // arbitrage, not a sweep. Reward claims / sweeps emit no swap event.
+    !arbitrage_route_motifs(ctx).is_empty() || ctx.has_registry_swap_event
 }
 
 /// True when the actor gained value in at least one lane and has **no** net
