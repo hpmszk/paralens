@@ -1012,7 +1012,7 @@ fn event_motif_kind<'a>(
             EventSemantic::FlashLoan => MotifKind::FlashLoan,
             EventSemantic::LoanRefinanced => MotifKind::LoanRefinanced,
             EventSemantic::Liquidation => MotifKind::Liquidate,
-            EventSemantic::AddLiquidity => MotifKind::LiquidityAdd,
+            EventSemantic::AddLiquidity => modify_liquidity_kind(log),
             EventSemantic::RemoveLiquidity => MotifKind::LiquidityRemove,
             EventSemantic::BridgeDepositLocal => MotifKind::BridgeDepositLocal,
             EventSemantic::BridgeWithdrawLocal => MotifKind::BridgeWithdrawLocal,
@@ -1025,6 +1025,38 @@ fn event_motif_kind<'a>(
         return Some((kind, matching, status, confidence, schema));
     }
     None
+}
+
+/// `AddLiquidity`-semantic events are unambiguous adds for most protocols
+/// (Uniswap V3 `Mint`, Curve `AddLiquidity`). Uniswap V4 emits a single
+/// `ModifyLiquidity` event for both add and remove, distinguished by the sign of
+/// the `liquidityDelta` field — decode it so V4 removals are not mislabeled as
+/// adds. Any non-V4 add event keeps `LiquidityAdd`.
+fn modify_liquidity_kind(log: &crate::reconstruction::attribution::AttributedLog) -> MotifKind {
+    // keccak256("ModifyLiquidity(bytes32,address,int24,int24,int256,bytes32)")
+    const MODIFY_LIQUIDITY_TOPIC0: [u8; 32] = [
+        0xf2, 0x08, 0xf4, 0x91, 0x27, 0x82, 0xfd, 0x25, 0xc7, 0xf1, 0x14, 0xca, 0x37, 0x23, 0xa2,
+        0xd5, 0xdd, 0x6f, 0x3b, 0xcc, 0x3a, 0xc8, 0xdb, 0x5a, 0xf6, 0x3b, 0xaa, 0x85, 0xf7, 0x11,
+        0xd5, 0xec,
+    ];
+    let is_modify_liquidity = log
+        .topics
+        .first()
+        .is_some_and(|topic0| topic0.as_slice() == MODIFY_LIQUIDITY_TOPIC0);
+    if is_modify_liquidity && modify_liquidity_delta_is_negative(log) {
+        MotifKind::LiquidityRemove
+    } else {
+        MotifKind::LiquidityAdd
+    }
+}
+
+/// `ModifyLiquidity` non-indexed data layout (32-byte words): tickLower[0],
+/// tickUpper[1], liquidityDelta[2], salt[3]. `liquidityDelta` is an `int256`, so
+/// the high bit of its first byte (data offset 64) is the sign bit.
+fn modify_liquidity_delta_is_negative(
+    log: &crate::reconstruction::attribution::AttributedLog,
+) -> bool {
+    log.data.get(64).is_some_and(|byte| byte & 0x80 != 0)
 }
 
 fn is_zero_approval_data(data: &[u8]) -> bool {

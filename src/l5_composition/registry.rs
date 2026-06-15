@@ -56,6 +56,23 @@ pub(crate) fn default_rule_set() -> RuleSet {
             "operating_contract_profit_arbitrage",
             grammar::rule_operating_contract_profit_arbitrage,
         ))
+        // Liquidity provision/removal is the deliberate action of the actor; an
+        // accompanying ratio/proceeds swap is instrumental. These rules are
+        // no-ops without an actor liquidity motif, so ranking them ahead of the
+        // generic swap-aggregation rules only affects LP transactions (it stops
+        // a dominant mint/burn being mislabeled `AggregatedSwap`).
+        .rule(LegacyRule::new(
+            "liquidity_provision_with_transfers",
+            grammar::rule_liquidity_provision_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "liquidity_removal_with_transfers",
+            grammar::rule_liquidity_removal_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "liquidity_removal_with_exchange",
+            grammar::rule_liquidity_removal_with_exchange,
+        ))
         .rule(LegacyRule::new(
             "exchange_route",
             grammar::rule_exchange_route,
@@ -107,18 +124,6 @@ pub(crate) fn default_rule_set() -> RuleSet {
         .rule(LegacyRule::new(
             "nft_sale_with_transfers",
             grammar::rule_nft_sale_with_transfers,
-        ))
-        .rule(LegacyRule::new(
-            "liquidity_provision_with_transfers",
-            grammar::rule_liquidity_provision_with_transfers,
-        ))
-        .rule(LegacyRule::new(
-            "liquidity_removal_with_transfers",
-            grammar::rule_liquidity_removal_with_transfers,
-        ))
-        .rule(LegacyRule::new(
-            "liquidity_removal_with_exchange",
-            grammar::rule_liquidity_removal_with_exchange,
         ))
         .rule(LegacyRule::new(
             "bridge_deposit_with_transfers",
@@ -241,6 +246,7 @@ pub fn explain_rules(
         attribution,
         classifier_version,
         None,
+        false,
     );
     get_default_rule_set()
         .explain(&ctx)

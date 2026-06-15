@@ -1,0 +1,334 @@
+Transaction - 0xb4affa83319db4633f69d2b8f3bccd0f5f39094ff0f6f2bfc8cdd60b89cf4132
+
+Etherscan Overview
+Transaction Action
+Supply
+0.06288514
+WBTC
+($4,118.59)
+To
+
+Aave V3
+Transaction Hash:
+0xb4affa83319db4633f69d2b8f3bccd0f5f39094ff0f6f2bfc8cdd60b89cf4132 
+Status:
+Success
+Block:
+25145116
+177005 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+onethousandeoy.eth
+ 
+Interacted With (To):
+0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2 (Aave: Pool V3) 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+ENS Name
+onethousandeoy.eth
+To
+Aave: Ethereum WBTC V3
+For
+0.06288514
+($4,118.60)
+
+Wrapped BTC (WBTC)
+From
+Null: 0x000...000
+To
+ENS Name
+onethousandeoy.eth
+For
+0.06288513
+($4,126.84)
+
+Aave Ethereu... (aEthWB...)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000438612903604588 ETH
+$0.75
+Gas Price:
+2.917647748 Gwei (0.000000002917647748 ETH)
+
+Internal transactions
+The contract call From 0x4094aDfa...D73B5E64b To 0x87870Bca...50B4fA4E2 produced 12 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+delegatecall	
+Supply
+Aave: Pool V3
+0x8147b99D...a60F119Bd
+0 ETH	268,619
+delegatecall	
+0x73f23670
+Aave: Pool V3
+0x33654b16...066f3123C
+0 ETH	258,080
+staticcall	
+Scaled Total Sup...
+Aave: Pool V3
+Aave: Ethereum Variable Debt WBTC
+0 ETH	236,827
+delegatecall	
+Scaled Total Sup...
+Aave: Ethereum Variable Debt WBTC
+0xb27C52c7...0786aE330
+0 ETH	228,197
+staticcall	
+Scaled Total Sup...
+Aave: Pool V3
+Aave: Ethereum WBTC V3
+0 ETH	209,002
+delegatecall	
+Scaled Total Sup...
+Aave: Ethereum WBTC V3
+0xadC45Df3...BF5b97AdA
+0 ETH	200,807
+staticcall	
+Calculate Intere...
+Aave: Pool V3
+0x9ec6F081...4e5E3FdFB
+0 ETH	197,489
+call	
+Transfer From
+Aave: Pool V3
+Wrapped BTC: WBTC Token
+0 ETH	184,981
+call	
+Mint
+Aave: Pool V3
+Aave: Ethereum WBTC V3
+0 ETH	163,470
+delegatecall	
+Mint
+Aave: Ethereum WBTC V3
+0xadC45Df3...BF5b97AdA
+0 ETH	160,398
+call	
+Handle Action
+Aave: Ethereum WBTC V3
+Aave: Default Incentives Controller V3
+0 ETH	144,332
+delegatecall	
+Handle Action
+Aave: Default Incentives Controller V3
+0xE7B67F44...ff64CD2B2
+0 ETH	137,167
+
+Logs
+Transaction Receipt Event Logs
+267
+Address
+0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2
+(Aave: Pool V3)   
+Name
+ReserveDataUpdated (index_topic_1 address reserve, uint256 liquidityRate, uint256 stableBorrowRate, uint256 variableBorrowRate, uint256 liquidityIndex, uint256 variableBorrowIndex)View Source
+
+Topics
+0 0x804c9b842b2748a22bb64b345453a3de7ca54a6ca45ce00d415894979e22897a
+1: reserve
+0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599
+Data
+
+
+liquidityRate (uint256) :
+60279098086310347662574
+stableBorrowRate (uint256) :
+0
+variableBorrowRate (uint256) :
+3558667107390685758866524
+liquidityIndex (uint256) :
+1003417598742468147590231259
+variableBorrowIndex (uint256) :
+1026075274527028574729888567
+268
+Address
+0x2260fac5e5542a773aa44fbcfedf7c193bc2c599
+(Wrapped BTC: WBTC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+2: to
+0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8
+Data
+
+
+value (uint256) :
+6288514
+269
+Address
+0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8
+(Aave: Ethereum WBTC V3)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+Data
+
+
+value (uint256) :
+6288513
+270
+Address
+0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8
+(Aave: Ethereum WBTC V3)   
+Name
+Mint (index_topic_1 address caller, index_topic_2 address onBehalfOf, uint256 value, uint256 balanceIncrease, uint256 index)View Source
+
+Topics
+0 0x458f5fa412d0f69b08dd84872b0215675cc67bc1d5b6fd93300a1c3878b86196
+1: caller
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+2: onBehalfOf
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+Data
+
+
+value (uint256) :
+6288513
+balanceIncrease (uint256) :
+0
+index (uint256) :
+1003417598742468147590231259
+271
+Address
+0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2
+(Aave: Pool V3)   
+Name
+Supply (index_topic_1 address reserve, address user, index_topic_2 address onBehalfOf, uint256 amount, index_topic_3 uint16 referralCode)View Source
+
+Topics
+0 0x2b627736bca15cd5381dcf80b0bf11fd197d01a037c52b927a881a10fb73ba61
+1: reserve
+0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599
+2: onBehalfOf
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+3: referralCode
+0
+Data
+
+
+user (address) :
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+amount (uint256) :
+6288514
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0xb4affa83319db4633f69d2b8f3bccd0f5f39094ff0f6f2bfc8cdd60b89cf4132
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running `target/debug/paralens --chain ethereum 0xb4affa83319db4633f69d2b8f3bccd0f5f39094ff0f6f2bfc8cdd60b89cf4132`
+=== Reconstruction (L0) ===
+tx=0xb4affa83319db4633f69d2b8f3bccd0f5f39094ff0f6f2bfc8cdd60b89cf4132
+block_number=25145116
+outcome=Success { gas_used: 150331 }
+gas=GasAccounting { gas_used: 150331, base_fee: Some(517647748), priority_fee_per_gas: 2400000000, proposer_reward: 360794400000000, burned_base_fee: 77818503604588 }
+
+=== L1 Evidence ===
+economic_movements=2
+non_economic_movements=0
+execution_frames=13
+attributed_logs=5
+non_value_events=3
+
+=== L2 TVFG ===
+tvfg_edges=2
+tvfg_nodes=4
+
+=== L3 Structure ===
+scopes=3
+primitives=2
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=2
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=2
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=BatchTransfer status=Proven confidence=High actor=Some(0x4094adfab3366ff9b2a28b69e691e93d73b5e64b) primary=[0, 1] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+classification_scope=single_transaction
+actor_usd_before_gas=$0.00000000
+tx_gas_usd=$0.94016675
+actor_usd_after_gas=$-0.94016675
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  -0.06288514 ERC20(0x2260FA...c2C599)  usd=$-4897.64940064 [High via chainlink:0xf4030086522a5beea4988f8ca5b36dbc97bee88c:latestRoundData]
+  +0.06288513 ERC20(0x5Ee5bf...eC6DE8)  usd=$4897.64940064 [Medium via tx-implied:value-conservation:0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+### Transaction: `0xb4affa83319db4633f69d2b8f3bccd0f5f39094ff0f6f2bfc8cdd60b89cf4132`
+
+**Actual Classification:** Aave V3 Collateral Supply (Lending Protocol Deposit)
+
+---
+
+**What Actually Happened:**
+
+The actor `onethousandeoy.eth` (0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b) called `supply()` on the Aave V3 Pool contract (0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2), depositing 0.06288514 WBTC into the protocol. In response, Aave minted 0.06288513 aEthWBTC to the actor as a receipt/position token representing their claim on the pool.
+
+The 1-unit raw difference between WBTC deposited (6288514) and aEthWBTC minted (6288513) is not a loss. It is a direct consequence of aToken scaling by the liquidity index (1003417598742468147590231259 in ray units, i.e., ~1.0034x), meaning the minted aToken balance, when rebased, represents equivalent underlying value to the WBTC deposited. This is standard Aave V3 aToken accounting.
+
+The internal call trace confirms the canonical Aave V3 supply execution path: `supply` delegatecall → reserve data update → interest rate recalculation via the strategy contract → `transferFrom` pulling WBTC from the actor → `mint` on the aToken contract → incentives controller notification via `handleAction`. No swaps, no flash loans, no intermediate routing. This is a direct, single-step deposit into the Aave WBTC lending pool.
+
+The Supply event on the Aave Pool (log 271) and the Mint event on the aEthWBTC contract (log 270) conclusively confirm the deposit semantics. The actor's net position after the transaction: WBTC is gone, aEthWBTC is held, which earns yield and can serve as collateral for borrowing.
+
+---
+
+**Evidence:**
+
+- Contracts: Aave Pool V3 (0x87870B...), Aave Ethereum WBTC V3 aToken (0x5Ee5bf...), WBTC Token (0x2260FA...), Aave Default Incentives Controller V3, Aave interest rate strategy contract (0x9ec6F0...).
+- Token transfers: 6288514 WBTC from actor → Aave WBTC pool (0x5Ee5bf...); 6288513 aEthWBTC minted from null address → actor.
+- Log 271: Aave Pool emits `Supply` event for the WBTC reserve with `onBehalfOf = caller = actor`, confirming this is a self-directed supply, not a delegated position.
+- Log 267: `ReserveDataUpdated` on WBTC reserve confirms the pool's interest rate state was refreshed as part of the deposit, standard behavior.
+- No flash loan callbacks, no swap events, no multi-hop routing. The execution is strictly linear: deposit in, aToken out.
+
+---
+
+**Engine Output:**
+
+The engine (Paralens L5) classified the transaction as `BatchTransfer` with `Proven` status and `High` confidence. It detected two `LinearTransfer` motifs — one for WBTC out and one for aEthWBTC in — and composed them into a `BatchTransfer` intent.
+
+---
+
+**Evaluation of Engine Output:**
+
+Verdict: **Incorrect**
+
+What the engine got right: It correctly identified the actor, detected both economic movements (WBTC debit and aEthWBTC credit), achieved full price coverage (2/2 priced deltas), and assigned high confidence. The L1 and L2 layers accurately captured the raw asset flow.
+
+What the engine got wrong: The `BatchTransfer` classification is semantically wrong and reflects a failure of protocol-level interpretation at L5. A `BatchTransfer` implies the actor is moving assets to one or more external recipients for transfer or payment purposes. That is not what happened here. The WBTC did not go to another user — it went into an Aave liquidity pool. The aEthWBTC received is not a payment received — it is a protocol-issued position token minted as a mechanically linked consequence of the deposit. These two legs are not independent transfers; they are tightly coupled deposit-and-mint semantics intrinsic to how every Aave V3 supply operates.
+
+The engine's motif detection treated WBTC→pool and null→aEthWBTC as two separate `LinearTransfer` events and composed them additively into `BatchTransfer`, without recognizing that the mint-from-null pattern for an aToken is the canonical receipt-token signature of a lending protocol deposit.
+
+The correct classification the engine should have produced: **Lending Protocol Supply** (or equivalently: Aave V3 Vault Deposit). This is a well-defined, high-frequency on-chain action with unambiguous event signatures — the Aave `Supply` event, the aToken `Mint` event, and the mint-from-null transfer are all present and sufficient to make this determination without ambiguity.

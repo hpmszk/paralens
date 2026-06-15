@@ -667,6 +667,46 @@ events:
     source: "Authoritative"
     confidence: "High"
     source_url: "https://docs.uniswap.org/contracts/v4/reference/core/interfaces/IPoolManager"
+  # V4 emits one ModifyLiquidity event for both add and remove; the engine
+  # disambiguates by the sign of liquidityDelta (>0 add, <0 remove). Semantic is
+  # tagged AddLiquidity here; `event_motif_kind` flips it to RemoveLiquidity when
+  # the signed liquidityDelta is negative.
+  - topic0: "0xf208f4912782fd25c7f114ca3723a2d5dd6f3bcc3ac8db5af63baa85f711d5ec"
+    signature: "ModifyLiquidity(bytes32,address,int24,int24,int256,bytes32)"
+    protocol: "uniswap_v4"
+    action: "ModifyLiquidity"
+    semantic: "AddLiquidity"
+    valid_emitter_roles: ["Manager"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.uniswap.org/contracts/v4/reference/core/interfaces/IPoolManager"
+  - topic0: "0xc2c0245e056d5fb095f04cd6373bc770802ebd1e6c918eb78fdef843cdb37b0f"
+    signature: "DODOSwap(address,address,uint256,uint256,address,address)"
+    protocol: "dodo"
+    action: "DODOSwap"
+    semantic: "Swap"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/guides/event-and-error"
+  - topic0: "0x276856b36cbc45526a0ba64f44611557a2a8b68662c5388e9fe6d72e86e1c8cb"
+    signature: "Conversion(address,address,address,uint256,uint256,int256)"
+    protocol: "bancor"
+    action: "Conversion"
+    semantic: "Swap"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.bancor.network/"
+  - topic0: "0x908fb5ee8f16c6bc9bc3690973819f32a4d4b10188134543c88706e0e1d43378"
+    signature: "LOG_SWAP(address,address,address,uint256,uint256)"
+    protocol: "balancer_v1"
+    action: "LOG_SWAP"
+    semantic: "Swap"
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.balancer.fi/concepts/pools/more/deployments.html"
   - topic0: "0x8b3e96f2b889fa771c53c981b40daf005f63f637f1869f707052d15a3dd97140"
     signature: "TokenExchange(address,int128,uint256,int128,uint256)"
     protocol: "curve"

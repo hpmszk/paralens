@@ -23,6 +23,7 @@ pub fn compose_intent_composition(
     evidence: &Evidence,
     classifier_version: u32,
     operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
+    has_registry_swap_event: bool,
 ) -> IntentComposition {
     let ctx = GrammarCtx::new(
         &l4.motifs,
@@ -30,6 +31,7 @@ pub fn compose_intent_composition(
         attribution,
         classifier_version,
         operating_subject_deltas,
+        has_registry_swap_event,
     );
     let matched = if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
         None

@@ -554,9 +554,28 @@ fn merge_cross_scope_ambiguous_closed_systems(
     tvfg: &TVFG,
     scopes: &ScopeTree,
 ) {
+    let mut seen_fingerprints: BTreeSet<Vec<BTreeSet<EdgeId>>> = BTreeSet::new();
     let mut iterations = 0u32;
     loop {
         iterations = iterations.saturating_add(1);
+        let before = cross_scope_merge_fingerprint(primitives);
+        if !seen_fingerprints.insert(before.clone()) {
+            // #region agent log
+            {
+                use crate::agent_debug;
+                agent_debug::log(
+                    "H3",
+                    "primitives.rs:merge_cross_scope_ambiguous_closed_systems",
+                    "cross-scope merge stopped: fingerprint cycle",
+                    serde_json::json!({
+                        "iterations": iterations,
+                        "fragment_count": primitives.iter().filter(|p| is_cross_scope_merge_fragment(p)).count(),
+                    }),
+                );
+            }
+            // #endregion
+            break;
+        }
         // #region agent log
         if iterations == 1 || iterations % 100 == 0 {
             use crate::agent_debug;
@@ -651,8 +670,6 @@ fn merge_cross_scope_ambiguous_closed_systems(
             return;
         };
 
-        let before = cross_scope_merge_fingerprint(primitives);
-
         let remove_hi = left_index.max(right_index);
         let remove_lo = left_index.min(right_index);
         primitives.remove(remove_hi);
@@ -665,8 +682,7 @@ fn merge_cross_scope_ambiguous_closed_systems(
             .max(*next_id);
         primitives.extend(decomposed);
 
-        let after = cross_scope_merge_fingerprint(primitives);
-        if before == after {
+        if cross_scope_merge_fingerprint(primitives) == before {
             break;
         }
     }
