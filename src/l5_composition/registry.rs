@@ -23,6 +23,13 @@ pub struct L5RuleExplanation {
 pub(crate) fn default_rule_set() -> RuleSet {
     RuleSetBuilder::new()
         .extend(rules::control::early_rules())
+        // A DEX limit/intent order placement (CoW EthFlow) escrows an asset; it
+        // must outrank `simple_transfer` so the escrow outflow is not read as a
+        // plain transfer. No-op unless a `DexLimitOrderPlacement` motif is present.
+        .rule(LegacyRule::new(
+            "dex_limit_order_placement",
+            grammar::rule_dex_limit_order_placement,
+        ))
         .rule(LegacyRule::new(
             "simple_transfer",
             grammar::rule_simple_transfer,
@@ -116,6 +123,14 @@ pub(crate) fn default_rule_set() -> RuleSet {
         .rule(LegacyRule::new(
             "repay_with_transfers",
             grammar::rule_repay_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "lending_withdraw_with_transfers",
+            grammar::rule_lending_withdraw_with_transfers,
+        ))
+        .rule(LegacyRule::new(
+            "borrow_with_transfers",
+            grammar::rule_borrow_with_transfers,
         ))
         .rule(LegacyRule::new(
             "loan_refinanced_with_transfers",
