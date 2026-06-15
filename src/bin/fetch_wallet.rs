@@ -88,8 +88,7 @@ struct Cli {
     refresh_txns: bool,
     resume_classify: bool,
     verbose: bool,
-    /// When set, skip the TUI and write `wallet_report.csv` + `wallet_report.html`
-    /// into this directory.
+    /// When set, skip the TUI and write the full wallet report bundle into this directory.
     report_dir: Option<PathBuf>,
 }
 
@@ -116,8 +115,10 @@ Options:
   --resume-classify      Resume a saved classification checkpoint
   --verbose, -v          Live stderr progress: pipeline phase banners, per-tx lines,
                          and L0–L6 substeps during classification
-  --report <dir>         Write wallet_report.csv + wallet_report.html to <dir>
-                         (headless; no TUI). The customer-facing artifact.
+  --report <dir>         Write wallet report bundle to <dir> (headless; no TUI):
+                         wallet_report.csv, wallet_report.html, wallet_intel.json,
+                         wallet_intel_brief.md, wallet_analytics.html,
+                         wallet_episodes.csv, ai_analyst_prompt.md
 
 Wallet list uses a lightweight HyperSync stream (newest-first) with per-chunk progress.
 Classification uses a live Ratatui TUI (newest first): a copy all, c copy hash, p pause, s save & stop, q quit.
@@ -838,7 +839,7 @@ async fn main() -> anyhow::Result<()> {
             chain: "Ethereum Mainnet".to_string(),
             generated,
         };
-        let (csv_path, html_path) = write_report(report_dir, &meta, &rows, pnl.as_ref())
+        let paths = write_report(report_dir, &meta, &rows, pnl.as_ref())
             .context("write wallet report")?;
 
         let mut registry_acc = RegistryCandidateAccumulator::new(&cli.address);
@@ -855,9 +856,14 @@ async fn main() -> anyhow::Result<()> {
         }
 
         eprintln!(
-            "fetch_wallet: report written\n  CSV:  {}\n  HTML: {}\n  {} txs, {} flagged for review",
-            csv_path.display(),
-            html_path.display(),
+            "fetch_wallet: report written\n  CSV:           {}\n  HTML:          {}\n  Intel JSON:    {}\n  Intel brief:   {}\n  Analytics:     {}\n  Episodes CSV:  {}\n  AI prompt:     {}\n  {} txs, {} flagged for review",
+            paths.csv.display(),
+            paths.html.display(),
+            paths.intel_json.display(),
+            paths.intel_brief.display(),
+            paths.analytics_html.display(),
+            paths.episodes_csv.display(),
+            paths.ai_prompt.display(),
             rows.len(),
             paralens::presentation::report::review_queue(&rows).len(),
         );

@@ -12,13 +12,18 @@
 
 mod labels;
 pub mod pnl;
+mod wallet_intel;
 
 pub use labels::intent_label;
 pub use pnl::{compute_portfolio_pnl, merge_latest_prices, PortfolioPnl};
+pub use wallet_intel::{
+    build_wallet_intel, render_ai_analyst_prompt, render_analytics_html, render_episodes_csv,
+    render_intel_brief_md, render_intel_json, WalletIntelReport, WalletReportPaths,
+};
 
 use std::collections::BTreeMap;
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::presentation::economic::DisplayMoney;
 use crate::presentation::intel_row::{flatten_unpriced_assets, WalletClassifyRowV4};
@@ -562,7 +567,7 @@ pub fn render_html(
   <tbody>{queue_html}</tbody>
 </table>
 
-<p class="meta" style="margin-top:2rem">Full per-transaction detail is in the accompanying <code>wallet_report.csv</code>.</p>
+<p class="meta" style="margin-top:2rem">Full per-transaction detail is in <code>wallet_report.csv</code>. Cross-transaction analytics: <code>wallet_intel_brief.md</code>, <code>wallet_analytics.html</code>, <code>wallet_episodes.csv</code>. Paste <code>ai_analyst_prompt.md</code> + brief into your AI analyst workflow.</p>
 </body>
 </html>
 "#,
@@ -629,17 +634,21 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
 // Top-level write
 // ---------------------------------------------------------------------------
 
-/// Write `wallet_report.csv` and `wallet_report.html` into `dir`, creating the
-/// directory if needed. Returns the two written paths `(csv, html)`.
+/// Write wallet report artifacts into `dir`, creating the directory if needed.
 pub fn write_report(
     dir: &Path,
     meta: &ReportMeta,
     rows: &[WalletClassifyRowV4],
     pnl: Option<&PortfolioPnl>,
-) -> std::io::Result<(PathBuf, PathBuf)> {
+) -> std::io::Result<WalletReportPaths> {
     std::fs::create_dir_all(dir)?;
     let csv_path = dir.join("wallet_report.csv");
     let html_path = dir.join("wallet_report.html");
+    let intel_json_path = dir.join("wallet_intel.json");
+    let intel_brief_path = dir.join("wallet_intel_brief.md");
+    let analytics_html_path = dir.join("wallet_analytics.html");
+    let episodes_csv_path = dir.join("wallet_episodes.csv");
+    let ai_prompt_path = dir.join("ai_analyst_prompt.md");
 
     let mut csv_file = std::fs::File::create(&csv_path)?;
     csv_file.write_all(render_csv(rows).as_bytes())?;
@@ -647,7 +656,23 @@ pub fn write_report(
     let mut html_file = std::fs::File::create(&html_path)?;
     html_file.write_all(render_html(meta, rows, pnl).as_bytes())?;
 
-    Ok((csv_path, html_path))
+    let intel = build_wallet_intel(meta, rows, pnl);
+
+    std::fs::write(&intel_json_path, render_intel_json(&intel))?;
+    std::fs::write(&intel_brief_path, render_intel_brief_md(&intel))?;
+    std::fs::write(&analytics_html_path, render_analytics_html(meta, &intel))?;
+    std::fs::write(&episodes_csv_path, render_episodes_csv(&intel.episodes))?;
+    std::fs::write(&ai_prompt_path, render_ai_analyst_prompt(meta, &intel))?;
+
+    Ok(WalletReportPaths {
+        csv: csv_path,
+        html: html_path,
+        intel_json: intel_json_path,
+        intel_brief: intel_brief_path,
+        analytics_html: analytics_html_path,
+        episodes_csv: episodes_csv_path,
+        ai_prompt: ai_prompt_path,
+    })
 }
 
 #[cfg(test)]
