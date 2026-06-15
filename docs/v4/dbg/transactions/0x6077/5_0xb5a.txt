@@ -91,3 +91,25 @@ valuation=full_usd_snapshot priced_deltas=0/0
 Accounting claims:
   realized_pnl=unsupported_requires_multi_transaction_state
   unrealized_pnl=unsupported_requires_multi_transaction_state
+
+
+AI SUMMARY
+
+Transaction: 0xb5a32cfaee4a05c0434919bd96b66b45730681bd0b9073cb0f4e6b3356ce6bdb
+Actual Classification: Non-economic contract interaction — administrative or configuration call on 0x51C72848.
+What Actually Happened:
+0x6077A212 calls method 0xa632fd63 on 0x51C72848. No ERC-20 transfers occur, no ETH moves except the gas fee paid by 0x6077A212 (balance decreases from 0.842709547 ETH to 0.842705593 ETH, a difference of exactly 0.00000395458268562 ETH, which matches the reported transaction fee exactly). No internal transactions with value, no events, no token movements. Gas used is 24,020 — very low, consistent with a simple storage write or state-update operation rather than any token interaction. The method selector 0xa632fd63 is distinct from the 0xa1c20303 used in all swap transactions in this batch, indicating a different functional role.
+Given that 0x51C72848 is a smart contract wallet or position executor used by 0x6077A212 across all transactions in this set, 0xa632fd63 is most plausibly a configuration update — setting a parameter, updating a nonce, granting an internal permission, or adjusting execution logic within the contract. Without ABI decoding it is not possible to be more specific, but the on-chain evidence rules out any economic activity.
+Evidence:
+
+Zero ERC-20 transfer events. Zero internal transactions beyond the top-level call.
+State diff: only 0x6077A212's ETH balance changes (gas fee) and nonce increments (32073→32074). No other addresses show state changes.
+Gas used: 24,020 — too low for any swap or meaningful DeFi interaction.
+Method selector 0xa632fd63 does not match any swap entry points used elsewhere in this transaction set.
+
+Engine Output: NonEconomic, confidence=High, actor=None, 0 economic movements, 0 primitives.
+Evaluation of Engine Output:
+Verdict: Correct.
+What the engine got right: Everything material. It correctly identified zero economic movements, zero attributed logs, a single execution frame, and correctly classified the intent as NonEconomic with high confidence. Reporting actor=None is appropriate since no economic actor can be identified from asset flows alone. This is one of the cleaner engine outputs across this transaction set.
+What the engine got wrong: Nothing of substance. The only gap is the absence of a more granular label (e.g., ContractConfiguration or AdministrativeCall), but NonEconomic is accurate and the evidence does not support a more specific label without ABI access.
+
