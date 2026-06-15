@@ -273,6 +273,15 @@ contracts:
     confidence: "Medium"
     source_url: "https://aave.com/help/aave-101/accessing-aave"
     source_note: "WETH gateway; medium until pinned to official deployment artifact."
+  - address: "0xd01607c3C5eCABa394D8be377a08590149325722"
+    chain_id: 1
+    protocol: "aave_v3"
+    role: "Gateway"
+    valid_from_block: 16291127
+    source: "Curated"
+    confidence: "Medium"
+    source_url: "https://etherscan.io/address/0xd01607c3C5eCABa394D8be377a08590149325722"
+    source_note: "WrappedTokenGatewayV3 (ETH gateway); pass-through, never the economic actor."
   - address: "0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B"
     chain_id: 1
     protocol: "compound_v2"
@@ -534,6 +543,17 @@ contracts:
     confidence: "High"
     source_url: "https://github.com/C1-Labs/C1Evm"
     source_note: "C1Evm bridge for ETH→L2 transfers"
+  - address: "0xbA3cB449bD2B4ADddBc894D8697F5170800EAdeC"
+    chain_id: 1
+    protocol: "cow"
+    version: null
+    role: "Settlement"
+    valid_from_block: 16464587
+    valid_to_block: null
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.cow.fi/cow-protocol/reference/contracts/ethflow"
+    source_note: "CoW Protocol EthFlow router; escrows ETH for an off-chain solver-settled order. Pass-through, never the economic actor."
 
 events:
     # Token standards
@@ -707,6 +727,36 @@ events:
     source: "Authoritative"
     confidence: "Medium"
     source_url: "https://docs.balancer.fi/concepts/pools/more/deployments.html"
+  # Bancor V3 two-step withdrawal completion. The named withdrawal event is
+  # authoritative: it makes the vBNT->BNT flow a LiquidityRemove (provider EOA),
+  # not a multi-hop swap. provider = topic2.
+  - topic0: "0x2d3e6c9d7b23425696e79d70b11c80ff35e7e65291f79a03f9aef35570686351"
+    signature: "TokensWithdrawn(bytes32,address,uint256,uint256,uint256,uint256)"
+    protocol: "bancor_v3"
+    action: "TokensWithdrawn"
+    semantic: "RemoveLiquidity"
+    schema:
+      fields:
+        User: { Topic: 2 }
+    valid_emitter_roles: ["Pool"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.bancor.network/"
+  # CoW Protocol EthFlow limit/intent order placement. The named OrderPlacement
+  # event makes the ETH outflow an escrowed DEX limit order (sender EOA), not a
+  # plain transfer. The swap settles off-chain in a later block. sender = topic1.
+  - topic0: "0xcf5f9de2984132265203b5c335b25727702ca77262ff622e136baa7362bf1da9"
+    signature: "OrderPlacement(address,(address,address,address,uint256,uint256,uint32,bytes32,uint256,bytes32,bool,bytes32,bytes32),(uint8,bytes),bytes)"
+    protocol: "cow"
+    action: "OrderPlacement"
+    semantic: "OrderPlacement"
+    schema:
+      fields:
+        User: { Topic: 1 }
+    valid_emitter_roles: ["Settlement"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.cow.fi/cow-protocol/reference/contracts/ethflow"
   - topic0: "0x8b3e96f2b889fa771c53c981b40daf005f63f637f1869f707052d15a3dd97140"
     signature: "TokenExchange(address,int128,uint256,int128,uint256)"
     protocol: "curve"
@@ -813,11 +863,13 @@ events:
     confidence: "High"
     source_url: "https://etherscan.io/tx/0xdb0d71113620c36ded98f0e37a6f5e2b3e8d01afbed727174240717c6c51c7ad"
 
-  - topic0: "0x148495197ca4e41426a434485ade98ba3ad5a70de482b8ab0aa9596e17d2d9f9"
-    signature: "Supply(address,address,uint256,uint16)"
+  - topic0: "0x2b627736bca15cd5381dcf80b0bf11fd197d01a037c52b927a881a10fb73ba61"
+    signature: "Supply(address,address,address,uint256,uint16)"
     protocol: "aave_v3"
     action: "Supply"
     semantic: "Deposit"
+    # Indexed: reserve(1), onBehalfOf(2), referralCode(3). User maps to
+    # onBehalfOf so the supply's actor is the beneficiary EOA, not a router.
     schema:
       fields:
         Asset: { Topic: 1 }
@@ -854,11 +906,13 @@ events:
     source: "Authoritative"
     confidence: "High"
     source_url: "https://docs.aave.com/developers/v/1.0/developing-on-aave/the-protocol/lendingpool"
-  - topic0: "0x1a4d972a52695aa66ed44c4af6ded54f6abb7b22730b596090f3a455bfcab0db"
-    signature: "Borrow(address,address,uint256,uint256,uint16,uint256)"
+  - topic0: "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+    signature: "Borrow(address,address,address,uint256,uint8,uint256,uint16)"
     protocol: "aave_v3"
     action: "Borrow"
     semantic: "Borrow"
+    # Indexed: reserve(1), onBehalfOf(2), referralCode(3). User maps to
+    # onBehalfOf so the borrow's actor is the borrower EOA, not the ETH gateway.
     schema:
       fields:
         Asset: { Topic: 1 }

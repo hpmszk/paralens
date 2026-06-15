@@ -301,6 +301,10 @@ pub enum EventSemantic {
     NftSale,
     UserOperation,
     Multicall,
+    /// An intent/limit order placed on a DEX (e.g. CoW Protocol EthFlow). The
+    /// asset is escrowed pending off-chain solver settlement in a later block;
+    /// no swap executes in this transaction.
+    OrderPlacement,
 }
 
 impl Default for EventSemantic {
