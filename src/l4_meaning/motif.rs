@@ -140,6 +140,9 @@ pub enum MotifKind {
     ApprovalForAllGrant,
     /// Permit or Permit2 signature-transfer authorization.
     Permit,
+    /// A DEX limit/intent order placement (e.g. CoW Protocol EthFlow): an asset is
+    /// escrowed for later off-chain solver settlement. No swap executes here.
+    DexLimitOrderPlacement,
     /// A transaction-level reverted execution marker.
     TransactionReverted,
 }

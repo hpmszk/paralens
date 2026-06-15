@@ -340,6 +340,7 @@ pub fn build_semantic_scopes(
                 | EventSemantic::Liquidation
                 | EventSemantic::AddLiquidity
                 | EventSemantic::RemoveLiquidity
+                | EventSemantic::OrderPlacement
                 | EventSemantic::NftSale => {
                     if let Some(protocol) = resolver.protocol(reference) {
                         by_scope.entry(scope_id).or_default().push(SemanticScope {
@@ -593,7 +594,27 @@ fn bind_semantic_motif_edges(
         MotifKind::LiquidityAdd | MotifKind::LiquidityRemove => {
             bind_liquidity_event_edges(log, schema, movements_by_id)
         }
+        MotifKind::DexLimitOrderPlacement => bind_order_placement_edges(log, schema),
         _ => BoundSemanticEdges::default(),
+    }
+}
+
+/// Bind the actor for a DEX limit/intent order placement (e.g. CoW EthFlow
+/// `OrderPlacement`). The order `sender` is the placing EOA: take it from the
+/// schema `User` field, falling back to the indexed topic1 (`sender`). The
+/// escrow outflow itself stays a residual `LinearTransfer` consumed by the L5
+/// compound rule.
+fn bind_order_placement_edges(
+    log: &crate::reconstruction::attribution::AttributedLog,
+    schema: Option<&EventFieldSchema>,
+) -> BoundSemanticEdges {
+    let actor = schema
+        .and_then(|s| schema_field_address(log, s, SemanticField::User))
+        .or_else(|| log.topics.get(1).map(topic_address));
+    BoundSemanticEdges {
+        actor,
+        counterparties: vec![log.address],
+        ..BoundSemanticEdges::default()
     }
 }
 
@@ -961,6 +982,7 @@ fn event_motif_kind<'a>(
         EventSemantic::BridgeDepositLocal,
         EventSemantic::BridgeWithdrawLocal,
         EventSemantic::NftSale,
+        EventSemantic::OrderPlacement,
     ] {
         let matching: Vec<_> = refs
             .iter()
@@ -1017,6 +1039,7 @@ fn event_motif_kind<'a>(
             EventSemantic::BridgeDepositLocal => MotifKind::BridgeDepositLocal,
             EventSemantic::BridgeWithdrawLocal => MotifKind::BridgeWithdrawLocal,
             EventSemantic::NftSale => MotifKind::NftSale,
+            EventSemantic::OrderPlacement => MotifKind::DexLimitOrderPlacement,
             _ => continue,
         };
         let schema = matching
