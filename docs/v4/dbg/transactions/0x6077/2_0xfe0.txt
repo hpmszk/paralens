@@ -1,0 +1,437 @@
+Transaction - 0xfe01daf1eba5a88f6174dc86b72adfb785ea7e2b174880ae3b283b4cd9dfaaee
+
+Etherscan Overview
+Transaction Action
+Call
+0xa1c20303
+Method by
+0x6077A212...4B396f7a1
+on
+ 
+0x51C72848...784502a7F
+Transaction Hash:
+0xfe01daf1eba5a88f6174dc86b72adfb785ea7e2b174880ae3b283b4cd9dfaaee 
+Status:
+Success
+Block:
+25291289
+32107 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x6077A212C08B711d856263081EfCc994B396f7a1 
+Interacted With (To):
+0x51C72848c68a965f66FA7a88855F9f7784502a7F 
+ERC-20 Tokens Transferred: 6
+All Transfers
+Net Transfers
+From
+0x51C72848...784502a7F
+To
+0xD30598fA...f83DF4EA8
+For
+0.3481
+($1,509.57)
+
+Tether Gold (XAUt)
+From
+0xD30598fA...f83DF4EA8
+To
+0x46D73DeE...F69d76Ccd
+For
+0.3481
+($1,509.57)
+
+Tether Gold (XAUt)
+From
+Null: 0x000...000
+To
+0x9e786155...1935053F3
+For
+0.3481
+
+ERC-20: Few Wrapped ... (fwXAUt)
+From
+0x9e786155...1935053F3
+To
+0xD30598fA...f83DF4EA8
+For
+0.865155632483484544
+
+Few Wrapped ... (fwWETH)
+From
+0xD30598fA...f83DF4EA8
+To
+Null: 0x000...000
+For
+0.865155632483484544
+
+Few Wrapped ... (fwWETH)
+From
+Ring Protocol: fwWETH Token
+To
+0x51C72848...784502a7F
+For
+0.865155632483484544
+($1,563.15)
+
+Wrapped Ethe... (WETH)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000272950833365418 ETH
+$0.49
+Gas Price:
+1.552630182 Gwei (0.000000001552630182 ETH)
+
+Internal Transactions
+The contract call From 0x6077A212...4B396f7a1 To 0x51C72848...784502a7F produced 15 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Transfer
+0x51C72848...784502a7F
+Tether Gold: XAUt Token
+0 ETH	227,101
+delegatecall	
+Transfer
+Tether Gold: XAUt Token
+0x4C0d2c74...471F9e566
+0 ETH	216,374
+call	
+Swap
+0x51C72848...784502a7F
+0xD30598fA...f83DF4EA8
+0 ETH	185,046
+staticcall	
+Token
+0xD30598fA...f83DF4EA8
+0x46D73DeE...F69d76Ccd
+0 ETH	178,838
+staticcall	
+Balance Of
+0xD30598fA...f83DF4EA8
+Tether Gold: XAUt Token
+0 ETH	176,037
+delegatecall	
+Balance Of
+Tether Gold: XAUt Token
+0x4C0d2c74...471F9e566
+0 ETH	172,509
+call	
+Wrap To
+0xD30598fA...f83DF4EA8
+0x46D73DeE...F69d76Ccd
+0 ETH	174,273
+call	
+Transfer From
+0x46D73DeE...F69d76Ccd
+Tether Gold: XAUt Token
+0 ETH	170,339
+delegatecall	
+Transfer From
+Tether Gold: XAUt Token
+0x4C0d2c74...471F9e566
+0 ETH	166,891
+call	
+Swap
+0xD30598fA...f83DF4EA8
+0x9e786155...1935053F3
+0 ETH	135,487
+call	
+Transfer
+0x9e786155...1935053F3
+Ring Protocol: fwWETH Token
+0 ETH	118,205
+staticcall	
+Balance Of
+0x9e786155...1935053F3
+0x46D73DeE...F69d76Ccd
+0 ETH	88,252
+staticcall	
+Balance Of
+0x9e786155...1935053F3
+Ring Protocol: fwWETH Token
+0 ETH	87,395
+call	
+Unwrap To
+0xD30598fA...f83DF4EA8
+Ring Protocol: fwWETH Token
+0 ETH	69,680
+call	
+Transfer
+Ring Protocol: fwWETH Token
+Wrapped Ether
+0 ETH	55,793
+
+Logs
+Transaction Receipt Event Logs
+182
+Address
+0x68749665ff8d2d112fa859aa293f07a622782f38
+(Tether Gold: XAUt Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x51C72848c68a965f66FA7a88855F9f7784502a7F
+2: to
+0xD30598fA8D0ED9bE108667253fB22B4f83DF4EA8
+Data
+
+
+value (uint256) :
+348100
+183
+Address
+0x68749665ff8d2d112fa859aa293f07a622782f38
+(Tether Gold: XAUt Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xD30598fA8D0ED9bE108667253fB22B4f83DF4EA8
+2: to
+0x46D73DeE442a7BA2c1c6948A1114ACBF69d76Ccd
+Data
+
+
+value (uint256) :
+348100
+184
+Address
+0x68749665ff8d2d112fa859aa293f07a622782f38
+(Tether Gold: XAUt Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0xD30598fA8D0ED9bE108667253fB22B4f83DF4EA8
+2: spender
+0x46D73DeE442a7BA2c1c6948A1114ACBF69d76Ccd
+Data
+
+
+value (uint256) :
+115792089237316195423570985008687907853269984665640564039457584007911507594506
+185
+Address
+0x46d73dee442a7ba2c1c6948a1114acbf69d76ccd   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0x9e78615593e839Ca2078141D45044A51935053F3
+Data
+
+
+value (uint256) :
+348100
+186
+Address
+0x46d73dee442a7ba2c1c6948a1114acbf69d76ccd   
+Name
+Wrap (index_topic_1 address sender, uint256 amount, index_topic_2 address to)View Source
+
+Topics
+0 0xeb5580a0908e96b78bdcb1a3c5638793b491a6073c3ff56061a069cb20581773
+1: sender
+0xD30598fA8D0ED9bE108667253fB22B4f83DF4EA8
+2: to
+0x9e78615593e839Ca2078141D45044A51935053F3
+Data
+
+
+amount (uint256) :
+348100
+187
+Address
+0xa250cc729bb3323e7933022a67b52200fe354767
+(Ring Protocol: fwWETH Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x9e78615593e839Ca2078141D45044A51935053F3
+2: to
+0xD30598fA8D0ED9bE108667253fB22B4f83DF4EA8
+Data
+
+
+value (uint256) :
+865155632483484544
+188
+Address
+0x9e78615593e839ca2078141d45044a51935053f3   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+710799376
+reserve1 (uint112) :
+1771044926650683818314
+189
+Address
+0x9e78615593e839ca2078141d45044a51935053f3   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0xD30598fA8D0ED9bE108667253fB22B4f83DF4EA8
+2: to
+0xD30598fA8D0ED9bE108667253fB22B4f83DF4EA8
+Data
+
+
+amount0In (uint256) :
+348100
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+865155632483484544
+190
+Address
+0xa250cc729bb3323e7933022a67b52200fe354767
+(Ring Protocol: fwWETH Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xD30598fA8D0ED9bE108667253fB22B4f83DF4EA8
+2: to
+0x0000000000000000000000000000000000000000
+Data
+
+
+value (uint256) :
+865155632483484544
+191
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xa250CC729Bb3323e7933022a67B52200fE354767
+2: dst
+0x51C72848c68a965f66FA7a88855F9f7784502a7F
+Data
+
+
+wad (uint256) :
+865155632483484544
+192
+Address
+0xa250cc729bb3323e7933022a67b52200fe354767
+(Ring Protocol: fwWETH Token)   
+Name
+Unwrap (index_topic_1 address sender, uint256 amount, index_topic_2 address to)View Source
+
+Topics
+0 0x12d6424519838e57637c6db9df31af32d7926ff0a53dd37007c191d0fe302818
+1: sender
+0xD30598fA8D0ED9bE108667253fB22B4f83DF4EA8
+2: to
+0x51C72848c68a965f66FA7a88855F9f7784502a7F
+Data
+
+
+amount (uint256) :
+865155632483484544
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0xfe01daf1eba5a88f6174dc86b72adfb785ea7e2b174880ae3b283b4cd9dfaaee
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running `target/debug/paralens --chain ethereum 0xfe01daf1eba5a88f6174dc86b72adfb785ea7e2b174880ae3b283b4cd9dfaaee`
+=== Reconstruction (L0) ===
+tx=0xfe01daf1eba5a88f6174dc86b72adfb785ea7e2b174880ae3b283b4cd9dfaaee
+block_number=25291289
+outcome=Success { gas_used: 175799 }
+gas=GasAccounting { gas_used: 175799, base_fee: Some(112056885), priority_fee_per_gas: 1440573297, proposer_reward: 253251345039303, burned_base_fee: 19699488326115 }
+
+=== L1 Evidence ===
+economic_movements=6
+non_economic_movements=0
+execution_frames=16
+attributed_logs=11
+non_value_events=5
+
+=== L2 TVFG ===
+tvfg_edges=4
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=5
+primitives=4
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=2
+  - LinearFlow scope_id=3
+  - LinearFlow scope_id=4
+
+=== L4 Meaning ===
+motifs=5
+  motif id=4 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=2
+  motif id=2 kind=LinearTransfer status=StructurallyClosed scope_id=3
+  motif id=3 kind=LinearTransfer status=StructurallyClosed scope_id=4
+edge_coverage_scopes=4
+l4_quality structural_motifs_without_registry=4 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=ApprovalAndAction status=Proven confidence=High actor=Some(0x51c72848c68a965f66fa7a88855f9f7784502a7f) primary=[0, 1, 2, 3] secondary=[4]
+
+=== L6 Economic Outcome ===
+actor=0x51C72848c68a965f66FA7a88855F9f7784502a7F
+classification_scope=single_transaction
+actor_usd_before_gas=$0.00000000
+tx_gas_usd=$0.44680034
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.00000000
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  +0.86515563 WETH  usd=$1416.19583537 [High via weth:eth-parity+chainlink:eth-usd]
+  -0.3481 ERC20(0x687496...782F38)  usd=$-1416.19583537 [Medium via tx-implied:value-conservation:0x68749665ff8d2d112fa859aa293f07a622782f38]
+
+Position effects:
+  Unknown Unknown
+
+Unpriced assets:
+  ERC20(0x46D73D...d76Ccd)
+  ERC20(0xa250CC...354767)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
