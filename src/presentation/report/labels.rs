@@ -28,6 +28,7 @@ pub fn intent_label(kind: IntentKind) -> &'static str {
         IntentKind::AggregatedSwap => "Swap (via aggregator)",
         IntentKind::StructuralExchangeOnly => "Swap (structural)",
         IntentKind::CyclicExchange => "Swap (cyclic)",
+        IntentKind::DexLimitOrderPlacement => "Limit order placed",
 
         // DeFi positions
         IntentKind::LiquidityProvision => "LP add",
