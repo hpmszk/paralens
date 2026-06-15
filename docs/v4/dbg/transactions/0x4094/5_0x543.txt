@@ -1,0 +1,138 @@
+Transaction - 0x54315000cb9a707da636e939c81f85a6538291eee7d2bb4d38f7a5fd108b66f3
+
+Etherscan Overview
+Transaction Action
+Call
+Create Order
+Function by
+ENS Name
+onethousandeoy.eth
+on
+ CoW Protocol: CoW Swap Eth Flow
+Transaction Hash:
+0x54315000cb9a707da636e939c81f85a6538291eee7d2bb4d38f7a5fd108b66f3 
+Status:
+Success
+Block:
+25096395
+226095 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+onethousandeoy.eth
+ 
+To:
+0xbA3cB449bD2B4ADddBc894D8697F5170800EAdeC (CoW Protocol: CoW Swap Eth Flow) 
+Value:
+1.16 ETH
+$2,011.97
+Transaction Fee:
+0.000092262890636512 ETH
+$0.16
+Gas Price:
+1.639121849 Gwei (0.000000001639121849 ETH)
+
+Internal Transactions
+___
+
+Logs
+
+Transaction Receipt Event Logs
+294
+Address
+0xba3cb449bd2b4adddbc894d8697f5170800eadec
+(CoW Protocol: CoW Swap Eth Flow)   
+Name
+OrderPlacement (index_topic_1 address sender, tuple order, tuple signature, bytes data)View Source
+
+Topics
+0 0xcf5f9de2984132265203b5c335b25727702ca77262ff622e136baa7362bf1da9
+1: sender
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+Data
+
+
+
+000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+0000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca0
+0000000000000000000000004094adfab3366ff9b2a28b69e691e93d73b5e64b
+000000000000000000000000000000000000000000000000101925daa3740000
+0000000000000000000000000000000000000000000000000cf96f7359c2251f
+00000000000000000000000000000000000000000000000000000000ffffffff
+e59daa7b16791b70247fa0b2b229b6e0a4e96fdfb9f10937afb05a2728d300e4
+0000000000000000000000000000000000000000000000000000000000000000
+f3b277728b3fee749481eb3e0b3b48980dbbab78658fc419025cb16eee346775
+0000000000000000000000000000000000000000000000000000000000000000
+5a28e9363bb942b639270062aa6bb295f434bcdfc42c97267bf003f272060dc9
+5a28e9363bb942b639270062aa6bb295f434bcdfc42c97267bf003f272060dc9
+00000000000000000000000000000000000000000000000000000000000001c0
+0000000000000000000000000000000000000000000000000000000000000240
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000040
+0000000000000000000000000000000000000000000000000000000000000014
+ba3cb449bd2b4adddbc894d8697f5170800eadec000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000000c
+00000000463920d46a0654e90000000000000000000000000000000000000000
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x54315000cb9a707da636e939c81f85a6538291eee7d2bb4d38f7a5fd108b66f3
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running `target/debug/paralens --chain ethereum 0x54315000cb9a707da636e939c81f85a6538291eee7d2bb4d38f7a5fd108b66f3`
+=== Reconstruction (L0) ===
+tx=0x54315000cb9a707da636e939c81f85a6538291eee7d2bb4d38f7a5fd108b66f3
+block_number=25096395
+outcome=Success { gas_used: 56288 }
+gas=GasAccounting { gas_used: 56288, base_fee: Some(139121849), priority_fee_per_gas: 1500000000, proposer_reward: 84432000000000, burned_base_fee: 7830890636512 }
+
+=== L1 Evidence ===
+economic_movements=1
+non_economic_movements=0
+execution_frames=1
+attributed_logs=1
+non_value_events=1
+
+=== L2 TVFG ===
+tvfg_edges=1
+tvfg_nodes=4
+
+=== L3 Structure ===
+scopes=2
+primitives=1
+  - LinearFlow scope_id=1
+
+=== L4 Meaning ===
+motifs=1
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=SimpleTransfer status=Proven confidence=High actor=Some(0x4094adfab3366ff9b2a28b69e691e93d73b5e64b) primary=[0] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+classification_scope=single_transaction
+actor_usd_before_gas=$-2663.13141040
+tx_gas_usd=$0.21181741
+actor_usd_after_gas=$-2663.34322781
+valuation=full_usd_snapshot priced_deltas=1/1
+
+Actor inventory deltas:
+  -1.16 ETH  usd=$-2663.13141040 [High via chainlink:eth-usd:latestRoundData]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Transaction: 0x54315000cb9a707da636e939c81f85a6538291eee7d2bb4d38f7a5fd108b66f3Actual Classification: CoW Protocol Limit Order Placement (ETH → wstETH, via EthFlow Contract)What Actually Happened:The actor sent 1.16 ETH to the CoW Protocol EthFlow contract (0xbA3cB449...) and called createOrder. The EthFlow contract is a specialized CoW Protocol adapter that accepts native ETH, wraps it to WETH internally, and registers a signed order on CoW Protocol's off-chain order book. No swap execution occurs in this transaction. The actor is placing an intent, not completing one.Decoding the OrderPlacement event (log 294): sellToken is WETH (0xC02aA...), buyToken is wstETH (0x7f39C5...), receiver is the actor, sell amount is 0x101925daa3740000 = 1.16 ETH in wei, buy amount is 0x0cf96f7359c2251f ≈ 0.9357... wstETH (encoding a minimum acceptable price). The order validity is set to 0xffffffff (max uint32, essentially indefinite). The signature is a pre-image hash of the order parameters. The actual fill — and the actual wstETH delivery — will happen in a future block when a CoW Protocol solver settles the order against counterparties or on-chain liquidity.This transaction's sole on-chain effect is: 1.16 ETH leaves the actor's wallet and is held in escrow by the EthFlow contract, pending settlement. The actor receives nothing in return in this block.Evidence:
+Contract: CoW Protocol CoW Swap Eth Flow (0xbA3cB4...).
+Log 294: OrderPlacement event with full order struct: sellToken=WETH, buyToken=wstETH, receiver=actor, sellAmount=1.16 ETH, encoded minimum buyAmount.
+No token transfers (other than the 1.16 ETH value transfer to EthFlow).
+Single execution frame, single economic movement (ETH out).
+The immediately preceding tx 0x99a137... (wstETH supply to Aave) and this ETH→wstETH order are coherently part of a strategy: the actor is acquiring more wstETH to supply to Aave as additional collateral.
+Engine Output:L5 classified as SimpleTransfer with High confidence. Actor correctly identified. L6 shows only one priced delta: -1.16 ETH. One economic movement captured.Evaluation of Engine Output:Verdict: IncorrectWhat the engine got right: The 1.16 ETH outflow is correctly captured and priced. Actor attribution is correct.What the engine got wrong: SimpleTransfer is the wrong classification at every level. A simple transfer has no encoded order, no protocol interaction, no escrow. The engine failed to interpret the OrderPlacement event from the CoW EthFlow contract, which is the definitive signal of this transaction's intent. The ETH is not being sent to a recipient — it is being escrowed as collateral for a pending swap order. The economic intent is a DEX trade initiation, not a transfer. The engine's L4 only detected one LinearTransfer motif (the ETH deposit into EthFlow) and had no registry knowledge to resolve the EthFlow contract's semantics.The correct label: DEX Limit Order Placement (CoW Protocol, ETH → wstETH, order creation via EthFlow). The corresponding fill transaction (in the same block, block 25096395, as the next supply tx 0x99a137 is in block 25096400) is where the swap actually executes.
