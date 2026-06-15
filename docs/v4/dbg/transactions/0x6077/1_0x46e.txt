@@ -1,0 +1,407 @@
+Transaction - 0x46e7ffdcd1abd6d0014edccffe4c3a067d2a5ab4474eaf847f39db68b6f57ea8
+
+Etherscan Overview
+Transaction Action
+Call
+0xa1c20303
+Method by
+0x6077A212...4B396f7a1
+on
+ 
+0x51C72848...784502a7F
+Transaction Hash:
+0x46e7ffdcd1abd6d0014edccffe4c3a067d2a5ab4474eaf847f39db68b6f57ea8 
+Status:
+Success
+Block:
+25291342
+32035 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x6077A212C08B711d856263081EfCc994B396f7a1 
+Interacted With (To):
+0x51C72848c68a965f66FA7a88855F9f7784502a7F 
+ERC-20 Tokens Transferred: 6
+All Transfers
+Net Transfers
+From
+0x51C72848...784502a7F
+To
+0xB9e6e1C4...00F1a38b8
+For
+0.133689962631345056
+($242.07)
+
+Wrapped Ethe... (WETH)
+From
+0xB9e6e1C4...00F1a38b8
+To
+Ring Protocol: fwWETH Token
+For
+0.133689962631345056
+($242.07)
+
+Wrapped Ethe... (WETH)
+From
+Null: 0x000...000
+To
+0x2F94EA29...F3DAe938F
+For
+0.133689962631345056
+
+Few Wrapped ... (fwWETH)
+From
+0x2F94EA29...F3DAe938F
+To
+0xB9e6e1C4...00F1a38b8
+For
+3.503129350284598784
+
+ERC-20: Few Wrapped ... (fwAAVE)
+From
+0xB9e6e1C4...00F1a38b8
+To
+Null: 0x000...000
+For
+3.503129350284598784
+
+ERC-20: Few Wrapped ... (fwAAVE)
+From
+0x3766CF12...CF1D7bBF4
+To
+0x51C72848...784502a7F
+For
+3.503129350284598784
+($262.87)
+
+Aave Token (AAVE)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000062032872560386 ETH
+$0.11
+Gas Price:
+0.374057047 Gwei (0.000000000374057047 ETH)
+
+
+Internal Transactions
+The contract call From 0x6077A212...4B396f7a1 To 0x51C72848...784502a7F produced 13 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Transfer
+0x51C72848...784502a7F
+Wrapped Ether
+0 ETH	212,346
+call	
+Swap
+0x51C72848...784502a7F
+0xB9e6e1C4...00F1a38b8
+0 ETH	179,731
+staticcall	
+Token
+0xB9e6e1C4...00F1a38b8
+Ring Protocol: fwWETH Token
+0 ETH	173,568
+staticcall	
+Balance Of
+0xB9e6e1C4...00F1a38b8
+Wrapped Ether
+0 ETH	170,768
+call	
+Wrap To
+0xB9e6e1C4...00F1a38b8
+Ring Protocol: fwWETH Token
+0 ETH	169,848
+call	
+Transfer From
+Ring Protocol: fwWETH Token
+Wrapped Ether
+0 ETH	165,983
+call	
+Swap
+0xB9e6e1C4...00F1a38b8
+0x2F94EA29...F3DAe938F
+0 ETH	141,438
+call	
+Transfer
+0x2F94EA29...F3DAe938F
+0x3766CF12...CF1D7bBF4
+0 ETH	124,094
+staticcall	
+Balance Of
+0x2F94EA29...F3DAe938F
+0x3766CF12...CF1D7bBF4
+0 ETH	94,121
+staticcall	
+Balance Of
+0x2F94EA29...F3DAe938F
+Ring Protocol: fwWETH Token
+0 ETH	93,264
+call	
+Unwrap To
+0xB9e6e1C4...00F1a38b8
+0x3766CF12...CF1D7bBF4
+0 ETH	75,622
+call	
+Transfer
+0x3766CF12...CF1D7bBF4
+Aave: AAVE Token
+0 ETH	61,642
+delegatecall	
+Transfer
+Aave: AAVE Token
+0x5D4Aa78B...Be7991322
+0 ETH	53,563
+
+Logs
+
+Transaction Receipt Event Logs
+140
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x51C72848c68a965f66FA7a88855F9f7784502a7F
+2: dst
+0xB9e6e1C4bCf33A9A53281d594383A7500F1a38b8
+Data
+
+
+wad (uint256) :
+133689962631345056
+141
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xB9e6e1C4bCf33A9A53281d594383A7500F1a38b8
+2: dst
+0xa250CC729Bb3323e7933022a67B52200fE354767
+Data
+
+
+wad (uint256) :
+133689962631345056
+142
+Address
+0xa250cc729bb3323e7933022a67b52200fe354767
+(Ring Protocol: fwWETH Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0x2F94EA29Ae6CbC2Eb56397e49603E1dF3DAe938F
+Data
+
+
+value (uint256) :
+133689962631345056
+143
+Address
+0xa250cc729bb3323e7933022a67b52200fe354767
+(Ring Protocol: fwWETH Token)   
+Name
+Wrap (index_topic_1 address sender, uint256 amount, index_topic_2 address to)View Source
+
+Topics
+0 0xeb5580a0908e96b78bdcb1a3c5638793b491a6073c3ff56061a069cb20581773
+1: sender
+0xB9e6e1C4bCf33A9A53281d594383A7500F1a38b8
+2: to
+0x2F94EA29Ae6CbC2Eb56397e49603E1dF3DAe938F
+Data
+
+
+amount (uint256) :
+133689962631345056
+144
+Address
+0x3766cf12211f2ec589e857b2fe7ed19cf1d7bbf4   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x2F94EA29Ae6CbC2Eb56397e49603E1dF3DAe938F
+2: to
+0xB9e6e1C4bCf33A9A53281d594383A7500F1a38b8
+Data
+
+
+value (uint256) :
+3503129350284598784
+145
+Address
+0x2f94ea29ae6cbc2eb56397e49603e1df3dae938f   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+4568320054018657327512
+reserve1 (uint112) :
+173951166567010675160
+146
+Address
+0x2f94ea29ae6cbc2eb56397e49603e1df3dae938f   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0xB9e6e1C4bCf33A9A53281d594383A7500F1a38b8
+2: to
+0xB9e6e1C4bCf33A9A53281d594383A7500F1a38b8
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+133689962631345056
+amount0Out (uint256) :
+3503129350284598784
+amount1Out (uint256) :
+0
+147
+Address
+0x3766cf12211f2ec589e857b2fe7ed19cf1d7bbf4   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xB9e6e1C4bCf33A9A53281d594383A7500F1a38b8
+2: to
+0x0000000000000000000000000000000000000000
+Data
+
+
+value (uint256) :
+3503129350284598784
+148
+Address
+0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9
+(Aave: AAVE Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x3766CF12211f2eC589e857b2fe7Ed19CF1D7bBF4
+2: to
+0x51C72848c68a965f66FA7a88855F9f7784502a7F
+Data
+
+
+value (uint256) :
+3503129350284598784
+149
+Address
+0x3766cf12211f2ec589e857b2fe7ed19cf1d7bbf4   
+Name
+Unwrap (index_topic_1 address sender, uint256 amount, index_topic_2 address to)View Source
+
+Topics
+0 0x12d6424519838e57637c6db9df31af32d7926ff0a53dd37007c191d0fe302818
+1: sender
+0xB9e6e1C4bCf33A9A53281d594383A7500F1a38b8
+2: to
+0x51C72848c68a965f66FA7a88855F9f7784502a7F
+Data
+
+
+amount (uint256) :
+3503129350284598784
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x46e7ffdcd1abd6d0014edccffe4c3a067d2a5ab4474eaf847f39db68b6f57ea8
+   Compiling paralens v0.1.0 (/Users/hpms/paralens/paralens)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.97s
+     Running `target/debug/paralens --chain ethereum 0x46e7ffdcd1abd6d0014edccffe4c3a067d2a5ab4474eaf847f39db68b6f57ea8`
+=== Reconstruction (L0) ===
+tx=0x46e7ffdcd1abd6d0014edccffe4c3a067d2a5ab4474eaf847f39db68b6f57ea8
+block_number=25291342
+outcome=Success { gas_used: 165838 }
+gas=GasAccounting { gas_used: 165838, base_fee: Some(110038139), priority_fee_per_gas: 264018908, proposer_reward: 43784367664904, burned_base_fee: 18248504895482 }
+
+=== L1 Evidence ===
+economic_movements=6
+non_economic_movements=0
+execution_frames=14
+attributed_logs=10
+non_value_events=4
+
+=== L2 TVFG ===
+tvfg_edges=4
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=5
+primitives=4
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=2
+  - LinearFlow scope_id=3
+  - LinearFlow scope_id=4
+
+=== L4 Meaning ===
+motifs=4
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=2
+  motif id=2 kind=LinearTransfer status=StructurallyClosed scope_id=3
+  motif id=3 kind=LinearTransfer status=StructurallyClosed scope_id=4
+edge_coverage_scopes=4
+l4_quality structural_motifs_without_registry=4 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=BatchTransfer status=Proven confidence=High actor=Some(0x51c72848c68a965f66fa7a88855f9f7784502a7f) primary=[0, 1, 2, 3] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0x51C72848c68a965f66FA7a88855F9f7784502a7F
+classification_scope=single_transaction
+actor_usd_before_gas=$-0.60466869
+tx_gas_usd=$0.10154322
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$-0.60466869
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  -0.13368996 WETH  usd=$-218.84058913 [High via weth:eth-parity+chainlink:eth-usd]
+  +3.50312935 ERC20(0x7Fc665...2DDaE9)  usd=$218.23592044 [High via chainlink:0x547a514d5e3769680ce22b2361c10ea13619e8a9:latestRoundData]
+
+Unpriced assets:
+  ERC20(0x3766CF...D7bBF4)
+  ERC20(0xa250CC...354767)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

@@ -30,6 +30,10 @@ pub enum PositionKind {
     FlashLoanEnvelope,
     Liquidation,
     Authorization,
+    /// An asset escrowed by an on-chain limit/intent order (e.g. CoW EthFlow),
+    /// pending off-chain solver settlement in a later block. The outflow is
+    /// committed, not spent.
+    PendingOrder,
     Unknown,
 }
 
@@ -156,6 +160,7 @@ pub fn classify_motif_position_effect(kind: MotifKind) -> (PositionEffect, Posit
         | MotifKind::ApprovalRevoke
         | MotifKind::ApprovalForAllGrant
         | MotifKind::Permit => (PositionEffect::NoEffect, PositionKind::Authorization),
+        MotifKind::DexLimitOrderPlacement => (PositionEffect::Open, PositionKind::PendingOrder),
         MotifKind::LinearTransfer
         | MotifKind::StructuralExchange
         | MotifKind::ProtocolSwap
@@ -197,6 +202,7 @@ pub fn classify_intent_position_effect(kind: IntentKind) -> (PositionEffect, Pos
         IntentKind::BridgeInLocal => (PositionEffect::Decrease, PositionKind::BridgeReceivable),
         IntentKind::NftPurchase => (PositionEffect::Open, PositionKind::NftInventory),
         IntentKind::NftSale => (PositionEffect::Decrease, PositionKind::NftInventory),
+        IntentKind::DexLimitOrderPlacement => (PositionEffect::Open, PositionKind::PendingOrder),
         IntentKind::Batch | IntentKind::UnknownComplexFlow | IntentKind::ApprovalAndAction => {
             (PositionEffect::Unknown, PositionKind::Unknown)
         }

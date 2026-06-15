@@ -179,6 +179,7 @@ pub fn l3(tvfg: &TVFG, primitives: Vec<StructuralPrimitive>) -> L3Structure {
             authority_status: AuthorityStatus::TxSignerOnly,
             beneficiary_candidates: Vec::new(),
             operating_subject: None,
+            tx_to_is_infrastructure: false,
             unsupported_reasons: Vec::new(),
         },
         scopes: ScopeTree {

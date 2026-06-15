@@ -93,6 +93,7 @@ fn attribution(from: Address) -> AttributionContext {
         authority_status: AuthorityStatus::TxSignerOnly,
         beneficiary_candidates: Vec::new(),
         operating_subject: None,
+        tx_to_is_infrastructure: false,
         unsupported_reasons: Vec::new(),
     }
 }
