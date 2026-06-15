@@ -70,6 +70,10 @@ pub enum IntentKind {
     AggregatedSwap,
     StructuralExchangeOnly,
     CyclicExchange,
+    /// An on-chain limit/intent order placed on a DEX (e.g. CoW Protocol EthFlow):
+    /// the actor escrows an asset to be settled off-chain by a solver in a later
+    /// block. No swap executes in this transaction.
+    DexLimitOrderPlacement,
     // DeFi positions
     LiquidityProvision,
     LiquidityRemoval,

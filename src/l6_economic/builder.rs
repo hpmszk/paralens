@@ -64,7 +64,8 @@ impl EconomicOutcomeBuilder {
         intents: &[Intent],
     ) -> TransactionEconomicOutcome {
         let inventory_deltas = extract_inventory_deltas(tvfg);
-        let position_deltas = position_deltas_from_intents(intents);
+        let mut position_deltas = position_deltas_from_intents(intents);
+        mark_full_lending_exits(&mut position_deltas, intents, &structure.non_value_events);
         let structural_profit =
             extract_structural_profit(tvfg, &structure.primitives, &meaning.motifs);
 
@@ -132,6 +133,66 @@ impl EconomicOutcomeBuilder {
             policy: self.policy.clone(),
         }
     }
+}
+
+/// Distinguish a full lending-position exit from a partial withdrawal (Bug
+/// Class 7). Aave V3 emits `ReserveUsedAsCollateralDisabled(reserve, user)` only
+/// when a withdrawal drains the reserve balance to zero — a full exit. When that
+/// event is present, upgrade the lending-withdraw position effect from `Decrease`
+/// (partial) to the existing `Close` (fully-closed position) vocabulary. Partial
+/// withdrawals emit no such event and stay `Decrease`.
+///
+/// Conservative: only fires when there is exactly one such event and exactly one
+/// lending-withdraw position delta, so a multi-asset withdrawal cannot mis-flag
+/// an unrelated reserve as fully exited.
+fn mark_full_lending_exits(
+    position_deltas: &mut [crate::l6_economic::position_delta::PositionDelta],
+    intents: &[Intent],
+    non_value_events: &[crate::l1_evidence::OpaqueNonValueEvent],
+) {
+    use crate::l5_composition::IntentKind;
+    use crate::l6_economic::position_delta::{PositionEffect, PositionKind, PositionSource};
+
+    // keccak256("ReserveUsedAsCollateralDisabled(address,address)")
+    const RESERVE_USED_AS_COLLATERAL_DISABLED: [u8; 32] = [
+        0x44, 0xc5, 0x8d, 0x81, 0x36, 0x5b, 0x66, 0xdd, 0x4b, 0x1a, 0x7f, 0x36, 0xc2, 0x5a, 0xa9,
+        0x7b, 0x8c, 0x71, 0xc3, 0x61, 0xee, 0x49, 0x37, 0xad, 0xc1, 0xa0, 0x00, 0x00, 0x22, 0x7d,
+        0xb5, 0xdd,
+    ];
+
+    let disabled_events = non_value_events
+        .iter()
+        .filter(|event| {
+            event
+                .topic0
+                .is_some_and(|topic0| topic0.as_slice() == RESERVE_USED_AS_COLLATERAL_DISABLED)
+        })
+        .count();
+    if disabled_events != 1 {
+        return;
+    }
+
+    let is_lending_withdraw = |source: PositionSource| -> bool {
+        let PositionSource::Intent(intent_id) = source else {
+            return false;
+        };
+        intents
+            .iter()
+            .any(|intent| intent.id == intent_id && intent.kind == IntentKind::LendingWithdraw)
+    };
+
+    let mut withdraw_deltas = position_deltas.iter_mut().filter(|delta| {
+        delta.effect == PositionEffect::Decrease
+            && delta.key.kind == PositionKind::LendingPosition
+            && is_lending_withdraw(delta.key.source)
+    });
+    let Some(delta) = withdraw_deltas.next() else {
+        return;
+    };
+    if withdraw_deltas.next().is_some() {
+        return; // more than one withdraw: cannot attribute the full-exit event
+    }
+    delta.effect = PositionEffect::Close;
 }
 
 /// Aggregate the closed-cycle structural profit into token-native realized PnL,

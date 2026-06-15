@@ -1,0 +1,93 @@
+Transaction - 0xb5a32cfaee4a05c0434919bd96b66b45730681bd0b9073cb0f4e6b3356ce6bdb
+
+Etherscan Overview
+Transaction Action
+Call
+0xa632fd63
+Method by
+0x6077A212...4B396f7a1
+on
+ 
+0x51C72848...784502a7F
+Transaction Hash:
+0xb5a32cfaee4a05c0434919bd96b66b45730681bd0b9073cb0f4e6b3356ce6bdb 
+Status:
+Success
+Block:
+25289569
+33856 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x6077A212C08B711d856263081EfCc994B396f7a1 
+To:
+0x51C72848c68a965f66FA7a88855F9f7784502a7F 
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.00000395458268562 ETH
+$0.007143
+Gas Price:
+0.164637081 Gwei (0.000000000164637081 ETH)
+
+State diff
+
+State Differences
+Advanced
+A set of information that represents the current state is updated when a transaction takes place on the network. Below is a summary of those changes:
+
+Address	 	Before	After	State Difference
+0x6077A212...4B396f7a1		
+0.84270954775852064 Eth
+Nonce: 32073
+0.84270559317583502 Eth
+Nonce: 32074
+ 0.00000395458268562
+
+ Paralens Output
+
+ cargo run --bin paralens -- --chain ethereum 0xb5a32cfaee4a05c0434919bd96b66b45730681bd0b9073cb0f4e6b3356ce6bdb
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running `target/debug/paralens --chain ethereum 0xb5a32cfaee4a05c0434919bd96b66b45730681bd0b9073cb0f4e6b3356ce6bdb`
+=== Reconstruction (L0) ===
+tx=0xb5a32cfaee4a05c0434919bd96b66b45730681bd0b9073cb0f4e6b3356ce6bdb
+block_number=25289569
+outcome=Success { gas_used: 24020 }
+gas=GasAccounting { gas_used: 24020, base_fee: Some(164637081), priority_fee_per_gas: 0, proposer_reward: 0, burned_base_fee: 3954582685620 }
+
+=== L1 Evidence ===
+economic_movements=0
+non_economic_movements=0
+execution_frames=1
+attributed_logs=0
+non_value_events=0
+
+=== L2 TVFG ===
+tvfg_edges=0
+tvfg_nodes=2
+
+=== L3 Structure ===
+scopes=1
+primitives=0
+
+=== L4 Meaning ===
+motifs=0
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=0 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=NonEconomic status=Proven confidence=High actor=None primary=[] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=unknown
+classification_scope=single_transaction
+actor_usd_before_gas=unavailable
+gas_usd=unavailable
+actor_usd_after_gas=unavailable
+valuation=full_usd_snapshot priced_deltas=0/0
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

@@ -616,6 +616,79 @@ pub(crate) fn rule_lending_deposit_with_transfers(ctx: &GrammarCtx<'_>) -> Optio
     Some(ctx.build_intent(IntentKind::LendingDeposit, primary, secondary, None))
 }
 
+/// A lending withdrawal (`LendingWithdraw` is the deliberate action) with its
+/// mechanical legs — the aToken burn / underlying transfer, and a native unwrap
+/// when withdrawing ETH via a gateway. Unlike the deposit rule it does NOT require
+/// same-actor legs: a gateway-mediated withdrawal has the gateway (not the EOA) on
+/// the transfer/unwrap legs. The withdraw motif alone is sufficient.
+pub(crate) fn rule_lending_withdraw_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let withdraw = ctx
+        .motifs_of_kind(MotifKind::LendingWithdraw)
+        .into_iter()
+        .next()?;
+    let mut primary = vec![withdraw];
+    primary.extend(
+        ctx.value_motifs()
+            .into_iter()
+            .filter(|motif| motif.id != withdraw.id && is_ancillary_value_kind(motif.kind)),
+    );
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|m| !primary_ids.contains(&m.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::LendingWithdraw, primary, secondary, None))
+}
+
+/// A borrow (`Borrow` is the deliberate action) with its mechanical legs — the
+/// debt-token mint and the borrowed-asset transfer, plus a native unwrap when
+/// borrowing ETH via a gateway. Same shape as the withdraw rule.
+pub(crate) fn rule_borrow_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let borrow = ctx.motifs_of_kind(MotifKind::Borrow).into_iter().next()?;
+    let mut primary = vec![borrow];
+    primary.extend(
+        ctx.value_motifs()
+            .into_iter()
+            .filter(|motif| motif.id != borrow.id && is_ancillary_value_kind(motif.kind)),
+    );
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|m| !primary_ids.contains(&m.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::Borrow, primary, secondary, None))
+}
+
+/// A DEX limit/intent order placement (e.g. CoW Protocol EthFlow): the
+/// `DexLimitOrderPlacement` motif is the deliberate action and the asset that is
+/// escrowed into the order contract is its ancillary leg (a `LinearTransfer` /
+/// native unwrap). The escrow is pending solver settlement in a later block, so
+/// this must outrank `simple_transfer` — the outflow is committed, not spent.
+pub(crate) fn rule_dex_limit_order_placement(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let placement = ctx
+        .motifs_of_kind(MotifKind::DexLimitOrderPlacement)
+        .into_iter()
+        .next()?;
+    let mut primary = vec![placement];
+    primary.extend(
+        ctx.value_motifs()
+            .into_iter()
+            .filter(|motif| motif.id != placement.id && is_ancillary_value_kind(motif.kind)),
+    );
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary: Vec<_> = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|m| !primary_ids.contains(&m.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::DexLimitOrderPlacement, primary, secondary, None))
+}
+
 pub(crate) fn rule_liquidity_provision_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let liquidity_adds = ctx
         .motifs_of_kind(MotifKind::LiquidityAdd)
