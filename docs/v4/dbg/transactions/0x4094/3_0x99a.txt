@@ -1,0 +1,353 @@
+Transaction - 0x99a137caba8c8575874d4e00ce7da6650288dd55ba6e14ca3f596db531f1bce1
+
+Etherscan Overview
+Transaction Action
+Supply
+0.939602809600932254
+wstETH
+($1,999.62)
+To
+
+Aave V3
+Transaction Hash:
+0x99a137caba8c8575874d4e00ce7da6650288dd55ba6e14ca3f596db531f1bce1 
+Status:
+Success
+Block:
+25096400
+226030 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+onethousandeoy.eth
+ 
+Interacted With (To):
+0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2 (Aave: Pool V3) 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+ENS Name
+onethousandeoy.eth
+To
+Aave: Ethereum wstETH V3
+For
+0.939602809600932254
+($1,999.62)
+
+Wrapped liqu... (wstETH)
+From
+Null: 0x000...000
+To
+ENS Name
+onethousandeoy.eth
+For
+0.939602810058418894
+($2,003.17)
+
+Aave Ethereu... (aEthws...)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000409035457533231 ETH
+$0.71
+Gas Price:
+2.539346889 Gwei (0.000000002539346889 ETH)
+
+Internal Transactions
+
+The contract call From 0x4094aDfa...D73B5E64b To 0x87870Bca...50B4fA4E2 produced 14 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+delegatecall	
+Supply With Perm...
+Aave: Pool V3
+0x8147b99D...a60F119Bd
+0 ETH	316,467
+call	
+Permit
+Aave: Pool V3
+Lido: wstETH Token
+0 ETH	307,765
+staticcall	
+Transfer*
+Lido: wstETH Token
+Null: 0x000...001
+0 ETH	299,335
+delegatecall	
+0x73f23670
+Aave: Pool V3
+0x33654b16...066f3123C
+0 ETH	268,327
+staticcall	
+Scaled Total Sup...
+Aave: Pool V3
+Aave: Ethereum Variable Debt wstETH
+0 ETH	246,914
+delegatecall	
+Scaled Total Sup...
+Aave: Ethereum Variable Debt wstETH
+0xb27C52c7...0786aE330
+0 ETH	238,127
+staticcall	
+Scaled Total Sup...
+Aave: Pool V3
+Aave: Ethereum wstETH V3
+0 ETH	219,089
+delegatecall	
+Scaled Total Sup...
+Aave: Ethereum wstETH V3
+0xadC45Df3...BF5b97AdA
+0 ETH	210,736
+staticcall	
+Calculate Intere...
+Aave: Pool V3
+0x9ec6F081...4e5E3FdFB
+0 ETH	207,576
+call	
+Transfer From
+Aave: Pool V3
+Lido: wstETH Token
+0 ETH	197,529
+call	
+Mint
+Aave: Pool V3
+Aave: Ethereum wstETH V3
+0 ETH	181,619
+delegatecall	
+Mint
+Aave: Ethereum wstETH V3
+0xadC45Df3...BF5b97AdA
+0 ETH	178,264
+call	
+Handle Action
+Aave: Ethereum wstETH V3
+Aave: Default Incentives Controller V3
+0 ETH	161,918
+delegatecall	
+Handle Action
+Aave: Default Incentives Controller V3
+0xE7B67F44...ff64CD2B2
+0 ETH	154,478
+
+Logs
+
+Transaction Receipt Event Logs
+98
+Address
+0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0
+(Lido: wstETH Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+2: spender
+0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2
+Data
+
+
+value (uint256) :
+939602809600932254
+99
+Address
+0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2
+(Aave: Pool V3)   
+Name
+ReserveDataUpdated (index_topic_1 address reserve, uint256 liquidityRate, uint256 stableBorrowRate, uint256 variableBorrowRate, uint256 liquidityIndex, uint256 variableBorrowIndex)View Source
+
+Topics
+0 0x804c9b842b2748a22bb64b345453a3de7ca54a6ca45ce00d415894979e22897a
+1: reserve
+0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0
+Data
+
+
+liquidityRate (uint256) :
+6840548055107452312589
+stableBorrowRate (uint256) :
+0
+variableBorrowRate (uint256) :
+362696846446323569978584
+liquidityIndex (uint256) :
+1001468999856225856410474551
+variableBorrowIndex (uint256) :
+1011757310592711527326863776
+100
+Address
+0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0
+(Lido: wstETH Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+2: to
+0x0B925eD163218f6662a35e0f0371Ac234f9E9371
+Data
+
+
+value (uint256) :
+939602809600932254
+101
+Address
+0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0
+(Lido: wstETH Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+2: spender
+0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2
+Data
+
+
+value (uint256) :
+0
+102
+Address
+0x0b925ed163218f6662a35e0f0371ac234f9e9371
+(Aave: Ethereum wstETH V3)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+Data
+
+
+value (uint256) :
+939602810058418894
+103
+Address
+0x0b925ed163218f6662a35e0f0371ac234f9e9371
+(Aave: Ethereum wstETH V3)   
+Name
+Mint (index_topic_1 address caller, index_topic_2 address onBehalfOf, uint256 value, uint256 balanceIncrease, uint256 index)View Source
+
+Topics
+0 0x458f5fa412d0f69b08dd84872b0215675cc67bc1d5b6fd93300a1c3878b86196
+1: caller
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+2: onBehalfOf
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+Data
+
+
+value (uint256) :
+939602810058418894
+balanceIncrease (uint256) :
+457486640
+index (uint256) :
+1001468999856225856410474551
+104
+Address
+0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2
+(Aave: Pool V3)   
+Name
+Supply (index_topic_1 address reserve, address user, index_topic_2 address onBehalfOf, uint256 amount, index_topic_3 uint16 referralCode)View Source
+
+Topics
+0 0x2b627736bca15cd5381dcf80b0bf11fd197d01a037c52b927a881a10fb73ba61
+1: reserve
+0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0
+2: onBehalfOf
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+3: referralCode
+0
+Data
+
+
+user (address) :
+0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+amount (uint256) :
+939602809600932254
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x99a137caba8c8575874d4e00ce7da6650288dd55ba6e14ca3f596db531f1bce1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running `target/debug/paralens --chain ethereum 0x99a137caba8c8575874d4e00ce7da6650288dd55ba6e14ca3f596db531f1bce1`
+=== Reconstruction (L0) ===
+tx=0x99a137caba8c8575874d4e00ce7da6650288dd55ba6e14ca3f596db531f1bce1
+block_number=25096400
+outcome=Success { gas_used: 161079 }
+gas=GasAccounting { gas_used: 161079, base_fee: Some(139346889), priority_fee_per_gas: 2400000000, proposer_reward: 386589600000000, burned_base_fee: 22445857533231 }
+
+=== L1 Evidence ===
+economic_movements=2
+non_economic_movements=0
+execution_frames=15
+attributed_logs=7
+non_value_events=5
+
+=== L2 TVFG ===
+tvfg_edges=2
+tvfg_nodes=4
+
+=== L3 Structure ===
+scopes=3
+primitives=2
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=2
+
+=== L4 Meaning ===
+motifs=5
+  motif id=2 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=3 kind=ApprovalRevoke status=Candidate scope_id=0
+  motif id=4 kind=Permit status=Candidate scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=2
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=ApprovalAndAction status=Proven confidence=High actor=Some(0x4094adfab3366ff9b2a28b69e691e93d73b5e64b) primary=[0, 1] secondary=[2, 3, 4]
+
+=== L6 Economic Outcome ===
+actor=0x4094aDfab3366fF9B2a28b69e691E93D73B5E64b
+classification_scope=single_transaction
+actor_usd_before_gas=$0.00000000
+tx_gas_usd=$0.93906480
+actor_usd_after_gas=$-0.93906480
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  +0.93960281 ERC20(0x0B925e...9E9371)  usd=$2662.89819442 [Medium via tx-implied:value-conservation:0x0b925ed163218f6662a35e0f0371ac234f9e9371]
+  -0.93960280 ERC20(0x7f39C5...5E2Ca0)  usd=$-2662.89819442 [Medium via registry:staked-derivative*exchange-rate]
+
+Position effects:
+  Unknown Unknown
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Transaction: 0x99a137caba8c8575874d4e00ce7da6650288dd55ba6e14ca3f596db531f1bce1Actual Classification: Aave V3 Lending Protocol Supply via EIP-2612 Permit (Gasless Approval)What Actually Happened:The actor supplied 0.939602809600932254 wstETH to Aave V3, receiving 0.939602810058418894 aEthwstETH in return. The distinct mechanic here is the use of supplyWithPermit rather than the standard supply. Instead of a prior approve transaction, the actor bundled an EIP-2612 permit signature into the supply call, authorizing Aave Pool V3 to spend exactly 0.939602809600932254 wstETH in a single transaction.The execution sequence: Permit call on wstETH → approval granted (log 98) → transferFrom pulls wstETH from actor to Aave wstETH pool (0x0B925eD...) → aToken mint to actor from null address → Aave Supply event → approval revoked to zero (log 101, standard EIP-2612 practice). The aToken amount (939602810058418894) slightly exceeds the deposit (939602809600932254) by 457486640 scaled units, which is the balanceIncrease representing pre-existing pool interest accrual captured at mint time.Evidence:
+Contracts: Aave Pool V3 (0x87870B...), Lido wstETH Token (0x7f39C5...), Aave Ethereum wstETH V3 aToken (0x0B925e...), Aave interest rate strategy, Incentives Controller.
+Log 98: Approval grant (actor → Aave Pool, amount = deposit size) — permit executed.
+Log 100: wstETH transfer from actor → Aave wstETH pool.
+Log 101: Approval revoke to zero — confirmation EIP-2612 single-use authorization.
+Log 102: aEthwstETH minted from null → actor.
+Log 103: Mint event with balanceIncrease=457486640 (negligible accrued yield).
+Log 104: Aave Supply event confirming wstETH reserve, self-supply (caller = onBehalfOf), referralCode 0.
+Internal trace: supplyWithPermit delegatecall → permit on wstETH → reserve data update → transferFrom → mint → incentives handleAction.
+Engine Output:L4 detected five motifs: ApprovalGrant (Candidate), ApprovalRevoke (Candidate), Permit (Candidate), and two LinearTransfer (StructurallyClosed). L5 classified as ApprovalAndAction with the approval/permit group as secondary and the two LinearTransfers as primary. High confidence.Evaluation of Engine Output:Verdict: Partially CorrectWhat the engine got right: The engine correctly identified the permit and approval mechanics and correctly demoted them to secondary status rather than treating them as the primary intent. It correctly attributes the actor. Full pricing is achieved. The recognition that approval events are instrumental rather than intentional is the right structural call.What the engine got wrong: The ApprovalAndAction label describes the mechanism of the transaction, not its economic intent. A supplyWithPermit is still semantically a lending supply — the permit is purely an authorization shortcut. The two LinearTransfer motifs in primary represent the wstETH deposit and aToken receipt, which the engine again fails to resolve as a LendingSupply even though the mint-from-null pattern on an aToken, combined with the Aave Supply event, is deterministic evidence of the lending intent. The ApprovalAndAction label will be indistinguishable from a permit-based ERC20 transfer or a permit-based swap at the L5 level, losing all protocol-level precision.The correct label: LendingSupply (Aave V3 wstETH Supply via supplyWithPermit).

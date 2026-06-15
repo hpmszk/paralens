@@ -245,12 +245,26 @@ pub async fn analyze_transaction<P: ChainProvider>(
         .and_then(|address| tvfg.by_address.get(&address))
         .and_then(|node_id| tvfg.nodes.get(node_id))
         .map(|node| node.delta.clone());
+    // Whether any log decodes to a registry `Swap` event. Used as a fallback
+    // "trading happened" signal for a profit-only operating contract when L3
+    // could not assemble the swap legs into an exchange motif (e.g. Bancor
+    // native-ETH flash arbs whose cycle stays in a Residual scope).
+    let has_registry_swap_event = evidence.logs.iter().any(|log| {
+        options
+            .registry
+            .resolve_event(chain_id, log, reconstruction.block_number)
+            .iter()
+            .any(|reference| {
+                options.registry.event_semantic(reference) == Some(crate::registry::EventSemantic::Swap)
+            })
+    });
     let intent_composition = compose_intent_composition(
         &l4,
         &l3.attribution,
         &evidence,
         options.classifier_version,
         operating_subject_deltas,
+        has_registry_swap_event,
     );
     let intents = vec![intent_composition.projected_intent.clone()];
 

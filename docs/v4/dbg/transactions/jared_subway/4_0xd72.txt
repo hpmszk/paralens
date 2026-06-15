@@ -1,0 +1,267 @@
+Transaction - 0xd729fef914221ad150c2c9600bac6e22ddeab38cdf573980f8cce003f58e9e9e
+Etherscan Overview
+Transaction Action
+Call
+0x2bd01776
+Method by
+ENS Name
+jaredfromsubway.eth
+on
+ jaredfromsubway: MEV Bot 2
+Transaction Hash:
+0xd729fef914221ad150c2c9600bac6e22ddeab38cdf573980f8cce003f58e9e9e 
+Status:
+Success
+Block:
+25216837
+96208 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+jaredfromsubway.eth
+ 
+To:
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387 (jaredfromsubway: MEV Bot 2) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.040685498750822448 ETH
+$68.42
+From
+Uniswap: NMR
+To
+jaredfromsubway: MEV Bot 2
+Transfer
+0.040685498687471658 ETH
+$68.42
+From
+jaredfromsubway: MEV Bot 2
+To
+Wrapped Ether
+ERC-20 Tokens Transferred:
+All Transfers
+Net Transfers
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap: NMR
+For
+9.453904140179603456
+($79.79)
+
+Numeraire (NMR)
+Value:
+51 wei
+< $0.000001
+Transaction Fee:
+0.000019848289317075 ETH
+$0.03
+Gas Price:
+0.222203071 Gwei (0.000000000222203071 ETH)
+
+Internal Transactions
+The contract call From 0xae2Fc483...5ba1FaE13 To 0x1f2F10D1...FF36Df387 produced 8 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Approve
+jaredfromsubway: MEV Bot 2
+Numeraire: NMR Token
+0 ETH	77,896
+call	
+Token To Eth Swa...
+jaredfromsubway: MEV Bot 2
+Uniswap: NMR
+0 ETH	55,016
+delegatecall	
+Token To Eth Swa...
+Uniswap: NMR
+Uniswap Exchange Template
+0 ETH	53,611
+staticcall	
+Balance Of
+Uniswap: NMR
+Numeraire: NMR Token
+0 ETH	51,501
+call	
+Transfer
+Uniswap: NMR
+jaredfromsubway: MEV Bot 2
+0.040685498750822448 ETH	2,300
+call	
+Transfer From
+Uniswap: NMR
+Numeraire: NMR Token
+0 ETH	41,775
+call	
+Deposit
+jaredfromsubway: MEV Bot 2
+Wrapped Ether
+0.040685498687471658 ETH	23,720
+staticcall	
+Balance Of
+jaredfromsubway: MEV Bot 2
+Wrapped Ether
+0 ETH	18,703
+
+Logs
+Transaction Receipt Event Logs
+509
+Address
+0x1776e1f26f98b1a5df9cd347953a26dd3cb46671
+(Numeraire: NMR Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: spender
+0x2Bf5A5bA29E60682fC56B2Fcf9cE07Bef4F6196f
+Data
+
+
+value (uint256) :
+9453904140179603456
+510
+Address
+0x1776e1f26f98b1a5df9cd347953a26dd3cb46671
+(Numeraire: NMR Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x2Bf5A5bA29E60682fC56B2Fcf9cE07Bef4F6196f
+Data
+
+
+value (uint256) :
+9453904140179603456
+511
+Address
+0x2bf5a5ba29e60682fc56b2fcf9ce07bef4f6196f
+(Uniswap: NMR)   
+Name
+EthPurchase (index_topic_1 address buyer, index_topic_2 uint256 tokens_sold, index_topic_3 uint256 eth_bought)View Source
+
+Topics
+0 0x7f4091b46c33e918a0f3aa42307641d17bb67029427a5369e54b353984238705
+1: buyer
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: tokens_sold
+9453904140179603456
+3: eth_bought
+40685498750822448
+Data
+0x
+512
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Deposit (index_topic_1 address dst, uint256 wad)View Source
+
+Topics
+0 0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c
+1: dst
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+wad (uint256) :
+40685498687471658
+
+Paralens Output
+cargo run --bin paralens -- --chain ethereum 0xd729fef914221ad150c2c9600bac6e22ddeab38cdf573980f8cce003f58e9e9e
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running `target/debug/paralens --chain ethereum 0xd729fef914221ad150c2c9600bac6e22ddeab38cdf573980f8cce003f58e9e9e`
+=== Reconstruction (L0) ===
+tx=0xd729fef914221ad150c2c9600bac6e22ddeab38cdf573980f8cce003f58e9e9e
+block_number=25216837
+outcome=Success { gas_used: 89325 }
+gas=GasAccounting { gas_used: 89325, base_fee: Some(193075395), priority_fee_per_gas: 29127676, proposer_reward: 2601829658700, burned_base_fee: 17246459658375 }
+
+=== L1 Evidence ===
+economic_movements=5
+non_economic_movements=0
+execution_frames=9
+attributed_logs=4
+non_value_events=2
+
+=== L2 TVFG ===
+tvfg_edges=5
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=6
+primitives=3
+  - ExchangeLeg scope_id=5
+  - LinearFlow scope_id=1
+  - Residual scope_id=4
+
+=== L4 Meaning ===
+motifs=4
+  motif id=3 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=IdentityWrap status=Proven scope_id=4
+  motif id=2 kind=StructuralExchange status=StructurallyClosed scope_id=5
+edge_coverage_scopes=3
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Swap status=Proven confidence=High actor=Some(0x1f2f10d1c40777ae1da742455c65828ff36df387) primary=[0, 1, 2] secondary=[3]
+
+=== L6 Economic Outcome ===
+actor=0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+classification_scope=single_transaction
+actor_usd_before_gas=$0.00000003
+tx_gas_usd=$0.03960845
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.00000003
+valuation=full_usd_snapshot priced_deltas=3/3
+
+Actor inventory deltas:
+  +0.04068549 WETH  usd=$81.19035376 [High via weth:eth-parity+chainlink:eth-usd]
+  +0.00000000 ETH  usd=$0.00000012 [High via chainlink:eth-usd:latestRoundData]
+  -9.45390414 ERC20(0x1776e1...b46671)  usd=$-81.19035385 [Medium via tx-implied:value-conservation:0x1776e1f26f98b1a5df9cd347953a26dd3cb46671]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Transaction: 0xd729fef914221ad150c2c9600bac6e22ddeab38cdf573980f8cce003f58e9e9e
+Actual Classification: Simple Swap (NMR → ETH → WETH) on Uniswap V1 with WETH wrapping
+What Actually Happened:
+
+The bot approved the Uniswap V1 NMR exchange to spend its NMR (log 509), then called tokenToEthSwapInput (Approve → Token To Eth Swap), sending 9.4539 NMR to the Uniswap V1 NMR exchange and receiving 0.040685 ETH in return (EthPurchase event, log 511). The bot then immediately deposited that ETH into the WETH contract (Deposit event, log 512), converting it to 0.040685 WETH. This is a straightforward single-hop sell of NMR for ETH on a legacy Uniswap V1 pool, with the proceeds wrapped into WETH — likely for use as input capital in a subsequent transaction (consistent with this bot's pattern of holding WETH as working capital).
+Evidence:
+
+Approval event (log 509): MEV Bot 2 approves Uniswap V1 NMR exchange for 9.4539 NMR.
+Transfer (log 510): 9.4539 NMR moves from bot to the Uniswap V1 exchange contract.
+EthPurchase (log 511): bot receives 0.040685498750822448 ETH for the NMR sold — this is the canonical Uniswap V1 swap event.
+WETH Deposit (log 512): the received ETH (0.040685498687471658, minus a tiny rounding/gas-related difference) is wrapped into WETH.
+Net actor delta: -9.4539 NMR (~$-81.19), +0.04069 WETH (~$81.19) — a clean value-conserving swap, near break-even (the tiny difference is just pricing precision, not a fee).
+No arbitrage loop, no second venue, no flash loan — single directional swap plus a wrap step.
+
+Engine Output:
+
+Swap, status=Proven, confidence=High, primary=[0,1,2], secondary=[3] (ApprovalGrant).
+Evaluation of Engine Output:
+
+Verdict: Correct.
+
+What the engine got right: The Swap classification is accurate — this is a single-hop NMR-for-ETH swap on Uniswap V1, with the WETH wrap correctly identified as an IdentityWrap motif (scope 4) and the approval correctly relegated to secondary status. The engine correctly priced all three inventory deltas (3/3) and the L3/L4 structure (ExchangeLeg + LinearTransfer + IdentityWrap) accurately mirrors the actual sequence: approve → swap → wrap.
+
+What the engine got wrong: Nothing substantive. The only minor refinement worth noting is that "Swap" here is unusually generic-but-correct — this transaction shows no evidence of arbitrage, looping, or multi-venue routing, unlike the other three transactions in this batch. If a more specific label were desired, "Simple Swap with Output Wrapping (Uniswap V1)" would be marginally more descriptive, but the engine's output requires no correction.

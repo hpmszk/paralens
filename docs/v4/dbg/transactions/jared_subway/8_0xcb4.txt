@@ -1,0 +1,254 @@
+Transaction - 0xcb4d879a1d64f769cfd15a089ae12651a5bce82aa4a47d774653f50220e62790
+
+Etherscan Overview
+
+Transaction Action
+Swap
+0.100147160502239232
+ETH
+($168.29)
+for
+138,357.572173824
+DOGEUS
+on
+
+Uniswap V2
+Transaction Hash:
+0xcb4d879a1d64f769cfd15a089ae12651a5bce82aa4a47d774653f50220e62790 
+Status:
+Success
+Block:
+25216808
+97065 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+jaredfromsubway.eth
+ 
+To:
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387 (jaredfromsubway: MEV Bot 2) 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+jaredfromsubway: MEV Bot 2
+To
+Uniswap V2: DOGEUS 6
+For
+0.100147160502239232
+($168.31)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V2: DOGEUS 6
+To
+jaredfromsubway: MEV Bot 2
+For
+138,357.572173824
+
+ERC-20: Dogeus Maxim... (DOGEUS)
+Value:
+0.000000005969235927 ETH
+$0.00001
+Transaction Fee:
+0.000403318955842695 ETH
+$0.68
+Gas Price:
+3.714315567 Gwei (0.000000003714315567 ETH)
+
+Internal transactions
+
+The contract call From 0xae2Fc483...5ba1FaE13 To 0x1f2F10D1...FF36Df387 produced 5 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Transfer From
+jaredfromsubway: MEV Bot 2
+Wrapped Ether
+0 ETH	86,873
+call	
+Swap
+jaredfromsubway: MEV Bot 2
+Uniswap V2: DOGEUS 6
+0 ETH	78,121
+call	
+Transfer
+Uniswap V2: DOGEUS 6
+0x759F8B83...480b6e987
+0 ETH	72,102
+staticcall	
+Balance Of
+Uniswap V2: DOGEUS 6
+0x759F8B83...480b6e987
+0 ETH	52,530
+staticcall	
+Balance Of
+Uniswap V2: DOGEUS 6
+Wrapped Ether
+0 ETH	51,220
+
+Logs
+
+Transaction Receipt Event Logs
+158
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: dst
+0x12d44F8b4d3e28bdeb35E8E2e6585dFcc33eDa5F
+Data
+
+
+wad (uint256) :
+100147160502239232
+159
+Address
+0x759f8b83db57033aed95545694f6ada480b6e987   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x12d44F8b4d3e28bdeb35E8E2e6585dFcc33eDa5F
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+value (uint256) :
+138357572173824
+160
+Address
+0x12d44f8b4d3e28bdeb35e8e2e6585dfcc33eda5f
+(Uniswap V2: DOGEUS 6)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+38374649118651325
+reserve1 (uint112) :
+27793481483645278292
+161
+Address
+0x12d44f8b4d3e28bdeb35e8e2e6585dfcc33eda5f
+(Uniswap V2: DOGEUS 6)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+100147160502239232
+amount0Out (uint256) :
+138357572173824
+amount1Out (uint256) :
+0
+
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0xcb4d879a1d64f769cfd15a089ae12651a5bce82aa4a47d774653f50220e62790
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running `target/debug/paralens --chain ethereum 0xcb4d879a1d64f769cfd15a089ae12651a5bce82aa4a47d774653f50220e62790`
+=== Reconstruction (L0) ===
+tx=0xcb4d879a1d64f769cfd15a089ae12651a5bce82aa4a47d774653f50220e62790
+block_number=25216808
+outcome=Success { gas_used: 108585 }
+gas=GasAccounting { gas_used: 108585, base_fee: Some(202560981), priority_fee_per_gas: 3511754586, proposer_reward: 381323871720810, burned_base_fee: 21995084121885 }
+
+=== L1 Evidence ===
+economic_movements=3
+non_economic_movements=0
+execution_frames=6
+attributed_logs=4
+non_value_events=2
+
+=== L2 TVFG ===
+tvfg_edges=3
+tvfg_nodes=5
+
+=== L3 Structure ===
+scopes=5
+primitives=2
+  - ExchangeLeg scope_id=4
+  - LinearFlow scope_id=1
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=StructuralExchange status=StructurallyClosed scope_id=4
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Swap status=Proven confidence=High actor=Some(0x1f2f10d1c40777ae1da742455c65828ff36df387) primary=[0, 1] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+classification_scope=single_transaction
+actor_usd_before_gas=$0.12131051
+tx_gas_usd=$0.80484717
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.12131051
+valuation=full_usd_snapshot priced_deltas=3/3
+
+Actor inventory deltas:
+  -0.10014716 WETH  usd=$-199.84966761 [High via weth:eth-parity+chainlink:eth-usd]
+  +138357.57217382 ERC20(0x759F8B...b6e987)  usd=$199.97096621 [Low via uniswap-v2-reserves:pair:0x12d44f8b4d3e28bdeb35e8e2e6585dfcc33eda5f:quote:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2]
+  +0.00000000 ETH  usd=$0.00001191 [High via chainlink:eth-usd:latestRoundData]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Transaction: 0xcb4d879a1d64f769cfd15a089ae12651a5bce82aa4a47d774653f50220e62790
+Actual Classification: Simple Swap (WETH → DOGEUS) on Uniswap V2, single-hop — opening leg of a same-block round-trip with 0x8417d470...
+What Actually Happened:
+
+The bot sold 0.10015 WETH for 138,357.572173824 DOGEUS in the Uniswap V2 DOGEUS/WETH pool (block 25216808). This is a single-hop V2 swap. Standalone it shows a tiny +$0.12 gain before gas (gas cost $0.80, so net loss after gas). It is paired in the same block with 0x8417d470..., which sells back almost the exact same amount of DOGEUS (138,357.568503808, a difference of only ~0.0000037 DOGEUS) for WETH. Together these two transactions form a round-trip on the DOGEUS/WETH pair through the same V2 pool.
+Evidence:
+
+Swap event (log 161): amount1In=0.10014716 WETH, amount0Out=138,357.572173824 DOGEUS, sender=recipient=bot.
+WETH Transfer (log 158): bot sends 0.10014716 WETH to the DOGEUS pool.
+DOGEUS Transfer (log 159): bot receives 138,357.572173824 DOGEUS from the pool.
+Sync event (log 160) shows updated pool reserves immediately after.
+Same block (25216808) as 0x8417d470..., which sells back 138,357.568503808 DOGEUS (essentially the same quantity, differing by ~3.67e-6 tokens) for 0.10218401 WETH.
+
+Engine Output:
+
+Swap, status=Proven, confidence=High, primary=[0,1].
+Evaluation of Engine Output:
+
+Verdict: Partially Correct.
+
+What the engine got right: Mechanically correct Swap classification for WETH→DOGEUS on Uniswap V2, all deltas priced (3/3), correct ExchangeLeg + LinearTransfer structure.
+
+What the engine got wrong: This is the third instance of the same pattern — a near-zero-margin transaction ($0.12 before gas, net negative after gas) that only makes sense paired with 0x8417d470... in the same block, same pool, reverse direction, nearly identical DOGEUS quantity. Together the pair nets approximately +$3.94 + $0.12 = ~$4.06 before combined gas (~$0.72), or roughly $3.34 net — a genuine but small round-trip arbitrage on the DOGEUS/WETH V2 pool. Correct bundle-level classification: "Cross-Transaction Round-Trip Arbitrage, Leg 1 of 2 (Uniswap V2 DOGEUS/WETH pool)."

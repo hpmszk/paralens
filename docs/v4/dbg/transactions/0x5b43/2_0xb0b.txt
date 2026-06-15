@@ -1,0 +1,1074 @@
+Transaction - 0xb0bbe4b789b8c304de915d02738a71ffc9c333778ae378c988b057dab8658b31
+
+Etherscan Overview
+Transaction Action
+Aggregated Swap of 5 Tokens
+
++1
+on
+2
+Platforms
+
+
+ Click to show more
+Transaction Hash:
+0xb0bbe4b789b8c304de915d02738a71ffc9c333778ae378c988b057dab8658b31 
+Status:
+Success
+Block:
+25210068
+110814 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x5B43453FCE04b92E190f391a83136bfBeCEDEFd1 
+To:
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6 (MEV Bot: 0xBdb...7B6) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.05692349365559411 ETH
+$97.69
+From
+Wrapped Ether
+To
+0xc80b4842...232b78d15
+Transfer
+0.05692349365559411 ETH
+$97.69
+From
+0xc80b4842...232b78d15
+To
+Uniswap V4: Pool Manager
+ERC-20 Tokens Transferred: 15
+All Transfers
+Net Transfers
+From
+Uniswap V3: USDC 3
+To
+MEV Bot: 0xBdb...7B6
+For
+41,854.256317
+($41,843.16)
+
+USDC (USDC)
+From
+MEV Bot: 0xBdb...7B6
+To
+Uniswap V3: USDC 3
+For
+20.658259934785017597
+($35,454.53)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V4: Pool Manager
+To
+0xc80b4842...232b78d15
+For
+319.702161275016534633
+($190.58)
+
+Worldcoin (WLD)
+From
+0xc80b4842...232b78d15
+To
+MEV Bot: 0xBdb...7B6
+For
+319.702161275016534633
+($190.58)
+
+Worldcoin (WLD)
+From
+MEV Bot: 0xBdb...7B6
+To
+0xc80b4842...232b78d15
+For
+0.05692349365559411
+($97.69)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: ZAMA-USDT 2
+To
+MEV Bot: 0xBdb...7B6
+For
+14,067.004424558285152474
+($439.50)
+
+Zama (ZAMA)
+From
+MEV Bot: 0xBdb...7B6
+To
+Uniswap V3: ZAMA-USDT 2
+For
+487.395847
+($487.10)
+
+Tether USD (USDT)
+From
+MEV Bot: 0xBdb...7B6
+To
+SushiSwap: SUSHI
+For
+0.035267938980768412
+($60.53)
+
+Wrapped Ethe... (WETH)
+From
+SushiSwap: SUSHI
+To
+MEV Bot: 0xBdb...7B6
+For
+364.163118254410148749
+($66.28)
+
+SushiToken (SUSHI)
+From
+SushiSwap v3: SUSHI/WETH Pool
+To
+MEV Bot: 0xBdb...7B6
+For
+697.79088685301697206
+($127.00)
+
+SushiToken (SUSHI)
+From
+MEV Bot: 0xBdb...7B6
+To
+SushiSwap v3: SUSHI/WETH Pool
+For
+0.067599869094231045
+($116.02)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: USDT 3
+To
+MEV Bot: 0xBdb...7B6
+For
+1,589.706683
+($1,588.75)
+
+Tether USD (USDT)
+From
+MEV Bot: 0xBdb...7B6
+To
+Uniswap V3: USDT 3
+For
+0.783829285634916786
+($1,345.24)
+
+Wrapped Ethe... (WETH)
+From
+0x1445F32D...996120b31
+To
+MEV Bot: 0xBdb...7B6
+For
+239.52342
+($239.46)
+
+USDC (USDC)
+From
+MEV Bot: 0xBdb...7B6
+To
+0x1445F32D...996120b31
+For
+0.118202484326039516
+($202.86)
+
+Wrapped Ethe... (WETH)
+ Scroll for more
+Value:
+0.000000000025210068 ETH
+< $0.000001
+Transaction Fee:
+0.00154973634496668 ETH
+$2.66
+Gas Price:
+2.539851885 Gwei (0.000000002539851885 ETH)
+
+Internal Transactions
+The contract call From 0x5B43453F...BeCEDEFd1 To 0xBdb3ba9f...41fDF47B6 produced 52 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+Uniswap V3: USDC 3
+0 ETH	966,764
+call	
+Transfer
+Uniswap V3: USDC 3
+Circle: USDC Token
+0 ETH	909,478
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	888,136
+staticcall	
+Balance Of
+Uniswap V3: USDC 3
+Wrapped Ether
+0 ETH	882,963
+call	
+Uniswap V3Swap C...
+Uniswap V3: USDC 3
+MEV Bot: 0xBdb...7B6
+0 ETH	879,703
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Wrapped Ether
+0 ETH	863,909
+staticcall	
+Balance Of
+Uniswap V3: USDC 3
+Wrapped Ether
+0 ETH	866,149
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+0xc80b4842...232b78d15
+0 ETH	872,912
+call	
+Transfer*
+0xc80b4842...232b78d15
+Uniswap V4: Pool Manager
+0 ETH	854,951
+call	
+Unlock Callback
+Uniswap V4: Pool Manager
+0xc80b4842...232b78d15
+0 ETH	840,517
+call	
+Transfer*
+0xc80b4842...232b78d15
+Uniswap V4: Pool Manager
+0 ETH	825,600
+call	
+Transfer*
+0xc80b4842...232b78d15
+Uniswap V4: Pool Manager
+0 ETH	795,425
+call	
+Transfer
+Uniswap V4: Pool Manager
+Worldcoin: WLD Token
+0 ETH	779,080
+call	
+Transfer
+0xc80b4842...232b78d15
+Worldcoin: WLD Token
+0 ETH	761,425
+call	
+Transfer*
+0xc80b4842...232b78d15
+Uniswap V4: Pool Manager
+0 ETH	753,080
+call	
+Uniswap V3Swap C...
+0xc80b4842...232b78d15
+MEV Bot: 0xBdb...7B6
+0 ETH	751,346
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Wrapped Ether
+0 ETH	737,561
+call	
+Withdraw
+0xc80b4842...232b78d15
+Wrapped Ether
+0 ETH	723,842
+call	
+Transfer
+Wrapped Ether
+0xc80b4842...232b78d15
+0.05692349365559411 ETH	2,300
+call	
+Transfer*
+0xc80b4842...232b78d15
+Uniswap V4: Pool Manager
+0.05692349365559411 ETH	707,916
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+Uniswap V3: ZAMA-USDT 2
+0 ETH	739,438
+call	
+Transfer
+Uniswap V3: ZAMA-USDT 2
+Zama: ZAMA Token
+0 ETH	688,470
+staticcall	
+Balance Of
+Uniswap V3: ZAMA-USDT 2
+Tether: USDT Stablecoin
+0 ETH	672,466
+call	
+Uniswap V3Swap C...
+Uniswap V3: ZAMA-USDT 2
+MEV Bot: 0xBdb...7B6
+0 ETH	666,748
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Tether: USDT Stablecoin
+0 ETH	654,281
+staticcall	
+Balance Of
+Uniswap V3: ZAMA-USDT 2
+Tether: USDT Stablecoin
+0 ETH	643,706
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Wrapped Ether
+0 ETH	649,377
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+SushiSwap: SUSHI
+0 ETH	638,094
+call	
+Transfer
+SushiSwap: SUSHI
+SushiSwap: SUSHI Token
+0 ETH	612,882
+staticcall	
+Balance Of
+SushiSwap: SUSHI
+SushiSwap: SUSHI Token
+0 ETH	599,520
+staticcall	
+Balance Of
+SushiSwap: SUSHI
+Wrapped Ether
+0 ETH	598,528
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+SushiSwap v3: SUSHI/WETH Pool
+0 ETH	584,871
+call	
+Transfer
+SushiSwap v3: SUSHI/WETH Pool
+SushiSwap: SUSHI Token
+0 ETH	538,777
+staticcall	
+Balance Of
+SushiSwap v3: SUSHI/WETH Pool
+Wrapped Ether
+0 ETH	529,909
+call	
+Uniswap V3Swap C...
+SushiSwap v3: SUSHI/WETH Pool
+MEV Bot: 0xBdb...7B6
+0 ETH	526,649
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Wrapped Ether
+0 ETH	516,371
+staticcall	
+Balance Of
+SushiSwap v3: SUSHI/WETH Pool
+Wrapped Ether
+0 ETH	517,820
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+Uniswap V3: USDT 3
+0 ETH	518,616
+call	
+Transfer
+Uniswap V3: USDT 3
+Tether: USDT Stablecoin
+0 ETH	479,425
+staticcall	
+Balance Of
+Uniswap V3: USDT 3
+Wrapped Ether
+0 ETH	467,161
+call	
+Uniswap V3Swap C...
+Uniswap V3: USDT 3
+MEV Bot: 0xBdb...7B6
+0 ETH	463,901
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Wrapped Ether
+0 ETH	454,608
+staticcall	
+Balance Of
+Uniswap V3: USDT 3
+Wrapped Ether
+0 ETH	455,075
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+0x1445F32D...996120b31
+0 ETH	454,815
+call	
+Accumulate Rewar...
+0x1445F32D...996120b31
+0x26ABC401...d424D7C2E
+0 ETH	432,210
+staticcall	
+Get Latest Perio...
+0x26ABC401...d424D7C2E
+PancakeSwap V3: Masterchef
+0 ETH	420,014
+call	
+Transfer
+0x1445F32D...996120b31
+Circle: USDC Token
+0 ETH	374,932
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	368,341
+staticcall	
+Balance Of
+0x1445F32D...996120b31
+Wrapped Ether
+0 ETH	363,970
+call	
+Pancake V3Swap C...
+0x1445F32D...996120b31
+MEV Bot: 0xBdb...7B6
+0 ETH	360,710
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Wrapped Ether
+0 ETH	353,542
+staticcall	
+Balance Of
+0x1445F32D...996120b31
+Wrapped Ether
+0 ETH	352,398
+
+Logs
+Transaction Receipt Event Logs
+16
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+41854256317
+17
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: dst
+0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640
+Data
+
+
+wad (uint256) :
+20658259934785017597
+18
+Address
+0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640
+(Uniswap V3: USDC 3)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: recipient
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+amount0 (int256) :
+-41854256317
+amount1 (int256) :
+20658259934785017597
+sqrtPriceX96 (uint160) :
+1759790556832454476191725877852164
+liquidity (uint128) :
+15592998034371502494
+tick (int24) :
+200177
+19
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+E096BE9B4C427682E5B5BCB63C30E2FFA59DBBC5E5FA49CF2A0FC505F9DEDFF1
+2: sender
+0xc80b4842D6a93d0E56293752833EFae232b78d15
+Data
+
+
+amount0 (int128) :
+-56923493655594110
+amount1 (int128) :
+319702161275016534633
+sqrtPriceX96 (uint160) :
+5936360952204620344814542351784
+liquidity (uint128) :
+1252108162574117085868
+tick (int24) :
+86334
+fee (uint24) :
+3000
+20
+Address
+0x163f8c2467924be0ae7b5347228cabf260318753
+(Worldcoin: WLD Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x000000000004444c5dc75cB358380D2e3dE08A90
+2: to
+0xc80b4842D6a93d0E56293752833EFae232b78d15
+Data
+
+
+value (uint256) :
+319702161275016534633
+21
+Address
+0x163f8c2467924be0ae7b5347228cabf260318753
+(Worldcoin: WLD Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xc80b4842D6a93d0E56293752833EFae232b78d15
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+319702161275016534633
+22
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: dst
+0xc80b4842D6a93d0E56293752833EFae232b78d15
+Data
+
+
+wad (uint256) :
+56923493655594110
+23
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Withdrawal (index_topic_1 address src, uint256 wad)View Source
+
+Topics
+0 0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65
+1: src
+0xc80b4842D6a93d0E56293752833EFae232b78d15
+Data
+
+
+wad (uint256) :
+56923493655594110
+24
+Address
+0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3
+(Zama: ZAMA Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4d68B530920D26c3b01C99fecC19e21011B72bBD
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+14067004424558285152474
+25
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: to
+0x4d68B530920D26c3b01C99fecC19e21011B72bBD
+Data
+
+
+value (uint256) :
+487395847
+26
+Address
+0x4d68b530920d26c3b01c99fecc19e21011b72bbd
+(Uniswap V3: ZAMA-USDT 2)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: recipient
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+amount0 (int256) :
+-14067004424558285152474
+amount1 (int256) :
+487395847
+sqrtPriceX96 (uint160) :
+14745686302418487555327
+liquidity (uint128) :
+10544802037541042212
+tick (int24) :
+-309954
+27
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: dst
+0x795065dCc9f64b5614C407a6EFDC400DA6221FB0
+Data
+
+
+wad (uint256) :
+35267938980768412
+28
+Address
+0x6b3595068778dd592e39a122f4f5a5cf09c90fe2
+(SushiSwap: SUSHI Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x795065dCc9f64b5614C407a6EFDC400DA6221FB0
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+364163118254410148749
+29
+Address
+0x795065dcc9f64b5614c407a6efdc400da6221fb0
+(SushiSwap: SUSHI)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+562805907413694301367449
+reserve1 (uint112) :
+54377556862525438689
+30
+Address
+0x795065dcc9f64b5614c407a6efdc400da6221fb0
+(SushiSwap: SUSHI)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+35267938980768412
+amount0Out (uint256) :
+364163118254410148749
+amount1Out (uint256) :
+0
+31
+Address
+0x6b3595068778dd592e39a122f4f5a5cf09c90fe2
+(SushiSwap: SUSHI Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x87C7056BBE6084f03304196Be51c6B90B6d85Aa2
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+697790886853016972060
+32
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: dst
+0x87C7056BBE6084f03304196Be51c6B90B6d85Aa2
+Data
+
+
+wad (uint256) :
+67599869094231045
+33
+Address
+0x87c7056bbe6084f03304196be51c6b90b6d85aa2
+(SushiSwap v3: SUSHI/WETH Pool)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: recipient
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+amount0 (int256) :
+-697790886853016972060
+amount1 (int256) :
+67599869094231045
+sqrtPriceX96 (uint160) :
+778764986946323961276030444
+liquidity (uint128) :
+21590035266421714266464
+tick (int24) :
+-92453
+34
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x11b815efB8f581194ae79006d24E0d814B7697F6
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+1589706683
+35
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: dst
+0x11b815efB8f581194ae79006d24E0d814B7697F6
+Data
+
+
+wad (uint256) :
+783829285634916786
+36
+Address
+0x11b815efb8f581194ae79006d24e0d814b7697f6
+(Uniswap V3: USDT 3)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: recipient
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+amount0 (int256) :
+783829285634916786
+amount1 (int256) :
+-1589706683
+sqrtPriceX96 (uint160) :
+3568862380310388667127331
+liquidity (uint128) :
+1248015204214729291
+tick (int24) :
+-200167
+37
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x1445F32D1A74872bA41f3D8cF4022E9996120b31
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+239523420
+38
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: dst
+0x1445F32D1A74872bA41f3D8cF4022E9996120b31
+Data
+
+
+wad (uint256) :
+118202484326039516
+39
+Address
+0x1445f32d1a74872ba41f3d8cf4022e9996120b31   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint128 protocolFeesToken0, uint128 protocolFeesToken1)View Source
+
+Topics
+0 0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83
+1: sender
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: recipient
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+amount0 (int256) :
+-239523420
+amount1 (int256) :
+118202484326039516
+sqrtPriceX96 (uint160) :
+1760133582083572911129299132948590
+liquidity (uint128) :
+23845801163476100
+tick (int24) :
+200181
+protocolFeesToken0 (uint128) :
+0
+protocolFeesToken1 (uint128) :
+3900681982759
+
+Paralens Output
+cargo run --bin paralens -- --chain ethereum 0xb0bbe4b789b8c304de915d02738a71ffc9c333778ae378c988b057dab8658b31
+   Compiling paralens v0.1.0 (/Users/hpms/paralens/paralens)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.89s
+     Running `target/debug/paralens --chain ethereum 0xb0bbe4b789b8c304de915d02738a71ffc9c333778ae378c988b057dab8658b31`
+=== Reconstruction (L0) ===
+tx=0xb0bbe4b789b8c304de915d02738a71ffc9c333778ae378c988b057dab8658b31
+block_number=25210068
+outcome=Success { gas_used: 610168 }
+gas=GasAccounting { gas_used: 610168, base_fee: Some(164550766), priority_fee_per_gas: 2375301119, proposer_reward: 1449332733177992, burned_base_fee: 100403611788688 }
+
+=== L1 Evidence ===
+economic_movements=21
+non_economic_movements=0
+execution_frames=53
+attributed_logs=24
+non_value_events=7
+
+=== L2 TVFG ===
+tvfg_edges=21
+tvfg_nodes=13
+
+=== L3 Structure ===
+scopes=24
+primitives=13
+  - ExchangeLeg scope_id=23
+  - ExchangeLeg scope_id=21
+  - ExchangeLeg scope_id=21
+  - ExchangeLeg scope_id=21
+  - ExchangeLeg scope_id=21
+  - ExchangeLeg scope_id=21
+  - ExchangeLeg scope_id=21
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=21
+  - ExchangeLeg scope_id=22
+  - LinearFlow scope_id=23
+  - TransactionRoute scope_id=21
+  - TransactionRoute scope_id=21
+
+=== L4 Meaning ===
+motifs=13
+  motif id=12 kind=IdentityUnwrap status=Proven scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=ProtocolMultiHopExchange status=Proven scope_id=21
+  motif id=2 kind=ProtocolSwap status=Proven scope_id=21
+  motif id=3 kind=ProtocolSwap status=Proven scope_id=21
+  motif id=4 kind=ProtocolSwap status=Proven scope_id=21
+  motif id=5 kind=ProtocolSwap status=Proven scope_id=21
+  motif id=6 kind=ProtocolSwap status=Proven scope_id=21
+  motif id=7 kind=ProtocolSwap status=Proven scope_id=21
+  motif id=8 kind=LinearTransfer status=StructurallyClosed scope_id=21
+  motif id=9 kind=StructuralExchange status=StructurallyClosed scope_id=22
+  motif id=10 kind=StructuralExchange status=StructurallyClosed scope_id=23
+  motif id=11 kind=LinearTransfer status=StructurallyClosed scope_id=23
+edge_coverage_scopes=4
+l4_quality structural_motifs_without_registry=5 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=AggregatedSwap status=Proven confidence=High actor=Some(0xbdb3ba9ffe392549e1f8658dd2630c141fdf47b6) primary=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+classification_scope=single_transaction
+actor_usd_before_gas=$-0.00000029
+tx_gas_usd=$3.13750321
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$-0.00000029
+valuation=full_usd_snapshot priced_deltas=7/7
+
+Actor inventory deltas:
+  +14067.00442455 ERC20(0xA12CC1...49f4f3)  usd=$487.39582002 [Medium via tx-implied:value-conservation:0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3]
+  -21.72008300 WETH  usd=$-43973.17684993 [High via weth:eth-parity+chainlink:eth-usd]
+  +1061.95400510 ERC20(0x6B3595...C90fE2)  usd=$207.45842821 [Low via uniswap-v2-reserves:pair:0xce84867c3c02b05dc570d0135103d3fb9cc19433:quote:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2]
+  +1102.310836 USDT  usd=$1102.31083600 [High via known-stablecoin-usd-peg]
+  +0.00000000 ETH  usd=$0.00000005 [High via chainlink:eth-usd:latestRoundData]
+  +42093.779737 USDC  usd=$42093.77973700 [High via known-stablecoin-usd-peg]
+  +319.70216127 ERC20(0x163f8C...318753)  usd=$82.23202836 [Medium via tx-implied:value-conservation:0x163f8c2467924be0ae7b5347228cabf260318753]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+Now I have all the data needed. Let me perform the full audit.
+
+Transaction: 0xb0bbe4b789b8c304de915d02738a71ffc9c333778ae378c988b057dab8658b31
+
+Actual Classification: Multi-Venue Aggregated Swap (WETH → diversified token basket across Uniswap V3, Uniswap V4, SushiSwap V2, SushiSwap V3, and one unidentified concentrated liquidity pool)
+
+What Actually Happened:
+The EOA 0x5B43453F calls a contract labeled by Etherscan as an MEV Bot (0xBdb3ba9f). Within a single atomic transaction, the bot executes seven discrete swap legs to convert approximately 21.72 WETH into a basket of five output tokens. The legs are:
+Leg 1 — WETH → USDC (Uniswap V3): The bot sends 20.658 WETH to the Uniswap V3 USDC/WETH pool and receives 41,854.256 USDC.
+Leg 2 — WETH → WLD (Uniswap V4 via intermediary router): The bot sends 0.05692 WETH to the intermediate contract 0xc80b4842. That contract unwraps WETH to native ETH (Withdraw call on WETH), passes it to the Uniswap V4 Pool Manager via an Unlock/transfer mechanism, and the V4 pool settles 319.702 WLD back through the intermediary to the MEV bot. This is the only V4 leg and required a wrapper contract because V4 uses native ETH rather than WETH.
+Leg 3 — WETH → USDT (Uniswap V3): The bot sends 0.7838 WETH to the Uniswap V3 USDT/WETH pool and receives 1,589.706 USDT.
+Leg 4 — USDT → ZAMA (Uniswap V3, chained off Leg 3): Immediately following Leg 3, the bot re-routes 487.395 of the freshly received USDT into the Uniswap V3 ZAMA-USDT pool, receiving 14,067.004 ZAMA. The remaining 1,102.31 USDT is kept. This makes the WETH→ZAMA path a two-hop: WETH → USDT → ZAMA.
+Leg 5 — WETH → SUSHI (SushiSwap V2): The bot sends 0.03526 WETH to the SushiSwap V2 SUSHI/ETH pair and receives 364.163 SUSHI.
+Leg 6 — WETH → SUSHI (SushiSwap V3): The bot sends 0.06759 WETH to the SushiSwap V3 SUSHI/WETH concentrated liquidity pool and receives 697.790 SUSHI. Combined with Leg 5, the bot acquires 1,061.954 SUSHI total by splitting the WETH input across both SushiSwap venues.
+Leg 7 — WETH → USDC (unidentified pool 0x1445F32D): The bot sends 0.11820 WETH to an unidentified pool and receives 239.523 USDC. The Swap event at this address emits the protocolFeesToken0 and protocolFeesToken1 fields (alongside the standard V3-compatible Swap signature), consistent with PancakeSwap V3 or a fork of it. Combined with Leg 1, total USDC received is 42,093.779.
+The net inventory change for the actor across the full transaction: −21.72 WETH; +42,093.78 USDC; +319.70 WLD; +14,067.00 ZAMA; +1,061.95 SUSHI; +1,102.31 USDT. The USD-denominated net delta is essentially zero (~−$0.00000029), confirming this is an exchange of assets with no P&L extraction in this single transaction frame.
+The "MEV Bot" label assigned by Etherscan refers to the contract type (a custom execution contract), not necessarily the nature of this specific transaction. In this instance, the contract functions as a multi-venue smart order router executing the swap in one atomic call.
+
+Evidence:
+
+Actor contract: 0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6 (custom execution contract, EOA-controlled)
+Venues: Uniswap V3 USDC/WETH pool, Uniswap V4 Pool Manager (via intermediary 0xc80b4842), Uniswap V3 USDT/WETH pool, Uniswap V3 ZAMA-USDT pool, SushiSwap V2 SUSHI/WETH, SushiSwap V3 SUSHI/WETH, and 0x1445F32D (unidentified CL pool, likely PancakeSwap V3 based on Swap event signature)
+52 internal transactions, 15 ERC-20 transfer events, 21 attributed economic movements per Paralens L1
+The WETH→ETH Withdraw call and the Unlock Callback in the V4 leg confirm the V4 intermediary contract is a native-ETH wrapper, not a flash loan or liquidity provision event
+All Swap events show the MEV bot as both sender and recipient, confirming it is acting as principal executing its own directional flow, not routing for a third party
+ZAMA pool Swap log: amount0 = −14,067,004,424,558,285,152,474 (ZAMA out), amount1 = +487,395,847 (USDT in) — confirms Leg 4 directionality
+SushiSwap V3 Swap log: amount0 = −697,790,886,853,016,972,060 (SUSHI out), amount1 = +67,599,869,094,231,045 (WETH in) — confirms Leg 6
+0x1445F32D Swap log: amount0 = −239,523,420 (USDC out), amount1 = +118,202,484,326,039,516 (WETH in), with protocolFeesToken0 and protocolFeesToken1 present — confirms Leg 7 and flags the protocol as a V3-compatible fork with protocol fee support
+Gas used: 610,168 units at 2.54 Gwei; gas not charged to the actor contract (paid by the calling EOA)
+
+
+Engine Output:
+Paralens L5 classifies the transaction as a single intent of kind AggregatedSwap, status Proven, confidence High, attributed to actor 0xBdb3ba9f. Primary motif set includes one ProtocolMultiHopExchange (scope 21), six ProtocolSwap instances (scope 21), two StructuralExchange (scopes 22 and 23), and three LinearTransfer entries across scopes 1, 21, and 23. The L6 economic outcome computes seven priced inventory deltas totaling effectively zero net USD movement before gas. L4 quality flags five structural motifs without registry attribution and marks two StructuralExchange and two LinearTransfer motifs as StructurallyClosed rather than Proven.
+
+Evaluation of Engine Output:
+Verdict: Correct, with minor coverage gaps.
+What the engine got right: The top-level classification of AggregatedSwap is accurate and well-supported. The multi-hop structure (WETH → USDT → ZAMA) is correctly identified as a ProtocolMultiHopExchange. All seven inventory deltas are correctly valued and directionally correct. The actor attribution is accurate. The L6 USD-neutral outcome correctly captures that no profit is being extracted in this single transaction frame, and the engine appropriately declines to report realized/unrealized PnL without multi-transaction state.
+What the engine got wrong or failed to capture:
+First, the two StructuralExchange motifs (scopes 22 and 23) are marked StructurallyClosed rather than Proven, meaning the engine could not fully resolve the Uniswap V4 intermediary interaction (scope 23) or the 0x1445F32D pool interaction (scope 22) against its protocol registry. This is a registry coverage gap, not a logical error, but it does mean the engine is treating approximately two of the seven legs as structurally inferred rather than protocol-verified. The five structural_motifs_without_registry quality flag is the correct self-reporting of this limitation.
+Second, the engine does not characterize the unidentified pool at 0x1445F32D at all. Based on the Swap event signature (which includes protocolFeesToken0 and protocolFeesToken1 parameters absent from standard Uniswap V3), this is almost certainly a PancakeSwap V3 pool or a close fork, and the engine should ideally surface this as an attribution gap rather than silently absorbing it as a StructuralExchange.
+Third, the engine does not explicitly surface the split SUSHI acquisition across two venues (SushiSwap V2 and V3) as a deliberate multi-venue split for the same output asset. This is a minor analytical detail rather than a classification error, but a more precise description would note that the SUSHI leg is itself a split-venue execution.
+The classification the engine should have produced: AggregatedSwap is correct. A more precise label would be Multi-Venue Aggregated Swap with one two-hop intermediate leg (WETH → USDT → ZAMA) and one native-ETH bridge leg (WETH → ETH → WLD via V4), but this is elaboration on top of a correct base classification, not a correction.

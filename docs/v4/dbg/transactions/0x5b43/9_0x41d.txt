@@ -1,0 +1,363 @@
+Transaction - 0x41d09819aa0569f099d7a0cfef8271a7b01249c9512a4334042ecb1b1a052f6d
+
+Etherscan Overview
+Transaction Action
+Swap
+0.251009917140014219
+ETH
+($431.67)
+for
+1,312.281968577275067542
+ETHFI
+($442.92)
+on
+
+Uniswap V3
+Swap
+140.818446
+USDT
+($140.73)
+for
+363.141748479838767561
+ETHFI
+($122.56)
+on
+
+Uniswap V3
+Transaction Hash:
+0x41d09819aa0569f099d7a0cfef8271a7b01249c9512a4334042ecb1b1a052f6d 
+Status:
+Success
+Block:
+25210028
+110957 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x5B43453FCE04b92E190f391a83136bfBeCEDEFd1 
+To:
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6 (MEV Bot: 0xBdb...7B6) 
+ERC-20 Tokens Transferred: 4
+All Transfers
+Net Transfers
+From
+Uniswap V3: ETHFI 2
+To
+MEV Bot: 0xBdb...7B6
+For
+1,312.281968577275067542
+($442.93)
+
+ether.fi gov... (ETHFI)
+From
+MEV Bot: 0xBdb...7B6
+To
+Uniswap V3: ETHFI 2
+For
+0.251009917140014219
+($431.56)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V3: USDT-ETHFI
+To
+MEV Bot: 0xBdb...7B6
+For
+363.141748479838767561
+($122.57)
+
+ether.fi gov... (ETHFI)
+From
+MEV Bot: 0xBdb...7B6
+To
+Uniswap V3: USDT-ETHFI
+For
+140.818446
+($140.73)
+
+Tether USD (USDT)
+Value:
+0.000000000025210028 ETH
+< $0.000001
+Transaction Fee:
+0.001172157489435293 ETH
+$2.02
+Gas Price:
+5.702902589 Gwei (0.000000005702902589 ETH)
+
+Internal Transactions
+The contract call From 0x5B43453F...BeCEDEFd1 To 0xBdb3ba9f...41fDF47B6 produced 12 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+Uniswap V3: ETHFI 2
+0 ETH	374,577
+call	
+Transfer
+Uniswap V3: ETHFI 2
+Ether.fi: ETHFI Token
+0 ETH	325,803
+staticcall	
+Balance Of
+Uniswap V3: ETHFI 2
+Wrapped Ether
+0 ETH	305,121
+call	
+Uniswap V3Swap C...
+Uniswap V3: ETHFI 2
+MEV Bot: 0xBdb...7B6
+0 ETH	301,861
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Wrapped Ether
+0 ETH	295,099
+staticcall	
+Balance Of
+Uniswap V3: ETHFI 2
+Wrapped Ether
+0 ETH	288,310
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+Uniswap V3: USDT-ETHFI
+0 ETH	285,813
+call	
+Transfer
+Uniswap V3: USDT-ETHFI
+Ether.fi: ETHFI Token
+0 ETH	243,200
+staticcall	
+Balance Of
+Uniswap V3: USDT-ETHFI
+Tether: USDT Stablecoin
+0 ETH	229,212
+call	
+Uniswap V3Swap C...
+Uniswap V3: USDT-ETHFI
+MEV Bot: 0xBdb...7B6
+0 ETH	223,494
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Tether: USDT Stablecoin
+0 ETH	217,957
+staticcall	
+Balance Of
+Uniswap V3: USDT-ETHFI
+Tether: USDT Stablecoin
+0 ETH	200,455
+
+Logs
+Transaction Receipt Event Logs
+0
+Address
+0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb
+(Ether.fi: ETHFI Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x06f00544C0bc62E6db10F46D370dFCcDC23d8189
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+1312281968577275067542
+1
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: dst
+0x06f00544C0bc62E6db10F46D370dFCcDC23d8189
+Data
+
+
+wad (uint256) :
+251009917140014219
+2
+Address
+0x06f00544c0bc62e6db10f46d370dfccdc23d8189
+(Uniswap V3: ETHFI 2)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: recipient
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+amount0 (int256) :
+251009917140014219
+amount1 (int256) :
+-1312281968577275067542
+sqrtPriceX96 (uint160) :
+5726846236354754912250301696305
+liquidity (uint128) :
+5015334651352136362693
+tick (int24) :
+85616
+3
+Address
+0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb
+(Ether.fi: ETHFI Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x80fa4C1fd0fbB9A4f071999aF69531dee1016644
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+363141748479838767561
+4
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: to
+0x80fa4C1fd0fbB9A4f071999aF69531dee1016644
+Data
+
+
+value (uint256) :
+140818446
+5
+Address
+0x80fa4c1fd0fbb9a4f071999af69531dee1016644
+(Uniswap V3: USDT-ETHFI)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: recipient
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+amount0 (int256) :
+140818446
+amount1 (int256) :
+-363141748479838767561
+sqrtPriceX96 (uint160) :
+127173985341282091535252795184886761
+liquidity (uint128) :
+58228600680284259
+tick (int24) :
+285788
+
+Paralens Output
+cargo run --bin paralens -- --chain ethereum 0x41d09819aa0569f099d7a0cfef8271a7b01249c9512a4334042ecb1b1a052f6d
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running `target/debug/paralens --chain ethereum 0x41d09819aa0569f099d7a0cfef8271a7b01249c9512a4334042ecb1b1a052f6d`
+=== Reconstruction (L0) ===
+tx=0x41d09819aa0569f099d7a0cfef8271a7b01249c9512a4334042ecb1b1a052f6d
+block_number=25210028
+outcome=Success { gas_used: 205537 }
+gas=GasAccounting { gas_used: 205537, base_fee: Some(222327178), priority_fee_per_gas: 5480575411, proposer_reward: 1126461028250707, burned_base_fee: 45696461184586 }
+
+=== L1 Evidence ===
+economic_movements=5
+non_economic_movements=0
+execution_frames=13
+attributed_logs=6
+non_value_events=2
+
+=== L2 TVFG ===
+tvfg_edges=5
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=8
+primitives=3
+  - ExchangeLeg scope_id=6
+  - ExchangeLeg scope_id=7
+  - LinearFlow scope_id=1
+
+=== L4 Meaning ===
+motifs=3
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=StructuralExchange status=StructurallyClosed scope_id=6
+  motif id=2 kind=StructuralExchange status=StructurallyClosed scope_id=7
+edge_coverage_scopes=3
+l4_quality structural_motifs_without_registry=3 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=AggregatedSwap status=Proven confidence=High actor=Some(0xbdb3ba9ffe392549e1f8658dd2630c141fdf47b6) primary=[0, 1, 2] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+classification_scope=single_transaction
+actor_usd_before_gas=$-0.19223967
+tx_gas_usd=$2.37307972
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$-0.19223967
+valuation=full_usd_snapshot priced_deltas=4/4
+
+Actor inventory deltas:
+  -0.25100991 WETH  usd=$-508.17961764 [High via weth:eth-parity+chainlink:eth-usd]
+  -140.818446 USDT  usd=$-140.81844600 [High via known-stablecoin-usd-peg]
+  +0.00000000 ETH  usd=$0.00000005 [High via chainlink:eth-usd:latestRoundData]
+  +1675.42371705 ERC20(0xFe0c30...9Cc0eB)  usd=$648.80582392 [Medium via tx-implied:value-conservation:0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+Transaction: 0x41d09819aa0569f099d7a0cfef8271a7b01249c9512a4334042ecb1b1a052f6d
+Actual Classification: Dual-Input, Single-Output Aggregated Swap: WETH and USDT simultaneously used to acquire ETHFI across two dedicated Uniswap V3 pools.
+What Actually Happened:
+The bot (block 25210028) executes two parallel Uniswap V3 swap legs, both targeting ETHFI as the sole output, funded by two different input assets.
+Leg 1 — WETH → ETHFI (Uniswap V3 ETHFI 2, 0x06f00544): 0.251009917 WETH → 1,312.281968 ETHFI. V3 Swap log: amount0 = +251,009,917,140,014,219 (WETH in), amount1 = −1,312,281,968,577,275,067,542 (ETHFI out). Sender and recipient: MEV Bot.
+Leg 2 — USDT → ETHFI (Uniswap V3 USDT-ETHFI, 0x80fa4C1f): 140.818446 USDT → 363.141748 ETHFI. V3 Swap log: amount0 = +140,818,446 (USDT in), amount1 = −363,141,748,479,838,767,561 (ETHFI out).
+Total ETHFI acquired: 1,312.282 + 363.141 = 1,675.423 ETHFI. Net inventory: −0.25101 WETH, −140.818 USDT, +1,675.42371705 ETHFI. Net USD: −$0.19 (within valuation tolerance at this scale, consistent with swap fees ~0.03% of volume).
+The structural rationale for using two pools and two input tokens simultaneously, rather than converting USDT→WETH first and then swapping once, is capital efficiency: the USDT-ETHFI pool provides direct USDT→ETHFI liquidity without the WETH intermediary cost and fee, reducing total slippage for the ETHFI position build.
+Evidence:
+
+Two independent V3 Swap callbacks confirmed in execution traces (12 internal transactions)
+Separate ETHFI Transfer events from 0x06f00544 and 0x80fa4C1f to MEV Bot confirm two-pool structure
+ETHFI token (0xFe0c30...) priced at Medium via value conservation — no independent oracle, but derivable from both input amounts
+No V4, no V2, no Curve — pure V3 multi-pool parallel execution
+Gas: 205,537 — consistent with 2 Uniswap V3 swaps and 12 internal calls
+
+Engine Output:
+AggregatedSwap, Proven, High confidence. 3 motifs: LinearTransfer (StructurallyClosed, scope 1), 2 StructuralExchange (StructurallyClosed, scopes 6 and 7). structural_motifs_without_registry=3. 4/4 priced deltas. Net USD −$0.19.
+Evaluation of Engine Output:
+Verdict: Correct, with minor precision gap.
+What the engine got right: AggregatedSwap is the correct label. The two exchange legs are correctly separated into distinct scopes. All 4 inventory deltas are correctly priced. The small negative USD delta is correctly computed and is not flagged as anomalous, which is appropriate.
+What the engine got wrong or missed: All 3 motifs StructurallyClosed — neither the WETH/ETHFI pool nor the USDT/ETHFI pool is in the registry, suggesting ETHFI pools were not indexed at this block height. The more precise characterization would be dual-input single-output aggregated swap (or a split-buy of ETHFI from two input assets), which is distinct from the more common multi-output aggregated swaps seen in other transactions in this session. The engine's AggregatedSwap label does not capture the directionality: all other AggregatedSwap transactions in this session involve multiple output tokens, whereas this is a convergent acquisition of a single target token using two input assets. That distinction is meaningful for intent classification.

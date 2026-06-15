@@ -24,6 +24,10 @@ pub(crate) struct GrammarCtx<'a> {
     /// gained value with no net outflow — the signature of arbitrage). `None`
     /// when there is no operating contract or on fallback/diagnostic paths.
     pub(crate) operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
+    /// True if any log decoded to a registry `Swap` event. A "trading happened"
+    /// signal used to recognise arbitrage when L3 could not assemble the swap
+    /// legs into an exchange motif. `false` on fallback/diagnostic paths.
+    pub(crate) has_registry_swap_event: bool,
 }
 
 impl<'a> GrammarCtx<'a> {
@@ -33,6 +37,7 @@ impl<'a> GrammarCtx<'a> {
         attribution: &'a AttributionContext,
         classifier_version: u32,
         operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
+        has_registry_swap_event: bool,
     ) -> Self {
         let mut sorted_motifs: Vec<&Motif> = motifs
             .iter()
@@ -45,6 +50,7 @@ impl<'a> GrammarCtx<'a> {
             attribution,
             classifier_version,
             operating_subject_deltas,
+            has_registry_swap_event,
         }
     }
 
