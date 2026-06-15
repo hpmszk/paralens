@@ -1,0 +1,237 @@
+Transaction - 0x3ed4bcfaddcb51d7d162e9583f5374ecea512c0a9f54c955ed541076830491a7
+
+Etherscan Overview
+Transaction Action
+Swap
+0.002234505163385859
+ETH
+($3.83)
+for
+379.695400876587855828
+PORTAL
+($4.67)
+on
+
+Uniswap V3
+Transaction Hash:
+0x3ed4bcfaddcb51d7d162e9583f5374ecea512c0a9f54c955ed541076830491a7 
+Status:
+Success
+Block:
+25210043
+110892 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x5B43453FCE04b92E190f391a83136bfBeCEDEFd1 
+To:
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6 (MEV Bot: 0xBdb...7B6) 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+Uniswap V3: PORTAL 8
+To
+MEV Bot: 0xBdb...7B6
+For
+379.695400876587855828
+($4.67)
+
+PORTAL (PORTAL)
+From
+MEV Bot: 0xBdb...7B6
+To
+Uniswap V3: PORTAL 8
+For
+0.002234505163385859
+($3.84)
+
+Wrapped Ethe... (WETH)
+Value:
+0.000000000025210043 ETH
+< $0.000001
+Transaction Fee:
+0.000024454852377744 ETH
+$0.04
+Gas Price:
+0.227393926 Gwei (0.000000000227393926 ETH)
+
+Internal transactions
+
+The contract call From 0x5B43453F...BeCEDEFd1 To 0xBdb3ba9f...41fDF47B6 produced 6 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Swap
+MEV Bot: 0xBdb...7B6
+Uniswap V3: PORTAL 8
+0 ETH	230,900
+call	
+Transfer
+Uniswap V3: PORTAL 8
+Portal: PORTAL Token
+0 ETH	187,440
+staticcall	
+Balance Of
+Uniswap V3: PORTAL 8
+Wrapped Ether
+0 ETH	169,400
+call	
+Uniswap V3Swap C...
+Uniswap V3: PORTAL 8
+MEV Bot: 0xBdb...7B6
+0 ETH	166,139
+call	
+Transfer
+MEV Bot: 0xBdb...7B6
+Wrapped Ether
+0 ETH	161,494
+staticcall	
+Balance Of
+Uniswap V3: PORTAL 8
+Wrapped Ether
+0 ETH	152,586
+
+Logs
+Transaction Receipt Event Logs
+818
+Address
+0x1bbe973bef3a977fc51cbed703e8ffdefe001fed
+(Portal: PORTAL Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xf9BC02a0f79EE8b6982A754979c9dbD909cceE10
+2: to
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+value (uint256) :
+379695400876587855828
+819
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: dst
+0xf9BC02a0f79EE8b6982A754979c9dbD909cceE10
+Data
+
+
+wad (uint256) :
+2234505163385859
+820
+Address
+0xf9bc02a0f79ee8b6982a754979c9dbd909ccee10
+(Uniswap V3: PORTAL 8)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+2: recipient
+0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+Data
+
+
+amount0 (int256) :
+-379695400876587855828
+amount1 (int256) :
+2234505163385859
+sqrtPriceX96 (uint160) :
+192258072214979668452769776
+liquidity (uint128) :
+85988779959905030446
+tick (int24) :
+-120431
+
+Paralens Output
+cargo run --bin paralens -- --chain ethereum 0x3ed4bcfaddcb51d7d162e9583f5374ecea512c0a9f54c955ed541076830491a7
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running `target/debug/paralens --chain ethereum 0x3ed4bcfaddcb51d7d162e9583f5374ecea512c0a9f54c955ed541076830491a7`
+=== Reconstruction (L0) ===
+tx=0x3ed4bcfaddcb51d7d162e9583f5374ecea512c0a9f54c955ed541076830491a7
+block_number=25210043
+outcome=Success { gas_used: 107544 }
+gas=GasAccounting { gas_used: 107544, base_fee: Some(204944946), priority_fee_per_gas: 22448980, proposer_reward: 2414253105120, burned_base_fee: 22040599272624 }
+
+=== L1 Evidence ===
+economic_movements=3
+non_economic_movements=0
+execution_frames=7
+attributed_logs=3
+non_value_events=1
+
+=== L2 TVFG ===
+tvfg_edges=3
+tvfg_nodes=5
+
+=== L3 Structure ===
+scopes=4
+primitives=2
+  - ExchangeLeg scope_id=3
+  - LinearFlow scope_id=1
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=StructuralExchange status=StructurallyClosed scope_id=3
+edge_coverage_scopes=3
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Swap status=Proven confidence=High actor=Some(0xbdb3ba9ffe392549e1f8658dd2630c141fdf47b6) primary=[0, 1] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xBdb3ba9ffe392549E1f8658DD2630c141fDF47B6
+classification_scope=single_transaction
+actor_usd_before_gas=$0.00000165
+tx_gas_usd=$0.04950982
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.00000165
+valuation=full_usd_snapshot priced_deltas=3/3
+
+Actor inventory deltas:
+  -0.00223450 WETH  usd=$-4.52384508 [High via weth:eth-parity+chainlink:eth-usd]
+  +0.00000000 ETH  usd=$0.00000005 [High via chainlink:eth-usd:latestRoundData]
+  +379.69540087 ERC20(0x1Bbe97...001Fed)  usd=$4.52384668 [Medium via tx-implied:value-conservation:0x1bbe973bef3a977fc51cbed703e8ffdefe001fed]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+Transaction: 0x3ed4bcfaddcb51d7d162e9583f5374ecea512c0a9f54c955ed541076830491a7
+Actual Classification: Simple Single-Venue Swap: WETH → PORTAL on Uniswap V3.
+What Actually Happened:
+The bot (block 25210043) executes a minimal single-pool swap. 0.002234505 WETH is sent to Uniswap V3 PORTAL 8 (pool 0xf9BC02a0), and 379.695400 PORTAL is returned to the bot. The V3 SwapCallback confirms the bot as both sender and recipient: amount0 = −379,695,400,876,587,855,828 (PORTAL out), amount1 = +2,234,505,163,385,859 (WETH in). No multi-hop, no split routing, no V4 or V2 involvement, no Curve. Six internal transactions total (the minimum for a Uniswap V3 swap: Swap, Transfer PORTAL, BalanceOf, SwapCallback, Transfer WETH, BalanceOf).
+Net inventory: −0.002234505 WETH (−$4.52), +379.695 PORTAL (+$4.52 via value conservation). Net USD delta: +$0.00000165, effectively zero. This is the smallest and most straightforward transaction in the dataset.
+Evidence:
+
+Single Swap event at 0xf9BC02a0 with V3 signature confirms a single Uniswap V3 pool interaction
+Only 3 economic movements, 7 execution frames — minimum overhead for V3 swap
+No ETH internal transfers, no V4 Unlock callbacks, no V2 Sync events
+Gas: 107,544 — the lowest in the session, consistent with a single V3 pool interaction
+PORTAL token (0x1Bbe97...) priced at Medium confidence via value conservation, indicating limited independent price oracle coverage
+
+Engine Output:
+Swap, Proven, High confidence. 2 motifs: LinearTransfer (StructurallyClosed, scope 1), StructuralExchange (StructurallyClosed, scope 3). structural_motifs_without_registry=2. 3/3 priced deltas. Net USD ~$0.
+Evaluation of Engine Output:
+Verdict: Correct.
+What the engine got right: The engine correctly classified this as a Swap rather than AggregatedSwap, which is the right call for a bilateral single-pool exchange. The L5 intent correctly identifies the simplicity of the transaction.
+What the engine got wrong or missed: Both motifs are StructurallyClosed (registry miss), meaning the engine relies on structural inference rather than protocol verification for both the initial WETH transfer (LinearTransfer) and the PORTAL pool interaction (StructuralExchange). The Uniswap V3 PORTAL/WETH pool not being in the registry is understandable for a lower-liquidity pool, but the LinearTransfer for a standard WETH transfer should arguably have a higher chance of registry attribution. The classification is fully correct; the only gap is the registry miss.

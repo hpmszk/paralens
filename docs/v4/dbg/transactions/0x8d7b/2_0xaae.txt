@@ -1,0 +1,461 @@
+Transaction - 0xaaec9bf5cccc748e130ad1df32b5ca0ad321ca2dfee5d183dbb20d0d68913710
+
+Etherscan Overview
+Transaction Action
+Swap
+0.007695036391926376
+ETH
+($13.23)
+for
+0.130595582746315162
+SFI
+($12.69)
+on
+
+Uniswap V2
+Swap
+0.130595582746315162
+SFI
+($12.69)
+for
+11.09653568
+BTSE
+($12.65)
+on
+
+Uniswap V2
+Swap
+11.09653568
+BTSE
+($12.65)
+for
+0.007780655094152818
+ETH
+($13.38)
+on
+
+Uniswap V2
+Transaction Hash:
+0xaaec9bf5cccc748e130ad1df32b5ca0ad321ca2dfee5d183dbb20d0d68913710 
+Status:
+Success
+Block:
+25290708
+31192 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x8d7b8B84c1C11e123590Ec13cF7b0Db2Be89B866 
+To:
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4 (MEV Bot: 0x6745...9c4) 
+ERC-20 Tokens Transferred: 4
+All Transfers
+Net Transfers
+From
+Uniswap V2: BTSE
+To
+MEV Bot: 0x6745...9c4
+For
+0.007780655094152818
+($13.38)
+
+Wrapped Ethe... (WETH)
+From
+MEV Bot: 0x6745...9c4
+To
+Uniswap V2: SFI 18
+For
+0.007695036391926376
+($13.23)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V2: SFI 18
+To
+Uniswap V2: BTSE-SFI
+For
+0.130595582746315162
+($12.69)
+
+Spice (SFI)
+From
+Uniswap V2: BTSE-SFI
+To
+Uniswap V2: BTSE
+For
+11.09653568
+($12.65)
+
+BTSE Token (BTSE)
+Value:
+0.000000000269223636 ETH
+< $0.000001
+Transaction Fee:
+0.00007763711623074 ETH
+$0.13
+Gas Price:
+0.42167043 Gwei (0.00000000042167043 ETH)
+
+Internal Transactions
+
+The contract call From 0x8d7b8B84...2Be89B866 To 0x67450244...8C8D999C4 produced 20 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Balance Of
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	958,890
+staticcall	
+Get Reserves
+MEV Bot: 0x6745...9c4
+Uniswap V2: BTSE
+0 ETH	952,840
+call	
+Swap
+MEV Bot: 0x6745...9c4
+Uniswap V2: BTSE
+0 ETH	948,476
+call	
+Transfer
+Uniswap V2: BTSE
+Wrapped Ether
+0 ETH	922,921
+call	
+Uniswap V2Call
+Uniswap V2: BTSE
+MEV Bot: 0x6745...9c4
+0 ETH	911,416
+staticcall	
+Get Reserves
+MEV Bot: 0x6745...9c4
+Uniswap V2: BTSE-SFI
+0 ETH	893,493
+staticcall	
+Get Reserves
+MEV Bot: 0x6745...9c4
+Uniswap V2: SFI 18
+0 ETH	887,085
+call	
+Transfer
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	883,844
+call	
+Swap
+MEV Bot: 0x6745...9c4
+Uniswap V2: SFI 18
+0 ETH	875,367
+call	
+Transfer
+Uniswap V2: SFI 18
+Saffron: SFI Token
+0 ETH	848,524
+staticcall	
+Balance Of
+Uniswap V2: SFI 18
+Saffron: SFI Token
+0 ETH	835,230
+staticcall	
+Balance Of
+Uniswap V2: SFI 18
+Wrapped Ether
+0 ETH	834,366
+call	
+Swap
+MEV Bot: 0x6745...9c4
+Uniswap V2: BTSE-SFI
+0 ETH	838,290
+call	
+Transfer
+Uniswap V2: BTSE-SFI
+BTSE: BTSE Token
+0 ETH	812,026
+staticcall	
+Balance Of
+Uniswap V2: BTSE-SFI
+BTSE: BTSE Token
+0 ETH	796,247
+staticcall	
+Balance Of
+Uniswap V2: BTSE-SFI
+Saffron: SFI Token
+0 ETH	795,308
+staticcall	
+Balance Of
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	788,610
+staticcall	
+Balance Of
+Uniswap V2: BTSE
+BTSE: BTSE Token
+0 ETH	801,927
+staticcall	
+Balance Of
+Uniswap V2: BTSE
+Wrapped Ether
+0 ETH	800,987
+staticcall	
+Balance Of
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	795,804
+
+
+Logs 
+Transaction Receipt Event Logs
+459
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x9660882055EEb18e54deeE7725dEc5a4b6ae1138
+2: dst
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+wad (uint256) :
+7780655094152818
+460
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: dst
+0xC76225124F3CaAb07f609b1D147a31de43926cd6
+Data
+
+
+wad (uint256) :
+7695036391926376
+461
+Address
+0xb753428af26e81097e7fd17f40c88aaa3e04902c
+(Saffron: SFI Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xC76225124F3CaAb07f609b1D147a31de43926cd6
+2: to
+0xffF475E8FDe7380A9A29a6441B832353337B094e
+Data
+
+
+value (uint256) :
+130595582746315162
+462
+Address
+0xc76225124f3caab07f609b1d147a31de43926cd6
+(Uniswap V2: SFI 18)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+310265406000625452161
+reserve1 (uint112) :
+18234506613805679367
+463
+Address
+0xc76225124f3caab07f609b1d147a31de43926cd6
+(Uniswap V2: SFI 18)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: to
+0xffF475E8FDe7380A9A29a6441B832353337B094e
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+7695036391926376
+amount0Out (uint256) :
+130595582746315162
+amount1Out (uint256) :
+0
+464
+Address
+0x666d875c600aa06ac1cf15641361dec3b00432ef
+(BTSE: BTSE Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xffF475E8FDe7380A9A29a6441B832353337B094e
+2: to
+0x9660882055EEb18e54deeE7725dEc5a4b6ae1138
+Data
+
+
+value (uint256) :
+1109653568
+465
+Address
+0xfff475e8fde7380a9a29a6441b832353337b094e
+(Uniswap V2: BTSE-SFI)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+124854425892
+reserve1 (uint112) :
+14780681579945481674
+466
+Address
+0xfff475e8fde7380a9a29a6441b832353337b094e
+(Uniswap V2: BTSE-SFI)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: to
+0x9660882055EEb18e54deeE7725dEc5a4b6ae1138
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+130595582746315162
+amount0Out (uint256) :
+1109653568
+amount1Out (uint256) :
+0
+467
+Address
+0x9660882055eeb18e54deee7725dec5a4b6ae1138
+(Uniswap V2: BTSE)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+7583672903574
+reserve1 (uint112) :
+53327304652557775263
+468
+Address
+0x9660882055eeb18e54deee7725dec5a4b6ae1138
+(Uniswap V2: BTSE)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: to
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+amount0In (uint256) :
+1109653568
+amount1In (uint256) :
+0
+amount0Out (uint256) :
+0
+amount1Out (uint256) :
+7780655094152818
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0xaaec9bf5cccc748e130ad1df32b5ca0ad321ca2dfee5d183dbb20d0d68913710
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running `target/debug/paralens --chain ethereum 0xaaec9bf5cccc748e130ad1df32b5ca0ad321ca2dfee5d183dbb20d0d68913710`
+=== Reconstruction (L0) ===
+tx=0xaaec9bf5cccc748e130ad1df32b5ca0ad321ca2dfee5d183dbb20d0d68913710
+block_number=25290708
+outcome=Success { gas_used: 184118 }
+gas=GasAccounting { gas_used: 184118, base_fee: Some(401174765), priority_fee_per_gas: 20495665, proposer_reward: 3773620848470, burned_base_fee: 73863495382270 }
+
+=== L1 Evidence ===
+economic_movements=5
+non_economic_movements=0
+execution_frames=21
+attributed_logs=10
+non_value_events=6
+
+=== L2 TVFG ===
+tvfg_edges=5
+tvfg_nodes=7
+
+=== L3 Structure ===
+scopes=7
+primitives=2
+  - LinearFlow scope_id=1
+  - ProfitableClosedCycle scope_id=6
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=CyclicArbitrage status=StructurallyClosed scope_id=6
+edge_coverage_scopes=4
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Arbitrage status=Proven confidence=High actor=Some(0x6745024462abf2c049f54b381c4ad4a8c8d999c4) primary=[1] secondary=[0]
+
+=== L6 Economic Outcome ===
+actor=0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+classification_scope=single_transaction
+actor_usd_before_gas=$0.13953186
+tx_gas_usd=$0.12652397
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$0.13953186
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  +0.00008561 WETH  usd=$0.13953143 [High via weth:eth-parity+chainlink:eth-usd]
+  +0.00000000 ETH  usd=$0.00000043 [High via chainlink:eth-usd:latestRoundData]
+
+Structural profit: 4 token-native claim(s), 1 attributed to actor
+  note: structural profit is not realized accounting PnL
+
+Accounting claims:
+  realized_pnl=atomic_closed_cycle gross_usd=$0.13953143 net_usd=$0.01300746
+    +0.00008561 WETH to 0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+  unrealized_pnl=unsupported_requires_multi_transaction_state

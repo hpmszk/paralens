@@ -1,0 +1,820 @@
+Transaction - 0x5bdac1564a5434e7945b3e2701260df35455a8d0958cfa880c5c1a4bdef7eb32
+
+Etherscan Overview
+Transaction Action
+Swap
+5,538.355086358842674671
+H
+($3,291.99)
+for
+0.440759459847167908
+ETH
+($757.66)
+on
+
+Uniswap V3
+Swap
+0.439491965470283022
+ETH
+($755.48)
+for
+743.624241
+USDT
+($743.08)
+on
+
+Uniswap V3
+Swap
+743.624241
+USDT
+($743.08)
+for
+743.415615
+USDC
+($743.18)
+on
+
+Uniswap V3
+Transaction Hash:
+0x5bdac1564a5434e7945b3e2701260df35455a8d0958cfa880c5c1a4bdef7eb32 
+Status:
+Success
+Block:
+25275623
+46300 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x8d7b8B84c1C11e123590Ec13cF7b0Db2Be89B866 
+To:
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4 (MEV Bot: 0x6745...9c4) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.00012149260749462 ETH
+$0.21
+From
+MEV Bot: 0x6745...9c4
+To
+Titan Builder
+ERC-20 Tokens Transferred: 10
+All Transfers
+Net Transfers
+From
+0x98dc167F...60c148e1f
+To
+MEV Bot: 0x6745...9c4
+For
+5,538.355086358842674671
+($3,292.00)
+
+Humanity (H)
+From
+Uniswap V3: H 6
+To
+MEV Bot: 0x6745...9c4
+For
+0.440759459847167908
+($757.67)
+
+Wrapped Ethe... (WETH)
+From
+MEV Bot: 0x6745...9c4
+To
+Uniswap V3: H 6
+For
+5,538.355086358842674671
+($3,292.00)
+
+Humanity (H)
+From
+Uniswap V3: USDC-USDT 4
+To
+MEV Bot: 0x6745...9c4
+For
+743.415615
+($743.19)
+
+USDC (USDC)
+From
+Uniswap V3: USDT 3
+To
+Uniswap V3: USDC-USDT 4
+For
+743.624241
+($743.08)
+
+Tether USD (USDT)
+From
+MEV Bot: 0x6745...9c4
+To
+Uniswap V3: USDT 3
+For
+0.439491965470283022
+($755.49)
+
+Wrapped Ethe... (WETH)
+From
+MEV Bot: 0x6745...9c4
+To
+0xc0DFdB9E...89C9FE05e
+For
+743.415615
+($743.19)
+
+USDC (USDC)
+From
+0xc0DFdB9E...89C9FE05e
+To
+0x9b858Be6...2418a2551
+For
+1.848372
+($1.85)
+
+USDC (USDC)
+From
+0xc0DFdB9E...89C9FE05e
+To
+0x90CbE4BD...67A521De5
+For
+2.218047
+($2.22)
+
+USDC (USDC)
+From
+0xc0DFdB9E...89C9FE05e
+To
+0x98dc167F...60c148e1f
+For
+739.349196
+($739.12)
+
+USDC (USDC)
+ Scroll for more
+Value:
+0.000000001116473031 ETH
+$0.000002
+Transaction Fee:
+0.000618480789448236 ETH
+$1.06
+Gas Price:
+1.018061967 Gwei (0.000000001018061967 ETH)
+
+
+Internal Transactions
+The contract call From 0x8d7b8B84...2Be89B866 To 0x67450244...8C8D999C4 produced 63 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Balance Of
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	3,902,215
+staticcall	
+Remaining Invali...
+MEV Bot: 0x6745...9c4
+1inch: Aggregation Router V6
+0 ETH	3,895,950
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,889,639
+staticcall	
+Slot0
+MEV Bot: 0x6745...9c4
+Uniswap V3: H 6
+0 ETH	3,883,572
+staticcall	
+Liquidity
+MEV Bot: 0x6745...9c4
+Uniswap V3: H 6
+0 ETH	3,880,791
+staticcall	
+Slot0
+MEV Bot: 0x6745...9c4
+Uniswap V3: USDT 3
+0 ETH	3,874,829
+staticcall	
+Liquidity
+MEV Bot: 0x6745...9c4
+Uniswap V3: USDT 3
+0 ETH	3,872,048
+staticcall	
+Slot0
+MEV Bot: 0x6745...9c4
+Uniswap V3: USDC-USDT 4
+0 ETH	3,866,453
+staticcall	
+Liquidity
+MEV Bot: 0x6745...9c4
+Uniswap V3: USDC-USDT 4
+0 ETH	3,863,672
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,858,565
+staticcall	
+Tick Bitmap
+MEV Bot: 0x6745...9c4
+Uniswap V3: H 6
+0 ETH	3,854,452
+staticcall	
+Tick Bitmap
+MEV Bot: 0x6745...9c4
+Uniswap V3: USDT 3
+0 ETH	3,847,432
+staticcall	
+Tick Bitmap
+MEV Bot: 0x6745...9c4
+Uniswap V3: USDC-USDT 4
+0 ETH	3,840,198
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,832,730
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,815,060
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,797,390
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,779,517
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,761,814
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,743,741
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,725,868
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,708,165
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,690,092
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,672,218
+staticcall	
+Get Taking Amoun...
+MEV Bot: 0x6745...9c4
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,654,515
+call	
+Fill Order Args
+MEV Bot: 0x6745...9c4
+1inch: Aggregation Router V6
+0 ETH	3,635,390
+staticcall	
+Get Taking Amoun...
+1inch: Aggregation Router V6
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,567,760
+call	
+Transfer From
+1inch: Aggregation Router V6
+Humanity Protocol: H Token
+0 ETH	3,558,214
+delegatecall	
+Transfer From
+Humanity Protocol: H Token
+0x761C06A4...9B95829Be
+0 ETH	3,497,658
+call	
+Taker Interactio...
+1inch: Aggregation Router V6
+MEV Bot: 0x6745...9c4
+0 ETH	3,515,602
+call	
+Swap
+MEV Bot: 0x6745...9c4
+Uniswap V3: H 6
+0 ETH	3,458,138
+call	
+Transfer
+Uniswap V3: H 6
+Wrapped Ether
+0 ETH	3,381,302
+staticcall	
+Balance Of
+Uniswap V3: H 6
+Humanity Protocol: H Token
+0 ETH	3,369,741
+delegatecall	
+Balance Of
+Humanity Protocol: H Token
+0x761C06A4...9B95829Be
+0 ETH	3,316,569
+call	
+Uniswap V3Swap C...
+Uniswap V3: H 6
+MEV Bot: 0x6745...9c4
+0 ETH	3,365,479
+call	
+Transfer
+MEV Bot: 0x6745...9c4
+Humanity Protocol: H Token
+0 ETH	3,311,965
+delegatecall	
+Transfer
+Humanity Protocol: H Token
+0x761C06A4...9B95829Be
+0 ETH	3,259,692
+staticcall	
+Balance Of
+Uniswap V3: H 6
+Humanity Protocol: H Token
+0 ETH	3,356,715
+delegatecall	
+Balance Of
+Humanity Protocol: H Token
+0x761C06A4...9B95829Be
+0 ETH	3,303,746
+call	
+Swap
+MEV Bot: 0x6745...9c4
+Uniswap V3: USDC-USDT 4
+0 ETH	3,403,927
+call	
+Transfer
+Uniswap V3: USDC-USDT 4
+Circle: USDC Token
+0 ETH	3,323,211
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	3,264,155
+staticcall	
+Balance Of
+Uniswap V3: USDC-USDT 4
+Tether: USDT Stablecoin
+0 ETH	3,279,863
+call	
+Uniswap V3Swap C...
+Uniswap V3: USDC-USDT 4
+MEV Bot: 0x6745...9c4
+0 ETH	3,274,149
+call	
+Swap
+MEV Bot: 0x6745...9c4
+Uniswap V3: USDT 3
+0 ETH	3,220,807
+call	
+Transfer
+Uniswap V3: USDT 3
+Tether: USDT Stablecoin
+0 ETH	3,146,831
+staticcall	
+Balance Of
+Uniswap V3: USDT 3
+Wrapped Ether
+0 ETH	3,125,905
+call	
+Uniswap V3Swap C...
+Uniswap V3: USDT 3
+MEV Bot: 0x6745...9c4
+0 ETH	3,122,655
+call	
+Transfer
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	3,072,946
+staticcall	
+Balance Of
+Uniswap V3: USDT 3
+Wrapped Ether
+0 ETH	3,115,096
+staticcall	
+Balance Of
+Uniswap V3: USDC-USDT 4
+Tether: USDT Stablecoin
+0 ETH	3,211,493
+staticcall	
+Balance Of
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	3,259,633
+call	
+Transfer From
+1inch: Aggregation Router V6
+Circle: USDC Token
+0 ETH	3,313,024
+delegatecall	
+Transfer From
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	3,260,519
+call	
+Post Interaction
+1inch: Aggregation Router V6
+0xc0DFdB9E...89C9FE05e
+0 ETH	3,293,251
+staticcall	
+Balance Of
+0xc0DFdB9E...89C9FE05e
+0xAcce5500...4b7aacC4a
+0 ETH	3,237,024
+call	
+Transfer
+0xc0DFdB9E...89C9FE05e
+Circle: USDC Token
+0 ETH	3,233,121
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	3,181,871
+call	
+Transfer
+0xc0DFdB9E...89C9FE05e
+Circle: USDC Token
+0 ETH	3,222,676
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	3,171,589
+call	
+Transfer
+0xc0DFdB9E...89C9FE05e
+Circle: USDC Token
+0 ETH	3,212,264
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	3,161,340
+staticcall	
+Balance Of
+MEV Bot: 0x6745...9c4
+Wrapped Ether
+0 ETH	3,308,011
+call	
+Transfer
+MEV Bot: 0x6745...9c4
+Titan Builder
+0.00012149260749462 ETH	3,297,651
+
+Logs
+Transaction Receipt Event Logs
+120
+Address
+0xcf5104d094e3864cfcbda43b82e1cefd26a016eb
+(Humanity Protocol: H Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x98dc167FBEA1F7aA142D0E9828cf39360c148e1f
+2: to
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+value (uint256) :
+5538355086358842674671
+121
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xC6be457CB88266331c026E68B56b87a05b6735a8
+2: dst
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+wad (uint256) :
+440759459847167908
+122
+Address
+0xcf5104d094e3864cfcbda43b82e1cefd26a016eb
+(Humanity Protocol: H Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: to
+0xC6be457CB88266331c026E68B56b87a05b6735a8
+Data
+
+
+value (uint256) :
+5538355086358842674671
+123
+Address
+0xc6be457cb88266331c026e68b56b87a05b6735a8
+(Uniswap V3: H 6)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: recipient
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+amount0 (int256) :
+-440759459847167908
+amount1 (int256) :
+5538355086358842674671
+sqrtPriceX96 (uint160) :
+8882135885418194601019061448510
+liquidity (uint128) :
+15288948331268340552591
+tick (int24) :
+94394
+124
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x3416cF6C708Da44DB2624D63ea0AAef7113527C6
+2: to
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+value (uint256) :
+743415615
+125
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x11b815efB8f581194ae79006d24E0d814B7697F6
+2: to
+0x3416cF6C708Da44DB2624D63ea0AAef7113527C6
+Data
+
+
+value (uint256) :
+743624241
+126
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: dst
+0x11b815efB8f581194ae79006d24E0d814B7697F6
+Data
+
+
+wad (uint256) :
+439491965470283022
+127
+Address
+0x11b815efb8f581194ae79006d24e0d814b7697f6
+(Uniswap V3: USDT 3)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: recipient
+0x3416cF6C708Da44DB2624D63ea0AAef7113527C6
+Data
+
+
+amount0 (int256) :
+439491965470283022
+amount1 (int256) :
+-743624241
+sqrtPriceX96 (uint160) :
+3259766446311563271990277
+liquidity (uint128) :
+1308760025300196302
+tick (int24) :
+-201979
+128
+Address
+0x3416cf6c708da44db2624d63ea0aaef7113527c6
+(Uniswap V3: USDC-USDT 4)   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)View Source
+
+Topics
+0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67
+1: sender
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: recipient
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+Data
+
+
+amount0 (int256) :
+-743415615
+amount1 (int256) :
+743624241
+sqrtPriceX96 (uint160) :
+79235317235572650683750004745
+liquidity (uint128) :
+46180416592428019
+tick (int24) :
+1
+129
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+2: to
+0xc0DFdB9E7a392c3dBBE7c6FBe8FBC1789C9FE05e
+Data
+
+
+value (uint256) :
+743415615
+130
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xc0DFdB9E7a392c3dBBE7c6FBe8FBC1789C9FE05e
+2: to
+0x9b858Be6E3047D88820f439B240deaC2418a2551
+Data
+
+
+value (uint256) :
+1848372
+131
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xc0DFdB9E7a392c3dBBE7c6FBe8FBC1789C9FE05e
+2: to
+0x90CbE4BDd538D6e9b379bFF5fE72c3d67A521De5
+Data
+
+
+value (uint256) :
+2218047
+132
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xc0DFdB9E7a392c3dBBE7c6FBe8FBC1789C9FE05e
+2: to
+0x98dc167FBEA1F7aA142D0E9828cf39360c148e1f
+Data
+
+
+value (uint256) :
+739349196
+133
+Address
+0x111111125421ca6dc452d289314280a0f8842a65
+(1inch: Aggregation Router V6)   
+Name
+OrderFilled (bytes32 orderHash, uint256 remainingAmount)View Source
+
+Topics
+0 0xfec331350fce78ba658e082a71da20ac9f8d798a99b3c79681c8440cbfe77e07
+Data
+
+
+orderHash (bytes32) :
+FB64DE984CCCE5B79D9DCCE0FC7A312CB2FF649772FF7C35A44DA7B64553EF9D
+remainingAmount (uint256) :
+125929821609302385392486
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x5bdac1564a5434e7945b3e2701260df35455a8d0958cfa880c5c1a4bdef7eb32
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running `target/debug/paralens --chain ethereum 0x5bdac1564a5434e7945b3e2701260df35455a8d0958cfa880c5c1a4bdef7eb32`
+=== Reconstruction (L0) ===
+tx=0x5bdac1564a5434e7945b3e2701260df35455a8d0958cfa880c5c1a4bdef7eb32
+block_number=25275623
+outcome=Success { gas_used: 607508 }
+gas=GasAccounting { gas_used: 607508, base_fee: Some(1008061967), priority_fee_per_gas: 10000000, proposer_reward: 6075080000000, burned_base_fee: 612405709448236 }
+
+=== L1 Evidence ===
+economic_movements=12
+non_economic_movements=0
+execution_frames=64
+attributed_logs=14
+non_value_events=4
+
+=== L2 TVFG ===
+tvfg_edges=11
+tvfg_nodes=11
+
+=== L3 Structure ===
+scopes=16
+primitives=3
+  - ExchangeLeg scope_id=14
+  - AmbiguousClosedSystem scope_id=12
+  - MultiHopRoute scope_id=15
+
+=== L4 Meaning ===
+motifs=3
+  motif id=0 kind=ClosedValueFlow status=StructurallyClosed scope_id=12
+  motif id=1 kind=StructuralExchange status=StructurallyClosed scope_id=14
+  motif id=2 kind=StructuralMultiHopExchange status=StructurallyClosed scope_id=15
+edge_coverage_scopes=5
+l4_quality structural_motifs_without_registry=3 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=AggregatedSwap status=Proven confidence=High actor=Some(0x6745024462abf2c049f54b381c4ad4a8c8d999c4) primary=[1, 2] secondary=[0]
+
+=== L6 Economic Outcome ===
+actor=0x6745024462ABf2C049F54B381C4ad4a8C8D999C4
+classification_scope=single_transaction
+actor_usd_before_gas=$1.94278805
+tx_gas_usd=$1.04849394
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$1.94278805
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  +0.00126749 WETH  usd=$2.14874932 [High via weth:eth-parity+chainlink:eth-usd]
+  -0.00012149 ETH  usd=$-0.20596127 [High via chainlink:eth-usd:latestRoundData]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
