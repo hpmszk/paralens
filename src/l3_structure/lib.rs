@@ -119,6 +119,7 @@ pub fn build_l3_structure_with_registry(
         .is_some_and(|to| is_infrastructure_address(resolver, chain_id, block, to))
     {
         attribution.beneficiary_candidates.clear();
+        attribution.tx_to_is_infrastructure = true;
     }
     let mut scopes = build_scope_tree(tvfg);
     rank_scope_actor_candidates(&mut scopes, tvfg, &attribution, resolver, chain_id, block);

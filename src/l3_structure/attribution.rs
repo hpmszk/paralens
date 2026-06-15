@@ -29,6 +29,11 @@ pub struct AttributionContext {
     /// contract). Populated by [`crate::l3_structure::build_l3_structure_with_registry`].
     /// The EOA only triggers such a contract; the contract is the economic actor.
     pub operating_subject: Option<Address>,
+    /// True when `tx.to` is registered infrastructure (a router/aggregator/gateway).
+    /// Such a contract is a pass-through, never the economic actor — even when a
+    /// protocol event names it (e.g. an Aave `Withdraw` whose `to` is the ETH
+    /// gateway). Set in `build_l3_structure_with_registry`; defaults `false`.
+    pub tx_to_is_infrastructure: bool,
     pub unsupported_reasons: Vec<crate::l3_structure::L3UnsupportedReason>,
 }
 
@@ -46,6 +51,7 @@ pub fn attribution_context_from_evidence(evidence: &Evidence) -> AttributionCont
         authority_status: AuthorityStatus::TxSignerOnly,
         beneficiary_candidates,
         operating_subject: None,
+        tx_to_is_infrastructure: false,
         unsupported_reasons: Vec::new(),
     }
 }
