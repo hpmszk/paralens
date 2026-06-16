@@ -31,7 +31,7 @@ Contradicting / ambiguous evidence:
 - Cross-pool convergence: 0.0%
 - Closed value flow: 0.0%
 - Arbitrage-class intents: 0.0%
-- Aggregated swap intents: 0.0%
+- Aggregated swap intents: 11.5%
 
 ## Protocol affinity (top)
 
@@ -60,10 +60,10 @@ Inventory carry between consecutive txs:
 ## Recurring intent sequences (3-tx)
 
 - `Swap → Swap → Swap` × 906 (e.g. 0xd473179eab47dca2103c83ee06740c7fa417def1ecd1d5cff06eb490adb57ed1)
-- `Swap → BatchTransfer → Swap` × 114 (e.g. 0x87acf645ff76c491afe0c0f966aa7a659ad229fdf64d0c38b620446ed298d684)
-- `BatchTransfer → Swap → Swap` × 106 (e.g. 0x05a1ccba8997b0460aa1b68778cc529195f06dcaefdab46dbcd6fc011408ccb7)
-- `Swap → Swap → BatchTransfer` × 102 (e.g. 0x2bfe0cd6dcee7af189b90e0452d00b9695e59f617cbc6a2e72e350eeb1a6d6af)
-- `BatchTransfer → Swap → BatchTransfer` × 19 (e.g. 0x26dc2321518b8a614632b7f524639a4fcb4604312e98ee19f7745099199e4de3)
+- `Swap → AggregatedSwap → Swap` × 122 (e.g. 0x87acf645ff76c491afe0c0f966aa7a659ad229fdf64d0c38b620446ed298d684)
+- `AggregatedSwap → Swap → Swap` × 116 (e.g. 0x05a1ccba8997b0460aa1b68778cc529195f06dcaefdab46dbcd6fc011408ccb7)
+- `Swap → Swap → AggregatedSwap` × 114 (e.g. 0x2bfe0cd6dcee7af189b90e0452d00b9695e59f617cbc6a2e72e350eeb1a6d6af)
+- `AggregatedSwap → Swap → AggregatedSwap` × 20 (e.g. 0x26dc2321518b8a614632b7f524639a4fcb4604312e98ee19f7745099199e4de3)
 
 ## Activity episodes (cross-tx clusters)
 
@@ -73,9 +73,9 @@ Episodes group txs within ≤12 blocks. Use `wallet_episodes.csv` for the full t
 - Episode 2: blocks 25174307–25174307, 1 txs — Swap ×1 via weth
 - Episode 3: blocks 25174592–25174592, 1 txs — Swap ×1 via weth
 - Episode 4: blocks 25175108–25175108, 1 txs — Swap ×1 via weth
-- Episode 5: blocks 25175187–25175187, 1 txs — Batch transfer ×1 via uniswap_v2
+- Episode 5: blocks 25175187–25175187, 1 txs — Swap (via aggregator) ×1 via uniswap_v2
 - Episode 6: blocks 25175318–25175318, 1 txs — Swap ×1 via weth
-- Episode 7: blocks 25175340–25175340, 1 txs — Batch transfer ×1 via weth
+- Episode 7: blocks 25175340–25175340, 1 txs — Swap (via aggregator) ×1 via weth
 - Episode 8: blocks 25175626–25175626, 1 txs — Swap ×1 via weth
 
 ## Portfolio PnL (FIFO, bounded window)

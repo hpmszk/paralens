@@ -553,6 +553,76 @@ fn actor_net_is_profit_only(deltas: &BTreeMap<LaneId, I256>) -> bool {
     has_positive
 }
 
+/// True when the actor both **sold** value (≥1 strictly-negative lane) and
+/// **bought** value (≥1 strictly-positive lane) on net — the signature of a token
+/// exchange. This is the structural opposite of [`actor_net_is_profit_only`] (a
+/// swap always has a negative lane; an arbitrage never does), so the routed-swap
+/// rule and the profit-arbitrage rule can never both fire.
+fn actor_net_is_bilateral_exchange(deltas: &BTreeMap<LaneId, I256>) -> bool {
+    let has_positive = deltas.values().any(I256::is_positive);
+    let has_negative = deltas.values().any(I256::is_negative);
+    has_positive && has_negative
+}
+
+/// A routed token swap executed by an operating contract through a venue whose
+/// legs L3 could not assemble into an exchange motif — e.g. a swap routed through
+/// 1:1 wrapper tokens (Ring Protocol "Few Wrapped"), where the wrapper
+/// mint-from-null / burn-to-null edges sever the actor's in-leg from its out-leg
+/// and the recognised pool `Swap` event has no exchange motif to upgrade. Such a
+/// transaction otherwise falls through to `BatchTransfer` / `ApprovalAndAction`.
+///
+/// Gates (mirror [`is_operating_contract_profit_arbitrage`]):
+/// 1. an operating contract is elected (MEV bot / executor / smart wallet);
+/// 2. its whole-tx net position is a **bilateral exchange** (sold and bought);
+/// 3. a registry `Swap` event actually fired — proof a swap happened, and the
+///    discriminator from a genuine multi-asset batch send / sweep (no swap event);
+/// 4. no exchange/route motif was decoded (the disconnected fallback case;
+///    redundant with the late rule ordering but explicit and safe).
+pub(crate) fn is_operating_contract_routed_swap(ctx: &GrammarCtx<'_>) -> bool {
+    if ctx.attribution.operating_subject.is_none() {
+        return false;
+    }
+    let Some(deltas) = ctx.operating_subject_deltas.as_ref() else {
+        return false;
+    };
+    if !actor_net_is_bilateral_exchange(deltas) {
+        return false;
+    }
+    if !ctx.has_registry_swap_event {
+        return false;
+    }
+    arbitrage_route_motifs(ctx).is_empty()
+}
+
+/// Fallback rule: an operating contract's routed swap that L3 could not assemble
+/// into an exchange motif (see [`is_operating_contract_routed_swap`]). Emits
+/// `AggregatedSwap` from the actor's transfer legs rather than letting it degrade
+/// to `BatchTransfer` / `ApprovalAndAction`. Status is `PartiallyProven` (Medium):
+/// the swap is inferred from the actor's net position plus a registry swap event,
+/// not from a structurally-closed exchange.
+pub(crate) fn rule_operating_contract_aggregated_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if !is_operating_contract_routed_swap(ctx) {
+        return None;
+    }
+    let primary = ctx.value_motifs();
+    if primary.is_empty() {
+        return None;
+    }
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| !primary_ids.contains(&motif.id))
+        .collect();
+    Some(ctx.build_intent(
+        IntentKind::AggregatedSwap,
+        primary,
+        secondary,
+        Some(IntentStatus::PartiallyProven),
+    ))
+}
+
 pub(crate) fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let liquidates = ctx.motifs_of_kind(MotifKind::Liquidate);
     if liquidates.len() != 1 {
