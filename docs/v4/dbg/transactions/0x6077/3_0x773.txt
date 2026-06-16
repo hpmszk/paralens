@@ -403,3 +403,24 @@ Unpriced assets:
 Accounting claims:
   realized_pnl=unsupported_requires_multi_transaction_state
   unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Transaction: 0x773a270b1c7b1b60841b24494436b4d491235da789062b3f395724b0f347c798
+Actual Classification: Token Swap — WETH to XAUt via Ring Protocol's fwWETH/fwXAUt AMM pool (wrap → swap → unwrap).
+What Actually Happened:
+0x51C72848 transfers 1.43870044 WETH to 0xD30598fA (Ring Protocol router). The router calls wrapTo on the fwWETH wrapper (0xa250CC), minting 1.43870044 fwWETH to the fwWETH/fwXAUt pool (0x9e786155). The Swap event on 0x9e786155 confirms: amount1In=1438700440636328960 (fwWETH), amount0Out=574748 (fwXAUt). The Sync event updates reserves. The router calls unwrapTo on the fwXAUt wrapper (0x46D73DeE), which burns the fwXAUt and releases 0.574748 native XAUt to 0x51C72848.
+Net result: −1.43870044 WETH, +0.574748 XAUt. This is the direct mirror of Tx2 (XAUt→WETH), operating on the same pool (0x9e786155) but in the opposite direction. The wrap/unwrap pattern is symmetric. No approval event this time because no XAUt approval is needed — the router controls the WETH transfer directly.
+Evidence:
+
+Same pool (0x9e786155) and same Ring Protocol infrastructure as Tx2.
+Swap event: amount1In=1438700440636328960 (fwWETH), amount0Out=574748 (fwXAUt). Sync updates reserve0 from 710799376→709931649 (fwXAUt decreasing) and reserve1 from 1771044926650683818314→1773196250340700138650 (fwWETH increasing), consistent with WETH-in / XAUt-out direction.
+Wrap event on fwWETH (log 24), Unwrap event on fwXAUt (log 30). fwWETH minted to pool, fwXAUt burned from router, native XAUt released to 0x51C72848 (log 29).
+No Approval event (no router-internal approval needed for WETH input path).
+No flash loans, no ETH tip, standard gas pricing.
+
+Engine Output: BatchTransfer, confidence=High, actor=0x51C72848. Same L3/L4 decomposition as Tx1 — four LinearTransfer primitives, no swap motif recognized.
+Evaluation of Engine Output:
+Verdict: Incorrect.
+What the engine got right: Actor identification correct. L6 inventory deltas correct (−WETH, +XAUt). The value-conservation pricing for XAUt is pragmatic given the absence of a direct XAUt oracle. Unpriced intermediates (fwWETH, fwXAUt) correctly flagged.
+What the engine got wrong: Same structural failure as Tx1. The AMM Swap and Sync events on 0x9e786155 go unrecognized as a swap signal. The four transfer flows are causally bound — they are not independent batch transfers. The classification should be TokenSwap (WETH→XAUt, Ring Protocol fwWETH/fwXAUt pool).

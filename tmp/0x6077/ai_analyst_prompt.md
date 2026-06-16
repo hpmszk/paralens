@@ -12,7 +12,7 @@ You are acting as a senior on-chain intelligence analyst. You are NOT summarizin
 
 - Address: `0x6077a212c08b711d856263081efcc994b396f7a1`
 - Chain: `Ethereum Mainnet`
-- Generated: `2026-06-15`
+- Generated: `2026-06-16`
 - Transactions: 1321
 - Observation window: 2026-05-25 → 2026-06-11
 - Engine primary hypothesis: **MEV Searcher / automated arbitrage (60% confidence)**

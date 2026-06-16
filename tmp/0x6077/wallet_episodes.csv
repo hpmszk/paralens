@@ -3,18 +3,18 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 2,25174307,25174307,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0x0d493bbbba1bda95b27d199b14c8b331fac8df94ac2ae2357007262f0a8ac995,Swap ×1 via weth
 3,25174592,25174592,1,Swap,uniswap_v3|weth,ERC20(0xD533a9...34cd52),ETH|WETH,false,false,0x2bfe0cd6dcee7af189b90e0452d00b9695e59f617cbc6a2e72e350eeb1a6d6af,Swap ×1 via weth
 4,25175108,25175108,1,Swap,uniswap_v2|weth,WETH,ERC20(0x812Ba4...A853Ee)|ETH,false,false,0x87acf645ff76c491afe0c0f966aa7a659ad229fdf64d0c38b620446ed298d684,Swap ×1 via weth
-5,25175187,25175187,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0x26dc2321518b8a614632b7f524639a4fcb4604312e98ee19f7745099199e4de3,Batch transfer ×1 via uniswap_v2
+5,25175187,25175187,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0x26dc2321518b8a614632b7f524639a4fcb4604312e98ee19f7745099199e4de3,Swap (via aggregator) ×1 via uniswap_v2
 6,25175318,25175318,1,Swap,uniswap_v3|weth,WETH,ERC20(0x698250...311933)|ETH,false,false,0x0f8114c205c79292eff780c0f9f014f2ca94759dcde924883f73720d2ba616fd,Swap ×1 via weth
-7,25175340,25175340,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0xd0a6fae874bcff4ee3027369f11fb13a1af1e0846fc6f004412030fd78b1bc5d,Batch transfer ×1 via weth
+7,25175340,25175340,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0xd0a6fae874bcff4ee3027369f11fb13a1af1e0846fc6f004412030fd78b1bc5d,Swap (via aggregator) ×1 via weth
 8,25175626,25175626,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0x4c1d78b5bf41620ee32e1f9240bc75c146d381a453cabac811c405355bd5c1fe,Swap ×1 via weth
-9,25175683,25175683,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0xdA5e19...7CBeF6)|ETH,false,false,0x05a1ccba8997b0460aa1b68778cc529195f06dcaefdab46dbcd6fc011408ccb7,Batch transfer ×1 via weth
+9,25175683,25175683,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0xdA5e19...7CBeF6)|ETH,false,false,0x05a1ccba8997b0460aa1b68778cc529195f06dcaefdab46dbcd6fc011408ccb7,Swap (via aggregator) ×1 via weth
 10,25175796,25175796,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0x1e171cf0764eca7b117a32e4c4507e303f8b895942564ddd53d06ae9d77a0882,Swap ×1 via weth
 11,25175974,25175974,1,Swap,uniswap_v3,USDT,ERC20(0x1f9840...01F984)|ETH,false,false,0x7e1f25c5f933850362fd3c13149ba72ce55d888995920ab51b95cf7bd8cba088,Swap ×1 via uniswap_v3
-12,25175988,25175988,1,Batch transfer,uniswap_v2,ERC20(0xcbB7C0...ed33Bf),ERC20(0x1f9840...01F984),false,false,0x097b2d520f8f3f568caf3fefd9a45562989be0f535105e57082e76b324502f5e,Batch transfer ×1 via uniswap_v2
-13,25176021,25176025,2,Batch transfer|Swap,uniswap_v2|uniswap_v3|weth,DAI|WETH,ERC20(0x2260FA...c2C599)|ERC20(0x58D97B...69c2B2)|ETH,false,false,0xb0a1dd7cc557199493a243341960d614805599ca722ed707f0453ed1ebe7692f|0xd1f4fc913a98977ba882a253b8ee01b115f0356630957b98059f81e3e02a9406,Swap ×2 via weth
+12,25175988,25175988,1,Swap (via aggregator),uniswap_v2,ERC20(0xcbB7C0...ed33Bf),ERC20(0x1f9840...01F984),false,false,0x097b2d520f8f3f568caf3fefd9a45562989be0f535105e57082e76b324502f5e,Swap (via aggregator) ×1 via uniswap_v2
+13,25176021,25176025,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3|weth,DAI|WETH,ERC20(0x2260FA...c2C599)|ERC20(0x58D97B...69c2B2)|ETH,false,false,0xb0a1dd7cc557199493a243341960d614805599ca722ed707f0453ed1ebe7692f|0xd1f4fc913a98977ba882a253b8ee01b115f0356630957b98059f81e3e02a9406,Swap (via aggregator) ×2 via weth
 14,25176177,25176177,1,Swap,uniswap_v2|weth,WETH,ERC20(0x698250...311933),false,false,0x7331633871079f724d009ad77d61384c7c04929d66095abd702302d0e9e2337c,Swap ×1 via weth
 15,25176225,25176233,2,Swap,uniswap_v2|weth,WETH,ERC20(0x698250...311933)|ERC20(0xaaeE1A...C21C7a),false,false,0x05177d4835d6c79b817551210c8afb7f7848e55ea587aedfff5a2ab9c9fc7083|0x54d096de60e2bba72d5c775f60e5c15f2d9d4c5aa5aade1746776057495b2c24,Swap ×2 via weth
-16,25176315,25176315,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xbdcb6268a350fffc26a9b17a6fe659bf7a04ff301e5b21d44f88a0330a666f3f,Batch transfer ×1 via uniswap_v2
+16,25176315,25176315,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xbdcb6268a350fffc26a9b17a6fe659bf7a04ff301e5b21d44f88a0330a666f3f,Swap (via aggregator) ×1 via uniswap_v2
 17,25176588,25176588,1,Swap,uniswap_v3,USDC,ERC20(0x514910...F986CA)|ETH,false,false,0x3c1e4acc4828dcc5fd760d1e247d2ddd604a577a88ee01d8f8d7e89b8f3df497,Swap ×1 via uniswap_v3
 18,25176732,25176732,1,Swap,uniswap_v3|weth,WETH,ERC20(0xE0f63A...b2c56C)|ETH,false,false,0x59032473611da351df83705eae9a86349e839f6fe0bae1b0a57df119ec43be89,Swap ×1 via weth
 19,25176810,25176810,1,Swap,uniswap_v3|weth,ERC20(0xaea46A...41Ad85),WETH,false,false,0xbca976f80cb5a045c3d9eaf05f6a463072fa7d10e7876839aa67a138a365d6f0,Swap ×1 via weth
@@ -28,8 +28,8 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 27,25178819,25178819,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0xa68d20291c23ae17fcba9758bff1a0cb65d6ba15ddfd66c8ab9279cde59c88f6,Swap ×1 via uniswap_v3
 28,25178841,25178841,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),WETH,false,false,0x9f16268d2f6014100fc1c0ff181f52a9d1ba27554e48048d075005d570f0e40a,Swap ×1 via weth
 29,25178860,25178860,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0xb32a996a1d05cda4b64e6d3378239f02ca59268784feafb97a6fe224e1348854,Swap ×1 via weth
-30,25178881,25178881,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0xa3069ff6a444025a3ef79c658be13ff81bbe92d170ac4fa07fe171759098d2d4,Approval + action ×1 via weth
-31,25178903,25178903,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0x73245e239e5979f96c51f2716c8849e3ac35b5e00f751334e35ee3a7ba86d8d1,Approval + action ×1 via weth
+30,25178881,25178881,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0xa3069ff6a444025a3ef79c658be13ff81bbe92d170ac4fa07fe171759098d2d4,Swap (via aggregator) ×1 via weth
+31,25178903,25178903,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0x73245e239e5979f96c51f2716c8849e3ac35b5e00f751334e35ee3a7ba86d8d1,Swap (via aggregator) ×1 via weth
 32,25178993,25178993,1,Swap,uniswap_v3|weth,WETH,ERC20(0x4a220E...254675)|ETH,false,false,0xf0dbc716d402b4a5dcc3a490fe34a7c49a24a82f41f2a392ccde08ba6f8e7f3f,Swap ×1 via weth
 33,25179120,25179120,1,Swap,uniswap_v3,USDT,ERC20(0x687496...782F38)|ETH,false,false,0xfb02c7587a92d2c07c03c2fd3d29f8a537adc6bb1e794f8d429f6051ae041eac,Swap ×1 via uniswap_v3
 34,25179177,25179177,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0x9ffa55e82f63a94bd92d273b4df2aece14126c68c6617e762b819d625fafead3,Swap ×1 via weth
@@ -48,7 +48,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 47,25180282,25180282,1,Swap,uniswap_v2|weth,WETH,ERC20(0xE0f63A...b2c56C)|ETH,false,false,0x80ef8a22af1ac6ef8adbf5a3b5170c734792549684bff3771d3e7a19f56f5e4c,Swap ×1 via weth
 48,25180363,25180363,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0xfd1290d2627daabb5cd0be2d6f621070be9ed7e3dace6c832dd66cc73c5e159b,Swap ×1 via weth
 49,25180452,25180452,1,Swap,uniswap_v3|weth,ERC20(0x232CE3...784Ee2),ETH|WETH,false,false,0xf76f21ff387b887a25738d1222bfca7a8044bad90be9bae2ec08e6f614473410,Swap ×1 via weth
-50,25180515,25180515,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0x6c97ec8c5f289febc50217acb0834efb5bc9d58648ee913fd21c8c53e14478a3,Batch transfer ×1 via weth
+50,25180515,25180515,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0x6c97ec8c5f289febc50217acb0834efb5bc9d58648ee913fd21c8c53e14478a3,Swap (via aggregator) ×1 via weth
 51,25180629,25180629,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ETH|USDT,false,false,0x763a4d55360befe23d211eb48e7c52b9855c84bcfd4ff300dccda1bc25adbc0a,Swap ×1 via uniswap_v3
 52,25180674,25180674,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0x69cf74a1f62df25e585bba29d25dbfff1d226bfcaa9778472b5e67c3e51757df,Swap ×1 via weth
 53,25180809,25180809,1,Swap,uniswap_v3|weth,WETH,ERC20(0xfAbA6f...269BE3)|ETH,false,false,0x9f9fad78a8ebf4fc4d868dac4456b54c45b9330d987f7ff6a00b5d5aca944ce0,Swap ×1 via weth
@@ -76,18 +76,18 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 75,25184481,25184481,1,Swap,uniswap_v3,ERC20(0x232CE3...784Ee2),USDC,false,false,0x52eb219d7cf55f3e2cdc343f3eb7d5ba96388ef540179950bddc73eefd3b978d,Swap ×1 via uniswap_v3
 76,25184569,25184569,1,Swap,uniswap_v3|weth,ERC20(0xE0f63A...b2c56C),WETH,false,false,0x6078db831ee1aa95700dacb6e568af6290d7db6234f05c84fb2dd8f458a69109,Swap ×1 via weth
 77,25184780,25184780,1,Swap,uniswap_v2|weth,ERC20(0x698250...311933),ETH|WETH,false,false,0x1e90b7095efd9930b55a6308cd0ccb5e1dae6b07df58d4150b33c3c68f6cb6fc,Swap ×1 via weth
-78,25184856,25184856,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xf1130306793b1973ddcb50cdc1e9518eb7f2077557f28981fae7c9bf44ea0646,Approval + action ×1 via weth
+78,25184856,25184856,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xf1130306793b1973ddcb50cdc1e9518eb7f2077557f28981fae7c9bf44ea0646,Swap (via aggregator) ×1 via weth
 79,25184892,25184892,1,Swap,uniswap_v3|weth,WETH,ERC20(0x2260FA...c2C599),false,false,0xa2fd87a5511fae7bbec03f916403213e0d5a999c6945841dd5945a91d5ef0af0,Swap ×1 via weth
 80,25184970,25184970,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ETH|USDT,false,false,0xe92fe6c070e944a7964a5328111701a6f602a01e24bdc1925df7ef6b3bed6a0f,Swap ×1 via uniswap_v3
 81,25185090,25185090,1,Swap,uniswap_v3,USDC,ERC20(0xbdF43e...C1788B)|ETH,false,false,0x33b5880ebf7e044d8e630e7bc04d39afed0c3d7d4b2dd0b788a13fcf0736d454,Swap ×1 via uniswap_v3
 82,25185288,25185288,1,Swap,uniswap_v3,USDC,ERC20(0x458048...cbAf78)|ETH,false,false,0x63809422e085e7daa902fb6e24ebb3b14d46bdd348cfa43a182263ccceedba5e,Swap ×1 via uniswap_v3
 83,25185323,25185323,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0xf258bbb9943839217024b4d64550f6c52a2b8844da07819f1e61bc2174275fdb,Swap ×1 via weth
 84,25185404,25185404,1,Swap,uniswap_v3,USDC,ERC20(0xbdF43e...C1788B)|ETH,false,false,0xcd2dede42afab77b98f149818e5c89fe914b65e8bcaa6ad1b88cfdb14623d4a7,Swap ×1 via uniswap_v3
-85,25185591,25185591,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xaf83e64ddc2ce9d2acf5a182ffd30fe15d25f8a032013663b9c60720c6818436,Batch transfer ×1 via uniswap_v2
+85,25185591,25185591,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xaf83e64ddc2ce9d2acf5a182ffd30fe15d25f8a032013663b9c60720c6818436,Swap (via aggregator) ×1 via uniswap_v2
 86,25185604,25185604,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0x142708b268b5938501526d03997ae56717a61aa0b0003182eefde9aca565ade5,Swap ×1 via weth
 87,25185713,25185713,1,Swap,uniswap_v3|weth,WETH,ERC20(0x57e114...1e6061)|ETH,false,false,0xdfe8dfc1d1feedf0c3fa977d4c55e4c70970c5539b8a04e896b42605f791dc16,Swap ×1 via weth
 88,25185876,25185876,1,Swap,uniswap_v3|weth,WETH,ERC20(0xD533a9...34cd52)|ETH,false,false,0xb8d53d40cbd545086382c077dde0499f41f44b94b7921b65b0cbae8d831085dd,Swap ×1 via weth
-89,25185958,25185958,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x9331eeb83787111e70c79951fe3c874b8de0482eb1a4f6fc4577c85894268a2d,Batch transfer ×1 via weth
+89,25185958,25185958,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x9331eeb83787111e70c79951fe3c874b8de0482eb1a4f6fc4577c85894268a2d,Swap (via aggregator) ×1 via weth
 90,25186016,25186016,1,Swap,uniswap_v3,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599),false,false,0xde0ffe31e0ad9a3ff5eae9d62e10230d890f578e8ab305df4bf8da6c6e698f44,Swap ×1 via uniswap_v3
 91,25186161,25186161,1,Swap,uniswap_v3,USDC,ERC20(0x458048...cbAf78)|ETH,false,false,0xbb8bb0ae753965452445711495d1f3dc2643a1b142c77fa0a433787737fb1a18,Swap ×1 via uniswap_v3
 92,25186633,25186633,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0x60406b70b7dd9ed6ebe71ab665103aa136be3d011891bc46e702de194b8c1650,Swap ×1 via weth
@@ -104,14 +104,14 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 103,25187707,25187707,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),ETH|WETH,false,false,0xf8970571dffa65805a98d30fc4efd74c4df1f414d8263312d198a32621479cf4,Swap ×1 via weth
 104,25187762,25187762,1,Swap,uniswap_v3,USDT,ERC20(0x2260FA...c2C599)|ETH,false,false,0x5c7ff1bae73e6d414bb4bb14fa13270a1e05555f378ba2c10834bdbf42022da7,Swap ×1 via uniswap_v3
 105,25187899,25187899,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x2260FA...c2C599),false,false,0x47ee945251fcc70cdd2d85566ea17dd5cc28d9ab24c248ce2e7d77a9cba005d7,Swap ×1 via uniswap_v3
-106,25188023,25188023,1,Batch transfer,uniswap_v2,ERC20(0xcbB7C0...ed33Bf),ERC20(0x1f9840...01F984)|ETH,false,false,0x0329a0d0b58622c38731f478927087951148d40c5f05eae832b71fc2ad5141c7,Batch transfer ×1 via uniswap_v2
+106,25188023,25188023,1,Swap (via aggregator),uniswap_v2,ERC20(0xcbB7C0...ed33Bf),ERC20(0x1f9840...01F984)|ETH,false,false,0x0329a0d0b58622c38731f478927087951148d40c5f05eae832b71fc2ad5141c7,Swap (via aggregator) ×1 via uniswap_v2
 107,25188043,25188043,1,Swap,uniswap_v3,ERC20(0xcbB7C0...ed33Bf),ERC20(0x2260FA...c2C599)|ETH,false,false,0x16c27f4d07bef700af437d938260230feec0aaac498770a65934a0378dbd4379,Swap ×1 via uniswap_v3
 108,25188090,25188090,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2)|ETH,false,false,0xb8a5c3373c92962f85e03df70817a637aef06b47e38d4d5d018f8087c1ecf41d,Swap ×1 via weth
-109,25188302,25188302,1,Batch transfer,uniswap_v2,USDT,ERC20(0x2260FA...c2C599)|ETH,false,false,0x148ab004dcad880f17c5d49bd5d56f284f098108f4ffb85aebfebad6d8fec78a,Batch transfer ×1 via uniswap_v2
+109,25188302,25188302,1,Swap (via aggregator),uniswap_v2,USDT,ERC20(0x2260FA...c2C599)|ETH,false,false,0x148ab004dcad880f17c5d49bd5d56f284f098108f4ffb85aebfebad6d8fec78a,Swap (via aggregator) ×1 via uniswap_v2
 110,25188467,25188467,1,Swap,uniswap_v2,ERC20(0xdC035D...07384F),ERC20(0x56072C...Ed9279)|ETH,false,false,0x475a139254c272cee5324769945ab6b50b2026bc521ca341c7bfde85912c7fbc,Swap ×1 via uniswap_v2
 111,25188739,25188739,1,Swap,uniswap_v3,ERC20(0x514910...F986CA),ETH|USDT,false,false,0x3a1a331d39fbf9f9c93d8e84cfc2344c0631153935f763ceeb924f21b5863748,Swap ×1 via uniswap_v3
 112,25188931,25188931,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0x09bb75a8bdccc016c931be27728a46cd694259bc1a48149e57243dc714424e46,Swap ×1 via uniswap_v3
-113,25188968,25188968,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ETH|USDT,false,false,0x3a1504e44f0331da9ea0b0cd43d33dfdc31daa655db996f9f19598bbb5e3dc13,Batch transfer ×1 via uniswap_v2
+113,25188968,25188968,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ETH|USDT,false,false,0x3a1504e44f0331da9ea0b0cd43d33dfdc31daa655db996f9f19598bbb5e3dc13,Swap (via aggregator) ×1 via uniswap_v2
 114,25189392,25189392,1,Swap,uniswap_v3,USDT,ERC20(0x514910...F986CA)|ETH,false,false,0xb0dfa068cb6239f22ff38ca9bd3f170cede8aae09e333bea0b62bf08bd562e89,Swap ×1 via uniswap_v3
 115,25189413,25189413,1,Swap,uniswap_v3|weth,WETH,ERC20(0xE0f63A...b2c56C)|ETH,false,false,0xdebe3dba5e92b9e606ef39f6a9eeae012b98af09df0da894a652fd3b7ccf0ab9,Swap ×1 via weth
 116,25189454,25189454,1,Swap,uniswap_v3|weth,WETH,ERC20(0x698250...311933),false,false,0xa444a4445bd0bb910d66b98c12aabbff7fffdda87282e09a8e3277b62df10a84,Swap ×1 via weth
@@ -124,7 +124,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 123,25189941,25189941,1,Swap,uniswap_v3,USDC,ERC20(0x232CE3...784Ee2)|ETH,false,false,0x6a4ea92c745557e57df8ca1e1e7a177b1ad6742d27ee4f2a44b6d1e5993f4466,Swap ×1 via uniswap_v3
 124,25189999,25189999,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xbb867502ba56e09f429c8088ceded0df34afa67cac2e52aa7be36439b21aad6c,Swap ×1 via weth
 125,25190048,25190048,1,Swap,uniswap_v3|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x925b344554eaa4483bee94eaa03d61873c46ce51b1edf82f3a466961d54ab9b5,Swap ×1 via weth
-126,25190245,25190245,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xc1fdeb9894ecf8fb28465c7a36cfe8c35cfb1586f0d396d93154dfc022356471,Batch transfer ×1 via uniswap_v2
+126,25190245,25190245,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xc1fdeb9894ecf8fb28465c7a36cfe8c35cfb1586f0d396d93154dfc022356471,Swap (via aggregator) ×1 via uniswap_v2
 127,25190420,25190420,1,Swap,uniswap_v3,ERC20(0xbdF43e...C1788B),ETH|USDC,false,false,0xf6a6423d73e06a3c5e3fbc4fdf8b319f825c4f8860d3f01c6e2ee8ddc9a81d8e,Swap ×1 via uniswap_v3
 128,25190520,25190520,1,Swap,uniswap_v3|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0xa4a55e2b394935367b4cc5f3fbf1a56218321851de7f73e61a956c4443608840,Swap ×1 via weth
 129,25190833,25190833,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0xbff0fcdb1cd77310b21bc85e37d8d8036fb6ee06cee47d49061cb078be6cd031,Swap ×1 via weth
@@ -154,27 +154,27 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 153,25193525,25193525,1,Swap,uniswap_v3|weth,WETH,ERC20(0x037A54...85fe41)|ETH,false,false,0x4bfcee6d494fd7e245b936e42f167fd9cc442edc515657b34002a91b8de41f70,Swap ×1 via weth
 154,25193901,25193901,1,Swap,uniswap_v3|weth,ERC20(0x2260FA...c2C599),ETH|WETH,false,false,0xc4e0ed58cdb299a67da803e6cbe3a56fb02f9f14274e265c141abdd8684b7d4e,Swap ×1 via weth
 155,25193932,25193932,1,Swap,uniswap_v3|weth,ERC20(0x1f9840...01F984),ETH|WETH,false,false,0x6d3ac7212855b6c1360c0d7121f366e2923bba3ad23e8c9ec7729b864bcf7fdf,Swap ×1 via weth
-156,25193984,25193984,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0x4d94373f3469c3f24c341c266c13b603d2529fd697e611b505a4c78204d7f6f1,Batch transfer ×1 via weth
+156,25193984,25193984,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0x4d94373f3469c3f24c341c266c13b603d2529fd697e611b505a4c78204d7f6f1,Swap (via aggregator) ×1 via weth
 157,25194063,25194063,1,Swap,uniswap_v3|weth,WETH,ERC20(0x808507...8da827)|ETH,false,false,0xf0ffc87cb0cc5981cfd43da0b689cf19d35fa2a705f48fc67489c5ab0df4f71b,Swap ×1 via weth
-158,25194138,25194138,1,Batch transfer,uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0xbff0b243754ad65252d437759cfcf9ee3d39067b37f587f00a05f557cf3cb39b,Batch transfer ×1 via uniswap_v2
+158,25194138,25194138,1,Swap (via aggregator),uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0xbff0b243754ad65252d437759cfcf9ee3d39067b37f587f00a05f557cf3cb39b,Swap (via aggregator) ×1 via uniswap_v2
 159,25194167,25194167,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0x7459074afbaa46d7a66721daf798b1a2cae6cff4e7c4db312a85508afcd8f8d4,Swap ×1 via weth
 160,25194206,25194206,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2),false,false,0xa9382e8c324c4d04066815232c8c706e440dd812a5c9833e0f92cc594e5360a7,Swap ×1 via weth
 161,25194233,25194233,1,Swap,uniswap_v2,ERC20(0xdC035D...07384F),ERC20(0x56072C...Ed9279)|ETH,false,false,0x5be4f3ad63333a593697aca34b4c2456fac191faa21baa18deec3b4b0a8b7d6a,Swap ×1 via uniswap_v2
-162,25194316,25194316,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0xe8ded18771759a11ea5bf3f1f7e74c357fb117cb7cbd223745baaaed5944cd7b,Batch transfer ×1 via weth
+162,25194316,25194316,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0xe8ded18771759a11ea5bf3f1f7e74c357fb117cb7cbd223745baaaed5944cd7b,Swap (via aggregator) ×1 via weth
 163,25194419,25194419,1,Swap,uniswap_v2|weth,WETH,ERC20(0x0bc529...6Ad93e),false,false,0x0aeedcdfb45e923e63080f21278f2ecf309a03b735627d6f02a67c2ddf5be5dc,Swap ×1 via weth
-164,25194615,25194615,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984),false,false,0xd467a61e456ff56c55df1dfa40adc21d2edf4c9b65b030b571140a7bc840107e,Batch transfer ×1 via weth
+164,25194615,25194615,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984),false,false,0xd467a61e456ff56c55df1dfa40adc21d2edf4c9b65b030b571140a7bc840107e,Swap (via aggregator) ×1 via weth
 165,25194669,25194669,1,Swap,uniswap_v3|weth,WETH,ETH|USDC,false,false,0xf247b6aa3b9bf54f1b09616690da7745d8a3869f482bc61f30e23ae391d57fb0,Swap ×1 via weth
 166,25194694,25194694,1,Swap,uniswap_v3,USDT,ERC20(0x514910...F986CA)|ETH,false,false,0x92c87bae16693083eb55ae317f1cd925db028ad0f4f48af16f0c81efd8f0f866,Swap ×1 via uniswap_v3
 167,25194815,25194815,1,Swap,uniswap_v2|weth,ERC20(0x698250...311933),ETH|WETH,false,false,0x019c2ee28f42753f85e753b10d9e3e1792cb5cd1d409b9ea1a1221210477a543,Swap ×1 via weth
 168,25194926,25194926,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0xf26d95c8520a6e8cde903c6f820fe3ed37af3a8cb26d98bf84d251e18b95505c,Swap ×1 via weth
-169,25195328,25195328,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf),false,false,0xe1a3e5ba479cf911331b3dd30c2a6a8ec925aa6da85a686b258da13836b55682,Batch transfer ×1 via weth
-170,25195367,25195367,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xf3c3e22b117b39828fbe64eb0d06bf6e61b2c918f6ad67de95510ed8b6246ade,Approval + action ×1 via weth
+169,25195328,25195328,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf),false,false,0xe1a3e5ba479cf911331b3dd30c2a6a8ec925aa6da85a686b258da13836b55682,Swap (via aggregator) ×1 via weth
+170,25195367,25195367,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xf3c3e22b117b39828fbe64eb0d06bf6e61b2c918f6ad67de95510ed8b6246ade,Swap (via aggregator) ×1 via weth
 171,25195390,25195398,2,Swap,uniswap_v3|weth,WETH,DAI|ETH|USDC,false,false,0x3ad8a4d9dbd3653d2faafaa75d6752426988731010d5622ad77b9d8b3f8858c5|0x2a7f5b4653b42629c182e387f099d6d7c2e91ee188b59cc8ee3343e5d2a01ed1,Swap ×2 via weth
 172,25195454,25195454,1,Swap,uniswap_v3|weth,WETH,ERC20(0xE0f63A...b2c56C)|ETH,false,false,0x0905d993256916f0dd5312addd0090f4d22e943fbb0baa1026d327a90bbf8aca,Swap ×1 via weth
 173,25195556,25195556,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),WETH,false,false,0xe41d1235e0d7d438d0cc17b936cea30a44980d08906e072c46f0e532ab949154,Swap ×1 via weth
 174,25195618,25195618,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0x8f154eebaf82460eec83f4cab498093ab713d7faf634fda2596c7b10eca6a678,Swap ×1 via weth
 175,25195997,25195997,1,Swap,uniswap_v3,USDC,ERC20(0x514910...F986CA)|ETH,false,false,0x780d102ff95ea7a9c086a76ed53c2e73054f6ff294b1a2b8ba198f7d9715ad88,Swap ×1 via uniswap_v3
-176,25196077,25196077,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0x7fa433258b92d427466fb5a68b9998df93440a76e308401a1d474ecf663e0b0c,Batch transfer ×1 via weth
+176,25196077,25196077,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0x7fa433258b92d427466fb5a68b9998df93440a76e308401a1d474ecf663e0b0c,Swap (via aggregator) ×1 via weth
 177,25196114,25196114,1,Swap,uniswap_v3|weth,ERC20(0x8d0D00...f08B0d),ETH|WETH,false,false,0xc02ab91d969c779659488702420cb72949e57277b50a0da65d7398d7c3d69ad6,Swap ×1 via weth
 178,25196131,25196131,1,Swap,uniswap_v3|weth,WETH,ERC20(0xaea46A...41Ad85)|ETH,false,false,0x37745f8465fb144155525a0d9b662d94419f973f8ab5fbbe1a007e04ac402f12,Swap ×1 via weth
 179,25196211,25196211,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xe0e979a65d34e6c0b61916e526ab1582e2f882cf86cd42620163d58b7aa3dcae,Swap ×1 via weth
@@ -182,14 +182,14 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 181,25196472,25196472,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x687496...782F38)|ETH,false,false,0xbc3e0603202600f8d65dbf5a8c8a44d5000aa298f1a5eab56228b7f4fe90d59c,Swap ×1 via uniswap_v3
 182,25196537,25196537,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x18084f...D93a88)|ETH,false,false,0x7c582ac30653bc99b60cedb773cece93505c0592fda44e11756692e2aa14b393,Swap ×1 via uniswap_v3
 183,25196809,25196809,1,Swap,uniswap_v3,USDC,ERC20(0xbdF43e...C1788B)|ETH,false,false,0xb003613c490dc5a53f0672cc1fd80fc03c7afff60d1e33f363131c1bec2713f8,Swap ×1 via uniswap_v3
-184,25196861,25196861,1,Batch transfer,uniswap_v2|weth,DAI,ETH|WETH,false,false,0x24f036da63c8de75236291972b0bc56d93eb7eb333cca89b0004ebc20c0f72da,Batch transfer ×1 via weth
+184,25196861,25196861,1,Swap (via aggregator),uniswap_v2|weth,DAI,ETH|WETH,false,false,0x24f036da63c8de75236291972b0bc56d93eb7eb333cca89b0004ebc20c0f72da,Swap (via aggregator) ×1 via weth
 185,25197248,25197248,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xa27165d2abdbb8098e451371e811d5457314c59ee2998254cc5bea5ff19d6b75,Swap ×1 via weth
 186,25197542,25197542,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0x4aab1d761fa9b0d82034b0cd89b3c42f5c51091d7b2dc4605893ac93b9631fdc,Swap ×1 via weth
 187,25197718,25197718,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0x1b65ed92e3442e6d885cdf3bb2bbf78ad3726a7ce3a567650b518aedf05ac2c6,Swap ×1 via uniswap_v3
 188,25198003,25198003,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x00fca2e17e6fc486ede368823acab703f3949376383ccf4a4e325944706da7ba,Swap ×1 via weth
 189,25198162,25198172,2,Swap,weth|uniswap_v2|uniswap_v3,ERC20(0x037A54...85fe41)|WETH,ERC20(0x812Ba4...A853Ee)|ETH|WETH,false,false,0xddd0121678109681b33199eda4855e902aa3b51495c2c37d5cb80fa52735379f|0xd65e7edc78508fe0ffb93e8672321cf1c0e06e1345f9b5a743edef488cc58e80,Swap ×2 via weth
 190,25198236,25198236,1,Swap,uniswap_v3,ERC20(0x28d38d...041544),ETH|USDC,false,false,0xccc87ca1191b404c8106509b3f7718cb72ddd9de646635e6e18ad4cecf00cf3d,Swap ×1 via uniswap_v3
-191,25198426,25198426,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x17bfb13e7af2dc775f344465f0551c5b6f4f9c00d6804879cb0f52d896382779,Batch transfer ×1 via weth
+191,25198426,25198426,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x17bfb13e7af2dc775f344465f0551c5b6f4f9c00d6804879cb0f52d896382779,Swap (via aggregator) ×1 via weth
 192,25198452,25198452,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2),false,false,0x4d5559c03ff25658486e7982dba3ff76413a309f21259265e2c6f3ba7aa91e7f,Swap ×1 via weth
 193,25198771,25198771,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0xefdb37197072f43602c53d301ec56c48e3fc389387dee95e8cf051743f60c044,Swap ×1 via uniswap_v3
 194,25198805,25198805,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0xa1a80caa8b3601ae239db4c99284e0d0fdb29343ed4eb08e48e9d04970ca178d,Swap ×1 via weth
@@ -202,7 +202,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 201,25199471,25199471,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0x8a99ec677a65cb4d1298b2c3a726c157465bf1290cdc2d1119320cfc949b595a,Swap ×1 via weth
 202,25199546,25199546,1,Swap,uniswap_v3|weth,DAI,WETH,false,false,0x57e113d822b4ffa1084cdf58427b9b754281e9b6ed561913af1e6c29e0940fd2,Swap ×1 via weth
 203,25199571,25199571,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0x7e77473f518c0fbed7882ae0fa357e61b69ba5bf212e7f91c8ed2fb235dc35af,Swap ×1 via uniswap_v3
-204,25199670,25199670,1,Batch transfer,uniswap_v2|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0xcbc44316537ccd2d2679be0457a6b7c5a511299dbba2223d77563f09a348f9db,Batch transfer ×1 via weth
+204,25199670,25199670,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0xcbc44316537ccd2d2679be0457a6b7c5a511299dbba2223d77563f09a348f9db,Swap (via aggregator) ×1 via weth
 205,25199721,25199721,1,Swap,uniswap_v3,USDC,ERC20(0x4d7078...378d48),false,false,0x8456c4cd85364e0b420a0c11d6634c9ae616e8f3610e680d5ef9788dedf62af3,Swap ×1 via uniswap_v3
 206,25199850,25199850,1,Swap,uniswap_v3,USDC,ERC20(0xbdF43e...C1788B)|ETH,false,false,0x334b83077adf989cb15b4968fecb89a71992e5437f19b39b39c3d9825a842195,Swap ×1 via uniswap_v3
 207,25199878,25199878,1,Swap,uniswap_v3|weth,WETH,ETH|USDT,false,false,0xabb7fb4a738e8deb63a6d1d147d15107303e7a50e0537301b1e95771ffc90a62,Swap ×1 via weth
@@ -211,23 +211,23 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 210,25200742,25200742,1,Swap,uniswap_v3|weth,ERC20(0xDEf1CA...F497aB),ETH|WETH,false,false,0xfd6e73856cbca73c663b3d82497d59b04507cf3fc2f95c78145730389e9b885c,Swap ×1 via weth
 211,25200780,25200780,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xea76ba521abf9f2001c491b2ffc532d76a2ad5f1e10c65a01a3382063c86dc80,Swap ×1 via weth
 212,25200832,25200842,2,Swap,uniswap_v3|weth,ERC20(0x2260FA...c2C599)|WETH,ERC20(0x1f9840...01F984)|ERC20(0x232CE3...784Ee2)|ETH,false,false,0x4cc0d44a5f736de7c94322567edd33586b490c77db13e2824f3a5b709393eee7|0xea6605aa5afea8a64ae3d4ab18ca97d9c6b0feee2eafa5259a31f2b33a07c407,Swap ×2 via uniswap_v3
-213,25200903,25200903,1,Batch transfer,uniswap_v2,ERC20(0xcbB7C0...ed33Bf),ERC20(0x1f9840...01F984),false,false,0xe10b72fabbf0f89b1a9a14df0ebb3aa9594e42f0e94078513e53eab4a8ee179a,Batch transfer ×1 via uniswap_v2
+213,25200903,25200903,1,Swap (via aggregator),uniswap_v2,ERC20(0xcbB7C0...ed33Bf),ERC20(0x1f9840...01F984),false,false,0xe10b72fabbf0f89b1a9a14df0ebb3aa9594e42f0e94078513e53eab4a8ee179a,Swap (via aggregator) ×1 via uniswap_v2
 214,25200939,25200939,1,Swap,uniswap_v3|weth,WETH,ERC20(0xfAbA6f...269BE3)|ETH,false,false,0xf0d90236e96d5d75aea96ae0943ed4c57a705192157300001af0087b302e3784,Swap ×1 via weth
-215,25201111,25201111,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0x097e40b62d91802bfeeed78406ac994613b93f777a42bb267bfc8e67afb99146,Batch transfer ×1 via weth
+215,25201111,25201111,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0x097e40b62d91802bfeeed78406ac994613b93f777a42bb267bfc8e67afb99146,Swap (via aggregator) ×1 via weth
 216,25201148,25201152,2,Swap,uniswap_v3|weth,ERC20(0x4d7078...378d48)|WETH,ETH|USDC,false,false,0x3b0df219bed7a8e77a6f744c0a8e2d3c44827dd228cff97d8bbf24b007f37cd2|0x89f4d6df561cddf5fbee365b02223a2bc778873f4b1c5583bd1d7270ef610d98,Swap ×2 via uniswap_v3
 217,25201309,25201309,1,Swap,uniswap_v3|weth,ERC20(0x1f9840...01F984),ETH|WETH,false,false,0xa42ef53faa8822d82fa9a2726e85925d4bc0964d27f9eab8ba7a98ef04ead4e5,Swap ×1 via weth
 218,25201364,25201364,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0x7f6c44640f5cdf1d923cd82aa168177987d5ae76a0b01f82daabee9f30c0f8fa,Swap ×1 via weth
 219,25201401,25201401,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0x56ebdf425ceec79ea609b13e9eac27e735d1766d7349d31d3d03473201a737ad,Swap ×1 via weth
-220,25201584,25201584,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0xd6fb4dd0c8786c3dd42326501413a247439036427339657efe75eb57f115088c,Batch transfer ×1 via weth
+220,25201584,25201584,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0xd6fb4dd0c8786c3dd42326501413a247439036427339657efe75eb57f115088c,Swap (via aggregator) ×1 via weth
 221,25201605,25201610,2,Swap,uniswap_v3|weth,ERC20(0x037A54...85fe41)|WETH,ETH|ERC20(0x698588...3271cd)|WETH,false,false,0xdcc6ba3563c616d080d61934d2856abeb34d265a315c4c97260456a16daa1a17|0x821da3bcfa4ed054560437f70e75e244b65f7ed90399d9c9690e44916411f0c8,Swap ×2 via weth
 222,25201736,25201744,3,Swap,uniswap_v3|weth|uniswap_v2,ERC20(0x232CE3...784Ee2)|ERC20(0x514910...F986CA)|ERC20(0x698250...311933),ETH|WETH|USDT,false,false,0xda7f6e14cebdf2acf3cbf3d7509989c48ef6af0272c9f6f0c06b97cfd6727e0f|0xfb2fcb81a0752702a9ced19050e47a50adf1c8b88bda830fb9420b71ca4f20cf|0x84190d12f87d0a52aa9d33ddb31f9139c3a0c30bd1f810e38ff52b5c6ec56745,Swap ×3 via weth
 223,25201810,25201810,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0xdcacbbfdbc517f8945790fb7e9862fc9cca74c69d1772d384c65313b989bc5fa,Swap ×1 via weth
 224,25201835,25201835,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0x5d651eb394c294e98bd4a3e2f5c39c4dc113b94e804a8db67d611cf816901267,Swap ×1 via weth
-225,25201931,25201937,2,Approval + action|Swap,uniswap_v2|uniswap_v3|weth,ERC20(0x2260FA...c2C599)|WETH,ERC20(0x687496...782F38)|ETH,false,false,0x453536a94288ed0568da1b85e64fba4eddea9134dcc66feebe46e33a88c92379|0x08a11f1f865e957f62e095f595b77dbb13c46f1beede0f1f7d9aa2c6e8bf9488,Swap ×2 via weth
+225,25201931,25201937,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3|weth,ERC20(0x2260FA...c2C599)|WETH,ERC20(0x687496...782F38)|ETH,false,false,0x453536a94288ed0568da1b85e64fba4eddea9134dcc66feebe46e33a88c92379|0x08a11f1f865e957f62e095f595b77dbb13c46f1beede0f1f7d9aa2c6e8bf9488,Swap (via aggregator) ×2 via weth
 226,25201957,25201957,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0x8d15777b254680be65e0db97dddc640c55488cf975fcecad1e95bbc104e957aa,Swap ×1 via weth
 227,25201975,25201975,1,Swap,uniswap_v3|weth,WETH,USDT,false,false,0x87662be168fe3ec57dc17f0b7600a4a2af5a7621d2b71def0b8bd9fad6abeb40,Swap ×1 via weth
 228,25202013,25202013,1,Swap,uniswap_v2|weth,WETH,ERC20(0x0D8775...2887EF)|ETH,false,false,0xfa08366a2fd5383e83ccae0f47b21062ad728c84a2c6a0e2b3996c28bbc7390e,Swap ×1 via weth
-229,25202139,25202139,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0x1c860a27e06032c6e2832ebc298253f8992dbdb7d21b7260c282787adbf590b9,Approval + action ×1 via weth
+229,25202139,25202139,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0x1c860a27e06032c6e2832ebc298253f8992dbdb7d21b7260c282787adbf590b9,Swap (via aggregator) ×1 via weth
 230,25202169,25202169,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0x9b93874112d85813f1b46c80f07c9b3150d997ff15a259ae66f0566ed1f41903,Swap ×1 via weth
 231,25202258,25202258,1,Swap,uniswap_v3,ERC20(0xbdF43e...C1788B),ETH|USDC,false,false,0xacb46e6e2d9788e58d0ec71427f6a04e4dcf3fb111d8c1937d2e9b75e0e7b5b1,Swap ×1 via uniswap_v3
 232,25202334,25202334,1,Swap,uniswap_v3|weth,ERC20(0x037A54...85fe41),ETH|WETH,false,false,0x018fe35ce457ff6260ea9a705c00fb9d922bff9068e4b873490ef4e2dc749414,Swap ×1 via weth
@@ -238,7 +238,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 237,25202771,25202771,1,Swap,uniswap_v2|weth,WETH,ERC20(0x0D8775...2887EF)|ETH,false,false,0xfd43d146cb91d5409e50006d116a083b929aeea935da3699eb5dcf76321d0098,Swap ×1 via weth
 238,25202879,25202879,1,Swap,uniswap_v3|weth,ERC20(0xE0f63A...b2c56C),ETH|WETH,false,false,0xe035afbeaa798cd05050d2553660649f966264c6bcebc33cc52bc1d46f2b4bea,Swap ×1 via weth
 239,25202932,25202932,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x15c05252fa73e2d11b9e94cd96d289e70f3a6ab5e9a7083d1617a29d2b11a826,Swap ×1 via weth
-240,25203162,25203162,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0xc720e17f9bfb9ce1e48598fa8826b474e370b168276f6a4b355b331830c31164,Approval + action ×1 via weth
+240,25203162,25203162,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0xc720e17f9bfb9ce1e48598fa8826b474e370b168276f6a4b355b331830c31164,Swap (via aggregator) ×1 via weth
 241,25203190,25203190,1,Swap,uniswap_v3|weth,WETH,ERC20(0x57e114...1e6061),false,false,0x6d385c4ac57cbf729e5c3892fb4fee230b18c8d9f0afd2d32ea945ddc9aadede,Swap ×1 via weth
 242,25203737,25203737,1,Swap,uniswap_v2|weth,WETH,ERC20(0xaaeE1A...C21C7a)|ETH,false,false,0xd8d2512b839eec36cd931ed2aeaba12785c9965146f01f0364b950b3a7bd281e,Swap ×1 via weth
 243,25203795,25203795,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),ETH|WETH,false,false,0x74f7ba63f0ad21df1126cc858cc0151d7586d62dd62d198324c698f006ff2e9b,Swap ×1 via weth
@@ -299,11 +299,11 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 298,25212243,25212243,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0x3626a65fe03f03a314bc1dd7504bc00219daa47cba7ebda3378e3c8f847f3450,Swap ×1 via weth
 299,25212506,25212506,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0x781243663bc8fe0ec63b1be99d1dae771e00d96b7e276f2cb4b42f4a15f44d15,Swap ×1 via uniswap_v3
 300,25212770,25212770,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0xf94c1c895385cb08d3b510436a98cf86ee063ef3c3ddee693ea8b04f09356197,Swap ×1 via weth
-301,25213120,25213120,1,Batch transfer,uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0x90500d64cf96feabbe278a28119b4811be56d3545d7e4966aea06f1475d135d5,Batch transfer ×1 via uniswap_v2
+301,25213120,25213120,1,Swap (via aggregator),uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0x90500d64cf96feabbe278a28119b4811be56d3545d7e4966aea06f1475d135d5,Swap (via aggregator) ×1 via uniswap_v2
 302,25213309,25213309,1,Swap,uniswap_v3|weth,WETH,ERC20(0xfAbA6f...269BE3)|ETH,false,false,0x164412bd5cb1f8848bcdc44a8d7f85277723989616740c3a90d5b5653707d2b0,Swap ×1 via weth
 303,25213352,25213352,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x164a65f46bac7a7bef3326ebdc9c164668de34b3de8e9da3d1a7267ade4b31b4,Swap ×1 via weth
 304,25213727,25213727,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xc0e23891a6df39359f65f2081442b31c87c5141bd7ebf33f53536c385039febc,Swap ×1 via weth
-305,25213882,25213882,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0x85b46ac2b21d5f1e800e2fc7a3ee763640331bdea122c3e76ad9af1a4b29cfae,Batch transfer ×1 via uniswap_v2
+305,25213882,25213882,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0x85b46ac2b21d5f1e800e2fc7a3ee763640331bdea122c3e76ad9af1a4b29cfae,Swap (via aggregator) ×1 via uniswap_v2
 306,25213905,25213905,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2)|ETH,false,false,0x40c8cbe922cb25d4131211d3397de5882ffa0d10a5d1a4854d6fca20824e34df,Swap ×1 via weth
 307,25213960,25213960,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0xc4406d5fc694380a1ac82e0bf6d05afc93fe9c13c8a2f3c96e3f20292230e4d7,Swap ×1 via uniswap_v3
 308,25214393,25214393,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0xffa6c1743f59a1d4909b38bd44a0cbd25f900ee9e2966362dafbf8225c0238de,Swap ×1 via weth
@@ -327,7 +327,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 326,25216927,25216927,1,Swap,uniswap_v3|weth,USDC,WETH,false,false,0xbff9104a62d22cafb9407ebd92a953ed3404eb2ef4ed2dc7887088e067b683fd,Swap ×1 via weth
 327,25217031,25217031,1,Swap,uniswap_v2|weth,ERC20(0x698250...311933),WETH,false,false,0x6e61a5558d835da4d7e141213b88f892e18f15fd0c3988770607623efa04e6d2,Swap ×1 via weth
 328,25217170,25217170,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0x318ff8333f21fc53930547f343d62d39ffc0859807c7e5143228e4f4c6a7c5a1,Swap ×1 via weth
-329,25217306,25217306,1,Batch transfer,uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x43a0244117a7239d48adab91ba6660612b776d0d872e1597ab94651f27e2cdc2,Batch transfer ×1 via uniswap_v2
+329,25217306,25217306,1,Swap (via aggregator),uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x43a0244117a7239d48adab91ba6660612b776d0d872e1597ab94651f27e2cdc2,Swap (via aggregator) ×1 via uniswap_v2
 330,25217504,25217504,1,Swap,uniswap_v3|weth,ERC20(0x57e114...1e6061),ETH|WETH,false,false,0x4998d29d8f99c0192d84d48097aebe1166314e95c7654c7ae1021af3f7cd9ce4,Swap ×1 via weth
 331,25217641,25217641,1,Swap,uniswap_v2|weth,ERC20(0x698250...311933),ETH|WETH,false,false,0xcbf22f553aa0d342e1db9a15a7382c04790209065c494ccf85285a672bc8ce04,Swap ×1 via weth
 332,25217701,25217701,1,Swap,uniswap_v3,USDC,ERC20(0x4d7078...378d48)|ETH,false,false,0x6c69979833f3a240a5071781ba268f0db38c308ef9036afd657567376c775fcf,Swap ×1 via uniswap_v3
@@ -350,7 +350,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 349,25219605,25219605,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0x57efd672c320bda8e4f063cf526d9483bbd90c6517966a21bb39ef5e3a47b5aa,Swap ×1 via weth
 350,25220152,25220152,1,Swap,uniswap_v3|weth,ERC20(0x56072C...Ed9279),ETH|WETH,false,false,0x6409a163ca93f5bb4d81fb90ff2307ca7c1d3757cfee157b60c2350ece856cf5,Swap ×1 via weth
 351,25220463,25220463,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2)|ETH,false,false,0x2bcf0caa3eea876692db6bf7e461006734449589bbfd406671926f3c129c680d,Swap ×1 via weth
-352,25220488,25220488,1,Batch transfer,uniswap_v2|weth,ERC20(0x56072C...Ed9279),WETH,false,false,0xfae83d55bebac43ac2127624dfcee87c2b526d2ffe76ff1996555c5962f87b25,Batch transfer ×1 via weth
+352,25220488,25220488,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x56072C...Ed9279),WETH,false,false,0xfae83d55bebac43ac2127624dfcee87c2b526d2ffe76ff1996555c5962f87b25,Swap (via aggregator) ×1 via weth
 353,25220568,25220568,1,Swap,uniswap_v3|weth,ERC20(0x56072C...Ed9279),ETH|WETH,false,false,0x8037e43aa7c2fefbcc63dacdd1fdb9d7d93860ffb8cf9be9c6d0c335e15e788d,Swap ×1 via weth
 354,25220630,25220630,1,Swap,uniswap_v3|weth,ERC20(0x56072C...Ed9279),ETH|WETH,false,false,0x5dec3a1d3f7a630b8a6ecd50323e0a778c72852b7f10c56a7013de0911398913,Swap ×1 via weth
 355,25220713,25220713,1,Swap,uniswap_v3,USDT,ERC20(0x7Fc665...2DDaE9),false,false,0xd8ee0d489c3d27b339bfd1e19893dc9a3cc7f1b5f11c9bf5ab95dd2ad014b303,Swap ×1 via uniswap_v3
@@ -368,12 +368,12 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 367,25222094,25222094,1,Swap,uniswap_v3|weth,WETH,ERC20(0xfAbA6f...269BE3)|ETH,false,false,0xfc033e682004a743874aa10fe2da8ad654af24e57fde1922126aaafc91dbbf03,Swap ×1 via weth
 368,25222160,25222160,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xf89cc62f62e4b82674b42a0ad324f7f0201755408f5f368f90438f238003e30d,Swap ×1 via weth
 369,25222197,25222207,2,Swap,weth|uniswap_v2|uniswap_v3,ERC20(0xE0f63A...b2c56C)|WETH,ETH|USDC|WETH,false,false,0xd6088150c9ad46def83af1caf833cb4901bc2746e108eec9c58a8146d394a54b|0xefabd5f5b2f41dfa41e27e4a76319a7c67805d9cea99ca1fb11675d4f1248b8c,Swap ×2 via weth
-370,25222389,25222389,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x6993fe2e8ae53255951282cd52b5e4aec730ae4f86ca86100df25633f9646c81,Batch transfer ×1 via weth
+370,25222389,25222389,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x6993fe2e8ae53255951282cd52b5e4aec730ae4f86ca86100df25633f9646c81,Swap (via aggregator) ×1 via weth
 371,25222428,25222428,1,Swap,uniswap_v3,USDT,ERC20(0x514910...F986CA),false,false,0xffe3f89986bcd6aa57969a676a51db36146cc6f989c111058b385966e8906bd0,Swap ×1 via uniswap_v3
-372,25222447,25222448,2,Batch transfer|Swap,uniswap_v2|uniswap_v3|weth,ERC20(0x2260FA...c2C599)|WETH,ERC20(0x7Fc665...2DDaE9)|ETH|USDT,false,false,0x0b5edcf5d8be8d0ba9c902c45a1a965d6c83783ffde883ad8008aa70978f4135|0xce4afb5d30f2359a9f42bd7851a1f22aa303333b0eb917e48d6a9ec815baf453,Swap ×2 via weth
+372,25222447,25222448,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3|weth,ERC20(0x2260FA...c2C599)|WETH,ERC20(0x7Fc665...2DDaE9)|ETH|USDT,false,false,0x0b5edcf5d8be8d0ba9c902c45a1a965d6c83783ffde883ad8008aa70978f4135|0xce4afb5d30f2359a9f42bd7851a1f22aa303333b0eb917e48d6a9ec815baf453,Swap (via aggregator) ×2 via weth
 373,25222488,25222488,1,Swap,uniswap_v2|weth,ERC20(0x6B3595...C90fE2),ETH|WETH,false,false,0xe6428476a409421888f6470834d84d00b293c2c8426cf8ab3cba454f222a3001,Swap ×1 via weth
 374,25222548,25222548,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0x15a4d96adafe14c76a6a707bac398118397eda7d592ade999e94368c48feb7b5,Swap ×1 via weth
-375,25222594,25222606,2,Approval + action|Swap,weth|uniswap_v2|uniswap_v3,WETH,ERC20(0x687496...782F38)|ETH|USDC,false,false,0x3bb525d1a595638da4c359825edd608d6e3cc0fa67b99bde101b78bdded1c9c6|0x01b41164d62840572dc423b014aa6389c99f574930026cf78d99142e968b533b,Swap ×2 via weth
+375,25222594,25222606,2,Swap|Swap (via aggregator),weth|uniswap_v2|uniswap_v3,WETH,ERC20(0x687496...782F38)|ETH|USDC,false,false,0x3bb525d1a595638da4c359825edd608d6e3cc0fa67b99bde101b78bdded1c9c6|0x01b41164d62840572dc423b014aa6389c99f574930026cf78d99142e968b533b,Swap (via aggregator) ×2 via weth
 376,25222737,25222737,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x3d15b9d1088dc81fb144b72c4a6b2f18892aa5ee70b94aea9f2b69ccfb74873c,Swap ×1 via weth
 377,25222804,25222804,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0xf9764f3d79f3a31ac06cac1f3fd6594e588a9a8d0b666afed4bc21e5f514f95a,Swap ×1 via weth
 378,25222852,25222852,1,Swap,uniswap_v3,ERC20(0xbdF43e...C1788B),ETH|USDC,false,false,0x4aafb67d132c37710589f40583e56f5ab2f0f285df78fdff0c3f8fb7114f55a6,Swap ×1 via uniswap_v3
@@ -393,9 +393,9 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 392,25223908,25223908,1,Swap,uniswap_v3,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0x269f4c7f31ca5cb1bb1ccb4a1af1e7c8c739b06b21260baac82b4976ca2e8a23,Swap ×1 via uniswap_v3
 393,25223956,25223956,1,Swap,uniswap_v2|weth,WETH,ERC20(0x458048...cbAf78)|ETH,false,false,0xf61bbe66c060b22643db3f351193480aee6bddfc103e9ef6f9240a69a1e27157,Swap ×1 via weth
 394,25224447,25224447,1,Swap,uniswap_v3|weth,WETH,ERC20(0x0F5D2f...8cC942)|ETH,false,false,0x71e664bcfdf0065820510c555d9692ec647f0c2f1a9a22ec4a6e69b504842eb9,Swap ×1 via weth
-395,25224605,25224605,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xa6b518145286814ac4296bc4597406a9a82c196f703ac3c6e1daa67a244ce73a,Approval + action ×1 via weth
+395,25224605,25224605,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xa6b518145286814ac4296bc4597406a9a82c196f703ac3c6e1daa67a244ce73a,Swap (via aggregator) ×1 via weth
 396,25224672,25224672,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0x3a173b031e4e494ffedc35f9be35cc6311fe0cbeb48cd35e9726e4b1ea1b4330,Swap ×1 via weth
-397,25224720,25224720,1,Batch transfer,uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x2fc4721e7260ef12b44b9e6f75d58a342211ab651c6b0eb45b96d31330bfdfef,Batch transfer ×1 via uniswap_v2
+397,25224720,25224720,1,Swap (via aggregator),uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x2fc4721e7260ef12b44b9e6f75d58a342211ab651c6b0eb45b96d31330bfdfef,Swap (via aggregator) ×1 via uniswap_v2
 398,25224750,25224750,1,Swap,uniswap_v3,ERC20(0x73E0C0...A4Db98),ERC20(0x2260FA...c2C599),false,false,0x22b26586913d1a7cde57b4fe4c5168c5fb07d51036930ccdcd3a596232423225,Swap ×1 via uniswap_v3
 399,25224813,25224813,1,Swap,uniswap_v3|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0xd45b4d85e0d1a62950a5d398c6a914a7311a11dd10d3c46436a2f358176d9a10,Swap ×1 via weth
 400,25224883,25224883,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0x8c2da9b85a41c3ba9ceb3a784e282f530d0cc5efab53bdd1d33a5b80d2df3dd1,Swap ×1 via weth
@@ -416,14 +416,14 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 415,25226454,25226454,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x07dce220afd393d58fb7630a4b29679ac9ce2b73ad20339f94e1abaeeb619ff8,Swap ×1 via weth
 416,25226547,25226547,1,Swap,uniswap_v3|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x6b6c1cd756e078e064f43eb6742351055e7bdc89868ab08387d1a519cc7f063c,Swap ×1 via weth
 417,25226572,25226572,1,Swap,uniswap_v3,USDC,ERC20(0x232CE3...784Ee2),false,false,0x309f98686baf3f8cf2b9eafdff892311990a65d87d9f1c6c77cb36ded0d586ca,Swap ×1 via uniswap_v3
-418,25226591,25226603,2,Batch transfer|Swap,uniswap_v2|uniswap_v3|weth,DAI|USDC,ERC20(0x232CE3...784Ee2)|ETH|WETH,false,false,0x054ebcaaac76dfa854a79baad5e26dca353b6c11c6efb7f14823393ce27ce985|0xb45afe89922c52d336acb6494c4abd227f42a6df18892d226e9a62a236597d29,Swap ×2 via weth
+418,25226591,25226603,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3|weth,DAI|USDC,ERC20(0x232CE3...784Ee2)|ETH|WETH,false,false,0x054ebcaaac76dfa854a79baad5e26dca353b6c11c6efb7f14823393ce27ce985|0xb45afe89922c52d336acb6494c4abd227f42a6df18892d226e9a62a236597d29,Swap (via aggregator) ×2 via weth
 419,25226679,25226679,1,Swap,uniswap_v3,ERC20(0x514910...F986CA),ETH|USDC,false,false,0x1c557b6fb261aabe51be1bac4420db41b91ca7557622f0cb9da46b567747076f,Swap ×1 via uniswap_v3
 420,25226709,25226709,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0x2c2125e22ed7412d7e2b97206224bedab9df2a810a7489486f8f9f573692bd55,Swap ×1 via weth
 421,25226806,25226806,1,Swap,uniswap_v3|weth,ERC20(0xE0f63A...b2c56C),ETH|WETH,false,false,0x85d31e888037739b997846acc41efde604e7649fa345d9acfb55f7c3b66c06f1,Swap ×1 via weth
 422,25226868,25226868,1,Swap,uniswap_v3,ERC20(0x7Fc665...2DDaE9),USDC,false,false,0x66bdd29cff05cd422fd56cece02d029abb876d5e562c8d6bdb55cd9f40b06a80,Swap ×1 via uniswap_v3
 423,25226885,25226885,1,Swap,uniswap_v2|weth,ERC20(0xE0f63A...b2c56C),ETH|WETH,false,false,0x230444f440c6c84ffa5379da6213a2155c425288743693be7933afe1ae86ebdb,Swap ×1 via weth
 424,25226898,25226898,1,Swap,uniswap_v3|weth,ERC20(0x232CE3...784Ee2),ETH|WETH,false,false,0xe7c7e1a467a9b67a74b044e8cbf37280e774b3d18f883b998d5be153d40cf9d0,Swap ×1 via weth
-425,25227031,25227031,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xe1c640476d2bc69d85f60c80e60af0a1f8a805c7f55ac4ca1f34e9bf8eb9750d,Batch transfer ×1 via weth
+425,25227031,25227031,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xe1c640476d2bc69d85f60c80e60af0a1f8a805c7f55ac4ca1f34e9bf8eb9750d,Swap (via aggregator) ×1 via weth
 426,25227170,25227170,1,Swap,uniswap_v3|weth,WETH,ERC20(0xfAbA6f...269BE3),false,false,0x2010add2ec8b50537c5ab5c06a13f41f41f1f3002d1ea53422fabf4c774c63d3,Swap ×1 via weth
 427,25227203,25227203,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x1b00bc9b20ec0fe04d524c9bd236e91e46e8726c950fa69b3ae71481508f2a2b,Swap ×1 via weth
 428,25227445,25227445,1,Swap,uniswap_v3|weth,WETH,ERC20(0xfAbA6f...269BE3)|ETH,false,false,0xc3a4f5224453939937f7711134f84b5fdee9e9187a3c3be4934ddbb819a84a95,Swap ×1 via weth
@@ -432,24 +432,24 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 431,25227537,25227537,1,Swap,uniswap_v3,ERC20(0x7Fc665...2DDaE9),ETH|USDT,false,false,0x20119928892c940d5df8745c4358a8b8152d3211280f5f609521fb8d506b97a3,Swap ×1 via uniswap_v3
 432,25227667,25227667,1,Swap,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984),false,false,0x4e59421c3c48aba9e7649a99e9763f2a7ad1dbe63b18f6cbd97efb14c8704de5,Swap ×1 via weth
 433,25227753,25227753,1,Swap,uniswap_v3|weth,WETH,ERC20(0xfAbA6f...269BE3)|ETH,false,false,0xc794631ed694d91b5744549cc5983267f273be8615a646c34eceb94fa6b284a7,Swap ×1 via weth
-434,25227833,25227833,1,Batch transfer,uniswap_v2|weth,ERC20(0xDEf1CA...F497aB),ETH|WETH,false,false,0x77a6fd912716cfe9dc6edda7afee36afc1b39551834e8243df2a2c75f2f79c77,Batch transfer ×1 via weth
+434,25227833,25227833,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0xDEf1CA...F497aB),ETH|WETH,false,false,0x77a6fd912716cfe9dc6edda7afee36afc1b39551834e8243df2a2c75f2f79c77,Swap (via aggregator) ×1 via weth
 435,25228068,25228068,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x165dc6a75ae136a061023f7f9a7de45dd23f2928bdada4f8725e88c63961e1ff,Swap ×1 via weth
 436,25228149,25228149,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0x21764f82b5eebe19d6cc3bf8d3c7b75c64be97cbe1ad5efa8766c87d566daf52,Swap ×1 via weth
 437,25228203,25228203,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x3cf79be8c2cabc987966f860975ef67618ae1c8a41030059b6911e1aa312cd42,Swap ×1 via weth
 438,25228643,25228643,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),WETH,false,false,0x0bc55cb465767e4891a1c4ad397f008506805b7fa873a7c39a8db0390c4ebc1e,Swap ×1 via weth
-439,25228673,25228673,1,Batch transfer,uniswap_v2|weth,DAI,ETH|WETH,false,false,0xc72662c1c22c59bfa495db44ed4bd1b6918f3b0d58a40b05681d0b2434747c45,Batch transfer ×1 via weth
+439,25228673,25228673,1,Swap (via aggregator),uniswap_v2|weth,DAI,ETH|WETH,false,false,0xc72662c1c22c59bfa495db44ed4bd1b6918f3b0d58a40b05681d0b2434747c45,Swap (via aggregator) ×1 via weth
 440,25228724,25228724,1,Swap,uniswap_v3,USDT,ERC20(0x514910...F986CA)|ETH,false,false,0xcd8a9e79cd4c6cdc904487c8d2eaa01056928727b291d2c9c43a30cb94541620,Swap ×1 via uniswap_v3
 441,25228907,25228907,1,Swap,uniswap_v3|weth,USDC,WETH,false,false,0x390e468288cae7583e060cedf46f048c1a103380abf6f11e261ebc8f0fab493c,Swap ×1 via weth
 442,25229021,25229021,1,Swap,uniswap_v3,ERC20(0xbdF43e...C1788B),ETH|USDC,false,false,0xbea23a2e19c339e712179eb1a8ffe1309f8af41da2217b0d12cfe13e5a564d3d,Swap ×1 via uniswap_v3
 443,25229064,25229064,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0x6bf31fc8774a7a1df149214f21270ac11e1ca1d23cf351dcf8f36ab141955f00,Swap ×1 via uniswap_v3
 444,25229113,25229113,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2)|ETH,false,false,0x3d707bd8f2a1b17053e6cf8dd80398d90cd88148c89239b8a8615f318b6549c6,Swap ×1 via weth
 445,25229274,25229274,1,Swap,uniswap_v3|weth,USDC,WETH,false,false,0xcec4c7f155e0506f56960be3aeebf2a8ad31699893484ef1c86b5ee3c4b6ac11,Swap ×1 via weth
-446,25229328,25229328,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0xDEf1CA...F497aB),false,false,0x72914c1b1f8724c4a7d2e7b1832816ef18b25b9a27f8102eb400c0dc450b6c2f,Approval + action ×1 via weth
+446,25229328,25229328,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0xDEf1CA...F497aB),false,false,0x72914c1b1f8724c4a7d2e7b1832816ef18b25b9a27f8102eb400c0dc450b6c2f,Swap (via aggregator) ×1 via weth
 447,25229538,25229538,1,Swap,uniswap_v3|weth,WETH,ETH|USDC,false,false,0xb65516c59491819a2f98f36e296ad3fd8b0c9ff51731e3e64f6f0b5d47444b90,Swap ×1 via weth
 448,25229569,25229569,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2),false,false,0x44983c6a9d6f00620273f92ce2d86c1f26081ad70ab3b897c21bd00c07689242,Swap ×1 via weth
 449,25229639,25229639,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x39c5ba424d68133ad9fcade778b7d039c90ede8240e44bcbc59a903512845301,Swap ×1 via weth
 450,25229710,25229710,1,Swap,uniswap_v3,USDC,ERC20(0xcbB7C0...ed33Bf),false,false,0x1d06b5fe22b44b5c589dcd83c420355e9fc28c4ca32237d4f783f85ede02e8bc,Swap ×1 via uniswap_v3
-451,25229847,25229847,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf),false,false,0x3e69636fe1b682d45629bbe7814b6c3f16fd8e8789889fcc9255d22e1c2e8ad2,Batch transfer ×1 via weth
+451,25229847,25229847,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf),false,false,0x3e69636fe1b682d45629bbe7814b6c3f16fd8e8789889fcc9255d22e1c2e8ad2,Swap (via aggregator) ×1 via weth
 452,25229992,25229992,1,Swap,uniswap_v3,ERC20(0x514910...F986CA),ETH|USDC,false,false,0xfcd04e569d9bf7b7650e1dbb3b6703869460d25f93cb1704fc9dccff9da72980,Swap ×1 via uniswap_v3
 453,25230109,25230109,1,Swap,uniswap_v3,ERC20(0x18084f...D93a88),ERC20(0x2260FA...c2C599),false,false,0xd6c42a71b6e517d4d1236e5f0692dcc3c276cd4e3b0e1dc47013a245b36ffab7,Swap ×1 via uniswap_v3
 454,25230203,25230203,1,Swap,uniswap_v2|weth,ERC20(0x458048...cbAf78),ETH|WETH,false,false,0x1ffb86a48c87a2d30f9e43229de1522a41ea884d16cfdf2c0a6889e2af3371ea,Swap ×1 via weth
@@ -461,20 +461,20 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 460,25230554,25230554,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0xd6aca54e0439ee9bc2e7e68660201d35db71de568b89e309bebe3bba0a594ba7,Swap ×1 via weth
 461,25230777,25230777,1,Swap,uniswap_v3|weth,ERC20(0x232CE3...784Ee2),ETH|WETH,false,false,0x9b95bbc661d16c26511dadc0609fc5188eb27ee20d268af7a37c0eb439deff65,Swap ×1 via weth
 462,25230798,25230798,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0xe3fdb62bd479d487c074ceb5ac0c900d86b32ff3914ced782cea9ea3c059ff38,Swap ×1 via uniswap_v3
-463,25230824,25230824,1,Batch transfer,uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x73d96d5742bf796bb0a6acc9ae0fda35b6f9dcec2305e553074963018b193e5e,Batch transfer ×1 via uniswap_v2
+463,25230824,25230824,1,Swap (via aggregator),uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x73d96d5742bf796bb0a6acc9ae0fda35b6f9dcec2305e553074963018b193e5e,Swap (via aggregator) ×1 via uniswap_v2
 464,25230861,25230861,1,Swap,uniswap_v3|weth,ERC20(0x232CE3...784Ee2),ETH|WETH,false,false,0xa368ce197f94229bc5fbe878e62a919445569efd9ceb5aec23e0527e1b22abbb,Swap ×1 via weth
 465,25230894,25230894,1,Swap,uniswap_v3|weth,ERC20(0xDEf1CA...F497aB),ETH|WETH,false,false,0xc9771f61abd3d4e64745e17649dddd950c6e5479355c872d208352da6333853f,Swap ×1 via weth
 466,25230940,25230940,1,Swap,uniswap_v3|weth,ERC20(0x698250...311933),ETH|WETH,false,false,0xf9b446f010595fe6da6eb3e47cf85a42a28c82bcd31f12122f5d057394b17131,Swap ×1 via weth
 467,25230974,25230974,1,Swap,uniswap_v3|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x4c4f35c6327f46dd02c029ece25409e06f28bd2b239a74b14846d515e6ac72f8,Swap ×1 via weth
 468,25231030,25231030,1,Swap,uniswap_v2|weth,WETH,ERC20(0xE0f63A...b2c56C)|ETH,false,false,0x84b3b848061c063ef1789deb9df1361e6e51759a49bd3f5cf95437bd66e9931b,Swap ×1 via weth
 469,25231051,25231051,1,Swap,uniswap_v3,ERC20(0x18084f...D93a88),ERC20(0x2260FA...c2C599)|ETH,false,false,0x4cfb2f63fc6ffb258d6168dd8563f6422feca2cff1413ecbbae4b80a1cfe08d9,Swap ×1 via uniswap_v3
-470,25231089,25231089,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x6db6daff68c024611f3bb8cfb64ff498d47b54bb5f745e9008d435ad95c84ab4,Batch transfer ×1 via weth
+470,25231089,25231089,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x6db6daff68c024611f3bb8cfb64ff498d47b54bb5f745e9008d435ad95c84ab4,Swap (via aggregator) ×1 via weth
 471,25231129,25231133,2,Swap,uniswap_v3|weth,USDC|USDT,ERC20(0x232CE3...784Ee2)|ETH|WETH,false,false,0xc49de0f759272207b1d8b271a9264e9c432f79333a986229d840cb092a223ac5|0xb8752f4bf2e15f291b217f6a3d57cb935fe4874aa773486642ee9cb14b20f304,Swap ×2 via uniswap_v3
-472,25231168,25231168,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),DAI,false,false,0x2b7be3f28b4fc0e637a1bc8158bbaed426c6368877b7e0547777f0b2e8e929a9,Batch transfer ×1 via uniswap_v2
+472,25231168,25231168,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),DAI,false,false,0x2b7be3f28b4fc0e637a1bc8158bbaed426c6368877b7e0547777f0b2e8e929a9,Swap (via aggregator) ×1 via uniswap_v2
 473,25231326,25231326,1,Swap,uniswap_v3|weth,ERC20(0x57e114...1e6061),WETH,false,false,0x3a3bb84ce7696e505bd00262852f2b1c2339616ad96a923fc0aad4c1a82eeed8,Swap ×1 via weth
 474,25231386,25231386,1,Swap,uniswap_v3,ERC20(0x7Fc665...2DDaE9),USDC,false,false,0x2e1c7d3deb0a3c009aa82906b8b5f7a9281d6b35b4f2d2c8301bc483c5cf2e63,Swap ×1 via uniswap_v3
 475,25231459,25231461,2,Swap,uniswap_v3|weth,DAI|USDT,ETH|WETH,false,false,0x5a8393c2d684d44b6b658a17f41935011e6c89a5d8a723fcc5218279187c3b69|0x541007e569fc90a31ac546943b97c7469df36b98d25a231d9220266b77741757,Swap ×2 via weth
-476,25231474,25231474,1,Batch transfer,uniswap_v2|weth,DAI,ETH|WETH,false,false,0xe0d897b3800031d96bb108be3d3d8cf00e8799d740aa99c82b3e115d3bdb9677,Batch transfer ×1 via weth
+476,25231474,25231474,1,Swap (via aggregator),uniswap_v2|weth,DAI,ETH|WETH,false,false,0xe0d897b3800031d96bb108be3d3d8cf00e8799d740aa99c82b3e115d3bdb9677,Swap (via aggregator) ×1 via weth
 477,25231506,25231506,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xbcb393ecf1d6e22bd529e436315aecc478004c978d7f5c128f467cfcbae4ccc9,Swap ×1 via uniswap_v3
 478,25231586,25231586,1,Swap,uniswap_v3|weth,ERC20(0x232CE3...784Ee2),WETH,false,false,0xf40affd276a53625edec541dc6f863065adfbbb2d0a589508660a036d8fe660f,Swap ×1 via weth
 479,25231608,25231620,2,Swap,uniswap_v3|weth,DAI|WETH,ERC20(0x7Fc665...2DDaE9)|WETH,false,false,0x9128cbb7639eaa33f76c9c44156f72f101f1d2e24f9e8d1665827c56d9eebb0e|0xbbbd64ca926fbaa2332cdcc45440a5847908b2011f583171fbd62551c1e39e5d,Swap ×2 via weth
@@ -487,7 +487,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 486,25232204,25232204,1,Swap,uniswap_v3,ERC20(0x18084f...D93a88),ERC20(0x2260FA...c2C599)|ETH,false,false,0x46dab211f63b9e238be141c2056cd7eddd413cee7cc14b512dda869141a29a90,Swap ×1 via uniswap_v3
 487,25232236,25232236,1,Swap,uniswap_v3|weth,ERC20(0x1f9840...01F984),ETH|WETH,false,false,0x83c3604465c97f810a5400054225afef240430e76d8645c1aae90471836a5e24,Swap ×1 via weth
 488,25232256,25232256,1,Swap,uniswap_v3,ERC20(0xdA5e19...7CBeF6),ETH|USDT,false,false,0x71ddf0ed57ecee5d1de15e9f300e14d2e37827ee133c16c201b564208fc85787,Swap ×1 via uniswap_v3
-489,25232337,25232337,1,Batch transfer,uniswap_v2|weth,ERC20(0xcbB7C0...ed33Bf),ETH|WETH,false,false,0xf923039b8cf8ad02ab6b0ebcba8b5314520097a605ca570d75975ee7b9cfcb88,Batch transfer ×1 via weth
+489,25232337,25232337,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0xcbB7C0...ed33Bf),ETH|WETH,false,false,0xf923039b8cf8ad02ab6b0ebcba8b5314520097a605ca570d75975ee7b9cfcb88,Swap (via aggregator) ×1 via weth
 490,25232377,25232377,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0xdaf819578729616b1ba99c8893df7442ec73a81fa8a1a7dab4d45cdbde09fb35,Swap ×1 via uniswap_v3
 491,25232415,25232415,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0x62bacc4dcc52b08e40794f22f536edaef132759d71e330eaf932ee90e7fb6fac,Swap ×1 via weth
 492,25232444,25232448,2,Swap,uniswap_v3|weth,ERC20(0x458048...cbAf78)|WETH,ETH|ERC20(0x687496...782F38)|USDT,false,false,0x218a82ed16a78b4547ae8590cfa26d467fe3e7b04e3723f59c1bcc4bd3ad4903|0x407b42950931c6ce7c01f352c17b0c29b59ddf06589d54839646bd2604a2e75f,Swap ×2 via uniswap_v3
@@ -500,9 +500,9 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 499,25232844,25232844,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0x432225bea174ec09618b1253085cbdf5864b56e810df25ab8367f5736f79b386,Swap ×1 via weth
 500,25232859,25232859,1,Swap,uniswap_v2|weth,ERC20(0x698250...311933),ETH|WETH,false,false,0xf0f6a7ff3eda8a026d07b7436c1f4553199fc01704254182ba72e466579905c1,Swap ×1 via weth
 501,25232897,25232897,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xcf893cebe062ce5debd5b8b670b144bdfed79d6abab3d377627434cd69fe9819,Swap ×1 via weth
-502,25232931,25232942,2,Batch transfer|Swap,weth|uniswap_v2|uniswap_v3,DAI|ERC20(0xD533a9...34cd52),ETH|WETH,false,false,0x15a718c3606370bc2c32f1ab33d0b8a0cc944b8a885c6f25f690eac2e9ddf09a|0xb73493b59bd7960b0aa7c3e7804242f3abd055c3d78ccdf6d6c54afc60cbba83,Swap ×2 via weth
+502,25232931,25232942,2,Swap|Swap (via aggregator),weth|uniswap_v2|uniswap_v3,DAI|ERC20(0xD533a9...34cd52),ETH|WETH,false,false,0x15a718c3606370bc2c32f1ab33d0b8a0cc944b8a885c6f25f690eac2e9ddf09a|0xb73493b59bd7960b0aa7c3e7804242f3abd055c3d78ccdf6d6c54afc60cbba83,Swap (via aggregator) ×2 via weth
 503,25232971,25232971,1,Swap,uniswap_v3|weth,WETH,ERC20(0xDEf1CA...F497aB)|ETH,false,false,0xd5368e13756418dfb24d05a608fc08eb86260d5d1121d5af0f09b5ab3611736d,Swap ×1 via weth
-504,25233007,25233017,2,Batch transfer|Swap,uniswap_v2|uniswap_v3|weth,ERC20(0x1f9840...01F984)|ERC20(0x514910...F986CA),ETH|ERC20(0x2260FA...c2C599)|WETH,false,false,0xafdf6e4508fb1ed3d78ee589ff8c7a76cc46e7b0af2c1a57b7abc24ac7da4f85|0xe04fddb626c8a200855cf199a6a122ca0ae0798b649ce23ddff989bf34a31638,Swap ×2 via weth
+504,25233007,25233017,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3|weth,ERC20(0x1f9840...01F984)|ERC20(0x514910...F986CA),ETH|ERC20(0x2260FA...c2C599)|WETH,false,false,0xafdf6e4508fb1ed3d78ee589ff8c7a76cc46e7b0af2c1a57b7abc24ac7da4f85|0xe04fddb626c8a200855cf199a6a122ca0ae0798b649ce23ddff989bf34a31638,Swap (via aggregator) ×2 via weth
 505,25233030,25233030,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ETH|USDT,false,false,0x2101314e191dbabe2abe36c5e4be303aadcecb9d32588cb7ca7633749ebdf9b3,Swap ×1 via uniswap_v3
 506,25233063,25233063,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x687496...782F38)|ETH,false,false,0x67b51bc70b4dbc57e430610624de04a4c0f348b18eb58721d339c824a5bd96cb,Swap ×1 via uniswap_v3
 507,25233076,25233076,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0x25038f85d694211f66db4c28dda9bc500e951c2d63ad87d764bdb59f2118d909,Swap ×1 via weth
@@ -510,7 +510,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 509,25233135,25233135,1,Swap,uniswap_v3,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0xb299f2d5f46e47e314c92610fe30360e9a0541718d161acb834921017a1f9a70,Swap ×1 via uniswap_v3
 510,25233164,25233164,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0xcbc08fbc4a19232ea519e809781663d938daac177787653510d2e22c24e046c4,Swap ×1 via weth
 511,25233185,25233185,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0xe4a637653c71aba3fb620d6d508830f446e71dbec1b1be2d89f5abc01ad1dbb4,Swap ×1 via weth
-512,25233275,25233275,1,Batch transfer,uniswap_v2|weth,ERC20(0x1f9840...01F984),WETH,false,false,0xd2b4600ef7a564ae577ef382c4766132d90111125e958fc7b30dbc8d5a38641a,Batch transfer ×1 via weth
+512,25233275,25233275,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x1f9840...01F984),WETH,false,false,0xd2b4600ef7a564ae577ef382c4766132d90111125e958fc7b30dbc8d5a38641a,Swap (via aggregator) ×1 via weth
 513,25233296,25233307,2,Swap,uniswap_v3|weth,ERC20(0x4d7078...378d48)|ERC20(0xD533a9...34cd52),USDC|WETH,false,false,0xb57ca21285fe839383042fca6874f18653132557e2b9c011f437bc460e07f800|0x0ebb98023af41833f72b1e3221b5e2fb1b91fb93c3ea3f7c206ba7f776240989,Swap ×2 via uniswap_v3
 514,25233392,25233392,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0x002fceda0699f8e9743c9af05451e911d9497936b28bc6ee3f69b8494e62a472,Swap ×1 via weth
 515,25233440,25233440,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),WETH,false,false,0xbeb1a9ba54a63d0fbdd69282614f7fa4ca9bb76d898cbb362150483e42667d53,Swap ×1 via weth
@@ -525,17 +525,17 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 524,25234040,25234040,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0x0a7d14b026cc2136684c9818c647913178f85ff061e54694cf23e85a899d689c,Swap ×1 via weth
 525,25234078,25234078,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0x66041beb8e0c66dd4bc39996bf549c94087a6dc0a788c94e3059dd124c359395,Swap ×1 via weth
 526,25234091,25234091,1,Swap,uniswap_v2|weth,ERC20(0x95aD61...64C4cE),ETH|WETH,false,false,0x3e7f0ac5be13253172265a747e8c8025deb8028881f75962d6107fcda495d161,Swap ×1 via weth
-527,25234203,25234203,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0xc243e5dac18547693c6b5efca2bde7a58f8845c5a53be518982b7d24b5c29046,Batch transfer ×1 via weth
+527,25234203,25234203,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0xc243e5dac18547693c6b5efca2bde7a58f8845c5a53be518982b7d24b5c29046,Swap (via aggregator) ×1 via weth
 528,25234282,25234282,1,Swap,uniswap_v3|weth,WETH,ERC20(0x57e114...1e6061)|ETH,false,false,0x46d1436675ee981a04fb8d5d0232a063c514eee83a392b95a39e5b1f4b02c88a,Swap ×1 via weth
 529,25234350,25234350,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ETH|USDC,false,false,0x71e6bcac823edf83f526c01456b9d1cf851612d1bbebc02b799b8773680c928e,Swap ×1 via uniswap_v3
 530,25234516,25234516,1,Swap,uniswap_v3|weth,ERC20(0x1f9840...01F984),ETH|WETH,false,false,0xfcc33a35c6cbe1eb8c692ed6ffc286252d62c15cd74ca1f8e9b2b29d96860557,Swap ×1 via weth
-531,25234537,25234539,2,Batch transfer|Swap,uniswap_v2|uniswap_v3|weth,ERC20(0x1f9840...01F984)|WETH,ERC20(0xcbB7C0...ed33Bf)|ETH|USDC,false,false,0x01bd5125bdf2890540fd0ab750196b35e6a5658f11768d704d6717376e89c213|0xe5e957ae4610da1316f8ec2b48a798a0352e47be5698cf21e9c1b0c58bd3898a,Swap ×2 via weth
-532,25234563,25234563,1,Batch transfer,uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0xcbB7C0...ed33Bf),false,false,0x05dd55ee67763e5ab9e32115633fedaac3ac4f0efc17417ea34a00d400a9ddb5,Batch transfer ×1 via uniswap_v2
-533,25234680,25234689,2,Batch transfer,uniswap_v2|weth,ERC20(0x2260FA...c2C599)|WETH,ETH|DAI|ERC20(0xdA5e19...7CBeF6),false,false,0xad857b8ea1ba9dce63f1e4ac833b0c8f57c5810c921dc883b2de984ef5fde7d1|0xde360721ae354757e28698529bf0079a150e6f382e40e73ad28cc2ea1b7234d8,Batch transfer ×2 via uniswap_v2
+531,25234537,25234539,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3|weth,ERC20(0x1f9840...01F984)|WETH,ERC20(0xcbB7C0...ed33Bf)|ETH|USDC,false,false,0x01bd5125bdf2890540fd0ab750196b35e6a5658f11768d704d6717376e89c213|0xe5e957ae4610da1316f8ec2b48a798a0352e47be5698cf21e9c1b0c58bd3898a,Swap (via aggregator) ×2 via weth
+532,25234563,25234563,1,Swap (via aggregator),uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0xcbB7C0...ed33Bf),false,false,0x05dd55ee67763e5ab9e32115633fedaac3ac4f0efc17417ea34a00d400a9ddb5,Swap (via aggregator) ×1 via uniswap_v2
+533,25234680,25234689,2,Swap (via aggregator),uniswap_v2|weth,ERC20(0x2260FA...c2C599)|WETH,ETH|DAI|ERC20(0xdA5e19...7CBeF6),false,false,0xad857b8ea1ba9dce63f1e4ac833b0c8f57c5810c921dc883b2de984ef5fde7d1|0xde360721ae354757e28698529bf0079a150e6f382e40e73ad28cc2ea1b7234d8,Swap (via aggregator) ×2 via uniswap_v2
 534,25234787,25234787,1,Swap,uniswap_v2|weth,WETH,ERC20(0xaaeE1A...C21C7a)|ETH,false,false,0xc73769a53c9f5d0320a653b438ce04ac5f9e8ebfef9bb9c7de68f34601e4f99c,Swap ×1 via weth
 535,25234958,25234958,1,Swap,uniswap_v3,ERC20(0x4d7078...378d48),ETH|USDC,false,false,0xce1d0c741def82d86f8935006005a83f99df28230171274471a1e36ea36403fe,Swap ×1 via uniswap_v3
 536,25235009,25235009,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xcd71cb96df212d7b1695491ebe86969ca9bfcd7504a2ea2a62e8f0d23766ea33,Swap ×1 via weth
-537,25235100,25235100,1,Batch transfer,uniswap_v2|weth,WETH,DAI|ETH,false,false,0x250ea1212cb8a9640ed19e641f64fd1d851a46f49fce9babe6524aeb715b8816,Batch transfer ×1 via weth
+537,25235100,25235100,1,Swap (via aggregator),uniswap_v2|weth,WETH,DAI|ETH,false,false,0x250ea1212cb8a9640ed19e641f64fd1d851a46f49fce9babe6524aeb715b8816,Swap (via aggregator) ×1 via weth
 538,25235312,25235312,1,Swap,uniswap_v3,ERC20(0x7Fc665...2DDaE9),ETH|USDT,false,false,0x76a2e7c20568d582b4d5860e63a5872928a852dca509d33a9734dfd771f82f0c,Swap ×1 via uniswap_v3
 539,25235535,25235535,1,Swap,uniswap_v3|weth,WETH,ERC20(0x163f8C...318753),false,false,0x73254f504cef1814269f046efc389b12c1807dbc3df4f3efac9d7ef42f03457a,Swap ×1 via weth
 540,25235689,25235689,1,Swap,uniswap_v2|weth,ERC20(0x698250...311933),ETH|WETH,false,false,0x2d6329acfba3a35eaa16d5ce8da3fd121b1d2f1ea26540124b80068e89f60378,Swap ×1 via weth
@@ -560,7 +560,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 559,25237659,25237659,1,Swap,uniswap_v2|weth,ERC20(0x6B3595...C90fE2),WETH,false,false,0xd854984bc02ab0ba3dfbce8a9f782c7c179124eb769d6af48adc26e1096958a6,Swap ×1 via weth
 560,25237785,25237785,1,Swap,uniswap_v3,USDT,ERC20(0x514910...F986CA)|ETH,false,false,0x79718e5317c8362a10b0658eace98228104fc2c8bdee44146f49a39aca465195,Swap ×1 via uniswap_v3
 561,25237854,25237854,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x2260FA...c2C599)|ETH,false,false,0xd04de1cdd01b1329291157c156a3708170eda19610a41247bad6965533a02e55,Swap ×1 via uniswap_v3
-562,25237876,25237876,1,Batch transfer,uniswap_v2|weth,ERC20(0x1f9840...01F984),ETH|WETH,false,false,0x27457b45eec9a60609ece46e1370b212a4e376391bff306cefe86e5d03ea636b,Batch transfer ×1 via weth
+562,25237876,25237876,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x1f9840...01F984),ETH|WETH,false,false,0x27457b45eec9a60609ece46e1370b212a4e376391bff306cefe86e5d03ea636b,Swap (via aggregator) ×1 via weth
 563,25238021,25238021,1,Swap,uniswap_v3|weth,ERC20(0x037A54...85fe41),ETH|WETH,false,false,0xb4fb4f57a9a2d972ca5e0d2712c4a62c7639561963ef939e8e54cf5efd4f2b35,Swap ×1 via weth
 564,25238206,25238206,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),ETH|WETH,false,false,0x7ec90615f59009c3e40d82dd8dd05b56f67a124203a06e1beb34eb80e82a5e88,Swap ×1 via weth
 565,25238221,25238221,1,Swap,uniswap_v3,ERC20(0x7Fc665...2DDaE9),ERC20(0x1f9840...01F984),false,false,0x5f84e901dfe2fca9e1900ecae13b051659c699aa7fe38f75cfc81844dd5a8e3d,Swap ×1 via uniswap_v3
@@ -598,16 +598,16 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 597,25240270,25240270,1,Swap,uniswap_v3,ERC20(0x18084f...D93a88),ERC20(0x2260FA...c2C599)|ETH,false,false,0x693b7ddb23d232434e07da3e2cd850bf2b4aea7891c6dc6be8751c6f80e60e24,Swap ×1 via uniswap_v3
 598,25240287,25240287,1,Swap,uniswap_v2|weth,ERC20(0x458048...cbAf78),ETH|WETH,false,false,0x46ff538574d70388a0daa40856faec66141ce86c64d4c3cdf88cbbed4e740399,Swap ×1 via weth
 599,25240310,25240319,2,Swap,uniswap_v3|weth,ERC20(0x1f9840...01F984)|ERC20(0xE0f63A...b2c56C),ETH|ERC20(0x2260FA...c2C599)|WETH,false,false,0x696d5b787c37a682860aaffb06225270dc208308124c950e78e0842c21134653|0xf283573ed705764fbee5ae1d8f5d5db082886fe93209799dec826eb9b2e35078,Swap ×2 via uniswap_v3
-600,25240339,25240339,1,Batch transfer,uniswap_v2|weth,ERC20(0x514910...F986CA),WETH,false,false,0x41f0bea4ae0d7e0b4ff23b8c39466f719b516c5d7a4ba5aba4d2c65719a7f7f0,Batch transfer ×1 via weth
+600,25240339,25240339,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x514910...F986CA),WETH,false,false,0x41f0bea4ae0d7e0b4ff23b8c39466f719b516c5d7a4ba5aba4d2c65719a7f7f0,Swap (via aggregator) ×1 via weth
 601,25240432,25240432,1,Swap,uniswap_v2|weth,ERC20(0x458048...cbAf78),ETH|WETH,false,false,0x6d4b93f5da5eb09faa1a23cda58d437def1923b0e6b1a1d16949f825a5315167,Swap ×1 via weth
 602,25240452,25240458,2,Swap,uniswap_v3|weth,DAI|ERC20(0x514910...F986CA),ETH|USDT|WETH,false,false,0x2937e2c7d37e30f1f638f563ddeb4394054b14d37e981013a63c95cbe3e8118b|0x6e18db322b3e7ec036a73a886c651710ae607b60130ef6efd4b28a3a4500a638,Swap ×2 via uniswap_v3
 603,25240477,25240477,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0xea4c6de056f6aa2921843a7e422343afa45349fe6820c01bee7b597cf3580572,Swap ×1 via weth
 604,25240495,25240495,1,Swap,uniswap_v3,USDC,ERC20(0xdA5e19...7CBeF6)|ETH,false,false,0x2f5e875b478cd29693fa17384bcdfabf31d82c2f65e50590d1b0925e953ffffd,Swap ×1 via uniswap_v3
 605,25240543,25240543,1,Swap,uniswap_v3|weth,WETH,ERC20(0xaea46A...41Ad85)|ETH,false,false,0xdbf0a30d1eba342e5663cd6e761c365c752c9355609acc8d2f68037aec492e50,Swap ×1 via weth
-606,25240568,25240568,1,Batch transfer,uniswap_v2,DAI,ERC20(0x2260FA...c2C599)|ETH,false,false,0x78696c6ade21f7617c78b229d5f3f9a726fe5ddc14a9fb24e65c75f57687e513,Batch transfer ×1 via uniswap_v2
-607,25240607,25240618,2,Batch transfer|Swap,uniswap_v2|uniswap_v3|weth,ERC20(0x18084f...D93a88)|WETH,ERC20(0x2260FA...c2C599)|ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xeb21a87258062cf6fdc5999a74485269d2cfed1ed292aadce82267528998f9c5|0xd501ab6819df1ad28f3c9547231607174593f86ecc9fe57a78322a53d067c6d4,Swap ×2 via weth
+606,25240568,25240568,1,Swap (via aggregator),uniswap_v2,DAI,ERC20(0x2260FA...c2C599)|ETH,false,false,0x78696c6ade21f7617c78b229d5f3f9a726fe5ddc14a9fb24e65c75f57687e513,Swap (via aggregator) ×1 via uniswap_v2
+607,25240607,25240618,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3|weth,ERC20(0x18084f...D93a88)|WETH,ERC20(0x2260FA...c2C599)|ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xeb21a87258062cf6fdc5999a74485269d2cfed1ed292aadce82267528998f9c5|0xd501ab6819df1ad28f3c9547231607174593f86ecc9fe57a78322a53d067c6d4,Swap (via aggregator) ×2 via weth
 608,25240655,25240655,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984),false,false,0x718fc74a3bcaf470ef9d23b95596a805a74410d24cd7722270e61b91ced7315b,Swap ×1 via uniswap_v3
-609,25240717,25240725,2,Batch transfer|Swap,uniswap_v2|weth,WETH,ERC20(0x95aD61...64C4cE)|ERC20(0xdA5e19...7CBeF6)|ETH,false,false,0x9fbf9ce1fe298ebd88e35cba5e7ae16999a8456e66f618ffaee5c741305913c4|0x367d5c2a69579714d46e2d7ee627e0a266f3dfd263dda6c87e3d5377404bd1b5,Swap ×2 via weth
+609,25240717,25240725,2,Swap|Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x95aD61...64C4cE)|ERC20(0xdA5e19...7CBeF6)|ETH,false,false,0x9fbf9ce1fe298ebd88e35cba5e7ae16999a8456e66f618ffaee5c741305913c4|0x367d5c2a69579714d46e2d7ee627e0a266f3dfd263dda6c87e3d5377404bd1b5,Swap (via aggregator) ×2 via weth
 610,25240849,25240867,3,Swap,uniswap_v3|weth|uniswap_v2,ERC20(0x458048...cbAf78)|ERC20(0x687496...782F38)|WETH,ETH|ERC20(0x2260FA...c2C599)|ERC20(0x5A98Fc...eF1B32)|WETH,false,false,0xf3a68d770fa91c7ad08e54ac06c9422f94e2c699b829a31afbe8eb80efe32e7e|0xc9aab577f0c6049b61e2fbbb46557c344903d782e168ad4589fa0144715af19c|0x4d19a999a10103a824c82f15b309fdeb64e1ce2000f99af12be8aabcf020d4ec,Swap ×3 via weth
 611,25240895,25240895,1,Swap,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984),false,false,0xc3b0f1a9dc5d126c70000a0ae7e26109ab850aebc1851c6ea56ab463a4239242,Swap ×1 via weth
 612,25240925,25240929,2,Swap,uniswap_v3|weth,ERC20(0xcbB7C0...ed33Bf)|WETH,ETH|ERC20(0x111111...20C302)|USDC,false,false,0x1eca42fdc478ba7950d5e16230699cf3d1d6f283e14df25a5a3f8d0606101725|0x1d42ef81e7b9a2204f4349dd1ce118da49442dd264ba141e90dba3e27a4eac18,Swap ×2 via uniswap_v3
@@ -618,7 +618,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 617,25241368,25241368,1,Swap,uniswap_v3|weth,ERC20(0x57e114...1e6061),WETH,false,false,0x73da60ca699bcbb8aeb28b79a1b068cb247c8cdd387148bb52cea7d8298991d8,Swap ×1 via weth
 618,25241543,25241543,1,Swap,uniswap_v3|weth,ERC20(0x57e114...1e6061),WETH,false,false,0xd7acb137c5c2f54baba398361dcf644f9e417ed0fa6b1a82ce913392c61607ec,Swap ×1 via weth
 619,25241664,25241664,1,Swap,uniswap_v3|weth,DAI,WETH,false,false,0xbbf7abf17032e7ae974c9e543ab7e8d9436fd636ec42d4e760acadef85c17a1d,Swap ×1 via weth
-620,25241801,25241801,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0x92cebd2a0ce050d806759be623a7e432f726977704d2eda420d25500b2fd99ce,Batch transfer ×1 via weth
+620,25241801,25241801,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0x92cebd2a0ce050d806759be623a7e432f726977704d2eda420d25500b2fd99ce,Swap (via aggregator) ×1 via weth
 621,25241815,25241815,1,Swap,uniswap_v3,USDC,ERC20(0x514910...F986CA)|ETH,false,false,0x89b11d58837bd474c20100bc6ddefeb93b16f5e156fc2be70676b29ed642cb09,Swap ×1 via uniswap_v3
 622,25241832,25241832,1,Swap,uniswap_v3,USDC,ERC20(0x232CE3...784Ee2)|ETH,false,false,0xd6c1fe25431d49cc0eb1abe65d4c347feeddd68df4fe3953251e04015a96481b,Swap ×1 via uniswap_v3
 623,25242007,25242007,1,Swap,uniswap_v2|weth,ERC20(0x698250...311933),WETH,false,false,0x4413aade47bf9f2d295cdaf842cfa0878146db25e224364133cc08cb60106897,Swap ×1 via weth
@@ -633,12 +633,12 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 632,25242894,25242894,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0x0db9a341810f362316431e341202ca1af826f325a1fe9c222b96e729a3b1dc84,Swap ×1 via uniswap_v3
 633,25242925,25242925,1,Swap,uniswap_v3|weth,ERC20(0x1f9840...01F984),WETH,false,false,0xfd717b8b20fa46ecad54a3885608fca2bb44186473f29b0e5ebeee2b8d57f460,Swap ×1 via weth
 634,25243015,25243015,1,Swap,uniswap_v3|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0xffc148053d49bfc6d5e99bb2939419b6aec7fc5d047a32e2a5ff33714ca6c4be,Swap ×1 via weth
-635,25243069,25243069,1,Batch transfer,uniswap_v2,DAI,ERC20(0x2260FA...c2C599),false,false,0x4925089b0aaa679db24649fac62e0cdcdffe90c6deaffddd672c0a7c766bdc69,Batch transfer ×1 via uniswap_v2
+635,25243069,25243069,1,Swap (via aggregator),uniswap_v2,DAI,ERC20(0x2260FA...c2C599),false,false,0x4925089b0aaa679db24649fac62e0cdcdffe90c6deaffddd672c0a7c766bdc69,Swap (via aggregator) ×1 via uniswap_v2
 636,25243297,25243297,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0x9f41fc0eb355ce2505637ff5b6ed75e4e76839e10f0d002cf69760f17721ef1e,Swap ×1 via uniswap_v3
 637,25243315,25243315,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x73E0C0...A4Db98)|ETH,false,false,0x115558d1dedde75f9da844fbde63850af26936bd966706da5b7384a00030de9a,Swap ×1 via uniswap_v3
 638,25243332,25243335,2,Swap,uniswap_v3|weth,ERC20(0x2260FA...c2C599)|WETH,ERC20(0x18084f...D93a88)|USDC,false,false,0x462de35e6c0799a7bcf77cb3013a9e31fea80c69b87292931f9579fc9c982764|0x881046ec522bb073ed9d911d747f8f356944384d7d8b08a669931053a1d01544,Swap ×2 via uniswap_v3
 639,25243382,25243382,1,Swap,uniswap_v3|weth,ERC20(0xD533a9...34cd52),ETH|WETH,false,false,0x5346ed6e21f1fb0586db9d76d2e4702f89af551643a48e12a63d8340db96eb6a,Swap ×1 via weth
-640,25243538,25243549,2,Batch transfer|Swap,uniswap_v2|weth,ERC20(0x95aD61...64C4cE)|ERC20(0xcbB7C0...ed33Bf),WETH|ETH,false,false,0x69a2159803213fdcd12adf97db4576b2859c5a696e04ad7d4958b3065a470b54|0x8d7e5e225146fbe76897fddffe06736e47f5442f52922ab163c89596f6c9879e,Swap ×2 via weth
+640,25243538,25243549,2,Swap|Swap (via aggregator),uniswap_v2|weth,ERC20(0x95aD61...64C4cE)|ERC20(0xcbB7C0...ed33Bf),WETH|ETH,false,false,0x69a2159803213fdcd12adf97db4576b2859c5a696e04ad7d4958b3065a470b54|0x8d7e5e225146fbe76897fddffe06736e47f5442f52922ab163c89596f6c9879e,Swap (via aggregator) ×2 via weth
 641,25243562,25243562,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x0070355863fbd475851ffbfd0884df8624df5f903da5ae79d50194748190a2d9,Swap ×1 via weth
 642,25243575,25243575,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0x89b93b0eb24dfba1ffc5848b4010ccbf5eab822fb6d81610136d455c0137a629,Swap ×1 via weth
 643,25243606,25243606,1,Swap,uniswap_v3,ERC20(0x73E0C0...A4Db98),ERC20(0x2260FA...c2C599)|ETH,false,false,0xaf8a0346d84a3e8dbe18bef50eb063f2924dc4cc57a4fb935899906107564f3f,Swap ×1 via uniswap_v3
@@ -664,7 +664,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 663,25245462,25245462,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x27365d28d6a56ebabfa8b03bcb68808f90517125d33c033687dbd98a39599730,Swap ×1 via weth
 664,25245564,25245564,1,Swap,uniswap_v3|weth,DAI,WETH,false,false,0x34ba035d81f9eb741e319535dcad45f9c4095189d9c3a82ec24f27b694d76994,Swap ×1 via weth
 665,25245583,25245590,2,Swap,uniswap_v3|weth,ERC20(0x57e114...1e6061)|WETH,ETH|USDC|WETH,false,false,0x02a86e9426e0b7cc28021ee348bd098260fb491fcfba3ea8e62a807e2d5647e6|0x12cc3394cded0f80d52b3a66b3a4b08acca094afb080ff94144a08315e5a0425,Swap ×2 via weth
-666,25245634,25245634,1,Batch transfer,uniswap_v2|weth,WETH,DAI|ETH,false,false,0xad926f7e1212562a0271c90e0eb2e810a99937d532df0c5135f6e766e8b12d87,Batch transfer ×1 via weth
+666,25245634,25245634,1,Swap (via aggregator),uniswap_v2|weth,WETH,DAI|ETH,false,false,0xad926f7e1212562a0271c90e0eb2e810a99937d532df0c5135f6e766e8b12d87,Swap (via aggregator) ×1 via weth
 667,25245687,25245687,1,Swap,uniswap_v3,USDC,ERC20(0xdA5e19...7CBeF6)|ETH,false,false,0xc03d0e1e75bd75d64a935d7167ab23c5dd7352fc7bdd8f70469984a550218c67,Swap ×1 via uniswap_v3
 668,25245806,25245806,1,Swap,uniswap_v3|weth,WETH,ERC20(0x2260FA...c2C599),false,false,0xa9fbcbff2e1f33ae84a8c362d240c40b3dfb412497e092578eea392e907160ad,Swap ×1 via weth
 669,25245979,25245979,1,Swap,uniswap_v3|weth,WETH,USDT,false,false,0xfa152706a0a05458cf2a1e7dc6d1c95aec197fe18614ea396751cfc04549bb6b,Swap ×1 via weth
@@ -675,14 +675,14 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 674,25246244,25246244,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xae97504788a99e8a2964744509ef0d9ab3695e3468842930d959bfe7fcfd5936,Swap ×1 via weth
 675,25246292,25246292,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x2260FA...c2C599)|ETH,false,false,0xd5e8e5c6640310d139a7928fa7040cdc36fcd1ef26b5eab1c5b51461f158bf98,Swap ×1 via uniswap_v3
 676,25246342,25246342,1,Swap,uniswap_v3|weth,WETH,ERC20(0x808507...8da827)|ETH,false,false,0xe8b59e88d638eab199282a0d2c3a979d0e06d6ef2d82fbfc8185be1c253b58b3,Swap ×1 via weth
-677,25246618,25246618,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0xdd830bd62acccfd98360178ee6a34dbe2360abbdd43d40317be2996ee686d348,Approval + action ×1 via weth
-678,25246635,25246635,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x148acf7f6c67ed1b22007b09d8989d7273f49c24868bbd654db4f93889f3beb8,Batch transfer ×1 via weth
+677,25246618,25246618,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0xdd830bd62acccfd98360178ee6a34dbe2360abbdd43d40317be2996ee686d348,Swap (via aggregator) ×1 via weth
+678,25246635,25246635,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x148acf7f6c67ed1b22007b09d8989d7273f49c24868bbd654db4f93889f3beb8,Swap (via aggregator) ×1 via weth
 679,25246672,25246672,1,Swap,uniswap_v2|weth,WETH,ERC20(0xE0f63A...b2c56C),false,false,0xfacee3bb03dc233b9a189a66b53d47b0a344d2a032aead2fb3668085285aa5fc,Swap ×1 via weth
-680,25246700,25246700,1,Batch transfer,uniswap_v2,ERC20(0xcbB7C0...ed33Bf),ERC20(0x1f9840...01F984)|ETH,false,false,0x3facd97e2422701c2b9eecb7d4e7096262bb29dad97684ef1a5c6b1fe13dfc42,Batch transfer ×1 via uniswap_v2
+680,25246700,25246700,1,Swap (via aggregator),uniswap_v2,ERC20(0xcbB7C0...ed33Bf),ERC20(0x1f9840...01F984)|ETH,false,false,0x3facd97e2422701c2b9eecb7d4e7096262bb29dad97684ef1a5c6b1fe13dfc42,Swap (via aggregator) ×1 via uniswap_v2
 681,25246735,25246738,2,Swap,uniswap_v3|weth,USDT|WETH,ETH|ERC20(0xDEf1CA...F497aB)|ERC20(0xdA5e19...7CBeF6),false,false,0xf284702911125d18e450039035a57ee061a92dce4f417b4f2bfa8b47c094ff88|0xd42d03cd8892ae2466c7ae633ea41d4f7f810d666bec76ea9855c298050c8330,Swap ×2 via uniswap_v3
 682,25246752,25246767,3,Swap,uniswap_v2|weth,WETH|ERC20(0x458048...cbAf78),ERC20(0x698250...311933)|ERC20(0xE0f63A...b2c56C)|ETH|WETH,false,false,0xecd6505b6d195c46a3c6ab91d0bbf451d613b0ad73d8920ebb35842c4f2ac159|0xfb5f4cbc25ebcc351dc098ec49a0e53b846d73fa49bb5852c495ca6cf34d1d72|0x0421eae22a4cdbdea40dc53b029a6823d952abd387f1d364cb49413eea9928dc,Swap ×3 via weth
 683,25246812,25246812,1,Swap,uniswap_v3|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x1e56ebdbf10c7ffa2bcab47c3f2453618f88de204a3b944d5b6dd02f49088746,Swap ×1 via weth
-684,25246894,25246894,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0x4d365f9b15d1a96480fb6e57eb9c74fb563dd88e6939da30b40c9ec46f16a479,Batch transfer ×1 via weth
+684,25246894,25246894,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0x4d365f9b15d1a96480fb6e57eb9c74fb563dd88e6939da30b40c9ec46f16a479,Swap (via aggregator) ×1 via weth
 685,25246923,25246923,1,Swap,uniswap_v3|weth,WETH,ERC20(0x56072C...Ed9279),false,false,0xb63a145d076079550ac8f40e2fee474bd8df1ab551d8ac0b5bf101b619119d1e,Swap ×1 via weth
 686,25247061,25247061,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),WETH,false,false,0x57c4c62f002611a4e06412f5f0dd984171ed092df51e8c3adc39e87782fe48fe,Swap ×1 via weth
 687,25247083,25247083,1,Swap,uniswap_v2|weth,WETH,ERC20(0xE0f63A...b2c56C)|ETH,false,false,0x8ad61cfe76903b9a59cc1685a886217b4d0d536ccd42f249513a3c6a1c5acc77,Swap ×1 via weth
@@ -705,14 +705,14 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 704,25248433,25248442,2,Swap,weth|uniswap_v2|uniswap_v3,ERC20(0x698250...311933)|USDT,WETH,false,false,0xdef1f259b2fff8a072043cc409a8a8e1d7d504ad91f5306077af8d6905f4994e|0xf1f3dad77b14e657da0ff581180405f00b4a52026fee682c83561eff06784680,Swap ×2 via weth
 705,25248625,25248625,1,Swap,uniswap_v3|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0xe7e0a67c69aa7cb6fe9513f07a10008d99a6a804396620ef6832e624b0169a01,Swap ×1 via weth
 706,25248645,25248645,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x53b8bafb3620f3bbef1c79c26c916ccde2d349121446a562aecce346e55d9a0e,Swap ×1 via weth
-707,25248686,25248690,2,Batch transfer|Swap,uniswap_v2|uniswap_v3|weth,ERC20(0x1f9840...01F984)|ERC20(0x5A98Fc...eF1B32),ETH|ERC20(0xcbB7C0...ed33Bf)|WETH,false,false,0x66f4c5a3213143eba36060c6a199a8bfb024c7113fac5d6f89747ff663cde630|0x18aae7a529b62caf08733ada348fb5b3552a0fac9f3f7f07f39700f5cf2aa4cc,Swap ×2 via weth
+707,25248686,25248690,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3|weth,ERC20(0x1f9840...01F984)|ERC20(0x5A98Fc...eF1B32),ETH|ERC20(0xcbB7C0...ed33Bf)|WETH,false,false,0x66f4c5a3213143eba36060c6a199a8bfb024c7113fac5d6f89747ff663cde630|0x18aae7a529b62caf08733ada348fb5b3552a0fac9f3f7f07f39700f5cf2aa4cc,Swap (via aggregator) ×2 via weth
 708,25248712,25248712,1,Swap,uniswap_v3|weth,ERC20(0xfAbA6f...269BE3),ETH|WETH,false,false,0x65d0916902b3fd3c13fdcb4a08aaa6f0426fd2e21a3113cfe09a2f77924aeaa3,Swap ×1 via weth
-709,25248770,25248795,4,Swap|Approval + action,weth|uniswap_v2|uniswap_v3,WETH|ERC20(0xD533a9...34cd52)|USDT,ETH|WETH|DAI|ERC20(0x687496...782F38),false,false,0x166d2e9ed387ba7322535854f3c5e7d24403bbf452082f399cbb16f82e209f28|0xa6978aa34e318d7148be4f713484248d1822e2bc56b7221ac9e922e8e8f67eac|0x46d8399d813760dd0e22565a350fbbc38c8fed2fa55012a9078d2e8568aa0d33|0xf50f1dd99066eaf5217b6bc15b58a1bbeb9c4f1c33e6cc9a6d224e5b479fcedf,Swap ×4 via weth
+709,25248770,25248795,4,Swap|Swap (via aggregator),weth|uniswap_v2|uniswap_v3,WETH|ERC20(0xD533a9...34cd52)|USDT,ETH|WETH|DAI|ERC20(0x687496...782F38),false,false,0x166d2e9ed387ba7322535854f3c5e7d24403bbf452082f399cbb16f82e209f28|0xa6978aa34e318d7148be4f713484248d1822e2bc56b7221ac9e922e8e8f67eac|0x46d8399d813760dd0e22565a350fbbc38c8fed2fa55012a9078d2e8568aa0d33|0xf50f1dd99066eaf5217b6bc15b58a1bbeb9c4f1c33e6cc9a6d224e5b479fcedf,Swap ×4 via weth
 710,25248854,25248854,1,Swap,uniswap_v2|weth,WETH,ERC20(0x698250...311933),false,false,0xba1c66bf10cf3f9a842ec57c34ea9636c0931a2b9e69f4caaee7890b01ffbc7e,Swap ×1 via weth
 711,25248900,25248900,1,Swap,uniswap_v3|weth,USDC,WETH,false,false,0x1449db1104260c8cdf86d9f4cac6ce34a46df8d587ef0cabd68077e5c9dcbf1a,Swap ×1 via weth
 712,25249051,25249051,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0x4bdcb3e7811a98b6d2890a62a586fe8471682a955fcbdfcb54e924cd7c55d225,Swap ×1 via weth
 713,25249118,25249118,1,Swap,uniswap_v3|weth,ERC20(0x57e114...1e6061),ETH|WETH,false,false,0x6d2715ba7f2de217c89fc19962d687ec22a42ae6899dcb492f2988349563d617,Swap ×1 via weth
-714,25249134,25249134,1,Batch transfer,uniswap_v2|weth,ERC20(0xcbB7C0...ed33Bf),WETH,false,false,0xb7f4beb914c3171f7f733b220685c9a373f2c8ecdb411dcb155b9f76ffdc806a,Batch transfer ×1 via weth
+714,25249134,25249134,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0xcbB7C0...ed33Bf),WETH,false,false,0xb7f4beb914c3171f7f733b220685c9a373f2c8ecdb411dcb155b9f76ffdc806a,Swap (via aggregator) ×1 via weth
 715,25249185,25249185,1,Swap,uniswap_v3,USDC,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xc0a87944fb6b4c786c13e938e08d34d57aee1206ef89148082ecbdc1abb96c36,Swap ×1 via uniswap_v3
 716,25249206,25249206,1,Swap,uniswap_v2|weth,WETH,DAI,false,false,0x12806c5e485756d0eacf498a1cc8d6c9c47c661c200eb02c694c85816e13742a,Swap ×1 via weth
 717,25249229,25249229,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),WETH,false,false,0x3a926cd453447ca51cf287c9aa46f7e4f503727dcd9b0bc86ea71ef626ead337,Swap ×1 via weth
@@ -722,7 +722,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 721,25249763,25249763,1,Swap,uniswap_v3|weth,USDC,ETH|WETH,false,false,0x594134159cfd46aa62b64c68a9b1bcb456579ac47b9339e2425d31b27f1b55a4,Swap ×1 via weth
 722,25249779,25249779,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0xf6088d9792d6c1c520b6f57bfe50b0563f9651746ba552fb1960593d22d3e9f9,Swap ×1 via weth
 723,25249802,25249802,1,Swap,uniswap_v3|weth,USDT,WETH,false,false,0x839f7fc2d2de1ffc200a5fe6c528643790d4b849ec7ad9de2fb16d6e020dc2d6,Swap ×1 via weth
-724,25249862,25249862,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xbae655370a4282a57c27401ebda4ee4b51328ea1834476de487181f58fb323a9,Batch transfer ×1 via weth
+724,25249862,25249862,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xbae655370a4282a57c27401ebda4ee4b51328ea1834476de487181f58fb323a9,Swap (via aggregator) ×1 via weth
 725,25249925,25249929,2,Swap,uniswap_v3|weth,USDT|WETH,ETH|ERC20(0x5A98Fc...eF1B32)|WETH,false,false,0xc78de856ee004e667f001b7d74cf1bbdbae148b919c3eefb253bebe7d11ae327|0xc06b2c4c9194fca699287310d1f76b2e5b0902f55d1d397f2cb9125d0269efb2,Swap ×2 via weth
 726,25249949,25249949,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),WETH,false,false,0xf9ab5bd57defe04a4d0f3c7305141cc5cd99bb9f24bfc30a9e34e4d2bb253036,Swap ×1 via weth
 727,25250055,25250055,1,Swap,uniswap_v3|weth,USDC,ETH|WETH,false,false,0x3d9ec81bca619c97c4d092ce24ef56e2d7c2c90ff1e2f5f26f021e0a54b0feaf,Swap ×1 via weth
@@ -752,12 +752,12 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 751,25251505,25251505,1,Swap,uniswap_v3,ERC20(0xcbB7C0...ed33Bf),ETH|USDC,false,false,0xb09171a742ff26607723b1adcc4c4278373380bd868ff8bef8e8a795e9203eaf,Swap ×1 via uniswap_v3
 752,25251524,25251524,1,Swap,uniswap_v3|weth,ERC20(0x0F5D2f...8cC942),ETH|WETH,false,false,0x95a2b2f45a002e646b81293326e3c04503eb1130bec291d495dca05ff9ad1f59,Swap ×1 via weth
 753,25251677,25251677,1,Swap,uniswap_v3,ERC20(0xcbB7C0...ed33Bf),ERC20(0x2260FA...c2C599)|ETH,false,false,0x666376102f01d11a0e0f1e793811504a1774fb3ebaa5151f25b87674a1c1851a,Swap ×1 via uniswap_v3
-754,25251691,25251691,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0xedcd53bf94cf9bb82c8f5daadf172e29ca355c03fe050451cd3b67ca4e1d7ea5,Batch transfer ×1 via weth
-755,25251718,25251721,2,Batch transfer|Swap,uniswap_v2|weth,ERC20(0x7Fc665...2DDaE9),WETH|ETH,false,false,0xf316ad6f1785192b004efd39c78617508dcb0b29353c7cb74dabcc5d8814b139|0x248ec8b34737e01eaf1aa4cab3b83fa141e6aeac7171517a761f99606dfb64a5,Swap ×2 via weth
+754,25251691,25251691,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0xedcd53bf94cf9bb82c8f5daadf172e29ca355c03fe050451cd3b67ca4e1d7ea5,Swap (via aggregator) ×1 via weth
+755,25251718,25251721,2,Swap|Swap (via aggregator),uniswap_v2|weth,ERC20(0x7Fc665...2DDaE9),WETH|ETH,false,false,0xf316ad6f1785192b004efd39c78617508dcb0b29353c7cb74dabcc5d8814b139|0x248ec8b34737e01eaf1aa4cab3b83fa141e6aeac7171517a761f99606dfb64a5,Swap (via aggregator) ×2 via weth
 756,25251811,25251811,1,Swap,uniswap_v3|weth,WETH,ERC20(0x163f8C...318753)|ETH,false,false,0x73dd8ada0a4b5edfd4523ea37cbac3ca8c7a3467a896f825e25b0273b606e3cb,Swap ×1 via weth
 757,25251887,25251887,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0xea8f6041c359874388cead6e1eeed7d90201f8c2260347f484f8ed2bd115f9ab,Swap ×1 via weth
 758,25251923,25251923,1,Swap,uniswap_v3,USDC,ERC20(0x2260FA...c2C599),false,false,0x0fc5c270d2c0d42c2f460b8d57c2fe11cc1546c66dcbff2abb10dc347237c4be,Swap ×1 via uniswap_v3
-759,25251975,25251975,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0x38493c210a972dca8b427adaa7e6f2724b532b4388b7480bb71c3490527af8a6,Batch transfer ×1 via weth
+759,25251975,25251975,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0x38493c210a972dca8b427adaa7e6f2724b532b4388b7480bb71c3490527af8a6,Swap (via aggregator) ×1 via weth
 760,25251988,25251988,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x9d59830723f45991b5b8848c9ae4db1cbca77b8837448586b409296dfdf7e1ad,Swap ×1 via weth
 761,25252001,25252001,1,Swap,uniswap_v2,ERC20(0xdC035D...07384F),ERC20(0x56072C...Ed9279)|ETH,false,false,0xf7522bba63df56c156d8632e55c3494387d432e2fc93e5b96232c7eef31644f0,Swap ×1 via uniswap_v2
 762,25252065,25252065,1,Swap,uniswap_v3|weth,WETH,ERC20(0x0F5D2f...8cC942),false,false,0xe158217daec523b08b4614d92a988a2aa69fc3ebf16a31413978449c03af879f,Swap ×1 via weth
@@ -765,10 +765,10 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 764,25252117,25252117,1,Swap,uniswap_v2,ERC20(0xdC035D...07384F),ERC20(0x56072C...Ed9279),false,false,0xd3e18b8b67e63380a1db7176889e892b25af79fb12cdaf42467da8f5c581df90,Swap ×1 via uniswap_v2
 765,25252153,25252153,1,Swap,uniswap_v3|weth,WETH,ERC20(0xE0f63A...b2c56C)|ETH,false,false,0xbf7c736eabe6a97d5e6073011e633495de4657ef2eddcdfbd3987ba7ed61449c,Swap ×1 via weth
 766,25252243,25252243,1,Swap,uniswap_v3,USDC,ERC20(0x28d38d...041544)|ETH,false,false,0xa8549cc0dee2839244a3b8fc0dc342724606fc133a267c3992ed5a5c90596018,Swap ×1 via uniswap_v3
-767,25252274,25252282,3,Batch transfer|Swap,weth|uniswap_v2|uniswap_v3,ERC20(0x687496...782F38)|ERC20(0xdA5e19...7CBeF6)|ERC20(0xfAbA6f...269BE3),ETH|WETH,false,false,0x31d30a257442cd00f05535fa4b7b8f06883a2aaeb96611a077141632272d7cb4|0x46e02568e2556355bb8862d512101c7bc62d10bb939dd8c1952cdb0b9f931f6e|0xe6ede5cc9f04a3a0cc8c2d7fa8d0d6fd74a21edda117ec2a9009c45f95b873c9,Batch transfer ×3 via weth
-768,25252331,25252331,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0xdA5e19...7CBeF6)|ETH,false,false,0xb8b89622ff6a950c82cae29ea2812105e198b5a0417f6c7e22091a91b2beb63e,Batch transfer ×1 via weth
-769,25252459,25252459,1,Batch transfer,uniswap_v2|weth,ERC20(0xDEf1CA...F497aB),ETH|WETH,false,false,0xf1980ce77873beded22ca11315fff2092883889197d81f722956d33870176e60,Batch transfer ×1 via weth
-770,25252480,25252486,2,Batch transfer|Swap,uniswap_v2|weth,ERC20(0x1f9840...01F984)|WETH,ERC20(0x458048...cbAf78)|ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xc1503856506643c444262a0285f2f067b3373c71c0b25da632eff2f108fafab1|0x4bb0999ebf10c4727dd6d29bb06b1db01703910468f0eaeac0dbca782d405724,Swap ×2 via uniswap_v2
+767,25252274,25252282,3,Swap (via aggregator)|Swap,weth|uniswap_v2|uniswap_v3,ERC20(0x687496...782F38)|ERC20(0xdA5e19...7CBeF6)|ERC20(0xfAbA6f...269BE3),ETH|WETH,false,false,0x31d30a257442cd00f05535fa4b7b8f06883a2aaeb96611a077141632272d7cb4|0x46e02568e2556355bb8862d512101c7bc62d10bb939dd8c1952cdb0b9f931f6e|0xe6ede5cc9f04a3a0cc8c2d7fa8d0d6fd74a21edda117ec2a9009c45f95b873c9,Swap (via aggregator) ×3 via weth
+768,25252331,25252331,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0xdA5e19...7CBeF6)|ETH,false,false,0xb8b89622ff6a950c82cae29ea2812105e198b5a0417f6c7e22091a91b2beb63e,Swap (via aggregator) ×1 via weth
+769,25252459,25252459,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0xDEf1CA...F497aB),ETH|WETH,false,false,0xf1980ce77873beded22ca11315fff2092883889197d81f722956d33870176e60,Swap (via aggregator) ×1 via weth
+770,25252480,25252486,2,Swap|Swap (via aggregator),uniswap_v2|weth,ERC20(0x1f9840...01F984)|WETH,ERC20(0x458048...cbAf78)|ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xc1503856506643c444262a0285f2f067b3373c71c0b25da632eff2f108fafab1|0x4bb0999ebf10c4727dd6d29bb06b1db01703910468f0eaeac0dbca782d405724,Swap (via aggregator) ×2 via uniswap_v2
 771,25252512,25252512,1,Swap,uniswap_v3,ERC20(0x1f9840...01F984),ERC20(0x7Fc665...2DDaE9),false,false,0x98e010b442bf039136200420f8afe4a312dc6ab8f1ef49c4a3b5f2068dacfb3c,Swap ×1 via uniswap_v3
 772,25252581,25252581,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x18084f...D93a88)|ETH,false,false,0x6f77b96af929321d06fbc2b09723f202b495eb4bd7c71cadaf7712c8cc5ba5ed,Swap ×1 via uniswap_v3
 773,25252660,25252660,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x0caf45fada8847c9d5e90e961b8a71f64f7e007ed13d2b07fb88af9ccf89e689,Swap ×1 via weth
@@ -777,7 +777,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 776,25252839,25252839,1,Swap,uniswap_v3,ERC20(0x73E0C0...A4Db98),ERC20(0x2260FA...c2C599),false,false,0x4ad3d0ae1492aec2f515b5306e97130d8f37cbffbf04b5bf0977f9ad8c6f0ce3,Swap ×1 via uniswap_v3
 777,25252894,25252894,1,Swap,uniswap_v3,ERC20(0x4d7078...378d48),ETH|USDC,false,false,0x65e07946c8174a271f611d59eeedf0c0e8ec405f73fc29af192ad58eb3fd7c07,Swap ×1 via uniswap_v3
 778,25252935,25252935,1,Swap,uniswap_v3|weth,DAI,WETH,false,false,0xe82b38b7bb6c96566a6ccb28486e4b7f41f7c7de0a71a296f90d54909d6add5d,Swap ×1 via weth
-779,25252958,25252968,2,Batch transfer|Swap,uniswap_v2|uniswap_v3|weth,DAI|USDT,ERC20(0x2260FA...c2C599)|ETH|WETH,false,false,0xb726caf3c4ffec35fdaf2e76141732794d72fdb600fe7a065085e8c823d99b64|0xe62030dec5fb743ad15765e91b596b9c65db51c775dec1faa829738e1fb85774,Swap ×2 via weth
+779,25252958,25252968,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3|weth,DAI|USDT,ERC20(0x2260FA...c2C599)|ETH|WETH,false,false,0xb726caf3c4ffec35fdaf2e76141732794d72fdb600fe7a065085e8c823d99b64|0xe62030dec5fb743ad15765e91b596b9c65db51c775dec1faa829738e1fb85774,Swap (via aggregator) ×2 via weth
 780,25252985,25252985,1,Swap,lido|uniswap_v3|weth,WETH,ERC20(0x7f39C5...5E2Ca0),false,false,0x1828a2426872e7f6f19fb61a628e97ba75ce9b3b6417139116f874b68b4d894d,Swap ×1 via weth
 781,25253006,25253006,1,Swap,uniswap_v3,ERC20(0xcbB7C0...ed33Bf),ERC20(0x2260FA...c2C599)|ETH,false,false,0x6e002a1fe7beff60d572c1d492e25eaae33cf1c7771a11788b2b0c7ca152b675,Swap ×1 via uniswap_v3
 782,25253027,25253027,1,Swap,uniswap_v2,ERC20(0x56072C...Ed9279),ERC20(0xdC035D...07384F)|ETH,false,false,0xb9fb7a3459e7ebb027028d79945c81ad58a5eb5bcbc10245a7fbf316c982a62d,Swap ×1 via uniswap_v2
@@ -786,9 +786,9 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 785,25253146,25253146,1,Swap,uniswap_v2|weth,WETH,ERC20(0x95aD61...64C4cE)|ETH,false,false,0xaebc04559726334cd6de66e8cabd2214d8a82a775ba48998112e16e084b7ef55,Swap ×1 via weth
 786,25253264,25253264,1,Swap,uniswap_v3,ERC20(0x28d38d...041544),ETH|USDC,false,false,0xf0f53d6926c4b22e33cd3bb337e51b06243a4a0e023000dba01b48162ac1169e,Swap ×1 via uniswap_v3
 787,25253328,25253328,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x73E0C0...A4Db98)|ETH,false,false,0x27b354259a24bd33f6ede0010815b1b156e27d3eec767b75ef96bd0f2fc19a58,Swap ×1 via uniswap_v3
-788,25253359,25253363,2,Batch transfer|Swap,uniswap_v2|weth,ERC20(0x2260FA...c2C599)|WETH,ETH|DAI|ERC20(0x458048...cbAf78),false,false,0x91bcc012ec8dea535202188466ed19375ccf44c03e2406c8cab100bda475bbab|0x55c07185ba3a3824e82cfa33ab99df91c2afbdcfd42774730b0797eb57b9fb76,Swap ×2 via uniswap_v2
+788,25253359,25253363,2,Swap|Swap (via aggregator),uniswap_v2|weth,ERC20(0x2260FA...c2C599)|WETH,ETH|DAI|ERC20(0x458048...cbAf78),false,false,0x91bcc012ec8dea535202188466ed19375ccf44c03e2406c8cab100bda475bbab|0x55c07185ba3a3824e82cfa33ab99df91c2afbdcfd42774730b0797eb57b9fb76,Swap (via aggregator) ×2 via uniswap_v2
 789,25253469,25253469,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0x8893a7eefe0e218aa7e819595340890a005442547bd9c0043d9ce94f466b68f6,Swap ×1 via weth
-790,25253502,25253502,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),DAI|ETH,false,false,0x6c7c545626db59af92aaf386c04234838b45d628449c869709d1d8880f9c0980,Batch transfer ×1 via uniswap_v2
+790,25253502,25253502,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),DAI|ETH,false,false,0x6c7c545626db59af92aaf386c04234838b45d628449c869709d1d8880f9c0980,Swap (via aggregator) ×1 via uniswap_v2
 791,25253579,25253579,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0xd1ecf2924155a33ce2599f9bab525113a5918e187772e208bd90f900896ce354,Swap ×1 via weth
 792,25253593,25253593,1,Swap,uniswap_v2|weth,ERC20(0xaaeE1A...C21C7a),ETH|WETH,false,false,0xd2afe744dcf8b9c8cfe3b8dd695aba01543ea4a172e79380e87efb8756966018,Swap ×1 via weth
 793,25253659,25253659,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0x62eb31de1f52818a08e72d9b52c480229bf9c93756e5a8182ff7a70e4090cbc9,Swap ×1 via weth
@@ -806,8 +806,8 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 805,25254362,25254370,2,Swap,uniswap_v2|uniswap_v3|weth,USDC|WETH,ETH|ERC20(0x232CE3...784Ee2)|ERC20(0x698250...311933),false,false,0xc33699b5507d0b49b461a6b82a0a0dc787a483eb1f9a22ea31f99fdf00a594a1|0x247dceda66bafa3de14d094b646f2c511df02b68274ac22d5cf622090dd9c460,Swap ×2 via weth
 806,25254393,25254393,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0xa72db69deaf9a26bcc5fdda7b1ad5fbd42716bc335367c776cb782e2b3b5e4f9,Swap ×1 via weth
 807,25254407,25254407,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),WETH,false,false,0xa8710ae4fe9f4cfb9d495893c7ee3dd4e75b9403947415a7d87bde3510f4cfc0,Swap ×1 via weth
-808,25254446,25254446,1,Batch transfer,uniswap_v2|weth,ERC20(0x7Fc665...2DDaE9),ETH|WETH,false,false,0x382f18d45e1421bc2925a3c34834bf0269cc41132b92583925f76e16242a58c7,Batch transfer ×1 via weth
-809,25254474,25254485,2,Batch transfer|Swap,weth|uniswap_v2|uniswap_v3,DAI|ERC20(0x687496...782F38),WETH|ETH,false,false,0xd3bd55269b2866c79138f3df83ae23fbde777b5089083b2e0987e9e9bb25bd2c|0xf58fdaef3206affce81071eed7868bacd39d689e2915160ff8c75193ad3ad42c,Swap ×2 via weth
+808,25254446,25254446,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x7Fc665...2DDaE9),ETH|WETH,false,false,0x382f18d45e1421bc2925a3c34834bf0269cc41132b92583925f76e16242a58c7,Swap (via aggregator) ×1 via weth
+809,25254474,25254485,2,Swap|Swap (via aggregator),weth|uniswap_v2|uniswap_v3,DAI|ERC20(0x687496...782F38),WETH|ETH,false,false,0xd3bd55269b2866c79138f3df83ae23fbde777b5089083b2e0987e9e9bb25bd2c|0xf58fdaef3206affce81071eed7868bacd39d689e2915160ff8c75193ad3ad42c,Swap (via aggregator) ×2 via weth
 810,25254515,25254515,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0xd6561028053d970dc2ca896a4da8a69cc5eeea7fe32f14375ad3252fabd521ee,Swap ×1 via uniswap_v3
 811,25254544,25254544,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0x5430fd811a2a6ad1334227f78ced0b47d6da45d37ad172795d397e7681ce37f3,Swap ×1 via weth
 812,25254592,25254592,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0x4f34a1a633e001ce70dad5da5427fc19339ea937b8c01a24b543fed25095b931,Swap ×1 via weth
@@ -822,24 +822,24 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 821,25255571,25255571,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0x83503dad8c62a7b551dbcee4c39fe21974acf0dc350a0ae4942f32f990eb6d19,Swap ×1 via uniswap_v3
 822,25255607,25255607,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0x807b9d96e84e7a924b27224af27ecf218aa6ee1f46ba66b4bf92ef6bc00ff265,Swap ×1 via weth
 823,25255788,25255788,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0xd456263a3d8d78b252339a91b67c567f610d84a78030c146aaf1b8a3f32ed344,Swap ×1 via weth
-824,25255838,25255855,4,Swap|Batch transfer,weth|uniswap_v2|uniswap_v3,DAI|ERC20(0x458048...cbAf78)|WETH,WETH|ETH|ERC20(0x7Fc665...2DDaE9),false,false,0x06f98a48a1d86e17c1f5e4a2198c051c09f292b5a7b5b63fae59a0536fbe8437|0x6ed0e600316a3cd92861b2ca2c2d45b790cd453fa1c57295cf28cceb3f17ef79|0x717a55cef25db256b52e87783773a6f3be3f7b9c1ebf1a16ceefe75162aeac22|0x3f12855a9ca53ee10a6b4c5e057280f5c7a4454ff171de4d7537280a29f33af2,Swap ×4 via weth
-825,25255873,25255880,2,Batch transfer|Swap,uniswap_v2|uniswap_v3,DAI|ERC20(0x2260FA...c2C599),ETH|ERC20(0x1f9840...01F984)|ERC20(0x2260FA...c2C599),false,false,0xa730d68a6bc8427a26ec8798adfcd923b8639d8ee4d662517e6bebae617a1010|0x4da0c1732a9a2f3b17408e02a1d356669a8521e650dca47ee010526f6cdd4103,Swap ×2 via uniswap_v3
-826,25255907,25255907,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0x5bbf37b1726b1b2b3376139406e2cb0ee3fe37c34f2f9ba2bdcb030a140f743f,Batch transfer ×1 via uniswap_v2
+824,25255838,25255855,4,Swap|Swap (via aggregator),weth|uniswap_v2|uniswap_v3,DAI|ERC20(0x458048...cbAf78)|WETH,WETH|ETH|ERC20(0x7Fc665...2DDaE9),false,false,0x06f98a48a1d86e17c1f5e4a2198c051c09f292b5a7b5b63fae59a0536fbe8437|0x6ed0e600316a3cd92861b2ca2c2d45b790cd453fa1c57295cf28cceb3f17ef79|0x717a55cef25db256b52e87783773a6f3be3f7b9c1ebf1a16ceefe75162aeac22|0x3f12855a9ca53ee10a6b4c5e057280f5c7a4454ff171de4d7537280a29f33af2,Swap ×4 via weth
+825,25255873,25255880,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3,DAI|ERC20(0x2260FA...c2C599),ETH|ERC20(0x1f9840...01F984)|ERC20(0x2260FA...c2C599),false,false,0xa730d68a6bc8427a26ec8798adfcd923b8639d8ee4d662517e6bebae617a1010|0x4da0c1732a9a2f3b17408e02a1d356669a8521e650dca47ee010526f6cdd4103,Swap (via aggregator) ×2 via uniswap_v3
+826,25255907,25255907,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0x5bbf37b1726b1b2b3376139406e2cb0ee3fe37c34f2f9ba2bdcb030a140f743f,Swap (via aggregator) ×1 via uniswap_v2
 827,25255975,25255975,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0x988521aa7e92f9152f31a9583b3cfbf434487fc96a58e376c6c836ebe5c985c8,Swap ×1 via weth
 828,25256016,25256016,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0x15dd15076594b1141fd210ad4c5c8f0698ef88a1bc86ea2f0b683e665b801ee0,Swap ×1 via weth
-829,25256076,25256076,1,Batch transfer,uniswap_v2|weth,WETH,DAI|ETH,false,false,0xa25d2ccd2a19a2fc5bdad53d9c250a6e359fb722f18beb9adc2cbed71bf44db9,Batch transfer ×1 via weth
+829,25256076,25256076,1,Swap (via aggregator),uniswap_v2|weth,WETH,DAI|ETH,false,false,0xa25d2ccd2a19a2fc5bdad53d9c250a6e359fb722f18beb9adc2cbed71bf44db9,Swap (via aggregator) ×1 via weth
 830,25256094,25256094,1,Swap,uniswap_v3|weth,WETH,ERC20(0x56072C...Ed9279),false,false,0xaa2ec170e1f77a9f30f5bff75b5bda275baec1dd6d5ca34961ea3bd33b14bd32,Swap ×1 via weth
-831,25256119,25256124,2,Batch transfer|Swap,uniswap_v2|weth,ERC20(0x687496...782F38)|WETH,ERC20(0x812Ba4...A853Ee)|WETH,false,false,0x11434f2b7da2b94aa25fe7b52d0e49914e636ad251558dc1f15df63b453f7b42|0xe3f4d67d44f150bcc2cbfda22bc1c2208597be70c65fdcdc0340a32bc9ebe3c2,Swap ×2 via weth
-832,25256211,25256228,4,Swap|Batch transfer,uniswap_v3|weth|uniswap_v2,WETH|ERC20(0x514910...F986CA)|ERC20(0x5A98Fc...eF1B32),ETH|DAI|USDC|WETH,false,false,0x35d3be525dc172a0be09c964efe04b70695f91aec199ad6e5c6be6df61748988|0x3ff4f0d98c89d97cdde5e86c823367bf3762c8e68c95fdb748d8c947f6f16823|0xfa435bdce470b499b6714c1cd1ebe40f757f2646e3a96f99de709bc23f8bb524|0x33045fb59b1e8017738753edc975592823bb4119629a000644afcdd62fb13e1c,Swap ×4 via weth
+831,25256119,25256124,2,Swap|Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38)|WETH,ERC20(0x812Ba4...A853Ee)|WETH,false,false,0x11434f2b7da2b94aa25fe7b52d0e49914e636ad251558dc1f15df63b453f7b42|0xe3f4d67d44f150bcc2cbfda22bc1c2208597be70c65fdcdc0340a32bc9ebe3c2,Swap (via aggregator) ×2 via weth
+832,25256211,25256228,4,Swap|Swap (via aggregator),uniswap_v3|weth|uniswap_v2,WETH|ERC20(0x514910...F986CA)|ERC20(0x5A98Fc...eF1B32),ETH|DAI|USDC|WETH,false,false,0x35d3be525dc172a0be09c964efe04b70695f91aec199ad6e5c6be6df61748988|0x3ff4f0d98c89d97cdde5e86c823367bf3762c8e68c95fdb748d8c947f6f16823|0xfa435bdce470b499b6714c1cd1ebe40f757f2646e3a96f99de709bc23f8bb524|0x33045fb59b1e8017738753edc975592823bb4119629a000644afcdd62fb13e1c,Swap ×4 via weth
 833,25256267,25256268,2,Swap,uniswap_v3|weth,USDC|WETH,ERC20(0x2260FA...c2C599)|ERC20(0x4d7078...378d48)|ETH,false,false,0xc6208516b4ccd47dbf25ee1b45f0fa27e2fbd464efa543338ce73f897f47f794|0xc06042011915b5a87c0598afd4923b5b4822ffa860683312f6e5ecf196a82bfe,Swap ×2 via uniswap_v3
 834,25256311,25256311,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),ETH|WETH,false,false,0xc180e99ddc01f24a96c93e1faaf68f86273da3505ba15593d8e4c53b2ff8dc49,Swap ×1 via weth
-835,25256357,25256357,1,Batch transfer,uniswap_v2|weth,WETH,DAI|ETH,false,false,0x2a766a2cb5436900208995fd8a95c42b776c2b95c6397c2923c1de99b8435d11,Batch transfer ×1 via weth
+835,25256357,25256357,1,Swap (via aggregator),uniswap_v2|weth,WETH,DAI|ETH,false,false,0x2a766a2cb5436900208995fd8a95c42b776c2b95c6397c2923c1de99b8435d11,Swap (via aggregator) ×1 via weth
 836,25256430,25256430,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0xe52415390af8ca0d595b553dede5eecc37ccd8039cbd2dbff4c97d57afd5fc3c,Swap ×1 via uniswap_v3
 837,25256445,25256445,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0xb51520a67bac06f344d80f2512f08550c4181e5530a4f74aea0649249a110abb,Swap ×1 via weth
 838,25256507,25256507,1,Swap,uniswap_v3,ERC20(0x8d0D00...f08B0d),ETH|USDT,false,false,0xeef1defebcb4d6f3062668250f1049be5417395c939c56182d2a5f79806d8127,Swap ×1 via uniswap_v3
 839,25256522,25256522,1,Swap,uniswap_v3|weth,WETH,ERC20(0x037A54...85fe41)|ETH,false,false,0x851f4ec8967ccb764ea308a09e92fdfa6759974c1df4022a128a1f0571d43f64,Swap ×1 via weth
 840,25256544,25256544,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xd0338883ff2bffa5b2f938e9b3e552c4219ac9f07abfea218846b3c4a5c79b37,Swap ×1 via uniswap_v3
-841,25256571,25256571,1,Batch transfer,uniswap_v2|weth,ERC20(0xdA5e19...7CBeF6),ETH|WETH,false,false,0xca550b01f89516f02787ced3c26e859dd0fc9166af588f77f6186baade9342d7,Batch transfer ×1 via weth
+841,25256571,25256571,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0xdA5e19...7CBeF6),ETH|WETH,false,false,0xca550b01f89516f02787ced3c26e859dd0fc9166af588f77f6186baade9342d7,Swap (via aggregator) ×1 via weth
 842,25256636,25256636,1,Swap,uniswap_v3|weth,ERC20(0x2260FA...c2C599),ETH|WETH,false,false,0xa50027264ca5804f4c7e9c0e659ac36f861e13bce368260f21ec9102f2e345cd,Swap ×1 via weth
 843,25256763,25256763,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),WETH,false,false,0xd5c396ac4769d5983b741edebb451dd4993855e090e0dd39a7e1a1d92e9f527e,Swap ×1 via weth
 844,25256877,25256877,1,Swap,uniswap_v3|weth,ERC20(0xD533a9...34cd52),ETH|WETH,false,false,0xd6ae3be881449236ec3e4f408848a1ec3713292c3ea872e16858596817aa00d1,Swap ×1 via weth
@@ -856,7 +856,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 855,25257622,25257622,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x420ed9cdb1ca005cbf1ee99bbe8714edb1f7c896514ed3a8a4a94663bd31bbd6,Swap ×1 via weth
 856,25257670,25257670,1,Swap,uniswap_v3,ERC20(0x4d7078...378d48),ETH|USDC,false,false,0xeca0ab22df1e2f4b9efa7935cd09630b609349d7b53d5d64ed63a611d32d3dcf,Swap ×1 via uniswap_v3
 857,25257724,25257724,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0xb10f35fab6f598048c770980b38e9a7c3cf829f66a92a3e25eba2c1aaacd7d2b,Swap ×1 via uniswap_v3
-858,25257759,25257759,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0xa4f65cec68149bb3b9876f38b8c0034d2be33ffba2e90efe6e317ece1097086f,Batch transfer ×1 via weth
+858,25257759,25257759,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0xa4f65cec68149bb3b9876f38b8c0034d2be33ffba2e90efe6e317ece1097086f,Swap (via aggregator) ×1 via weth
 859,25257846,25257857,2,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32)|ERC20(0x687496...782F38),ETH|ERC20(0x458048...cbAf78)|WETH,false,false,0x13689f49b59690e1ee9a610c10d915ce34f8a30feddc63d162e4abf2dce1ab95|0x558cdb10f645928afe41db9064ca033efe4f672e92ee8ca65eeb354857b8f76c,Swap ×2 via uniswap_v3
 860,25257934,25257934,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0x038f01f95f442d73343ec8d0344612e3b9d05fbde05e88c416af00e21a0ca72d,Swap ×1 via uniswap_v3
 861,25258040,25258040,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0xacf8cd4972f180734f921f5096b5997fb531ad358f22c90484a86e7d77098f91,Swap ×1 via weth
@@ -876,7 +876,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 875,25259128,25259128,1,Swap,uniswap_v3|weth,USDC,ETH|WETH,false,false,0x49512086e8a088d863835628b5b71a2cb6e6ba23cb9267dca159a7a7439fd0d2,Swap ×1 via weth
 876,25259174,25259174,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xc1a0072dbe3278373e95897ac9b67700b44d120e18b3ec6790fe2c483ee197f9,Swap ×1 via weth
 877,25259192,25259199,2,Swap,weth|uniswap_v2|uniswap_v3,DAI|WETH,ETH|ERC20(0x3845ba...03a5d0)|WETH,false,false,0x0491fb466b3a6d43791057e9259831adc6c4374b4ce1228d40942e8db52e8033|0xda124342e98f8d7a13b6ca6125b64021c5b3dad2dbfb6dda772ccb60812980de,Swap ×2 via weth
-878,25259377,25259377,1,Batch transfer,uniswap_v2|weth,ERC20(0x56072C...Ed9279),ETH|WETH,false,false,0xc4317e5f067bf304becf723b352499be47bb75069000ab233e7036e7e648219b,Batch transfer ×1 via weth
+878,25259377,25259377,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x56072C...Ed9279),ETH|WETH,false,false,0xc4317e5f067bf304becf723b352499be47bb75069000ab233e7036e7e648219b,Swap (via aggregator) ×1 via weth
 879,25259410,25259410,1,Swap,uniswap_v2|weth,ERC20(0xE0f63A...b2c56C),ETH|WETH,false,false,0x8871b157c1d3d5f6fc300b14af6cab78eac0d76ac3304f5705ac850e4853bc87,Swap ×1 via weth
 880,25259950,25259950,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xe412fec0ef1434bfdea63c97ec7cd68c1ce3d121bc24839eb4860eeb2022ed07,Swap ×1 via weth
 881,25260007,25260007,1,Swap,uniswap_v3|weth,ERC20(0xD533a9...34cd52),WETH,false,false,0xca0d3d53d69441899256884f63869fa73cfa1aefb0c87bacde1fc23591346d14,Swap ×1 via weth
@@ -885,10 +885,10 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 884,25260150,25260150,1,Swap,uniswap_v2|weth,WETH,ERC20(0xaaeE1A...C21C7a),false,false,0xdc3885cac5407c5d3bc1264ab8f88c70892f826473e7a9b2ed7014991e56c3f1,Swap ×1 via weth
 885,25260250,25260250,1,Swap,uniswap_v3|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0xcca070244fe0ff271cd88ce58f2a13e882394a3c710b840b703f192137b83975,Swap ×1 via weth
 886,25260911,25260911,1,Swap,uniswap_v3|weth,ERC20(0xD533a9...34cd52),ETH|WETH,false,false,0x1ad3e34ad4f0be31e324b7763eb5964460f10626d43f4ffa2157e02fcc447fb4,Swap ×1 via weth
-887,25261130,25261130,1,Batch transfer,uniswap_v2|weth,ERC20(0x1f9840...01F984),WETH,false,false,0xf3edcf88ff5f48e09a6b65e7e7be1e48789f33a16d304bd69b63068544d4de8f,Batch transfer ×1 via weth
+887,25261130,25261130,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x1f9840...01F984),WETH,false,false,0xf3edcf88ff5f48e09a6b65e7e7be1e48789f33a16d304bd69b63068544d4de8f,Swap (via aggregator) ×1 via weth
 888,25261228,25261228,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0x0d2e03a20499ec0c668378c617d78c5178ec4bbb77a77eacd61b295388cbfa0a,Swap ×1 via uniswap_v3
 889,25261292,25261292,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0x37a63177985c17806161943ea6ec39b5c605d4e8c59b5cd3a61993659f672734,Swap ×1 via uniswap_v3
-890,25261332,25261332,1,Batch transfer,uniswap_v2|weth,DAI,ETH|WETH,false,false,0x99e228b3581e97f6a6620986bb60da26600a9449cdcc57b125e3e9c047fbfe28,Batch transfer ×1 via weth
+890,25261332,25261332,1,Swap (via aggregator),uniswap_v2|weth,DAI,ETH|WETH,false,false,0x99e228b3581e97f6a6620986bb60da26600a9449cdcc57b125e3e9c047fbfe28,Swap (via aggregator) ×1 via weth
 891,25261695,25261695,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78),false,false,0x96b42bf12a2ae9409a71cf07f3e9618dc911fcf396b6475e33bb52a79e09e5ef,Swap ×1 via uniswap_v3
 892,25261914,25261914,1,Swap,uniswap_v3|weth,USDC,WETH,false,false,0x9a0caa1e1233d02ff187f298a4b447cdcbe34fad08ee6dca2e41b05db89d561e,Swap ×1 via weth
 893,25262136,25262136,1,Swap,uniswap_v2|weth,WETH,DAI,false,false,0x0b3f1381f9742daf222c1c91e52c95d87ff1df26b8c42c87d8075dc6880043ae,Swap ×1 via weth
@@ -896,7 +896,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 895,25262178,25262188,2,Swap,uniswap_v3|weth,WETH,DAI|ETH|USDC,false,false,0xf4c48a97b11ac0b0c55794fb6fbacf61eef1e879f9978eaf099c5a4c5cb483c7|0xb9582384d6742bbd21ff5e74047befa3efcc4e9b5d976e0ca399f974fff90735,Swap ×2 via weth
 896,25262236,25262236,1,Swap,uniswap_v3|weth,WETH,ERC20(0x57e114...1e6061),false,false,0x5201a61d59d3612de5c1179dd1113454cb9872a86b649ab391684989640e3da0,Swap ×1 via weth
 897,25262339,25262339,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9),false,false,0xe3e32f2d290783f2232cac0df4a5143aceec20130f7cca2fbcd450e92fa2420b,Swap ×1 via weth
-898,25262379,25262379,1,Batch transfer,uniswap_v2|weth,ERC20(0x1f9840...01F984),ETH|WETH,false,false,0xe51c2b14cd9d13d7be0429cf7a503e022553bf1786c575aa6ad74c067f76a619,Batch transfer ×1 via weth
+898,25262379,25262379,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x1f9840...01F984),ETH|WETH,false,false,0xe51c2b14cd9d13d7be0429cf7a503e022553bf1786c575aa6ad74c067f76a619,Swap (via aggregator) ×1 via weth
 899,25262400,25262400,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0x6b9426257e0818bf800b2c977a1ef4be37162f784e262569f8347ede68c1cd35,Swap ×1 via weth
 900,25262502,25262502,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xc762662c78077fee1893e89565d210e4b20a1a2a0b760e647b553662ddb8b257,Swap ×1 via weth
 901,25262638,25262638,1,Swap,uniswap_v2|weth,WETH,ERC20(0x458048...cbAf78),false,false,0xf84df4d56b4295f6f9eb1bc29864333371cb2bff96acc2fe26e9f2d14c11fe78,Swap ×1 via weth
@@ -913,11 +913,11 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 912,25264028,25264028,1,Swap,uniswap_v3|weth,WETH,ERC20(0xE0f63A...b2c56C),false,false,0x14118dcd016bee056516a5dfadc640c91e2d261d1d69cfc677ecab8aae424f8a,Swap ×1 via weth
 913,25264208,25264208,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9),false,false,0x7b9b0bfb3293c9d74293437c669956622038e245bb799710c4b119496dbe8518,Swap ×1 via weth
 914,25264409,25264409,1,Swap,uniswap_v3|weth,ERC20(0xE0f63A...b2c56C),ETH|WETH,false,false,0xab431867bd7b86eb562566a9a81997b6d880f8359207a43d61e9be1b5c4370fd,Swap ×1 via weth
-915,25264466,25264466,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0x02bcaff372a887d85e8f2b66da82facf92e7fa05081392220445522309747e64,Batch transfer ×1 via weth
+915,25264466,25264466,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0x02bcaff372a887d85e8f2b66da82facf92e7fa05081392220445522309747e64,Swap (via aggregator) ×1 via weth
 916,25264535,25264535,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0x68a777e466f4cd7c577ac9ac224cd0651acddd4614dbf67dc28cad6271fc6521,Swap ×1 via weth
 917,25264686,25264691,2,Swap,uniswap_v3|weth,WETH,ERC20(0x2260FA...c2C599)|ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x3b3f68d6f415f0cc643bf30d8ad41b16b99ca062bf349b259d541dfee3c6ed8e|0x12fe9bbb1d7d6744bff2e0f3b0eb138cdf9230175f6a5058846250d6250e4232,Swap ×2 via weth
-918,25264723,25264723,1,Batch transfer,uniswap_v2|weth,DAI,ETH|WETH,false,false,0xdffc6f2fdd0d0b964ebf5342da587dac0b9bb25c51ca88194deeafee9b72605e,Batch transfer ×1 via weth
-919,25264787,25264793,2,Batch transfer|Swap,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ERC20(0x698250...311933)|ETH,false,false,0x9579227150773424a1217ff732c78aa26bc5df8333974f93fe74ad0e0daabfd6|0xd945d13123de496febad66b518853b43ec4d05f032265f15652abb01c700960f,Swap ×2 via weth
+918,25264723,25264723,1,Swap (via aggregator),uniswap_v2|weth,DAI,ETH|WETH,false,false,0xdffc6f2fdd0d0b964ebf5342da587dac0b9bb25c51ca88194deeafee9b72605e,Swap (via aggregator) ×1 via weth
+919,25264787,25264793,2,Swap|Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ERC20(0x698250...311933)|ETH,false,false,0x9579227150773424a1217ff732c78aa26bc5df8333974f93fe74ad0e0daabfd6|0xd945d13123de496febad66b518853b43ec4d05f032265f15652abb01c700960f,Swap (via aggregator) ×2 via weth
 920,25264963,25264963,1,Swap,uniswap_v2|weth,WETH,ERC20(0x812Ba4...A853Ee)|ETH,false,false,0x7bb7ba7693c678bfef05cdd76106b973277547c2a832ca4bec85ed4d64d1a528,Swap ×1 via weth
 921,25265313,25265313,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0xd24fa22fdfe36c06ed317fd60edd24c0fcffb64743125a86dfed358f4ad78d16,Swap ×1 via uniswap_v3
 922,25265427,25265432,2,Swap,uniswap_v3,ERC20(0x2260FA...c2C599)|ERC20(0x687496...782F38),ERC20(0x1f9840...01F984)|ERC20(0x458048...cbAf78)|ETH,false,false,0xadacd5151c91b118e9800550e28b5ff01e9ac49bb2e32eaba72ae7badad87760|0x8f7b0945b74b6c55253e104e0412b02a8396a739c644bcc95a876fa90f80dd01,Swap ×2 via uniswap_v3
@@ -932,7 +932,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 931,25266172,25266172,1,Swap,uniswap_v3|weth,WETH,ERC20(0x56072C...Ed9279)|ETH,false,false,0xf790d1361eb9c3249167883427ed45920ab287e77735bd8b1e4dedbfd7180a8d,Swap ×1 via weth
 932,25266193,25266193,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32),false,false,0x4f87412508f5ef1799cc14bdd9d8a0d706d2c9a82707d451366fdf7c26bdc2b3,Swap ×1 via weth
 933,25266327,25266327,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x18084f...D93a88)|ETH,false,false,0x316e95cf68a6a968625f8acf3daeee108e5d71924d1a018cf92d15a3b11aadb2,Swap ×1 via uniswap_v3
-934,25266417,25266417,1,Batch transfer,uniswap_v2|weth,WETH,DAI|ETH,false,false,0xbfd821663ded310f6acb11f4a0dffa46602dba2454fa8f12663dd40763e523b7,Batch transfer ×1 via weth
+934,25266417,25266417,1,Swap (via aggregator),uniswap_v2|weth,WETH,DAI|ETH,false,false,0xbfd821663ded310f6acb11f4a0dffa46602dba2454fa8f12663dd40763e523b7,Swap (via aggregator) ×1 via weth
 935,25266578,25266578,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),WETH,false,false,0xd8fbddb696ab3d33e3eed6d39a54d938973280a8d71387c603bd0a3de67ad037,Swap ×1 via weth
 936,25266605,25266605,1,Swap,uniswap_v2|weth,ERC20(0x458048...cbAf78),ETH|WETH,false,false,0x219587c80e358f13e7cbf5369599d1b2ef63a9e343c5abd1aa7dd71973fa50e7,Swap ×1 via weth
 937,25266759,25266759,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),ETH|WETH,false,false,0x0e97802002d5f4112e0b527c0aa51dd57229380aca39661c2c5fc6ed733e3b70,Swap ×1 via weth
@@ -942,16 +942,16 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 941,25267253,25267253,1,Swap,uniswap_v3|weth,WETH,ERC20(0x57e114...1e6061),false,false,0x94abedf71fe0aef5bb1f1d267e324c938ec621c39bb4c0581ddb7ce9429b73e0,Swap ×1 via weth
 942,25267356,25267368,2,Swap,uniswap_v3|weth,USDC|WETH,ERC20(0x514910...F986CA)|WETH,false,false,0xaacc7605ba08815578b4a075cf1b7e4e052777af598b464d0253fa37883aa815|0xd7a95440842fb567cd5a03a6460c559d601c560386925054cb094735be8257ee,Swap ×2 via weth
 943,25267477,25267482,2,Swap,weth|uniswap_v2|uniswap_v3,DAI|ERC20(0x458048...cbAf78),WETH|ETH,false,false,0x83fc7519df8e8ba16ab141dfa1b77977d2a910f579d88689174994a6fe66948a|0x41c0c0c85ec6550d0020c2ff28b3e5a581f50b0bc5ec49dd2e49f57e7aa45ae2,Swap ×2 via weth
-944,25267545,25267564,4,Swap|Batch transfer,weth|uniswap_v2|uniswap_v3,WETH|ERC20(0x2260FA...c2C599)|ERC20(0x687496...782F38),ETH|ERC20(0x2260FA...c2C599)|ERC20(0x73E0C0...A4Db98)|ERC20(0x95aD61...64C4cE)|WETH,false,false,0x030aa1b8a256bade87293a3b7ad0b03a199427096177b3c6e108318d841b3d1e|0xef841cd276e28a6ad8df64866d2067b1b36e5b24020f6a7c2073ad1392ce68fd|0x571b5cc04622c479ba4c91762834fbeb0a83e514530a8946a7f816a7abddecbe|0x4e56790ed119cceecd2e5636cae7f5c075d0ecc3352af78e3d77e8960d19b834,Swap ×4 via weth
-945,25267592,25267592,1,Batch transfer,uniswap_v2|weth,ERC20(0xdA5e19...7CBeF6),ETH|WETH,false,false,0xae8390c8e97bbed5c72c9521663187de967ac4493d7cfb7c880d50b5d6e9bb8f,Batch transfer ×1 via weth
+944,25267545,25267564,4,Swap|Swap (via aggregator),weth|uniswap_v2|uniswap_v3,WETH|ERC20(0x2260FA...c2C599)|ERC20(0x687496...782F38),ETH|ERC20(0x2260FA...c2C599)|ERC20(0x73E0C0...A4Db98)|ERC20(0x95aD61...64C4cE)|WETH,false,false,0x030aa1b8a256bade87293a3b7ad0b03a199427096177b3c6e108318d841b3d1e|0xef841cd276e28a6ad8df64866d2067b1b36e5b24020f6a7c2073ad1392ce68fd|0x571b5cc04622c479ba4c91762834fbeb0a83e514530a8946a7f816a7abddecbe|0x4e56790ed119cceecd2e5636cae7f5c075d0ecc3352af78e3d77e8960d19b834,Swap ×4 via weth
+945,25267592,25267592,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0xdA5e19...7CBeF6),ETH|WETH,false,false,0xae8390c8e97bbed5c72c9521663187de967ac4493d7cfb7c880d50b5d6e9bb8f,Swap (via aggregator) ×1 via weth
 946,25267672,25267672,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32),false,false,0xe1aa2a4fedd5416eba2cc2d15bec92ac01487c99d085ea3cb1a48cabe46c4731,Swap ×1 via weth
 947,25267690,25267690,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2)|ETH,false,false,0x079ebbce2e709dd13104d5e470c98b6babf3ded4d36fb401f94b11d725785234,Swap ×1 via weth
-948,25267723,25267723,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x33995429e7a34be99d973ab215476a370ced5333f9f65074c89e3795190436f0,Batch transfer ×1 via weth
+948,25267723,25267723,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x33995429e7a34be99d973ab215476a370ced5333f9f65074c89e3795190436f0,Swap (via aggregator) ×1 via weth
 949,25267834,25267834,1,Swap,uniswap_v3,USDC,ERC20(0x4d7078...378d48)|ETH,false,false,0x96d38acceaa1be2a2f6a087af1ddb3065fece17c5f507c7d72458cc254c26f4d,Swap ×1 via uniswap_v3
 950,25268130,25268130,1,Swap,uniswap_v3|weth,WETH,ETH|USDC,false,false,0x4e15ef1bdb8e887ba7bcad6235e5a72a2c241195d69f8a35e6bbe4ce418f7840,Swap ×1 via weth
 951,25268174,25268174,1,Swap,uniswap_v2|weth,WETH,ERC20(0x698250...311933),false,false,0xece80169241bb01464a80b9b9ee9afd6e850cc0b21226361c7d2964f5f10edb8,Swap ×1 via weth
 952,25268270,25268270,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xb4fbce400308accb0af74855f916f85af5f338a808252a4cebb37234d52cffa9,Swap ×1 via weth
-953,25268318,25268318,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x897062a3a5c236cf02a5aa40053f62006c0490e7adf90a284c9b13a0afa94d48,Batch transfer ×1 via weth
+953,25268318,25268318,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x897062a3a5c236cf02a5aa40053f62006c0490e7adf90a284c9b13a0afa94d48,Swap (via aggregator) ×1 via weth
 954,25268358,25268358,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0xda1a67750c691e281ddad95d148d8051df72927d0cab35b035e5077c830aeca9,Swap ×1 via weth
 955,25268373,25268373,1,Swap,uniswap_v3|weth,ERC20(0xD533a9...34cd52),WETH,false,false,0x9d2a5ab679726c23c9fd7ce368f997b156ac4ae4ef04fceea5f3b97bae0bf7a3,Swap ×1 via weth
 956,25268391,25268391,1,Swap,uniswap_v3|weth,ERC20(0x163f8C...318753),WETH,false,false,0xc5b09568e4b144fc60e1157f69bf1256f755b4a6d68049c48120b4fe92b72455,Swap ×1 via weth
@@ -959,7 +959,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 958,25268424,25268424,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0xd71388fe611934b3d4ab715730928228b361b451fa6871c3c7c535ade39d2488,Swap ×1 via weth
 959,25268485,25268485,1,Swap,uniswap_v3|weth,ERC20(0xdA5e19...7CBeF6),ETH|WETH,false,false,0xd8d44a1466627d683b12d63e188593321c94c1dc75999d06b42c4c1b402e920f,Swap ×1 via weth
 960,25268524,25268524,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x4ba8844e90627c4056b3429599f05be128de38381bbd5cde157b77f2b560bb35,Swap ×1 via weth
-961,25268562,25268562,1,Batch transfer,uniswap_v2,DAI,ERC20(0x2260FA...c2C599),false,false,0x01f12dd42c91c0af11689bf7bec3769513896f5130e80e5d890cd4f914fa1731,Batch transfer ×1 via uniswap_v2
+961,25268562,25268562,1,Swap (via aggregator),uniswap_v2,DAI,ERC20(0x2260FA...c2C599),false,false,0x01f12dd42c91c0af11689bf7bec3769513896f5130e80e5d890cd4f914fa1731,Swap (via aggregator) ×1 via uniswap_v2
 962,25268618,25268618,1,Swap,uniswap_v2|weth,WETH,ERC20(0xaaeE1A...C21C7a)|ETH,false,false,0x2eceba4037a4d1647cba99467e315e96388793566ab008590b4e766eca90a133,Swap ×1 via weth
 963,25268638,25268638,1,Swap,uniswap_v3|weth,WETH,ERC20(0x698588...3271cd),false,false,0x9cf6fdfa8c9c90ba9db739b6fdd8e364275cc20d1833798bfae3ee04b5cea677,Swap ×1 via weth
 964,25268666,25268666,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0xcbB7C0...ed33Bf),false,false,0xd31f158957748e4e9d3ce6e00b309dc2301e0ec4b9ba5207a8c32e4a9e76592d,Swap ×1 via uniswap_v3
@@ -967,7 +967,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 966,25268942,25268942,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xa1588d579d0325907295a3e2dcd9c9d16d0ea6b7a5a58ccf530cfe3992afac05,Swap ×1 via uniswap_v3
 967,25268959,25268959,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x18084f...D93a88)|ETH,false,false,0xee8d612efb0877f107f457db9bdd501634f8c86e9f23fe80e9f90ed3fb652581,Swap ×1 via uniswap_v3
 968,25268996,25268996,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x4b3d8679a1c2d7414daed3ed2c4c8825a68a814881bc81261bd75e58e16f9916,Swap ×1 via weth
-969,25269022,25269022,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x25594b48b31c8f1a680000e8ed8ff83184cf111bfec1f63d0da177e7b3b509aa,Batch transfer ×1 via weth
+969,25269022,25269022,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x25594b48b31c8f1a680000e8ed8ff83184cf111bfec1f63d0da177e7b3b509aa,Swap (via aggregator) ×1 via weth
 970,25269095,25269095,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0xe7d36ebe309bec8c915a6347ab3bdc00511604acca5f6de6adee34e80a79cbe6,Swap ×1 via weth
 971,25269159,25269159,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x687496...782F38)|ETH,false,false,0xab7d787ffea0efe23a90efc3206d5fdc8ba94852a2490ee62f3ac44f6d3214c3,Swap ×1 via uniswap_v3
 972,25269210,25269210,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0x18084f...D93a88)|ETH,false,false,0x7884623068b4a44011dd08b5d3771ceefe53c46733927799805b136f599fdc49,Swap ×1 via uniswap_v3
@@ -983,7 +983,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 982,25270304,25270304,1,Swap,uniswap_v2|weth,ERC20(0xaaeE1A...C21C7a),WETH,false,false,0xa6389c95a4901fd1706600de50cc4d9b25cb9ae8d95879a4ec556b6bb8bc02b1,Swap ×1 via weth
 983,25270340,25270340,1,Swap,uniswap_v3|weth,DAI,WETH,false,false,0x96e7f328b8d3d9ddf68a04e5f219a3d15615707201ebc7c776d345987eb4f58b,Swap ×1 via weth
 984,25270462,25270467,2,Swap,uniswap_v3|weth,USDC|WETH,ERC20(0x28d38d...041544)|USDT,false,false,0x32e5a76bed6ba374d3f0531aa6f9a964207b399c0609a77a203b807c836b3fce|0x8a5ba3494e16819b1e59351a8c2b3c8b91a6ddd59537eafe15d02fcc39a2cf5e,Swap ×2 via uniswap_v3
-985,25270527,25270527,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0x8ab79e92a3e2d6f35c34b32545920ff3b52262986f59148183f608ef90bc0fa7,Batch transfer ×1 via weth
+985,25270527,25270527,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0x8ab79e92a3e2d6f35c34b32545920ff3b52262986f59148183f608ef90bc0fa7,Swap (via aggregator) ×1 via weth
 986,25270554,25270554,1,Swap,uniswap_v3,ERC20(0x232CE3...784Ee2),USDC,false,false,0xeafb358c3e497fbcd92a1f6bd2715a3a124963687e3ed26c2501b519b486a4fa,Swap ×1 via uniswap_v3
 987,25270587,25270587,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78),false,false,0xf03805f170849848445cecc9eac37fa58e856b2bd0b6564885f702546db3e5eb,Swap ×1 via uniswap_v3
 988,25270624,25270624,1,Swap,uniswap_v3|weth,ERC20(0xDEf1CA...F497aB),WETH,false,false,0x39684f112ffdb5cd0a683ebe6410672d7a267433ffd1412dc646fb7df6c92498,Swap ×1 via weth
@@ -991,11 +991,11 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 990,25270771,25270771,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0x8829b2eab78df7a777b7972f47e824c3352c175867f44ec16a8ec404108ff782,Swap ×1 via weth
 991,25271417,25271417,1,Swap,uniswap_v3,ERC20(0x7Fc665...2DDaE9),ERC20(0x1f9840...01F984)|ETH,false,false,0x957a5108d2635c97bfc3871940e03a5a9a7f3dcb45cb7ec15e59b236e12372ae,Swap ×1 via uniswap_v3
 992,25271473,25271473,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2)|ETH,false,false,0xfb0dbd1d99a1b16e2fccc0887e0169ae6fd8713fae1d4221d54f4bd89fd851b6,Swap ×1 via weth
-993,25271708,25271708,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0xe7309cbb50ab09ae328e88cee76bbb64e535a3dc4d8aa03945a98f2547369175,Batch transfer ×1 via weth
+993,25271708,25271708,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0xe7309cbb50ab09ae328e88cee76bbb64e535a3dc4d8aa03945a98f2547369175,Swap (via aggregator) ×1 via weth
 994,25271732,25271732,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),ETH|WETH,false,false,0x15f36fb8141788e7e165452343ad97a48a4bc0afbafc12ce3e5b446b0f651308,Swap ×1 via weth
 995,25271780,25271780,1,Swap,uniswap_v3|weth,ERC20(0xD533a9...34cd52),ETH|WETH,false,false,0xcdc0bb30de18b2210b5b6652e63f4fb98fe72458ff93a471f72760e76fb831a2,Swap ×1 via weth
 996,25271926,25271926,1,Swap,uniswap_v3|weth,WETH,USDT,false,false,0xa7d07e307680a599f5c3beb397c2922b68f9038f0ea9015490405dc84180152c,Swap ×1 via weth
-997,25272129,25272129,1,Batch transfer,uniswap_v2|weth,WETH,DAI,false,false,0xa008999f82e40360c98da70435c39b53a63b4be51f47ae19e1dfd2f5dc78c91b,Batch transfer ×1 via weth
+997,25272129,25272129,1,Swap (via aggregator),uniswap_v2|weth,WETH,DAI,false,false,0xa008999f82e40360c98da70435c39b53a63b4be51f47ae19e1dfd2f5dc78c91b,Swap (via aggregator) ×1 via weth
 998,25272190,25272190,1,Swap,uniswap_v3|weth,WETH,ERC20(0xfAbA6f...269BE3)|ETH,false,false,0xc2e8d4bacfff47c098e735072119c63752baf47b92b47b5ead6f24158138feef,Swap ×1 via weth
 999,25272332,25272332,1,Swap,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x68f41db413926282b79e67e93f18c65d3862032cc74567ef1737c8100fbcf388,Swap ×1 via weth
 1000,25272348,25272348,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),WETH,false,false,0x00c4575c249637045313ab9a80167812064adb2602d47e90b84aad3e7a6283ee,Swap ×1 via weth
@@ -1006,7 +1006,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 1005,25272627,25272627,1,Swap,uniswap_v2|weth,DAI,WETH,false,false,0x92ec1a09e7c9e7831206caee6fdfa0f819f4db2a516dd53ea9395705dda40314,Swap ×1 via weth
 1006,25272672,25272672,1,Swap,uniswap_v3|weth,ERC20(0xE0f63A...b2c56C),ETH|WETH,false,false,0xf4fb26eb76da4054e8a5c971a22f5814dc67d931f368105c3535c79877b3aef9,Swap ×1 via weth
 1007,25272711,25272711,1,Swap,uniswap_v3|weth,ERC20(0xfAbA6f...269BE3),WETH,false,false,0x34775a026fcc9cf71623eace47e5518cf573b6648b6484d814995ce2dae0dc9e,Swap ×1 via weth
-1008,25272736,25272736,1,Batch transfer,uniswap_v2|weth,WETH,DAI|ETH,false,false,0xf32cfde09f6e119e09b9d6fcda2107d9eb6ee57178d847e4dc056452a23641d6,Batch transfer ×1 via weth
+1008,25272736,25272736,1,Swap (via aggregator),uniswap_v2|weth,WETH,DAI|ETH,false,false,0xf32cfde09f6e119e09b9d6fcda2107d9eb6ee57178d847e4dc056452a23641d6,Swap (via aggregator) ×1 via weth
 1009,25272770,25272770,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0x732a9b69ed6e3598f765dc83be814f2b8d64ebd80d2132458a5b20757b0d7a78,Swap ×1 via weth
 1010,25272985,25272985,1,Swap,uniswap_v3|weth,WETH,ERC20(0x037A54...85fe41)|ETH,false,false,0xb818fb383ba0a72ea1c6f0d0356d94cbbce83df287d0e1848502c86f98d0376d,Swap ×1 via weth
 1011,25273008,25273008,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38),false,false,0xe9b1c6b4d7e45b717369f03b1aa018fbe91ae3b18ba8536551bd8e07e571cd01,Swap ×1 via uniswap_v3
@@ -1024,7 +1024,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 1023,25273847,25273847,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0x320c67165347f9024a75ba4fb2ca101a74e8079f2a808e5be40a94eb562c12d7,Swap ×1 via weth
 1024,25273868,25273868,1,Swap,uniswap_v3|weth,WETH,ERC20(0x57e114...1e6061)|ETH,false,false,0xd50016d95f1fb6d8603ef700122e42e93d561cf717ec534a0f5b9620e2321314,Swap ×1 via weth
 1025,25274049,25274049,1,Swap,uniswap_v3|weth,DAI,WETH,false,false,0xe97044150f9c6725f36e5f3511807cf8dce609a1bed9c105ad6f08e4e88ae004,Swap ×1 via weth
-1026,25274065,25274065,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0x787909b28aec5aa8e057a6dd78eb344cfa03d1665907862e5fdfb0d7f1c6fa29,Batch transfer ×1 via weth
+1026,25274065,25274065,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0x787909b28aec5aa8e057a6dd78eb344cfa03d1665907862e5fdfb0d7f1c6fa29,Swap (via aggregator) ×1 via weth
 1027,25274341,25274341,1,Swap,uniswap_v3|weth,ERC20(0xfAbA6f...269BE3),ETH|WETH,false,false,0x0c9122fd820a501e890da7efaa63a4b4e264002b112b1b08250c05d51a6d423f,Swap ×1 via weth
 1028,25274355,25274355,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0xecaff0442dad2f0b2cbbe3d4e25fb9e11388125267b4cdc4794222d20b3c3f4d,Swap ×1 via weth
 1029,25274437,25274437,1,Swap,uniswap_v3,ERC20(0x2260FA...c2C599),ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xbc1cd12e4c6b76d9aa1c8547663805867462aac80e1e3d7e285d0b665ebc8abc,Swap ×1 via uniswap_v3
@@ -1043,31 +1043,31 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 1042,25275595,25275595,1,Swap,uniswap_v2,ERC20(0xdC035D...07384F),ERC20(0x56072C...Ed9279)|ETH,false,false,0xf6a43a3ef2b4376b9b65323bb0546cc1bd372050aa5925ecef6e6ef5d255d76d,Swap ×1 via uniswap_v2
 1043,25275648,25275648,1,Swap,uniswap_v3,ERC20(0xdA5e19...7CBeF6),ETH|USDC,false,false,0xe9a3d8ab6c9bad127c9db4f93b44d611499abc7350d85fc1752aefeec8064c34,Swap ×1 via uniswap_v3
 1044,25275736,25275736,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x5ae4bb8324ecc743146fce0f86dfc31531ef1058c6a457483b1c09b90bc95c78,Swap ×1 via weth
-1045,25275814,25275814,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0xe0f71b76f4c447b1d404e46bb91b4c6eba01c86968e5807a82582f5a21bb00cf,Batch transfer ×1 via weth
+1045,25275814,25275814,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0xe0f71b76f4c447b1d404e46bb91b4c6eba01c86968e5807a82582f5a21bb00cf,Swap (via aggregator) ×1 via weth
 1046,25275885,25275887,2,Swap,uniswap_v3|weth,WETH,ETH|ERC20(0x7Fc665...2DDaE9)|USDT,false,false,0x74a268b465292786fe460fee1eb577bf38f383c20a5d6d5d709a6a45ec8c8ae0|0x8d808d50187f08b68fdcccc7a545b3494ab8a8ff677aba6cd531029c3fb2073f,Swap ×2 via weth
-1047,25275925,25275925,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984),false,false,0x9dd185111d813449882205dee59bbf7ff703de90f4c8d9eae06f7f982e100cb4,Batch transfer ×1 via uniswap_v2
+1047,25275925,25275925,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984),false,false,0x9dd185111d813449882205dee59bbf7ff703de90f4c8d9eae06f7f982e100cb4,Swap (via aggregator) ×1 via uniswap_v2
 1048,25275975,25275975,1,Swap,uniswap_v2|weth,WETH,ERC20(0xaaeE1A...C21C7a)|ETH,false,false,0xe2ba96db59820787545866d6ff5717838825c9813dbde44bee1296b157cdd532,Swap ×1 via weth
-1049,25276025,25276025,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984),false,false,0x342079a98c64d2686b25dfec20509e10c4dc4af9dd8cad876a6aadb0563f79a8,Batch transfer ×1 via uniswap_v2
+1049,25276025,25276025,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984),false,false,0x342079a98c64d2686b25dfec20509e10c4dc4af9dd8cad876a6aadb0563f79a8,Swap (via aggregator) ×1 via uniswap_v2
 1050,25276054,25276054,1,Swap,uniswap_v3|weth,USDT,ETH|WETH,false,false,0x02796e1afc34410e5d3ea7929fdd8dd1bdacfe1f7aee013a1b210a0bb5be8462,Swap ×1 via weth
-1051,25276081,25276081,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0x18d0af086412530bfde1dbe9cef131b1b2a78e53c0f140ea0c97d8723fa4aff5,Batch transfer ×1 via weth
+1051,25276081,25276081,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0x18d0af086412530bfde1dbe9cef131b1b2a78e53c0f140ea0c97d8723fa4aff5,Swap (via aggregator) ×1 via weth
 1052,25276177,25276177,1,Swap,uniswap_v3|weth,ERC20(0xfAbA6f...269BE3),ETH|WETH,false,false,0xa49e3b5f752a0bdb45d311581cb90024167cb8efa6d5522441849a73df1f71b9,Swap ×1 via weth
 1053,25276197,25276197,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0x71d1c29515809e9ec709b757d7dfcdd0d628da6ee11916f0232011db2c238ac5,Swap ×1 via weth
 1054,25276225,25276225,1,Swap,uniswap_v2|weth,WETH,ERC20(0x812Ba4...A853Ee)|ETH,false,false,0x9ddd6f6812100a662ab4d99830114f3a5f688212e8cfdbe76353b4ec13cbb36f,Swap ×1 via weth
-1055,25276251,25276289,5,Swap|Batch transfer,weth|uniswap_v3|uniswap_v2,DAI|ERC20(0x2260FA...c2C599)|ERC20(0x687496...782F38)|WETH,ETH|WETH|ERC20(0x1f9840...01F984)|ERC20(0x6B3595...C90fE2),false,false,0x54e46bd14baae4adcdb64301d0b76f40c7ccaa1efd92f76950163aba41ec9a77|0x058da74de25fa289f50de5c77a62a0e6dc3475f69e8fe573d95083d6ab759ff0|0x206fb74d95b55b709314b74134771b0ce807c40186b31bbc3c7baa7d4c29c629|0xb84623a8415ba01b19100164945bd022d7d620a1b8da2ba23f27675a06553cf9|0xd19cc144d536444c4ad38cc0d5e0c6b8ebab9384be87966bc05e3f8212294c0a,Swap ×5 via weth
+1055,25276251,25276289,5,Swap|Swap (via aggregator),weth|uniswap_v3|uniswap_v2,DAI|ERC20(0x2260FA...c2C599)|ERC20(0x687496...782F38)|WETH,ETH|WETH|ERC20(0x1f9840...01F984)|ERC20(0x6B3595...C90fE2),false,false,0x54e46bd14baae4adcdb64301d0b76f40c7ccaa1efd92f76950163aba41ec9a77|0x058da74de25fa289f50de5c77a62a0e6dc3475f69e8fe573d95083d6ab759ff0|0x206fb74d95b55b709314b74134771b0ce807c40186b31bbc3c7baa7d4c29c629|0xb84623a8415ba01b19100164945bd022d7d620a1b8da2ba23f27675a06553cf9|0xd19cc144d536444c4ad38cc0d5e0c6b8ebab9384be87966bc05e3f8212294c0a,Swap ×5 via weth
 1056,25276304,25276304,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9),false,false,0xe1a01a7ce84cfd08b536737bad488a00fdb8ecb91ca03d6fb503c996f8f1393b,Swap ×1 via weth
 1057,25276321,25276321,1,Swap,uniswap_v2,ERC20(0xdC035D...07384F),ERC20(0x56072C...Ed9279)|ETH,false,false,0xb47c8bfdcd52146a745698d7885b3b186af53e97cf68e69e3975a1b9a9f05121,Swap ×1 via uniswap_v2
 1058,25276336,25276336,1,Swap,uniswap_v3|weth,DAI,WETH,false,false,0xb1af79b76f65bf5e591228f8e98a75574c5a7f50f55e02a495047abeeead57bd,Swap ×1 via weth
 1059,25276380,25276380,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x2260FA...c2C599)|ETH,false,false,0x04f6cd93d98dac2af828685115bb7bb00008a42c1974666c84611b2493ebf260,Swap ×1 via uniswap_v3
 1060,25276482,25276482,1,Swap,uniswap_v3,ERC20(0x73E0C0...A4Db98),ERC20(0x2260FA...c2C599)|ETH,false,false,0x4b87b2b676d156ecabac47747c92b0d56608dc1ea2b92db1735d3de7bf299076,Swap ×1 via uniswap_v3
-1061,25276843,25276843,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0xdA5e19...7CBeF6),false,false,0x8b3a9e22b1b3b3ae0bd4b14892933783ae7a27d2128d700fcd095ffa615810d9,Batch transfer ×1 via weth
-1062,25277039,25277039,1,Batch transfer,uniswap_v2|weth,WETH,DAI,false,false,0x031b00a86bee214cd0560631ad3adea633763c4a33ee69d6a92160677c9f86c6,Batch transfer ×1 via weth
+1061,25276843,25276843,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0xdA5e19...7CBeF6),false,false,0x8b3a9e22b1b3b3ae0bd4b14892933783ae7a27d2128d700fcd095ffa615810d9,Swap (via aggregator) ×1 via weth
+1062,25277039,25277039,1,Swap (via aggregator),uniswap_v2|weth,WETH,DAI,false,false,0x031b00a86bee214cd0560631ad3adea633763c4a33ee69d6a92160677c9f86c6,Swap (via aggregator) ×1 via weth
 1063,25277073,25277073,1,Swap,uniswap_v3,ERC20(0x232CE3...784Ee2),USDC,false,false,0x9fca2e024052726bba2554b5ac67d9a962fcb054ae51ed2ab7675ab58986b853,Swap ×1 via uniswap_v3
 1064,25277124,25277124,1,Swap,uniswap_v2|weth,WETH,DAI,false,false,0x366dff366b216a11f380b7e67df6ed5bbdf4ba003b4e306546f714e9dba1f131,Swap ×1 via weth
 1065,25277470,25277470,1,Swap,uniswap_v2|weth,WETH,ETH|USDT,false,false,0x88657631c632533056e061103df558b7a538c7f86a410f712f6e5fd2b3fcec37,Swap ×1 via weth
 1066,25277499,25277499,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9),false,false,0x4c99214326ace44fd19873e456f3c83df8e4712e8214bbc487750b3612feb0fa,Swap ×1 via weth
 1067,25277527,25277527,1,Swap,uniswap_v2|weth,WETH,DAI|ETH,false,false,0x07cff022e60526be3ce4337317eecc7bf06eee44a995ff2ff9c72ca6f0d0ae38,Swap ×1 via weth
 1068,25277584,25277584,1,Swap,uniswap_v2,ERC20(0x69af81...623074),ETH|USDC,false,false,0x0dfb47f7c257446c0b2d16b3ca0e9fdd2b3199fa59911b89769d51a8a803b478,Swap ×1 via uniswap_v2
-1069,25277676,25277676,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0x6c36ea3235a3aa8295b3ff82239d3a191dc77d6e89d5038b0f8583aa85c9f13c,Batch transfer ×1 via weth
+1069,25277676,25277676,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),ETH|WETH,false,false,0x6c36ea3235a3aa8295b3ff82239d3a191dc77d6e89d5038b0f8583aa85c9f13c,Swap (via aggregator) ×1 via weth
 1070,25277818,25277818,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0x26e4abb80042aab6a8f0cd8b2d248a1dfe315f098016b9dd904e658ea722b2da,Swap ×1 via weth
 1071,25277937,25277937,1,Swap,uniswap_v3,ERC20(0x232CE3...784Ee2),ETH|USDC,false,false,0xda1a5b2045c24811aba823355cc5ea237c7859ace8e7a81345b6ce65dc73153e,Swap ×1 via uniswap_v3
 1072,25278241,25278241,1,Swap,uniswap_v2|weth,WETH,ERC20(0xaaeE1A...C21C7a)|ETH,false,false,0xa510c04a234409d04ecd33d7897bde0f561891ed04f21af45df3477fa2937645,Swap ×1 via weth
@@ -1083,24 +1083,24 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 1082,25279965,25279965,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0xa34b84322275665c8db6eb6ab79c357cdb610649e9918525a810ec1462fcfb31,Swap ×1 via uniswap_v3
 1083,25280028,25280028,1,Swap,uniswap_v3|weth,ERC20(0x1f9840...01F984),ETH|WETH,false,false,0x8a63f79b257f787aeca9ceba077cce410acd56741374a99af19457c5350c5bcb,Swap ×1 via weth
 1084,25280215,25280221,2,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA)|WETH,ETH|USDC|WETH,false,false,0xb572cfdcc6165b5925cb70d590e4d5b705dc4855b262b4fec4e2dcb85106c798|0xbc4000f26383c245f898291b69b51505a3397e194a81e4950fa5e0a80c995fd2,Swap ×2 via weth
-1085,25280253,25280253,1,Batch transfer,uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0xacecae98f2c66cb7ae63e28c2288ece55f5dbc267d0dbc99ac2908d24a6136c0,Batch transfer ×1 via uniswap_v2
+1085,25280253,25280253,1,Swap (via aggregator),uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0xacecae98f2c66cb7ae63e28c2288ece55f5dbc267d0dbc99ac2908d24a6136c0,Swap (via aggregator) ×1 via uniswap_v2
 1086,25280273,25280273,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x2260FA...c2C599)|ETH,false,false,0x3f109430dcd6a6a14d3484c2a4338670784115d942355976947e3ffca806d386,Swap ×1 via uniswap_v3
 1087,25280359,25280359,1,Swap,uniswap_v3,USDC,ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0xb91a67ac81c7a62578c2abe60254bd007806506db99476c85a8c1c1a07e9a210,Swap ×1 via uniswap_v3
 1088,25280411,25280411,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0xf217367fbdd69b34ca7bd420fe2e1b218c3d01a2092c9aa979d24f49a72f9554,Swap ×1 via weth
-1089,25280429,25280429,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xffdab647904c60500dc306baa7bda7b3d66eebbd6f78e3c0bfc3b5b174280515,Batch transfer ×1 via uniswap_v2
-1090,25280479,25280479,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984),false,false,0x843dceef34b078e3891c5d8ec14c23a57ce68dd3eb4b3f0da8e40c07dc2efce1,Batch transfer ×1 via uniswap_v2
+1089,25280429,25280429,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xffdab647904c60500dc306baa7bda7b3d66eebbd6f78e3c0bfc3b5b174280515,Swap (via aggregator) ×1 via uniswap_v2
+1090,25280479,25280479,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984),false,false,0x843dceef34b078e3891c5d8ec14c23a57ce68dd3eb4b3f0da8e40c07dc2efce1,Swap (via aggregator) ×1 via uniswap_v2
 1091,25280514,25280514,1,Swap,uniswap_v3|weth,ERC20(0x5A98Fc...eF1B32),ETH|WETH,false,false,0x73dbbba3d7a6d52fd1937839473564482f716daa97d99d7339429ee6e171374b,Swap ×1 via weth
 1092,25280573,25280573,1,Swap,uniswap_v3|weth,DAI,WETH,false,false,0xbb4ea3f1b131d19881e537939634968d3709ab14e4dd37ee6f7b40d06fd733bd,Swap ×1 via weth
 1093,25280624,25280624,1,Swap,uniswap_v3|weth,WETH,ERC20(0x232CE3...784Ee2)|ETH,false,false,0x73be2b7a21fe827974e8ac4539b15c2f629c021f9e2748ad9ead79e3f847a996,Swap ×1 via weth
 1094,25280690,25280690,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0x44a0e0522e7b71892d214610b27c0723a35ea5c4b936b6bf729001a1f2dc5e34,Swap ×1 via weth
-1095,25280768,25280768,1,Batch transfer,uniswap_v2|weth,DAI,ETH|WETH,false,false,0xefe34e83d3bbd328417c377e1f7111c498f46b00d6160e3d0e1954439bf0d596,Batch transfer ×1 via weth
+1095,25280768,25280768,1,Swap (via aggregator),uniswap_v2|weth,DAI,ETH|WETH,false,false,0xefe34e83d3bbd328417c377e1f7111c498f46b00d6160e3d0e1954439bf0d596,Swap (via aggregator) ×1 via weth
 1096,25280788,25280788,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x4cad0b7865e49e2758b072eca913754b7a9ae21ccb7fe8f1f581f17799532a7d,Swap ×1 via weth
 1097,25280891,25280891,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0xaf4b79e66a9400cbcf7290b5537337f2671e24e3cd58bb7daa48a57f50ef1ad3,Swap ×1 via weth
 1098,25280950,25280950,1,Swap,uniswap_v3|weth,DAI,ETH|WETH,false,false,0x0685cdded64e1fd543a834ce460a37208d5259d2910f420176bebf5c0957d776,Swap ×1 via weth
 1099,25281093,25281093,1,Swap,uniswap_v3,ERC20(0x18084f...D93a88),ERC20(0x2260FA...c2C599)|ETH,false,false,0x27db602312688a14c60e73c10db7e4b542f890f57b99590534ea256e69991007,Swap ×1 via uniswap_v3
-1100,25281121,25281121,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984),false,false,0x68a4c409634629a930b7b69a986aaeec90ec3708579825677c8dba03b25657e4,Batch transfer ×1 via weth
+1100,25281121,25281121,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984),false,false,0x68a4c409634629a930b7b69a986aaeec90ec3708579825677c8dba03b25657e4,Swap (via aggregator) ×1 via weth
 1101,25281319,25281319,1,Swap,uniswap_v2|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0xe7c92a065c46e0d5d8770c3d4de20c6d2d8c323838ff521247353c8bd6d8eaa1,Swap ×1 via weth
-1102,25281336,25281336,1,Batch transfer,uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0x11eb0cd4ab37b979822c07951a0de3622c1272d30b564755263289b2eee1bbbe,Batch transfer ×1 via uniswap_v2
+1102,25281336,25281336,1,Swap (via aggregator),uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599)|ETH,false,false,0x11eb0cd4ab37b979822c07951a0de3622c1272d30b564755263289b2eee1bbbe,Swap (via aggregator) ×1 via uniswap_v2
 1103,25281372,25281372,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0x0f69401db6f17f7ce74a9b1fb2e8aef3ca03f0d90cfea0a0cc0235f9abf80ca8,Swap ×1 via uniswap_v3
 1104,25281496,25281496,1,Swap,uniswap_v3,ERC20(0x4d7078...378d48),USDC,false,false,0x682268acc75155349237daf49d2fcdb1af93ea7ed83799ef32330ee14c322a4a,Swap ×1 via uniswap_v3
 1105,25281655,25281655,1,Swap,uniswap_v3|weth,WETH,ERC20(0xfAbA6f...269BE3)|ETH,false,false,0xf291a4e8e3a8389b6aea6dd009e19c3dd5e0d91fa4228c006a057dd83e0c4757,Swap ×1 via weth
@@ -1114,7 +1114,7 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 1113,25282656,25282656,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xa1be7d67283ecd2cc29aaa20dbec72681685cc8212bf0c6c0aede12d5d82ef33,Swap ×1 via weth
 1114,25282822,25282822,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0x418f854959d72a87829dd3c8f1bcba2a20b2f88d1661d4f3e06f07dcde8525b8,Swap ×1 via uniswap_v3
 1115,25283035,25283035,1,Swap,uniswap_v2|weth,ERC20(0x458048...cbAf78),ETH|WETH,false,false,0x9638b0e4a3e502984e4e6dc7da89038ab70e8fdf0bb0b973ec53f5225447a85c,Swap ×1 via weth
-1116,25283335,25283335,1,Batch transfer,uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599),false,false,0xe4afb81076d94bbe4c8a9062a3449f49102bc654e67603be79656861f210fc60,Batch transfer ×1 via uniswap_v2
+1116,25283335,25283335,1,Swap (via aggregator),uniswap_v2,ERC20(0x1f9840...01F984),ERC20(0x2260FA...c2C599),false,false,0xe4afb81076d94bbe4c8a9062a3449f49102bc654e67603be79656861f210fc60,Swap (via aggregator) ×1 via uniswap_v2
 1117,25283626,25283626,1,Swap,uniswap_v2|weth,WETH,ERC20(0x458048...cbAf78)|ETH,false,false,0xe124b9dd0ef80aa912ab1d33cb744d62b95e9d1e5afc3d4c07c8de6238985eb5,Swap ×1 via weth
 1118,25283644,25283644,1,Swap,uniswap_v2|weth,WETH,ERC20(0x812Ba4...A853Ee)|ETH,false,false,0x02af37107c1c90914be68684acf9aff29fdff9d790ecda0fa0af3dfe11347786,Swap ×1 via weth
 1119,25283682,25283682,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38),false,false,0x459e315ab024eb357410959c40b81f4542e75bbfbf6be0e8ad965b4f475fe21d,Swap ×1 via uniswap_v3
@@ -1128,26 +1128,26 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 1127,25284874,25284874,1,Swap,uniswap_v3|weth,WETH,ETH|USDT,false,false,0x57339c5d99b98396b0ababf29dc1521b57ca40f070ab41dffafbda9008833dfe,Swap ×1 via weth
 1128,25284889,25284889,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xe0838e5b5c7bcc5c82f9b5613bc116e86612953be225e5cc0aca7575372b05ac,Swap ×1 via weth
 1129,25284910,25284910,1,Swap,uniswap_v2|weth,ERC20(0x458048...cbAf78),WETH,false,false,0xef31bb85e3ee8b2312a16b3535e593df7700d272d0e816b44e636723360550ba,Swap ×1 via weth
-1130,25285135,25285135,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x61a5e80b1f7035c0a4ccc258139fe8d6b80ac7d417817959c7dbfba4d0692167,Batch transfer ×1 via weth
+1130,25285135,25285135,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x61a5e80b1f7035c0a4ccc258139fe8d6b80ac7d417817959c7dbfba4d0692167,Swap (via aggregator) ×1 via weth
 1131,25285370,25285370,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0x3d0c0f866628755ef3ff0851df68f56f35890024956f47943fc7819a0d73fbb0,Swap ×1 via weth
 1132,25285409,25285409,1,Swap,uniswap_v3|weth,WETH,ERC20(0x7Fc665...2DDaE9)|ETH,false,false,0xf0307ed019f735246732da68bf5ae77cb15c43ed373facf530285dd3b9b5d799,Swap ×1 via weth
 1133,25285473,25285473,1,Swap,uniswap_v3|weth,WETH,ETH|USDT,false,false,0xe0aa1509d75324326fdbf2fd1763fed6583001495e767afd7c34706dc8fb15a4,Swap ×1 via weth
 1134,25285513,25285513,1,Swap,uniswap_v3|weth,ERC20(0x57e114...1e6061),WETH,false,false,0x2d7c3bd6735b595415f95beedbfdb1e8202bc46a3f3c0c68130a3e89e1d80005,Swap ×1 via weth
 1135,25285572,25285572,1,Swap,uniswap_v3,USDC,ERC20(0x4d7078...378d48),false,false,0xcc71a4a24da34dc5919087acc7ae2432a59527622677376312f07e6cbdbebaf6,Swap ×1 via uniswap_v3
-1136,25285766,25285766,1,Batch transfer,uniswap_v2|weth,ERC20(0xdA5e19...7CBeF6),ETH|WETH,false,false,0xdcd42c237c5b34e5e323859c26585da18a33ba218b1b73af766830892ec89b8d,Batch transfer ×1 via weth
+1136,25285766,25285766,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0xdA5e19...7CBeF6),ETH|WETH,false,false,0xdcd42c237c5b34e5e323859c26585da18a33ba218b1b73af766830892ec89b8d,Swap (via aggregator) ×1 via weth
 1137,25285885,25285885,1,Swap,uniswap_v3,USDC,ERC20(0xcbB7C0...ed33Bf)|ETH,false,false,0x3918bbe744172b6fd460fb0872e1cc3f29386c342188a1ab6ffa5342e1221cad,Swap ×1 via uniswap_v3
 1138,25286053,25286053,1,Swap,uniswap_v3|weth,ERC20(0x1f9840...01F984),WETH,false,false,0x7bd2d9d2aeab7a6853cdf009bc90d0202467ec4c7f93a07181ce50e7321be852,Swap ×1 via weth
 1139,25286378,25286378,1,Swap,uniswap_v3|weth,USDC,WETH,false,false,0xfd674dff5e6d4e675e5f906b840420387ecc6a6fcc4ec1f77a27812170489738,Swap ×1 via weth
 1140,25286404,25286404,1,Swap,uniswap_v3|weth,WETH,ERC20(0xaea46A...41Ad85)|ETH,false,false,0x67779752b07aef14639f4c9f81155607170b1780089f5bad2382b48e01e9e387,Swap ×1 via weth
 1141,25287102,25287102,1,Swap,uniswap_v2|weth,WETH,ERC20(0x458048...cbAf78),false,false,0x5203a51b576246511c452c4f8e56a0c6ee4473da8940a970cf97e766ea234ab0,Swap ×1 via weth
-1142,25287153,25287153,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0xbfd85942dd7b51088a0a1f279fdbb4d995d35c87da9e038a9a751537ff6a3132,Approval + action ×1 via weth
-1143,25287189,25287189,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xbabd4fe714dae4e61b5167d718dbbce44d7ac46ed22680d99fb386bee846db51,Approval + action ×1 via weth
+1142,25287153,25287153,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38)|ETH,false,false,0xbfd85942dd7b51088a0a1f279fdbb4d995d35c87da9e038a9a751537ff6a3132,Swap (via aggregator) ×1 via weth
+1143,25287189,25287189,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xbabd4fe714dae4e61b5167d718dbbce44d7ac46ed22680d99fb386bee846db51,Swap (via aggregator) ×1 via weth
 1144,25287357,25287363,2,Swap,uniswap_v3|weth,ERC20(0x1f9840...01F984)|WETH,DAI|ERC20(0x2260FA...c2C599)|ETH,false,false,0xb69beb080a5cf76d76c59053a9e5e1f29f9206e6f44b56d1454e76d23081383c|0xb099511d34048068a6ebdad46a333911a193e451a4a452b7fc9a5aea7b996379,Swap ×2 via uniswap_v3
-1145,25287387,25287394,2,Batch transfer|Swap,uniswap_v2|weth,ERC20(0x2260FA...c2C599)|WETH,DAI|ERC20(0x458048...cbAf78)|ETH,false,false,0x8e7790b209bfa7536b524fa25b300955947d046d26f6d928dc42eecb58ea425c|0x8abf57ac7cb40fbf282b137ca2cec325cc39a15532e3ebd9b81f6803e32eb864,Swap ×2 via uniswap_v2
+1145,25287387,25287394,2,Swap|Swap (via aggregator),uniswap_v2|weth,ERC20(0x2260FA...c2C599)|WETH,DAI|ERC20(0x458048...cbAf78)|ETH,false,false,0x8e7790b209bfa7536b524fa25b300955947d046d26f6d928dc42eecb58ea425c|0x8abf57ac7cb40fbf282b137ca2cec325cc39a15532e3ebd9b81f6803e32eb864,Swap (via aggregator) ×2 via uniswap_v2
 1146,25287495,25287495,1,Swap,uniswap_v3|weth,ERC20(0x514910...F986CA),ETH|WETH,false,false,0x5d26c756ccef1349f6e59c8802b6284efae534d0b245648187e8b18fa32e46a5,Swap ×1 via weth
 1147,25287525,25287525,1,Swap,uniswap_v3|weth,ERC20(0xD533a9...34cd52),ETH|WETH,false,false,0x18e004e54261067e213937c263cd0283f47c6ceb2d9de4ad9eaa06aee4ec6cbf,Swap ×1 via weth
 1148,25287573,25287573,1,Swap,uniswap_v2|weth,WETH,ERC20(0x698250...311933)|ETH,false,false,0x1e70021e07de707fa8d412b1c0b83cec7e033c723e45dbb7020be52bee32745b,Swap ×1 via weth
-1149,25287692,25287692,1,Batch transfer,uniswap_v2,DAI,ERC20(0x2260FA...c2C599)|ETH,false,false,0x525f33b242fb5990528bde4838a5c6df07dc24dd87cb8cdb67c460685dac2565,Batch transfer ×1 via uniswap_v2
+1149,25287692,25287692,1,Swap (via aggregator),uniswap_v2,DAI,ERC20(0x2260FA...c2C599)|ETH,false,false,0x525f33b242fb5990528bde4838a5c6df07dc24dd87cb8cdb67c460685dac2565,Swap (via aggregator) ×1 via uniswap_v2
 1150,25287930,25287930,1,Swap,uniswap_v3|weth,WETH,USDC,false,false,0x5a64f01e08f924dea046cdfa82e7d6a9879f9c406d742b09cc9ce22f07a7a2d5,Swap ×1 via weth
 1151,25288061,25288061,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0x8ea25ae52cc0a7f10a6af8dab0592bc0eaffbbb878d9aacc46b3de634830ca27,Swap ×1 via uniswap_v3
 1152,25288087,25288087,1,Swap,uniswap_v3|weth,USDC,WETH,false,false,0x4a97e740b596a8505bf227cbf9abbeacd2aaaabb36a21a04ae59c682fdf6c59f,Swap ×1 via weth
@@ -1155,18 +1155,18 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 1154,25288200,25288200,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xcb18be9cba368befcf773dd4892258cc37bab92afa2249b14952f6b2c469db41,Swap ×1 via weth
 1155,25288229,25288229,1,Swap,uniswap_v3,USDT,ERC20(0x514910...F986CA)|ETH,false,false,0x7a68f6f73fff7aa678aa339c6cbed171dd285b004589035cc636ef1932873adb,Swap ×1 via uniswap_v3
 1156,25288251,25288251,1,Swap,uniswap_v3|weth,ERC20(0xD533a9...34cd52),ETH|WETH,false,false,0x8f65cc9bf0cfe8cedd5ccbbd7f6f7460d11f20dc2f3f2aa7428cf50e21339dfb,Swap ×1 via weth
-1157,25288335,25288351,3,Swap|Batch transfer,uniswap_v3|uniswap_v2|weth,DAI|USDC|USDT,ETH|ERC20(0xcbB7C0...ed33Bf)|ERC20(0xdA5e19...7CBeF6)|WETH,false,false,0x9e7764f6767d78014479c63c984de590af5fb4c567326250ca5d1a5edc9aec1b|0x5682c38b1f045986e41e6b1d621b3f7c9865f542b9323cc52619a9baf21b5e2a|0x8e102c4bd02552a4612e0110a16792cb3a1d803312ae2a75f7d56d301fdbfed9,Swap ×3 via uniswap_v3
-1158,25288403,25288403,1,Batch transfer,uniswap_v2|weth,WETH,DAI|ETH,false,false,0x8fa32f414648af677c337308dc9e1ed113a9bb8aab3d47e947cc363ac43099a5,Batch transfer ×1 via weth
+1157,25288335,25288351,3,Swap|Swap (via aggregator),uniswap_v3|uniswap_v2|weth,DAI|USDC|USDT,ETH|ERC20(0xcbB7C0...ed33Bf)|ERC20(0xdA5e19...7CBeF6)|WETH,false,false,0x9e7764f6767d78014479c63c984de590af5fb4c567326250ca5d1a5edc9aec1b|0x5682c38b1f045986e41e6b1d621b3f7c9865f542b9323cc52619a9baf21b5e2a|0x8e102c4bd02552a4612e0110a16792cb3a1d803312ae2a75f7d56d301fdbfed9,Swap ×3 via uniswap_v3
+1158,25288403,25288403,1,Swap (via aggregator),uniswap_v2|weth,WETH,DAI|ETH,false,false,0x8fa32f414648af677c337308dc9e1ed113a9bb8aab3d47e947cc363ac43099a5,Swap (via aggregator) ×1 via weth
 1159,25288540,25288540,1,Swap,uniswap_v2|weth,DAI,WETH,false,false,0xa316834a16f1346148aed3261ccce29fc1ed5bb221588fa7fe70a33062989607,Swap ×1 via weth
-1160,25288560,25288560,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0x4ae9e125cbb2d33d5fc1e36dd43456e88bb888a78f0ef48cc6845bc666b879fd,Batch transfer ×1 via weth
+1160,25288560,25288560,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0x4ae9e125cbb2d33d5fc1e36dd43456e88bb888a78f0ef48cc6845bc666b879fd,Swap (via aggregator) ×1 via weth
 1161,25288594,25288594,1,Swap,uniswap_v3|weth,WETH,ERC20(0x57e114...1e6061)|ETH,false,false,0xc016f376bcdc8862fbdba4f8d11ce890a02a045f4b44e1b82cf0e321a5cec571,Swap ×1 via weth
 1162,25288736,25288736,1,Swap,uniswap_v3|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x3ffdac81b3a4feabbd573a75cd4e2583eb4a5240579dda0bf038de491f9c02ce,Swap ×1 via weth
 1163,25288771,25288771,1,No value movement,,,,false,false,0xdb721aa87d63714f602da81b7abd6045ca8d7bd07bf35d01ad7073656b5f2016,No value movement ×1 via ?
-1164,25288927,25288927,1,Batch transfer,uniswap_v2|weth,DAI,WETH,false,false,0xdcd774016991e046466358e63b31d08b887181f1a7b4eef472badf456dbac502,Batch transfer ×1 via weth
+1164,25288927,25288927,1,Swap (via aggregator),uniswap_v2|weth,DAI,WETH,false,false,0xdcd774016991e046466358e63b31d08b887181f1a7b4eef472badf456dbac502,Swap (via aggregator) ×1 via weth
 1165,25288998,25288998,1,Swap,uniswap_v3|weth,WETH,USDT,false,false,0xa1e997bebcb63ef32f2709ba00f205e0780d7b16423f6b9bdcffc9399dcf8731,Swap ×1 via weth
 1166,25289048,25289048,1,Swap,uniswap_v3,USDT,ERC20(0xdA5e19...7CBeF6)|ETH,false,false,0x32505a0ac107c035ba47980eb834fe7f35f1a20bb4c0675ccd2cc6bdb0221926,Swap ×1 via uniswap_v3
 1167,25289110,25289110,1,Swap,uniswap_v3|weth,WETH,ERC20(0x5A98Fc...eF1B32)|ETH,false,false,0xc95be18def5f1e33cd832852f271909aa0432262fdf3a52563dc16901e7f55ee,Swap ×1 via weth
-1168,25289154,25289154,1,Batch transfer,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x6be5673188f1d82d1f755549828ba187b4923b6ad939c28fa1b60da91c809b8a,Batch transfer ×1 via weth
+1168,25289154,25289154,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984)|ETH,false,false,0x6be5673188f1d82d1f755549828ba187b4923b6ad939c28fa1b60da91c809b8a,Swap (via aggregator) ×1 via weth
 1169,25289186,25289186,1,Swap,uniswap_v3|weth,WETH,ERC20(0xaea46A...41Ad85)|ETH,false,false,0xb04e8174c040cf5b7530b6dff517f45fc232862ba8eb47005a021c0a757b7312,Swap ×1 via weth
 1170,25289239,25289239,1,Swap,uniswap_v2|weth,WETH,ERC20(0x95aD61...64C4cE)|ETH,false,false,0x89293dbf084543ecbf5913b9c3a2a846b876c9738a3d181a9dc763a4e4077016,Swap ×1 via weth
 1171,25289434,25289434,1,No value movement,,,,false,false,0x2d5a98f3e1154a5d2089ab8eb9d1bc3c9c2ec1e2368def6a011e21d9395920a5,No value movement ×1 via ?
@@ -1176,23 +1176,23 @@ episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out
 1175,25289549,25289549,1,Swap,uniswap_v2|weth,WETH,ERC20(0x1f9840...01F984),false,false,0x300d5be64cdc7bcf20603c2a704ff798c50c39394c1c977e6512198a7b63093c,Swap ×1 via weth
 1176,25289569,25289569,1,No value movement,,,,false,false,0xb5a32cfaee4a05c0434919bd96b66b45730681bd0b9073cb0f4e6b3356ce6bdb,No value movement ×1 via ?
 1177,25289622,25289622,1,Swap,uniswap_v3|weth,WETH,ERC20(0x514910...F986CA)|ETH,false,false,0x0c963f5722f16f5a160b9a7935a6de4f6ce004ff28ce6c6bb301b56b7ab8eb97,Swap ×1 via weth
-1178,25289643,25289652,3,Batch transfer|Swap,weth|uniswap_v2|uniswap_v3,ERC20(0x687496...782F38)|ERC20(0xdA5e19...7CBeF6)|USDC,WETH|ETH,false,false,0xdb0408c1740fc460878353ce79175e0fc657ccbb262acd4c92eb29658534774d|0xca342b2846cd6198641ff47c412965b23aa57c4e057f077269f7375967622add|0x3d9d80aac4da77dd4d2976bf8c7d6a139ebb4ff6427f6e6d08fa5db50f575d21,Batch transfer ×3 via weth
+1178,25289643,25289652,3,Swap (via aggregator)|Swap,weth|uniswap_v2|uniswap_v3,ERC20(0x687496...782F38)|ERC20(0xdA5e19...7CBeF6)|USDC,WETH|ETH,false,false,0xdb0408c1740fc460878353ce79175e0fc657ccbb262acd4c92eb29658534774d|0xca342b2846cd6198641ff47c412965b23aa57c4e057f077269f7375967622add|0x3d9d80aac4da77dd4d2976bf8c7d6a139ebb4ff6427f6e6d08fa5db50f575d21,Swap (via aggregator) ×3 via weth
 1179,25289706,25289706,1,Swap,uniswap_v3|weth,WETH,ETH|USDC,false,false,0x19cc3416ba280ec69a984a443b113134ce8a545e60d82b058b0ed336a4357ab8,Swap ×1 via weth
-1180,25289844,25289850,2,Batch transfer|Swap,uniswap_v2|uniswap_v3,DAI|USDT,ETH|ERC20(0x2260FA...c2C599)|ERC20(0xdA5e19...7CBeF6),false,false,0xc99d09dc5874832b2a5d03536b75b4b4c54b4515211cb8c5fd85a97dfb5f3d79|0x09768c23f91d796840a225701d9189f36a27431ae9baa9a3fded535e7a6f9478,Swap ×2 via uniswap_v3
+1180,25289844,25289850,2,Swap|Swap (via aggregator),uniswap_v2|uniswap_v3,DAI|USDT,ETH|ERC20(0x2260FA...c2C599)|ERC20(0xdA5e19...7CBeF6),false,false,0xc99d09dc5874832b2a5d03536b75b4b4c54b4515211cb8c5fd85a97dfb5f3d79|0x09768c23f91d796840a225701d9189f36a27431ae9baa9a3fded535e7a6f9478,Swap (via aggregator) ×2 via uniswap_v3
 1181,25289961,25289961,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0xd1fad693fb497e83765e048dd3bd2504ad65c8ff57fcebfaf303ef14daf9f378,Swap ×1 via uniswap_v3
-1182,25290044,25290044,1,Batch transfer,uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xb874357760f6d0354decfa968c154a5c2c70f02ba9d5a45ef561b8a28c1873fc,Batch transfer ×1 via uniswap_v2
+1182,25290044,25290044,1,Swap (via aggregator),uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x1f9840...01F984)|ETH,false,false,0xb874357760f6d0354decfa968c154a5c2c70f02ba9d5a45ef561b8a28c1873fc,Swap (via aggregator) ×1 via uniswap_v2
 1183,25290059,25290059,1,Swap,uniswap_v3|weth,WETH,DAI,false,false,0xdac6e17f2da3d3c0a608011b343344f886308159936b146c586e8eb08081ac39,Swap ×1 via weth
 1184,25290245,25290245,1,Swap,uniswap_v3|weth,ERC20(0x163f8C...318753),WETH,false,false,0x16ff0500bceaf0c16c332d37054db03fd078e454e2ee1dedbf9abda69a162e81,Swap ×1 via weth
 1185,25290295,25290295,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0xccf2dae888e32a1609be8b1d55db6a42b44752ec8f6b5e28a917b392d5ff11d5,Swap ×1 via weth
 1186,25290592,25290592,1,Swap,uniswap_v3,ERC20(0x458048...cbAf78),ERC20(0x687496...782F38)|ETH,false,false,0x6043f5639c1ebde7d4e9db306ae60e7c5e74cda1560b04a4ab97f3ad2abad67f,Swap ×1 via uniswap_v3
 1187,25290615,25290622,2,Swap,weth|uniswap_v2|uniswap_v3,USDT|WETH,ERC20(0xE0f63A...b2c56C)|ETH|WETH,false,false,0x226fbe5bc8c7b4d669fa0aa08a66d76f7f2e55418db9cd275c8e3ed8e0e6f31a|0x0a7cdb45aab0381d0720228a27ba15afa1ee13b61927f99e4b143d359bda6e29,Swap ×2 via weth
-1188,25290789,25290789,1,Batch transfer,uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0x773a270b1c7b1b60841b24494436b4d491235da789062b3f395724b0f347c798,Batch transfer ×1 via weth
+1188,25290789,25290789,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x687496...782F38),WETH,false,false,0x773a270b1c7b1b60841b24494436b4d491235da789062b3f395724b0f347c798,Swap (via aggregator) ×1 via weth
 1189,25290815,25290815,1,Swap,uniswap_v3,ERC20(0xcbB7C0...ed33Bf),USDC,false,false,0xe0fa4b5aa463dc170f690d94419132df7cfd0de0c0d166e99dd221b34d2dc3ed,Swap ×1 via uniswap_v3
 1190,25290855,25290855,1,Swap,uniswap_v3|weth,WETH,DAI|ETH,false,false,0xf6cd43d731b06921f9d93c72bd93a4909c2b5d52652f1b49f26fd6f6ac313895,Swap ×1 via weth
 1191,25290882,25290882,1,Swap,uniswap_v3|weth,WETH,ERC20(0x2260FA...c2C599)|ETH,false,false,0xcccd78a5605a892f0809e6b481f4893636f334f91b5d0a3a8e043d425ef32426,Swap ×1 via weth
 1192,25291029,25291029,1,Swap,uniswap_v3,ERC20(0x687496...782F38),ERC20(0x458048...cbAf78)|ETH,false,false,0xa29d8f4716b720b4a73463147550fa72d530d5a1908d35d3187904e4b99d0fa2,Swap ×1 via uniswap_v3
-1193,25291289,25291289,1,Approval + action,uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xfe01daf1eba5a88f6174dc86b72adfb785ea7e2b174880ae3b283b4cd9dfaaee,Approval + action ×1 via weth
-1194,25291342,25291342,1,Batch transfer,uniswap_v2|weth,ERC20(0x7Fc665...2DDaE9),WETH,false,false,0x46e7ffdcd1abd6d0014edccffe4c3a067d2a5ab4474eaf847f39db68b6f57ea8,Batch transfer ×1 via weth
+1193,25291289,25291289,1,Swap (via aggregator),uniswap_v2|weth,WETH,ERC20(0x687496...782F38),false,false,0xfe01daf1eba5a88f6174dc86b72adfb785ea7e2b174880ae3b283b4cd9dfaaee,Swap (via aggregator) ×1 via weth
+1194,25291342,25291342,1,Swap (via aggregator),uniswap_v2|weth,ERC20(0x7Fc665...2DDaE9),WETH,false,false,0x46e7ffdcd1abd6d0014edccffe4c3a067d2a5ab4474eaf847f39db68b6f57ea8,Swap (via aggregator) ×1 via weth
 1195,25291547,25291547,1,Swap,uniswap_v3|weth,ERC20(0x7Fc665...2DDaE9),WETH,false,false,0xb3e8841622e600b958d420d4ec000993a12933885fb67ed0164b0201ed61e3a9,Swap ×1 via weth
 1196,25291606,25291606,1,Swap,uniswap_v3|weth,ERC20(0xfAbA6f...269BE3),ETH|WETH,false,false,0x43b5db6a9f47b6c70486b166733ef8512d21e1a016efff656ff789af1485d820,Swap ×1 via weth
 1197,25291666,25291669,2,Swap,uniswap_v2|uniswap_v3|weth,ERC20(0x2260FA...c2C599)|ERC20(0x698250...311933),ERC20(0x687496...782F38)|WETH,false,false,0x240cd06d619fa619b821fb8caf372dc1df9799323a56422d150cbed1a775ec95|0xb17d2afbcb772a58c7af808d119a0fcf12f522363808e756316ed5a093579229,Swap ×2 via weth

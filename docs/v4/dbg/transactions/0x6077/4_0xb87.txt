@@ -415,3 +415,25 @@ Unpriced assets:
 Accounting claims:
   realized_pnl=unsupported_requires_multi_transaction_state
   unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Transaction: 0xb874357760f6d0354decfa968c154a5c2c70f02ba9d5a45ef561b8a28c1873fc
+Actual Classification: Token Swap — UNI to WBTC via Ring Protocol's fwUNI/fwWBTC AMM pool (wrap → swap → unwrap), with a direct ETH builder tip to Titan Builder.
+What Actually Happened:
+0x51C72848 transfers 484.359 UNI to 0xC56371fB (a Ring Protocol router, different instance from 0xD30598fA but same pattern). The router calls wrapTo on the fwUNI wrapper (0xE8E1F503), minting 484.359 fwUNI to the fwUNI/fwWBTC pool (0xf1Fe1725). The Swap event on 0xf1Fe1725 confirms: amount1In=484359256976910909440 (fwUNI), amount0Out=1873456 (fwWBTC in 8-decimal units = 0.01873456 WBTC). The router calls unwrapTo on the fwWBTC wrapper (0x2078f336), which burns the fwWBTC and releases 0.01873456 native WBTC to 0x51C72848.
+Separately, 0x51C72848 sends 0.000054102930476993 ETH directly to Titan Builder. The priority_fee_per_gas is 0, confirming that normal validator tip is absent and this direct ETH payment is the sole compensation to the block producer. This is the direct builder payment pattern, used to submit orders through Titan's private order flow infrastructure rather than the public mempool.
+Net result: −484.359 UNI, −0.0000541 ETH (builder tip), +0.01873456 WBTC. The L6 snapshot shows a slight positive delta of ~$0.058, which represents marginal favorable execution net of the builder tip.
+Evidence:
+
+Contracts: Ring Protocol router variant (0xC56371fB), fwUNI wrapper (0xE8E1F503), fwUNI/fwWBTC pool (0xf1Fe1725), fwWBTC wrapper (0x2078f336), UNI (0x1f9840), WBTC (0x2260fac5).
+Swap event on 0xf1Fe1725 (log 223): amount1In=484359256976910909440 (fwUNI), amount0Out=1873456 (fwWBTC). Sync event (log 222) updates pool reserves consistently.
+Wrap event on fwUNI (log 220), Unwrap event on fwWBTC (log 226). fwUNI minted to pool, fwWBTC burned, native WBTC released (log 225).
+Direct ETH transfer to Titan Builder: internal transaction at the end of the call tree, value=54102930476993 wei, gas_limit=2300 (bare ETH send). priority_fee_per_gas=0 confirms no standard tip.
+The fifth LinearFlow the engine detected (scope_id=5) is the ETH transfer to Titan Builder.
+
+Engine Output: BatchTransfer, confidence=High, actor=0x51C72848. Five LinearTransfer primitives, including the ETH→Titan Builder flow.
+Evaluation of Engine Output:
+Verdict: Incorrect.
+What the engine got right: All three L6 inventory deltas correctly priced at high confidence (UNI and WBTC via Chainlink, ETH via Chainlink). Actor correctly identified. The ETH flow to Titan Builder is correctly detected as an economic movement. Unpriced intermediates (fwUNI, fwWBTC) correctly flagged.
+What the engine got wrong: The five flows are not an independent batch — four of them form a single TokenSwap and the fifth is an ancillary builder tip. The engine treats them as peers when they have very different roles. The AMM swap signal (Swap + Sync events on 0xf1Fe1725) goes unrecognized. The classification should be TokenSwap (UNI→WBTC, Ring Protocol fwUNI/fwWBTC pool) with a secondary notation of direct builder tip payment to Titan Builder via private order flow.
