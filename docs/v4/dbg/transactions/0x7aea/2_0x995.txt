@@ -1,0 +1,1003 @@
+Transaction - 0x99508f71489e67479370b3636398748a861e1ac13bfe5afa13e659eb2788f365
+
+Etherscan Overview
+
+Transaction Action
+Call
+Swap
+Function by
+0x7aEa80C8...027f06546
+on
+ Metamask: Swap Router
+Transaction Hash:
+0x99508f71489e67479370b3636398748a861e1ac13bfe5afa13e659eb2788f365 
+Status:
+Success
+Block:
+25227623
+102858 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x7aEa80C81d574301cEB5b828a45453D027f06546 
+Interacted With (To):
+0x881D40237659C251811CEC9c364ef91dC08D300C (Metamask: Swap Router) 
+Internal Transactions:
+Transfer
+0.214835187899596206 ETH
+$387.23
+From
+Uniswap V4: Pool Manager
+To
+0x4c3ccC98...c98d1A6e3
+Transfer
+0.214835187899596206 ETH
+$387.23
+From
+0x4c3ccC98...c98d1A6e3
+To
+Uniswap V4: Pool Manager
+ERC-20 Tokens Transferred: 11
+All Transfers
+Net Transfers
+From
+0x7aEa80C8...027f06546
+To
+MetaMask: Swaps Spender
+For
+2,500
+($481.05)
+
+c8ntinuum (CTM)
+From
+MetaMask: Swaps Spender
+To
+0x4c3ccC98...c98d1A6e3
+For
+2,500
+($481.05)
+
+c8ntinuum (CTM)
+From
+0x4c3ccC98...c98d1A6e3
+To
+Uniswap V4: Pool Manager
+For
+2,250
+($432.94)
+
+c8ntinuum (CTM)
+From
+Uniswap V4: Pool Manager
+To
+0x4c3ccC98...c98d1A6e3
+For
+427.608924
+($427.28)
+
+Tether USD (USDT)
+From
+0x4c3ccC98...c98d1A6e3
+To
+Uniswap V4: Pool Manager
+For
+250
+($48.10)
+
+c8ntinuum (CTM)
+From
+Uniswap V4: Pool Manager
+To
+0x4c3ccC98...c98d1A6e3
+For
+47.486407
+($47.45)
+
+Tether USD (USDT)
+From
+0x4c3ccC98...c98d1A6e3
+To
+0xe60B5E32...91ae24A65
+For
+475.095331
+($474.73)
+
+Tether USD (USDT)
+From
+0xe60B5E32...91ae24A65
+To
+1inch: Aggregation Router V6
+For
+474.290662
+($474.20)
+
+USDC (USDC)
+From
+1inch: Aggregation Router V6
+To
+MetaMask: Swaps Spender
+For
+474.290662
+($474.20)
+
+USDC (USDC)
+From
+MetaMask: Swaps Spender
+To
+Smart Account by Safe
+MetaMask: DS Proxy
+For
+4.173111
+($4.17)
+
+USDC (USDC)
+From
+MetaMask: Swaps Spender
+To
+0x7aEa80C8...027f06546
+For
+470.117551
+($470.03)
+
+USDC (USDC)
+ Scroll for more
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.00104372826948975 ETH
+$1.88
+Gas Price:
+2.13739025 Gwei (0.00000000213739025 ETH)
+
+
+Internal Transactions
+
+The contract call From 0x7aEa80C8...027f06546 To 0x881D4023...dC08D300C produced 82 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Transfer From
+Metamask: Swap Router
+0xc8Fb80fC...288888888
+0 ETH	631,254
+call	
+Swap
+Metamask: Swap Router
+MetaMask: Swaps Spender
+0 ETH	585,603
+delegatecall	
+0x92f5f037
+MetaMask: Swaps Spender
+0x5B14D96b...f4fBA37c5
+0 ETH	569,538
+staticcall	
+Allowance
+MetaMask: Swaps Spender
+0xc8Fb80fC...288888888
+0 ETH	558,341
+call	
+Swap
+MetaMask: Swaps Spender
+1inch: Aggregation Router V6
+0 ETH	550,965
+call	
+Transfer From
+1inch: Aggregation Router V6
+0xc8Fb80fC...288888888
+0 ETH	538,722
+call	
+Execute
+1inch: Aggregation Router V6
+0x4c3ccC98...c98d1A6e3
+0 ETH	511,147
+call	
+Patch Parallel N...
+0x4c3ccC98...c98d1A6e3
+0x4c3ccC98...c98d1A6e3
+0 ETH	501,942
+call	
+Patch Sequence
+0x4c3ccC98...c98d1A6e3
+0x4c3ccC98...c98d1A6e3
+0 ETH	492,274
+call	
+0x48c95033
+0x4c3ccC98...c98d1A6e3
+0x4c3ccC98...c98d1A6e3
+0 ETH	483,774
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	473,107
+call	
+Unlock Callback
+Uniswap V4: Pool Manager
+0x4c3ccC98...c98d1A6e3
+0 ETH	464,636
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	455,660
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	429,674
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+0xc8Fb80fC...288888888
+0 ETH	422,026
+call	
+Transfer
+0x4c3ccC98...c98d1A6e3
+0xc8Fb80fC...288888888
+0 ETH	425,535
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	419,592
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+0xc8Fb80fC...288888888
+0 ETH	412,247
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	416,844
+call	
+Transfer
+Uniswap V4: Pool Manager
+0x4c3ccC98...c98d1A6e3
+0.214835187899596206 ETH	402,393
+call	
+0x48c95033
+0x4c3ccC98...c98d1A6e3
+0x4c3ccC98...c98d1A6e3
+0 ETH	428,944
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	421,595
+call	
+Unlock Callback
+Uniswap V4: Pool Manager
+0x4c3ccC98...c98d1A6e3
+0 ETH	413,929
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	405,725
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	377,231
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0.214835187899596206 ETH	369,654
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	368,184
+call	
+Transfer
+Uniswap V4: Pool Manager
+Tether: USDT Stablecoin
+0 ETH	358,515
+call	
+0x48c95033
+0x4c3ccC98...c98d1A6e3
+0x4c3ccC98...c98d1A6e3
+0 ETH	364,845
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	358,497
+call	
+Unlock Callback
+Uniswap V4: Pool Manager
+0x4c3ccC98...c98d1A6e3
+0 ETH	351,817
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	344,584
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	316,651
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+0xc8Fb80fC...288888888
+0 ETH	310,769
+call	
+Transfer
+0x4c3ccC98...c98d1A6e3
+0xc8Fb80fC...288888888
+0 ETH	314,481
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	311,294
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+0xc8Fb80fC...288888888
+0 ETH	305,641
+call	
+Transfer*
+0x4c3ccC98...c98d1A6e3
+Uniswap V4: Pool Manager
+0 ETH	308,546
+call	
+Transfer
+Uniswap V4: Pool Manager
+Tether: USDT Stablecoin
+0 ETH	302,270
+call	
+Approve
+0x4c3ccC98...c98d1A6e3
+Tether: USDT Stablecoin
+0 ETH	324,350
+call	
+Exchange
+0x4c3ccC98...c98d1A6e3
+0xe60B5E32...91ae24A65
+0 ETH	296,884
+staticcall	
+Get Rate
+0xe60B5E32...91ae24A65
+0x09e889BE...25509FC16
+0 ETH	283,132
+staticcall	
+Latest Round Dat...
+0x09e889BE...25509FC16
+Chainlink: USDC/USD Price Feed
+0 ETH	275,915
+staticcall	
+Latest Round Dat...
+Chainlink: USDC/USD Price Feed
+0xc9E1a096...5DBbFe9d7
+0 ETH	264,165
+staticcall	
+Get Rate
+0xe60B5E32...91ae24A65
+0xA7Bf5E68...bb1301Da9
+0 ETH	258,943
+staticcall	
+Latest Round Dat...
+0xA7Bf5E68...bb1301Da9
+Chainlink: USDT/USD Price Feed
+0 ETH	252,104
+staticcall	
+Latest Round Dat...
+Chainlink: USDT/USD Price Feed
+0x0d5F4aAD...18aD54Df5
+0 ETH	240,726
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	237,636
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	237,456
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	224,051
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	223,872
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	223,705
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	223,539
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	222,748
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	222,569
+staticcall	
+Balance Of
+0xe60B5E32...91ae24A65
+Tether: USDT Stablecoin
+0 ETH	222,261
+call	
+Transfer From
+0xe60B5E32...91ae24A65
+Tether: USDT Stablecoin
+0 ETH	218,948
+staticcall	
+Balance Of
+0xe60B5E32...91ae24A65
+Tether: USDT Stablecoin
+0 ETH	208,578
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	203,911
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	203,745
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	199,299
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	194,759
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	181,022
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	180,748
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	178,416
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	173,826
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	173,664
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	172,138
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	171,962
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	168,434
+staticcall	
+Transfer*
+0xe60B5E32...91ae24A65
+Null: 0x000...004
+0 ETH	159,671
+call	
+Transfer
+0xe60B5E32...91ae24A65
+Circle: USDC Token
+0 ETH	147,375
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	137,941
+call	
+Transfer
+1inch: Aggregation Router V6
+Circle: USDC Token
+0 ETH	116,466
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	113,913
+call	
+Transfer
+MetaMask: Swaps Spender
+Circle: USDC Token
+0 ETH	95,263
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	93,042
+staticcall	
+Balance Of
+MetaMask: Swaps Spender
+0xc8Fb80fC...288888888
+0 ETH	83,601
+staticcall	
+Balance Of
+MetaMask: Swaps Spender
+Circle: USDC Token
+0 ETH	81,864
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	79,855
+call	
+Transfer
+MetaMask: Swaps Spender
+Circle: USDC Token
+0 ETH	77,977
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	76,026
+
+Logs
+Transaction Receipt Event Logs
+8
+Address
+0xc8fb80fcc03f699c70ff0cc08c09106288888888   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x7aEa80C81d574301cEB5b828a45453D027f06546
+2: to
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+Data
+
+
+value (uint256) :
+2500000000000000000000
+9
+Address
+0xc8fb80fcc03f699c70ff0cc08c09106288888888   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+2: to
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+Data
+
+
+value (uint256) :
+2500000000000000000000
+10
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+DB4C4D91F12CE76F5C9AC0EAE193CF3B4D6684CD5F09BF35D03DD9AE6D8A43B1
+2: sender
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+Data
+
+
+amount0 (int128) :
+214835187899596206
+amount1 (int128) :
+-2250000000000000000000
+sqrtPriceX96 (uint160) :
+8125297806736965224978784829404
+liquidity (uint128) :
+5182821650309425848728
+tick (int24) :
+92612
+fee (uint24) :
+0
+11
+Address
+0xc8fb80fcc03f699c70ff0cc08c09106288888888   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+2: to
+0x000000000004444c5dc75cB358380D2e3dE08A90
+Data
+
+
+value (uint256) :
+2250000000000000000000
+12
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+2287A9620ADCBF6250DC71BE9EE9B2D3A1EC85A464FC6F5C06669E8D07B61BBA
+2: sender
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+Data
+
+
+amount0 (int128) :
+-214835187899596206
+amount1 (int128) :
+427608924
+sqrtPriceX96 (uint160) :
+3534632848649074392730890
+liquidity (uint128) :
+75234204515126786
+tick (int24) :
+-200360
+fee (uint24) :
+100
+13
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x000000000004444c5dc75cB358380D2e3dE08A90
+2: to
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+Data
+
+
+value (uint256) :
+427608924
+14
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+5B7714ECEEC6B3ABAE6EF551B34B6A1EC618351DAA4871365A860738FC6ABE32
+2: sender
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+Data
+
+
+amount0 (int128) :
+-250000000000000000000
+amount1 (int128) :
+47486407
+sqrtPriceX96 (uint160) :
+34468105499414602089010
+liquidity (uint128) :
+19512326476986596
+tick (int24) :
+-292971
+fee (uint24) :
+1999
+15
+Address
+0xc8fb80fcc03f699c70ff0cc08c09106288888888   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+2: to
+0x000000000004444c5dc75cB358380D2e3dE08A90
+Data
+
+
+value (uint256) :
+250000000000000000000
+16
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x000000000004444c5dc75cB358380D2e3dE08A90
+2: to
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+Data
+
+
+value (uint256) :
+47486407
+17
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+2: spender
+0xe60B5E323D72a914b089f137eC9b3aB91ae24A65
+Data
+
+
+value (uint256) :
+475095331
+18
+Address
+0xdac17f958d2ee523a2206206994597c13d831ec7
+(Tether: USDT Stablecoin)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+2: to
+0xe60B5E323D72a914b089f137eC9b3aB91ae24A65
+Data
+
+
+value (uint256) :
+475095331
+19
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xe60B5E323D72a914b089f137eC9b3aB91ae24A65
+2: to
+0x111111125421cA6dc452d289314280a0f8842A65
+Data
+
+
+value (uint256) :
+474290662
+20
+Address
+0xe60b5e323d72a914b089f137ec9b3ab91ae24a65   
+Name
+TokenExchange (index_topic_1 address buyer, int128 sold_id, uint256 tokens_sold, int128 bought_id, uint256 tokens_bought)View Source
+
+Topics
+0 0x8b3e96f2b889fa771c53c981b40daf005f63f637f1869f707052d15a3dd97140
+1: buyer
+0x4c3ccC98C01103bE72bcfd29e1D2454c98d1A6e3
+Data
+
+
+sold_id (int128) :
+1
+tokens_sold (uint256) :
+475095331
+bought_id (int128) :
+0
+tokens_bought (uint256) :
+474290662
+21
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x111111125421cA6dc452d289314280a0f8842A65
+2: to
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+Data
+
+
+value (uint256) :
+474290662
+22
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+2: to
+0xF326e4dE8F66A0BDC0970b79E0924e33c79f1915
+Data
+
+
+value (uint256) :
+4173111
+23
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+2: to
+0x7aEa80C81d574301cEB5b828a45453D027f06546
+Data
+
+
+value (uint256) :
+470117551
+24
+Address
+0x881d40237659c251811cec9c364ef91dc08d300c
+(Metamask: Swap Router)   
+Name
+Swap (index_topic_1 string aggregatorId, index_topic_2 address sender)View Source
+
+Topics
+0 0xbeee1e6e7fe307ddcf84b0a16137a4430ad5e2480fc4f4a8e250ab56ccd7630d
+1
+0x6fb9a5a70689d237d6be4cb3f77d4974b3e8d5b00c05e153d174c88bade66e7e
+2: sender
+0x7aEa80C81d574301cEB5b828a45453D027f06546
+Data
+0x
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x99508f71489e67479370b3636398748a861e1ac13bfe5afa13e659eb2788f365
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+     Running `target/debug/paralens --chain ethereum 0x99508f71489e67479370b3636398748a861e1ac13bfe5afa13e659eb2788f365`
+=== Reconstruction (L0) ===
+tx=0x99508f71489e67479370b3636398748a861e1ac13bfe5afa13e659eb2788f365
+block_number=25227623
+outcome=Success { gas_used: 488319 }
+gas=GasAccounting { gas_used: 488319, base_fee: Some(137390250), priority_fee_per_gas: 2000000000, proposer_reward: 976638000000000, burned_base_fee: 67090269489750 }
+
+=== L1 Evidence ===
+economic_movements=19
+non_economic_movements=0
+execution_frames=83
+attributed_logs=17
+non_value_events=3
+
+=== L2 TVFG ===
+tvfg_edges=10
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=14
+primitives=2
+  - ClosedCycle scope_id=13
+  - TransactionRoute scope_id=12
+
+=== L4 Meaning ===
+motifs=3
+  motif id=2 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=ProtocolMultiHopExchange status=Proven scope_id=12
+  motif id=1 kind=CyclicExchange status=StructurallyClosed scope_id=13
+edge_coverage_scopes=5
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Arbitrage status=Proven confidence=High actor=Some(0x881d40237659c251811cec9c364ef91dc08d300c) primary=[0] secondary=[1, 2]
+
+=== L6 Economic Outcome ===
+actor=0x881D40237659C251811CEC9c364ef91dC08D300C
+classification_scope=single_transaction
+actor_usd_before_gas=unpriced
+tx_gas_usd=$2.08102265
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=unpriced
+valuation=full_usd_snapshot priced_deltas=7/7
+
+Actor inventory deltas:
+  none
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Transaction: 0x99508f71489e67479370b3636398748a861e1ac13bfe5afa13e659eb2788f365
+Actual Classification: User-Initiated Split-Path Multi-Hop Aggregated Swap (2,500 CTM → USDC via three Uniswap V4 pools across two parallel routing paths, merged via a Curve USDT/USDC stableswap, executed through MetaMask/1inch aggregation).
+
+What Actually Happened:
+The same user (0x7aEa80C8), approximately seven days earlier (block 25227623), executes the same directional trade — 2,500 CTM → USDC — through MetaMask. However, the routing is substantially more complex this time: the 1inch Aggregation Router V6 is used as the sub-aggregator (instead of KyberSwap), the router contract is 0x4c3ccC98 (instead of 0x8F10B468), and the execution splits the 2,500 CTM across two V4 routing paths that merge at USDT before a final Curve stableswap converts to USDC.
+Step 1 — Token custody: User → MetaMask: Swaps Spender → 0x4c3ccC98 (the 1inch-affiliated router): 2,500 CTM transferred in full. The router internally partitions the CTM for the two paths.
+Step 2 — Path A: 2,250 CTM → ETH → USDT (two sequential V4 hops):
+Sub-leg A1 (V4 pool DB4C4D91, fee=0): 2,250 CTM → 0.214835187899596206 ETH. This is the same CTM/ETH V4 pool used in 0x5ac (same pool id DB4C4D91...), confirming it is the canonical Uniswap V4 CTM/ETH liquidity pool. The V4 Swap log confirms: amount0 = +214,835,187,899,596,206 (ETH), amount1 = −2,250,000,000,000,000,000,000 (CTM), tick = 92,612 (note: tick is 92,612 here vs 90,124 in 0x5ac — the pool price moved between the two transactions over 7 days, indicating CTM depreciated relative to ETH).
+The V4 Pool Manager issues 0.214835187899596206 native ETH to 0x4c3ccC98 (confirmed by internal ETH Transfer event). This ETH is immediately recycled back into V4.
+Sub-leg A2 (V4 pool 2287A962, fee=100 = 0.01%): 0.214835187899596206 ETH → 427.608924 USDT. V4 Swap log: amount0 = −214,835,187,899,596,206 (ETH in to pool), amount1 = +427,608,924 (USDT out), tick = −200,360, fee = 100. The 0.01% fee is a standard V4 ETH/USDT pool fee tier. Transfer of USDT from V4 PM to 0x4c3ccC98 confirmed (log 13).
+Step 3 — Path B: 250 CTM → USDT (single V4 hop, direct CTM/USDT pool):
+V4 pool 5B7714EC, fee=1999 (approximately 0.20%): 250 CTM → 47.486407 USDT. V4 Swap log: amount0 = −250,000,000,000,000,000,000 (CTM in), amount1 = +47,486,407 (USDT out), tick = −292,971. This is a dedicated CTM/USDT V4 pool — a direct path that bypasses the ETH intermediate entirely. Transfer of USDT from V4 PM to 0x4c3ccC98 confirmed (log 16). The higher fee tier (0.20%) compared to the CTM/ETH pool (0%) reflects the lower liquidity of the direct CTM/USDT pair.
+Step 4 — USDT streams merged, converted to USDC via Curve: 0x4c3ccC98 holds 427.608924 + 47.486407 = 475.095331 USDT total. After approving 0xe60B5E32 to spend this USDT (USDT Approval log 17), the router calls Exchange on 0xe60B5E32. The TokenExchange event (log 20) confirms this is a Curve stableswap: sold_id=1 (USDT), tokens_sold=475,095,331, bought_id=0 (USDC), tokens_bought=474,290,662. The pool is a Curve USDT/USDC pool (consistent with Chainlink USDC/USD and USDT/USD oracle lookups in the GetRate calls within the exchange, indicating a Curve pool with oracle-guided pricing). The swap yields 474.290662 USDC — a 0.17% slippage on the stable pair. The 1inch Aggregation Router V6 routes this Curve exchange, transferring the USDC output through its accounting layer to MetaMask: Swaps Spender.
+Step 5 — MetaMask fee and user payout: MetaMask: Swaps Spender receives 474.290662 USDC and splits: 4.173111 USDC (0.88%) to MetaMask DS Proxy/Safe (the fee recipient), 470.117551 USDC to the user.
+Net economic outcome for the user: −2,500 CTM, +470.117551 USDC. Compared to the later 0x5ac transaction (same input, +485.095 USDC), this execution is approximately 3% worse, consistent with the CTM price being lower at block 25227623 and/or less efficient routing at that time.
+The internal ETH recycling (ETH out of V4 pool 1 → immediately in to V4 pool 2) is pure multi-hop plumbing — the router receives ETH from one V4 pool and deposits it into another V4 pool within the same Unlock callback sequence. This creates the apparent ETH loop in the TVFG that the engine misinterprets as a cycle.
+
+Evidence:
+
+User EOA 0x7aEa80C8 confirms as both CTM sender (log 8) and USDC recipient (log 23)
+Three distinct V4 Swap events with different pool IDs (DB4C4D91, 2287A962, 5B7714EC) and different fee tiers (0, 100, 1999) confirm three separate pools across two routing paths
+Same pool DB4C4D91 appears in both 0x5ac and 0x995, confirming it is the canonical V4 CTM/ETH pool; tick shift from 90,124 (0x5ac) to 92,612 (0x995) confirms price movement between the two transactions
+Internal ETH: V4 PM → 0x4c3ccC98: 0.214835 ETH (from path A leg 1); 0x4c3ccC98 → V4 PM: 0.214835 ETH (for path A leg 2) — confirms intermediate ETH routing, not a cycle
+Curve TokenExchange event (log 20): sold_id=1 (USDT), bought_id=0 (USDC) confirms the Curve stableswap structure
+Chainlink oracle calls (USDC/USD and USDT/USD) inside the Curve exchange confirm oracle-assisted stable pricing
+PatchParallelN and PatchSequence calls in 0x4c3ccC98's execution traces confirm the 1inch-associated router executing a parallel + sequential routing plan (two parallel CTM→USDT paths, then one sequential USDT→USDC step)
+Gas: 488,319 — higher than 0x5ac (383,322), consistent with the additional V4 pool interaction and Curve routing layer
+MetaMask Swap event (log 24) with different aggregatorId from 0x5ac, confirming different backend router was selected on this occasion
+
+Engine Output:
+Arbitrage, Proven, High confidence. Actor attributed to MetaMask Swap Router (0x881D40237659C251811CEC9c364ef91dC08D300C). Primary: ProtocolMultiHopExchange (Proven, scope 12). Secondary: CyclicExchange (StructurallyClosed, scope 13), ApprovalGrant (Candidate). L3: ClosedCycle (scope 13), TransactionRoute (scope 12). Actor inventory deltas: none. actor_usd_before_gas = unpriced.
+Evaluation of Engine Output:
+Verdict: Incorrect on both classification and actor attribution, for the same fundamental reasons as 0x5ac — but with an additional structural observation worth noting.
+What the engine got right: The ProtocolMultiHopExchange (Proven, scope 12) is correctly identified as a primary motif — the engine correctly recognizes the multi-hop chain structure of the routing path. The ApprovalGrant secondary is correct. The engine correctly notes zero net inventory change for the attributed actor.
+What the engine got wrong:
+The same two errors from 0x5ac apply here verbatim: actor misattribution (router instead of user EOA) and Arbitrage misclassification (intermediate ETH recycling misread as a closed cycle).
+In this transaction there is an additional structural nuance. The engine's L3 produces a ClosedCycle primitive (scope 13) and a TransactionRoute (scope 12), rather than the ProfitableClosedCycle seen in 0x5ac. A ClosedCycle without the "Profitable" qualifier suggests the engine's TVFG analysis detected the ETH loop but did not find it economically profitable at the scope level — yet the engine still promotes the intent to Arbitrage in L5. This means the L5 composition logic is promoting a StructurallyClosed CyclicExchange secondary into the primary arbitrage classification, overriding the ProtocolMultiHopExchange which is both Proven and the better description of the transaction's primary structure.
+The L5 logic appears to treat any detected cycle — even one that is StructurallyClosed and demoted to secondary — as sufficient grounds to classify the overall intent as Arbitrage. This is a design-level false positive: cyclic intermediate flows in multi-hop routing are common and do not imply arbitrage intent. The engine should require a profitable closed cycle returning to the user's starting asset with surplus, not just any closed flow in the TVFG subgraph.
+The correct classification for both transactions is: Multi-Hop User Swap (CTM → USDC) with actor = user EOA 0x7aEa80C8. For 0x995 specifically, the label should be Split-Path Multi-Hop User Swap to capture the two parallel V4 routing paths converging at USDT before the final Curve conversion.
