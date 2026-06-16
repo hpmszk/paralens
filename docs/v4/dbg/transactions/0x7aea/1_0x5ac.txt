@@ -1,0 +1,747 @@
+Transaction - 0x5acf61e28e34691e8291b697a4b2f408e1457525a24b1ba61ce3f6fe9b0aa1d6
+
+Etherscan Overview
+Transaction Action
+Call
+Swap
+Function by
+0x7aEa80C8...027f06546
+on
+ Metamask: Swap Router
+Transaction Hash:
+0x5acf61e28e34691e8291b697a4b2f408e1457525a24b1ba61ce3f6fe9b0aa1d6 
+Status:
+Success
+Block:
+25263438
+67028 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x7aEa80C81d574301cEB5b828a45453D027f06546 
+Interacted With (To):
+0x881D40237659C251811CEC9c364ef91dC08D300C (Metamask: Swap Router) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.306484607802442222 ETH
+$552.69
+From
+Uniswap V4: Pool Manager
+To
+0x8F10B468...7D113f996
+Transfer
+0.306484607802442222 ETH
+$552.69
+From
+0x8F10B468...7D113f996
+To
+Ekubo Protocol: Core
+ERC-20 Tokens Transferred: 7
+All Transfers
+Net Transfers
+From
+0x7aEa80C8...027f06546
+To
+MetaMask: Swaps Spender
+For
+2,500
+($481.05)
+
+c8ntinuum (CTM)
+From
+MetaMask: Swaps Spender
+To
+0x8F10B468...7D113f996
+For
+2,500
+($481.05)
+
+c8ntinuum (CTM)
+From
+0x8F10B468...7D113f996
+To
+Uniswap V4: Pool Manager
+For
+2,500
+($481.05)
+
+c8ntinuum (CTM)
+From
+Ekubo Protocol: Core
+To
+0x8F10B468...7D113f996
+For
+491.354788
+($491.26)
+
+USDC (USDC)
+From
+0x8F10B468...7D113f996
+To
+MetaMask: Swaps Spender
+For
+491.354788
+($491.26)
+
+USDC (USDC)
+From
+MetaMask: Swaps Spender
+To
+MetaMask: Gas Station Swap
+For
+6.259392
+($6.26)
+
+USDC (USDC)
+From
+MetaMask: Swaps Spender
+To
+0x7aEa80C8...027f06546
+For
+485.095396
+($485.00)
+
+USDC (USDC)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.00083770833773862 ETH
+$1.51
+Gas Price:
+2.18539071 Gwei (0.00000000218539071 ETH)
+
+Internal Transactions
+
+The contract call From 0x7aEa80C8...027f06546 To 0x881D4023...dC08D300C produced 53 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Transfer From
+Metamask: Swap Router
+0xc8Fb80fC...288888888
+0 ETH	422,886
+call	
+Swap
+Metamask: Swap Router
+MetaMask: Swaps Spender
+0 ETH	371,370
+delegatecall	
+0x92f5f037
+MetaMask: Swaps Spender
+0x3A77Bc2b...90908655f
+0 ETH	351,884
+staticcall	
+Allowance
+MetaMask: Swaps Spender
+0xc8Fb80fC...288888888
+0 ETH	344,088
+call	
+Approve
+MetaMask: Swaps Spender
+0xc8Fb80fC...288888888
+0 ETH	339,493
+call	
+Swap
+MetaMask: Swaps Spender
+KyberSwap: Meta Aggregation Router v2
+0 ETH	312,162
+call	
+Transfer From
+KyberSwap: Meta Aggregation Router v2
+0xc8Fb80fC...288888888
+0 ETH	301,472
+staticcall	
+Balance Of
+KyberSwap: Meta Aggregation Router v2
+Circle: USDC Token
+0 ETH	289,127
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	277,481
+staticcall	
+Balance Of
+KyberSwap: Meta Aggregation Router v2
+0xc8Fb80fC...288888888
+0 ETH	278,865
+staticcall	
+Balance Of
+KyberSwap: Meta Aggregation Router v2
+Circle: USDC Token
+0 ETH	275,684
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	270,647
+call	
+Call Bytes
+KyberSwap: Meta Aggregation Router v2
+0x8F10B468...7D113f996
+0 ETH	264,069
+delegatecall	
+Call Bytes
+0x8F10B468...7D113f996
+0x440C1a97...cF2f336A7
+0 ETH	253,281
+staticcall	
+Transfer*
+0x8F10B468...7D113f996
+Null: 0x000...001
+0 ETH	245,570
+staticcall	
+Balance Of
+0x8F10B468...7D113f996
+0xc8Fb80fC...288888888
+0 ETH	239,331
+delegatecall	
+0x736e774d
+0x8F10B468...7D113f996
+0xd1877a31...31562b21E
+0 ETH	233,490
+call	
+Transfer*
+0x8F10B468...7D113f996
+Uniswap V4: Pool Manager
+0 ETH	225,608
+call	
+Unlock Callback
+Uniswap V4: Pool Manager
+0x8F10B468...7D113f996
+0 ETH	220,876
+delegatecall	
+Unlock Callback
+0x8F10B468...7D113f996
+0x440C1a97...cF2f336A7
+0 ETH	215,905
+delegatecall	
+Unlock Callback
+0x8F10B468...7D113f996
+0x31439A79...2B4Ea0AA7
+0 ETH	209,029
+call	
+Transfer*
+0x8F10B468...7D113f996
+Uniswap V4: Pool Manager
+0 ETH	200,088
+call	
+Transfer*
+0x8F10B468...7D113f996
+Uniswap V4: Pool Manager
+0 ETH	173,016
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+0xc8Fb80fC...288888888
+0 ETH	169,378
+call	
+Transfer
+0x8F10B468...7D113f996
+0xc8Fb80fC...288888888
+0 ETH	168,667
+call	
+Transfer*
+0x8F10B468...7D113f996
+Uniswap V4: Pool Manager
+0 ETH	162,645
+staticcall	
+Balance Of
+Uniswap V4: Pool Manager
+0xc8Fb80fC...288888888
+0 ETH	159,315
+call	
+Transfer*
+0x8F10B468...7D113f996
+Uniswap V4: Pool Manager
+0 ETH	159,395
+call	
+Transfer
+Uniswap V4: Pool Manager
+0x8F10B468...7D113f996
+0.306484607802442222 ETH	148,966
+delegatecall	
+0x16717ef6
+0x8F10B468...7D113f996
+0xd1877a31...31562b21E
+0 ETH	158,228
+call	
+Lock
+0x8F10B468...7D113f996
+Ekubo Protocol: Core
+0 ETH	151,796
+call	
+0x00000000
+Ekubo Protocol: Core
+0x8F10B468...7D113f996
+0 ETH	148,465
+delegatecall	
+0x00000000
+0x8F10B468...7D113f996
+0x440C1a97...cF2f336A7
+0 ETH	144,711
+delegatecall	
+0x00000000
+0x8F10B468...7D113f996
+0x31439A79...2B4Ea0AA7
+0 ETH	141,493
+call	
+0x00000000
+0x8F10B468...7D113f996
+Ekubo Protocol: Core
+0.306484607802442222 ETH	131,701
+call	
+Withdraw
+0x8F10B468...7D113f996
+Ekubo Protocol: Core
+0 ETH	112,276
+call	
+Transfer
+Ekubo Protocol: Core
+Circle: USDC Token
+0 ETH	109,498
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	107,054
+staticcall	
+Balance Of
+0x8F10B468...7D113f996
+Circle: USDC Token
+0 ETH	101,171
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	98,860
+call	
+Transfer
+0x8F10B468...7D113f996
+Circle: USDC Token
+0 ETH	98,959
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	96,680
+staticcall	
+Balance Of
+KyberSwap: Meta Aggregation Router v2
+Circle: USDC Token
+0 ETH	81,056
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	79,060
+staticcall	
+Balance Of
+KyberSwap: Meta Aggregation Router v2
+Circle: USDC Token
+0 ETH	78,986
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	77,022
+call	
+Transfer
+MetaMask: Swaps Spender
+Circle: USDC Token
+0 ETH	71,900
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	70,044
+staticcall	
+Balance Of
+MetaMask: Swaps Spender
+0xc8Fb80fC...288888888
+0 ETH	60,237
+staticcall	
+Balance Of
+MetaMask: Swaps Spender
+Circle: USDC Token
+0 ETH	58,499
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	56,855
+call	
+Transfer
+MetaMask: Swaps Spender
+Circle: USDC Token
+0 ETH	54,611
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	53,025
+
+Logs
+Transaction Receipt Event Logs
+34
+Address
+0xc8fb80fcc03f699c70ff0cc08c09106288888888   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x7aEa80C81d574301cEB5b828a45453D027f06546
+2: to
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+Data
+
+
+value (uint256) :
+2500000000000000000000
+35
+Address
+0xc8fb80fcc03f699c70ff0cc08c09106288888888   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+2: spender
+0x6131B5fae19EA4f9D964eAc0408E4408b66337b5
+Data
+
+
+value (uint256) :
+115792089237316195423570985008687907853269984665640564039457584007913129639935
+36
+Address
+0xc8fb80fcc03f699c70ff0cc08c09106288888888   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+2: to
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+Data
+
+
+value (uint256) :
+2500000000000000000000
+37
+Address
+0x000000000004444c5dc75cb358380d2e3de08a90
+(Uniswap V4: Pool Manager)   
+Name
+Swap (index_topic_1 bytes32 id, index_topic_2 address sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)View Source
+
+Topics
+0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+1: id
+DB4C4D91F12CE76F5C9AC0EAE193CF3B4D6684CD5F09BF35D03DD9AE6D8A43B1
+2: sender
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+Data
+
+
+amount0 (int128) :
+306484607802442222
+amount1 (int128) :
+-2500000000000000000000
+sqrtPriceX96 (uint160) :
+7174720664129739354956704184923
+liquidity (uint128) :
+5182821650309425848728
+tick (int24) :
+90124
+fee (uint24) :
+0
+38
+Address
+0xc8fb80fcc03f699c70ff0cc08c09106288888888   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+2: to
+0x000000000004444c5dc75cB358380D2e3dE08A90
+Data
+
+
+value (uint256) :
+2500000000000000000000
+39
+Address
+0x8f10b468b06c6fd214b65f87778827f7d113f996   
+Name
+Exchange (index_topic_1 address from, index_topic_2 address to, index_topic_3 address platform, uint256 fromAmount, uint256 toAmount)View Source
+
+Topics
+0 0xa6fee24309b1d83d9ec7b9e4dbb73c6f882746efbfb26db7b7d9e9f2fb6dc95a
+Data
+
+
+fromAmount (uint256) :
+22154441650658625721468672576359056
+toAmount (uint256) :
+1147406877588895852583581736268583449907534792840
+40
+Address
+0x00000000000014aa86c5d3c41765bb24e11bd701
+(Ekubo Protocol: Core)   
+Data
+
+
+8f10b468b06c6fd214b65f87778827f7d113f996de39735c66c6f51669c80e1f
+de362e42a1b1b927d49dee8d6577765a4e4d38c600000000000000000440da20
+813081eeffffffffffffffffffffffffe2b6855c4000a7f54a3d5a777dbf48dc
+fecafe4f0000000000000000009c0eaaebb9fef5
+41
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x00000000000014aA86C5d3c41765bb24e11bd701
+2: to
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+Data
+
+
+value (uint256) :
+491354788
+42
+Address
+0x8f10b468b06c6fd214b65f87778827f7d113f996   
+Name
+Exchange (index_topic_1 address from, index_topic_2 address to, index_topic_3 address platform, uint256 fromAmount, uint256 toAmount)View Source
+
+Topics
+0 0xa6fee24309b1d83d9ec7b9e4dbb73c6f882746efbfb26db7b7d9e9f2fb6dc95a
+Data
+
+
+fromAmount (uint256) :
+419158689850197445874348837295873
+toAmount (uint256) :
+1364068194842176056990105843868530818345537040110
+43
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+2: to
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+Data
+
+
+value (uint256) :
+491354788
+44
+Address
+0x6131b5fae19ea4f9d964eac0408e4408b66337b5
+(KyberSwap: Meta Aggregation Router v2)   
+Name
+Swapped (address sender, address srcToken, address dstToken, address dstReceiver, uint256 spentAmount, uint256 returnAmount)View Source
+
+Topics
+0 0xd6d4f5681c246c9f42c203e287975af1601f8df8035a9251f79aab5c8f09e2f8
+Data
+
+
+sender (address) :
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+srcToken (address) :
+0xc8Fb80fCc03f699C70ff0CC08C09106288888888
+dstToken (address) :
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+dstReceiver (address) :
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+spentAmount (uint256) :
+2500000000000000000000
+returnAmount (uint256) :
+491354788
+45
+Address
+0x6131b5fae19ea4f9d964eac0408e4408b66337b5
+(KyberSwap: Meta Aggregation Router v2)   
+Name
+Exchange (address pair, uint256 amountOut, address output)View Source
+
+Topics
+0 0xddac40937f35385a34f721af292e5a83fc5b840f722bff57c2fc71adba708c48
+Data
+
+
+pair (address) :
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+amountOut (uint256) :
+491354788
+output (address) :
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+46
+Address
+0x6131b5fae19ea4f9d964eac0408e4408b66337b5
+(KyberSwap: Meta Aggregation Router v2)   
+Name
+ClientData (bytes clientData)View Source
+
+Topics
+0 0x095e66fa4dd6a6f7b43fb8444a7bd0edb870508c7abf639bc216efb0bcff9779
+Data
+
+
+clientData (bytes) :
+7B22536F75726365223A226D6574616D61736B222C22416D6F756E74496E555344223A223439342E393134303238222C22416D6F756E744F7574555344223A223439312E393135313039222C22416D6F756E744F7574223A22343931333534373837222C22526F7574654944223A22343966346635653150357449547163623A62333966326330367237524158367179222C2254696D657374616D70223A313738303831303138357D
+47
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+2: to
+0xe3478b0BB1A5084567C319096437924948Be1964
+Data
+
+
+value (uint256) :
+6259392
+48
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+2: to
+0x7aEa80C81d574301cEB5b828a45453D027f06546
+Data
+
+
+value (uint256) :
+485095396
+49
+Address
+0x881d40237659c251811cec9c364ef91dc08d300c
+(Metamask: Swap Router)   
+Name
+Swap (index_topic_1 string aggregatorId, index_topic_2 address sender)View Source
+
+Topics
+0 0xbeee1e6e7fe307ddcf84b0a16137a4430ad5e2480fc4f4a8e250ab56ccd7630d
+1
+0xa06d1ebec95550faee235885bf6dd56b011479008896fbe07e1c3bf19fead10e
+2: sender
+0x7aEa80C81d574301cEB5b828a45453D027f06546
+Data
+0x
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x5acf61e28e34691e8291b697a4b2f408e1457525a24b1ba61ce3f6fe9b0aa1d6
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running `target/debug/paralens --chain ethereum 0x5acf61e28e34691e8291b697a4b2f408e1457525a24b1ba61ce3f6fe9b0aa1d6`
+=== Reconstruction (L0) ===
+tx=0x5acf61e28e34691e8291b697a4b2f408e1457525a24b1ba61ce3f6fe9b0aa1d6
+block_number=25263438
+outcome=Success { gas_used: 383322 }
+gas=GasAccounting { gas_used: 383322, base_fee: Some(89031433), priority_fee_per_gas: 2096359277, proposer_reward: 803580630778194, burned_base_fee: 34127706960426 }
+
+=== L1 Evidence ===
+economic_movements=11
+non_economic_movements=0
+execution_frames=54
+attributed_logs=16
+non_value_events=8
+
+=== L2 TVFG ===
+tvfg_edges=9
+tvfg_nodes=7
+
+=== L3 Structure ===
+scopes=10
+primitives=4
+  - ExchangeLeg scope_id=9
+  - ExchangeLeg scope_id=9
+  - ExchangeLeg scope_id=9
+  - ProfitableClosedCycle scope_id=9
+
+=== L4 Meaning ===
+motifs=5
+  motif id=4 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=CyclicArbitrage status=StructurallyClosed scope_id=9
+  motif id=1 kind=ProtocolSwap status=Proven scope_id=9
+  motif id=2 kind=ProtocolSwap status=Proven scope_id=9
+  motif id=3 kind=ProtocolSwap status=Proven scope_id=9
+edge_coverage_scopes=3
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Arbitrage status=Proven confidence=High actor=Some(0x881d40237659c251811cec9c364ef91dc08d300c) primary=[0, 1, 2, 3] secondary=[4]
+
+=== L6 Economic Outcome ===
+actor=0x881D40237659C251811CEC9c364ef91dC08D300C
+classification_scope=single_transaction
+actor_usd_before_gas=unpriced
+tx_gas_usd=$1.34400526
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=unpriced
+valuation=full_usd_snapshot priced_deltas=9/9
+
+Actor inventory deltas:
+  none
+
+Structural profit: 3 token-native claim(s), 0 attributed to actor
+  note: structural profit is not realized accounting PnL
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+
+AI SUMMARY
+
+Transaction: 0x5acf61e28e34691e8291b697a4b2f408e1457525a24b1ba61ce3f6fe9b0aa1d6Actual Classification: User-Initiated Multi-Hop Swap (CTM → ETH via Uniswap V4 → USDC via Ekubo Protocol), routed through MetaMask's aggregation layer (KyberSwap Meta Aggregation Router v2 as execution backend), with a MetaMask protocol fee deducted from output.What Actually Happened:A retail user (0x7aEa80C8) swaps 2,500 CTM tokens for USDC through MetaMask's swap interface. MetaMask internally routes the execution through KyberSwap's Meta Aggregation Router v2, which in turn dispatches the swap through a cross-protocol router contract (0x8F10B468) capable of interacting with both Uniswap V4 and Ekubo Protocol atomically.Step 1 — Token custody transfer: The user sends 2,500 CTM to MetaMask: Swaps Spender (0x74de5d4F). The Spender approves and forwards the full 2,500 CTM to 0x8F10B468 (the multi-protocol router), which in turn deposits CTM into the Uniswap V4 Pool Manager via a Transfer call.Step 2 — CTM → ETH (Uniswap V4, pool DB4C4D91): The V4 pool executes a swap on the CTM/ETH pool. The V4 Swap log confirms: pool id DB4C4D91..., amount0 = +306,484,607,802,442,222 (ETH dimension), amount1 = −2,500,000,000,000,000,000,000 (CTM dimension), fee = 0. The fee=0 configuration is notable — this CTM/ETH V4 pool uses hook-managed fee logic rather than the standard V4 fee tier. The V4 Pool Manager pays out 0.306484607802442222 native ETH to 0x8F10B468 via an internal ETH transfer.Step 3 — ETH → USDC (Ekubo Protocol): 0x8F10B468 forwards the received 0.306484607802442222 ETH to Ekubo Protocol: Core via an internal ETH transfer and calls Lock on Ekubo (Ekubo's equivalent of V4's Unlock mechanism — both are singleton-pattern AMMs that use a lock/callback model for atomic settlement). The Ekubo pool settles and transfers 491.354788 USDC to 0x8F10B468, which passes it back through the router chain to MetaMask: Swaps Spender. The Exchange event emitted by 0x8F10B468 (log 39 and 42) is a cross-protocol accounting event generated by the multi-protocol router wrapper, not a standard DEX event.Step 4 — MetaMask fee deduction and user payout: MetaMask: Swaps Spender receives 491.354788 USDC and splits it: 6.259392 USDC (1.27% of gross output) to MetaMask: Gas Station Swap (the protocol's swap fee recipient), and 485.095396 USDC to the user. The KyberSwap Swapped event (log 44) records the full trade: srcToken = CTM, dstToken = USDC, spentAmount = 2,500 CTM, returnAmount = 491,354,788 (gross USDC before MetaMask fee split).The ClientData log (log 46) decodes from hex to: {"Source":"metamask","AmountInUSD":"494.91...","AmountOutUSD":"491.915...","AmountOut":"491354787","RouteID":"49f4f5e1P5tITqcb:b39f2c06r7RAX6qy","Timestamp":1780810185} — confirming this is a MetaMask-originated swap routed via KyberSwap's backend.Net economic outcome for the user: −2,500 CTM, +485.095396 USDC. The MetaMask router itself has zero net inventory change (pass-through).Evidence:
+User EOA 0x7aEa80C8 is the economic sender and beneficiary, confirmed by CTM Transfer from user (log 34) and USDC Transfer to user (log 48)
+V4 Swap event (log 37): pool DB4C4D91, fee=0, tick 90124, confirms CTM/ETH single-pool V4 swap
+Internal ETH transfer from V4 PM → 0x8F10B468 → Ekubo Core confirms the ETH intermediate and cross-protocol routing
+Ekubo's Lock call (trace) and the subsequent USDC Transfer from Ekubo Core → 0x8F10B468 (log 41) confirm Ekubo Protocol as the ETH/USDC pool
+KyberSwap Swapped event (log 44) confirms KyberSwap as the sub-aggregator layer
+CTM token (0xc8Fb80fC...288888888) has a vanity address (nine trailing 8s), consistent with a project-minted token
+Gas: 383,322 — consistent with a cross-protocol two-hop swap involving V4 + Ekubo and 53 internal transactions
+MetaMask Swap event (log 49) with aggregatorId confirming the MetaMask router as the top-level orchestrator
+Engine Output:Arbitrage, Proven, High confidence. Actor attributed to MetaMask Swap Router (0x881D40237659C251811CEC9c364ef91dC08D300C). Primary motifs: CyclicArbitrage (StructurallyClosed, scope 9), 3 ProtocolSwap (Proven, scope 9). Secondary: ApprovalGrant (Candidate). L3 shows a ProfitableClosedCycle (scope 9). Actor inventory deltas: none. actor_usd_before_gas = unpriced.Evaluation of Engine Output:Verdict: Incorrect on both classification and actor attribution.What the engine got right: The three ProtocolSwap motifs are correctly identified as Proven (the engine's registry correctly hits some of the underlying pool interactions). The ApprovalGrant secondary motif correctly identifies the CTM approval issued during routing. The engine correctly computes that the attributed actor (the router) has zero net inventory change.What the engine got wrong:First and most critically, the actor is misattributed. The engine assigns the MetaMask Swap Router (0x881D40237659) as the actor because it is the to address of the top-level call. But the MetaMask router is a pass-through: it holds no assets before or after the transaction, it does not bear economic risk, and it does not capture the output. The actual economic actor is the user EOA (0x7aEa80C8), who initiates the trade, provides the input (CTM), and receives the net output (USDC). The engine's actor-detection heuristic is failing here because it equates "the contract being called" with "the actor," which breaks down entirely for aggregator-routed user swaps.Second, the classification is wrong: this is not arbitrage. There is no circular flow returning to the starting asset. The user starts with CTM and ends with USDC — a strictly directional asset transformation. The ProfitableClosedCycle primitive in L3 that drives the Arbitrage classification in L5 is a false positive caused by the internal ETH transfer pattern: ETH leaves V4 Pool Manager, passes through the router, enters Ekubo Protocol. At the TVFG level, the router contract receives ETH and sends ETH out — creating an apparent ETH loop at 0x8F10B468. The engine interprets this routing artifact as an arbitrage cycle, but there is no ETH profit — the ETH is simply an intermediate currency being handed from one pool to the next, consistent with any multi-hop swap.The correct classification is: Multi-Hop User Swap (CTM → ETH → USDC) routed through MetaMask/KyberSwap, with the actor being the user EOA, not the router contract.
