@@ -8,24 +8,24 @@
 > product vision notes, and technical analysis conversations.
 > Audience: engineers, investors, potential collaborators, and technical hires.
 
------
+---
 
 ## Table of Contents
 
 1. [Executive Summary](#1-executive-summary)
-1. [Problem Statement](#2-problem-statement)
-1. [Product Overview](#3-product-overview)
-1. [System Architecture (V1)](#4-system-architecture-v1)
-1. [Technical Design Details](#5-technical-design-details)
-1. [Data Flow & System Behavior](#6-data-flow--system-behavior)
-1. [Current Status](#7-current-status)
-1. [Vision & Roadmap](#8-vision--roadmap)
-1. [Market Potential](#9-market-potential)
-1. [Scaling Scenarios](#10-scaling-scenarios)
-1. [Risks & Challenges](#11-risks--challenges)
-1. [Conclusion](#12-conclusion)
+2. [Problem Statement](#2-problem-statement)
+3. [Product Overview](#3-product-overview)
+4. [System Architecture (V1)](#4-system-architecture-v1)
+5. [Technical Design Details](#5-technical-design-details)
+6. [Data Flow & System Behavior](#6-data-flow--system-behavior)
+7. [Current Status](#7-current-status)
+8. [Vision & Roadmap](#8-vision--roadmap)
+9. [Market Potential](#9-market-potential)
+10. [Scaling Scenarios](#10-scaling-scenarios)
+11. [Risks & Challenges](#11-risks--challenges)
+12. [Conclusion](#12-conclusion)
 
------
+---
 
 ## 1. Executive Summary
 
@@ -37,7 +37,7 @@ This positions Paralens not as another analytics dashboard or labeling service, 
 
 The product is currently in active pre-release development with a finalized v3-final architecture and a phased build plan in progress.
 
------
+---
 
 ## 2. Problem Statement
 
@@ -64,14 +64,16 @@ Raw data is useless without interpretation. Interpretation without a rigorous fr
 
 The current blockchain analytics landscape is deeply fragmented. Different tools handle different slices of the problem:
 
-|Tool Category                   |What It Does                |What It Misses                                |
-|--------------------------------|----------------------------|----------------------------------------------|
-|Dashboards (e.g. Dune, Flipside)|SQL over indexed events     |Traces, internal txs, semantic meaning        |
-|Explorers (e.g. Etherscan)      |Human-readable tx display   |Machine-readable output, cross-chain, depth   |
-|Tracing tools                   |Call tree visualization     |Semantic interpretation, PnL, motifs          |
-|Wallet labeling services        |Heuristic address labels    |Determinism, evidence, auditability           |
-|MEV analytics                   |Sandwich/arbitrage detection|Generality, correctness guarantees, other DeFi|
-|Enterprise platforms            |Broad coverage              |Often opaque, expensive, non-deterministic    |
+
+| Tool Category                    | What It Does                 | What It Misses                                 |
+| -------------------------------- | ---------------------------- | ---------------------------------------------- |
+| Dashboards (e.g. Dune, Flipside) | SQL over indexed events      | Traces, internal txs, semantic meaning         |
+| Explorers (e.g. Etherscan)       | Human-readable tx display    | Machine-readable output, cross-chain, depth    |
+| Tracing tools                    | Call tree visualization      | Semantic interpretation, PnL, motifs           |
+| Wallet labeling services         | Heuristic address labels     | Determinism, evidence, auditability            |
+| MEV analytics                    | Sandwich/arbitrage detection | Generality, correctness guarantees, other DeFi |
+| Enterprise platforms             | Broad coverage               | Often opaque, expensive, non-deterministic     |
+
 
 The common failure mode across all of these is what Paralens calls **silent misclassification**: a system that guesses a label, provides no evidence, offers no refusal path, and gives users no way to distinguish a high-confidence proven fact from a low-confidence hallucinated heuristic.
 
@@ -87,7 +89,7 @@ What is missing is a **formal, layered, evidence-based system** for reconstructi
 
 That is what Paralens builds.
 
------
+---
 
 ## 3. Product Overview
 
@@ -96,11 +98,11 @@ That is what Paralens builds.
 Paralens is a **transaction intelligence engine**. For a single transaction, it produces a comprehensive, structured Analysis Report containing:
 
 1. **What value moved** — a complete, provenance-rich value-flow graph with every economic edge accounted for
-1. **The structural shape** of those movements — exchange legs, multi-hop routes, closed cycles, round-trip envelopes, all detected without relying on protocol registries
-1. **Proven protocol actions** — swap, liquidity provision, lending, bridge deposit, NFT sale, flash loan — when registry-grade evidence supports the claim
-1. **Composed intent** — the deterministic transaction-level intent (e.g., `Arbitrage`, `LeveragedPositionOpen`, `AggregatedSwap`) derived from a declared grammar over detected motifs
-1. **Economic outcome (PnL)** — token-native deltas and optionally priced profit/loss under an explicit, content-pinned valuation policy
-1. **Explicit refusals** — a typed, machine-readable record of every claim that could not be proven, with a specific reason from a closed enumeration
+2. **The structural shape** of those movements — exchange legs, multi-hop routes, closed cycles, round-trip envelopes, all detected without relying on protocol registries
+3. **Proven protocol actions** — swap, liquidity provision, lending, bridge deposit, NFT sale, flash loan — when registry-grade evidence supports the claim
+4. **Composed intent** — the deterministic transaction-level intent (e.g., `Arbitrage`, `LeveragedPositionOpen`, `AggregatedSwap`) derived from a declared grammar over detected motifs
+5. **Economic outcome (PnL)** — token-native deltas and optionally priced profit/loss under an explicit, content-pinned valuation policy
+6. **Explicit refusals** — a typed, machine-readable record of every claim that could not be proven, with a specific reason from a closed enumeration
 
 ### 3.2 What Paralens Is Not
 
@@ -137,7 +139,7 @@ Paralens is infrastructure. Its immediate output is a machine-readable Analysis 
 - **Institutional analytics** — fund flow analysis, strategy fingerprinting, portfolio-level intelligence built on per-transaction truth
 - **AI agents** — language models and autonomous agents that need structured, machine-understandable blockchain semantics as input (raw traces are too noisy and unstructured to reason over efficiently)
 
------
+---
 
 ## 4. System Architecture (V1)
 
@@ -157,7 +159,7 @@ L0  Source            Raw provider responses               (no logic, I/O only)
 L1  Evidence          Deterministic canonical normalization
  │                    Movements, frames, logs, calldata,
  │                    non-value events, gas accounting,
- │                    optional balance diff
+ │                    balance diff
  │
 L2  Ledger (TVFG)     Pure value-flow graph
  │                    Nodes, edges, deltas, mint/burn sentinels
@@ -184,7 +186,7 @@ L6  Economic (PnL)    Token-delta and (optionally) priced PnL
 
 ### 4.3 Layer Responsibilities
 
-**L0 — Source.** The only layer permitted to perform I/O. Fetches raw RPC responses: transaction, receipt, call trace, block metadata, and optional balance diff. Responses are cached by `(provider_id, tx_hash)` and content-hashed. L0 does not interpret or repair provider quirks.
+**L0 — Source.** The only layer permitted to perform I/O. Fetches raw RPC responses: transaction, receipt, call trace, block metadata, and balance diff. Responses are cached by `(provider_id, tx_hash)` and content-hashed. L0 does not interpret or repair provider quirks.
 
 **L1 — Evidence Normalization.** Converts provider-specific raw data into a deterministic canonical form. Produces a unified `Evidence` struct: normalized movements (economic and non-economic), frame tree, logs with attribution, calldata (full or selector-only), gas accounting, and execution status. Tracks evidence quality throughout (trace completeness, calldata availability, origin uncertainty).
 
@@ -203,12 +205,12 @@ L6  Economic (PnL)    Token-delta and (optionally) priced PnL
 The system is correct if and only if five invariants hold simultaneously:
 
 1. **Zero silent misclassification.** Every emitted label has a typed status and a typed evidence set. No label’s evidence fails to satisfy its layer’s stated predicate.
-1. **Zero hidden edge consumption.** Every economic edge in the value-flow graph is accounted for in exactly one of: a motif’s exclusive edge set, an envelope-shared set, or a typed residual set. An `unclassified_edges` set is a bug, not a release valve.
-1. **Layer purity.** No layer may use conclusions from a later layer. TVFG contains no protocol annotations. Structural detection requires no registry evidence. Enrichment does not assert intent.
-1. **Refusal completeness.** For every input that cannot be classified at a layer, the system emits an explicit `Refused` or `Unsupported` record with a typed `RefusalReason` from a closed enum.
-1. **Determinism.** For fixed `(raw_evidence, registry_snapshot_id, classifier_version)`, the report is byte-identical. No floating-point in value paths, no hash maps in output-shaping containers, no wall-clock time inside artifacts.
+2. **Zero hidden edge consumption.** Every economic edge in the value-flow graph is accounted for in exactly one of: a motif’s exclusive edge set, an envelope-shared set, or a typed residual set. An `unclassified_edges` set is a bug, not a release valve.
+3. **Layer purity.** No layer may use conclusions from a later layer. TVFG contains no protocol annotations. Structural detection requires no registry evidence. Enrichment does not assert intent.
+4. **Refusal completeness.** For every input that cannot be classified at a layer, the system emits an explicit `Refused` or `Unsupported` record with a typed `RefusalReason` from a closed enum.
+5. **Determinism.** For fixed `(raw_evidence, registry_snapshot_id, classifier_version)`, the report is byte-identical. No floating-point in value paths, no hash maps in output-shaping containers, no wall-clock time inside artifacts.
 
------
+---
 
 ## 5. Technical Design Details
 
@@ -293,19 +295,19 @@ Every Analysis Report carries a complete `ArtifactVersion`:
 
 This means any report can be exactly reproduced by any party with access to the same raw evidence and registry snapshot. This is the foundation for audit-grade usage: a report can be independently verified.
 
------
+---
 
 ## 6. Data Flow & System Behavior
 
 ### 6.1 Happy Path: A Uniswap V3 Swap
 
 1. **L0** fetches the raw RPC response: transaction, receipt, call trace with full inputs, block metadata
-1. **L1** normalizes: produces canonical movements (the ERC-20 Transfer events from the input and output tokens), frames (the call tree with DFS indices), logs (attributed to their emitting frames), and gas accounting
-1. **L2** builds the TVFG: three nodes (user, pool, router), edges for the token in and token out, edge provenance citing the specific log indices and frame indices
-1. **L3** detects an `ExchangeLeg` structural primitive: two lanes, two participant sides, math closes, no residual — even without knowing Uniswap exists
-1. **L4** detects a `ProtocolSwap` motif with `Proven` status: the `Swap` event from the Uniswap V3 pool is in the registry, the emitter is factory-derived from the registered Uniswap V3 factory, amounts match, edge coverage is complete. The `RouterCall` semantic scope is established for the Universal Router frame.
-1. **L5** composes: exactly one primary `ProtocolSwap` motif → intent is `Swap` with status `Proven`
-1. **L6** computes token deltas (exact) and optionally priced PnL if a price source is configured
+2. **L1** normalizes: produces canonical movements (the ERC-20 Transfer events from the input and output tokens), frames (the call tree with DFS indices), logs (attributed to their emitting frames), and gas accounting
+3. **L2** builds the TVFG: three nodes (user, pool, router), edges for the token in and token out, edge provenance citing the specific log indices and frame indices
+4. **L3** detects an `ExchangeLeg` structural primitive: two lanes, two participant sides, math closes, no residual — even without knowing Uniswap exists
+5. **L4** detects a `ProtocolSwap` motif with `Proven` status: the `Swap` event from the Uniswap V3 pool is in the registry, the emitter is factory-derived from the registered Uniswap V3 factory, amounts match, edge coverage is complete. The `RouterCall` semantic scope is established for the Universal Router frame.
+6. **L5** composes: exactly one primary `ProtocolSwap` motif → intent is `Swap` with status `Proven`
+7. **L6** computes token deltas (exact) and optionally priced PnL if a price source is configured
 
 ### 6.2 Structural Path: An Unknown DEX Swap
 
@@ -322,10 +324,10 @@ Same flow, but the pool address is not in any registry:
 A transaction sends ETH → WETH → USDC → ETH through three unverified pools, ending with more ETH than it started:
 
 1. **L2** TVFG shows the actor with a positive net ETH delta after a sequence of exchanges.
-1. **L3** detects a `ProfitableClosedCycle`: ordered sequence of `ExchangeLeg` primitives, same-lane start/end (ETH), exactly one beneficiary with positive delta, no mints/burns, closed edge set.
-1. **L4** emits `CyclicArbitrage` with `StructurallyClosed` status. Profit is proven in raw lane units (token-native, not priced). Status is not `Proven` because the exchange legs are not protocol-proven.
-1. **L5** composes: `Arbitrage` intent with status `PartiallyProven`. Structural confidence is `High`.
-1. The report proves: this address extracted a structural profit from a closed cycle. It does not claim: independent counterparties, MEV bundle membership, or off-chain strategy.
+2. **L3** detects a `ProfitableClosedCycle`: ordered sequence of `ExchangeLeg` primitives, same-lane start/end (ETH), exactly one beneficiary with positive delta, no mints/burns, closed edge set.
+3. **L4** emits `CyclicArbitrage` with `StructurallyClosed` status. Profit is proven in raw lane units (token-native, not priced). Status is not `Proven` because the exchange legs are not protocol-proven.
+4. **L5** composes: `Arbitrage` intent with status `PartiallyProven`. Structural confidence is `High`.
+5. The report proves: this address extracted a structural profit from a closed cycle. It does not claim: independent counterparties, MEV bundle membership, or off-chain strategy.
 
 ### 6.4 Refusal Path: Fee-on-Transfer Token
 
@@ -340,12 +342,12 @@ A transfer of a fee-on-transfer token where the received amount differs from the
 A transaction that reverted mid-execution:
 
 1. **L0** fetches evidence; receipt shows failure.
-1. **L1** produces an empty `economic` movements set. Logs from reverted frames are excluded. `ExecutionStatus::Reverted { gas_used, reason }`.
-1. **L2** TVFG has no economic edges.
-   4–5. **L3/L4** produce no motifs. **L5** emits `Intent::TransactionReverted { revert_reason }`.
-1. **L6** reports gas cost only; no value-based PnL.
+2. **L1** produces an empty `economic` movements set. Logs from reverted frames are excluded. `ExecutionStatus::Reverted { gas_used, reason }`.
+3. **L2** TVFG has no economic edges.
+  4–5. **L3/L4** produce no motifs. **L5** emits `Intent::TransactionReverted { revert_reason }`.
+4. **L6** reports gas cost only; no value-based PnL.
 
------
+---
 
 ## 7. Current Status
 
@@ -355,18 +357,20 @@ The v3-final architecture document is canonical and complete. It supersedes all 
 
 The architecture is structured around a phased build plan with 10 phases (Phase 0 through Phase 9), each of which must pass tests before the next begins:
 
-|Phase      |Scope                                                                                                                                                                                                                   |Status |
-|-----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------|
-|**Phase 0**|Provenance plumbing — EdgeProvenance everywhere, non-economic movement preservation, L1→L2 lossless tests                                                                                                               |Defined|
-|**Phase 1**|L3 structural core — AttributionContext, ScopeTree, structural primitive engine (ExchangeLeg, MultiHopRoute, ClosedCycle, ProfitableClosedCycle, RoundTripEnvelope). Empty registry fixtures must classify closed cases.|Defined|
-|**Phase 2**|L4 motif framework + structural detectors — Motif schema, EdgeCoverage, LinearTransfer, StructuralExchange, CyclicArbitrage, StructuralRoundTrip, TransactionReverted                                                   |Defined|
-|**Phase 3**|Registry skeleton + semantic resolver — Schemas, in-memory loader, content-addressed snapshot ID, conflict detection                                                                                                    |Defined|
-|**Phase 4**|Chain wrapper data and AA EntryPoints in registry — replace hardcoded constants with registry-driven L4 semantic attribution                                                                                            |Defined|
-|**Phase 5**|Protocol-proven detectors — Approval/Permit, IdentityWrap/Unwrap, ProtocolSwap, ProtocolSplitSwap, ProtocolMultiHopExchange, FlashLoan                                                                                  |Defined|
-|**Phase 6**|Semantic scopes — SingleUserOperation, RouterCall, MulticallItem, ProtocolEventGroup, BridgeLocal                                                                                                                       |Defined|
-|**Phase 7**|DeFi positions — LiquidityAdd/Remove, Lending motifs, Liquidation, NftSale, BridgeLocal                                                                                                                                 |Defined|
-|**Phase 8**|Composition + PnL — L5 grammar, L6 token-delta and optionally priced PnL                                                                                                                                                |Defined|
-|**Phase 9**|Final report + CLI — AnalysisReport assembly, quality rendering, refusal display                                                                                                                                        |Defined|
+
+| Phase       | Scope                                                                                                                                                                                                                    | Status  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| **Phase 0** | Provenance plumbing — EdgeProvenance everywhere, non-economic movement preservation, L1→L2 lossless tests                                                                                                                | Defined |
+| **Phase 1** | L3 structural core — AttributionContext, ScopeTree, structural primitive engine (ExchangeLeg, MultiHopRoute, ClosedCycle, ProfitableClosedCycle, RoundTripEnvelope). Empty registry fixtures must classify closed cases. | Defined |
+| **Phase 2** | L4 motif framework + structural detectors — Motif schema, EdgeCoverage, LinearTransfer, StructuralExchange, CyclicArbitrage, StructuralRoundTrip, TransactionReverted                                                    | Defined |
+| **Phase 3** | Registry skeleton + semantic resolver — Schemas, in-memory loader, content-addressed snapshot ID, conflict detection                                                                                                     | Defined |
+| **Phase 4** | Chain wrapper data and AA EntryPoints in registry — replace hardcoded constants with registry-driven L4 semantic attribution                                                                                             | Defined |
+| **Phase 5** | Protocol-proven detectors — Approval/Permit, IdentityWrap/Unwrap, ProtocolSwap, ProtocolSplitSwap, ProtocolMultiHopExchange, FlashLoan                                                                                   | Defined |
+| **Phase 6** | Semantic scopes — SingleUserOperation, RouterCall, MulticallItem, ProtocolEventGroup, BridgeLocal                                                                                                                        | Defined |
+| **Phase 7** | DeFi positions — LiquidityAdd/Remove, Lending motifs, Liquidation, NftSale, BridgeLocal                                                                                                                                  | Defined |
+| **Phase 8** | Composition + PnL — L5 grammar, L6 token-delta and optionally priced PnL                                                                                                                                                 | Defined |
+| **Phase 9** | Final report + CLI — AnalysisReport assembly, quality rendering, refusal display                                                                                                                                         | Defined |
+
 
 ### 7.2 Codebase Status
 
@@ -400,7 +404,7 @@ The architecture specifies a **golden corpus** — a set of hand-authored `(RawS
 
 Property tests enforce determinism, refusal completeness, coverage closure, provenance survival, no-registry structural closure, and layer purity (enforced at compile time via Rust module visibility and `cargo deny` rules).
 
------
+---
 
 ## 8. Vision & Roadmap
 
@@ -454,7 +458,7 @@ The highest-leverage product built on Paralens is a Developer API: a reliable, v
 - Compliance reporting with audit-grade evidence chains
 - AI agents that reason over structured transaction semantics
 
------
+---
 
 ## 9. Market Potential
 
@@ -487,7 +491,7 @@ Infrastructure companies accrue two compounding advantages:
 
 **Integration depth creates switching costs.** Downstream systems that parse `AnalysisReport` schema, build on `MotifKind` enums, and rely on `RefusalReason` typed codes are deeply integrated. Switching means rewriting all downstream logic against a new semantic model — an enormous cost.
 
------
+---
 
 ## 10. Scaling Scenarios
 
@@ -511,7 +515,7 @@ Technical execution is delayed. Registry coverage has gaps that cause production
 
 **Mitigation:** The golden corpus design is specifically intended to surface edge cases in test rather than production. The explicit refusal system means that when the system encounters its limits, it says so clearly rather than silently mislabeling. The single-transaction scope, while deliberately limited, is a defensible position: correctness within scope is more valuable than breadth without it.
 
------
+---
 
 ## 11. Risks & Challenges
 
@@ -535,7 +539,7 @@ Technical execution is delayed. Registry coverage has gaps that cause production
 
 **Scope creep temptation.** The explicit out-of-scope declarations in the architecture exist for a reason: systems that try to claim more than evidence supports degrade in trustworthiness. Maintaining the discipline of the refusal model under commercial pressure (customers who want “just give me a label”) is a non-technical risk.
 
------
+---
 
 ## 12. Conclusion
 
@@ -551,6 +555,6 @@ The hardest part is not the architecture — that is done. The hardest part is e
 
 If executed well, Paralens becomes too useful to replace. That is the goal.
 
------
+---
 
 *Document version: 1.0 | Architecture basis: Paralens v3-final | Synthesized: May 2026*
