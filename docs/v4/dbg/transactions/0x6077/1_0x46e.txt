@@ -405,3 +405,52 @@ Unpriced assets:
 Accounting claims:
   realized_pnl=unsupported_requires_multi_transaction_state
   unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+### Transaction: `0x46e7ffdcd1abd6d0014edccffe4c3a067d2a5ab4474eaf847f39db68b6f57ea8`
+
+---
+
+**Actual Classification:** Token Swap — WETH to AAVE routed through Ring Protocol's wrapped-token AMM (wrap → pool swap → unwrap)
+
+---
+
+**What Actually Happened:**
+
+The EOA 0x6077A212 invokes method 0xa1c20303 on 0x51C72848, which acts as a smart contract executor or position manager. From that contract's perspective, 0.13369 WETH is the input and 3.50313 AAVE is the output. The intermediate steps are entirely internal to Ring Protocol's infrastructure and break down as follows:
+
+1. 0x51C72848 transfers 0.13369 WETH to 0xB9e6e1C4, which is Ring Protocol's router or pool manager contract.
+2. 0xB9e6e1C4 calls `wrapTo` on Ring Protocol's fwWETH contract (0xa250CC). This mints 0.13369 fwWETH to the fwWETH/fwAAVE pool (0x2F94EA29), confirmed by the Wrap event and the mint from the null address.
+3. 0xB9e6e1C4 then calls `swap` on pool 0x2F94EA29. The Swap event confirms: 0.13369 fwWETH in (amount1In), 3.50313 fwAAVE out (amount0Out). This is a standard Uniswap V2-style AMM pool operating on Ring Protocol's wrapped tokens.
+4. The pool transfers 3.50313 fwAAVE to 0xB9e6e1C4 (log 144), and 0xB9e6e1C4 immediately calls `unwrapTo` on the fwAAVE contract (0x3766CF12), which burns the fwAAVE (log 147) and releases 3.50313 native AAVE to 0x51C72848 (log 148, Unwrap event log 149).
+
+The net economic result for 0x51C72848 is straightforward: −0.13369 WETH, +3.50313 AAVE. The wrap and unwrap steps are implementation details imposed by Ring Protocol's architecture — liquidity in its pools sits in wrapped form, so any swap must pass through a wrap on entry and an unwrap on exit. The underlying intent is a single atomic swap of WETH for AAVE.
+
+---
+
+**Evidence:**
+
+- **Contracts and protocols:** Ring Protocol fwWETH (0xa250CC), Ring Protocol fwAAVE (0x3766CF12), Ring Protocol AMM pool fwWETH/fwAAVE (0x2F94EA29), Ring Protocol router (0xB9e6e1C4), executor/smart wallet (0x51C72848), native AAVE token (0x7fc665).
+- **Token transfers:** Six ERC-20 events, but they reduce to one input (WETH in from 0x51C72848) and one output (AAVE out to 0x51C72848). The fwWETH mint and fwAAVE burn are intermediate accounting entries with no independent economic meaning.
+- **AMM swap event (log 146):** Uniswap V2 Swap signature on pool 0x2F94EA29, amount1In=133689962631345056 (fwWETH), amount0Out=3503129350284598784 (fwAAVE). The Sync event (log 145) updates pool reserves consistently.
+- **Wrap/Unwrap events (logs 143, 149):** Explicitly emitted by Ring Protocol's wrapper contracts, confirming the entry wrap and exit unwrap pattern.
+- **No flash loan, no multi-party routing, no arbitrage loop.** Assets flow in one direction: WETH in, AAVE out, through a single pool.
+
+---
+
+**Engine Output:**
+
+The engine (Paralens) classified this as `BatchTransfer`, confidence=High, actor=0x51C72848. It decomposed the transaction into four `LinearTransfer` motifs across four `LinearFlow` scopes and composed them as an independent batch of transfers rather than a single swap.
+
+---
+
+**Evaluation of Engine Output:**
+
+Verdict: **Incorrect**
+
+What the engine got right: It correctly identified the actor as 0x51C72848, correctly accounted for the two economically meaningful asset deltas (−WETH, +AAVE) in the L6 inventory, and correctly priced those two positions with high confidence. It also correctly flagged fwWETH and fwAAVE as unpriced intermediate assets.
+
+What the engine got wrong: The engine structurally decomposed the transaction into four independent linear transfer primitives and then composed them as a BatchTransfer, which is wrong. A BatchTransfer implies multiple independent value movements directed to different beneficiaries. What actually occurred is a single swap where the four token-level flows are causally linked steps in one atomic operation: wrap → AMM swap → unwrap. The engine did not recognize the Uniswap V2 Swap event as a binding structural signal, and it did not resolve the wrap/unwrap bookends as the canonical entry and exit of a pool-based exchange. Because fwWETH and fwAAVE were unpriced, the engine could not close the economic loop between the intermediate transfers and apparently treated each transfer scope as structurally self-contained rather than recognizing their compositional dependency.
+
+The classification the engine should have produced is **TokenSwap** (or equivalent), with the actor being 0x51C72848, input asset WETH, output asset AAVE, routed through Ring Protocol's fwWETH/fwAAVE AMM pool with protocol-required wrap and unwrap steps on either side of the pool interaction.

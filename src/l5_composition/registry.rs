@@ -224,6 +224,16 @@ pub(crate) fn default_rule_set() -> RuleSet {
             "approval_only",
             grammar::rule_approval_only,
         ))
+        // Fallback: an operating contract's routed swap that L3 could not assemble
+        // into an exchange motif (e.g. a swap through 1:1 wrapper tokens whose
+        // mint/burn legs sever lineage). Outranks approval_and_action / batch so the
+        // actor's net token-exchange is labeled AggregatedSwap rather than a batch.
+        // Gated (operating contract + bilateral net + a registry Swap event), so it
+        // only rescues txs that would otherwise degrade to Batch/ApprovalAndAction.
+        .rule(LegacyRule::new(
+            "operating_contract_aggregated_swap",
+            grammar::rule_operating_contract_aggregated_swap,
+        ))
         .rule(LegacyRule::new(
             "approval_and_action",
             grammar::rule_approval_and_action,

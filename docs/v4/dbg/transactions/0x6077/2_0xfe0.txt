@@ -435,3 +435,24 @@ Unpriced assets:
 Accounting claims:
   realized_pnl=unsupported_requires_multi_transaction_state
   unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY
+
+Transaction: 0xfe01daf1eba5a88f6174dc86b72adfb785ea7e2b174880ae3b283b4cd9dfaaee
+Actual Classification: Token Swap — XAUt to WETH via Ring Protocol's fwXAUt/fwWETH AMM pool (wrap → swap → unwrap), with an incidental ERC-20 approval.
+What Actually Happened:
+0x51C72848 transfers 0.3481 XAUt to 0xD30598fA (Ring Protocol router). The router calls wrapTo on the fwXAUt wrapper (0x46D73DeE), minting 0.3481 fwXAUt to the fwXAUt/fwWETH pool (0x9e786155). The pool swap executes: fwXAUt in (amount0In=348100), fwWETH out (amount1Out=865155632483484544), confirmed by the Uniswap V2 Swap and Sync events on 0x9e786155. The router then calls unwrapTo on the fwWETH contract (0xa250CC), which burns the fwWETH and releases 0.865155632 WETH directly to 0x51C72848. An ERC-20 Approval event (log 184) is emitted from 0xD30598fA to the fwXAUt wrapper during the wrap step — this is a router-internal allowance, not a user-initiated approval action.
+Net result for 0x51C72848: −0.3481 XAUt, +0.865155632 WETH. This is structurally identical to the previously analyzed Tx1 (0x46e7ff) but in the reverse pair direction (XAUt→WETH rather than WETH→AAVE) and using the XAUt/WETH pool.
+Evidence:
+
+Contracts: Ring Protocol router (0xD30598fA), fwXAUt wrapper (0x46D73DeE), fwXAUt/fwWETH AMM pool (0x9e786155), fwWETH wrapper (0xa250CC), Tether Gold XAUt (0x68749665), WETH (0xc02aaa39).
+Swap event on 0x9e786155: amount0In=348100 (fwXAUt), amount1Out=865155632483484544 (fwWETH). Sync event updates reserves consistently.
+fwXAUt minted from null to pool (Wrap event, log 185-186), fwWETH burned to null (log 190), native WETH transferred from fwWETH contract to 0x51C72848 (log 191, Unwrap event log 192).
+Approval event (log 184) is a router-internal infinite approval to fwXAUt wrapper, not a standalone user action.
+No flash loans, no multi-pool routing, no arbitrage loop.
+
+Engine Output: ApprovalAndAction, confidence=High, actor=0x51C72848. The engine identified four LinearTransfer motifs and one ApprovalGrant candidate motif, composing them as an ApprovalAndAction intent. The action component resolves to the same four-flow BatchTransfer grouping seen in Tx1.
+Evaluation of Engine Output:
+Verdict: Partially Correct.
+What the engine got right: It correctly identified the actor, correctly priced both legs at equal USD value using value-conservation (reasonable given XAUt's illiquidity for direct oracle pricing), and correctly distinguished the approval event as a secondary rather than primary motif. Its handling of ApprovalGrant as a candidate rather than a proven motif is appropriate given the router-internal context.
+What the engine got wrong: The ApprovalAndAction label at L5 is still misleading as the top-level classification. The approval is not a user-initiated approval-then-action sequence — it is an internal side effect of the router's wrap mechanic. More importantly, the four LinearTransfer primitives remain unrecognized as a composed TokenSwap. The engine correctly described the structure but misidentified its economic meaning. The classification should be TokenSwap (XAUt→WETH, Ring Protocol fwXAUt/fwWETH pool), with the approval noted as an incidental internal event.
