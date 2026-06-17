@@ -38,6 +38,7 @@ pub fn compose_primary_intent(
         classifier_version,
         None,
         false,
+        None,
     );
     if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
         return ctx.build_empty_value_intent(IntentKind::ContractDeployment);
