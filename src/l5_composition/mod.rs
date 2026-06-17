@@ -43,6 +43,7 @@ pub fn compose_intents(
     classifier_version: u32,
     operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
     has_registry_swap_event: bool,
+    authority_deltas: Option<BTreeMap<LaneId, I256>>,
 ) -> Vec<Intent> {
     vec![
         graph::compose_intent_composition(
@@ -52,6 +53,7 @@ pub fn compose_intents(
             classifier_version,
             operating_subject_deltas,
             has_registry_swap_event,
+            authority_deltas,
         )
         .projected_intent,
     ]
