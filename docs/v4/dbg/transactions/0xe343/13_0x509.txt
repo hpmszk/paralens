@@ -1,0 +1,297 @@
+Transaction - 0x50977919c746d253d4aa846db818d0e36ad2e4de236993cf9e728d4f33e443d3
+
+Etherscan Overview
+Transaction Action
+Deposit
+0.0693875
+ETH
+($124.32)
+to
+
+Optimism
+via
+
+Across
+Transaction Hash:
+0x50977919c746d253d4aa846db818d0e36ad2e4de236993cf9e728d4f33e443d3 
+Status:
+Success
+Block:
+19893899
+5441437 Block Confirmations
+Timestamp:
+|Confirmed within 1 sec
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+To:
+0x0439e60F02a8900a951603950d8D4527f400C3f1 (MetaMask: Meta Bridge) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.07 ETH
+$125.42
+From
+MetaMask: Meta Bridge
+To
+0x9A47f328...4E7bAED16
+Transfer
+0.0006125 ETH
+$1.10
+From
+0x9A47f328...4E7bAED16
+To
+Smart Account by Safe
+0xe6b738DA...DD5dE5152
+Transfer
+0.0693875 ETH
+$124.32
+From
+0x9A47f328...4E7bAED16
+To
+0xE397c488...08b2799c9
+Transfer
+0.0693875 ETH
+$124.32
+From
+0xE397c488...08b2799c9
+To
+Across Protocol: Ethereum Spoke Pool V2
+Transfer
+0.0693875 ETH
+$124.32
+From
+Across Protocol: Ethereum Spoke Pool V2
+To
+Wrapped Ether
+Value:
+0.07 ETH
+$125.42
+Transaction Fee:
+0.0004563714049422 ETH
+$0.82
+Gas Price:
+3.4330934 Gwei (0.0000000034330934 ETH)
+
+Internal Transactions
+
+The contract call From 0xe3431e7A...Bf21D9D82 To 0x0439e60F...7f400C3f1 produced 8 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Bridge
+MetaMask: Meta Bridge
+0x9A47f328...4E7bAED16
+0.07 ETH	106,270
+delegatecall	
+0xab138240
+0x9A47f328...4E7bAED16
+0x7Ac070f0...be232618B
+0.07 ETH	99,979
+call	
+Transfer
+0x9A47f328...4E7bAED16
+Smart Account by Safe
+0xe6b738DA...DD5dE5152
+0.0006125 ETH	88,118
+delegatecall	
+Transfer
+Smart Account by Safe
+0xe6b738DA...DD5dE5152
+Smart Account by Safe
+Safe: Singleton 1.3.0
+0.0006125 ETH	82,033
+call	
+Start Bridge Tok...
+0x9A47f328...4E7bAED16
+0xE397c488...08b2799c9
+0.0693875 ETH	70,047
+call	
+Deposit
+0xE397c488...08b2799c9
+Across Protocol: Ethereum Spoke Pool V2
+0.0693875 ETH	57,798
+delegatecall	
+Deposit
+Across Protocol: Ethereum Spoke Pool V2
+0x08C21b20...A8aD5F877
+0.0693875 ETH	52,070
+call	
+Deposit
+Across Protocol: Ethereum Spoke Pool V2
+Wrapped Ether
+0.0693875 ETH	28,315
+
+Logs
+
+Transaction Receipt Event Logs
+615
+Address
+0xe6b738da243e8fa2a0ed5915645789add5de5152   
+Name
+SafeReceived (index_topic_1 address sender, uint256 value)View Source
+
+Topics
+0 0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d
+1: sender
+0x9A47f3289794E9bbc6a3C571f6D96Ad4E7bAED16
+Data
+
+
+value (uint256) :
+612500000000000
+616
+Address
+0x9a47f3289794e9bbc6a3c571f6d96ad4e7baed16   
+Name
+Fee (index_topic_1 address from, index_topic_2 address collector, uint256 fee)View Source
+
+Topics
+0 0x6ded982279c8387ad8a63e73385031a3807c1862e633f06e09d11bcb6e282f60
+Data
+
+
+fee (uint256) :
+0
+617
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Deposit (index_topic_1 address dst, uint256 wad)View Source
+
+Topics
+0 0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c
+1: dst
+0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5
+Data
+
+
+wad (uint256) :
+69387500000000000
+618
+Address
+0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5
+(Across Protocol: Ethereum Spoke Pool V2)   
+Name
+V3FundsDeposited (address inputToken, address outputToken, uint256 inputAmount, uint256 outputAmount, index_topic_1 uint256 destinationChainId, index_topic_2 uint32 depositId, uint32 quoteTimestamp, uint32 fillDeadline, uint32 exclusivityDeadline, index_topic_3 address depositor, address recipient, address exclusiveRelayer, bytes message)View Source
+
+Topics
+0 0xa123dc29aebf7d0c3322c8eeb5b999e859f39937950ed31056532713d0de396f
+1: destinationChainId
+10
+2: depositId
+1325620
+3: depositor
+0xE397c4883ec89ed4Fc9D258F00C689708b2799c9
+Data
+
+
+inputToken (address) :
+0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+outputToken (address) :
+0x0000000000000000000000000000000000000000
+inputAmount (uint256) :
+69387500000000000
+outputAmount (uint256) :
+69378939755761320
+quoteTimestamp (uint32) :
+1715999579
+fillDeadline (uint32) :
+4294967295
+exclusivityDeadline (uint32) :
+0
+recipient (address) :
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+exclusiveRelayer (address) :
+0x0000000000000000000000000000000000000000
+message (bytes) :
+619
+Address
+0xe397c4883ec89ed4fc9d258f00c689708b2799c9   
+Name
+LiFiAcrossTransfer (bytes8 _transactionId)View Source
+
+Topics
+0 0xe11352fef0e24c9902a94910b5ce929151ea227f4c68572aada8f2105c66c133
+Data
+
+
+_transactionId (bytes8) :
+CF5C471247A22AAC
+620
+Address
+0x9a47f3289794e9bbc6a3c571f6d96ad4e7baed16   
+Topics
+0 0x831bac9533a2034226daa21109dbd4f887674f0fe4877e1a8b35b3ffe1bdce76
+Data
+
+
+000000000000000000000000e3431e7a6ac7c814286f69592bf8605bf21d9d82
+000000000000000000000000e397c4883ec89ed4fc9d258f00c689708b2799c9
+000000000000000000000000000000000000000000000000000000000000000a
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000f68390495a3800
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x50977919c746d253d4aa846db818d0e36ad2e4de236993cf9e728d4f33e443d3
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running `target/debug/paralens --chain ethereum 0x50977919c746d253d4aa846db818d0e36ad2e4de236993cf9e728d4f33e443d3`
+=== Reconstruction (L0) ===
+tx=0x50977919c746d253d4aa846db818d0e36ad2e4de236993cf9e728d4f33e443d3
+block_number=19893899
+outcome=Success { gas_used: 132933 }
+gas=GasAccounting { gas_used: 132933, base_fee: Some(3387459750), priority_fee_per_gas: 45633650, proposer_reward: 6066217995450, burned_base_fee: 450305186946750 }
+
+=== L1 Evidence ===
+economic_movements=7
+non_economic_movements=0
+execution_frames=9
+attributed_logs=6
+non_value_events=5
+
+=== L2 TVFG ===
+tvfg_edges=5
+tvfg_nodes=7
+
+=== L3 Structure ===
+scopes=6
+primitives=2
+  - LinearFlow scope_id=4
+  - AmbiguousClosedSystem scope_id=5
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=4
+  motif id=1 kind=ClosedValueFlow status=StructurallyClosed scope_id=5
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Batch status=Proven confidence=High actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[0, 1] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=$-216.93070000
+tx_gas_usd=$1.41429954
+actor_usd_after_gas=$-218.34499954
+valuation=full_usd_snapshot priced_deltas=1/1
+
+Actor inventory deltas:
+  -0.07 ETH  usd=$-216.93070000 [High via chainlink:eth-usd:latestRoundData]
+
+Position effects:
+  Unknown Unknown
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

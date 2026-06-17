@@ -57,7 +57,7 @@ use paralens::wallet_query::{
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
-const DEFAULT_LIMIT: usize =1321;
+const DEFAULT_LIMIT: usize =1000;
 
 pub(crate) fn progress(message: impl AsRef<str>) {
     eprintln!("fetch_wallet: {}", message.as_ref());

@@ -1,0 +1,181 @@
+Transaction - 0xbc5070c08a296dbe531ca5cf9f3c7d7ab8d52bd0d09de7f4bd1a34607a356880
+Etherscan Overview
+
+Transaction Action
+Call
+Transfer
+Function by
+ENS Name
+michaeldawson.eth
+on
+ Paxos Gold: PAXG Token
+Transaction Hash:
+0xbc5070c08a296dbe531ca5cf9f3c7d7ab8d52bd0d09de7f4bd1a34607a356880 
+Status:
+Success
+Block:
+15099150
+10236233 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+Interacted With (To):
+0x45804880De22913dAFE09f4980848ECE6EcbAf78 (Paxos Gold: PAXG Token) 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+ENS Name
+michaeldawson.eth
+To
+Nexo
+0x47BcD0e0...B5373CC13
+For
+0.8138043805652
+$3,512.31
+
+Paxos Gold (PAXG)
+From
+ENS Name
+michaeldawson.eth
+To
+PAXOS: PAXG Fees
+For
+0.0001627934348
+$0.70
+
+Paxos Gold (PAXG)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.003029453088547856 ETH
+$5.43
+Gas Price:
+39.804660332 Gwei (0.000000039804660332 ETH)
+
+Internal Transactions 
+The contract call From 0xe3431e7A...Bf21D9D82 To 0x45804880...E6EcbAf78 produced 1 Internal Transaction
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+delegatecall	
+Transfer
+Paxos Gold: PAXG Token
+0x74271F22...0354be42a
+0 ETH	92,190
+
+Logs
+Transaction Receipt Event Logs
+57
+Address
+0x45804880de22913dafe09f4980848ece6ecbaf78
+(Paxos Gold: PAXG Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x47BcD0e07bC3198E1B33d453e074597B5373CC13
+Data
+
+
+value (uint256) :
+813804380565200000
+58
+Address
+0x45804880de22913dafe09f4980848ece6ecbaf78
+(Paxos Gold: PAXG Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x38699d04656fF537ef8671b6b595402ebDBdf6f4
+Data
+
+
+value (uint256) :
+162793434800000
+59
+Address
+0x45804880de22913dafe09f4980848ece6ecbaf78
+(Paxos Gold: PAXG Token)   
+Name
+FeeCollected (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xf228de527fc1b9843baac03b9a04565473a263375950e63435d4138464386f46
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x38699d04656fF537ef8671b6b595402ebDBdf6f4
+Data
+
+
+value (uint256) :
+162793434800000
+
+Paralens Output
+cargo run --bin paralens -- --chain ethereum 0xbc5070c08a296dbe531ca5cf9f3c7d7ab8d52bd0d09de7f4bd1a34607a356880
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running `target/debug/paralens --chain ethereum 0xbc5070c08a296dbe531ca5cf9f3c7d7ab8d52bd0d09de7f4bd1a34607a356880`
+=== Reconstruction (L0) ===
+tx=0xbc5070c08a296dbe531ca5cf9f3c7d7ab8d52bd0d09de7f4bd1a34607a356880
+block_number=15099150
+outcome=Success { gas_used: 76108 }
+gas=GasAccounting { gas_used: 76108, base_fee: Some(37979314332), priority_fee_per_gas: 1825346000, proposer_reward: 138923433368000, burned_base_fee: 2890529655179856 }
+
+=== L1 Evidence ===
+economic_movements=2
+non_economic_movements=0
+execution_frames=2
+attributed_logs=3
+non_value_events=1
+
+=== L2 TVFG ===
+tvfg_edges=2
+tvfg_nodes=5
+
+=== L3 Structure ===
+scopes=3
+primitives=1
+  - AmbiguousClosedSystem scope_id=2
+
+=== L4 Meaning ===
+motifs=1
+  motif id=0 kind=ClosedValueFlow status=StructurallyClosed scope_id=2
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=UnknownComplexFlow status=UnknownComplex confidence=Low actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[0] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=$-1419.15825444
+tx_gas_usd=$3.81557826
+actor_usd_after_gas=$-1422.97383270
+valuation=full_usd_snapshot priced_deltas=1/1
+
+Actor inventory deltas:
+  -0.81396717 ERC20(0x458048...cbAf78)  usd=$-1419.15825444 [Low via uniswap-v2-reserves:pair:0x9c4fe5ffd9a9fc5678cfbd93aa2d4fd684b67c4c:quote:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2]
+
+Position effects:
+  Unknown Unknown
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

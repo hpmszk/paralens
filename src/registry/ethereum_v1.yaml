@@ -366,6 +366,33 @@ contracts:
     confidence: "High"
     source_url: "https://docs.across.to/reference/contract-addresses/mainnet-chain-id-1"
     source_note: "Ethereum SpokePool."
+  - address: "0x4cD00E387622C35bDDB9b4c962C136462338BC31"
+    chain_id: 1
+    protocol: "relay"
+    role: "Bridge"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.relay.link/"
+    source_note: "Relay Depository (origin-chain deposits)."
+  - address: "0x8481a6EbAf5c7DABc3F7e09e44A89531fd31F822"
+    chain_id: 1
+    protocol: "goldfinch"
+    role: "LendingPool"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.goldfinch.finance/"
+    source_note: "Goldfinch Senior Pool."
+  - address: "0x283Af0B28c62C092C9727F1Ee09c02CA627EB7F5"
+    chain_id: 1
+    protocol: "ens"
+    role: "Marketplace"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.ens.domains/"
+    source_note: "ENS Old ETH Registrar Controller (name registration); the registrar is the counterparty, never the actor."
   - address: "0xc186fA914353c44b2E33eBE05f21846F1048bEda"
     chain_id: 1
     protocol: "across"
@@ -892,6 +919,20 @@ events:
     source: "Authoritative"
     confidence: "Medium"
     source_url: "https://aave.com/help/aave-101/accessing-aave"
+  # Goldfinch Senior Pool withdrawal claim. capitalProvider = the redeeming EOA
+  # (indexed, topic1); the pool pays out the underlying USDC plus a reserve cut.
+  - topic0: "0x2d4d49c3e017b8235c908cbaa83a2431a08f3b950712696ece2088964fd399f0"
+    signature: "WithdrawalMade(address,uint256,uint256)"
+    protocol: "goldfinch"
+    action: "WithdrawalMade"
+    semantic: "Withdraw"
+    schema:
+      fields:
+        User: { Topic: 1 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.goldfinch.finance/goldfinch/protocol-mechanics/senior-pool"
   - topic0: "0x6bea0d006d238c046cf0c29afd7ccf9fc3b9c526446983fa313e5c72a6af0cb7"
     signature: "Repay(address indexed reserve, address indexed user, address indexed repayer, uint256 amount)"
     protocol: "aave_v1"
@@ -996,6 +1037,45 @@ events:
     source: "Authoritative"
     confidence: "Medium"
     source_url: "https://docs.across.to/reference/contract-addresses/mainnet-chain-id-1"
+  # Across V3 SpokePool variant with indexed depositId/depositor (address tokens).
+  - topic0: "0xa123dc29aebf7d0c3322c8eeb5b999e859f39937950ed31056532713d0de396f"
+    signature: "V3FundsDeposited(address,address,uint256,uint256,uint256,uint32,uint32,uint32,uint32,address,address,address,bytes)"
+    protocol: "across"
+    action: "FundsDeposited"
+    semantic: "BridgeDepositLocal"
+    valid_emitter_roles: ["Bridge"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.across.to/reference/contract-addresses/mainnet-chain-id-1"
+  # Across current SpokePool (bytes32 tokens, intent-style FundsDeposited).
+  - topic0: "0x32ed1a409ef04c7b0227189c3a103dc5ac10e775a15b785dcc510201f7c25ad3"
+    signature: "FundsDeposited(bytes32,bytes32,uint256,uint256,uint256,uint256,uint32,uint32,uint32,bytes32,bytes32,bytes32,bytes)"
+    protocol: "across"
+    action: "FundsDeposited"
+    semantic: "BridgeDepositLocal"
+    valid_emitter_roles: ["Bridge"]
+    source: "Authoritative"
+    confidence: "Medium"
+    source_url: "https://docs.across.to/reference/contract-addresses/mainnet-chain-id-1"
+  # Relay (relay.link) origin-chain deposits.
+  - topic0: "0x8032066556caf3967d8fec4ad22a2d9e1e9576556b2903a0fcd5b1fd201e3477"
+    signature: "RelayNativeDeposit(address,uint256,bytes32)"
+    protocol: "relay"
+    action: "RelayNativeDeposit"
+    semantic: "BridgeDepositLocal"
+    valid_emitter_roles: ["Bridge"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.relay.link/"
+  - topic0: "0x49fed1d0b752ce30eee63c7a81133f3363b532fec5d4d7dd1ccfd005de4555e1"
+    signature: "RelayErc20Deposit(address,address,uint256,bytes32)"
+    protocol: "relay"
+    action: "RelayErc20Deposit"
+    semantic: "BridgeDepositLocal"
+    valid_emitter_roles: ["Bridge"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.relay.link/"
   - topic0: "0xbec6c3615f833a8a6ccc7fecf319e429d22afba764a50c48d03bc7ef7fa27985"
     signature: "DepositForBurn(uint64,address,uint256,address,bytes32,uint32,bytes32)"
     protocol: "cctp_v1"

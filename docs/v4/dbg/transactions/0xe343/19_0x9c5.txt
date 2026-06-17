@@ -1,0 +1,406 @@
+Transaction - 0x9c516671f8c16b5e5c9d07b4c9fe4ac9f69c321926f66ea8d73dd59eadc84e01
+Etherscan Overview
+Transaction Action
+Register
+michaeldawson.eth
+For
+0.015226960218560799
+ETH
+($27.30)
+on
+
+ENS
+Expiration Date
+2031-09-14
+at
+09:57
+UTC
+Aggregated Transfer of 2 NFTs
+Across
+1 Token
+
+ Click to show more
+Transaction Hash:
+0x9c516671f8c16b5e5c9d07b4c9fe4ac9f69c321926f66ea8d73dd59eadc84e01 
+Status:
+Success
+Block:
+13220430
+12114974 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+Interacted With (To):
+0x283Af0B28c62C092C9727F1Ee09c02CA627EB7F5 (ENS: Old ETH Registrar Controller) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.001522696021856079 ETH
+$2.73
+From
+ENS: Old ETH Registrar Controller
+To
+ENS Name
+michaeldawson.eth
+ERC-721 Tokens Transferred: 2
+
+ERC-721
+Token ID [
+57172362473026918369165152293220363679062905619604343802394954755987614272554
+]
+Ethereum Nam...(ENS)
+From
+Null: 0x000...000
+To
+ENS: Old ETH Registrar Controller
+
+ERC-721
+Token ID [
+57172362473026918369165152293220363679062905619604343802394954755987614272554
+]
+Ethereum Nam...(ENS)
+From
+ENS: Old ETH Registrar Controller
+To
+ENS Name
+michaeldawson.eth
+Value:
+0.016749656240416878 ETH
+$30.04
+Transaction Fee:
+0.01223148439770268 ETH
+$21.94
+Gas Price:
+43.334104718 Gwei (0.000000043334104718 ETH)
+
+Internal Transactions
+The contract call From 0xe3431e7A...Bf21D9D82 To 0x283Af0B2...A627EB7F5 produced 19 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Available
+ENS: Old ETH Registrar Controller
+ENS: Base Registrar Implementation
+0 ETH	269,727
+staticcall	
+Name Expires
+ENS: Old ETH Registrar Controller
+ENS: Base Registrar Implementation
+0 ETH	261,445
+staticcall	
+Price
+ENS: Old ETH Registrar Controller
+0x63FaF46D...36622B821
+0 ETH	257,670
+staticcall	
+Latest Answer
+0x63FaF46D...36622B821
+Chainlink: ETH/USD Price Feed
+0 ETH	233,916
+staticcall	
+Latest Answer
+Chainlink: ETH/USD Price Feed
+0x37bC7498...b87F6a9e6
+0 ETH	223,028
+call	
+Register
+ENS: Old ETH Registrar Controller
+ENS: Base Registrar Implementation
+0 ETH	222,187
+staticcall	
+Owner
+ENS: Base Registrar Implementation
+ENS: Registry with Fallback
+0 ETH	211,333
+call	
+Set Subnode Owne...
+ENS: Base Registrar Implementation
+ENS: Registry with Fallback
+0 ETH	155,692
+staticcall	
+Base Node
+ENS: Old ETH Registrar Controller
+ENS: Base Registrar Implementation
+0 ETH	131,922
+staticcall	
+Ens
+ENS: Old ETH Registrar Controller
+ENS: Base Registrar Implementation
+0 ETH	130,845
+call	
+Set Resolver
+ENS: Old ETH Registrar Controller
+ENS: Registry with Fallback
+0 ETH	129,990
+call	
+Set Addr
+ENS: Old ETH Registrar Controller
+ENS: Public Resolver 2
+0 ETH	103,119
+staticcall	
+Owner
+ENS: Public Resolver 2
+ENS: Registry with Fallback
+0 ETH	98,256
+staticcall	
+Owner
+ENS: Public Resolver 2
+ENS: Registry with Fallback
+0 ETH	95,982
+call	
+Reclaim
+ENS: Old ETH Registrar Controller
+ENS: Base Registrar Implementation
+0 ETH	68,801
+staticcall	
+Owner
+ENS: Base Registrar Implementation
+ENS: Registry with Fallback
+0 ETH	66,778
+call	
+Set Subnode Owne...
+ENS: Base Registrar Implementation
+ENS: Registry with Fallback
+0 ETH	64,421
+call	
+Transfer From
+ENS: Old ETH Registrar Controller
+ENS: Base Registrar Implementation
+0 ETH	61,699
+call	
+Transfer
+ENS: Old ETH Registrar Controller
+ENS Name
+michaeldawson.eth
+0.001522696021856079 ETH	2,300
+
+Logs
+
+Transaction Receipt Event Logs
+160
+Address
+0x57f1887a8bf19b14fc0df6fd9b2acc9af147ea85
+(ENS: Base Registrar Implementation)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, index_topic_3 uint256 tokenId)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0x283Af0B28c62C092C9727F1Ee09c02CA627EB7F5
+3: tokenId
+57172362473026918369165152293220363679062905619604343802394954755987614272554
+Data
+0x
+161
+Address
+0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e
+(ENS: Registry with Fallback)   
+Name
+NewOwner (index_topic_1 bytes32 node, index_topic_2 bytes32 label, address owner)View Source
+
+Topics
+0 0xce0457fe73731f824cc272376169235128c118b49d344817417c6d108d155e82
+1: node
+93CDEB708B7545DC668EB9280176169D1C33CFD8ED6F04690A0BCC88A93FC4AE
+2: label
+7E66691157C327ED2F4A175DBECBDB87F9BB9C48158E81238B6A8D1F09150C2A
+Data
+
+
+owner (address) :
+0x283Af0B28c62C092C9727F1Ee09c02CA627EB7F5
+162
+Address
+0x57f1887a8bf19b14fc0df6fd9b2acc9af147ea85
+(ENS: Base Registrar Implementation)   
+Name
+NameRegistered (index_topic_1 uint256 id, index_topic_2 address owner, uint256 expires)View Source
+
+Topics
+0 0xb3d987963d01b2f68493b4bdb130988f157ea43070d4ad840fee0466ed9370d9
+1: id
+57172362473026918369165152293220363679062905619604343802394954755987614272554
+2: owner
+0x283Af0B28c62C092C9727F1Ee09c02CA627EB7F5
+Data
+
+
+expires (uint256) :
+1947146258
+163
+Address
+0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e
+(ENS: Registry with Fallback)   
+Name
+NewResolver (index_topic_1 bytes32 node, address resolver)View Source
+
+Topics
+0 0x335721b01866dc23fbee8b6b2c7b1e14d6f05c28cd35a2c934239f94095602a0
+1: node
+3C4FED3B4E21F41F27CB9959EE906292B633B69829DF9AEFDC775418F720E17E
+Data
+
+
+resolver (address) :
+0x4976fb03C32e5B8cfe2b6cCB31c09Ba78EBaBa41
+164
+Address
+0x4976fb03c32e5b8cfe2b6ccb31c09ba78ebaba41
+(ENS: Public Resolver 2)   
+Name
+AddressChanged (index_topic_1 bytes32 node, uint256 coinType, bytes newAddress)View Source
+
+Topics
+0 0x65412581168e88a1e60c6459d7f44ae83ad0832e670826c05a4e2476b57af752
+1: node
+3C4FED3B4E21F41F27CB9959EE906292B633B69829DF9AEFDC775418F720E17E
+Data
+
+
+coinType (uint256) :
+60
+newAddress (bytes) :
+E3431E7A6AC7C814286F69592BF8605BF21D9D82
+165
+Address
+0x4976fb03c32e5b8cfe2b6ccb31c09ba78ebaba41
+(ENS: Public Resolver 2)   
+Name
+AddrChanged (index_topic_1 bytes32 node, address a)View Source
+
+Topics
+0 0x52d7d861f09ab3d26239d492e8968629f95e9e318cf0b73bfddc441522a15fd2
+1: node
+3C4FED3B4E21F41F27CB9959EE906292B633B69829DF9AEFDC775418F720E17E
+Data
+
+
+a (address) :
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+166
+Address
+0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e
+(ENS: Registry with Fallback)   
+Name
+NewOwner (index_topic_1 bytes32 node, index_topic_2 bytes32 label, address owner)View Source
+
+Topics
+0 0xce0457fe73731f824cc272376169235128c118b49d344817417c6d108d155e82
+1: node
+93CDEB708B7545DC668EB9280176169D1C33CFD8ED6F04690A0BCC88A93FC4AE
+2: label
+7E66691157C327ED2F4A175DBECBDB87F9BB9C48158E81238B6A8D1F09150C2A
+Data
+
+
+owner (address) :
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+167
+Address
+0x57f1887a8bf19b14fc0df6fd9b2acc9af147ea85
+(ENS: Base Registrar Implementation)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, index_topic_3 uint256 tokenId)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x283Af0B28c62C092C9727F1Ee09c02CA627EB7F5
+2: to
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+3: tokenId
+57172362473026918369165152293220363679062905619604343802394954755987614272554
+Data
+0x
+168
+Address
+0x283af0b28c62c092c9727f1ee09c02ca627eb7f5
+(ENS: Old ETH Registrar Controller)   
+Name
+NameRegistered (string name, index_topic_1 bytes32 label, index_topic_2 address owner, uint256 cost, uint256 expires)View Source
+
+Topics
+0 0xca6abbe9d7f11422cb6ca7629fbf6fe9efb1c621f71ce8f02b9f2a230097404f
+1: label
+7E66691157C327ED2F4A175DBECBDB87F9BB9C48158E81238B6A8D1F09150C2A
+2: owner
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+Data
+
+
+name (string) :
+michaeldawson
+cost (uint256) :
+15226960218560799
+expires (uint256) :
+1947146258
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x9c516671f8c16b5e5c9d07b4c9fe4ac9f69c321926f66ea8d73dd59eadc84e01
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running `target/debug/paralens --chain ethereum 0x9c516671f8c16b5e5c9d07b4c9fe4ac9f69c321926f66ea8d73dd59eadc84e01`
+=== Reconstruction (L0) ===
+tx=0x9c516671f8c16b5e5c9d07b4c9fe4ac9f69c321926f66ea8d73dd59eadc84e01
+block_number=13220430
+outcome=Success { gas_used: 282260 }
+gas=GasAccounting { gas_used: 282260, base_fee: Some(40816999591), priority_fee_per_gas: 2517105127, proposer_reward: 710478093147020, burned_base_fee: 11521006304555660 }
+
+=== L1 Evidence ===
+economic_movements=4
+non_economic_movements=0
+execution_frames=20
+attributed_logs=9
+non_value_events=7
+
+=== L2 TVFG ===
+tvfg_edges=4
+tvfg_nodes=4
+
+=== L3 Structure ===
+scopes=6
+primitives=3
+  - LinearFlow scope_id=2
+  - LinearFlow scope_id=4
+  - ExchangeLeg scope_id=5
+
+=== L4 Meaning ===
+motifs=3
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=2
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=4
+  motif id=2 kind=StructuralExchange status=StructurallyClosed scope_id=5
+edge_coverage_scopes=3
+l4_quality structural_motifs_without_registry=3 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Arbitrage status=Proven confidence=High actor=Some(0x283af0b28c62c092c9727f1ee09c02ca627eb7f5) primary=[2] secondary=[0, 1]
+
+=== L6 Economic Outcome ===
+actor=0x283Af0B28c62C092C9727F1Ee09c02CA627EB7F5
+classification_scope=single_transaction
+actor_usd_before_gas=$50.03321917
+tx_gas_usd=$40.19059161
+actor_gas_attribution=not_charged_to_actor
+actor_usd_after_gas=$50.03321917
+valuation=full_usd_snapshot priced_deltas=1/1
+
+Actor inventory deltas:
+  +0.01522696 ETH  usd=$50.03321917 [High via chainlink:eth-usd:latestRoundData]
+
+Unpriced assets:
+  NFT(0x57f188...47eA85 #57172362473026918369165152293220363679062905619604343802394954755987614272554)
+
+Accounting claims:
+  realized_pnl=atomic_closed_cycle gross_usd=$50.03321917 net_usd=$9.84262756
+    +0.01522696 ETH to 0x283Af0B28c62C092C9727F1Ee09c02CA627EB7F5
+  unrealized_pnl=unsupported_requires_multi_transaction_state
