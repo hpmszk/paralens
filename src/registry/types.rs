@@ -470,6 +470,9 @@ pub fn is_infrastructure_role(role: &ContractRole) -> bool {
             | ContractRole::Manager
             | ContractRole::Hook
             | ContractRole::Token
+            // A token wrapper (e.g. WETH) is a passive utility, never the economic
+            // actor; when a user calls it directly (an unwrap) the actor is the EOA.
+            | ContractRole::Wrapper
     )
 }
 
