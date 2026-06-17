@@ -247,10 +247,23 @@ pub(crate) fn rule_closed_outflow_transfer(ctx: &GrammarCtx<'_>) -> Option<Inten
     ))
 }
 
+/// True when a Proven debt action (an Aave-style `Repay` or `Borrow`) is present.
+/// The accompanying swap/exchange legs are then mechanics of that debt action — a
+/// repay-with-collateral (flash-borrow, swap collateral to the debt asset, repay) or
+/// a leverage open — so the generic swap rules defer to the dedicated repay/borrow
+/// rules rather than understating the transaction as a plain swap.
+fn defers_to_debt_action(ctx: &GrammarCtx<'_>) -> bool {
+    [MotifKind::Repay, MotifKind::Borrow].into_iter().any(|kind| {
+        ctx.motifs_of_kind(kind)
+            .iter()
+            .any(|motif| motif.status == MotifStatus::Proven)
+    })
+}
+
 pub(crate) fn rule_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     // Defer a profit-only operating-contract arbitrage to its dedicated rule
     // (which out-ranks AggregatedSwap but is ordered after the swap rules).
-    if is_operating_contract_profit_arbitrage(ctx) {
+    if is_operating_contract_profit_arbitrage(ctx) || defers_to_debt_action(ctx) {
         return None;
     }
     if !ctx.approval_motifs().is_empty() {
@@ -269,7 +282,7 @@ pub(crate) fn rule_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 pub(crate) fn rule_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     // Defer a profit-only operating-contract arbitrage to its dedicated rule
     // (which out-ranks AggregatedSwap but is ordered after the swap rules).
-    if is_operating_contract_profit_arbitrage(ctx) {
+    if is_operating_contract_profit_arbitrage(ctx) || defers_to_debt_action(ctx) {
         return None;
     }
     let swaps: Vec<_> = ctx
@@ -338,6 +351,9 @@ pub(crate) fn rule_bridge_deposit_with_transfers(ctx: &GrammarCtx<'_>) -> Option
 }
 
 pub(crate) fn rule_aggregated_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if defers_to_debt_action(ctx) {
+        return None;
+    }
     for kind in [
         MotifKind::ProtocolSplitSwap,
         MotifKind::ProtocolMultiHopExchange,
@@ -352,6 +368,9 @@ pub(crate) fn rule_aggregated_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     None
 }
 pub(crate) fn rule_aggregated_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if defers_to_debt_action(ctx) {
+        return None;
+    }
     let exchanges: Vec<_> = ctx
         .value_motifs()
         .into_iter()
@@ -393,6 +412,9 @@ pub(crate) fn rule_aggregated_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Optio
     Some(ctx.build_intent(IntentKind::AggregatedSwap, primary, secondary, None))
 }
 pub(crate) fn rule_exchange_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if defers_to_debt_action(ctx) {
+        return None;
+    }
     let values = ctx.value_motifs();
     if values.len() < 2 || !values.iter().all(|motif| is_exchange_kind(motif.kind)) {
         return None;
@@ -414,6 +436,9 @@ pub(crate) fn rule_exchange_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
 }
 
 pub(crate) fn rule_structural_exchange_only(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if defers_to_debt_action(ctx) {
+        return None;
+    }
     let exchanges = ctx.motifs_of_kind(MotifKind::StructuralExchange);
     if exchanges.len() == 1 && ctx.value_motifs().len() == 1 {
         return Some(ctx.build_intent(
@@ -427,6 +452,9 @@ pub(crate) fn rule_structural_exchange_only(ctx: &GrammarCtx<'_>) -> Option<Inte
 }
 
 pub(crate) fn rule_aggregated_swap_or_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if defers_to_debt_action(ctx) {
+        return None;
+    }
     let primary: Vec<_> = [
         MotifKind::CrossPoolPriceConvergence,
         MotifKind::ProtocolMultiHopExchange,
@@ -467,14 +495,37 @@ pub(crate) fn rule_arbitrage_from_convergence_or_cycle(ctx: &GrammarCtx<'_>) -> 
     Some(ctx.build_intent(IntentKind::Arbitrage, primary, secondary, None))
 }
 
+/// A flash loan / borrow-repay envelope (`StructuralRoundTrip`) or a registry flash
+/// scope is arbitrage evidence **unless** the transaction also carries a recognized
+/// lending/position action. A flash loan combined with a repay / withdraw / deposit /
+/// borrow / liquidity / liquidation is flash-*assisted* DeFi — repay-with-collateral,
+/// a collateral swap, deleveraging, self-liquidation — where the round trip is the
+/// loan being repaid, not value being extracted. A flash loan with only swap/exchange
+/// legs (and no lending action) is a genuine flash arbitrage.
+fn flash_envelope_is_arbitrage(ctx: &GrammarCtx<'_>) -> bool {
+    !ctx.motifs.iter().any(|motif| {
+        matches!(
+            motif.kind,
+            MotifKind::Repay
+                | MotifKind::LendingWithdraw
+                | MotifKind::LendingDeposit
+                | MotifKind::Borrow
+                | MotifKind::LiquidityAdd
+                | MotifKind::LiquidityRemove
+                | MotifKind::Liquidate
+                | MotifKind::LoanRefinanced
+        )
+    })
+}
+
 pub(crate) fn rule_arbitrage_from_cycle_and_route(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    let has_cycle = [
-        MotifKind::CyclicExchange,
-        MotifKind::CyclicArbitrage,
-        MotifKind::StructuralRoundTrip,
-    ]
-    .into_iter()
-    .any(|kind| !ctx.motifs_of_kind(kind).is_empty());
+    // `CyclicExchange`/`CyclicArbitrage` are exchange cycles; a `StructuralRoundTrip`
+    // is a flash borrow/repay envelope, which is arbitrage evidence only when the
+    // actor ends profit-only (otherwise it is a flash-assisted repay/leverage op).
+    let has_cycle = !ctx.motifs_of_kind(MotifKind::CyclicExchange).is_empty()
+        || !ctx.motifs_of_kind(MotifKind::CyclicArbitrage).is_empty()
+        || (!ctx.motifs_of_kind(MotifKind::StructuralRoundTrip).is_empty()
+            && flash_envelope_is_arbitrage(ctx));
     if !has_cycle {
         return None;
     }
@@ -525,11 +576,16 @@ pub(crate) fn rule_arbitrage(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let flash_loans = ctx.motifs_of_kind(MotifKind::FlashLoan);
     let cyclic_arbs = ctx.motifs_of_kind(MotifKind::CyclicArbitrage);
     let has_flash_scope = has_flash_loan_semantic_scope(ctx);
-    let primary = if !flash_loans.is_empty() {
+    // A flash loan implies arbitrage only when the actor ends profit-only — flash
+    // loans equally serve repay-with-collateral, collateral swaps and deleveraging.
+    let primary = if !flash_loans.is_empty() && flash_envelope_is_arbitrage(ctx) {
         vec![flash_loans[0]]
     } else if !cyclic_arbs.is_empty() && has_arbitrage_route_evidence(ctx) {
         vec![cyclic_arbs[0]]
-    } else if has_flash_scope && has_arbitrage_route_evidence(ctx) {
+    } else if has_flash_scope
+        && has_arbitrage_route_evidence(ctx)
+        && flash_envelope_is_arbitrage(ctx)
+    {
         arbitrage_route_motifs(ctx)
     } else {
         return None;
@@ -842,6 +898,15 @@ pub(crate) fn rule_dex_limit_order_placement(ctx: &GrammarCtx<'_>) -> Option<Int
 }
 
 pub(crate) fn rule_liquidity_provision_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    // An Aave aToken `Mint` shares the Uniswap-V2 `Mint` topic0, producing a spurious
+    // Candidate `LiquidityAdd` on Aave repay/borrow flows (e.g. repay-with-collateral,
+    // where interest aTokens are minted to the treasury). A genuine liquidity
+    // provision never repays or opens debt, so defer to a debt action when present.
+    if !ctx.motifs_of_kind(MotifKind::Repay).is_empty()
+        || !ctx.motifs_of_kind(MotifKind::Borrow).is_empty()
+    {
+        return None;
+    }
     let liquidity_adds = ctx
         .motifs_of_kind(MotifKind::LiquidityAdd)
         .into_iter()
@@ -1039,16 +1104,18 @@ pub(crate) fn rule_liquidity_removal_with_exchange(ctx: &GrammarCtx<'_>) -> Opti
 
 pub(crate) fn rule_repay_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let repay = ctx.motifs_of_kind(MotifKind::Repay).into_iter().next()?;
-    let transfers: Vec<_> = ctx
-        .motifs_of_kind(MotifKind::LinearTransfer)
-        .into_iter()
-        .filter(|motif| same_actor(repay, motif))
-        .collect();
-    if transfers.is_empty() {
-        return None;
-    }
+    // The repay is the deliberate action; its mechanical legs — the debt-token burn,
+    // the funding transfer, and (for a repay-with-collateral) the flash-funded swap
+    // of collateral into the debt asset — are ancillary. Unlike the original rule
+    // this does NOT require same-actor legs: a repay-with-collateral routes the legs
+    // through an adapter, not the borrower. The repay motif alone is sufficient,
+    // mirroring `rule_lending_withdraw_with_transfers`.
     let mut primary = vec![repay];
-    primary.extend(transfers);
+    primary.extend(
+        ctx.value_motifs()
+            .into_iter()
+            .filter(|motif| motif.id != repay.id && is_ancillary_value_kind(motif.kind)),
+    );
     let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
     let secondary: Vec<_> = ctx
         .motifs
