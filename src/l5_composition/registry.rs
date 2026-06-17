@@ -272,6 +272,7 @@ pub fn explain_rules(
         classifier_version,
         None,
         false,
+        None,
     );
     get_default_rule_set()
         .explain(&ctx)
