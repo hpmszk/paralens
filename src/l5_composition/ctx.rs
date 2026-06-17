@@ -28,6 +28,27 @@ pub(crate) struct GrammarCtx<'a> {
     /// signal used to recognise arbitrage when L3 could not assemble the swap
     /// legs into an exchange motif. `false` on fallback/diagnostic paths.
     pub(crate) has_registry_swap_event: bool,
+    /// True when the authority (signer) received an NFT (ERC-721/1155) in this
+    /// transaction — the actor acquired an NFT against a payment. Lets L5 recognise
+    /// an NFT purchase/mint that L3/L4 only saw as transfers or a generic exchange.
+    /// `false` on fallback/diagnostic paths.
+    pub(crate) authority_acquired_nft: bool,
+}
+
+/// True when `deltas` is profit-only: at least one strictly-positive lane and no
+/// strictly-negative lane (the signature of arbitrage; a directional swap always
+/// has a negative lane for the sold asset).
+fn deltas_are_profit_only(deltas: &BTreeMap<LaneId, I256>) -> bool {
+    let mut has_positive = false;
+    for delta in deltas.values() {
+        if delta.is_negative() {
+            return false;
+        }
+        if delta.is_positive() {
+            has_positive = true;
+        }
+    }
+    has_positive
 }
 
 impl<'a> GrammarCtx<'a> {
@@ -38,10 +59,34 @@ impl<'a> GrammarCtx<'a> {
         classifier_version: u32,
         operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
         has_registry_swap_event: bool,
+        authority_deltas: Option<BTreeMap<LaneId, I256>>,
+        authority_acquired_nft: bool,
     ) -> Self {
+        // In a conduit/infrastructure-routed transaction (`tx.to` is a public
+        // router/aggregator or a zero-net pass-through, so no economic operator is
+        // elected), a detected cycle is the actor's arbitrage only if the signer
+        // ends profit-only. When the signer instead nets a directional trade (sold
+        // one asset, bought another), the "cycle" is a routing artifact — an
+        // intermediate currency recycled between pools of a singleton AMM, or an
+        // aggregator's protocol-fee skim that L3 mis-reads as a closed cycle — and
+        // must not drive an `Arbitrage` label. Drop such cycle motifs (like a
+        // `mechanism` motif they remain in the full L4 audit trail) so the swap
+        // rules see a clean multi-hop exchange. When `tx.to` is a real operator the
+        // cycle is kept; a genuine signer-arbitrage via a public router is kept too.
+        let suppress_routing_cycles = attribution.tx_to_is_infrastructure
+            && !authority_deltas
+                .as_ref()
+                .is_some_and(deltas_are_profit_only);
         let mut sorted_motifs: Vec<&Motif> = motifs
             .iter()
             .filter(|motif| !motif.mechanism)
+            .filter(|motif| {
+                !suppress_routing_cycles
+                    || !matches!(
+                        motif.kind,
+                        MotifKind::CyclicArbitrage | MotifKind::CyclicExchange
+                    )
+            })
             .collect();
         sorted_motifs.sort_by_key(|motif| (motif.scope_id, motif.id));
         Self {
@@ -51,6 +96,7 @@ impl<'a> GrammarCtx<'a> {
             classifier_version,
             operating_subject_deltas,
             has_registry_swap_event,
+            authority_acquired_nft,
         }
     }
 

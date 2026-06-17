@@ -30,6 +30,14 @@ pub(crate) fn default_rule_set() -> RuleSet {
             "dex_limit_order_placement",
             grammar::rule_dex_limit_order_placement,
         ))
+        // An NFT acquisition (the EOA received an ERC-721/1155 against a payment)
+        // outranks the generic swap/transfer/batch rules so it is not understated.
+        // Gated on the NFT signal + absence of a recognized protocol position, so it
+        // only fires for otherwise-weakly-labeled NFT buys/mints.
+        .rule(LegacyRule::new(
+            "nft_acquisition",
+            grammar::rule_nft_acquisition,
+        ))
         .rule(LegacyRule::new(
             "simple_transfer",
             grammar::rule_simple_transfer,
@@ -243,6 +251,14 @@ pub(crate) fn default_rule_set() -> RuleSet {
             grammar::rule_batch_transfer,
         ))
         .rule(LegacyRule::new("batch", grammar::rule_batch))
+        // Late rescue: a lone closed value system that is a pure actor outflow is a
+        // disbursement/transfer, not an unresolved complex flow. Ordered after the
+        // named-protocol and batch rules so it only catches what would otherwise be
+        // `UnknownComplexFlow`.
+        .rule(LegacyRule::new(
+            "closed_outflow_transfer",
+            grammar::rule_closed_outflow_transfer,
+        ))
         .rule(LegacyRule::new("non_economic", grammar::rule_non_economic))
         .extend(rules::utility::rules())
         .build()
@@ -270,6 +286,8 @@ pub fn explain_rules(
         &l4.semantic_scopes,
         attribution,
         classifier_version,
+        None,
+        false,
         None,
         false,
     );

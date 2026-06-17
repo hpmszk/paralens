@@ -1,0 +1,214 @@
+Transaction - 0xf49d15ff651e5413dc07fd6a158e5c7d5ca5ece895ad657232657a3e34cce9c7
+Etherscan Overview
+Transaction Action
+Sale:
+1 NFT
+For
+0.05
+ETH
+($89.59)
+On
+
+OpenSea
+via
+Seaport
+Transaction Hash:
+0xf49d15ff651e5413dc07fd6a158e5c7d5ca5ece895ad657232657a3e34cce9c7 
+Status:
+Success
+Block:
+18069972
+7265386 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+Interacted With (To):
+0x00000000000000ADc04C56Bf30aC9d3c0aAF14dC (Seaport 1.5) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.00125 ETH
+$2.24
+From
+Seaport 1.5
+To
+OpenSea: Fees 3
+Transfer
+0.04875 ETH
+$87.36
+From
+Seaport 1.5
+To
+0x58afcEC9...Bfdd53bB7
+ERC-721 Tokens Transferred:
+
+ERC-721
+Token ID [
+1163605
+]
+CryptoKittie...(CK)
+From
+0x58afcEC9...Bfdd53bB7
+To
+ENS Name
+michaeldawson.eth
+Value:
+0.05 ETH
+$89.60
+Transaction Fee:
+0.001614292911828972 ETH
+$2.89
+Gas Price:
+13.551365903 Gwei (0.000000013551365903 ETH)
+
+Internal Transactions
+
+The contract call From 0xe3431e7A...Bf21D9D82 To 0x00000000...c0aAF14dC produced 5 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Transfer*
+Seaport 1.5
+Null: 0x000...001
+0 ETH	119,316
+call	
+Execute
+Seaport 1.5
+OpenSea: Conduit
+0 ETH	93,391
+call	
+Transfer From
+OpenSea: Conduit
+CryptoKitties: Core
+0 ETH	86,025
+call	
+Transfer
+Seaport 1.5
+OpenSea: Fees 3
+0.00125 ETH	50,003
+call	
+Transfer
+Seaport 1.5
+0x58afcEC9...Bfdd53bB7
+0.04875 ETH	40,586
+
+Logs
+
+Transaction Receipt Event Logs
+171
+Address
+0x00000000000000adc04c56bf30ac9d3c0aaf14dc
+(Seaport 1.5)   
+Name
+OrderFulfilled (bytes32 orderHash, index_topic_1 address offerer, index_topic_2 address zone, address recipient, tuple[] offer, tuple[] consideration)View Source
+
+Topics
+0 0x9d9af8e38d66c62e2c12f0225249fd9d721c54b83f48d9352c97c6cacdcb6f31
+1: offerer
+0x58afcEC9F52951BaeF490eF6E4A9a09Bfdd53bB7
+2: zone
+0x004C00500000aD104D7DBd00e3ae0A5C00560C00
+Data
+
+
+
+53d16e5dd2a915e41eaf8d97f4ff3b0e30ce233bd9b472440d09b8bdb55a76eb
+000000000000000000000000e3431e7a6ac7c814286f69592bf8605bf21d9d82
+0000000000000000000000000000000000000000000000000000000000000080
+0000000000000000000000000000000000000000000000000000000000000120
+0000000000000000000000000000000000000000000000000000000000000001
+0000000000000000000000000000000000000000000000000000000000000002
+00000000000000000000000006012c8cf97bead5deae237070f9587f8e7a266d
+000000000000000000000000000000000000000000000000000000000011c155
+0000000000000000000000000000000000000000000000000000000000000001
+0000000000000000000000000000000000000000000000000000000000000002
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000ad31dde0cce000
+00000000000000000000000058afcec9f52951baef490ef6e4a9a09bfdd53bb7
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000470de4df82000
+0000000000000000000000000000a26b00c1f0df003000390027140000faa719
+172
+Address
+0x06012c8cf97bead5deae237070f9587f8e7a266d
+(CryptoKitties: Core)   
+Name
+Transfer (address from, address to, uint256 tokenId)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+Data
+
+
+from (address) :
+0x58afcEC9F52951BaeF490eF6E4A9a09Bfdd53bB7
+to (address) :
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+tokenId (uint256) :
+1163605
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0xf49d15ff651e5413dc07fd6a158e5c7d5ca5ece895ad657232657a3e34cce9c7
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running `target/debug/paralens --chain ethereum 0xf49d15ff651e5413dc07fd6a158e5c7d5ca5ece895ad657232657a3e34cce9c7`
+=== Reconstruction (L0) ===
+tx=0xf49d15ff651e5413dc07fd6a158e5c7d5ca5ece895ad657232657a3e34cce9c7
+block_number=18069972
+outcome=Success { gas_used: 119124 }
+gas=GasAccounting { gas_used: 119124, base_fee: Some(13451365903), priority_fee_per_gas: 100000000, proposer_reward: 11912400000000, burned_base_fee: 1602380511828972 }
+
+=== L1 Evidence ===
+economic_movements=3
+non_economic_movements=0
+execution_frames=6
+attributed_logs=2
+non_value_events=2
+
+=== L2 TVFG ===
+tvfg_edges=2
+tvfg_nodes=5
+
+=== L3 Structure ===
+scopes=4
+primitives=1
+  - AmbiguousClosedSystem scope_id=3
+
+=== L4 Meaning ===
+motifs=2
+  motif id=1 kind=NftSale status=Proven scope_id=0
+  motif id=0 kind=ClosedValueFlow status=StructurallyClosed scope_id=3
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Batch status=Proven confidence=High actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[0, 1] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=$-81.65500000
+tx_gas_usd=$2.63630175
+actor_usd_after_gas=$-84.29130175
+valuation=full_usd_snapshot priced_deltas=1/1
+
+Actor inventory deltas:
+  -0.05 ETH  usd=$-81.65500000 [High via chainlink:eth-usd:latestRoundData]
+
+Position effects:
+  Unknown Unknown
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

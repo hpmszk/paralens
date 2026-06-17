@@ -111,13 +111,15 @@ pub fn build_l3_structure_with_registry(
     let block = evidence.tx.block_number;
     attribution.operating_subject =
         compute_operating_subject(&attribution, tvfg, resolver, chain_id, block);
-    // A `tx.to` that is pure infrastructure (public router/aggregator) is never
-    // the beneficiary; drop it so actor election falls back to the signer (the
-    // user who called the router) rather than the router itself.
-    if attribution
-        .tx_to
-        .is_some_and(|to| is_infrastructure_address(resolver, chain_id, block, to))
-    {
+    // A `tx.to` that is pure infrastructure (public router/aggregator) — or an
+    // unregistered pass-through conduit that re-dispatches value but keeps a
+    // zero net position (an aggregator swap router) — is never the beneficiary;
+    // drop it so actor election falls back to the signer (the user who called the
+    // router) rather than the router itself.
+    if attribution.tx_to.is_some_and(|to| {
+        is_infrastructure_address(resolver, chain_id, block, to)
+            || tx_to_is_zero_net_conduit(tvfg, to)
+    }) {
         attribution.beneficiary_candidates.clear();
         attribution.tx_to_is_infrastructure = true;
     }
@@ -241,10 +243,33 @@ fn is_infrastructure_address(
         .is_some_and(is_infrastructure_role)
 }
 
+/// True when `tx.to` re-dispatches value (has an outgoing edge) but nets to zero
+/// across the whole transaction — a pure pass-through conduit (e.g. an aggregator
+/// swap router that pulls the user's input and forwards the output), as opposed to
+/// an operating contract (MEV bot / DCA / private executor) which keeps a non-zero
+/// net position. The TVFG builder zero-prunes node deltas, so an empty delta map
+/// means a net-zero address.
+fn tx_to_is_zero_net_conduit(tvfg: &TVFG, to: Address) -> bool {
+    let Some(node_id) = tvfg.by_address.get(&to) else {
+        // `tx.to` never appears as a value holder in the graph — it only
+        // orchestrates (e.g. an aggregator router that calls `transferFrom` to
+        // move the user's funds without ever custodying them). It cannot be the
+        // economic beneficiary.
+        return true;
+    };
+    let dispatches_value = tvfg.edges.iter().any(|edge| edge.from == *node_id);
+    let nets_zero = tvfg
+        .nodes
+        .get(node_id)
+        .is_some_and(|node| node.delta.is_empty());
+    dispatches_value && nets_zero
+}
+
 /// Determine the operating contract for the transaction: `tx.to` when it is a
 /// non-infrastructure contract that *re-dispatches* value (has at least one
-/// outgoing value edge). A pure recipient (a plain transfer target) or a public
-/// router/aggregator is excluded, leaving the signer as the actor in those cases.
+/// outgoing value edge) **and retains a non-zero net position**. A pure recipient
+/// (a plain transfer target), a public router/aggregator, or a zero-net pass-through
+/// conduit is excluded, leaving the signer as the actor in those cases.
 fn compute_operating_subject(
     attribution: &AttributionContext,
     tvfg: &TVFG,
@@ -254,6 +279,11 @@ fn compute_operating_subject(
 ) -> Option<Address> {
     let to = attribution.tx_to?;
     if is_infrastructure_address(resolver, chain_id, block, to) {
+        return None;
+    }
+    // A conduit re-dispatches value but keeps nothing (zero net) — not an operating
+    // contract; leave the signer as the actor.
+    if tx_to_is_zero_net_conduit(tvfg, to) {
         return None;
     }
     let node_id = tvfg.by_address.get(&to)?;
