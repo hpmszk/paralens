@@ -25,6 +25,7 @@ pub fn compose_intent_composition(
     operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
     has_registry_swap_event: bool,
     authority_deltas: Option<BTreeMap<LaneId, I256>>,
+    authority_acquired_nft: bool,
 ) -> IntentComposition {
     let ctx = GrammarCtx::new(
         &l4.motifs,
@@ -34,6 +35,7 @@ pub fn compose_intent_composition(
         operating_subject_deltas,
         has_registry_swap_event,
         authority_deltas,
+        authority_acquired_nft,
     );
     let matched = if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
         None

@@ -44,6 +44,7 @@ pub fn compose_intents(
     operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
     has_registry_swap_event: bool,
     authority_deltas: Option<BTreeMap<LaneId, I256>>,
+    authority_acquired_nft: bool,
 ) -> Vec<Intent> {
     vec![
         graph::compose_intent_composition(
@@ -54,6 +55,7 @@ pub fn compose_intents(
             operating_subject_deltas,
             has_registry_swap_event,
             authority_deltas,
+            authority_acquired_nft,
         )
         .projected_intent,
     ]
