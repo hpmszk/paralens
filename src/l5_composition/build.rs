@@ -149,9 +149,10 @@ pub(crate) fn resolve_actor(ctx: &GrammarCtx<'_>, primary: &[&Motif]) -> Option<
     }
 
     // `tx.to` is normally a transaction principal, but not when it is registered
-    // infrastructure (a gateway/router pass-through). A protocol event may name the
-    // gateway as its `to`/`user` (e.g. Aave ETH-gateway withdrawals); excluding it
-    // here makes actor election fall through to the EOA signer instead.
+    // infrastructure (a gateway/router pass-through) or a zero-net conduit. A
+    // protocol event may name the gateway as its `to`/`user` (e.g. Aave ETH-gateway
+    // withdrawals); excluding it here makes actor election fall through to the EOA
+    // signer instead.
     let is_principal = |addr: Address| -> bool {
         addr == authority
             || (Some(addr) == attribution.tx_to && !attribution.tx_to_is_infrastructure)
