@@ -1,0 +1,176 @@
+Transaction - 0xd9bae67f84de911be1230328f01acb954327ff9dfbfede0b0b32e8355612aee4
+
+Etherscan Overview
+Transaction Action
+Mint
+1
+of
+Nexus Mutual: Staking NFT
+Transaction Hash:
+0xd9bae67f84de911be1230328f01acb954327ff9dfbfede0b0b32e8355612aee4 
+Status:
+Success
+Block:
+17752706
+7582662 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+Interacted With (To):
+0x462340b61e2ae2C13f01F66B727d1bFDc907E53e 
+ERC-20 Tokens Transferred:
+All Transfers
+Net Transfers
+From
+ENS Name
+michaeldawson.eth
+To
+Nexus Mutual: Token Controller Proxy
+For
+149
+($7,177.33)
+
+NXM (NXM)
+ERC-721 Tokens Transferred:
+
+ERC-721
+Token ID [
+73
+]
+Nexus Mutual...(NXM-ST...)
+From
+Null: 0x000...000
+To
+ENS Name
+michaeldawson.eth
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.003543329425724342 ETH
+$6.35
+Gas Price:
+15.347991587 Gwei (0.000000015347991587 ETH)
+
+
+Internal Transactions
+
+The contract call From 0xe3431e7A...Bf21D9D82 To 0x462340b6...Dc907E53e produced 10 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Staking Pool Imp...
+0x462340b6...Dc907E53e
+Nexus Mutual: Cover
+0 ETH	206,356
+delegatecall	
+Staking Pool Imp...
+Nexus Mutual: Cover
+0xcafea0fA...c3631ea2E
+0 ETH	198,208
+delegatecall	
+Deposit To
+0x462340b6...Dc907E53e
+0xcafeafC8...2eb47A01E
+0 ETH	198,242
+staticcall	
+Is Pause
+0x462340b6...Dc907E53e
+Nexus Mutual: Master Proxy
+0 ETH	192,053
+delegatecall	
+Is Pause
+Nexus Mutual: Master Proxy
+0xcafea004...2554deB66
+0 ETH	184,063
+staticcall	
+Is Locked For MV
+0x462340b6...Dc907E53e
+Nexus Mutual: NXM Token
+0 ETH	179,458
+call	
+Mint
+0x462340b6...Dc907E53e
+Nexus Mutual: Staking NFT
+0 ETH	159,699
+call	
+Deposit Staked N...
+0x462340b6...Dc907E53e
+Nexus Mutual: Token Controller Proxy
+0 ETH	38,307
+delegatecall	
+Deposit Staked N...
+Nexus Mutual: Token Controller Proxy
+0xcafea533...C75063DbB
+0 ETH	32,704
+call	
+Operator Transfe...
+Nexus Mutual: Token Controller Proxy
+Nexus Mutual: NXM Token
+0 ETH	25,685
+
+Logs
+
+Transaction Receipt Event Logs
+187
+Address
+0xcafea508a477d94c502c253a58239fb8f948e97f
+(Nexus Mutual: Staking NFT)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, index_topic_3 uint256 tokenId)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+3: tokenId
+73
+Data
+0x
+188
+Address
+0xd7c49cee7e9188cca6ad8ff264c1da2e69d4cf3b
+(Nexus Mutual: NXM Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x5407381b6c251cFd498ccD4A1d877739CB7960B8
+Data
+
+
+value (uint256) :
+149000000000000000000
+189
+Address
+0x462340b61e2ae2c13f01f66b727d1bfdc907e53e   
+Name
+StakeDeposited (index_topic_1 address user, uint256 amount, uint256 trancheId, uint256 tokenId)View Source
+
+Topics
+0 0xeb6032fe8d7a2f7003e5b33948bdc807f994be970351cd021a033784812c8baa
+1: user
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+Data
+
+
+amount (uint256) :
+149000000000000000000
+trancheId (uint256) :
+215
+tokenId (uint256) :
+73
+
+Paralens Output
+

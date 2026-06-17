@@ -1,0 +1,663 @@
+Transaction - 0xb3d296a5e1873c8eb4838462e4b768f9adc1e06c8508b62f4d4bb57f8535f1c3
+
+etherscan Overview
+
+Transaction Action
+Deposit
+9,912.5
+USDC
+($9,910.23)
+to
+Polygon
+via
+
+Across
+with transaction
+0xff61910f355fee0f8a70ecb2605c1a1783d4f77b660d3875669b0aae1c92646e
+Transaction Hash:
+0xb3d296a5e1873c8eb4838462e4b768f9adc1e06c8508b62f4d4bb57f8535f1c3 
+Status:
+Success
+Block:
+25324120
+10519 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+Interacted With (To):
+ENS Name 
+michaeldawson.eth
+ 
+ERC-20 Tokens Transferred: 6
+All Transfers
+Net Transfers
+From
+ENS Name
+michaeldawson.eth
+To
+0x9A47f328...4E7bAED16
+For
+10,000
+($9,997.71)
+
+USDC (USDC)
+From
+0x9A47f328...4E7bAED16
+To
+Smart Account by Safe
+0xe6b738DA...DD5dE5152
+For
+87.5
+($87.48)
+
+USDC (USDC)
+From
+0x9A47f328...4E7bAED16
+To
+Rango V2: Rango Diamond
+For
+9,912.5
+($9,910.23)
+
+USDC (USDC)
+From
+Rango V2: Rango Diamond
+To
+TeleSwap: Eth Connector Proxy
+For
+9,912.5
+($9,910.23)
+
+USDC (USDC)
+From
+TeleSwap: Eth Connector Proxy
+To
+Across Protocol: Ethereum Spoke Pool V2
+For
+9,912.5
+($9,910.23)
+
+USDC (USDC)
+From
+Rango V2: Rango Diamond
+To
+ENS Name
+michaeldawson.eth
+For
+0
+($0.00)
+
+BUSD (BUSD)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.001008170620292256 ETH
+$1.81
+Gas Price:
+2.903917956 Gwei (0.000000002903917956 ETH)
+
+Internal Transactions
+
+The contract call From 0xe3431e7A...Bf21D9D82 To 0xe3431e7A...Bf21D9D82 produced 39 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Approve
+ENS Name
+michaeldawson.eth
+Circle: USDC Token
+0 ETH	638,501
+delegatecall	
+Approve
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	621,393
+call	
+Bridge
+ENS Name
+michaeldawson.eth
+MetaMask: Meta Bridge
+0 ETH	601,326
+call	
+Transfer From
+MetaMask: Meta Bridge
+Circle: USDC Token
+0 ETH	580,654
+delegatecall	
+Transfer From
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	570,843
+call	
+Bridge
+MetaMask: Meta Bridge
+0x9A47f328...4E7bAED16
+0 ETH	553,856
+delegatecall	
+0xab138240
+0x9A47f328...4E7bAED16
+0x7Ac070f0...be232618B
+0 ETH	536,872
+call	
+Transfer
+0x9A47f328...4E7bAED16
+Circle: USDC Token
+0 ETH	526,491
+delegatecall	
+Transfer
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	517,532
+staticcall	
+Allowance
+0x9A47f328...4E7bAED16
+Circle: USDC Token
+0 ETH	513,819
+delegatecall	
+Allowance
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	505,058
+call	
+On Chain Swaps
+0x9A47f328...4E7bAED16
+Rango V2: Rango Diamond
+0 ETH	503,117
+delegatecall	
+On Chain Swaps
+Rango V2: Rango Diamond
+0xE7746A3A...384e971C7
+0 ETH	490,146
+staticcall	
+Balance Of
+Rango V2: Rango Diamond
+Paxos: BUSD Token
+0 ETH	453,766
+delegatecall	
+Balance Of
+Paxos: BUSD Token
+0x2A3F1A37...02Db91015
+0 ETH	439,551
+staticcall	
+Balance Of
+Rango V2: Rango Diamond
+Circle: USDC Token
+0 ETH	443,358
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	435,701
+call	
+Transfer From
+Rango V2: Rango Diamond
+Circle: USDC Token
+0 ETH	437,921
+delegatecall	
+Transfer From
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	430,340
+staticcall	
+Allowance
+Rango V2: Rango Diamond
+Circle: USDC Token
+0 ETH	400,087
+delegatecall	
+Allowance
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	393,103
+call	
+Swap And Unwrap ...
+Rango V2: Rango Diamond
+TeleSwap: Eth Connector Proxy
+0 ETH	393,002
+delegatecall	
+Swap And Unwrap ...
+TeleSwap: Eth Connector Proxy
+0x06CcE4b1...AafAcadc0
+0 ETH	379,564
+call	
+Transfer From
+TeleSwap: Eth Connector Proxy
+Circle: USDC Token
+0 ETH	343,426
+delegatecall	
+Transfer From
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	337,321
+staticcall	
+Allowance
+TeleSwap: Eth Connector Proxy
+Circle: USDC Token
+0 ETH	326,451
+delegatecall	
+Allowance
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	320,617
+call	
+Approve
+TeleSwap: Eth Connector Proxy
+Circle: USDC Token
+0 ETH	321,825
+delegatecall	
+Approve
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	316,064
+call	
+Deposit V3
+TeleSwap: Eth Connector Proxy
+Across Protocol: Ethereum Spoke Pool V2
+0 ETH	276,144
+delegatecall	
+Deposit V3
+Across Protocol: Ethereum Spoke Pool V2
+0x5E5B726C...5c4D9Dd3B
+0 ETH	266,837
+call	
+Transfer From
+Across Protocol: Ethereum Spoke Pool V2
+Circle: USDC Token
+0 ETH	248,682
+delegatecall	
+Transfer From
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	244,058
+staticcall	
+Balance Of
+Rango V2: Rango Diamond
+Circle: USDC Token
+0 ETH	241,965
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	237,454
+staticcall	
+Balance Of
+Rango V2: Rango Diamond
+Paxos: BUSD Token
+0 ETH	240,088
+delegatecall	
+Balance Of
+Paxos: BUSD Token
+0x2A3F1A37...02Db91015
+0 ETH	235,611
+call	
+Transfer
+Rango V2: Rango Diamond
+Paxos: BUSD Token
+0 ETH	231,645
+delegatecall	
+Transfer
+Paxos: BUSD Token
+0x2A3F1A37...02Db91015
+0 ETH	227,297
+
+Logs
+
+Transaction Receipt Event Logs
+397
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: spender
+0x0439e60F02a8900a951603950d8D4527f400C3f1
+Data
+
+
+value (uint256) :
+10000000000
+398
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x9A47f3289794E9bbc6a3C571f6D96Ad4E7bAED16
+Data
+
+
+value (uint256) :
+10000000000
+399
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x9A47f3289794E9bbc6a3C571f6D96Ad4E7bAED16
+2: to
+0xe6b738DA243e8FA2a0eD5915645789aDD5dE5152
+Data
+
+
+value (uint256) :
+87500000
+400
+Address
+0x9a47f3289794e9bbc6a3c571f6d96ad4e7baed16   
+Name
+Fee (index_topic_1 address from, index_topic_2 address collector, uint256 fee)View Source
+
+Topics
+0 0x6ded982279c8387ad8a63e73385031a3807c1862e633f06e09d11bcb6e282f60
+Data
+
+
+fee (uint256) :
+917551056842671309452305380979543736893630245704
+401
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x9A47f3289794E9bbc6a3C571f6D96Ad4E7bAED16
+2: to
+0x69460570c93f9DE5E2edbC3052bf10125f0Ca22d
+Data
+
+
+value (uint256) :
+9912500000
+402
+Address
+0xfa1b28052bd8087b1cf64ee9429feb324e95b0ff
+(TeleSwap: Eth Connector Proxy)   
+Name
+MsgSent (uint256 uniqueCounter, bytes data, address sourceChainInputToken, uint256 amount, int64 relayerFeePercentage)View Source
+
+Topics
+0 0xd953c900c00c8d83f745d17aa6ce067c29cb0fdd7c3dda8dd5aee0e79feb850a
+Data
+
+
+uniqueCounter (uint256) :
+78077
+data (bytes) :
+000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000130FD0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000E3431E7A6AC7C814286F69592BF8605BF21D9D82000000000000000000000000083EC5DF8F7A1160690E979E23B5AAAD0B1269EB0000000000000000000000000000000000000000000000000000000000DC59BA0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000002200000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000D73776170416E64556E777261700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000003C499C542CEF5E3811E1192CE70D8CC03D5C33590000000000000000000000002791BCA1F2DE4661ED88A30C99A7A9449AA841740000000000000000000000001BFD67037B42CF73ACF2047067BD4F2C47D9BFD60000000000000000000000003BF668FE1EC79A84CA8481CEAD5DBB30D61CC6850000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000A0000000000000000000000000000000000000000000000000000000000000001494F431EAE0DC0D0C0CFF26571F2BD64FB7169B3400000000000000000000000000000000000000000000000000000000000000000000000000000000000000160014BA6280D5E911E7A515FE4F4DE2ACB9CEBD77DBA600000000000000000000
+sourceChainInputToken (address) :
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+amount (uint256) :
+9912500000
+relayerFeePercentage (int64) :
+138848807061790
+403
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x69460570c93f9DE5E2edbC3052bf10125f0Ca22d
+2: to
+0xFA1B28052Bd8087B1CF64eE9429FEB324e95B0ff
+Data
+
+
+value (uint256) :
+9912500000
+404
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0xFA1B28052Bd8087B1CF64eE9429FEB324e95B0ff
+2: spender
+0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5
+Data
+
+
+value (uint256) :
+9912500000
+405
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xFA1B28052Bd8087B1CF64eE9429FEB324e95B0ff
+2: to
+0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5
+Data
+
+
+value (uint256) :
+9912500000
+406
+Address
+0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5
+(Across Protocol: Ethereum Spoke Pool V2)   
+Name
+FundsDeposited (bytes32 inputToken, bytes32 outputToken, uint256 inputAmount, uint256 outputAmount, index_topic_1 uint256 destinationChainId, index_topic_2 uint256 depositId, uint32 quoteTimestamp, uint32 fillDeadline, uint32 exclusivityDeadline, index_topic_3 bytes32 depositor, bytes32 recipient, bytes32 exclusiveRelayer, bytes message)View Source
+
+Topics
+0 0x32ed1a409ef04c7b0227189c3a103dc5ac10e775a15b785dcc510201f7c25ad3
+1: destinationChainId
+137
+2: depositId
+3996376
+3: depositor
+0000000000000000000000003A54F61C8115EE886FBB65CF6BC6DC625D540BAE
+Data
+
+
+inputToken (bytes32) :
+000000000000000000000000A0B86991C6218B36C1D19D4A2E9EB0CE3606EB48
+outputToken (bytes32) :
+0000000000000000000000003C499C542CEF5E3811E1192CE70D8CC03D5C3359
+inputAmount (uint256) :
+9912500000
+outputAmount (uint256) :
+9911123661
+quoteTimestamp (uint32) :
+1781541179
+fillDeadline (uint32) :
+1781548379
+exclusivityDeadline (uint32) :
+0
+recipient (bytes32) :
+000000000000000000000000E0166434A2AD67536B5FDAFCC9A6C1B41CC5E085
+exclusiveRelayer (bytes32) :
+0000000000000000000000000000000000000000000000000000000000000000
+message (bytes) :
+000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000130FD0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000E3431E7A6AC7C814286F69592BF8605BF21D9D82000000000000000000000000083EC5DF8F7A1160690E979E23B5AAAD0B1269EB0000000000000000000000000000000000000000000000000000000000DC59BA0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000002200000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000D73776170416E64556E777261700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000003C499C542CEF5E3811E1192CE70D8CC03D5C33590000000000000000000000002791BCA1F2DE4661ED88A30C99A7A9449AA841740000000000000000000000001BFD67037B42CF73ACF2047067BD4F2C47D9BFD60000000000000000000000003BF668FE1EC79A84CA8481CEAD5DBB30D61CC6850000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000A0000000000000000000000000000000000000000000000000000000000000001494F431EAE0DC0D0C0CFF26571F2BD64FB7169B3400000000000000000000000000000000000000000000000000000000000000000000000000000000000000160014BA6280D5E911E7A515FE4F4DE2ACB9CEBD77DBA600000000000000000000
+407
+Address
+0x69460570c93f9de5e2edbc3052bf10125f0ca22d
+(Rango V2: Rango Diamond)   
+Name
+CallResult (address target, bool success, bytes returnData)View Source
+
+Topics
+0 0x2fc0d44e6ef6b3e7707cacd3cc326511198c3d1598c65dd54be5a9e37ce02f12
+Data
+
+
+target (address) :
+0xFA1B28052Bd8087B1CF64eE9429FEB324e95B0ff
+success (bool) :
+True
+returnData (bytes) :
+408
+Address
+0x69460570c93f9de5e2edbc3052bf10125f0ca22d
+(Rango V2: Rango Diamond)   
+Name
+RangoSwap (index_topic_1 address requestId, address fromToken, address toToken, uint256 amountIn, uint256 minimumAmountExpected, index_topic_2 uint16 dAppTag, uint256 outputAmount, address receiver, string dAppName)View Source
+
+Topics
+0 0x0e9201911743fd4d03e146f00ad23945dc8f3ffc200906eff25179a52b726f17
+1: requestId
+0x00000000D58A4a1380894700B9e2608dB8c4e1ed
+2: dAppTag
+1846
+Data
+
+
+fromToken (address) :
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+toToken (address) :
+0x4Fabb145d64652a948d72533023f6E7A623C7C53
+amountIn (uint256) :
+9912500000
+minimumAmountExpected (uint256) :
+0
+outputAmount (uint256) :
+0
+receiver (address) :
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+dAppName (string) :
+MetaMask
+409
+Address
+0x69460570c93f9de5e2edbc3052bf10125f0ca22d
+(Rango V2: Rango Diamond)   
+Name
+SendToken (address _token, uint256 _amount, address _receiver)View Source
+
+Topics
+0 0xdf4363408b2d9811d1e5c23efdb5bae0b7a68bd9de2de1cbae18a11be3e67ef5
+Data
+
+
+_token (address) :
+0x4Fabb145d64652a948d72533023f6E7A623C7C53
+_amount (uint256) :
+0
+_receiver (address) :
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+410
+Address
+0x4fabb145d64652a948d72533023f6e7a623c7c53
+(Paxos: BUSD Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x69460570c93f9DE5E2edbC3052bf10125f0Ca22d
+2: to
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+Data
+
+
+value (uint256) :
+0
+411
+Address
+0x9a47f3289794e9bbc6a3c571f6d96ad4e7baed16   
+Topics
+0 0x831bac9533a2034226daa21109dbd4f887674f0fe4877e1a8b35b3ffe1bdce76
+Data
+
+
+000000000000000000000000e3431e7a6ac7c814286f69592bf8605bf21d9d82
+00000000000000000000000069460570c93f9de5e2edbc3052bf10125f0ca22d
+000000000000000000000000000000000000000000000000000012309ce54001
+000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+0000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000024ed4bf20
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0xb3d296a5e1873c8eb4838462e4b768f9adc1e06c8508b62f4d4bb57f8535f1c3
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running `target/debug/paralens --chain ethereum 0xb3d296a5e1873c8eb4838462e4b768f9adc1e06c8508b62f4d4bb57f8535f1c3`
+=== Reconstruction (L0) ===
+tx=0xb3d296a5e1873c8eb4838462e4b768f9adc1e06c8508b62f4d4bb57f8535f1c3
+block_number=25324120
+outcome=Success { gas_used: 347176 }
+gas=GasAccounting { gas_used: 347176, base_fee: Some(903917956), priority_fee_per_gas: 2000000000, proposer_reward: 694352000000000, burned_base_fee: 313818620292256 }
+
+=== L1 Evidence ===
+economic_movements=5
+non_economic_movements=0
+execution_frames=40
+attributed_logs=15
+non_value_events=10
+
+=== L2 TVFG ===
+tvfg_edges=2
+tvfg_nodes=5
+
+=== L3 Structure ===
+scopes=4
+primitives=1
+  - AmbiguousClosedSystem scope_id=3
+
+=== L4 Meaning ===
+motifs=3
+  motif id=1 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=2 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=ClosedValueFlow status=StructurallyClosed scope_id=3
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=ApprovalAndAction status=Proven confidence=High actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[0] secondary=[1, 2]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=$-10000.00000000
+tx_gas_usd=$1.85285213
+actor_usd_after_gas=$-10001.85285213
+valuation=full_usd_snapshot priced_deltas=1/1
+
+Actor inventory deltas:
+  -10000 USDC  usd=$-10000.00000000 [High via known-stablecoin-usd-peg]
+
+Position effects:
+  Unknown Unknown
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

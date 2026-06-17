@@ -1,0 +1,119 @@
+Transaction - 0x1aaa0b24a7b63bf171e298a265a69ed8e2df93406787702cff3f42eb8bc2399f
+
+Etherscan Overview
+
+Transaction Action
+Approve
+16.622363
+mUSD
+for Trade on
+Metamask: Swap Router
+by
+michaeldawson.eth
+Transaction Hash:
+0x1aaa0b24a7b63bf171e298a265a69ed8e2df93406787702cff3f42eb8bc2399f 
+Status:
+Success
+Block:
+25276614
+58100 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+To:
+0xacA92E438df0B2401fF60dA7E4337B687a2435DA (MetaMask: mUSD Token) 
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000124673910853765 ETH
+$0.22
+Gas Price:
+2.239074565 Gwei (0.000000002239074565 ETH)
+
+Internal Transactions 
+The contract call From 0xe3431e7A...Bf21D9D82 To 0xacA92E43...87a2435DA produced 1 Internal Transaction
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+delegatecall	
+Approve
+MetaMask: mUSD Token
+0x37A30961...8Bc6256CE
+0 ETH	29,539
+
+Logs
+Transaction Receipt Event Logs
+0
+Address
+0xaca92e438df0b2401ff60da7e4337b687a2435da
+(MetaMask: mUSD Token)   
+Name
+Approval (index_topic_1 address account, index_topic_2 address spender, uint256 amount)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: account
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: spender
+0x881D40237659C251811CEC9c364ef91dC08D300C
+Data
+
+
+amount (uint256) :
+16622363
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x1aaa0b24a7b63bf171e298a265a69ed8e2df93406787702cff3f42eb8bc2399f
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running `target/debug/paralens --chain ethereum 0x1aaa0b24a7b63bf171e298a265a69ed8e2df93406787702cff3f42eb8bc2399f`
+=== Reconstruction (L0) ===
+tx=0x1aaa0b24a7b63bf171e298a265a69ed8e2df93406787702cff3f42eb8bc2399f
+block_number=25276614
+outcome=Success { gas_used: 55681 }
+gas=GasAccounting { gas_used: 55681, base_fee: Some(139074564), priority_fee_per_gas: 2100000001, proposer_reward: 116930100055681, burned_base_fee: 7743810798084 }
+
+=== L1 Evidence ===
+economic_movements=0
+non_economic_movements=0
+execution_frames=2
+attributed_logs=1
+non_value_events=1
+
+=== L2 TVFG ===
+tvfg_edges=0
+tvfg_nodes=2
+
+=== L3 Structure ===
+scopes=1
+primitives=0
+
+=== L4 Meaning ===
+motifs=1
+  motif id=1 kind=ApprovalGrant status=Candidate scope_id=0
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=0 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=ApprovalOnly status=PartiallyProven confidence=Medium actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[1] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=unpriced
+tx_gas_usd=$0.20841613
+actor_usd_after_gas=unpriced
+valuation=full_usd_snapshot priced_deltas=0/0
+
+Actor inventory deltas:
+  none
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

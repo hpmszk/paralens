@@ -1,0 +1,591 @@
+Transaction - 0x33f817cd06660ab8c060721e56586720db2d49aba616143760de0faf4569dac8
+
+etherscan Overview
+
+Transaction Action
+Call
+Execute
+Function by
+ENS Name
+michaeldawson.eth
+on
+ENS Name
+michaeldawson.eth
+Transaction Hash:
+0x33f817cd06660ab8c060721e56586720db2d49aba616143760de0faf4569dac8 
+Status:
+Success
+Block:
+25324116
+10536 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+Interacted With (To):
+ENS Name 
+michaeldawson.eth
+ 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+5.422592392362712 ETH
+$9,719.62
+From
+Wrapped Ether
+To
+0x8F10B468...7D113f996
+Transfer
+5.422592392362712 ETH
+$9,719.62
+From
+0x8F10B468...7D113f996
+To
+MetaMask: Swaps Spender
+Transfer
+0.047460126867406267 ETH
+$85.07
+From
+MetaMask: Swaps Spender
+To
+Smart Account by Safe
+MetaMask: DS Proxy
+Transfer
+5.375132265495305733 ETH
+$9,634.55
+From
+MetaMask: Swaps Spender
+To
+ENS Name
+michaeldawson.eth
+ERC-20 Tokens Transferred: 4
+All Transfers
+Net Transfers
+From
+ENS Name
+michaeldawson.eth
+To
+MetaMask: Swaps Spender
+For
+10,000
+($9,997.71)
+
+USDC (USDC)
+From
+MetaMask: Swaps Spender
+To
+0x8F10B468...7D113f996
+For
+10,000
+($9,997.71)
+
+USDC (USDC)
+From
+0x8F10B468...7D113f996
+To
+0xe3D41d19...030f5f2EF
+For
+10,000
+($9,997.71)
+
+USDC (USDC)
+From
+0xe3D41d19...030f5f2EF
+To
+0x8F10B468...7D113f996
+For
+5.422592392362712
+($9,719.62)
+
+Wrapped Ethe... (WETH)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.001172054565525638 ETH
+$2.10
+Gas Price:
+3.009234133 Gwei (0.000000003009234133 ETH)
+
+Internal Transactions
+
+The contract call From 0xe3431e7A...Bf21D9D82 To 0xe3431e7A...Bf21D9D82 produced 38 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Swap
+ENS Name
+michaeldawson.eth
+Metamask: Swap Router
+0 ETH	579,640
+call	
+Transfer From
+Metamask: Swap Router
+Circle: USDC Token
+0 ETH	559,194
+delegatecall	
+Transfer From
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	543,319
+call	
+Swap
+Metamask: Swap Router
+MetaMask: Swaps Spender
+0 ETH	492,913
+delegatecall	
+0x92f5f037
+MetaMask: Swaps Spender
+0x3A77Bc2b...90908655f
+0 ETH	469,932
+staticcall	
+Allowance
+MetaMask: Swaps Spender
+Circle: USDC Token
+0 ETH	460,291
+delegatecall	
+Allowance
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	452,366
+call	
+Swap
+MetaMask: Swaps Spender
+KyberSwap: Meta Aggregation Router v2
+0 ETH	451,832
+call	
+Transfer From
+KyberSwap: Meta Aggregation Router v2
+Circle: USDC Token
+0 ETH	438,960
+delegatecall	
+Transfer From
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	431,362
+staticcall	
+Balance Of
+KyberSwap: Meta Aggregation Router v2
+Circle: USDC Token
+0 ETH	420,668
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	413,365
+call	
+Call Bytes
+KyberSwap: Meta Aggregation Router v2
+0x8F10B468...7D113f996
+0 ETH	409,553
+delegatecall	
+Call Bytes
+0x8F10B468...7D113f996
+0x440C1a97...cF2f336A7
+0 ETH	396,380
+staticcall	
+Transfer*
+0x8F10B468...7D113f996
+Null: 0x000...001
+0 ETH	386,656
+staticcall	
+Balance Of
+0x8F10B468...7D113f996
+Circle: USDC Token
+0 ETH	380,416
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	373,742
+delegatecall	
+0x890e6337
+0x8F10B468...7D113f996
+0xf77f9353...a48400d08
+0 ETH	373,781
+staticcall	
+Balance Of
+0x8F10B468...7D113f996
+Wrapped Ether
+0 ETH	363,525
+call	
+Trade RFQT
+0x8F10B468...7D113f996
+0xa540ec8C...850854f22
+0 ETH	358,121
+staticcall	
+Transfer*
+0xa540ec8C...850854f22
+Null: 0x000...001
+0 ETH	343,361
+staticcall	
+Treasury
+0xa540ec8C...850854f22
+0x5d1a3436...fFDA9EE7C
+0 ETH	334,695
+call	
+Transfer From
+0xa540ec8C...850854f22
+Circle: USDC Token
+0 ETH	331,296
+delegatecall	
+Transfer From
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	325,381
+call	
+Trade RFQT
+0xa540ec8C...850854f22
+0x5d1a3436...fFDA9EE7C
+0 ETH	311,484
+staticcall	
+Transfer*
+0x5d1a3436...fFDA9EE7C
+Null: 0x000...001
+0 ETH	276,381
+call	
+Swap Callback
+0x5d1a3436...fFDA9EE7C
+0xe3D41d19...030f5f2EF
+0 ETH	269,742
+call	
+Transfer From
+0x5d1a3436...fFDA9EE7C
+Wrapped Ether
+0 ETH	251,423
+staticcall	
+Balance Of
+0x8F10B468...7D113f996
+Wrapped Ether
+0 ETH	245,038
+staticcall	
+Balance Of
+0x8F10B468...7D113f996
+Wrapped Ether
+0 ETH	244,009
+call	
+Withdraw
+0x8F10B468...7D113f996
+Wrapped Ether
+0 ETH	241,247
+call	
+Transfer
+Wrapped Ether
+0x8F10B468...7D113f996
+5.422592392362712 ETH	2,300
+call	
+Transfer
+0x8F10B468...7D113f996
+MetaMask: Swaps Spender
+5.422592392362712 ETH	223,700
+call	
+Transfer
+MetaMask: Swaps Spender
+Smart Account by Safe
+MetaMask: DS Proxy
+0.047460126867406267 ETH	223,682
+delegatecall	
+Transfer
+Smart Account by Safe
+MetaMask: DS Proxy
+Smart Account by Safe
+Safe: Singleton 1.3.0
+0.047460126867406267 ETH	215,479
+staticcall	
+Balance Of
+MetaMask: Swaps Spender
+Circle: USDC Token
+0 ETH	216,667
+delegatecall	
+Balance Of
+Circle: USDC Token
+0x43506849...c054402dd
+0 ETH	212,552
+call	
+Transfer
+MetaMask: Swaps Spender
+ENS Name
+michaeldawson.eth
+5.375132265495305733 ETH	206,523
+
+Logs
+
+Transaction Receipt Event Logs
+95
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+Data
+
+
+value (uint256) :
+10000000000
+96
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+2: to
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+Data
+
+
+value (uint256) :
+10000000000
+97
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+2: to
+0xe3D41d19564922C9952f692C5Dd0563030f5f2EF
+Data
+
+
+value (uint256) :
+10000000000
+98
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xe3D41d19564922C9952f692C5Dd0563030f5f2EF
+2: dst
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+Data
+
+
+wad (uint256) :
+5422592392362712000
+99
+Address
+0x5d1a34369686ae59ac97ae4e1df5635ffda9ee7c   
+Name
+RFQTrade (address recipient, address sellerToken, address buyerToken, uint256 sellerTokenAmount, uint256 buyerTokenAmount, bytes16 quoteId, address signer)View Source
+
+Topics
+0 0xc82975a4eae9f14416813a0bd7312edf547928cd25ae9b8597ee4c92fa6862d2
+Data
+
+
+recipient (address) :
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+sellerToken (address) :
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+buyerToken (address) :
+0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+sellerTokenAmount (uint256) :
+10000000000
+buyerTokenAmount (uint256) :
+5422592392362712000
+quoteId (bytes16) :
+5C7ABD5F00B445598E4EA64B7F6E0BAA
+signer (address) :
+0x129b3d9a0A6e4Beab88F5CB1e57995d72a6e24f1
+100
+Address
+0x8f10b468b06c6fd214b65f87778827f7d113f996   
+Name
+Exchange (index_topic_1 address from, index_topic_2 address to, index_topic_3 address platform, uint256 fromAmount, uint256 toAmount)View Source
+
+Topics
+0 0xa6fee24309b1d83d9ec7b9e4dbb73c6f882746efbfb26db7b7d9e9f2fb6dc95a
+Data
+
+
+fromAmount (uint256) :
+943431331170772269755640694399069817051030048546
+toAmount (uint256) :
+917551056842671309452305380979543736893630245704
+101
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Withdrawal (index_topic_1 address src, uint256 wad)View Source
+
+Topics
+0 0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65
+1: src
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+Data
+
+
+wad (uint256) :
+5422592392362712000
+102
+Address
+0x6131b5fae19ea4f9d964eac0408e4408b66337b5
+(KyberSwap: Meta Aggregation Router v2)   
+Name
+Swapped (address sender, address srcToken, address dstToken, address dstReceiver, uint256 spentAmount, uint256 returnAmount)View Source
+
+Topics
+0 0xd6d4f5681c246c9f42c203e287975af1601f8df8035a9251f79aab5c8f09e2f8
+Data
+
+
+sender (address) :
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+srcToken (address) :
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+dstToken (address) :
+0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE
+dstReceiver (address) :
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+spentAmount (uint256) :
+10000000000
+returnAmount (uint256) :
+5422592392362712000
+103
+Address
+0x6131b5fae19ea4f9d964eac0408e4408b66337b5
+(KyberSwap: Meta Aggregation Router v2)   
+Name
+Exchange (address pair, uint256 amountOut, address output)View Source
+
+Topics
+0 0xddac40937f35385a34f721af292e5a83fc5b840f722bff57c2fc71adba708c48
+Data
+
+
+pair (address) :
+0x8F10B468b06c6FD214B65F87778827F7D113f996
+amountOut (uint256) :
+5422592392362712000
+output (address) :
+0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+104
+Address
+0x6131b5fae19ea4f9d964eac0408e4408b66337b5
+(KyberSwap: Meta Aggregation Router v2)   
+Name
+ClientData (bytes clientData)View Source
+
+Topics
+0 0x095e66fa4dd6a6f7b43fb8444a7bd0edb870508c7abf639bc216efb0bcff9779
+Data
+
+
+clientData (bytes) :
+7B22536F75726365223A226D6574616D61736B222C22416D6F756E74496E555344223A22393937352E383935323235222C22416D6F756E744F7574555344223A22393937382E313838393838222C22416D6F756E744F7574223A2235343234303134343939313332313434383437222C22526F7574654944223A22646439383633663452595A47796155323A3736336265626336464C42454761637A222C2254696D657374616D70223A313738313534313132317D
+105
+Address
+0xf326e4de8f66a0bdc0970b79e0924e33c79f1915
+(MetaMask: DS Proxy)   
+Name
+SafeReceived (index_topic_1 address sender, uint256 value)View Source
+
+Topics
+0 0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d
+1: sender
+0x74de5d4FCbf63E00296fd95d33236B9794016631
+Data
+
+
+value (uint256) :
+47460126867406267
+106
+Address
+0x881d40237659c251811cec9c364ef91dc08d300c
+(Metamask: Swap Router)   
+Name
+Swap (index_topic_1 string aggregatorId, index_topic_2 address sender)View Source
+
+Topics
+0 0xbeee1e6e7fe307ddcf84b0a16137a4430ad5e2480fc4f4a8e250ab56ccd7630d
+1
+0xa06d1ebec95550faee235885bf6dd56b011479008896fbe07e1c3bf19fead10e
+2: sender
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+Data
+0x
+
+Paralens Output 
+
+cargo run --bin paralens -- --chain ethereum 0x33f817cd06660ab8c060721e56586720db2d49aba616143760de0faf4569dac8
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running `target/debug/paralens --chain ethereum 0x33f817cd06660ab8c060721e56586720db2d49aba616143760de0faf4569dac8`
+=== Reconstruction (L0) ===
+tx=0x33f817cd06660ab8c060721e56586720db2d49aba616143760de0faf4569dac8
+block_number=25324116
+outcome=Success { gas_used: 389486 }
+gas=GasAccounting { gas_used: 389486, base_fee: Some(1009234133), priority_fee_per_gas: 2000000000, proposer_reward: 778972000000000, burned_base_fee: 393082565525638 }
+
+=== L1 Evidence ===
+economic_movements=9
+non_economic_movements=0
+execution_frames=39
+attributed_logs=12
+non_value_events=7
+
+=== L2 TVFG ===
+tvfg_edges=4
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=6
+primitives=3
+  - LinearFlow scope_id=2
+  - LinearFlow scope_id=3
+  - ExchangeLeg scope_id=5
+
+=== L4 Meaning ===
+motifs=4
+  motif id=3 kind=IdentityUnwrap status=Proven scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=2
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=3
+  motif id=2 kind=StructuralExchange status=StructurallyClosed scope_id=5
+edge_coverage_scopes=3
+l4_quality structural_motifs_without_registry=3 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Swap status=Proven confidence=High actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[0, 1, 2] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=$-121.38906273
+tx_gas_usd=$2.15404393
+actor_usd_after_gas=$-123.54310666
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  +5.37513226 ETH  usd=$9878.61093727 [High via chainlink:eth-usd:latestRoundData]
+  -10000 USDC  usd=$-10000.00000000 [High via known-stablecoin-usd-peg]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

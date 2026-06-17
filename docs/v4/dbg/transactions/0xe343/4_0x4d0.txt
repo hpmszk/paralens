@@ -1,0 +1,333 @@
+Transaction - 0x4d097857f98658332aa872e0c03b278bb9caf5ebf433147d3920357ab2ca31e2
+
+etherscan Overview
+Transaction Action
+Deposit
+17.8425
+mUSD
+($17.83)
+to
+Linea
+via
+
+Relay
+with transaction
+0xc93e1759ca2150ab97efcb2b34205b7a214dd0dc0824c714a2b21f51e6ccab0f
+Transaction Hash:
+0x4d097857f98658332aa872e0c03b278bb9caf5ebf433147d3920357ab2ca31e2 
+Status:
+Success
+Block:
+25291288
+43385 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+Interacted With (To):
+ENS Name 
+michaeldawson.eth
+ 
+ERC-20 Tokens Transferred: 3
+All Transfers
+Net Transfers
+From
+ENS Name
+michaeldawson.eth
+To
+0x9A47f328...4E7bAED16
+For
+18
+($18.00)
+
+MetaMask USD (mUSD)
+From
+0x9A47f328...4E7bAED16
+To
+Smart Account by Safe
+0xe6b738DA...DD5dE5152
+For
+0.1575
+($0.16)
+
+MetaMask USD (mUSD)
+From
+0x9A47f328...4E7bAED16
+To
+Relay: Depository
+For
+17.8425
+($17.84)
+
+MetaMask USD (mUSD)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000266044310057682 ETH
+$0.48
+Gas Price:
+2.120111487 Gwei (0.000000002120111487 ETH)
+
+Internal Transactions
+
+The contract call From 0xe3431e7A...Bf21D9D82 To 0xe3431e7A...Bf21D9D82 produced 14 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Approve
+ENS Name
+michaeldawson.eth
+MetaMask: mUSD Token
+0 ETH	202,681
+delegatecall	
+Approve
+MetaMask: mUSD Token
+0x37A30961...8Bc6256CE
+0 ETH	194,709
+call	
+Bridge
+ENS Name
+michaeldawson.eth
+MetaMask: Meta Bridge
+0 ETH	165,679
+call	
+Transfer From
+MetaMask: Meta Bridge
+MetaMask: mUSD Token
+0 ETH	151,814
+delegatecall	
+Transfer From
+MetaMask: mUSD Token
+0x37A30961...8Bc6256CE
+0 ETH	149,060
+call	
+Bridge
+MetaMask: Meta Bridge
+0x9A47f328...4E7bAED16
+0 ETH	127,952
+delegatecall	
+0xab138240
+0x9A47f328...4E7bAED16
+0x7Ac070f0...be232618B
+0 ETH	121,247
+call	
+Transfer
+0x9A47f328...4E7bAED16
+MetaMask: mUSD Token
+0 ETH	117,360
+delegatecall	
+Transfer
+MetaMask: mUSD Token
+0x37A30961...8Bc6256CE
+0 ETH	115,151
+staticcall	
+Allowance
+0x9A47f328...4E7bAED16
+MetaMask: mUSD Token
+0 ETH	103,579
+delegatecall	
+Allowance
+MetaMask: mUSD Token
+0x37A30961...8Bc6256CE
+0 ETH	101,585
+call	
+Deposit Erc20
+0x9A47f328...4E7bAED16
+Relay: Depository
+0 ETH	96,750
+call	
+Transfer From
+Relay: Depository
+MetaMask: mUSD Token
+0 ETH	93,791
+delegatecall	
+Transfer From
+MetaMask: mUSD Token
+0x37A30961...8Bc6256CE
+0 ETH	91,944
+
+Logs
+Transaction Receipt Event Logs
+106
+Address
+0xaca92e438df0b2401ff60da7e4337b687a2435da
+(MetaMask: mUSD Token)   
+Name
+Approval (index_topic_1 address account, index_topic_2 address spender, uint256 amount)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: account
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: spender
+0x0439e60F02a8900a951603950d8D4527f400C3f1
+Data
+
+
+amount (uint256) :
+18000000
+107
+Address
+0xaca92e438df0b2401ff60da7e4337b687a2435da
+(MetaMask: mUSD Token)   
+Name
+Transfer (index_topic_1 address sender, index_topic_2 address recipient, uint256 amount)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: sender
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: recipient
+0x9A47f3289794E9bbc6a3C571f6D96Ad4E7bAED16
+Data
+
+
+amount (uint256) :
+18000000
+108
+Address
+0xaca92e438df0b2401ff60da7e4337b687a2435da
+(MetaMask: mUSD Token)   
+Name
+Transfer (index_topic_1 address sender, index_topic_2 address recipient, uint256 amount)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: sender
+0x9A47f3289794E9bbc6a3C571f6D96Ad4E7bAED16
+2: recipient
+0xe6b738DA243e8FA2a0eD5915645789aDD5dE5152
+Data
+
+
+amount (uint256) :
+157500
+109
+Address
+0x9a47f3289794e9bbc6a3c571f6d96ad4e7baed16   
+Name
+Fee (index_topic_1 address from, index_topic_2 address collector, uint256 fee)View Source
+
+Topics
+0 0x6ded982279c8387ad8a63e73385031a3807c1862e633f06e09d11bcb6e282f60
+Data
+
+
+fee (uint256) :
+985719268672994432154367923279244280448296433114
+110
+Address
+0xaca92e438df0b2401ff60da7e4337b687a2435da
+(MetaMask: mUSD Token)   
+Name
+Transfer (index_topic_1 address sender, index_topic_2 address recipient, uint256 amount)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: sender
+0x9A47f3289794E9bbc6a3C571f6D96Ad4E7bAED16
+2: recipient
+0x4cD00E387622C35bDDB9b4c962C136462338BC31
+Data
+
+
+amount (uint256) :
+17842500
+111
+Address
+0x4cd00e387622c35bddb9b4c962c136462338bc31
+(Relay: Depository)   
+Name
+RelayErc20Deposit (address from, address token, uint256 amount, bytes32 id)View Source
+
+Topics
+0 0x49fed1d0b752ce30eee63c7a81133f3363b532fec5d4d7dd1ccfd005de4555e1
+Data
+
+
+from (address) :
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+token (address) :
+0xacA92E438df0B2401fF60dA7E4337B687a2435DA
+amount (uint256) :
+17842500
+id (bytes32) :
+297F2FE3F8A49A76EBC8E22100772B001E83759D82D222C7173C3BC042A97465
+112
+Address
+0x9a47f3289794e9bbc6a3c571f6d96ad4e7baed16   
+Topics
+0 0x831bac9533a2034226daa21109dbd4f887674f0fe4877e1a8b35b3ffe1bdce76
+Data
+
+
+000000000000000000000000e3431e7a6ac7c814286f69592bf8605bf21d9d82
+0000000000000000000000004cd00e387622c35bddb9b4c962c136462338bc31
+000000000000000000000000000000000000000000000000000000000000e708
+000000000000000000000000aca92e438df0b2401ff60da7e4337b687a2435da
+000000000000000000000000aca92e438df0b2401ff60da7e4337b687a2435da
+0000000000000000000000000000000000000000000000000000000001104144
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x4d097857f98658332aa872e0c03b278bb9caf5ebf433147d3920357ab2ca31e2
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running `target/debug/paralens --chain ethereum 0x4d097857f98658332aa872e0c03b278bb9caf5ebf433147d3920357ab2ca31e2`
+=== Reconstruction (L0) ===
+tx=0x4d097857f98658332aa872e0c03b278bb9caf5ebf433147d3920357ab2ca31e2
+block_number=25291288
+outcome=Success { gas_used: 125486 }
+gas=GasAccounting { gas_used: 125486, base_fee: Some(120111487), priority_fee_per_gas: 2000000000, proposer_reward: 250972000000000, burned_base_fee: 15072310057682 }
+
+=== L1 Evidence ===
+economic_movements=3
+non_economic_movements=0
+execution_frames=15
+attributed_logs=7
+non_value_events=4
+
+=== L2 TVFG ===
+tvfg_edges=2
+tvfg_nodes=5
+
+=== L3 Structure ===
+scopes=4
+primitives=1
+  - AmbiguousClosedSystem scope_id=3
+
+=== L4 Meaning ===
+motifs=2
+  motif id=1 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=ClosedValueFlow status=StructurallyClosed scope_id=3
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=ApprovalAndAction status=Proven confidence=High actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[0] secondary=[1]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=unavailable_missing_prices (0/1 tokens priced)
+tx_gas_usd=$0.43549487
+actor_usd_after_gas=unavailable_missing_prices (0/1 tokens priced)
+valuation=partial_usd_snapshot priced_deltas=0/1
+
+Actor inventory deltas:
+  -18000000 ERC20(0xacA92E...2435DA)  usd=unpriced [unpriced: no_liquid_pool: no Uniswap pool cleared the liquidity floor]
+
+Position effects:
+  Unknown Unknown
+
+Unpriced assets:
+  ERC20(0xacA92E...2435DA)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

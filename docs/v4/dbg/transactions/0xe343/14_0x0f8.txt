@@ -1,0 +1,164 @@
+Transaction - 0x0f82b5a92149b741cf3c7b19dacf08cb8619b66bc4205cdf6b1ffce52d3402d3
+
+Etherscan Overview
+Transaction Action
+Call
+Wrap
+Function by
+ENS Name
+michaeldawson.eth
+on
+ Wrapped NXM: wNXM Token
+Transaction Hash:
+0x0f82b5a92149b741cf3c7b19dacf08cb8619b66bc4205cdf6b1ffce52d3402d3 
+Status:
+Success
+Block:
+18608755
+6726591 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+Interacted With (To):
+0x0d438F3b5175Bebc262bF23753C1E53d03432bDE (Wrapped NXM: wNXM Token) 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+ENS Name
+michaeldawson.eth
+To
+Wrapped NXM: wNXM Token
+For
+150
+($7,225.50)
+
+NXM (NXM)
+From
+Null: 0x000...000
+To
+ENS Name
+michaeldawson.eth
+For
+150
+($7,171.50)
+
+Wrapped NXM (wNXM)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.004204787866350728 ETH
+$7.53
+Gas Price:
+73.480730936 Gwei (0.000000073480730936 ETH)
+
+Internal Transactions
+The contract call From 0xe3431e7A...Bf21D9D82 To 0x0d438F3b...d03432bDE produced 1 Internal Transaction
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Transfer From
+Wrapped NXM: wNXM Token
+Nexus Mutual: NXM Token
+0 ETH	133,314
+
+Logs
+
+Transaction Receipt Event Logs
+15
+Address
+0xd7c49cee7e9188cca6ad8ff264c1da2e69d4cf3b
+(Nexus Mutual: NXM Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x0d438F3b5175Bebc262bF23753C1E53d03432bDE
+Data
+
+
+value (uint256) :
+150000000000000000000
+16
+Address
+0x0d438f3b5175bebc262bf23753c1e53d03432bde
+(Wrapped NXM: wNXM Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+Data
+
+
+value (uint256) :
+150000000000000000000
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x0f82b5a92149b741cf3c7b19dacf08cb8619b66bc4205cdf6b1ffce52d3402d3
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running `target/debug/paralens --chain ethereum 0x0f82b5a92149b741cf3c7b19dacf08cb8619b66bc4205cdf6b1ffce52d3402d3`
+=== Reconstruction (L0) ===
+tx=0x0f82b5a92149b741cf3c7b19dacf08cb8619b66bc4205cdf6b1ffce52d3402d3
+block_number=18608755
+outcome=Success { gas_used: 57223 }
+gas=GasAccounting { gas_used: 57223, base_fee: Some(35480730936), priority_fee_per_gas: 38000000000, proposer_reward: 2174474000000000, burned_base_fee: 2030313866350728 }
+
+=== L1 Evidence ===
+economic_movements=2
+non_economic_movements=0
+execution_frames=2
+attributed_logs=2
+non_value_events=0
+
+=== L2 TVFG ===
+tvfg_edges=2
+tvfg_nodes=4
+
+=== L3 Structure ===
+scopes=3
+primitives=2
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=2
+
+=== L4 Meaning ===
+motifs=2
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=2
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=BatchTransfer status=Proven confidence=High actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[0, 1] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=$0.00000000
+tx_gas_usd=$8.33524412
+actor_usd_after_gas=$-8.33524412
+valuation=full_usd_snapshot priced_deltas=2/2
+
+Actor inventory deltas:
+  +150 ERC20(0x0d438F...432bDE)  usd=$5929.01758950 [Low via uniswap-v2-reserves:pair:0x23bff8ca20aac06efdf23cee3b8ae296a30dfd27:quote:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2]
+  -150 ERC20(0xd7c49C...D4Cf3B)  usd=$-5929.01758950 [Medium via tx-implied:value-conservation:0xd7c49cee7e9188cca6ad8ff264c1da2e69d4cf3b]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state

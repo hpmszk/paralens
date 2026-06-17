@@ -1,0 +1,220 @@
+Transaction - 0x818fb2bab58a9263bce30ab93fe22396918ded8c3be932b44033b1a9d89cd3f9
+
+Etherscan Overview
+
+Transaction Action
+Deposit
+1.678855792539562019
+ETH
+($3,009.66)
+to
+Linea
+via
+
+Relay
+with transaction
+0x4a484346453dc8edcf36153cd33d52401f708d11bd90e8d35b668aad79a6b088
+Transaction Hash:
+0x818fb2bab58a9263bce30ab93fe22396918ded8c3be932b44033b1a9d89cd3f9 
+Status:
+Success
+Block:
+25276285
+58438 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+To:
+0x0439e60F02a8900a951603950d8D4527f400C3f1 (MetaMask: Meta Bridge) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+1.693677685080763089 ETH
+$3,036.24
+From
+MetaMask: Meta Bridge
+To
+0x9A47f328...4E7bAED16
+Transfer
+0.01482189254120107 ETH
+$26.57
+From
+0x9A47f328...4E7bAED16
+To
+Smart Account by Safe
+0xe6b738DA...DD5dE5152
+Transfer
+1.678855792539562019 ETH
+$3,009.67
+From
+0x9A47f328...4E7bAED16
+To
+Relay: Depository
+Value:
+1.693677685080763089 ETH
+$3,036.24
+Transaction Fee:
+0.000210425155308237 ETH
+$0.38
+Gas Price:
+2.486148883 Gwei (0.000000002486148883 ETH)
+
+Internal Transactions
+
+The contract call From 0xe3431e7A...Bf21D9D82 To 0x0439e60F...7f400C3f1 produced 5 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Bridge
+MetaMask: Meta Bridge
+0x9A47f328...4E7bAED16
+1.693677685080763089 ETH	50,923
+delegatecall	
+0xab138240
+0x9A47f328...4E7bAED16
+0x7Ac070f0...be232618B
+1.693677685080763089 ETH	45,572
+call	
+Transfer
+0x9A47f328...4E7bAED16
+Smart Account by Safe
+0xe6b738DA...DD5dE5152
+0.01482189254120107 ETH	34,561
+delegatecall	
+Transfer
+Smart Account by Safe
+0xe6b738DA...DD5dE5152
+Smart Account by Safe
+Safe: Singleton 1.3.0
+0.01482189254120107 ETH	29,313
+call	
+Deposit Native
+0x9A47f328...4E7bAED16
+Relay: Depository
+1.678855792539562019 ETH	16,565
+
+Logs
+
+Transaction Receipt Event Logs
+850
+Address
+0xe6b738da243e8fa2a0ed5915645789add5de5152   
+Name
+SafeReceived (index_topic_1 address sender, uint256 value)View Source
+
+Topics
+0 0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d
+1: sender
+0x9A47f3289794E9bbc6a3C571f6D96Ad4E7bAED16
+Data
+
+
+value (uint256) :
+14821892541201070
+851
+Address
+0x9a47f3289794e9bbc6a3c571f6d96ad4e7baed16   
+Name
+Fee (index_topic_1 address from, index_topic_2 address collector, uint256 fee)View Source
+
+Topics
+0 0x6ded982279c8387ad8a63e73385031a3807c1862e633f06e09d11bcb6e282f60
+Data
+
+
+fee (uint256) :
+0
+852
+Address
+0x4cd00e387622c35bddb9b4c962c136462338bc31
+(Relay: Depository)   
+Name
+RelayNativeDeposit (address from, uint256 amount, bytes32 id)View Source
+
+Topics
+0 0x8032066556caf3967d8fec4ad22a2d9e1e9576556b2903a0fcd5b1fd201e3477
+Data
+
+
+from (address) :
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+amount (uint256) :
+1678855792539562019
+id (bytes32) :
+23FDB20A5665D4FAFA7E69F5841666D2DFDD776688ED07E8E57CF4C192EF6864
+853
+Address
+0x9a47f3289794e9bbc6a3c571f6d96ad4e7baed16   
+Topics
+0 0x831bac9533a2034226daa21109dbd4f887674f0fe4877e1a8b35b3ffe1bdce76
+Data
+
+
+000000000000000000000000e3431e7a6ac7c814286f69592bf8605bf21d9d82
+0000000000000000000000004cd00e387622c35bddb9b4c962c136462338bc31
+000000000000000000000000000000000000000000000000000000000000e708
+0000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000aca92e438df0b2401ff60da7e4337b687a2435da
+000000000000000000000000000000000000000000000000174c7e72c76d7023
+
+Paralens Output
+
+
+cargo run --bin paralens -- --chain ethereum 0x818fb2bab58a9263bce30ab93fe22396918ded8c3be932b44033b1a9d89cd3f9
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running `target/debug/paralens --chain ethereum 0x818fb2bab58a9263bce30ab93fe22396918ded8c3be932b44033b1a9d89cd3f9`
+=== Reconstruction (L0) ===
+tx=0x818fb2bab58a9263bce30ab93fe22396918ded8c3be932b44033b1a9d89cd3f9
+block_number=25276285
+outcome=Success { gas_used: 84639 }
+gas=GasAccounting { gas_used: 84639, base_fee: Some(386148882), priority_fee_per_gas: 2100000001, proposer_reward: 177741900084639, burned_base_fee: 32683255223598 }
+
+=== L1 Evidence ===
+economic_movements=4
+non_economic_movements=0
+execution_frames=6
+attributed_logs=4
+non_value_events=4
+
+=== L2 TVFG ===
+tvfg_edges=3
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=5
+primitives=1
+  - AmbiguousClosedSystem scope_id=4
+
+=== L4 Meaning ===
+motifs=1
+  motif id=0 kind=ClosedValueFlow status=StructurallyClosed scope_id=4
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=UnknownComplexFlow status=UnknownComplex confidence=Low actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[0] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=$-2844.68410308
+tx_gas_usd=$0.35342798
+actor_usd_after_gas=$-2845.03753106
+valuation=full_usd_snapshot priced_deltas=1/1
+
+Actor inventory deltas:
+  -1.69367768 ETH  usd=$-2844.68410308 [High via chainlink:eth-usd:latestRoundData]
+
+Position effects:
+  Unknown Unknown
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
