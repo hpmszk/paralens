@@ -39,6 +39,7 @@ pub fn compose_primary_intent(
         None,
         false,
         None,
+        false,
     );
     if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
         return ctx.build_empty_value_intent(IntentKind::ContractDeployment);
@@ -172,6 +173,80 @@ pub(crate) fn rule_batch_transfer(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     None
 }
 
+/// An NFT acquisition: the authority (the EOA) received an NFT (ERC-721/1155) in
+/// this transaction against a payment. L3/L4 often resolve this only as transfers
+/// or a generic exchange (the NFT mint-from-null or marketplace settlement is not a
+/// recognised position), so a Swap / SimpleTransfer / Batch label understates it.
+/// Promote to `NftPurchase`. Gated so a recognised protocol action that merely mints
+/// a position NFT (a Uniswap V4 LP, a lending receipt, a marketplace `NftSale`)
+/// keeps its own stronger label.
+pub(crate) fn rule_nft_acquisition(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if !ctx.authority_acquired_nft {
+        return None;
+    }
+    let has_protocol_position = ctx.motifs.iter().any(|motif| {
+        matches!(
+            motif.kind,
+            MotifKind::LiquidityAdd
+                | MotifKind::LiquidityRemove
+                | MotifKind::LendingDeposit
+                | MotifKind::LendingWithdraw
+                | MotifKind::Borrow
+                | MotifKind::Repay
+                | MotifKind::Liquidate
+                | MotifKind::BridgeDepositLocal
+                | MotifKind::BridgeWithdrawLocal
+                | MotifKind::FlashLoan
+                | MotifKind::LoanRefinanced
+                | MotifKind::NftSale
+        )
+    });
+    if has_protocol_position {
+        return None;
+    }
+    let primary = ctx.value_motifs();
+    if primary.is_empty() {
+        return None;
+    }
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|m| !primary_ids.contains(&m.id))
+        .collect();
+    Some(ctx.build_intent(IntentKind::NftPurchase, primary, secondary, None))
+}
+
+/// A closed value system whose actor only *sends* (no inbound legs) is a plain
+/// disbursement of one asset — a transfer out, possibly split across recipients or
+/// skimming a protocol fee, or a bare deposit to a contract — not an unresolved
+/// complex flow. Reclassify a lone such `ClosedValueFlow` as a `SimpleTransfer`
+/// rather than letting it fall through to `UnknownComplexFlow`. A two-sided closed
+/// system (the actor also receives an asset — a swap/acquisition shape) keeps
+/// non-empty `input_edges` and is left untouched.
+pub(crate) fn rule_closed_outflow_transfer(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    let values = ctx.value_motifs();
+    let [flow] = values.as_slice() else {
+        return None;
+    };
+    // `input_edges` = value the actor puts *into* the system (sends); `output_edges`
+    // = value it receives back. A pure outflow has the actor only sending, so
+    // `output_edges` is empty while `input_edges` is not.
+    if flow.kind != MotifKind::ClosedValueFlow
+        || !flow.output_edges.is_empty()
+        || flow.input_edges.is_empty()
+    {
+        return None;
+    }
+    Some(ctx.build_intent(
+        IntentKind::SimpleTransfer,
+        vec![flow],
+        ctx.approval_motifs(),
+        None,
+    ))
+}
+
 pub(crate) fn rule_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     // Defer a profit-only operating-contract arbitrage to its dedicated rule
     // (which out-ranks AggregatedSwap but is ordered after the swap rules).
@@ -238,11 +313,17 @@ pub(crate) fn rule_bridge_deposit_with_transfers(ctx: &GrammarCtx<'_>) -> Option
         return None;
     }
     let deposit = deposits[0];
-    if ctx
-        .value_motifs()
-        .iter()
-        .any(|motif| motif.id != deposit.id && !is_ancillary_value_kind(motif.kind))
-    {
+    // A bridge deposit's value legs frequently land in a single-lane
+    // `AmbiguousClosedSystem` → `ClosedValueFlow` (the asset routed through the
+    // bridge/aggregator to the spoke pool). That is the bridge's own mechanics, not
+    // a competing action — the named `BridgeDepositLocal` event explains it. Treat
+    // it as ancillary (it goes to `secondary`); only a genuinely different value
+    // action (e.g. a swap exchange leg) blocks the pure-bridge classification.
+    if ctx.value_motifs().iter().any(|motif| {
+        motif.id != deposit.id
+            && !is_ancillary_value_kind(motif.kind)
+            && motif.kind != MotifKind::ClosedValueFlow
+    }) {
         return None;
     }
     let primary = vec![deposit];
@@ -1004,24 +1085,43 @@ pub(crate) fn rule_loan_refinanced_with_transfers(ctx: &GrammarCtx<'_>) -> Optio
     Some(ctx.build_intent(IntentKind::LoanRefinanced, primary, secondary, None))
 }
 pub(crate) fn rule_nft_sale_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    let sales = ctx.motifs_of_kind(MotifKind::NftSale).into_iter().next()?;
-    let transfers: Vec<_> = ctx
-        .motifs_of_kind(MotifKind::LinearTransfer)
-        .into_iter()
-        .collect();
-    if transfers.is_empty() {
+    let sale = ctx.motifs_of_kind(MotifKind::NftSale).into_iter().next()?;
+    // A marketplace settlement's payment legs are ancillary: the transfer(s) to the
+    // seller and fee recipients, or the single-lane `ClosedValueFlow` shadow of the
+    // payment. Absorb them; a genuinely different value action (a swap exchange leg)
+    // still blocks the pure-NFT classification.
+    let mut primary = vec![sale];
+    primary.extend(ctx.value_motifs().into_iter().filter(|motif| {
+        motif.id != sale.id
+            && (is_ancillary_value_kind(motif.kind) || motif.kind == MotifKind::ClosedValueFlow)
+    }));
+    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    if ctx
+        .value_motifs()
+        .iter()
+        .any(|motif| !primary_ids.contains(&motif.id))
+    {
         return None;
     }
-    let mut primary = vec![sales];
-    primary.extend(transfers);
-    let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
     let secondary: Vec<_> = ctx
         .motifs
         .iter()
         .copied()
         .filter(|m| !primary_ids.contains(&m.id))
         .collect();
-    Some(ctx.build_intent(IntentKind::NftSale, primary, secondary, None))
+    // Buyer vs seller: the `NftSale` motif's actor is the marketplace offerer
+    // (seller). When the transaction's authority (the EOA) is not that seller, the
+    // EOA is acquiring the NFT — classify as a purchase.
+    let authority = ctx
+        .attribution
+        .authority_subject
+        .unwrap_or(ctx.attribution.tx_signer);
+    let kind = if sale.actor == Some(authority) {
+        IntentKind::NftSale
+    } else {
+        IntentKind::NftPurchase
+    };
+    Some(ctx.build_intent(kind, primary, secondary, None))
 }
 pub(crate) fn rule_leveraged_position_open(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let borrow = ctx.motifs_of_kind(MotifKind::Borrow).into_iter().next()?;
