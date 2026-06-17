@@ -258,6 +258,19 @@ pub async fn analyze_transaction<P: ChainProvider>(
                 options.registry.event_semantic(reference) == Some(crate::registry::EventSemantic::Swap)
             })
     });
+    // Whole-transaction net inventory deltas of the authority / signer. L5 uses
+    // this for conduit-routed transactions to tell a signer's genuine arbitrage
+    // (profit-only) apart from a directional swap whose routing artifact L3 can
+    // mis-read as a closed cycle.
+    let authority_address = l3
+        .attribution
+        .authority_subject
+        .unwrap_or(l3.attribution.tx_signer);
+    let authority_deltas = tvfg
+        .by_address
+        .get(&authority_address)
+        .and_then(|node_id| tvfg.nodes.get(node_id))
+        .map(|node| node.delta.clone());
     let intent_composition = compose_intent_composition(
         &l4,
         &l3.attribution,
@@ -265,6 +278,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         options.classifier_version,
         operating_subject_deltas,
         has_registry_swap_event,
+        authority_deltas,
     );
     let intents = vec![intent_composition.projected_intent.clone()];
 
