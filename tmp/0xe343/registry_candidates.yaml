@@ -662,18 +662,6 @@ candidates:
       - "0x7f17d3bcf6635f43a72b9996e434d0a7bccce0b545e40b2f6a6593d474eede11"
       - "0x55a6d10610eeb9753b47f049bbc363b271d1281ef2ff272f65b35195464913cf"
     rank_score: 9
-  - address: "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9"
-    hit_count: 9
-    wallet: "0xe3431e7a6ac7c814286f69592bf8605bf21d9d82"
-    inferred_role: null
-    inferred_protocol: null
-    sample_tx_hashes:
-      - "0xb058b4ef4c07e53d3a43441e6c32582a06ca8e6331d179a13d08e3137e1ceefd"
-      - "0xad9de6db05ba5c48864505de0e8e4e906c79a97581e7c22aed184baa8c7e74bd"
-      - "0x237d03505cebe6346feb36ed93882ea8fea4b61cced5bf2942b9312c4a6adf7d"
-      - "0x786b0a23caf8e09e930d1cdf0b83b4c67a4738c3cddcfc279cf87faba1976633"
-      - "0xebe382d3114d2a3e04c186367d4ee9c88968903e086c45467c2b3aa2ed8befb9"
-    rank_score: 9
   - address: "0x8a32f49ffba88aba6eff96f45d8bd1d4b3f35c7d"
     hit_count: 9
     wallet: "0xe3431e7a6ac7c814286f69592bf8605bf21d9d82"

@@ -18,7 +18,7 @@ Supporting evidence:
 - Classified: 97.6% | Flagged: 23.8%
 - Actor ≠ signer: 4.9% | Exactly 1 tx/block: 95.6%
 - Median blocks between txs: 42.0
-- Unique protocols: 20 | Unique tokens: 44 | Unique actors: 67
+- Unique protocols: 21 | Unique tokens: 44 | Unique actors: 67
 
 ## MEV / automation signals
 
@@ -26,7 +26,7 @@ Supporting evidence:
 - Cyclic arbitrage txs: 0.6%
 - Cross-pool convergence: 0.0%
 - Closed value flow: 9.9%
-- Arbitrage-class intents: 0.4%
+- Arbitrage-class intents: 0.1%
 - Aggregated swap intents: 2.5%
 
 ## Protocol affinity (top)
