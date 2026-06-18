@@ -67,12 +67,15 @@ impl<'a> GrammarCtx<'a> {
         // elected), a detected cycle is the actor's arbitrage only if the signer
         // ends profit-only. When the signer instead nets a directional trade (sold
         // one asset, bought another), the "cycle" is a routing artifact — an
-        // intermediate currency recycled between pools of a singleton AMM, or an
-        // aggregator's protocol-fee skim that L3 mis-reads as a closed cycle — and
-        // must not drive an `Arbitrage` label. Drop such cycle motifs (like a
-        // `mechanism` motif they remain in the full L4 audit trail) so the swap
-        // rules see a clean multi-hop exchange. When `tx.to` is a real operator the
-        // cycle is kept; a genuine signer-arbitrage via a public router is kept too.
+        // intermediate currency recycled between pools of a singleton AMM, an
+        // aggregator's protocol-fee skim, or a multi-venue split route whose
+        // intermediate hops (ETH/USDC/USDT/WETH passed pool→pool) L3 mis-reads as a
+        // closed `StructuralRoundTrip` — and must not drive an `Arbitrage` label.
+        // Drop such cycle / round-trip motifs (like a `mechanism` motif they remain
+        // in the full L4 audit trail) so the swap rules see a clean multi-hop
+        // exchange. When `tx.to` is a real operator (e.g. an MEV-bot executor elected
+        // as operating subject) the round trip is kept; a genuine signer-arbitrage
+        // via a public router (signer nets profit-only) is kept too.
         let suppress_routing_cycles = attribution.tx_to_is_infrastructure
             && !authority_deltas
                 .as_ref()
@@ -84,7 +87,9 @@ impl<'a> GrammarCtx<'a> {
                 !suppress_routing_cycles
                     || !matches!(
                         motif.kind,
-                        MotifKind::CyclicArbitrage | MotifKind::CyclicExchange
+                        MotifKind::CyclicArbitrage
+                            | MotifKind::CyclicExchange
+                            | MotifKind::StructuralRoundTrip
                     )
             })
             .collect();
