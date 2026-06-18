@@ -1,0 +1,2074 @@
+Transaction - 0x237d03505cebe6346feb36ed93882ea8fea4b61cced5bf2942b9312c4a6adf7d
+
+Etherscan Overview
+Transaction Action
+Repay
+0.90037250776812703
+ETH
+($1,593.97)
+To
+
+Aave Protocol V2
+Enable
+USDC
+as Collateral on
+
+Aave Protocol V2
+Disable
+USDC
+as Collateral on
+
+Aave Protocol V2
+Withdraw
+1,711.80086
+USDC
+($1,711.26)
+From
+
+Aave Protocol V2
+Flash Loan
+1,728.211598
+USDC
+($1,727.67)
+From
+
+Aave Protocol V2
+Transaction Hash:
+0x237d03505cebe6346feb36ed93882ea8fea4b61cced5bf2942b9312c4a6adf7d 
+Status:
+Success
+Block:
+17745806
+7590715 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+ENS Name
+michaeldawson.eth
+ 
+Interacted With (To):
+0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9 (Aave: Lending Pool V2) 
+ERC-20 Tokens Transferred: 15
+All Transfers
+Net Transfers
+From
+Aave: aUSDC Token V2
+To
+Aave: Repay With Collateral V2
+For
+1,728.211598
+($1,727.67)
+
+USDC (USDC)
+From
+Aave: Repay With Collateral V2
+To
+Velora v5: Augustus Swapper
+For
+1,727.347924
+($1,726.81)
+
+USDC (USDC)
+From
+0x1ac1A8FE...C10669D36
+To
+Velora v5: Augustus Swapper
+For
+0.90037250776812703
+($1,593.44)
+
+Wrapped Ethe... (WETH)
+From
+Velora v5: Augustus Swapper
+To
+0x1ac1A8FE...C10669D36
+For
+1,705.972354
+($1,705.44)
+
+USDC (USDC)
+From
+Velora v5: Augustus Swapper
+To
+Aave: Repay With Collateral V2
+For
+0.90037250776812703
+($1,593.44)
+
+Wrapped Ethe... (WETH)
+From
+Velora v5: Augustus Swapper
+To
+0xD5B92795...2F85100dB
+For
+4.273116
+($4.27)
+
+USDC (USDC)
+From
+Velora v5: Augustus Swapper
+To
+Aave: Repay With Collateral V2
+For
+17.102454
+($17.10)
+
+USDC (USDC)
+From
+Null: 0x000...000
+To
+Aave: Treasury Collector V2
+For
+0.010916767461256013
+$19.35
+
+Aave interes... (aWETH)
+From
+ENS Name
+michaeldawson.eth
+To
+Null: 0x000...000
+For
+0.90037250776812703
+
+ERC20 ***
+From
+Aave: Repay With Collateral V2
+To
+Aave: aWETH Token V2
+For
+0.90037250776812703
+($1,593.44)
+
+Wrapped Ethe... (WETH)
+From
+ENS Name
+michaeldawson.eth
+To
+Aave: Repay With Collateral V2
+For
+1,711.80086
+($1,709.17)
+
+Aave interes... (aUSDC)
+From
+Null: 0x000...000
+To
+Aave: Treasury Collector V2
+For
+17.457386
+($17.43)
+
+Aave interes... (aUSDC)
+From
+Aave: aUSDC Token V2
+To
+Aave: Repay With Collateral V2
+For
+1,711.80086
+($1,711.27)
+
+USDC (USDC)
+From
+Aave: Repay With Collateral V2
+To
+Null: 0x000...000
+For
+1,711.80086
+($1,709.17)
+
+Aave interes... (aUSDC)
+From
+Aave: Repay With Collateral V2
+To
+Aave: aUSDC Token V2
+For
+1,729.766988
+($1,729.23)
+
+USDC (USDC)
+ Scroll for more
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.021513768891700184 ETH
+$38.09
+Gas Price:
+21.297682604 Gwei (0.000000021297682604 ETH)
+
+Internal Transactions 
+The contract call From 0xe3431e7A...Bf21D9D82 To 0x7d2768dE...A69DDc7A9 produced 188 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+delegatecall	
+Flash Loan
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	1,431,818
+call	
+Transfer Underly...
+Aave: Lending Pool V2
+Aave: aUSDC Token V2
+0 ETH	1,398,663
+delegatecall	
+Transfer Underly...
+Aave: aUSDC Token V2
+0x1C050bCa...6e1a27E7B
+0 ETH	1,371,816
+call	
+Transfer
+Aave: aUSDC Token V2
+Circle: USDC Token
+0 ETH	1,346,477
+delegatecall	
+Transfer
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	1,318,307
+call	
+Execute Operatio...
+Aave: Lending Pool V2
+Aave: Repay With Collateral V2
+0 ETH	1,358,566
+staticcall	
+Get Reserve Data
+Aave: Repay With Collateral V2
+Aave: Lending Pool V2
+0 ETH	1,328,156
+delegatecall	
+Get Reserve Data
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	1,306,843
+staticcall	
+Balance Of
+Aave: Repay With Collateral V2
+Aave: WETH Variable Debt V2
+0 ETH	1,304,145
+delegatecall	
+Balance Of
+Aave: WETH Variable Debt V2
+0xDddE1FA0...feC918D79
+0 ETH	1,278,777
+staticcall	
+Get Reserve Norm...
+Aave: WETH Variable Debt V2
+Aave: Lending Pool V2
+0 ETH	1,255,898
+delegatecall	
+Get Reserve Norm...
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	1,235,714
+staticcall	
+Is Valid Augustu...
+Aave: Repay With Collateral V2
+Velora v6.2: Augustus Registry
+0 ETH	1,286,204
+staticcall	
+Decimals
+Aave: Repay With Collateral V2
+Circle: USDC Token
+0 ETH	1,281,036
+delegatecall	
+Decimals
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	1,260,293
+staticcall	
+Decimals
+Aave: Repay With Collateral V2
+Wrapped Ether
+0 ETH	1,274,849
+staticcall	
+Get Asset Price
+Aave: Repay With Collateral V2
+Aave: Price Oracle V2
+0 ETH	1,269,312
+staticcall	
+Latest Answer
+Aave: Price Oracle V2
+Chainlink: USDC/ETH Price Feed
+0 ETH	1,244,204
+staticcall	
+Latest Answer
+Chainlink: USDC/ETH Price Feed
+0xe5BbBdb2...7447CeF2E
+0 ETH	1,217,531
+staticcall	
+Get Asset Price
+Aave: Repay With Collateral V2
+Aave: Price Oracle V2
+0 ETH	1,248,932
+staticcall	
+Balance Of
+Aave: Repay With Collateral V2
+Circle: USDC Token
+0 ETH	1,244,819
+delegatecall	
+Balance Of
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	1,224,639
+staticcall	
+Balance Of
+Aave: Repay With Collateral V2
+Wrapped Ether
+0 ETH	1,242,978
+staticcall	
+Transfer*
+Aave: Repay With Collateral V2
+Velora v5: Augustus Swapper
+0 ETH	1,237,562
+call	
+Approve
+Aave: Repay With Collateral V2
+Circle: USDC Token
+0 ETH	1,233,935
+delegatecall	
+Approve
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	1,213,922
+staticcall	
+Allowance
+Aave: Repay With Collateral V2
+Circle: USDC Token
+0 ETH	1,222,565
+delegatecall	
+Allowance
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	1,202,730
+call	
+Approve
+Aave: Repay With Collateral V2
+Circle: USDC Token
+0 ETH	1,220,031
+delegatecall	
+Approve
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	1,200,235
+call	
+Transfer*
+Aave: Repay With Collateral V2
+Velora v5: Augustus Swapper
+0 ETH	1,213,201
+delegatecall	
+Buy
+Velora v5: Augustus Swapper
+0xbD7b550d...41E5C406E
+0 ETH	1,188,950
+call	
+Transfer From
+Velora v5: Augustus Swapper
+Velora v5: Token Transfer Proxy
+0 ETH	1,164,053
+call	
+Transfer From
+Velora v5: Token Transfer Proxy
+Circle: USDC Token
+0 ETH	1,141,891
+delegatecall	
+Transfer From
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	1,123,310
+staticcall	
+Transfer*
+Velora v5: Augustus Swapper
+Velora v5: Augustus Swapper
+0 ETH	1,129,702
+staticcall	
+Balance Of
+Velora v5: Augustus Swapper
+Wrapped Ether
+0 ETH	1,125,942
+staticcall	
+Balance Of
+Velora v5: Augustus Swapper
+Circle: USDC Token
+0 ETH	1,122,786
+delegatecall	
+Balance Of
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	1,104,513
+delegatecall	
+Buy
+Velora v5: Augustus Swapper
+0xb2634B3C...C5c9aA662
+0 ETH	1,116,488
+staticcall	
+Allowance
+Velora v5: Augustus Swapper
+Circle: USDC Token
+0 ETH	1,097,160
+delegatecall	
+Allowance
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	1,079,284
+call	
+Exact Output
+Velora v5: Augustus Swapper
+PancakeSwap V3: Swap Router
+0 ETH	1,090,157
+call	
+Swap
+PancakeSwap V3: Swap Router
+0x1ac1A8FE...C10669D36
+0 ETH	1,066,601
+call	
+Accumulate Rewar...
+0x1ac1A8FE...C10669D36
+0x86e9Bd5E...C7718f381
+0 ETH	1,034,466
+staticcall	
+Get Latest Perio...
+0x86e9Bd5E...C7718f381
+PancakeSwap V3: Masterchef
+0 ETH	1,012,988
+call	
+Transfer
+0x1ac1A8FE...C10669D36
+Wrapped Ether
+0 ETH	975,551
+staticcall	
+Balance Of
+0x1ac1A8FE...C10669D36
+Circle: USDC Token
+0 ETH	947,154
+delegatecall	
+Balance Of
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	931,625
+call	
+Pancake V3Swap C...
+0x1ac1A8FE...C10669D36
+PancakeSwap V3: Swap Router
+0 ETH	943,101
+call	
+Transfer From
+PancakeSwap V3: Swap Router
+Circle: USDC Token
+0 ETH	919,704
+delegatecall	
+Transfer From
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	904,595
+staticcall	
+Balance Of
+0x1ac1A8FE...C10669D36
+Circle: USDC Token
+0 ETH	918,154
+delegatecall	
+Balance Of
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	903,078
+staticcall	
+Balance Of
+Velora v5: Augustus Swapper
+Wrapped Ether
+0 ETH	962,188
+staticcall	
+Balance Of
+Velora v5: Augustus Swapper
+Circle: USDC Token
+0 ETH	961,007
+delegatecall	
+Balance Of
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	945,261
+call	
+Transfer
+Velora v5: Augustus Swapper
+Wrapped Ether
+0 ETH	958,291
+call	
+Transfer
+Velora v5: Augustus Swapper
+Circle: USDC Token
+0 ETH	948,088
+delegatecall	
+Transfer
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	932,541
+call	
+Transfer
+Velora v5: Augustus Swapper
+Circle: USDC Token
+0 ETH	935,081
+delegatecall	
+Transfer
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	919,737
+staticcall	
+Balance Of
+Aave: Repay With Collateral V2
+Circle: USDC Token
+0 ETH	962,670
+delegatecall	
+Balance Of
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	946,898
+staticcall	
+Balance Of
+Aave: Repay With Collateral V2
+Wrapped Ether
+0 ETH	960,809
+call	
+Approve
+Aave: Repay With Collateral V2
+Wrapped Ether
+0 ETH	956,788
+staticcall	
+Allowance
+Aave: Repay With Collateral V2
+Wrapped Ether
+0 ETH	951,571
+call	
+Approve
+Aave: Repay With Collateral V2
+Wrapped Ether
+0 ETH	949,753
+call	
+Repay
+Aave: Repay With Collateral V2
+Aave: Lending Pool V2
+0 ETH	927,001
+delegatecall	
+Repay
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	911,941
+staticcall	
+Balance Of
+Aave: Lending Pool V2
+Aave: WETH Stable Debt V2
+0 ETH	893,855
+delegatecall	
+Balance Of
+Aave: WETH Stable Debt V2
+0xA558EA1A...158e49b92
+0 ETH	874,898
+staticcall	
+Balance Of
+Aave: Lending Pool V2
+Aave: WETH Variable Debt V2
+0 ETH	883,434
+delegatecall	
+Balance Of
+Aave: WETH Variable Debt V2
+0xDddE1FA0...feC918D79
+0 ETH	869,070
+staticcall	
+Get Reserve Norm...
+Aave: WETH Variable Debt V2
+Aave: Lending Pool V2
+0 ETH	854,561
+delegatecall	
+Get Reserve Norm...
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	840,648
+delegatecall	
+0xfa0c2149
+Aave: Lending Pool V2
+0xF5543cdD...0FC9CbBd5
+0 ETH	874,449
+staticcall	
+Scaled Total Sup...
+Aave: Lending Pool V2
+Aave: WETH Variable Debt V2
+0 ETH	872,710
+delegatecall	
+Scaled Total Sup...
+Aave: WETH Variable Debt V2
+0xDddE1FA0...feC918D79
+0 ETH	858,516
+staticcall	
+Get Supply Data
+Aave: Lending Pool V2
+Aave: WETH Stable Debt V2
+0 ETH	858,557
+delegatecall	
+Get Supply Data
+Aave: WETH Stable Debt V2
+0xA558EA1A...158e49b92
+0 ETH	844,584
+call	
+Mint To Treasury
+Aave: Lending Pool V2
+Aave: aWETH Token V2
+0 ETH	842,028
+delegatecall	
+Mint To Treasury
+Aave: aWETH Token V2
+0x541dCd3F...b602201f4
+0 ETH	823,878
+call	
+Handle Action
+Aave: aWETH Token V2
+Aave: Default Incentives Controller V2
+0 ETH	797,076
+delegatecall	
+Handle Action
+Aave: Default Incentives Controller V2
+0xD9ED413b...79299CE31
+0 ETH	779,623
+call	
+Burn
+Aave: Lending Pool V2
+Aave: WETH Variable Debt V2
+0 ETH	803,235
+delegatecall	
+Burn
+Aave: WETH Variable Debt V2
+0xDddE1FA0...feC918D79
+0 ETH	790,115
+call	
+Handle Action
+Aave: WETH Variable Debt V2
+Aave: Default Incentives Controller V2
+0 ETH	769,929
+delegatecall	
+Handle Action
+Aave: Default Incentives Controller V2
+0xD9ED413b...79299CE31
+0 ETH	757,329
+staticcall	
+Get Total Supply...
+Aave: Lending Pool V2
+Aave: WETH Stable Debt V2
+0 ETH	781,451
+delegatecall	
+Get Total Supply...
+Aave: WETH Stable Debt V2
+0xA558EA1A...158e49b92
+0 ETH	768,683
+staticcall	
+Scaled Total Sup...
+Aave: Lending Pool V2
+Aave: WETH Variable Debt V2
+0 ETH	777,155
+delegatecall	
+Scaled Total Sup...
+Aave: WETH Variable Debt V2
+0xDddE1FA0...feC918D79
+0 ETH	764,454
+staticcall	
+Balance Of
+Aave: Lending Pool V2
+Wrapped Ether
+0 ETH	775,395
+staticcall	
+Calculate Intere...
+Aave: Lending Pool V2
+0xb8975328...0f2e6C62a
+0 ETH	769,224
+staticcall	
+Get Lending Rate...
+0xb8975328...0f2e6C62a
+Aave: Lending Pool Provider V2
+0 ETH	753,427
+staticcall	
+Get Market Borro...
+0xb8975328...0f2e6C62a
+Aave: Lending Rate Oracle V2
+0 ETH	748,019
+call	
+Transfer From
+Aave: Lending Pool V2
+Wrapped Ether
+0 ETH	740,246
+staticcall	
+Get Reserve Data
+Aave: Repay With Collateral V2
+Aave: Lending Pool V2
+0 ETH	758,378
+delegatecall	
+Get Reserve Data
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	745,968
+call	
+Permit
+Aave: Repay With Collateral V2
+Aave: aUSDC Token V2
+0 ETH	738,618
+delegatecall	
+Permit
+Aave: aUSDC Token V2
+0x1C050bCa...6e1a27E7B
+0 ETH	726,484
+staticcall	
+Transfer*
+Aave: aUSDC Token V2
+Null: 0x000...001
+0 ETH	709,751
+call	
+Transfer From
+Aave: Repay With Collateral V2
+Aave: aUSDC Token V2
+0 ETH	684,747
+delegatecall	
+Transfer From
+Aave: aUSDC Token V2
+0x1C050bCa...6e1a27E7B
+0 ETH	673,478
+staticcall	
+Get Reserve Norm...
+Aave: aUSDC Token V2
+Aave: Lending Pool V2
+0 ETH	662,260
+delegatecall	
+Get Reserve Norm...
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	651,352
+call	
+Handle Action
+Aave: aUSDC Token V2
+Aave: Default Incentives Controller V2
+0 ETH	628,904
+delegatecall	
+Handle Action
+Aave: Default Incentives Controller V2
+0xD9ED413b...79299CE31
+0 ETH	618,508
+call	
+Handle Action
+Aave: aUSDC Token V2
+Aave: Default Incentives Controller V2
+0 ETH	619,412
+delegatecall	
+Handle Action
+Aave: Default Incentives Controller V2
+0xD9ED413b...79299CE31
+0 ETH	609,164
+call	
+Finalize Transfe...
+Aave: aUSDC Token V2
+Aave: Lending Pool V2
+0 ETH	615,162
+delegatecall	
+Finalize Transfe...
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	604,963
+staticcall	
+Get Price Oracle
+Aave: Lending Pool V2
+Aave: Lending Pool Provider V2
+0 ETH	589,745
+staticcall	
+Get Asset Price
+Aave: Lending Pool V2
+Aave: Price Oracle V2
+0 ETH	580,829
+staticcall	
+Latest Answer
+Aave: Price Oracle V2
+0xFD858c8b...0DC392247
+0 ETH	566,479
+staticcall	
+Latest Answer
+0xFD858c8b...0DC392247
+Chainlink: WBTC / BTC Price Feed
+0 ETH	554,777
+staticcall	
+Latest Answer
+Chainlink: WBTC / BTC Price Feed
+0xD7623f1d...4A117C9DE
+0 ETH	538,876
+staticcall	
+Latest Answer
+0xFD858c8b...0DC392247
+Chainlink: BTC/ETH Price Feed
+0 ETH	537,558
+staticcall	
+Latest Answer
+Chainlink: BTC/ETH Price Feed
+0x81076d6F...9A3A732E6
+0 ETH	521,926
+staticcall	
+Balance Of
+Aave: Lending Pool V2
+Aave: aWBTC Token V2
+0 ETH	534,569
+delegatecall	
+Balance Of
+Aave: aWBTC Token V2
+0xC2fcab14...45085a50F
+0 ETH	521,226
+staticcall	
+Get Reserve Norm...
+Aave: aWBTC Token V2
+Aave: Lending Pool V2
+0 ETH	512,415
+delegatecall	
+Get Reserve Norm...
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	503,848
+staticcall	
+Get Asset Price
+Aave: Lending Pool V2
+Aave: Price Oracle V2
+0 ETH	508,928
+staticcall	
+Latest Answer
+Aave: Price Oracle V2
+Chainlink: USDC/ETH Price Feed
+0 ETH	500,131
+staticcall	
+Latest Answer
+Chainlink: USDC/ETH Price Feed
+0xe5BbBdb2...7447CeF2E
+0 ETH	491,482
+staticcall	
+Balance Of
+Aave: Lending Pool V2
+Aave: aUSDC Token V2
+0 ETH	504,897
+delegatecall	
+Balance Of
+Aave: aUSDC Token V2
+0x1C050bCa...6e1a27E7B
+0 ETH	496,447
+staticcall	
+Get Reserve Norm...
+Aave: aUSDC Token V2
+Aave: Lending Pool V2
+0 ETH	488,023
+delegatecall	
+Get Reserve Norm...
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	479,837
+call	
+Withdraw
+Aave: Repay With Collateral V2
+Aave: Lending Pool V2
+0 ETH	519,254
+delegatecall	
+Withdraw
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	510,571
+staticcall	
+Balance Of
+Aave: Lending Pool V2
+Aave: aUSDC Token V2
+0 ETH	501,291
+delegatecall	
+Balance Of
+Aave: aUSDC Token V2
+0x1C050bCa...6e1a27E7B
+0 ETH	492,898
+staticcall	
+Get Reserve Norm...
+Aave: aUSDC Token V2
+Aave: Lending Pool V2
+0 ETH	484,530
+delegatecall	
+Get Reserve Norm...
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	476,399
+staticcall	
+Get Price Oracle
+Aave: Lending Pool V2
+Aave: Lending Pool Provider V2
+0 ETH	496,260
+delegatecall	
+0xd09db04a
+Aave: Lending Pool V2
+0xF5543cdD...0FC9CbBd5
+0 ETH	494,933
+delegatecall	
+0xe6170424
+Aave: Lending Pool V2
+0xEae736E5...9fb4Ab790
+0 ETH	482,963
+staticcall	
+Scaled Total Sup...
+Aave: Lending Pool V2
+Aave: USDC Variable Debt V2
+0 ETH	486,418
+delegatecall	
+Scaled Total Sup...
+Aave: USDC Variable Debt V2
+0x1f57Cc62...0411ac2d2
+0 ETH	473,830
+staticcall	
+Get Supply Data
+Aave: Lending Pool V2
+Aave: USDC Stable Debt V2
+0 ETH	465,380
+delegatecall	
+Get Supply Data
+Aave: USDC Stable Debt V2
+0x3b2a7705...Bc512E703
+0 ETH	453,121
+call	
+Mint To Treasury
+Aave: Lending Pool V2
+Aave: aUSDC Token V2
+0 ETH	446,882
+delegatecall	
+Mint To Treasury
+Aave: aUSDC Token V2
+0x1C050bCa...6e1a27E7B
+0 ETH	439,336
+call	
+Handle Action
+Aave: aUSDC Token V2
+Aave: Default Incentives Controller V2
+0 ETH	422,973
+delegatecall	
+Handle Action
+Aave: Default Incentives Controller V2
+0xD9ED413b...79299CE31
+0 ETH	415,795
+staticcall	
+Get Total Supply...
+Aave: Lending Pool V2
+Aave: USDC Stable Debt V2
+0 ETH	428,725
+delegatecall	
+Get Total Supply...
+Aave: USDC Stable Debt V2
+0x3b2a7705...Bc512E703
+0 ETH	421,469
+staticcall	
+Scaled Total Sup...
+Aave: Lending Pool V2
+Aave: USDC Variable Debt V2
+0 ETH	424,430
+delegatecall	
+Scaled Total Sup...
+Aave: USDC Variable Debt V2
+0x1f57Cc62...0411ac2d2
+0 ETH	417,241
+staticcall	
+Balance Of
+Aave: Lending Pool V2
+Circle: USDC Token
+0 ETH	422,669
+delegatecall	
+Balance Of
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	415,335
+staticcall	
+Calculate Intere...
+Aave: Lending Pool V2
+Aave: USDC Interest Rate Strategy V2
+0 ETH	417,698
+staticcall	
+Get Lending Rate...
+Aave: USDC Interest Rate Strategy V2
+Aave: Lending Pool Provider V2
+0 ETH	409,884
+staticcall	
+Get Market Borro...
+Aave: USDC Interest Rate Strategy V2
+Aave: Lending Rate Oracle V2
+0 ETH	408,906
+call	
+Burn
+Aave: Lending Pool V2
+Aave: aUSDC Token V2
+0 ETH	399,707
+delegatecall	
+Burn
+Aave: aUSDC Token V2
+0x1C050bCa...6e1a27E7B
+0 ETH	392,886
+call	
+Handle Action
+Aave: aUSDC Token V2
+Aave: Default Incentives Controller V2
+0 ETH	384,447
+delegatecall	
+Handle Action
+Aave: Default Incentives Controller V2
+0xD9ED413b...79299CE31
+0 ETH	377,871
+call	
+Transfer
+Aave: aUSDC Token V2
+Circle: USDC Token
+0 ETH	381,672
+delegatecall	
+Transfer
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	374,976
+call	
+Approve
+Aave: Repay With Collateral V2
+Circle: USDC Token
+0 ETH	397,517
+delegatecall	
+Approve
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	390,573
+staticcall	
+Allowance
+Aave: Repay With Collateral V2
+Circle: USDC Token
+0 ETH	388,821
+delegatecall	
+Allowance
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	382,013
+call	
+Approve
+Aave: Repay With Collateral V2
+Circle: USDC Token
+0 ETH	386,285
+delegatecall	
+Approve
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	379,516
+staticcall	
+Scaled Total Sup...
+Aave: Lending Pool V2
+Aave: USDC Variable Debt V2
+0 ETH	381,849
+delegatecall	
+Scaled Total Sup...
+Aave: USDC Variable Debt V2
+0x1f57Cc62...0411ac2d2
+0 ETH	375,325
+staticcall	
+Get Supply Data
+Aave: Lending Pool V2
+Aave: USDC Stable Debt V2
+0 ETH	376,856
+delegatecall	
+Get Supply Data
+Aave: USDC Stable Debt V2
+0x3b2a7705...Bc512E703
+0 ETH	370,410
+staticcall	
+Total Supply
+Aave: Lending Pool V2
+Aave: aUSDC Token V2
+0 ETH	369,060
+delegatecall	
+Total Supply
+Aave: aUSDC Token V2
+0x1C050bCa...6e1a27E7B
+0 ETH	362,736
+staticcall	
+Get Reserve Norm...
+Aave: aUSDC Token V2
+Aave: Lending Pool V2
+0 ETH	356,328
+delegatecall	
+Get Reserve Norm...
+Aave: Lending Pool V2
+0xC6845a5C...fda425baf
+0 ETH	350,200
+staticcall	
+Get Total Supply...
+Aave: Lending Pool V2
+Aave: USDC Stable Debt V2
+0 ETH	363,342
+delegatecall	
+Get Total Supply...
+Aave: USDC Stable Debt V2
+0x3b2a7705...Bc512E703
+0 ETH	357,107
+staticcall	
+Scaled Total Sup...
+Aave: Lending Pool V2
+Aave: USDC Variable Debt V2
+0 ETH	359,045
+delegatecall	
+Scaled Total Sup...
+Aave: USDC Variable Debt V2
+0x1f57Cc62...0411ac2d2
+0 ETH	352,877
+staticcall	
+Balance Of
+Aave: Lending Pool V2
+Circle: USDC Token
+0 ETH	357,285
+delegatecall	
+Balance Of
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	350,973
+staticcall	
+Calculate Intere...
+Aave: Lending Pool V2
+Aave: USDC Interest Rate Strategy V2
+0 ETH	354,773
+staticcall	
+Get Lending Rate...
+Aave: USDC Interest Rate Strategy V2
+Aave: Lending Pool Provider V2
+0 ETH	347,943
+staticcall	
+Get Market Borro...
+Aave: USDC Interest Rate Strategy V2
+Aave: Lending Rate Oracle V2
+0 ETH	346,964
+call	
+Transfer From
+Aave: Lending Pool V2
+Circle: USDC Token
+0 ETH	343,096
+delegatecall	
+Transfer From
+Circle: USDC Token
+0xa2327a93...cBc4cbDCF
+0 ETH	336,996
+
+Logs
+Transaction Receipt Event Logs
+272
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xBcca60bB61934080951369a648Fb03DF4F96263C
+2: to
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+value (uint256) :
+1728211598
+273
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: spender
+0x216B4B4Ba9F3e719726886d34a177484278Bfcae
+Data
+
+
+value (uint256) :
+0
+274
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: spender
+0x216B4B4Ba9F3e719726886d34a177484278Bfcae
+Data
+
+
+value (uint256) :
+1728211598
+275
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: to
+0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57
+Data
+
+
+value (uint256) :
+1727347924
+276
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x1ac1A8FEaAEa1900C4166dEeed0C11cC10669D36
+2: dst
+0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57
+Data
+
+
+wad (uint256) :
+900372507768127030
+277
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57
+2: to
+0x1ac1A8FEaAEa1900C4166dEeed0C11cC10669D36
+Data
+
+
+value (uint256) :
+1705972354
+278
+Address
+0x1ac1a8feaaea1900c4166deeed0c11cc10669d36   
+Name
+Swap (index_topic_1 address sender, index_topic_2 address recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint128 protocolFeesToken0, uint128 protocolFeesToken1)View Source
+
+Topics
+0 0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83
+1: sender
+0x1b81D678ffb9C0263b24A97847620C99d213eB14
+2: recipient
+0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57
+Data
+
+
+amount0 (int256) :
+1705972354
+amount1 (int256) :
+-900372507768127030
+sqrtPriceX96 (uint160) :
+1820489128028108867472413072940355
+liquidity (uint128) :
+337452094149540557
+tick (int24) :
+200855
+protocolFeesToken0 (uint128) :
+290015
+protocolFeesToken1 (uint128) :
+0
+279
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57
+2: dst
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+wad (uint256) :
+900372507768127030
+280
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57
+2: to
+0xD5B927956057075377263aaB7f8AfC12F85100dB
+Data
+
+
+value (uint256) :
+4273116
+281
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57
+2: to
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+value (uint256) :
+17102454
+282
+Address
+0xdef171fe48cf0115b1d80b88dc8eab59176fee57
+(Velora v5: Augustus Swapper)   
+Name
+BoughtV3 (bytes16 uuid, address partner, uint256 feePercent, address initiator, index_topic_1 address beneficiary, index_topic_2 address srcToken, index_topic_3 address destToken, uint256 srcAmount, uint256 receivedAmount, uint256 expectedAmount)View Source
+
+Topics
+0 0x4cc7e95e48af62690313a0733e93308ac9a73326bc3c29f1788b1191c376d5b6
+1: beneficiary
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: srcToken
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+3: destToken
+0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+Data
+
+
+uuid (bytes16) :
+608A3A0E0A2D4565887712F03F300674
+partner (address) :
+0x0000000000000000000000000000000000000000
+feePercent (uint256) :
+452312848583266388373324160190187140051835877600158453279131187530910711808
+initiator (address) :
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+srcAmount (uint256) :
+1705972354
+receivedAmount (uint256) :
+900372507768127030
+expectedAmount (uint256) :
+1710245470
+283
+Address
+0x80aca0c645fedabaa20fd2bf0daf57885a309fe6
+(Aave: Repay With Collateral V2)   
+Name
+Bought (index_topic_1 address fromAsset, index_topic_2 address toAsset, uint256 amountSold, uint256 receivedAmount)View Source
+
+Topics
+0 0xbf77fd13a39d14dc0da779342c14105c38d9a5d0c60f2caa22f5fd1d5525416d
+1: fromAsset
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+2: toAsset
+0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+Data
+
+
+amountSold (uint256) :
+1710245470
+receivedAmount (uint256) :
+900372507768127030
+284
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Approval (index_topic_1 address src, index_topic_2 address guy, uint256 wad)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: src
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: guy
+0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9
+Data
+
+
+wad (uint256) :
+0
+285
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Approval (index_topic_1 address src, index_topic_2 address guy, uint256 wad)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: src
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: guy
+0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9
+Data
+
+
+wad (uint256) :
+900372507768127030
+286
+Address
+0x030ba81f1c18d280636f32af80b9aad02cf0854e
+(Aave: aWETH Token V2)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0x464C71f6c2F760DdA6093dCB91C24c39e5d6e18c
+Data
+
+
+value (uint256) :
+10916767461256013
+287
+Address
+0x030ba81f1c18d280636f32af80b9aad02cf0854e
+(Aave: aWETH Token V2)   
+Name
+Mint (index_topic_1 address from, uint256 value, uint256 index)View Source
+
+Topics
+0 0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4c03821c4f
+1: from
+0x464C71f6c2F760DdA6093dCB91C24c39e5d6e18c
+Data
+
+
+value (uint256) :
+10916767461256013
+index (uint256) :
+1028107730284749295791626114
+288
+Address
+0xf63b34710400cad3e044cffdcab00a0f32e33ecf
+(Aave: WETH Variable Debt V2)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x0000000000000000000000000000000000000000
+Data
+
+
+value (uint256) :
+900372507768127030
+289
+Address
+0xf63b34710400cad3e044cffdcab00a0f32e33ecf
+(Aave: WETH Variable Debt V2)   
+Name
+Burn (index_topic_1 address user, uint256 amount, uint256 index)View Source
+
+Topics
+0 0x49995e5dd6158cf69ad3e9777c46755a1a826a446c6416992167462dad033b2a
+1: user
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+Data
+
+
+amount (uint256) :
+900372507768127030
+index (uint256) :
+1054479906071325300926445706
+290
+Address
+0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9
+(Aave: Lending Pool V2)   
+Name
+ReserveDataUpdated (index_topic_1 address reserve, uint256 liquidityRate, uint256 stableBorrowRate, uint256 variableBorrowRate, uint256 liquidityIndex, uint256 variableBorrowIndex)View Source
+
+Topics
+0 0x804c9b842b2748a22bb64b345453a3de7ca54a6ca45ce00d415894979e22897a
+1: reserve
+0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+Data
+
+
+liquidityRate (uint256) :
+12017506969657916584594746
+stableBorrowRate (uint256) :
+53339624581898535364001353
+variableBorrowRate (uint256) :
+32172643352803608595801285
+liquidityIndex (uint256) :
+1028107730284749295791626114
+variableBorrowIndex (uint256) :
+1054479906071325300926445706
+291
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: dst
+0x030bA81f1c18d280636F32af80b9AAd02Cf0854e
+Data
+
+
+wad (uint256) :
+900372507768127030
+292
+Address
+0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9
+(Aave: Lending Pool V2)   
+Name
+Repay (index_topic_1 address reserve, index_topic_2 address user, index_topic_3 address repayer, uint256 amount)View Source
+
+Topics
+0 0x4cdde6e09bb755c9a5589ebaec640bbfedff1362d4b255ebf8339782b9942faa
+1: reserve
+0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+2: user
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+3: repayer
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+amount (uint256) :
+900372507768127030
+293
+Address
+0xbcca60bb61934080951369a648fb03df4f96263c
+(Aave: aUSDC Token V2)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: spender
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+value (uint256) :
+1862457317
+294
+Address
+0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9
+(Aave: Lending Pool V2)   
+Name
+ReserveUsedAsCollateralEnabled (index_topic_1 address reserve, index_topic_2 address user)View Source
+
+Topics
+0 0x00058a56ea94653cdf4f152d227ace22d4c00ad99e2a43f58cb7d9e3feb295f2
+1: reserve
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+2: user
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+0x
+295
+Address
+0xbcca60bb61934080951369a648fb03df4f96263c
+(Aave: aUSDC Token V2)   
+Name
+BalanceTransfer (index_topic_1 address from, index_topic_2 address to, uint256 value, uint256 index)View Source
+
+Topics
+0 0x4beccb90f994c31aced7a23b5611020728a23d8ec5cddd1a3e9d97b96fda8666
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+value (uint256) :
+1711800860
+index (uint256) :
+1094384458412557792534117897
+296
+Address
+0xbcca60bb61934080951369a648fb03df4f96263c
+(Aave: aUSDC Token V2)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: spender
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+value (uint256) :
+150656457
+297
+Address
+0xbcca60bb61934080951369a648fb03df4f96263c
+(Aave: aUSDC Token V2)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+2: to
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+value (uint256) :
+1711800860
+298
+Address
+0xbcca60bb61934080951369a648fb03df4f96263c
+(Aave: aUSDC Token V2)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0x464C71f6c2F760DdA6093dCB91C24c39e5d6e18c
+Data
+
+
+value (uint256) :
+17457386
+299
+Address
+0xbcca60bb61934080951369a648fb03df4f96263c
+(Aave: aUSDC Token V2)   
+Name
+Mint (index_topic_1 address from, uint256 value, uint256 index)View Source
+
+Topics
+0 0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4c03821c4f
+1: from
+0x464C71f6c2F760DdA6093dCB91C24c39e5d6e18c
+Data
+
+
+value (uint256) :
+17457386
+index (uint256) :
+1094384458412557792534117897
+300
+Address
+0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9
+(Aave: Lending Pool V2)   
+Name
+ReserveDataUpdated (index_topic_1 address reserve, uint256 liquidityRate, uint256 stableBorrowRate, uint256 variableBorrowRate, uint256 liquidityIndex, uint256 variableBorrowIndex)View Source
+
+Topics
+0 0x804c9b842b2748a22bb64b345453a3de7ca54a6ca45ce00d415894979e22897a
+1: reserve
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+Data
+
+
+liquidityRate (uint256) :
+28773462068819066483149035
+stableBorrowRate (uint256) :
+109168672197252538731105515
+variableBorrowRate (uint256) :
+38337344394505077462211031
+liquidityIndex (uint256) :
+1094384458412557792534117897
+variableBorrowIndex (uint256) :
+1139185410771072331720442025
+301
+Address
+0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9
+(Aave: Lending Pool V2)   
+Name
+ReserveUsedAsCollateralDisabled (index_topic_1 address reserve, index_topic_2 address user)View Source
+
+Topics
+0 0x44c58d81365b66dd4b1a7f36c25aa97b8c71c361ee4937adc1a00000227db5dd
+1: reserve
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+2: user
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+0x
+302
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xBcca60bB61934080951369a648Fb03DF4F96263C
+2: to
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+value (uint256) :
+1711800860
+303
+Address
+0xbcca60bb61934080951369a648fb03df4f96263c
+(Aave: aUSDC Token V2)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: to
+0x0000000000000000000000000000000000000000
+Data
+
+
+value (uint256) :
+1711800860
+304
+Address
+0xbcca60bb61934080951369a648fb03df4f96263c
+(Aave: aUSDC Token V2)   
+Name
+Burn (index_topic_1 address from, index_topic_2 address target, uint256 value, uint256 index)View Source
+
+Topics
+0 0x5d624aa9c148153ab3446c1b154f660ee7701e549fe9b62dab7171b1c80e6fa2
+1: from
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: target
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+value (uint256) :
+1711800860
+index (uint256) :
+1094384458412557792534117897
+305
+Address
+0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9
+(Aave: Lending Pool V2)   
+Name
+Withdraw (index_topic_1 address reserve, index_topic_2 address user, index_topic_3 address to, uint256 amount)View Source
+
+Topics
+0 0x3115d1449a7b732c986cba18244e897a450f61e1bb8d589cd2e69e6c8924f9f7
+1: reserve
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+2: user
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+3: to
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+Data
+
+
+amount (uint256) :
+1711800860
+306
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: spender
+0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9
+Data
+
+
+value (uint256) :
+0
+307
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address spender, uint256 value)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: spender
+0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9
+Data
+
+
+value (uint256) :
+1729766988
+308
+Address
+0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9
+(Aave: Lending Pool V2)   
+Name
+ReserveDataUpdated (index_topic_1 address reserve, uint256 liquidityRate, uint256 stableBorrowRate, uint256 variableBorrowRate, uint256 liquidityIndex, uint256 variableBorrowIndex)View Source
+
+Topics
+0 0x804c9b842b2748a22bb64b345453a3de7ca54a6ca45ce00d415894979e22897a
+1: reserve
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+Data
+
+
+liquidityRate (uint256) :
+28773289128792178818192099
+stableBorrowRate (uint256) :
+109168613481375621737760619
+variableBorrowRate (uint256) :
+38337226962751243475521238
+liquidityIndex (uint256) :
+1094384461426849009185338400
+variableBorrowIndex (uint256) :
+1139185410771072331720442025
+309
+Address
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+(Circle: USDC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: to
+0xBcca60bB61934080951369a648Fb03DF4F96263C
+Data
+
+
+value (uint256) :
+1729766988
+310
+Address
+0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9
+(Aave: Lending Pool V2)   
+Name
+FlashLoan (index_topic_1 address target, index_topic_2 address initiator, index_topic_3 address asset, uint256 amount, uint256 premium, uint16 referralCode)View Source
+
+Topics
+0 0x631042c832b07452973831137f2d73e395028b44b250dedc5abb0ee766e168ac
+1: target
+0x80Aca0C645fEdABaa20fd2Bf0Daf57885A309FE6
+2: initiator
+0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+3: asset
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+Data
+
+
+amount (uint256) :
+1728211598
+premium (uint256) :
+1555390
+referralCode (uint16) :
+0
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x237d03505cebe6346feb36ed93882ea8fea4b61cced5bf2942b9312c4a6adf7d
+   Compiling paralens v0.1.0 (/Users/hpms/paralens/paralens)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.42s
+     Running `target/debug/paralens --chain ethereum 0x237d03505cebe6346feb36ed93882ea8fea4b61cced5bf2942b9312c4a6adf7d`
+=== Reconstruction (L0) ===
+tx=0x237d03505cebe6346feb36ed93882ea8fea4b61cced5bf2942b9312c4a6adf7d
+block_number=17745806
+outcome=Success { gas_used: 1010146 }
+gas=GasAccounting { gas_used: 1010146, base_fee: Some(21197682604), priority_fee_per_gas: 100000000, proposer_reward: 101014600000000, burned_base_fee: 21412754291700184 }
+
+=== L1 Evidence ===
+economic_movements=15
+non_economic_movements=0
+execution_frames=189
+attributed_logs=39
+non_value_events=24
+
+=== L2 TVFG ===
+tvfg_edges=13
+tvfg_nodes=9
+
+=== L3 Structure ===
+scopes=16
+primitives=10
+  - LinearFlow scope_id=4
+  - LinearFlow scope_id=6
+  - LinearFlow scope_id=7
+  - LinearFlow scope_id=8
+  - LinearFlow scope_id=10
+  - RoundTripEnvelope scope_id=14
+  - LinearFlow scope_id=14
+  - ExchangeLeg scope_id=15
+  - TransactionRoute scope_id=15
+  - TransactionRoute scope_id=9
+
+=== L4 Meaning ===
+motifs=22
+  motif id=9 kind=ApprovalRevoke status=Candidate scope_id=0
+  motif id=10 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=11 kind=ApprovalRevoke status=Candidate scope_id=0
+  motif id=12 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=13 kind=LiquidityAdd status=Candidate scope_id=0
+  motif id=14 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=15 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=16 kind=LiquidityAdd status=Candidate scope_id=0
+  motif id=17 kind=LendingWithdraw status=Candidate scope_id=0
+  motif id=18 kind=ApprovalRevoke status=Candidate scope_id=0
+  motif id=19 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=20 kind=Permit status=Candidate scope_id=0
+  motif id=21 kind=Permit status=Candidate scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=4
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=6
+  motif id=2 kind=LinearTransfer status=StructurallyClosed scope_id=7
+  motif id=3 kind=LinearTransfer status=StructurallyClosed scope_id=8
+  motif id=4 kind=StructuralMultiHopExchange status=StructurallyClosed scope_id=9
+  motif id=5 kind=LinearTransfer status=StructurallyClosed scope_id=10
+  motif id=6 kind=StructuralRoundTrip status=StructurallyClosed scope_id=14
+  motif id=7 kind=LinearTransfer status=StructurallyClosed scope_id=14
+  motif id=8 kind=StructuralMultiHopExchange status=StructurallyClosed scope_id=15
+edge_coverage_scopes=10
+l4_quality structural_motifs_without_registry=9 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Arbitrage status=Proven confidence=High actor=Some(0xe3431e7a6ac7c814286f69592bf8605bf21d9d82) primary=[4, 8] secondary=[0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+
+=== L6 Economic Outcome ===
+actor=0xe3431e7A6Ac7c814286F69592bf8605Bf21D9D82
+classification_scope=single_transaction
+actor_usd_before_gas=unavailable_missing_prices (0/2 tokens priced)
+tx_gas_usd=$40.73244891
+actor_usd_after_gas=unavailable_missing_prices (0/2 tokens priced)
+valuation=partial_usd_snapshot priced_deltas=0/2
+
+Actor inventory deltas:
+  -900372507768127030 ERC20(0xF63B34...E33eCf)  usd=unpriced [unpriced: no_liquid_pool: no Uniswap pool cleared the liquidity floor]
+  -1711800860 ERC20(0xBcca60...96263C)  usd=unpriced [unpriced: no_liquid_pool: no Uniswap pool cleared the liquidity floor]
+
+Unpriced assets:
+  ERC20(0x030bA8...f0854e)
+  ERC20(0xBcca60...96263C)
+  ERC20(0xF63B34...E33eCf)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+AI SUMMARY 
+
+This is a qualitatively different transaction from everything in the previous dataset. Let me work through it fully.
+
+---
+
+### Transaction: `0x237d03505cebe6346feb36ed93882ea8fea4b61cced5bf2942b9312c4a6adf7d`
+
+**Actual Classification:** Aave V2 Collateral-Swap Debt Repayment — a user closing a WETH variable debt position by consuming their own USDC collateral, atomically executed via an Aave flash loan and a PancakeSwap V3 DEX swap routed through Velora (ParaSwap v5).
+
+---
+
+**What Actually Happened:**
+
+The user michaeldawson.eth (0xe3431e7A) holds an open leveraged position on Aave V2: a WETH variable debt obligation and USDC deposited as collateral. Rather than manually sourcing WETH elsewhere to repay the debt, the user invokes Aave's native "Repay With Collateral" utility contract (0x80Aca0C6), which automates the entire close-out in one atomic transaction using a flash loan as the settlement bridge. The flash loan is not used for profit — it solves a sequencing problem: you cannot withdraw your collateral until your debt is cleared, but you need the collateral value to clear the debt.
+
+**Step 1 — Flash loan issued:** The Aave Lending Pool V2 flash-lends 1,728.211598 USDC to the Repay With Collateral contract (0x80Aca0C6). The FlashLoan event confirms: asset=USDC, amount=1,728,211,598, premium=1,555,390 (a 0.09% flash loan fee = ~$1.56). The total repayment obligation is 1,729.766988 USDC.
+
+**Step 2 — Collateral-sourced USDC sent to Velora for swap:** The Repay With Collateral contract forwards 1,727.347924 USDC to Velora v5: Augustus Swapper and instructs it to execute a Buy (exact-output) swap: acquire exactly 0.90037250776812703 WETH at the best available price.
+
+**Step 3 — USDC → WETH via PancakeSwap V3:** Velora routes the swap through the PancakeSwap V3 USDC/WETH pool (0x1ac1A8FE). The Swap event confirms PancakeSwap V3 execution (presence of protocolFeesToken0=290,015 and protocolFeesToken1=0, which are PancakeSwap-specific fee fields): amount0 = +1,705,972,354 USDC (into pool), amount1 = −900,372,507,768,127,030 WETH (out of pool). The effective execution rate is approximately $1,895/ETH. Velora's BoughtV3 event records: srcToken=USDC, destToken=WETH, srcAmount=1,705,972,354, receivedAmount=900,372,507,768,127,030. The swap also distributes: 4.273116 USDC to a Velora partner fee address (0xD5B92795), and 17.102454 USDC is returned to the Repay With Collateral contract as unused slippage buffer.
+
+**Step 4 — WETH debt repaid:** The Repay With Collateral contract receives 0.90037250776812703 WETH and calls Repay on the Aave Lending Pool. The Repay event confirms: reserve=WETH, user=michaeldawson.eth, repayer=Aave Repay With Collateral. The WETH Variable Debt V2 Burn event confirms the debt token is extinguished: 900,372,507,768,127,030 scaled units burned, index=1,054,479,906,071,325,300,926,445,706. The ReserveDataUpdated event for WETH reflects updated interest rate parameters following the repayment.
+
+**Step 5 — User's aUSDC collateral withdrawn:** Using an EIP-2612 permit signed by the user (the Permit trace confirmed in the execution), the Repay With Collateral contract pulls 1,711.80086 aUSDC from the user's wallet (BalanceTransfer event from michaeldawson.eth to 0x80Aca0C6). The contract then calls Withdraw on the Aave pool. The aUSDC Burn event confirms 1,711,800,860 scaled units are burned, releasing 1,711.80086 underlying USDC from the pool to the Repay With Collateral contract. The aUSDC MintToTreasury event (17.457386 aUSDC to Aave Treasury Collector) reflects accrued protocol interest being collected at the time of withdrawal.
+
+**Step 6 — Flash loan repaid:** The USDC accounting closes exactly:
+- Retained from flash loan before sending to Velora: 0.863674 USDC
+- Returned by Velora (slippage buffer): 17.102454 USDC
+- Withdrawn from user's aUSDC collateral: 1,711.80086 USDC
+- Total available: 1,729.766988 USDC
+- Flash loan repayment required: 1,728.211598 + 1.555390 premium = 1,729.766988 USDC ✓
+
+The transfer of 1,729.766988 USDC from the Repay With Collateral contract back to the aUSDC pool closes the flash loan. The collateral enable/disable events (logs 294 and 301) are transient accounting state changes within the Repay With Collateral contract's own Aave position during flash loan execution — not permanent changes to the user's USDC collateral status.
+
+**Net economic outcome for michaeldawson.eth:**
+- WETH variable debt: fully extinguished (−0.900372 WETH debt obligation)
+- USDC collateral: reduced by 1,711.80086 aUSDC (~$1,711)
+- The cost of the operation: ~$1,711 in USDC collateral consumed to close a ~$1,594 WETH debt, with the ~$117 difference reflecting the USDC→WETH swap cost, the flash loan premium, and the Velora partner fee
+- Gas: ~$38-40 at 21.3 Gwei base fee
+
+---
+
+**Evidence:**
+
+- FlashLoan event (log 310): asset=USDC, amount=1,728,211,598, premium=1,555,390, target=Aave Repay With Collateral V2 — flash loan is to the utility contract, not the user
+- Aave Repay event (log 292): reserve=WETH, user=michaeldawson.eth, repayer=0x80Aca0C6 — confirms the debt being cleared belongs to the user but is executed by the utility contract
+- WETH Variable Debt V2 Burn event (log 289): confirms complete destruction of the user's debt position
+- Velora BoughtV3 event (log 282): exact-output swap confirmation — USDC in, WETH out, with partner fee and slippage data
+- PancakeSwap V3 Swap event (log 278): the pool (0x1ac1A8FE) with protocolFeesToken0=290,015 confirms PancakeSwap V3 (not Uniswap V3 — the dual-fee signature is the distinguishing marker)
+- aUSDC BalanceTransfer (log 295): 1,711,800,860 scaled units moved from michaeldawson.eth to 0x80Aca0C6 via permit — confirms user's collateral is the funding source
+- aUSDC Burn (log 304): collateral withdrawn and destroyed
+- USDC flash loan repayment Transfer (log 309): 1,729,766,988 USDC returned to aUSDC pool — closes the flash loan with premium
+- Gas: 1,010,146 units, consistent with 188 internal transactions and extensive Aave reserve accounting logic (interest rate recalculations, collateral health checks, incentive controller updates)
+- 188 internal transactions driven almost entirely by Aave's internal accounting calls (GetReserveNormalizedIncome, CalculateInterestRates, ScaledTotalSupply, HandleAction for incentives — all standard Aave V2 overhead)
+
+---
+
+**Engine Output:**
+
+Arbitrage, Proven, High confidence. Actor correctly attributed to michaeldawson.eth (0xe3431e7A). Primary motifs: 2 StructuralMultiHopExchange (both StructurallyClosed, scopes 9 and 15). Secondary: 20 candidate and structural motifs including LiquidityAdd (×2), LendingWithdraw, StructuralRoundTrip, LinearTransfer (×5), ApprovalGrant/Revoke (×5), Permit (×2). L4 quality: structural_motifs_without_registry=9. Actor inventory deltas: −0.900 WETH Variable Debt tokens (unpriced), −1,711.80 aUSDC tokens (unpriced). actor_usd_before_gas = unavailable (0/2 priced).
+
+---
+
+**Evaluation of Engine Output:**
+
+Verdict: **Incorrect** on classification, correct on actor attribution, with a revealing set of secondary motifs it then ignores.
+
+What the engine got right: The actor attribution to michaeldawson.eth is correct — unlike the MetaMask transactions where the router was misidentified, the engine correctly identifies the initiating EOA as the economic principal. The secondary motif list contains several genuinely correct building blocks: LendingWithdraw (motif 17) correctly identifies the aUSDC withdrawal, LiquidityAdd candidates (motifs 13 and 16) likely correspond to the flash loan issuance and repayment, StructuralRoundTrip (motif 6) correctly identifies the flash loan as a round-trip USDC cycle. The Permit candidates (motifs 20 and 21) correctly identify the EIP-2612 aUSDC permit. The two StructuralMultiHopExchange in primary correctly detect the USDC→WETH swap path through PancakeSwap V3.
+
+What the engine got wrong:
+
+First, the **classification is wrong**. This is not arbitrage. The flash loan creates no profit — it is a sequencing mechanism to enable an atomic collateral-funded debt close. Arbitrage requires starting and ending with more of the same asset. Here the user starts with debt (+collateral) and ends with no debt (−collateral). The USDC round-trip (flash loan in → flash loan repaid) is entirely explained by the mechanics of collateral withdrawal needing to occur after debt repayment, not by any price discrepancy being exploited.
+
+Second, the **engine promotes the wrong motif to primary**. The two StructuralMultiHopExchange motifs are subordinate implementation details (the DEX swap used to convert collateral to the debt asset). The economically primary action is LendingWithdraw (collateral consumed) combined with a debt repayment, neither of which the engine elevates. The StructuralRoundTrip (the flash loan) is demoted to secondary when it should be the structural anchor of the classification.
+
+Third, the **inability to price Aave debt and collateral tokens** prevents any USD outcome calculation. The engine treats aUSDC and WETH Variable Debt tokens as unknown ERC20s and fails the liquidity floor check for both. This is a protocol registry gap: Aave V2's interest-bearing and debt tokens are not standard liquidity pool assets, so they have no Uniswap pool to derive a price from. A correct implementation would resolve these via their underlying asset (aUSDC redeems 1:1 for USDC; Variable Debt WETH accrues interest on WETH). Without this resolution the engine cannot determine the user's net position change.
+
+Fourth, the engine's L5 composition logic has the same fundamental flaw identified in the MetaMask transactions: **any detected flash loan round-trip or closed cycle is being promoted to Arbitrage regardless of whether the cycle terminates profitably for the actor**. Here the user is net poorer after the transaction (paid ~$117 premium + $40 gas to close the position), which is the opposite of arbitrage.
+
+The correct classification is: **Aave V2 Collateral-Swap Debt Repayment** — a structured position unwind where a user atomically closes an ETH debt obligation using USDC collateral, facilitated by a utility flash loan and a DEX swap, with no profit motive and no circular value extraction.

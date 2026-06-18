@@ -15,10 +15,10 @@ Supporting evidence:
 
 ## Cross-transaction KPIs
 
-- Classified: 93.8% | Flagged: 27.9%
-- Actor ≠ signer: 7.1% | Exactly 1 tx/block: 95.6%
+- Classified: 97.6% | Flagged: 23.8%
+- Actor ≠ signer: 4.9% | Exactly 1 tx/block: 95.6%
 - Median blocks between txs: 42.0
-- Unique protocols: 17 | Unique tokens: 42 | Unique actors: 70
+- Unique protocols: 21 | Unique tokens: 44 | Unique actors: 67
 
 ## MEV / automation signals
 
@@ -26,7 +26,7 @@ Supporting evidence:
 - Cyclic arbitrage txs: 0.6%
 - Cross-pool convergence: 0.0%
 - Closed value flow: 9.9%
-- Arbitrage-class intents: 0.7%
+- Arbitrage-class intents: 0.1%
 - Aggregated swap intents: 2.5%
 
 ## Protocol affinity (top)
@@ -43,32 +43,32 @@ Supporting evidence:
 ## Token settlement / inventory
 
 Top outflow (settlement candidates):
-- ETH (43.1%)
-- USDC (9.9%)
+- ETH (42.8%)
+- USDC (8.6%)
 - DAI (2.5%)
 - ERC20(0xd7c49C...D4Cf3B) (1.3%)
-- ERC20(0x2260FA...c2C599) (0.7%)
+- WETH (0.9%)
 
 Inventory carry between consecutive txs:
-- 3.0% of adjacent pairs share a token leg (676 pairs analyzed)
+- 3.1% of adjacent pairs share a token leg (676 pairs analyzed)
 - ETH (2.7% of carries)
-- USDC (0.3% of carries)
+- USDC (0.4% of carries)
 
 ## Recurring intent sequences (3-tx)
 
-- `SimpleTransfer → SimpleTransfer → SimpleTransfer` × 124 (e.g. 0x86bd12499b81b007293f61e006ce5c2d71ec30a34267352c50cc74875af1ef9d)
+- `SimpleTransfer → SimpleTransfer → SimpleTransfer` × 130 (e.g. 0x16c6a3185a0bd67a9e2ea8f62b118ba59e12338db0a5196c0d94bf2e2e400bde)
 - `NonEconomic → NonEconomic → NonEconomic` × 37 (e.g. 0x6e26ed930a39f30efe5cde4bc75123ae15a085bae9b705eb0d15e46f47116c88)
-- `SimpleTransfer → SimpleTransfer → NonEconomic` × 17 (e.g. 0x93f8013b7cb3fbf42614d802a4d34f2c33640d2045b4529cda5eaddf4fbe1b25)
-- `NonEconomic → SimpleTransfer → SimpleTransfer` × 15 (e.g. 0x9e6c87089f3c6f1698a53d265d0db3179bfcb2638b0286a8e070a8051bf4149a)
-- `SimpleTransfer → NonEconomic → NonEconomic` × 14 (e.g. 0xe8da65aebebf95f92179418eabbfb77fff41e1043ac5822e40939e358691046c)
+- `NonEconomic → SimpleTransfer → SimpleTransfer` × 17 (e.g. 0x9e6c87089f3c6f1698a53d265d0db3179bfcb2638b0286a8e070a8051bf4149a)
+- `SimpleTransfer → SimpleTransfer → NonEconomic` × 16 (e.g. 0x93f8013b7cb3fbf42614d802a4d34f2c33640d2045b4529cda5eaddf4fbe1b25)
+- `ApprovalOnly → SimpleTransfer → SimpleTransfer` × 14 (e.g. 0xa2c0b5f2ec420d7dda0ac1458d79394492dae479624287ed351eb29a5c71ef2f)
 
 ## Activity episodes (cross-tx clusters)
 
 Episodes group txs within ≤12 blocks. Use `wallet_episodes.csv` for the full table.
 
 - Episode 1: blocks 7343031–7343031, 1 txs — Transfer ×1 via ?
-- Episode 2: blocks 9211002–9211002, 1 txs — Unclassified ×1 via ?
-- Episode 3: blocks 9211337–9211337, 1 txs — Unclassified ×1 via ?
+- Episode 2: blocks 9211002–9211002, 1 txs — Transfer ×1 via ?
+- Episode 3: blocks 9211337–9211337, 1 txs — Transfer ×1 via ?
 - Episode 4: blocks 10804469–10804469, 1 txs — Unclassified ×1 via ?
 - Episode 5: blocks 10804489–10804497, 3 txs — Transfer ×3 via ?
 - Episode 6: blocks 10804522–10804526, 2 txs — Wrap ETH ×2 via weth
