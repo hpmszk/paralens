@@ -384,6 +384,15 @@ contracts:
     confidence: "High"
     source_url: "https://docs.goldfinch.finance/"
     source_note: "Goldfinch Senior Pool."
+  - address: "0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9"
+    chain_id: 1
+    protocol: "aave_v2"
+    role: "LendingPool"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.aave.com/developers/v/2.0/the-core-protocol/lendingpool"
+    source_note: "Aave V2 LendingPool."
   - address: "0x283Af0B28c62C092C9727F1Ee09c02CA627EB7F5"
     chain_id: 1
     protocol: "ens"
@@ -933,6 +942,21 @@ events:
     source: "Authoritative"
     confidence: "High"
     source_url: "https://docs.goldfinch.finance/goldfinch/protocol-mechanics/senior-pool"
+  # Aave V2 debt repayment. reserve=topic1, user(borrower)=topic2, repayer=topic3.
+  # User maps to the borrower so the repay's actor is the EOA, not the repay adapter.
+  - topic0: "0x4cdde6e09bb755c9a5589ebaec640bbfedff1362d4b255ebf8339782b9942faa"
+    signature: "Repay(address,address,address,uint256)"
+    protocol: "aave_v2"
+    action: "Repay"
+    semantic: "Repay"
+    schema:
+      fields:
+        Asset: { Topic: 1 }
+        User: { Topic: 2 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://docs.aave.com/developers/v/2.0/the-core-protocol/lendingpool"
   - topic0: "0x6bea0d006d238c046cf0c29afd7ccf9fc3b9c526446983fa313e5c72a6af0cb7"
     signature: "Repay(address indexed reserve, address indexed user, address indexed repayer, uint256 amount)"
     protocol: "aave_v1"
