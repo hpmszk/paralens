@@ -242,6 +242,16 @@ pub(crate) fn default_rule_set() -> RuleSet {
             "operating_contract_aggregated_swap",
             grammar::rule_operating_contract_aggregated_swap,
         ))
+        // Sibling fallback for the bare-EOA case: a swap routed through a registered
+        // router whose output went to an external recipient (so the payer != the
+        // beneficiary, no exchange motif forms). Outranks batch so it is labeled
+        // Swap/AggregatedSwap rather than a batch. Gated (infrastructure tx.to + a
+        // registry Swap event + shattered all-transfer legs), so a genuine multisend
+        // (no swap event / unregistered tx.to) is untouched.
+        .rule(LegacyRule::new(
+            "infrastructure_routed_swap",
+            grammar::rule_infrastructure_routed_swap,
+        ))
         .rule(LegacyRule::new(
             "approval_and_action",
             grammar::rule_approval_and_action,
@@ -288,6 +298,7 @@ pub fn explain_rules(
         classifier_version,
         None,
         false,
+        0,
         None,
         false,
     );
