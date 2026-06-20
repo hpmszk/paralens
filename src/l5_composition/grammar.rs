@@ -38,6 +38,7 @@ pub fn compose_primary_intent(
         classifier_version,
         None,
         false,
+        0,
         None,
         false,
     );
@@ -759,6 +760,74 @@ pub(crate) fn rule_operating_contract_aggregated_swap(ctx: &GrammarCtx<'_>) -> O
         secondary,
         Some(IntentStatus::PartiallyProven),
     ))
+}
+
+/// A routed token swap executed *through a registered infrastructure venue* (a
+/// public router / aggregator) whose legs L3 could not assemble into an exchange
+/// motif because the swap **output was delivered to a different address than the
+/// payer** (a swap with an external `recipient`/`receiver`: a sponsored/gasless
+/// swap, a "buy and send to another wallet", or MEV inventory funding). The payer
+/// and the beneficiary are different nodes, so no node both pays the input and
+/// receives the output, no exchange leg forms, and the recognised pool `Swap`
+/// event has no motif to upgrade — the transaction otherwise degrades to
+/// `BatchTransfer`.
+///
+/// This is the bare-EOA counterpart to [`is_operating_contract_routed_swap`]
+/// (which handles the operating-contract case): here there is **no** operating
+/// subject and the actor's net is a one-sided outflow (the bought asset left to the
+/// third party), so neither the operating-subject gate nor a bilateral-net gate can
+/// fire. Gates:
+/// 1. no operating contract is elected (`tx.to` is the infrastructure router);
+/// 2. `tx.to` is infrastructure — the swap was *routed* through a registered venue,
+///    which a genuine multisend (whose `tx.to` is an unregistered contract) is not;
+/// 3. a registry `Swap` event fired — proof a swap happened, the discriminator from
+///    a genuine batch send / payroll / airdrop (no swap event);
+/// 4. the value motifs are the shattered-swap fallback shape: `>= 2` `LinearTransfer`
+///    and no other value motif (exactly the `rule_batch_transfer` trigger — implies
+///    no exchange/lending/NFT/bridge motif, and that the output never returned to the
+///    actor, since a returning output would have formed an exchange motif).
+fn is_infrastructure_routed_swap(ctx: &GrammarCtx<'_>) -> bool {
+    if ctx.attribution.operating_subject.is_some() {
+        return false;
+    }
+    if !ctx.attribution.tx_to_is_infrastructure {
+        return false;
+    }
+    if ctx.registry_swap_event_count == 0 {
+        return false;
+    }
+    let transfers = ctx.motifs_of_kind(MotifKind::LinearTransfer);
+    transfers.len() >= 2 && ctx.other_value_motifs(MotifKind::LinearTransfer).is_empty()
+}
+
+/// Fallback rule: a swap routed through a registered router/aggregator whose output
+/// went to an external recipient, so L3 could not assemble it into an exchange motif
+/// (see [`is_infrastructure_routed_swap`]). Emits `Swap` for a single-hop route
+/// (one `Swap` event) and `AggregatedSwap` for a multi-hop one (`>= 2`), from the
+/// transfer legs, rather than letting it degrade to `BatchTransfer`. Status is
+/// `PartiallyProven` (Medium): the swap is inferred from the registry swap event(s)
+/// plus the routed-transfer structure, not from a structurally-closed exchange.
+pub(crate) fn rule_infrastructure_routed_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if !is_infrastructure_routed_swap(ctx) {
+        return None;
+    }
+    let primary = ctx.value_motifs();
+    if primary.is_empty() {
+        return None;
+    }
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| !primary_ids.contains(&motif.id))
+        .collect();
+    let kind = if ctx.registry_swap_event_count == 1 {
+        IntentKind::Swap
+    } else {
+        IntentKind::AggregatedSwap
+    };
+    Some(ctx.build_intent(kind, primary, secondary, Some(IntentStatus::PartiallyProven)))
 }
 
 pub(crate) fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
