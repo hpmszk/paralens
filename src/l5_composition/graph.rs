@@ -24,6 +24,7 @@ pub fn compose_intent_composition(
     classifier_version: u32,
     operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
     has_registry_swap_event: bool,
+    registry_swap_event_count: usize,
     authority_deltas: Option<BTreeMap<LaneId, I256>>,
     authority_acquired_nft: bool,
 ) -> IntentComposition {
@@ -34,6 +35,7 @@ pub fn compose_intent_composition(
         classifier_version,
         operating_subject_deltas,
         has_registry_swap_event,
+        registry_swap_event_count,
         authority_deltas,
         authority_acquired_nft,
     );
