@@ -1,0 +1,277 @@
+Transaction - 0x3c9b1b6abe67fe2354b047a639b5c3627e68ffed356bb1ea5ae68952b4a8fd9f
+
+Etherscan Overview
+
+Transaction Action
+Swap
+0.0235727194396256
+ETH
+($40.83)
+for
+26,248.285476812077686315
+RDNT
+($18.94)
+on
+
+Uniswap V2
+Transaction Hash:
+0x3c9b1b6abe67fe2354b047a639b5c3627e68ffed356bb1ea5ae68952b4a8fd9f 
+Status:
+Success
+Block:
+25331376
+28165 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x4D521577f820525964C392352bB220482F1Aa63b 
+To:
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D (Uniswap V2: Router 2) 
+Internal Transactions:
+All Transfers
+Net Transfers
+Transfer
+0.0235727194396256 ETH
+$40.84
+From
+Uniswap V2: Router 2
+To
+Wrapped Ether
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+Uniswap V2: Router 2
+To
+Uniswap V2: RDNT
+For
+0.0235727194396256
+($40.82)
+
+Wrapped Ethe... (WETH)
+From
+Uniswap V2: RDNT
+To
+jaredfromsubway: MEV Bot 2
+For
+26,248.285476812077686315
+($18.94)
+
+Radiant (RDNT)
+Value:
+0.0235727194396256 ETH
+$40.84
+Transaction Fee:
+0.00053161253452048 ETH
+$0.92
+Gas Price:
+5.244796118 Gwei (0.000000005244796118 ETH)
+
+Internal Transaction
+
+The contract call From 0x4D521577...82F1Aa63b To 0x7a250d56...659F2488D produced 10 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Deposit
+Uniswap V2: Router 2
+Wrapped Ether
+0.0235727194396256 ETH	1,350,663
+call	
+Transfer
+Uniswap V2: Router 2
+Wrapped Ether
+0 ETH	1,327,861
+staticcall	
+Balance Of
+Uniswap V2: Router 2
+Radiant Capital: RDNT Token
+0 ETH	1,321,416
+staticcall	
+Get Reserves
+Uniswap V2: Router 2
+Uniswap V2: RDNT
+0 ETH	1,319,238
+staticcall	
+Balance Of
+Uniswap V2: Router 2
+Wrapped Ether
+0 ETH	1,318,221
+call	
+Swap
+Uniswap V2: Router 2
+Uniswap V2: RDNT
+0 ETH	1,316,153
+call	
+Transfer
+Uniswap V2: RDNT
+Radiant Capital: RDNT Token
+0 ETH	1,290,790
+staticcall	
+Balance Of
+Uniswap V2: RDNT
+Radiant Capital: RDNT Token
+0 ETH	1,281,637
+staticcall	
+Balance Of
+Uniswap V2: RDNT
+Wrapped Ether
+0 ETH	1,280,601
+staticcall	
+Balance Of
+Uniswap V2: Router 2
+Radiant Capital: RDNT Token
+0 ETH	1,284,947
+
+Logs
+Transaction Receipt Event Logs
+18
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Deposit (index_topic_1 address dst, uint256 wad)View Source
+
+Topics
+0 0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c
+1: dst
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
+Data
+
+
+wad (uint256) :
+23572719439625600
+19
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
+2: dst
+0xE2b4f23956a0D4553bdE2d0dcD21c604BEb7Db64
+Data
+
+
+wad (uint256) :
+23572719439625600
+20
+Address
+0x137ddb47ee24eaa998a535ab00378d6bfa84f893
+(Radiant Capital: RDNT Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0xE2b4f23956a0D4553bdE2d0dcD21c604BEb7Db64
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+value (uint256) :
+26248285476812077686315
+21
+Address
+0xe2b4f23956a0d4553bde2d0dcd21c604beb7db64
+(Uniswap V2: RDNT)   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+1684945105833473446826316
+reserve1 (uint112) :
+1532226763575664049
+22
+Address
+0xe2b4f23956a0d4553bde2d0dcd21c604beb7db64
+(Uniswap V2: RDNT)   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
+2: to
+0x1f2F10D1C40777AE1Da742455c65828FF36Df387
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+23572719439625600
+amount0Out (uint256) :
+26248285476812077686315
+amount1Out (uint256) :
+0
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x3c9b1b6abe67fe2354b047a639b5c3627e68ffed356bb1ea5ae68952b4a8fd9f
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running `target/debug/paralens --chain ethereum 0x3c9b1b6abe67fe2354b047a639b5c3627e68ffed356bb1ea5ae68952b4a8fd9f`
+=== Reconstruction (L0) ===
+tx=0x3c9b1b6abe67fe2354b047a639b5c3627e68ffed356bb1ea5ae68952b4a8fd9f
+block_number=25331376
+outcome=Success { gas_used: 101360 }
+gas=GasAccounting { gas_used: 101360, base_fee: Some(244796118), priority_fee_per_gas: 5000000000, proposer_reward: 506800000000000, burned_base_fee: 24812534520480 }
+
+=== L1 Evidence ===
+economic_movements=5
+non_economic_movements=0
+execution_frames=11
+attributed_logs=5
+non_value_events=2
+
+=== L2 TVFG ===
+tvfg_edges=3
+tvfg_nodes=6
+
+=== L3 Structure ===
+scopes=4
+primitives=3
+  - LinearFlow scope_id=1
+  - LinearFlow scope_id=2
+  - LinearFlow scope_id=3
+
+=== L4 Meaning ===
+motifs=3
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+  motif id=1 kind=LinearTransfer status=StructurallyClosed scope_id=2
+  motif id=2 kind=LinearTransfer status=StructurallyClosed scope_id=3
+edge_coverage_scopes=3
+l4_quality structural_motifs_without_registry=3 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=BatchTransfer status=Proven confidence=High actor=Some(0x4d521577f820525964c392352bb220482f1aa63b) primary=[0, 1, 2] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0x4D521577f820525964C392352bB220482F1Aa63b
+classification_scope=single_transaction
+actor_usd_before_gas=$-41.85669649
+tx_gas_usd=$0.94395322
+actor_usd_after_gas=$-42.80064971
+valuation=full_usd_snapshot priced_deltas=1/1
+
+Actor inventory deltas:
+  -0.02357271 ETH  usd=$-41.85669649 [High via chainlink:eth-usd:latestRoundData]
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
