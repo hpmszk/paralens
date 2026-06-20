@@ -245,19 +245,28 @@ pub async fn analyze_transaction<P: ChainProvider>(
         .and_then(|address| tvfg.by_address.get(&address))
         .and_then(|node_id| tvfg.nodes.get(node_id))
         .map(|node| node.delta.clone());
-    // Whether any log decodes to a registry `Swap` event. Used as a fallback
+    // How many logs decode to a registry `Swap` event. Used as a fallback
     // "trading happened" signal for a profit-only operating contract when L3
     // could not assemble the swap legs into an exchange motif (e.g. Bancor
-    // native-ETH flash arbs whose cycle stays in a Residual scope).
-    let has_registry_swap_event = evidence.logs.iter().any(|log| {
-        options
-            .registry
-            .resolve_event(chain_id, log, reconstruction.block_number)
-            .iter()
-            .any(|reference| {
-                options.registry.event_semantic(reference) == Some(crate::registry::EventSemantic::Swap)
-            })
-    });
+    // native-ETH flash arbs whose cycle stays in a Residual scope), and to tell a
+    // single-hop routed swap (count == 1) apart from a multi-hop one (count >= 2)
+    // when the legs shattered (e.g. a swap whose output went to an external
+    // recipient). `has_registry_swap_event` is derived from the count.
+    let registry_swap_event_count = evidence
+        .logs
+        .iter()
+        .filter(|log| {
+            options
+                .registry
+                .resolve_event(chain_id, log, reconstruction.block_number)
+                .iter()
+                .any(|reference| {
+                    options.registry.event_semantic(reference)
+                        == Some(crate::registry::EventSemantic::Swap)
+                })
+        })
+        .count();
+    let has_registry_swap_event = registry_swap_event_count > 0;
     // Whole-transaction net inventory deltas of the authority / signer. L5 uses
     // this for conduit-routed transactions to tell a signer's genuine arbitrage
     // (profit-only) apart from a directional swap whose routing artifact L3 can
@@ -291,6 +300,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         options.classifier_version,
         operating_subject_deltas,
         has_registry_swap_event,
+        registry_swap_event_count,
         authority_deltas,
         authority_acquired_nft,
     );
