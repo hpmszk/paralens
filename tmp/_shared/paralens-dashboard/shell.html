@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet Intelligence — TEMPLATE</title>
+<link rel="stylesheet" href="../../_shared/paralens-dashboard/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="pl-app">
+
+<h1 class="sr-only">Wallet Intelligence Dashboard</h1>
+
+<header class="pl-topbar">
+  <div class="pl-logo">paralens</div>
+  <div class="pl-topbar-meta">Wallet Intelligence</div>
+</header>
+
+<section class="pl-header">
+  <div class="pl-header-row">
+    <div>
+      <div class="pl-eyebrow">On-chain intelligence · Ethereum Mainnet</div>
+      <div class="pl-wallet-addr">0x…</div>
+      <div class="pl-window">Window · blocks</div>
+    </div>
+    <div class="pl-badges">
+      <span class="pl-badge pl-badge-purple">Hypothesis</span>
+      <span class="pl-badge pl-badge-neutral">75% confidence</span>
+    </div>
+  </div>
+</section>
+
+<nav class="pl-tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="pl-tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button class="pl-tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+  <button class="pl-tab" role="tab" data-tab="protocols" aria-selected="false">Protocols</button>
+  <button class="pl-tab" role="tab" data-tab="flows" aria-selected="false">Flows</button>
+  <button class="pl-tab" role="tab" data-tab="episodes" aria-selected="false">Episodes</button>
+  <button class="pl-tab" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+</nav>
+
+<main class="pl-main">
+  <section class="pl-tab-panel active" data-tab="overview" role="tabpanel">
+    <div class="pl-grid-6"><!-- KPIs --></div>
+    <div class="pl-tab-body">
+      <div class="pl-card flex-1">
+        <div class="pl-section-label">Primary activity</div>
+        <div class="pl-chart-wrap"><canvas id="hero-chart"></canvas></div>
+      </div>
+    </div>
+  </section>
+  <!-- activity, protocols, flows, episodes, analysis panels -->
+</main>
+
+<script src="../../_shared/paralens-dashboard/dashboard.js"></script>
+</body>
+</html>
