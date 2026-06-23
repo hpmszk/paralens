@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet Intelligence — 0x6077…f7a1</title>
+<link rel="stylesheet" href="../_shared/paralens-dashboard/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="pl-app">
+<h1 class="sr-only">Permissioned automated on-chain market maker 0x6077a212c08b711d856263081efcc994b396f7a1</h1>
+<header class="pl-topbar"><div class="pl-logo">paralens</div><div class="pl-topbar-meta">On-chain market maker · 16.5 days</div></header>
+<section class="pl-header">
+  <div class="pl-header-row">
+    <div><div class="pl-eyebrow">Signer (EOA operator) · Ethereum Mainnet</div><div class="pl-wallet-addr">0x6077a212c08b711d856263081efcc994b396f7a1</div><div class="pl-window">2026-05-25 → 2026-06-11 · blocks 25,174,275–25,292,388 · Paralens v4</div></div>
+    <div class="pl-badges"><span class="pl-badge pl-badge-lime">Market Maker</span></div>
+  </div>
+</section>
+<nav class="pl-tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="pl-tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button class="pl-tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+  <button class="pl-tab" role="tab" data-tab="protocols" aria-selected="false">Protocols</button>
+  <button class="pl-tab" role="tab" data-tab="flows" aria-selected="false">Flows</button>
+  <button class="pl-tab" role="tab" data-tab="episodes" aria-selected="false">Architecture</button>
+  <button class="pl-tab" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+</nav>
+<main class="pl-main">
+
+<section class="pl-tab-panel active" data-tab="overview" role="tabpanel"><div class="pl-tab-body">
+  <div class="class-banner">
+    <div class="class-banner-inner">
+      <div class="class-icon" aria-hidden="true"><i class="ti ti-building-bank"></i></div>
+      <div class="class-body">
+        <div class="class-title">Permissioned Automated On-Chain Market Maker</div>
+        <div class="class-subtitle">Actor contract <span style="font-family:var(--pl-mono);font-size:11px">0x51C72848c68a965f66FA7A88855F9f7784502a7f</span> is a role-gated inventory rebalancer with a whitelist of tokens, AMM pools, and block builders. The EOA (<span style="font-family:var(--pl-mono);font-size:11px">0x6077A212</span>) holds the operator role (stor2) and triggers all swaps. Direct V2 pool calls (no router), Ring Protocol pool integration, and selective builder-tip payments define the execution model.</div>
+        <div class="class-badge-row">
+          <span class="badge badge-success"><i class="ti ti-check" aria-hidden="true"></i> Bytecode-confirmed</span>
+          <span class="badge badge-info">Operator/Executor split</span>
+          <span class="badge badge-info">Ring Protocol AMMs</span>
+          <span class="badge badge-warning">Private order flow</span>
+          <span class="badge badge-neutral">Direct pool calls</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pl-section-label" style="margin-top:14px">Key metrics — 16.5-day window</div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Total TXs</div><div class="kpi-val">1,321</div><div class="kpi-sub">~80 / day avg</div></div>
+    <div class="kpi-card"><div class="kpi-label">Actor ≠ Signer</div><div class="kpi-val good">99.7%</div><div class="kpi-sub">Controller/executor</div></div>
+    <div class="kpi-card"><div class="kpi-label">1 TX / Block</div><div class="kpi-val good">100%</div><div class="kpi-sub">Bot cadence</div></div>
+    <div class="kpi-card"><div class="kpi-label">Reverted</div><div class="kpi-val good">0.0%</div><div class="kpi-sub">Pristine execution</div></div>
+    <div class="kpi-card"><div class="kpi-label">Gas Spent</div><div class="kpi-val">$541</div><div class="kpi-sub">Median 132k gas/tx</div></div>
+    <div class="kpi-card"><div class="kpi-label">Unique Tokens</div><div class="kpi-val info">50</div><div class="kpi-sub">Inventory universe</div></div>
+    <div class="kpi-card"><div class="kpi-label">Protocols</div><div class="kpi-val">4</div><div class="kpi-sub">Uni v2 + v3 + WETH + Lido</div></div>
+    <div class="kpi-card"><div class="kpi-label">Burst Clusters</div><div class="kpi-val warn">89</div><div class="kpi-sub">≥3 TXs in 50 blocks</div></div>
+    <div class="kpi-card"><div class="kpi-label">Median Blocks</div><div class="kpi-val">57</div><div class="kpi-sub">Between TXs</div></div>
+    <div class="kpi-card"><div class="kpi-label">Builder Tips</div><div class="kpi-val warn">162</div><div class="kpi-sub">High-priority-fee TXs</div></div>
+    <div class="kpi-card"><div class="kpi-label">Flash Loans</div><div class="kpi-val good">0%</div><div class="kpi-sub">No lending required</div></div>
+    <div class="kpi-card"><div class="kpi-label">Unique Actors</div><div class="kpi-val">3</div><div class="kpi-sub">incl. 0x51C72848</div></div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="activity" role="tabpanel"><div class="pl-tab-body">
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="chart-title">Daily transaction activity</div>
+      <div class="pl-chart-box short"><canvas id="dailyChart" role="img" aria-label="Bar chart of daily transaction counts from May 25 to June 11"></canvas></div>
+      <div class="chart-subtitle">Peak: 138 TXs on 2026-06-05 · Ramp-up visible from day 1</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Activity by weekday</div>
+      <div class="pl-chart-box short"><canvas id="weekdayChart" role="img" aria-label="Bar chart of transactions by weekday"></canvas></div>
+      <div class="chart-subtitle">Tue–Wed peak (~240) · Weekends lower · No operational downtime</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="protocols" role="tabpanel"><div class="pl-tab-body">
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="chart-title">Protocol affinity</div>
+      <div class="pl-chart-box short"><canvas id="protocolChart" role="img" aria-label="Horizontal bar chart of protocol usage"></canvas></div>
+      <div class="chart-subtitle">V3 + WETH dominate · V2 used for Ring Protocol pools · Lido: 2 admin TXs</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Call depth distribution</div>
+      <div class="pl-chart-box short"><canvas id="depthChart" role="img" aria-label="Bar chart of call depth"></canvas></div>
+      <div class="chart-subtitle">Depth 3 dominant (59%) — token → pool → callback · Deep calls: Ring Protocol wraps</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="flows" role="tabpanel"><div class="pl-tab-body">
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="chart-title">Top settlement tokens (outflow)</div>
+      <div style="margin-top:.25rem">
+        <div class="token-row"><div class="token-sym">ETH</div><div class="token-bar-wrap"><div class="token-bar" style="width:100%;background:var(--pl-purple)"></div></div><div class="token-pct">66.7%</div></div>
+        <div class="token-row"><div class="token-sym">WETH</div><div class="token-bar-wrap"><div class="token-bar" style="width:51%;background:var(--pl-purple)"></div></div><div class="token-pct">34.0%</div></div>
+        <div class="token-row"><div class="token-sym">USDC</div><div class="token-bar-wrap"><div class="token-bar" style="width:11.4%;background:var(--pl-lime)"></div></div><div class="token-pct">7.6%</div></div>
+        <div class="token-row"><div class="token-sym">WBTC</div><div class="token-bar-wrap"><div class="token-bar" style="width:9.4%;background:var(--pl-lime)"></div></div><div class="token-pct">6.3%</div></div>
+        <div class="token-row"><div class="token-sym">DAI</div><div class="token-bar-wrap"><div class="token-bar" style="width:8.1%;background:var(--pl-lime)"></div></div><div class="token-pct">5.4%</div></div>
+        <div class="token-row"><div class="token-sym">XAUt</div><div class="token-bar-wrap"><div class="token-bar" style="width:6.0%;background:var(--pl-warning)"></div></div><div class="token-pct">4.0%</div></div>
+        <div class="token-row"><div class="token-sym">Ring (?)</div><div class="token-bar-wrap"><div class="token-bar" style="width:5.9%;background:var(--pl-warning)"></div></div><div class="token-pct">3.9%</div></div>
+        <div class="token-row"><div class="token-sym">AAVE</div><div class="token-bar-wrap"><div class="token-bar" style="width:5.7%;background:var(--pl-neutral)"></div></div><div class="token-pct">3.8%</div></div>
+        <div class="token-row"><div class="token-sym">LINK</div><div class="token-bar-wrap"><div class="token-bar" style="width:5.6%;background:var(--pl-neutral)"></div></div><div class="token-pct">3.7%</div></div>
+        <div class="token-row"><div class="token-sym">USDT</div><div class="token-bar-wrap"><div class="token-bar" style="width:5.0%;background:var(--pl-neutral)"></div></div><div class="token-pct">3.3%</div></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Recurring 3-TX intent sequences</div>
+      <div style="margin-top:.25rem">
+        <div class="seq-row"><div class="seq-label">Swap → Swap → Swap</div><div class="token-bar-wrap"><div class="token-bar" style="width:100%;background:var(--pl-purple)"></div></div><div class="seq-count">906</div></div>
+        <div class="seq-row"><div class="seq-label">Swap → AggSwap → Swap</div><div class="token-bar-wrap"><div class="token-bar" style="width:13.5%;background:var(--pl-lime)"></div></div><div class="seq-count">122</div></div>
+        <div class="seq-row"><div class="seq-label">AggSwap → Swap → Swap</div><div class="token-bar-wrap"><div class="token-bar" style="width:12.8%;background:var(--pl-lime)"></div></div><div class="seq-count">116</div></div>
+        <div class="seq-row"><div class="seq-label">Swap → Swap → AggSwap</div><div class="token-bar-wrap"><div class="token-bar" style="width:12.6%;background:var(--pl-lime)"></div></div><div class="seq-count">114</div></div>
+        <div class="seq-row"><div class="seq-label">AggSwap → Swap → AggSwap</div><div class="token-bar-wrap"><div class="token-bar" style="width:2.2%;background:var(--pl-neutral)"></div></div><div class="seq-count">20</div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="episodes" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-section-label">Strategy hypotheses — revised after bytecode analysis</div>
+  <div class="hyp-grid">
+    <div class="hyp-card primary">
+      <div class="hyp-name"><i class="ti ti-building-bank" aria-hidden="true"></i> On-chain market maker</div>
+      <div class="hyp-conf">95%</div>
+      <div style="font-size:11px;color:var(--pl-lime)">Role-gated contract, bidirectional pair trades, inventory rebalancing, spread revenue model</div>
+      <div class="conf-bar-wrap"><div class="conf-bar" style="width:95%"></div></div>
+    </div>
+    <div class="hyp-card">
+      <div class="hyp-name"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> Arbitrage bot</div>
+      <div class="hyp-conf">10%</div>
+      <div style="font-size:11px;color:var(--pl-muted)">Refuted by 0% cyclic arb, 0% closed value flow, bidirectional pair trades</div>
+      <div class="conf-bar-wrap"><div class="conf-bar" style="width:10%"></div></div>
+    </div>
+    <div class="hyp-card">
+      <div class="hyp-name"><i class="ti ti-user" aria-hidden="true"></i> Discretionary trader</div>
+      <div class="hyp-conf">3%</div>
+      <div style="font-size:11px;color:var(--pl-muted)">Refuted by 99.7% actor ≠ signer, 100% 1-tx/block, zero manual irregularities</div>
+      <div class="conf-bar-wrap"><div class="conf-bar" style="width:3%"></div></div>
+    </div>
+    <div class="hyp-card">
+      <div class="hyp-name"><i class="ti ti-droplet" aria-hidden="true"></i> Liquidity manager</div>
+      <div class="hyp-conf">2%</div>
+      <div style="font-size:11px;color:var(--pl-muted)">No LP position changes detected; no Uni v3 mint/burn events</div>
+      <div class="conf-bar-wrap"><div class="conf-bar" style="width:2%"></div></div>
+    </div>
+  </div>
+
+  <div class="pl-section-label" style="margin-top:16px">Contract architecture — 0x51C72848</div>
+  <div class="chart-card" style="margin-bottom:12px">
+    <div class="chart-title">Role registry (bytecode-decoded storage slots)</div>
+    <div style="margin-top:.5rem">
+      <div class="contract-row"><div class="contract-role">stor1 — Observer</div><div class="contract-addr">Read-only monitoring role</div><div class="contract-note">Whitelist</div></div>
+      <div class="contract-row"><div class="contract-role">stor2 — Operator</div><div class="contract-addr" style="color:var(--pl-warning)">0x6077A212... (this signer)</div><div class="contract-note badge badge-warning">Active</div></div>
+      <div class="contract-row"><div class="contract-role">stor3 — Admin</div><div class="contract-addr">Contract governance role</div><div class="contract-note">Whitelist</div></div>
+      <div class="contract-row"><div class="contract-role">stor4 — Token holder</div><div class="contract-addr">Authorized inventory tokens (ERC-20 registry)</div><div class="contract-note">50+ tokens</div></div>
+      <div class="contract-row"><div class="contract-role">stor5 — Block builder</div><div class="contract-addr">Pre-approved coinbase addresses for tips</div><div class="contract-note badge badge-warning">Private OFQ</div></div>
+      <div class="contract-row"><div class="contract-role">stor7 — Uni V2 pools</div><div class="contract-addr">Authorized V2-style AMM pool whitelist</div><div class="contract-note">Registered</div></div>
+      <div class="contract-row"><div class="contract-role">stor9 — Token inventory</div><div class="contract-addr">Internal token index array</div><div class="contract-note">Registry</div></div>
+      <div class="contract-row"><div class="contract-role">stor10 — V2 AMM pools</div><div class="contract-addr">Tradeable V2 pool set (Ring Protocol)</div><div class="contract-note">Ring pools</div></div>
+      <div class="contract-row"><div class="contract-role">stor11 — Uni V3 pools</div><div class="contract-addr">Authorized Uniswap V3 pool set</div><div class="contract-note">Registered</div></div>
+      <div class="contract-row"><div class="contract-role">stor12 — Ring pools</div><div class="contract-addr">Ring Protocol-specific pool registry</div><div class="contract-note">Ring-native</div></div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="chart-title">Execution function 0xa1c20303</div>
+      <div style="font-family:var(--pl-mono);font-size:11px;color:var(--pl-muted);line-height:1.8;margin-top:.5rem;background:var(--pl-surface-2);padding:.75rem;border-radius:var(--pl-radius-sm)">
+        <span style="color:var(--pl-muted)">// Simplified pseudocode</span><br>
+        <span style="color:var(--pl-warning)">if</span> <span style="color:#5AA2F0">!stor10[param2]</span>: <span style="color:var(--pl-danger)">revert 'H29'</span><br>
+        <span style="color:var(--pl-warning)">if</span> <span style="color:#5AA2F0">!stor2[caller]</span>: <span style="color:var(--pl-danger)">revert 'H4'</span><br>
+        <span style="color:var(--pl-text)">param3</span>.<span style="color:var(--pl-lime)">transfer</span>(pool, amount_in)<br>
+        <span style="color:var(--pl-text)">pool</span>.<span style="color:var(--pl-lime)">0x022c0d9f</span>(out0, out1, <span style="color:#5AA2F0">this</span>, 0x80, 0)<br>
+        <span style="color:var(--pl-warning)">if</span> param1 &gt; 0:<br>
+        &nbsp;&nbsp;<span style="color:var(--pl-warning)">if</span> <span style="color:#5AA2F0">!stor5[coinbase]</span>: <span style="color:var(--pl-danger)">revert 'H17'</span><br>
+        &nbsp;&nbsp;<span style="color:var(--pl-text)">coinbase</span>.<span style="color:var(--pl-lime)">transfer</span>(param1)
+      </div>
+      <div class="chart-subtitle" style="margin-top:.5rem"><span style="font-family:var(--pl-mono)">0x022c0d9f</span> = Uni V2 <span style="font-family:var(--pl-mono)">swap()</span> selector — direct pool call, no router</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Ring Protocol pool mechanics</div>
+      <div style="margin-top:.5rem;font-size:12px;color:var(--pl-muted);line-height:1.7">
+        <div style="display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--pl-border)"><i class="ti ti-arrow-right" aria-hidden="true" style="color:#5AA2F0;flex-shrink:0"></i><div>Contract sends token X to Ring pool</div></div>
+        <div style="display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--pl-border)"><i class="ti ti-arrow-right" aria-hidden="true" style="color:#5AA2F0;flex-shrink:0"></i><div>Pool internally wraps X → <span style="font-family:var(--pl-mono);font-size:11px">fw(X)</span></div></div>
+        <div style="display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--pl-border)"><i class="ti ti-arrow-right" aria-hidden="true" style="color:#5AA2F0;flex-shrink:0"></i><div>AMM exchange <span style="font-family:var(--pl-mono);font-size:11px">fw(X)</span> → <span style="font-family:var(--pl-mono);font-size:11px">fw(Y)</span></div></div>
+        <div style="display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--pl-border)"><i class="ti ti-arrow-right" aria-hidden="true" style="color:#5AA2F0;flex-shrink:0"></i><div>Pool unwraps <span style="font-family:var(--pl-mono);font-size:11px">fw(Y)</span> → Y and delivers</div></div>
+        <div style="display:flex;align-items:center;gap:.5rem;padding:.3rem 0"><i class="ti ti-check" aria-hidden="true" style="color:var(--pl-lime);flex-shrink:0"></i><div>Contract receives token Y. WETH wrap/unwrap events are pool-internal — not contract overhead.</div></div>
+      </div>
+      <div style="margin-top:.75rem;padding:.5rem .75rem;background:rgba(245,166,35,0.1);border-radius:var(--pl-radius-sm)">
+        <div style="font-size:11px;color:var(--pl-warning);font-weight:500">Engine misclassification root cause</div>
+        <div style="font-size:11px;color:var(--pl-warning);margin-top:.2rem">Transfer-graph sees 4 sequential flows → labels as BatchTransfer / ApprovalAndAction. Correct label requires contract identity resolution + <span style="font-family:var(--pl-mono)">0x022c0d9f</span> selector decoding.</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="analysis" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-section-label">Intelligence &amp; actionable insights</div>
+  <div class="intel-list">
+    <div class="intel-item">
+      <i class="ti ti-building-bank intel-icon green" aria-hidden="true"></i>
+      <div class="intel-text"><strong>Confirmed market maker, not MEV searcher.</strong> Bidirectional XAUt↔WETH trades (buy then sell same pair within hours), near-zero per-TX net USD, zero closed value flow, and zero cyclic arbitrage all refute the engine's MEV hypothesis. The spread revenue model is consistent with ~$541 total gas spend on 1,321 TXs — sustainable only if each TX captures small directional spread.</div>
+    </div>
+    <div class="intel-item">
+      <i class="ti ti-alert-triangle intel-icon amber" aria-hidden="true"></i>
+      <div class="intel-text"><strong>Private order flow via whitelisted block builders (stor5).</strong> 162 TXs carry non-zero priority fees, some extreme (342 Gwei max). The contract's H17 guard hard-rejects any coinbase not in the builder whitelist, so these are pre-negotiated builder relationships — not opportunistic fee spikes. This gives the market maker preferential position guarantees and front-running protection.</div>
+    </div>
+    <div class="intel-item">
+      <i class="ti ti-shield intel-icon blue" aria-hidden="true"></i>
+      <div class="intel-text"><strong>Zero reverts across 1,321 TXs.</strong> The contract pre-checks pool registration (H29) and operator authorization (H4) before any on-chain state change. Combined with the pre-approved pool whitelist, this achieves 100% execution success — a strong signal of battle-tested contract logic and off-chain simulation before submission.</div>
+    </div>
+    <div class="intel-item">
+      <i class="ti ti-plug intel-icon blue" aria-hidden="true"></i>
+      <div class="intel-text"><strong>Ring Protocol is the primary liquidity venue, not Uniswap.</strong> Although uniswap_v2 and uniswap_v3 appear in protocol labels, the stor12 registry and the internal fw-wrapping behavior identify Ring Protocol as the actual AMM. The Uniswap V2 <span style="font-family:var(--pl-mono);font-size:11px">swap()</span> selector is reused by Ring's pool interface — a common fork pattern. The engine has no Ring Protocol registry entry.</div>
+    </div>
+    <div class="intel-item">
+      <i class="ti ti-coin intel-icon amber" aria-hidden="true"></i>
+      <div class="intel-text"><strong>XAUt (gold token) is a non-standard inventory asset.</strong> Most on-chain market makers focus on ETH, stables, and blue-chip DeFi tokens. The inclusion of XAUt (tokenized gold, 0x458048...cbAf78) and possible Ring Protocol native tokens suggests this MM operates in a niche liquidity corridor — potentially providing gold/ETH and Ring-native/ETH liquidity that other market makers ignore.</div>
+    </div>
+    <div class="intel-item">
+      <i class="ti ti-robot intel-icon green" aria-hidden="true"></i>
+      <div class="intel-text"><strong>Automation fingerprint is strong and distinctive.</strong> 100% one-TX-per-block, 99.7% actor ≠ signer, median 57-block cadence, 89 burst clusters averaging 37.4 blocks span, and a constant tx_to of 0x51C72848 across 1,320/1,321 TXs. This pattern is reproducible as a detection heuristic for this specific contract/operator pair.</div>
+    </div>
+    <div class="intel-item">
+      <i class="ti ti-tool intel-icon blue" aria-hidden="true"></i>
+      <div class="intel-text"><strong>4 NonEconomic TXs (24,020–25,880 gas) are administrative writes.</strong> Consistent with role assignments, pool whitelist updates, or parameter changes on 0x51C72848. Function <span style="font-family:var(--pl-mono);font-size:11px">0xa632fd63</span> not recovered by decompiler — likely an admin setter. Monitoring these TXs provides early warning of strategy changes, new pool additions, or builder relationship updates.</div>
+    </div>
+    <div class="intel-item">
+      <i class="ti ti-chart-line intel-icon blue" aria-hidden="true"></i>
+      <div class="intel-text"><strong>Activity ramp-up from day 1 (9 TXs) to peak on Jun-05 (138 TXs) suggests operational scaling.</strong> The contract likely began with a narrow pool set and expanded its inventory registry over the observation window. Tuesday–Wednesday peak and Saturday–Sunday trough may reflect operator monitoring schedules or market volatility patterns.</div>
+    </div>
+  </div>
+
+  <div class="pl-section-label" style="margin-top:16px">Missing data &amp; recommended next steps</div>
+  <div class="pl-grid-3">
+    <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-code" aria-hidden="true"></i> Full contract source / ABI</div><div class="strategy-card-body">Verify all storage slots, recover <span style="font-family:var(--pl-mono)">0xa632fd63</span> admin function, map complete role registry.</div></div>
+    <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-sitemap" aria-hidden="true"></i> Execution traces (eth_trace)</div><div class="strategy-card-body">Confirm internal call graph, measure slippage per swap, verify Ring pool mechanics.</div></div>
+    <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-currency-dollar" aria-hidden="true"></i> Pre-window cost basis</div><div class="strategy-card-body">FIFO PnL is unreliable without pre-window inventory cost. Need full token history to measure true spread revenue.</div></div>
+    <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-building" aria-hidden="true"></i> Ring Protocol pool registry</div><div class="strategy-card-body">Map all stor12 registered pools to identify full trading universe and liquidity corridors served.</div></div>
+    <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-network" aria-hidden="true"></i> Mempool analysis</div><div class="strategy-card-body">Determine submission timing vs block inclusion — private RPC / direct-to-builder vs public mempool.</div></div>
+    <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-users" aria-hidden="true"></i> Counterparty clustering</div><div class="strategy-card-body">Who trades against this MM? Are takers retail aggregators or other bots? Determines whether this is passive or active quoting.</div></div>
+  </div>
+</div></section>
+
+</main>
+<script src="../_shared/paralens-dashboard/dashboard.js"></script>
+<script>
+const C = window.plDashboard.colors;
+const gridColor = C.grid;
+const labelColor = C.muted;
+const commonOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: { enabled: true } },
+  scales: {
+    x: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 } } },
+    y: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 } } }
+  }
+};
+
+const dailyDates = ['5/25','5/26','5/27','5/28','5/29','5/30','5/31','6/01','6/02','6/03','6/04','6/05','6/06','6/07','6/08','6/09','6/10','6/11'];
+const dailyCounts = [9,60,62,62,71,45,45,79,111,93,110,138,95,85,88,69,77,22];
+new Chart(document.getElementById('dailyChart'), {
+  type: 'bar',
+  data: {
+    labels: dailyDates,
+    datasets: [{
+      data: dailyCounts,
+      backgroundColor: dailyCounts.map(v => v >= 110 ? C.purple : v >= 79 ? C.lime : C.neutral),
+      borderRadius: 2,
+      borderSkipped: false
+    }]
+  },
+  options: { ...commonOpts, scales: { x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 9 }, maxRotation: 45 } }, y: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 } } } } }
+});
+
+new Chart(document.getElementById('weekdayChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    datasets: [{
+      data: [130,176,240,232,194,209,140],
+      backgroundColor: [C.neutral,C.neutral,C.purple,C.purple,C.lime,C.lime,C.neutral],
+      borderRadius: 2,
+      borderSkipped: false
+    }]
+  },
+  options: { ...commonOpts, scales: { x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 11 } } }, y: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 } } } } }
+});
+
+new Chart(document.getElementById('protocolChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Uniswap V3','WETH wrap','Uniswap V2','Lido'],
+    datasets: [{
+      data: [74.6, 70.4, 25.0, 0.2],
+      backgroundColor: [C.purple,C.lime,C.warning,C.neutral],
+      borderRadius: 2,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.x.toFixed(1) + '%' } } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 }, callback: v => v + '%' }, max: 100 },
+      y: { grid: { display: false }, ticks: { color: labelColor, font: { size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('depthChart'), {
+  type: 'bar',
+  data: {
+    labels: ['0','2','3','4','5','6'],
+    datasets: [{
+      data: [4,129,783,307,41,57],
+      backgroundColor: [C.neutral,C.neutral,C.purple,C.lime,C.warning,C.warning],
+      borderRadius: 2,
+      borderSkipped: false
+    }]
+  },
+  options: { ...commonOpts, scales: { x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 11 } } }, y: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 } } } } }
+});
+</script>
+</body>
+</html>
