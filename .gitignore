@@ -11,6 +11,7 @@ Purpose.txt
 
 #/target
 labels.csv
+config/eth_labels/
 *.ndjson
 *.venv/
 *.venv-report/
