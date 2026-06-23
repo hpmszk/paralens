@@ -12,13 +12,10 @@ Purpose.txt
 #/target
 labels.csv
 *.ndjson
-*.json
 *.venv/
 *.venv-report/
 .py
-*.html
 .pyc
 *.pyc
-*.html
 *.py
 examples/
