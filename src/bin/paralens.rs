@@ -78,6 +78,14 @@ async fn run() -> Result<()> {
         },
     )
     .await?;
+
+    if matches!(args.mode, OutputMode::ReportJson) {
+        let report =
+            paralens::presentation::tx_report::tx_report(&analysis, args.chain_id.as_u64());
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(());
+    }
+
     let block_number = analysis.reconstruction.block_number;
     let reconstruction = &analysis.reconstruction;
     let evidence = &analysis.evidence;
@@ -424,11 +432,20 @@ fn format_address(address: Address) -> String {
     address.to_string()
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OutputMode {
+    /// Per-layer diagnostic dump (default, unchanged).
+    Diagnostic,
+    /// Canonical single-transaction `TxReport` as pretty JSON.
+    ReportJson,
+}
+
 #[derive(Debug)]
 struct Args {
     tx_hash: B256,
     chain_id: ChainId,
     empty_registry: bool,
+    mode: OutputMode,
 }
 
 impl Args {
@@ -439,11 +456,25 @@ impl Args {
         let mut tx_hash = None;
         let mut chain_id = ChainId::Ethereum;
         let mut empty_registry = false;
+        let mut mode = OutputMode::Diagnostic;
 
         while let Some(arg) = args.next() {
             match arg.as_str() {
                 "--empty-registry" => {
                     empty_registry = true;
+                }
+                "--report" => {
+                    mode = OutputMode::ReportJson;
+                }
+                "--format" => {
+                    let value = args
+                        .next()
+                        .context("--format requires a value (json)")?;
+                    mode = parse_output_mode(&value)?;
+                }
+                _ if arg.starts_with("--format=") => {
+                    let value = arg.split_once('=').map(|(_, v)| v).unwrap_or_default();
+                    mode = parse_output_mode(value)?;
                 }
                 "--chain" => {
                     let value = args
@@ -470,13 +501,23 @@ impl Args {
             }
         }
 
-        let tx_hash =
-            tx_hash.context("usage: paralens [--empty-registry] [--chain <chain>] <tx_hash>")?;
+        let tx_hash = tx_hash.context(
+            "usage: paralens [--empty-registry] [--chain <chain>] [--report | --format json] <tx_hash>",
+        )?;
         Ok(Self {
             tx_hash,
             chain_id,
             empty_registry,
+            mode,
         })
+    }
+}
+
+fn parse_output_mode(value: &str) -> Result<OutputMode> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "json" | "report" => Ok(OutputMode::ReportJson),
+        "diagnostic" | "text" => Ok(OutputMode::Diagnostic),
+        other => bail!("unsupported --format `{other}` (expected `json`)"),
     }
 }
 

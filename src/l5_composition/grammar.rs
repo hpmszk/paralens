@@ -782,10 +782,14 @@ pub(crate) fn rule_operating_contract_aggregated_swap(ctx: &GrammarCtx<'_>) -> O
 ///    which a genuine multisend (whose `tx.to` is an unregistered contract) is not;
 /// 3. a registry `Swap` event fired — proof a swap happened, the discriminator from
 ///    a genuine batch send / payroll / airdrop (no swap event);
-/// 4. the value motifs are the shattered-swap fallback shape: `>= 2` `LinearTransfer`
-///    and no other value motif (exactly the `rule_batch_transfer` trigger — implies
-///    no exchange/lending/NFT/bridge motif, and that the output never returned to the
-///    actor, since a returning output would have formed an exchange motif).
+/// 4. every value motif is pure swap **mechanics** — a transfer leg or the native
+///    wrap/unwrap of the input/output ([`is_swap_mechanics_kind`]) — with at least
+///    one transfer leg (the one that delivered the output to the external
+///    recipient). This implies no exchange/lending/NFT/bridge/LP motif formed, and
+///    that the output never returned to the actor (a returning output would have
+///    formed an exchange motif). It catches both decompositions seen in the wild:
+///    all-`LinearTransfer` legs, and a `LinearTransfer` output leg plus an
+///    `IdentityWrap` of the input ETH (e.g. the SushiSwap router path).
 fn is_infrastructure_routed_swap(ctx: &GrammarCtx<'_>) -> bool {
     if ctx.attribution.operating_subject.is_some() {
         return false;
@@ -796,8 +800,27 @@ fn is_infrastructure_routed_swap(ctx: &GrammarCtx<'_>) -> bool {
     if ctx.registry_swap_event_count == 0 {
         return false;
     }
-    let transfers = ctx.motifs_of_kind(MotifKind::LinearTransfer);
-    transfers.len() >= 2 && ctx.other_value_motifs(MotifKind::LinearTransfer).is_empty()
+    let value_motifs = ctx.value_motifs();
+    let has_transfer_leg = value_motifs
+        .iter()
+        .any(|motif| motif.kind == MotifKind::LinearTransfer);
+    has_transfer_leg
+        && value_motifs
+            .iter()
+            .all(|motif| is_swap_mechanics_kind(motif.kind))
+}
+
+/// Motif kinds that are pure mechanics of a routed swap: the transfer legs and the
+/// native-token wrap/unwrap of the input/output. A swap whose legs shattered (e.g.
+/// the output was delivered to an external recipient, so no exchange motif formed)
+/// decomposes into only these. Deliberately excludes the catch-all `ClosedValueFlow`
+/// and every named protocol motif (exchange/lending/NFT/bridge/LP), so the presence
+/// of any of those makes [`is_infrastructure_routed_swap`] decline.
+fn is_swap_mechanics_kind(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::LinearTransfer | MotifKind::IdentityWrap | MotifKind::IdentityUnwrap
+    )
 }
 
 /// Fallback rule: a swap routed through a registered router/aggregator whose output
