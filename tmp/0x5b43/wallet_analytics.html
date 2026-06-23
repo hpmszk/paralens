@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wallet Analytics — 0x5b43453fce04b92e190f391a83136bfbecedefd1</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+         color: #1c2330; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.35rem; }
+  h2 { font-size: 1.05rem; margin-top: 2rem; border-bottom: 2px solid #eef0f4; padding-bottom: 0.3rem; }
+  .meta { color: #5a6473; font-size: 0.9rem; }
+  .cards { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1rem 0; }
+  .card { background: #f7f8fa; border-radius: 8px; padding: 0.7rem 0.9rem; min-width: 120px; }
+  .card .label { color: #5a6473; font-size: 0.72rem; text-transform: uppercase; }
+  .card .value { font-size: 1.15rem; font-weight: 600; }
+  .bar-row { display: flex; align-items: center; gap: 0.6rem; margin: 0.35rem 0; font-size: 0.85rem; }
+  .bar-label { width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { flex: 1; background: #eef0f4; border-radius: 4px; height: 14px; }
+  .bar-fill { background: #3d6fa8; height: 100%; border-radius: 4px; }
+  .bar-val { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin-top: 0.5rem; }
+  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #eef0f4; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .hypothesis { background: #f7f8fa; border-radius: 8px; padding: 0.7rem 1rem; margin: 0.5rem 0; }
+  .pct { color: #2f6fb0; font-weight: 600; }
+  code { background: #eef0f4; padding: 0 0.25rem; border-radius: 3px; font-size: 0.82rem; }
+</style>
+</head>
+<body>
+<h1>Wallet Cross-Transaction Analytics</h1>
+<p class="meta">Wallet: <code>0x5b43453fce04b92e190f391a83136bfbecedefd1</code> · Ethereum Mainnet · 1000 txs · 2026-05-30 → 2026-05-30</p>
+<p class="meta">Debug artifact — pair with <code>wallet_intel_brief.md</code> + <code>ai_analyst_prompt.md</code> for AI analysis.</p>
+
+<h2>Engine hypothesis</h2>
+<div class="hypothesis"><strong>MEV Searcher / automated arbitrage</strong> <span class="pct">85%</span><ul><li>100.0% txs have actor ≠ signer (controller/executor pattern)</li><li>95.6% of active blocks have exactly one tx (bot cadence)</li><li>structural arb motifs (cyclic/closed flow) present</li><li>82.7% AggregatedSwap intents (searcher routing)</li></ul></div><div class="hypothesis"><strong>Aggregator-routed swapper / routing bot</strong> <span class="pct">60%</span><ul><li>82.7% AggregatedSwap intents</li><li>8 protocols (multi-venue routing)</li><li>median 13 unique contracts/tx (complex routing)</li></ul></div><div class="hypothesis"><strong>Retail / discretionary trader</strong> <span class="pct">20%</span><ul><li>no MEV structural motifs</li></ul></div><div class="hypothesis"><strong>Liquidation searcher</strong> <span class="pct">0%</span><ul></ul></div>
+
+<h2>Automation / MEV signals</h2>
+<div class="cards">
+  <div class="card"><div class="label">Flash loan txs</div><div class="value">0.0%</div></div>
+  <div class="card"><div class="label">Cyclic arb</div><div class="value">0.0%</div></div>
+  <div class="card"><div class="label">Cross-pool</div><div class="value">0.5%</div></div>
+  <div class="card"><div class="label">1 tx / block</div><div class="value">95.6%</div></div>
+  <div class="card"><div class="label">Actor ≠ signer</div><div class="value">100.0%</div></div>
+  <div class="card"><div class="label">Token carry</div><div class="value">28.4%</div></div>
+</div>
+
+<h2>Protocol affinity</h2>
+<div class="bar-row"><span class="bar-label">weth</span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><span class="bar-val">94</span></div><div class="bar-row"><span class="bar-label">uniswap_v3</span><div class="bar-track"><div class="bar-fill" style="width:93.7%"></div></div><span class="bar-val">88</span></div><div class="bar-row"><span class="bar-label">uniswap_v4</span><div class="bar-track"><div class="bar-fill" style="width:56.4%"></div></div><span class="bar-val">53</span></div><div class="bar-row"><span class="bar-label">uniswap_v2</span><div class="bar-track"><div class="bar-fill" style="width:50.6%"></div></div><span class="bar-val">48</span></div><div class="bar-row"><span class="bar-label">curve</span><div class="bar-track"><div class="bar-fill" style="width:10.0%"></div></div><span class="bar-val">9</span></div><div class="bar-row"><span class="bar-label">curve_crypto</span><div class="bar-track"><div class="bar-fill" style="width:10.0%"></div></div><span class="bar-val">9</span></div><div class="bar-row"><span class="bar-label">lido</span><div class="bar-track"><div class="bar-fill" style="width:1.1%"></div></div><span class="bar-val">1</span></div><div class="bar-row"><span class="bar-label">balancer_v1</span><div class="bar-track"><div class="bar-fill" style="width:0.5%"></div></div><span class="bar-val">0</span></div>
+
+<h2>Daily activity</h2>
+<div class="bar-row"><span class="bar-label">2026-05-30</span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><span class="bar-val">1000</span></div>
+
+<h2>Intent sequences (3-tx)</h2>
+<table><thead><tr><th>Sequence</th><th>Count</th><th>Example</th></tr></thead><tbody><tr><td><code>AggregatedSwap → AggregatedSwap → AggregatedSwap</code></td><td class="num">556</td><td>0x80cca5d01e0be7e7a40d392ea24d07ec6c20671438d51c50840689f49a589159</td></tr><tr><td><code>AggregatedSwap → Swap → AggregatedSwap</code></td><td class="num">119</td><td>0x501a1384177499369dad77f03d1258314de2d72e345afbf4f850bccd6b4b7579</td></tr><tr><td><code>Swap → AggregatedSwap → AggregatedSwap</code></td><td class="num">112</td><td>0xdc431dc8c593ce5a9555d44a605978e8b048b7821fee62a913616e3335694f7a</td></tr><tr><td><code>AggregatedSwap → AggregatedSwap → Swap</code></td><td class="num">109</td><td>0x7c5923ba859d4211236ac0e00e3b9f5d129334bc19a5c775f1f7346b219603fb</td></tr><tr><td><code>Swap → AggregatedSwap → Swap</code></td><td class="num">24</td><td>0x49f938bf05e25f53f605471e2d427f1db549f1ad1d59a79cfe7bebdc427f22a3</td></tr><tr><td><code>AggregatedSwap → Swap → Swap</code></td><td class="num">16</td><td>0x34473924b6ea20a79c52dc105fb46f994f3ff4de58d95a38ec402514f8d3a1c7</td></tr><tr><td><code>Swap → Swap → AggregatedSwap</code></td><td class="num">15</td><td>0x2ae0b1ac58a7c7c259b192c066067b6de6d80c2656b1cb95d8a2419bc9cf5e9c</td></tr><tr><td><code>AggregatedSwap → AggregatedSwap → Arbitrage</code></td><td class="num">11</td><td>0x81b6d7f371a4e3aa27a27c892f867c6e5ff689290189025b0d7ddde14607ce1b</td></tr></tbody></table>
+
+<h2>Activity episodes</h2>
+<table><thead><tr><th>ID</th><th>Blocks</th><th>Txs</th><th>Intents</th><th>Summary</th></tr></thead><tbody><tr><td>1</td><td>25207135–25207540</td><td class="num">140</td><td>Swap (via aggregator)|Swap|Arbitrage</td><td>Swap (via aggregator) ×140 via uniswap_v3</td></tr><tr><td>2</td><td>25207557–25207696</td><td class="num">47</td><td>Swap (via aggregator)|Swap</td><td>Swap (via aggregator) ×47 via uniswap_v3</td></tr><tr><td>3</td><td>25207709–25208031</td><td class="num">102</td><td>Swap (via aggregator)|Swap</td><td>Swap (via aggregator) ×102 via weth</td></tr><tr><td>4</td><td>25208047–25208078</td><td class="num">14</td><td>Swap (via aggregator)|Swap</td><td>Swap (via aggregator) ×14 via weth</td></tr><tr><td>5</td><td>25208091–25209065</td><td class="num">353</td><td>Swap (via aggregator)|Swap|Arbitrage</td><td>Swap (via aggregator) ×353 via weth</td></tr><tr><td>6</td><td>25209084–25209120</td><td class="num">11</td><td>Swap (via aggregator)</td><td>Swap (via aggregator) ×11 via weth</td></tr><tr><td>7</td><td>25209133–25209557</td><td class="num">148</td><td>Swap (via aggregator)|Swap|Arbitrage</td><td>Swap (via aggregator) ×148 via weth</td></tr><tr><td>8</td><td>25209570–25210073</td><td class="num">185</td><td>Swap (via aggregator)|Swap|Arbitrage</td><td>Swap (via aggregator) ×185 via weth</td></tr></tbody></table>
+</body>
+</html>
