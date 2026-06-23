@@ -63,13 +63,11 @@ html, body {
 }
 
 .pl-logo {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--pl-text);
 }
-
-.pl-logo span { color: var(--pl-purple); }
 
 .pl-topbar-meta {
   font-size: 11px;
