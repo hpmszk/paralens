@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sporadic V4 Trader — 0x7aea…6546</title>
+<link rel="stylesheet" href="../_shared/paralens-dashboard/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="pl-app">
+<h1 class="sr-only">Wallet 5 intelligence dashboard for address 0x7aea80</h1>
+<header class="pl-topbar"><div class="pl-logo">paralens</div><div class="pl-topbar-meta">Sporadic V4 trader · 241 days</div></header>
+<section class="pl-header">
+  <div class="pl-header-row">
+    <div><div class="pl-eyebrow">On-chain intelligence · Ethereum Mainnet</div><div class="pl-wallet-addr">0x7aea80…6546</div><div class="pl-window">Oct 2025 – Jun 2026 · 77 txs · 7 signers</div></div>
+    <div class="pl-badges"><span class="pl-badge pl-badge-purple">Sporadic V4 Trader</span></div>
+  </div>
+</section>
+<nav class="pl-tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="pl-tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button class="pl-tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+  <button class="pl-tab" role="tab" data-tab="protocols" aria-selected="false">Protocols</button>
+  <button class="pl-tab" role="tab" data-tab="flows" aria-selected="false">Flows</button>
+  <button class="pl-tab" role="tab" data-tab="episodes" aria-selected="false">Episodes</button>
+  <button class="pl-tab" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+</nav>
+<main class="pl-main">
+
+<section class="pl-tab-panel active" data-tab="overview" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-6">
+    <div class="pl-kpi"><div class="pl-kpi-label">Transactions</div><div class="pl-kpi-value">77</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Lifespan</div><div class="pl-kpi-value">241 d</div></div>
+    <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Signers</div><div class="pl-kpi-value purple">7</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Unique tokens</div><div class="pl-kpi-value">4</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Gas spent</div><div class="pl-kpi-value">$63.75</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Net USD flow</div><div class="pl-kpi-value danger">-$13,550</div></div>
+  </div>
+  <div class="pl-verdict">Sporadic multi-signer trader concentrated on Uniswap V4. 92% of all activity compressed into 12 days (Jun 1–12, 2026) centred on mystery token <strong>0xc8Fb80…888888</strong>. Structured 3-tx cycles (fund → swap → authorize) across 7 signing keys suggest a small coordinated operation, not a continuous bot.</div>
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Daily activity timeline</div>
+    <div class="pl-chart-wrap"><canvas id="dailyChart"></canvas></div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="activity" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Daily activity timeline</div>
+    <div class="pl-chart-wrap"><canvas id="dailyChart2"></canvas></div>
+  </div>
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Weekday activity pattern</div>
+    <div class="pl-chart-wrap"><canvas id="weekdayChart"></canvas></div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="protocols" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Intent distribution</div>
+      <div class="pl-chart-wrap"><canvas id="intentChart"></canvas></div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Protocol affinity</div>
+      <div class="pl-chart-wrap"><canvas id="protoChart"></canvas></div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Protocol routing ecosystem</div>
+    <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+      <rect x="280" y="50" width="140" height="36" rx="18" fill="#8A5CF5" />
+      <text x="350" y="73" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">0x7aea..6546</text>
+
+      <rect x="60" y="130" width="110" height="30" rx="6" fill="#5AA2F0" opacity="0.15" stroke="#5AA2F0" stroke-width="1.5"/>
+      <text x="115" y="150" text-anchor="middle" font-size="11" fill="#5AA2F0" font-weight="600">1inch (8)</text>
+      <rect x="200" y="130" width="130" height="30" rx="6" fill="#5AA2F0" opacity="0.15" stroke="#5AA2F0" stroke-width="1.5"/>
+      <text x="265" y="150" text-anchor="middle" font-size="11" fill="#5AA2F0" font-weight="600">Universal Rtr (9)</text>
+      <rect x="360" y="130" width="110" height="30" rx="6" fill="#5AA2F0" opacity="0.15" stroke="#5AA2F0" stroke-width="1.5"/>
+      <text x="415" y="150" text-anchor="middle" font-size="11" fill="#5AA2F0" font-weight="600">Permit2 (11)</text>
+      <rect x="500" y="130" width="110" height="30" rx="6" fill="#8A5CF5" opacity="0.15" stroke="#8A5CF5" stroke-width="1.5"/>
+      <text x="555" y="150" text-anchor="middle" font-size="11" fill="#AF9CF5" font-weight="600">WETH (19)</text>
+
+      <line x1="320" y1="86" x2="115" y2="130" stroke="#5AA2F0" stroke-width="1.2" opacity="0.5"/>
+      <line x1="340" y1="86" x2="265" y2="130" stroke="#5AA2F0" stroke-width="1.2" opacity="0.5"/>
+      <line x1="370" y1="86" x2="415" y2="130" stroke="#5AA2F0" stroke-width="1.2" opacity="0.5"/>
+      <line x1="390" y1="86" x2="555" y2="130" stroke="#8A5CF5" stroke-width="1.2" opacity="0.5"/>
+
+      <rect x="70" y="210" width="130" height="36" rx="6" fill="#1D9E75" opacity="0.15" stroke="#1D9E75" stroke-width="1.5"/>
+      <text x="135" y="228" text-anchor="middle" font-size="12" fill="#1D9E75" font-weight="700">Uniswap V4</text>
+      <text x="135" y="241" text-anchor="middle" font-size="10" fill="#9FE1CB">24 txs (31.2%)</text>
+      <rect x="230" y="210" width="130" height="36" rx="6" fill="#1D9E75" opacity="0.15" stroke="#1D9E75" stroke-width="1.5"/>
+      <text x="295" y="228" text-anchor="middle" font-size="12" fill="#1D9E75" font-weight="700">Uniswap V3</text>
+      <text x="295" y="241" text-anchor="middle" font-size="10" fill="#9FE1CB">16 txs (20.8%)</text>
+      <rect x="390" y="210" width="100" height="36" rx="6" fill="#F5A623" opacity="0.15" stroke="#F5A623" stroke-width="1.5"/>
+      <text x="440" y="228" text-anchor="middle" font-size="12" fill="#F5A623" font-weight="700">Curve</text>
+      <text x="440" y="241" text-anchor="middle" font-size="10" fill="#F5A623">5 txs (6.5%)</text>
+      <rect x="520" y="210" width="100" height="36" rx="6" fill="#6366f1" opacity="0.15" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="570" y="228" text-anchor="middle" font-size="12" fill="#8A8FF5" font-weight="700">Across</text>
+      <text x="570" y="241" text-anchor="middle" font-size="10" fill="#8A8FF5">1 tx (1.3%)</text>
+
+      <line x1="115" y1="160" x2="135" y2="210" stroke="#1D9E75" stroke-width="1" opacity="0.4"/>
+      <line x1="265" y1="160" x2="135" y2="210" stroke="#1D9E75" stroke-width="1.5" opacity="0.5"/>
+      <line x1="265" y1="160" x2="295" y2="210" stroke="#1D9E75" stroke-width="1" opacity="0.4"/>
+      <line x1="115" y1="160" x2="440" y2="210" stroke="#F5A623" stroke-width="1" opacity="0.4"/>
+
+      <rect x="90" y="275" width="80" height="28" rx="14" fill="#8A5CF5" opacity="0.2" stroke="#8A5CF5"/>
+      <text x="130" y="294" text-anchor="middle" font-size="10" fill="#AF9CF5" font-weight="600">USDC</text>
+      <rect x="195" y="275" width="120" height="28" rx="14" fill="#F0746A" opacity="0.2" stroke="#F0746A"/>
+      <text x="255" y="294" text-anchor="middle" font-size="10" fill="#F0746A" font-weight="600">0xc8..888888</text>
+      <rect x="340" y="275" width="70" height="28" rx="14" fill="#5AA2F0" opacity="0.2" stroke="#5AA2F0"/>
+      <text x="375" y="294" text-anchor="middle" font-size="10" fill="#5AA2F0" font-weight="600">ETH</text>
+      <rect x="435" y="275" width="120" height="28" rx="14" fill="#F5A623" opacity="0.2" stroke="#F5A623"/>
+      <text x="495" y="294" text-anchor="middle" font-size="10" fill="#F5A623" font-weight="600">0xaa..C21C7a</text>
+
+      <line x1="135" y1="246" x2="130" y2="275" stroke="#8A5CF5" stroke-width="1" opacity="0.3"/>
+      <line x1="135" y1="246" x2="255" y2="275" stroke="#F0746A" stroke-width="1.5" opacity="0.4"/>
+      <line x1="295" y1="246" x2="375" y2="275" stroke="#5AA2F0" stroke-width="1" opacity="0.3"/>
+      <line x1="440" y1="246" x2="495" y2="275" stroke="#F5A623" stroke-width="1" opacity="0.3"/>
+    </svg>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="flows" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Token flows</div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl"><span style="color:var(--pl-danger)">OUT</span> · ETH</span><span class="pl-stat-val">15 txs (19.5%)</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl"><span style="color:var(--pl-danger)">OUT</span> · 0xc8Fb..888888</span><span class="pl-stat-val">13 txs (16.9%)</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl"><span style="color:var(--pl-danger)">OUT</span> · USDC</span><span class="pl-stat-val">7 txs (9.1%)</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl"><span style="color:var(--pl-danger)">OUT</span> · 0xaaeE..C21C7a</span><span class="pl-stat-val">4 txs (5.2%)</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl"><span style="color:var(--pl-lime)">IN</span> · USDC</span><span class="pl-stat-val">14 txs (18.2%)</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl"><span style="color:var(--pl-lime)">IN</span> · 0xc8Fb..888888</span><span class="pl-stat-val">3 txs (3.9%)</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl"><span style="color:var(--pl-lime)">IN</span> · ETH</span><span class="pl-stat-val">1 tx (1.3%)</span></div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Multi-signer breakdown</div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl" style="font-family:var(--pl-mono)">0x7aea80...6546</span><span class="pl-stat-val purple">Primary</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl" style="font-family:var(--pl-mono)">0xb42f81...ead6</span><span class="pl-stat-val">6 hits</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl" style="font-family:var(--pl-mono)">0xc066ac...8b8c</span><span class="pl-stat-val">4 hits</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl" style="font-family:var(--pl-mono)">0xb01cae...9c2e</span><span class="pl-stat-val">2 hits</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl" style="font-family:var(--pl-mono)">0x21a31e...5549</span><span class="pl-stat-val">1 hit</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl" style="font-family:var(--pl-mono)">0x46850e...591e</span><span class="pl-stat-val">1 hit</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl" style="font-family:var(--pl-mono)">0x4685cf...591e</span><span class="pl-stat-val">1 hit</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="episodes" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-alert">
+    <div class="pl-alert-title">Key pattern</div>
+    <div class="pl-alert-body"><code>SimpleTransfer → AggregatedSwap → ApprovalOnly</code> (×10 occurrences). Wallet operates in structured 3-tx cycles: fund → swap → authorize. 92% of all activity compressed into 12 days (Jun 1–12, 2026) centred on mystery token <strong>0xc8Fb80…888888</strong>.</div>
+  </div>
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Call depth distribution</div>
+    <div class="pl-chart-wrap"><canvas id="depthChart"></canvas></div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="analysis" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-card">
+    <div class="pl-section-label">Behavioral signals</div>
+    <div class="pl-grid-4">
+      <div class="pl-kpi"><div class="pl-kpi-label">Actor ≠ signer</div><div class="pl-kpi-value">49.4%</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Cyclic arbitrage</div><div class="pl-kpi-value">5.2%</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Closed value flow</div><div class="pl-kpi-value">10.4%</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Aggregated swap</div><div class="pl-kpi-value">20.8%</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Revert rate</div><div class="pl-kpi-value lime">0.0%</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Median block gap</div><div class="pl-kpi-value">390</div><div class="pl-kpi-sub">blocks</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Unique tokens</div><div class="pl-kpi-value">4</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Net USD flow</div><div class="pl-kpi-value danger">-$13,550</div></div>
+    </div>
+  </div>
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Strategy inference</div>
+    <div class="pl-prose">
+      <p><strong>Sporadic, event-driven trader — not a continuous bot.</strong> 77 txs over 241 days with a 390-block median gap, but 92% bunched into a 12-day June 2026 window. The half-and-half actor ≠ signer rate (49.4%) and 7 signing keys point to a small coordinated group routing through shared infrastructure.</p>
+      <p><strong>Centred on one token:</strong> mystery ERC20 <code>0xc8Fb80…888888</code> dominates both inflow and outflow during the active window, traded mostly on Uniswap V4. The structured fund → swap → authorize 3-tx cycle (×10) is the automation tell.</p>
+      <p><strong>Caveat:</strong> the −$13,550 net USD flow is window-local and unpriced for the mystery token — treat as directional, not realized PnL.</p>
+    </div>
+  </div>
+</div></section>
+
+</main>
+<script src="../_shared/paralens-dashboard/dashboard.js"></script>
+<script>
+const C = window.plDashboard.colors;
+const gridColor = C.grid;
+const textC = C.muted;
+const teal = '#1D9E75';
+
+const dailyOpts = {
+  type: 'bar',
+  data: {
+    labels: ['Oct 14 2025', 'May 19', 'May 20', 'Jun 1', 'Jun 2', 'Jun 3', 'Jun 5', 'Jun 6', 'Jun 7', 'Jun 9', 'Jun 12'],
+    datasets: [{
+      data: [1, 3, 2, 2, 14, 22, 6, 2, 18, 5, 2],
+      backgroundColor: [
+        C.neutral,
+        'rgba(138,92,245,0.55)', 'rgba(138,92,245,0.55)',
+        C.purple, C.purple, C.purple, C.purple, C.purple, C.purple, C.purple, C.purple
+      ],
+      borderRadius: 4,
+      maxBarThickness: 36
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } } },
+      y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textC } }
+    }
+  }
+};
+new Chart(document.getElementById('dailyChart'), dailyOpts);
+new Chart(document.getElementById('dailyChart2'), dailyOpts);
+
+new Chart(document.getElementById('intentChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Approval', 'Transfer', 'Agg. Swap', 'Arbitrage', 'Cyclic Swap', 'Swap', 'Unclassified'],
+    datasets: [{
+      data: [30, 17, 16, 5, 5, 2, 2],
+      backgroundColor: ['#8A5CF5', '#5AA2F0', C.lime, C.danger, C.warning, '#6B4CC9', C.neutral],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { color: textC, font: { size: 10 }, boxWidth: 10, padding: 6 } } },
+    cutout: '55%'
+  }
+});
+
+new Chart(document.getElementById('protoChart'), {
+  type: 'bar',
+  data: {
+    labels: ['V4', 'WETH', 'V3', 'Permit2', 'Uni Rtr', '1inch', 'Curve', 'Across', 'V2'],
+    datasets: [{
+      data: [24, 19, 16, 11, 9, 8, 5, 1, 1],
+      backgroundColor: [teal, C.purple, teal, C.purple, C.purple, C.warning, C.purple, '#5AA2F0', teal],
+      borderRadius: 4,
+      maxBarThickness: 28
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textC } },
+      y: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('weekdayChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    datasets: [{ data: [2, 23, 24, 0, 8, 2, 18], backgroundColor: C.purple, borderRadius: 4, maxBarThickness: 40 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textC } },
+      y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textC } }
+    }
+  }
+});
+
+new Chart(document.getElementById('depthChart'), {
+  type: 'bar',
+  data: {
+    labels: ['0', '1', '5', '7', '8', '9', '10', '11', '12', '13'],
+    datasets: [{
+      data: [38, 9, 2, 2, 6, 11, 3, 3, 1, 2],
+      backgroundColor: [C.neutral, C.neutral, C.purple, C.purple, C.purple, C.purple, C.danger, C.danger, C.danger, C.danger],
+      borderRadius: 4,
+      maxBarThickness: 36
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textC }, title: { display: true, text: 'Call Depth', color: textC, font: { size: 11 } } },
+      y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textC } }
+    }
+  }
+});
+</script>
+</body>
+</html>
