@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Institutional DeFi Ops — 0x7bfee9…c060</title>
+<link rel="stylesheet" href="../_shared/paralens-dashboard/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="pl-app">
+<h1 class="sr-only">Behavioral intelligence dashboard for institutional DeFi wallet 0x7bfee9</h1>
+<header class="pl-topbar"><div class="pl-logo">paralens</div><div class="pl-topbar-meta">Institutional treasury · 329 days</div></header>
+<section class="pl-header">
+  <div class="pl-header-row">
+    <div><div class="pl-eyebrow">On-chain intelligence · Ethereum Mainnet</div><div class="pl-wallet-addr">0x7bfee9…c060</div><div class="pl-window">Jul 2025 – Jun 2026 · 1,000 txs · 22 protocols · 15 signers</div></div>
+    <div class="pl-badges"><span class="pl-badge pl-badge-lime">Institutional DeFi Ops</span></div>
+  </div>
+</section>
+<nav class="pl-tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="pl-tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button class="pl-tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+  <button class="pl-tab" role="tab" data-tab="protocols" aria-selected="false">Protocols</button>
+  <button class="pl-tab" role="tab" data-tab="flows" aria-selected="false">Flows</button>
+  <button class="pl-tab" role="tab" data-tab="episodes" aria-selected="false">Episodes</button>
+  <button class="pl-tab" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+</nav>
+<main class="pl-main">
+
+<section class="pl-tab-panel active" data-tab="overview" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-6">
+    <div class="pl-kpi"><div class="pl-kpi-label">Total txs</div><div class="pl-kpi-value">1,000</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Window</div><div class="pl-kpi-value">329 d</div></div>
+    <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Protocols</div><div class="pl-kpi-value purple">22</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Signers</div><div class="pl-kpi-value">15</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Tokens touched</div><div class="pl-kpi-value">176</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Gas spent</div><div class="pl-kpi-value">$1,303</div></div>
+  </div>
+  <div class="pl-verdict">Institutional treasury running a full DeFi yield operation: <strong>15 signers, 98 actors</strong>, multi-million-dollar positions across Aave V3, Lido and Maker, smart-routed swaps over 39 routers, and CCTP/Across cross-chain bridging. Active approval hygiene (89 of 370 grants revoked). Arbitrage is opportunistic, not the core role.</div>
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Monthly activity</div>
+    <div class="pl-chart-wrap"><canvas id="monthlyChart" role="img" aria-label="Bar chart of monthly transaction counts from July 2025 to June 2026"></canvas></div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="activity" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-4">
+    <div class="pl-kpi"><div class="pl-kpi-label">Revert rate</div><div class="pl-kpi-value">6.0%</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Unique routers</div><div class="pl-kpi-value">39</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Tokens touched</div><div class="pl-kpi-value">176</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Actors</div><div class="pl-kpi-value">98</div></div>
+  </div>
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Call depth distribution</div>
+    <div class="pl-chart-wrap"><canvas id="depthChart" role="img" aria-label="Bar chart of transaction call depth from 0 to 17"></canvas></div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="protocols" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-card">
+    <div class="pl-section-label">Protocol affinity</div>
+    <div class="pl-legend">
+      <span><span class="pl-legend-dot" style="background:#8A5CF5"></span>Lending</span>
+      <span><span class="pl-legend-dot" style="background:#1D9E75"></span>DEX</span>
+      <span><span class="pl-legend-dot" style="background:#D85A30"></span>Staking</span>
+      <span><span class="pl-legend-dot" style="background:#5AA2F0"></span>Bridge</span>
+      <span><span class="pl-legend-dot" style="background:#6B7280"></span>Infra</span>
+    </div>
+    <div class="pl-chart-wrap" style="min-height:460px"><canvas id="protoChart" role="img" aria-label="Horizontal bar chart of protocol interaction frequency"></canvas></div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Intent distribution</div>
+    <div class="pl-chart-wrap" style="min-height:360px"><canvas id="intentChart" role="img" aria-label="Horizontal bar chart of transaction intent categories"></canvas></div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="flows" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Top inflows</div>
+      <div class="pl-chart-wrap"><canvas id="inflowChart" role="img" aria-label="Bar chart of top token inflows"></canvas></div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Top outflows</div>
+      <div class="pl-chart-wrap"><canvas id="outflowChart" role="img" aria-label="Bar chart of top token outflows"></canvas></div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Lending lifecycle (Aave V3)</div>
+    <div class="pl-grid-4">
+      <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Deposits</div><div class="pl-kpi-value purple">11</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Borrows</div><div class="pl-kpi-value" style="color:#5AA2F0">22</div></div>
+      <div class="pl-kpi highlight-warning"><div class="pl-kpi-label">Repays</div><div class="pl-kpi-value warning">28</div></div>
+      <div class="pl-kpi highlight-lime"><div class="pl-kpi-label">Withdrawals</div><div class="pl-kpi-value lime">41</div></div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Approval hygiene</div>
+    <div class="pl-grid-3">
+      <div class="pl-kpi"><div class="pl-kpi-label">Approvals granted</div><div class="pl-kpi-value lime">370</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Approvals revoked</div><div class="pl-kpi-value danger">89</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Outstanding</div><div class="pl-kpi-value warning">281</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="episodes" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-card">
+    <div class="pl-section-label">Strategy fingerprint</div>
+    <div class="pl-grid-2">
+      <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-building-bank" style="margin-right:4px"></i>Institutional treasury</div><div class="strategy-card-body">15 signers, 98 actors, multi-million dollar positions across DeFi.</div></div>
+      <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-percentage" style="margin-right:4px"></i>Yield manager</div><div class="strategy-card-body">Aave V3 + Lido + Maker: full lending lifecycle with active rebalancing.</div></div>
+      <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-arrows-exchange" style="margin-right:4px"></i>Smart router</div><div class="strategy-card-body">39 routers, 1inch + Curve + Uni V3/V4 for optimal execution.</div></div>
+      <div class="strategy-card"><div class="strategy-card-title"><i class="ti ti-world" style="margin-right:4px"></i>Cross-chain</div><div class="strategy-card-body">CCTP V2 + Across bridge: USDC and asset bridging to L2s.</div></div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Operations ecosystem</div>
+    <svg viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%">
+      <title>Institutional DeFi operations ecosystem showing wallet interactions</title>
+      <defs><marker id="ah2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#8A8A8A"/></marker></defs>
+
+      <rect x="260" y="150" width="160" height="60" rx="8" fill="#8A5CF5" opacity="0.15" stroke="#8A5CF5" stroke-width="1"/>
+      <text x="340" y="175" text-anchor="middle" font-size="12" font-weight="500" fill="#8A5CF5">0x7bfee9…c060</text>
+      <text x="340" y="190" text-anchor="middle" font-size="10" fill="#8A8A8A">15 signers | 1000 txs</text>
+
+      <rect x="20" y="15" width="130" height="70" rx="6" fill="#8A5CF5" opacity="0.12" stroke="#8A5CF5" stroke-width="0.5"/>
+      <text x="85" y="37" text-anchor="middle" font-size="11" font-weight="500" fill="#AF9CF5">Yield layer</text>
+      <text x="85" y="52" text-anchor="middle" font-size="9" fill="#8A8A8A">Aave V3 (111 txs)</text>
+      <text x="85" y="64" text-anchor="middle" font-size="9" fill="#8A8A8A">Lido (116) | Maker (25)</text>
+      <line x1="150" y1="55" x2="260" y2="168" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah2)"/>
+
+      <rect x="20" y="120" width="130" height="60" rx="6" fill="#1D9E75" opacity="0.12" stroke="#1D9E75" stroke-width="0.5"/>
+      <text x="85" y="142" text-anchor="middle" font-size="11" font-weight="500" fill="#1D9E75">Trading layer</text>
+      <text x="85" y="157" text-anchor="middle" font-size="9" fill="#8A8A8A">Uni V3/V4 (130 txs)</text>
+      <text x="85" y="169" text-anchor="middle" font-size="9" fill="#8A8A8A">1inch (60) | Curve (47)</text>
+      <line x1="150" y1="150" x2="260" y2="175" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah2)"/>
+
+      <rect x="20" y="220" width="130" height="55" rx="6" fill="#D85A30" opacity="0.12" stroke="#D85A30" stroke-width="0.5"/>
+      <text x="85" y="242" text-anchor="middle" font-size="11" font-weight="500" fill="#E8814F">Staking</text>
+      <text x="85" y="257" text-anchor="middle" font-size="9" fill="#8A8A8A">Lido stETH | Rocket Pool</text>
+      <line x1="150" y1="245" x2="260" y2="190" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah2)"/>
+
+      <rect x="530" y="15" width="130" height="60" rx="6" fill="#5AA2F0" opacity="0.12" stroke="#5AA2F0" stroke-width="0.5"/>
+      <text x="595" y="37" text-anchor="middle" font-size="11" font-weight="500" fill="#5AA2F0">Bridge layer</text>
+      <text x="595" y="52" text-anchor="middle" font-size="9" fill="#8A8A8A">CCTP V2 (13 txs)</text>
+      <text x="595" y="64" text-anchor="middle" font-size="9" fill="#8A8A8A">Across (10 txs)</text>
+      <line x1="530" y1="50" x2="420" y2="168" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah2)"/>
+
+      <rect x="530" y="110" width="130" height="55" rx="6" fill="#D4537E" opacity="0.12" stroke="#D4537E" stroke-width="0.5"/>
+      <text x="595" y="132" text-anchor="middle" font-size="11" font-weight="500" fill="#D4537E">Aggregation</text>
+      <text x="595" y="147" text-anchor="middle" font-size="9" fill="#8A8A8A">39 unique routers</text>
+      <text x="595" y="159" text-anchor="middle" font-size="9" fill="#8A8A8A">Balancer V2 | 0x</text>
+      <line x1="530" y1="140" x2="420" y2="178" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah2)"/>
+
+      <rect x="530" y="200" width="130" height="65" rx="6" fill="#888780" opacity="0.12" stroke="#888780" stroke-width="0.5"/>
+      <text x="595" y="222" text-anchor="middle" font-size="11" font-weight="500" fill="#B4B2A9">Security</text>
+      <text x="595" y="237" text-anchor="middle" font-size="9" fill="#8A8A8A">370 approvals granted</text>
+      <text x="595" y="249" text-anchor="middle" font-size="9" fill="#8A8A8A">89 revoked (24%)</text>
+      <line x1="530" y1="235" x2="420" y2="188" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah2)"/>
+
+      <rect x="260" y="300" width="160" height="50" rx="6" fill="#F0746A" opacity="0.12" stroke="#F0746A" stroke-width="0.5"/>
+      <text x="340" y="322" text-anchor="middle" font-size="11" font-weight="500" fill="#F0746A">Arbitrage (opportunistic)</text>
+      <text x="340" y="337" text-anchor="middle" font-size="9" fill="#8A8A8A">19 txs (1.9%) | 15 cyclic</text>
+      <line x1="340" y1="300" x2="340" y2="210" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah2)"/>
+    </svg>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="analysis" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-card">
+    <div class="pl-section-label">Behavioral signals</div>
+    <div class="pl-grid-4">
+      <div class="pl-kpi"><div class="pl-kpi-label">Flash loans</div><div class="pl-kpi-value">0.1%</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Cyclic arb</div><div class="pl-kpi-value">1.5%</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Closed value flow</div><div class="pl-kpi-value">8.6%</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Token carry</div><div class="pl-kpi-value">1.9%</div></div>
+    </div>
+  </div>
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Strategy inference</div>
+    <div class="pl-prose">
+      <p><strong>Primary role: institutional DeFi treasury / yield operation.</strong> The breadth — 22 protocols, 15 signers, 98 actors, 176 tokens — and the full Aave V3 lending lifecycle (deposit → borrow → repay → withdraw) point to a managed book, not a single strategy bot.</p>
+      <p><strong>Execution discipline:</strong> active approval hygiene (89 of 370 grants revoked, 281 outstanding) and smart routing across 39 unique routers indicate operational maturity. The 6% revert rate is consistent with public-mempool submission across many venues.</p>
+      <p><strong>Arbitrage is a tail, not the core:</strong> only 19 txs (1.9%) are arbitrage-tagged with 15 cyclic — opportunistic capture layered onto treasury operations, not the wallet's purpose.</p>
+    </div>
+  </div>
+</div></section>
+
+</main>
+<script src="../_shared/paralens-dashboard/dashboard.js"></script>
+<script>
+const C = window.plDashboard.colors;
+const gridC = C.grid;
+const textC = C.muted;
+const purple = C.purple;
+const teal = '#1D9E75';
+const coral = C.danger;
+const blue = '#5AA2F0';
+const pink = '#D4537E';
+const gray = C.neutral;
+const red = C.danger;
+const green = C.lime;
+const amber = C.warning;
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26'],
+    datasets: [{
+      data: [44,285,132,72,250,89,13,4,26,21,30,34],
+      backgroundColor: [purple,red,purple,purple,red,purple,gray,gray,purple,purple,purple,purple],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } } },
+      y: { grid: { color: gridC }, ticks: { color: textC, font: { size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('intentChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Transfer','Approval only','Swap (aggregator)','Reverted','Batch transfer','Approval + action','Lending withdraw','No value movement','Swap','Repay','Borrow','Arbitrage','Batch / multi','Lending deposit','Bridge','LP remove','NFT purchase'],
+    datasets: [{
+      data: [245,243,122,60,50,45,41,30,28,28,22,19,15,11,11,5,4],
+      backgroundColor: [purple,gray,teal,red,purple,gray,blue,gray,teal,amber,blue,coral,purple,blue,pink,teal,pink],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridC }, ticks: { color: textC, font: { size: 11 } } },
+      y: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } } }
+    }
+  }
+});
+
+const pLabels = ['WETH','Lido','Aave V3','Uniswap V3','1inch','Uniswap V4','Curve','Permit2','Maker','Uni Router','CCTP V2','Balancer V2','Uniswap V2','Across','Curve Crypto','Rocket Pool','Compound V3','0x','Relay','Aave V2','Compound V2','Safe'];
+const pData = [157,116,111,81,60,49,47,33,25,22,13,13,11,10,9,5,3,2,1,1,1,1];
+const pColors = [gray,coral,purple,teal,teal,teal,teal,gray,purple,teal,blue,teal,teal,blue,teal,coral,purple,teal,blue,purple,purple,gray];
+new Chart(document.getElementById('protoChart'), {
+  type: 'bar',
+  data: { labels: pLabels, datasets: [{ data: pData, backgroundColor: pColors, borderRadius: 4 }] },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridC }, ticks: { color: textC, font: { size: 11 } } },
+      y: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('inflowChart'), {
+  type: 'bar',
+  data: {
+    labels: ['USDC','ETH','USDT','wstETH','WBTC','WETH'],
+    datasets: [{ data: [66,44,43,19,16,13], backgroundColor: teal, borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } } },
+      y: { grid: { color: gridC }, ticks: { color: textC, font: { size: 10 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('outflowChart'), {
+  type: 'bar',
+  data: {
+    labels: ['ETH','USDC','USDT','wstETH','aDebt','WBTC'],
+    datasets: [{ data: [93,79,29,19,16,13], backgroundColor: coral, borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } } },
+      y: { grid: { color: gridC }, ticks: { color: textC, font: { size: 10 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('depthChart'), {
+  type: 'bar',
+  data: {
+    labels: ['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17'],
+    datasets: [{ data: [191,198,61,93,47,69,110,77,45,13,62,9,7,7,2,4,4,1], backgroundColor: blue, borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } }, title: { display: true, text: 'Max call depth', color: textC, font: { size: 11 } } },
+      y: { grid: { color: gridC }, ticks: { color: textC, font: { size: 11 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
