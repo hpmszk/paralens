@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet Intelligence — 0x020c…5872</title>
+<link rel="stylesheet" href="../_shared/paralens-dashboard/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="pl-app">
+<h1 class="sr-only">Wallet intelligence for 0x020ca66c30bec2c4fe3861a94e4db4a498a35872 — active multi-strategy DeFi and NFT trader, 1000 txs, Nov 2024–Jun 2026</h1>
+<header class="pl-topbar"><div class="pl-logo">paralens</div><div class="pl-topbar-meta">Active DeFi / NFT trader · 581.9 days</div></header>
+<section class="pl-header">
+  <div class="pl-header-row">
+    <div><div class="pl-eyebrow">On-chain intelligence · Ethereum Mainnet</div><div class="pl-wallet-addr">0x020ca66c30bec2c4fe3861a94e4db4a498a35872</div><div class="pl-window">2024-11-18 → 2026-06-23 · 1,000 txs · blocks 21,216,269–25,380,910</div></div>
+    <div class="pl-badges"><span class="pl-badge pl-badge-purple">Active DeFi / NFT Trader</span></div>
+  </div>
+</section>
+<nav class="pl-tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="pl-tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button class="pl-tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+  <button class="pl-tab" role="tab" data-tab="protocols" aria-selected="false">Protocols</button>
+  <button class="pl-tab" role="tab" data-tab="flows" aria-selected="false">Flows</button>
+  <button class="pl-tab" role="tab" data-tab="episodes" aria-selected="false">Episodes</button>
+  <button class="pl-tab" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+</nav>
+<main class="pl-main">
+
+<section class="pl-tab-panel active" data-tab="overview" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-6">
+    <div class="pl-kpi"><div class="pl-kpi-label">Total txs</div><div class="pl-kpi-value">1,000</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Window</div><div class="pl-kpi-value">581.9 d</div></div>
+    <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Protocols</div><div class="pl-kpi-value purple">17</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Tokens touched</div><div class="pl-kpi-value">113</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Gas spent</div><div class="pl-kpi-value">$6,215</div></div>
+    <div class="pl-kpi highlight-lime"><div class="pl-kpi-label">Realized PnL</div><div class="pl-kpi-value lime">+$2.86M</div></div>
+  </div>
+  <div class="pl-verdict">Sophisticated <strong>multi-strategy retail trader</strong>. Across 581 days it swaps (Uniswap v2/v3/v4, CoW, aggregators), trades NFTs (Seaport — 26 sales / 25 purchases), and bridges (CCTP, Across, Relay) over 17 protocols and 113 tokens — all EOA-direct (96.2% actor = signer). FIFO realized PnL is <strong style="color:var(--pl-lime)">+$2.86M</strong>. The engine splits Retail (55%) vs MEV (50%); the diversity and NFT/bridge footprint favour a discretionary power user, not a bot.</div>
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Monthly activity</div>
+    <div class="pl-chart-wrap"><canvas id="monthlyChart" role="img" aria-label="Bar chart of monthly transaction counts Nov 2024 to Jun 2026"></canvas></div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="activity" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-4">
+    <div class="pl-kpi"><div class="pl-kpi-label">1 tx / block</div><div class="pl-kpi-value">97.6%</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Burst clusters</div><div class="pl-kpi-value">97</div><div class="pl-kpi-sub">≥3 txs / 50 blocks</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Peak day</div><div class="pl-kpi-value">95</div><div class="pl-kpi-sub">2026-06-09</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Median block gap</div><div class="pl-kpi-value">43</div></div>
+  </div>
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Monthly activity</div>
+      <div class="pl-chart-wrap"><canvas id="monthlyChart2" role="img" aria-label="Bar chart of monthly transaction counts"></canvas></div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Activity by weekday</div>
+      <div class="pl-chart-wrap"><canvas id="weekdayChart" role="img" aria-label="Bar chart of transactions by weekday"></canvas></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="protocols" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Protocol affinity (% of txs)</div>
+      <div class="pl-chart-wrap"><canvas id="protoChart" role="img" aria-label="Horizontal bar chart of protocol usage"></canvas></div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Intent distribution</div>
+      <div class="pl-chart-wrap"><canvas id="intentChart" role="img" aria-label="Horizontal bar chart of transaction intents"></canvas></div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Venue mix</div>
+    <div class="pl-grid-4">
+      <div class="pl-kpi"><div class="pl-kpi-label">DEX / swap</div><div class="pl-kpi-value lime">Uni v2·v3·v4 + CoW</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">NFT</div><div class="pl-kpi-value" style="color:#D4537E">Seaport (43)</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Bridge</div><div class="pl-kpi-value" style="color:#5AA2F0">CCTP · Across · Relay</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Routers</div><div class="pl-kpi-value">4 distinct</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="flows" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Top outflow tokens (% of txs)</div>
+      <div class="pl-bar-row"><span class="pl-bar-label">ETH</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:100%"></div></div><span class="pl-bar-val">37.6%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">USDC</span><div class="pl-bar-track"><div class="pl-bar-fill lime" style="width:43.4%"></div></div><span class="pl-bar-val">16.3%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">WETH</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:6.1%"></div></div><span class="pl-bar-val">2.3%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">DAI</span><div class="pl-bar-track"><div class="pl-bar-fill lime" style="width:4.3%"></div></div><span class="pl-bar-val">1.6%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">USDT</span><div class="pl-bar-track"><div class="pl-bar-fill lime" style="width:4.3%"></div></div><span class="pl-bar-val">1.6%</span></div>
+      <div class="pl-note">ETH + stables (USDC/DAI/USDT) dominate settlement; the long tail of 100+ ERC-20s reflects broad token exposure typical of an active discretionary trader.</div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Top inflow tokens (% of txs)</div>
+      <div class="pl-bar-row"><span class="pl-bar-label">ERC20 0x9EbF91…</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:100%"></div></div><span class="pl-bar-val">4.3%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">ETH</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:90.7%"></div></div><span class="pl-bar-val">3.9%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">WETH</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:79.1%"></div></div><span class="pl-bar-val">3.4%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">ERC20 0xE957ea…</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:72.1%"></div></div><span class="pl-bar-val">3.1%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">USDT</span><div class="pl-bar-track"><div class="pl-bar-fill lime" style="width:41.9%"></div></div><span class="pl-bar-val">1.8%</span></div>
+      <div class="pl-note">Closed value flow on 14.9% of txs and inventory carry of just 1.0% — positions are opened and closed quickly, not held across the stream.</div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Execution profile</div>
+    <div class="pl-grid-4">
+      <div class="pl-kpi"><div class="pl-kpi-label">Actor ≠ signer</div><div class="pl-kpi-value">3.8%</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Unique signers / actors</div><div class="pl-kpi-value">53 / 60</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Median gas used</div><div class="pl-kpi-value">55,582</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Median call depth</div><div class="pl-kpi-value">1</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="episodes" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Recurring 3-tx intent sequences</div>
+      <div class="pl-seq-row"><span class="pl-seq-tag transfer">Transfer</span>→<span class="pl-seq-tag transfer">Transfer</span>→<span class="pl-seq-tag transfer">Transfer</span><span class="pl-seq-count">×184</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">Approval</span>→<span class="pl-seq-tag">Approval</span>→<span class="pl-seq-tag">Approval</span><span class="pl-seq-count">×82</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag transfer">NonEcon</span>→<span class="pl-seq-tag transfer">NonEcon</span>→<span class="pl-seq-tag transfer">NonEcon</span><span class="pl-seq-count">×53</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">Approval</span>→<span class="pl-seq-tag transfer">Transfer</span>→<span class="pl-seq-tag">Approval</span><span class="pl-seq-count">×32</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag transfer">Transfer</span>→<span class="pl-seq-tag">Approval</span>→<span class="pl-seq-tag transfer">Transfer</span><span class="pl-seq-count">×30</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag swap">AggSwap</span>→<span class="pl-seq-tag swap">AggSwap</span>→<span class="pl-seq-tag swap">AggSwap</span><span class="pl-seq-count">×24</span></div>
+      <div class="pl-note">No single sequence dominates — a long tail of transfer/approval/swap/NFT mixes, the signature of varied manual activity rather than one repeated automated loop.</div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Episode analysis (621 episodes)</div>
+      <div class="pl-grid-3" style="margin-bottom:10px">
+        <div class="pl-kpi"><div class="pl-kpi-label">Total episodes</div><div class="pl-kpi-value">621</div></div>
+        <div class="pl-kpi"><div class="pl-kpi-label">Multi-tx episodes</div><div class="pl-kpi-value">203</div></div>
+        <div class="pl-kpi"><div class="pl-kpi-label">Largest</div><div class="pl-kpi-value">43</div><div class="pl-kpi-sub">txs</div></div>
+      </div>
+      <div class="pl-section-label">Largest episodes (by tx count)</div>
+      <table class="pl-table">
+        <thead><tr><th>Episode</th><th>Blocks</th><th class="num">Txs</th><th>Summary</th></tr></thead>
+        <tbody>
+          <tr><td>#610</td><td><code>25281644–672</code></td><td class="num">43</td><td>Approval only ×43 via weth</td></tr>
+          <tr><td>#611</td><td><code>25281686–700</code></td><td class="num">22</td><td>Approval only ×22 via weth</td></tr>
+          <tr><td>#608</td><td><code>25281566–605</code></td><td class="num">16</td><td>Approval only ×16</td></tr>
+          <tr><td>#290</td><td><code>22401099–151</code></td><td class="num">10</td><td>Swap (aggregator) ×10 via weth</td></tr>
+          <tr><td>#581</td><td><code>25230826–853</code></td><td class="num">7</td><td>NFT sale ×7 via weth</td></tr>
+          <tr><td>#359</td><td><code>23398965–979</code></td><td class="num">7</td><td>Reverted ×7 via uniswap_v4</td></tr>
+        </tbody>
+      </table>
+      <div class="pl-note">The Jun-2026 approval bursts (43 + 22 + 16 in adjacent blocks) look like a one-time mass token-approval / wallet-hygiene session.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="pl-tab-panel" data-tab="analysis" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Archetype hypotheses</div>
+      <div class="pl-bar-row"><span class="pl-bar-label">Retail / discretionary ★</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:55%"></div></div><span class="pl-bar-val">55%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">MEV searcher / arb</span><div class="pl-bar-track"><div class="pl-bar-fill neutral" style="width:50%"></div></div><span class="pl-bar-val">50%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">Aggregator-routed swapper</span><div class="pl-bar-track"><div class="pl-bar-fill neutral" style="width:35%"></div></div><span class="pl-bar-val">35%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">Liquidation / treasury</span><div class="pl-bar-track"><div class="pl-bar-fill neutral" style="width:2%"></div></div><span class="pl-bar-val">0%</span></div>
+      <hr class="pl-divider">
+      <div class="pl-section-label">MEV / automation signals</div>
+      <div class="pl-bar-row"><span class="pl-bar-label">Closed value flow</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:14.9%"></div></div><span class="pl-bar-val">14.9%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">Aggregated swap</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:10.8%"></div></div><span class="pl-bar-val">10.8%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">Cyclic arbitrage</span><div class="pl-bar-track"><div class="pl-bar-fill neutral" style="width:0.5%"></div></div><span class="pl-bar-val">0.5%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">Arbitrage intent</span><div class="pl-bar-track"><div class="pl-bar-fill neutral" style="width:0.1%"></div></div><span class="pl-bar-val">0.1%</span></div>
+      <div class="pl-bar-row"><span class="pl-bar-label">Flash loans / cross-pool</span><div class="pl-bar-track"><div class="pl-bar-fill neutral" style="width:1%"></div></div><span class="pl-bar-val">0%</span></div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Portfolio PnL (FIFO, window-bounded)</div>
+      <div class="pl-grid-3">
+        <div class="pl-kpi"><div class="pl-kpi-label">Realized</div><div class="pl-kpi-value lime">+$2.86M</div><div class="pl-kpi-sub">249 disposals</div></div>
+        <div class="pl-kpi"><div class="pl-kpi-label">Unrealized</div><div class="pl-kpi-value danger">−$254K</div><div class="pl-kpi-sub">open lots @ latest</div></div>
+        <div class="pl-kpi"><div class="pl-kpi-label">Net</div><div class="pl-kpi-value lime">+$2.60M</div><div class="pl-kpi-sub">realized + unrealized</div></div>
+      </div>
+      <hr class="pl-divider">
+      <div class="pl-section-label">Strategy inference</div>
+      <div class="pl-prose">
+        <p><strong>Active, profitable multi-strategy trader.</strong> The footprint spans DEX swaps (Uniswap v2/v3/v4, CoW, 4 routers), NFT trading on Seaport (26 sales / 25 purchases), and cross-chain bridging (CCTP, Across, Relay) — 17 protocols, 113 tokens, all EOA-direct. FIFO realized PnL of <strong style="color:var(--pl-lime)">+$2.86M</strong> over 581 days marks this as a successful discretionary operator.</p>
+        <p><strong>Why not a bot:</strong> despite 97.6% one-tx-per-block, there are no flash loans, ~0% cyclic arb, and 0% cross-pool convergence. The 14.9% closed-value-flow is from swaps/bridges, not MEV loops. The intent mix (transfers, approvals, NFTs, limit orders, bridges) is too varied for a single automated strategy.</p>
+        <p><strong>Notable:</strong> 53 distinct signers against one primary address warrants a look — possible shared/Safe-style control or relayer-submitted txs (actor ≠ signer is only 3.8%, so most are self-signed).</p>
+      </div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Data quality caveats</div>
+    <div class="pl-prose">
+      <p>9.2% of txs are unpriced and 1.3% reverted. Per-tx <code>net_usd</code> is a transaction-local quote — the −$161M tx-local total reflects gross capital throughput across 1,000 txs, not loss. FIFO PnL covers the analyzed window only; lots acquired before 2024-11-18 carry no cost basis, so realized PnL on them reads as full proceeds. Cross-tx inference is heuristic — episodes are proximity-based, not causal.</p>
+    </div>
+  </div>
+</div></section>
+
+</main>
+<script src="../_shared/paralens-dashboard/dashboard.js"></script>
+<script>
+const C = window.plDashboard.colors;
+const gridC = C.grid;
+const textC = C.muted;
+const purple = C.purple;
+const teal = '#1D9E75';
+const lime = C.lime;
+const blue = '#5AA2F0';
+const pink = '#D4537E';
+const gray = C.neutral;
+const amber = C.warning;
+const red = C.danger;
+
+const mLabels = ["Nov'24","Dec'24","Jan'25","Feb'25","Mar'25","Apr'25","May'25","Jun'25","Jul'25","Aug'25","Sep'25","Oct'25","Nov'25","Dec'25","Jan'26","Feb'26","Mar'26","Apr'26","May'26","Jun'26"];
+const mData = [49,78,45,100,64,17,28,9,8,21,77,63,37,30,30,58,33,5,57,191];
+const mColors = mData.map(v => v >= 100 ? purple : v >= 50 ? '#6B4CC9' : gray);
+const monthlyCfg = {
+  type: 'bar',
+  data: { labels: mLabels, datasets: [{ data: mData, backgroundColor: mColors, borderRadius: 4 }] },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textC, font: { size: 9 }, maxRotation: 45 } },
+      y: { grid: { color: gridC }, ticks: { color: textC, font: { size: 11 } } }
+    }
+  }
+};
+new Chart(document.getElementById('monthlyChart'), monthlyCfg);
+new Chart(document.getElementById('monthlyChart2'), monthlyCfg);
+
+new Chart(document.getElementById('weekdayChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    datasets: [{ data: [144,116,226,90,137,146,141], backgroundColor: ['#6B4CC9',gray,purple,gray,gray,'#6B4CC9','#6B4CC9'], borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textC, font: { size: 11 } } },
+      y: { grid: { color: gridC }, ticks: { color: textC, font: { size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('protoChart'), {
+  type: 'bar',
+  data: {
+    labels: ['weth','uniswap_v4','universal_router','uniswap_v3','seaport','permit2','uniswap_v2','cctp_v2','cow','across','safe','cctp_v1'],
+    datasets: [{ data: [15.5,9.6,8.9,5.9,4.3,2.2,2.0,1.8,1.6,1.1,0.8,0.4],
+      backgroundColor: [gray,teal,teal,teal,pink,gray,teal,blue,purple,blue,gray,blue], borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + '% of txs' } } },
+    scales: {
+      x: { grid: { color: gridC }, ticks: { color: textC, font: { size: 10 }, callback: v => v + '%' } },
+      y: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('intentChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Transfer','Approval only','Swap (agg)','No value','Batch transfer','NFT sale','NFT purchase','Unwrap ETH','Swap','Limit order','Bridge','Reverted'],
+    datasets: [{ data: [395,187,91,89,31,26,25,23,20,16,15,10],
+      backgroundColor: [purple,gray,lime,gray,purple,pink,pink,blue,lime,amber,blue,red], borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridC }, ticks: { color: textC, font: { size: 10 } } },
+      y: { grid: { display: false }, ticks: { color: textC, font: { size: 10 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
