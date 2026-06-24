@@ -1,4 +1,5 @@
 use std::env;
+use std::io::Write;
 use std::process;
 
 use alloy_primitives::{Address, B256};
@@ -13,7 +14,7 @@ use paralens::economic_valuation::{
 };
 use paralens::l6_economic::TransactionEconomicOutcome;
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
-use paralens::reconstruction::{ChainId, ChainnodesProvider};
+use paralens::reconstruction::{ChainId, ChainProvider, ChainnodesProvider};
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl, RegistrySnapshot};
 
 #[tokio::main]
@@ -22,6 +23,11 @@ async fn main() {
         eprintln!("error: {error:#}");
         process::exit(1);
     }
+}
+
+fn progress(stage: &'static str) {
+    eprintln!("… {stage}");
+    let _ = std::io::stderr().flush();
 }
 
 fn empty_registry_resolver() -> RegistryResolverImpl {
@@ -42,7 +48,32 @@ fn empty_registry_resolver() -> RegistryResolverImpl {
 
 async fn run() -> Result<()> {
     dotenvy::dotenv().ok();
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H0",
+            "paralens.rs:run",
+            "startup: dotenv loaded",
+            serde_json::json!({}),
+        );
+    }
+    // #endregion
     let args = Args::parse(env::args().skip(1))?;
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H0",
+            "paralens.rs:run",
+            "args parsed",
+            serde_json::json!({
+                "tx": format!("{:#x}", args.tx_hash),
+                "chain": args.chain_id.as_u64(),
+            }),
+        );
+    }
+    // #endregion
     let chainnodes_url =
         trace_rpc_url_from_env().context("trace RPC URL required (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY)")?;
     let valuation_rpc_url =
@@ -51,13 +82,47 @@ async fn run() -> Result<()> {
         .unwrap_or_else(|_| "https://eth-traces.hypersync.xyz".to_string());
     let store = DataStore::from_env(args.chain_id, &chainnodes_url, &hypersync_url, false, false)
         .context("open paralens datastore")?;
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H3",
+            "paralens.rs:run",
+            "datastore opened",
+            serde_json::json!({ "data_dir": store.root().display().to_string() }),
+        );
+    }
+    // #endregion
     let provider = ChainnodesProvider::from_env_with_store(args.chain_id, Some(store))
         .context("failed to initialize provider")?;
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H0",
+            "paralens.rs:run",
+            "provider initialized",
+            serde_json::json!({ "provider": format!("{:?}", provider.provider_id()) }),
+        );
+    }
+    // #endregion
     let registry = if args.empty_registry {
         empty_registry_resolver()
     } else {
         load_default_registry(args.chain_id)?
     };
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H1",
+            "paralens.rs:run",
+            "stage start: fetch_prestate_diff",
+            serde_json::json!({ "tx": format!("{:#x}", args.tx_hash) }),
+        );
+    }
+    // #endregion
+    progress("fetching prestate balance diff (debug_traceTransaction, may take 1–2 min on cold cache)");
     let balance_diff = match provider.fetch_prestate_diff(args.tx_hash).await {
         Ok(diff) => Some(diff),
         Err(err) => {
@@ -65,6 +130,29 @@ async fn run() -> Result<()> {
             None
         }
     };
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H1",
+            "paralens.rs:run",
+            "stage done: fetch_prestate_diff",
+            serde_json::json!({ "has_diff": balance_diff.is_some() }),
+        );
+    }
+    // #endregion
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H2",
+            "paralens.rs:run",
+            "stage start: analyze_transaction",
+            serde_json::json!({}),
+        );
+    }
+    // #endregion
+    progress("analyzing transaction (trace + L0–L6 pipeline)");
     let analysis = analyze_transaction(
         &provider,
         args.tx_hash,
@@ -74,7 +162,7 @@ async fn run() -> Result<()> {
             classifier_version: 1,
             price_rpc_url: Some(&valuation_rpc_url),
             balance_diff,
-            on_stage: None,
+            on_stage: Some(&progress),
         },
     )
     .await?;

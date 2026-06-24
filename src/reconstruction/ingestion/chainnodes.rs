@@ -283,6 +283,17 @@ impl ChainProvider for ChainnodesProvider {
         &self,
         tx_hash: B256,
     ) -> Result<RawTransaction, ReconstructionError> {
+        // #region agent log
+        {
+            use crate::agent_debug;
+            agent_debug::log(
+                "H2",
+                "chainnodes.rs:fetch_transaction",
+                "stage start: try_join tx+receipt+trace",
+                serde_json::json!({ "tx": format!("{tx_hash:#x}") }),
+            );
+        }
+        // #endregion
         let (tx, receipt, root) = tokio::try_join!(
             self.rpc_transaction(tx_hash),
             self.rpc_receipt(tx_hash),
