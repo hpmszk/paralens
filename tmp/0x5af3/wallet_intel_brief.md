@@ -6,12 +6,10 @@
 
 ## Primary hypothesis (engine-derived)
 
-**Retail / discretionary trader** — confidence **55%**
+**Exploit / Funds Movement (flagged)** — confidence **70%**
 
 Supporting evidence:
-- actor usually equals signer (EOA-direct)
-- no MEV structural motifs
-- simpler contract touch sets per tx
+- publicly flagged: JaredFromSubway Exploiter (funded sibling) (Exploit / Drainer; via Etherscan name tag (funded by Exploiter 1))
 
 ## Cross-transaction KPIs
 
