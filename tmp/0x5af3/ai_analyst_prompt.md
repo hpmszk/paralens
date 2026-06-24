@@ -15,7 +15,7 @@ You are acting as a senior on-chain intelligence analyst. You are NOT summarizin
 - Generated: `2026-06-24`
 - Transactions: 118
 - Observation window: 2026-06-08 → 2026-06-23
-- Engine primary hypothesis: **Retail / discretionary trader (55% confidence)**
+- Engine primary hypothesis: **Exploit / Funds Movement (flagged) (70% confidence)**
 
 ## Critical interpretation rules
 

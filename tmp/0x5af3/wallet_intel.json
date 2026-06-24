@@ -28,6 +28,14 @@
   },
   "archetype_hypotheses": [
     {
+      "archetype": "Exploit / Funds Movement (flagged)",
+      "confidence_pct": 70,
+      "supporting_evidence": [
+        "publicly flagged: JaredFromSubway Exploiter (funded sibling) (Exploit / Drainer; via Etherscan name tag (funded by Exploiter 1))"
+      ],
+      "contradicting_evidence": []
+    },
+    {
       "archetype": "Retail / discretionary trader",
       "confidence_pct": 55,
       "supporting_evidence": [
