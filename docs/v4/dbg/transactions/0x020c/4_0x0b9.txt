@@ -1,0 +1,371 @@
+Transaction - 0x0b9d25e12f11b43cdcf7d033ff33b3759dd479595d997b32d965e71f6e6cf13c
+
+Etherscan Overview
+
+Transaction Action
+Sale:
+1 NFT
+For
+8.65
+WETH
+($14,332.09)
+via
+Seaport
+Transaction Hash:
+0x0b9d25e12f11b43cdcf7d033ff33b3759dd479595d997b32d965e71f6e6cf13c 
+Status:
+Success
+Block:
+25310403
+71354 Block Confirmations
+Timestamp:
+|Confirmed within 7 secs
+Sponsored:
+From:
+ENS Name
+machibigbrother.eth
+ 
+Interacted With (To):
+0x0000000000000068F116a894984e2DB1123eB395 (Seaport 1.6) 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+ENS Name
+lowonfiat.eth
+To
+OpenSea: Fees 3
+For
+0.0865
+($143.32)
+
+Wrapped Ethe... (WETH)
+From
+ENS Name
+lowonfiat.eth
+To
+ENS Name
+machibigbrother.eth
+For
+8.5635
+($14,188.78)
+
+Wrapped Ethe... (WETH)
+ERC-721 Tokens Transferred:
+
+ERC-721
+Token ID [
+9521
+]
+BoredApeYach...(BAYC)
+From
+ENS Name
+machibigbrother.eth
+To
+ENS Name
+lowonfiat.eth
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000068535746196673 ETH
+$0.11
+Gas Price:
+0.211451113 Gwei (0.000000000211451113 ETH)
+
+
+Internal transactions
+
+The contract call From 0x020cA66C...498A35872 To 0x00000000...1123eB395 produced 13 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Transfer*
+Seaport 1.6
+Null: 0x000...001
+0 ETH	308,221
+staticcall	
+Transfer*
+Seaport 1.6
+Null: 0x000...004
+0 ETH	291,462
+staticcall	
+Transfer*
+Seaport 1.6
+Null: 0x000...004
+0 ETH	291,217
+staticcall	
+Transfer*
+Seaport 1.6
+Null: 0x000...004
+0 ETH	290,849
+staticcall	
+Transfer*
+Seaport 1.6
+Null: 0x000...004
+0 ETH	290,516
+call	
+Authorize Order
+Seaport 1.6
+0x000056F7...a00FFD100
+0 ETH	287,617
+staticcall	
+Transfer*
+0x000056F7...a00FFD100
+Null: 0x000...001
+0 ETH	280,744
+call	
+Execute
+Seaport 1.6
+OpenSea: Conduit
+0 ETH	204,024
+call	
+Transfer From
+OpenSea: Conduit
+Bored Ape Yacht Club: BAYC Token
+0 ETH	194,929
+call	
+Transfer From
+OpenSea: Conduit
+Wrapped Ether
+0 ETH	78,013
+call	
+Transfer From
+OpenSea: Conduit
+Wrapped Ether
+0 ETH	62,380
+staticcall	
+Transfer*
+Seaport 1.6
+Null: 0x000...004
+0 ETH	39,577
+call	
+Validate Order
+Seaport 1.6
+0x000056F7...a00FFD100
+0 ETH	39,321
+
+Logs 
+
+Transaction Receipt Event Logs
+37
+Address
+0x0000000000000068f116a894984e2db1123eb395
+(Seaport 1.6)   
+Name
+OrderFulfilled (bytes32 orderHash, index_topic_1 address offerer, index_topic_2 address zone, address recipient, tuple[] offer, tuple[] consideration)View Source
+
+Topics
+0 0x9d9af8e38d66c62e2c12f0225249fd9d721c54b83f48d9352c97c6cacdcb6f31
+1: offerer
+0xc3C35A83e39b212e7167A7c2f38c075a58C2c4a3
+2: zone
+0x000056F7000000EcE9003ca63978907a00FFD100
+Data
+
+
+
+1cf3b12292515819835d5703657440d94aa555585c901c3a5076e78ce600b9a6
+000000000000000000000000020ca66c30bec2c4fe3861a94e4db4a498a35872
+0000000000000000000000000000000000000000000000000000000000000080
+0000000000000000000000000000000000000000000000000000000000000120
+0000000000000000000000000000000000000000000000000000000000000001
+0000000000000000000000000000000000000000000000000000000000000001
+000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+0000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000780af92b9b210000
+0000000000000000000000000000000000000000000000000000000000000002
+0000000000000000000000000000000000000000000000000000000000000002
+000000000000000000000000bc4ca0eda7647a8ab7c2061c2e118a18a936f13d
+0000000000000000000000000000000000000000000000000000000000002531
+0000000000000000000000000000000000000000000000000000000000000001
+000000000000000000000000c3c35a83e39b212e7167a7c2f38c075a58c2c4a3
+0000000000000000000000000000000000000000000000000000000000000001
+000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+0000000000000000000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000001334f4aad124000
+0000000000000000000000000000a26b00c1f0df003000390027140000faa719
+38
+Address
+0x0000000000000068f116a894984e2db1123eb395
+(Seaport 1.6)   
+Name
+OrderFulfilled (bytes32 orderHash, index_topic_1 address offerer, index_topic_2 address zone, address recipient, tuple[] offer, tuple[] consideration)View Source
+
+Topics
+0 0x9d9af8e38d66c62e2c12f0225249fd9d721c54b83f48d9352c97c6cacdcb6f31
+1: offerer
+0x020cA66C30beC2c4Fe3861a94E4DB4A498A35872
+2: zone
+0x0000000000000000000000000000000000000000
+Data
+
+
+
+6820d22a513510f886a460373b90021c335f839f190094196dd554ae045ff8da
+000000000000000000000000020ca66c30bec2c4fe3861a94e4db4a498a35872
+0000000000000000000000000000000000000000000000000000000000000080
+0000000000000000000000000000000000000000000000000000000000000120
+0000000000000000000000000000000000000000000000000000000000000001
+0000000000000000000000000000000000000000000000000000000000000002
+000000000000000000000000bc4ca0eda7647a8ab7c2061c2e118a18a936f13d
+0000000000000000000000000000000000000000000000000000000000002531
+0000000000000000000000000000000000000000000000000000000000000001
+0000000000000000000000000000000000000000000000000000000000000001
+0000000000000000000000000000000000000000000000000000000000000001
+000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+0000000000000000000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000076d7a9e0ee0ec000
+000000000000000000000000020ca66c30bec2c4fe3861a94e4db4a498a35872
+39
+Address
+0x0000000000000068f116a894984e2db1123eb395
+(Seaport 1.6)   
+Name
+OrdersMatched (bytes32[] orderHashes)View Source
+
+Topics
+0 0x4b9f2d36e1b4c93de62cc077b00b1a91d84b6c31b4a14e012718dcca230689e7
+Data
+
+
+orderHashes (bytes32[]) :
+1CF3B12292515819835D5703657440D94AA555585C901C3A5076E78CE600B9A6
+6820D22A513510F886A460373B90021C335F839F190094196DD554AE045FF8DA
+40
+Address
+0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d
+(Bored Ape Yacht Club: BAYC Token)   
+Name
+Approval (index_topic_1 address owner, index_topic_2 address approved, index_topic_3 uint256 tokenId)View Source
+
+Topics
+0 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+1: owner
+0x020cA66C30beC2c4Fe3861a94E4DB4A498A35872
+2: approved
+0x0000000000000000000000000000000000000000
+3: tokenId
+9521
+Data
+0x
+41
+Address
+0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d
+(Bored Ape Yacht Club: BAYC Token)   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, index_topic_3 uint256 tokenId)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x020cA66C30beC2c4Fe3861a94E4DB4A498A35872
+2: to
+0xc3C35A83e39b212e7167A7c2f38c075a58C2c4a3
+3: tokenId
+9521
+Data
+0x
+42
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xc3C35A83e39b212e7167A7c2f38c075a58C2c4a3
+2: dst
+0x0000a26b00c1F0DF003000390027140000fAa719
+Data
+
+
+wad (uint256) :
+86500000000000000
+43
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xc3C35A83e39b212e7167A7c2f38c075a58C2c4a3
+2: dst
+0x020cA66C30beC2c4Fe3861a94E4DB4A498A35872
+Data
+
+
+wad (uint256) :
+8563500000000000000
+
+
+Paralens Output
+
+cargo run --bin paralens -- --chain ethereum 0x0b9d25e12f11b43cdcf7d033ff33b3759dd479595d997b32d965e71f6e6cf13c
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running `target/debug/paralens --chain ethereum 0x0b9d25e12f11b43cdcf7d033ff33b3759dd479595d997b32d965e71f6e6cf13c`
+=== Reconstruction (L0) ===
+tx=0x0b9d25e12f11b43cdcf7d033ff33b3759dd479595d997b32d965e71f6e6cf13c
+block_number=25310403
+outcome=Success { gas_used: 324121 }
+gas=GasAccounting { gas_used: 324121, base_fee: Some(126130012), priority_fee_per_gas: 85321101, proposer_reward: 27654360577221, burned_base_fee: 40881385619452 }
+
+=== L1 Evidence ===
+economic_movements=3
+non_economic_movements=0
+execution_frames=14
+attributed_logs=7
+non_value_events=4
+
+=== L2 TVFG ===
+tvfg_edges=3
+tvfg_nodes=5
+
+=== L3 Structure ===
+scopes=5
+primitives=2
+  - LinearFlow scope_id=2
+  - ExchangeLeg scope_id=4
+
+=== L4 Meaning ===
+motifs=5
+  motif id=2 kind=NftSale status=Proven scope_id=0
+  motif id=3 kind=NftSale status=Proven scope_id=0
+  motif id=4 kind=ApprovalGrant status=Candidate scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=2
+  motif id=1 kind=StructuralExchange status=StructurallyClosed scope_id=4
+edge_coverage_scopes=2
+l4_quality structural_motifs_without_registry=2 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Batch status=Proven confidence=High actor=Some(0x020ca66c30bec2c4fe3861a94e4db4a498a35872) primary=[0, 1, 2, 3] secondary=[4]
+
+=== L6 Economic Outcome ===
+actor=0x020cA66C30beC2c4Fe3861a94E4DB4A498A35872
+classification_scope=single_transaction
+actor_usd_before_gas=$14347.96356015 (1/2 tokens priced)
+tx_gas_usd=$0.11483019
+actor_usd_after_gas=$14347.84872996 (1/2 tokens priced)
+valuation=partial_usd_snapshot priced_deltas=1/2
+
+Actor inventory deltas:
+  -1 NFT(0xBC4CA0...36f13D #9521)  usd=unpriced [unpriced: unsupported_asset_kind: unsupported asset kind (NFT/ERC-1155)]
+  +8.5635 WETH  usd=$14347.96356015 [High via weth:eth-parity+chainlink:eth-usd]
+
+Position effects:
+  Unknown Unknown
+
+Unpriced assets:
+  NFT(0xBC4CA0...36f13D #9521)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
