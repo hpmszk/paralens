@@ -175,10 +175,15 @@ impl WalletClassifyRowV4 {
         let unavailable = DisplayMoney::unavailable("classification error");
         let hash = format!("{tx_hash:#x}");
         let etherscan_url = format!("https://etherscan.io/tx/{hash}");
+        // Keep the intent field a clean, aggregation-safe sentinel ("Error") so that
+        // trace-RPC / classification failures do not leak raw error strings into
+        // intent_sequences, episodes, intent counts, or mev-signal comparisons (all of
+        // which key on `row.intent`). The full error text is preserved in `fragments`
+        // and `warnings` for debugging.
         Self {
             schema_version: Self::SCHEMA_VERSION,
             hash,
-            intent: format!("error: {err:#}"),
+            intent: "Error".to_string(),
             intent_label: "Error".to_string(),
             intent_status: "Error".to_string(),
             intent_confidence: "Low".to_string(),
@@ -196,7 +201,7 @@ impl WalletClassifyRowV4 {
             priced: "0/0".to_string(),
             flags: vec!["err".to_string()],
             motifs: String::new(),
-            fragments: String::new(),
+            fragments: format!("error: {err:#}"),
             gas_native: "—".to_string(),
             etherscan_url,
             unpriced_assets: Vec::new(),
