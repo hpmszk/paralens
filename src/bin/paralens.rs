@@ -256,6 +256,8 @@ async fn run() -> Result<()> {
         &asset_display,
     );
 
+    print_behavioral_signals(&analysis.behavioral);
+
     Ok(())
 }
 
@@ -338,6 +340,37 @@ async fn dump_fixture<P: ChainProvider>(
     .context("write expected.json")?;
 
     Ok(())
+}
+
+fn print_behavioral_signals(signals: &paralens::analysis::BehavioralSignals) {
+    println!("\n=== Behavioral Signals ===");
+    let flagged_str = |tag: &Option<paralens::registry::FlaggedTag>| {
+        tag.map(|t| format!("{} [{}] ({})", t.label, t.category.as_str(), t.source))
+            .unwrap_or_else(|| "none".into())
+    };
+    println!("flagged_actor={}", flagged_str(&signals.flagged_actor));
+    println!(
+        "flagged_counterparty={}",
+        flagged_str(&signals.flagged_counterparty)
+    );
+    println!(
+        "top_level_selector={}",
+        signals
+            .top_level_selector
+            .map(|s| format!("0x{}", hex::encode(s)))
+            .unwrap_or_else(|| "none".into())
+    );
+    println!(
+        "contracts_created={} {:?}",
+        signals.contracts_created.len(),
+        signals
+            .contracts_created
+            .iter()
+            .map(|a| format!("{a:#x}"))
+            .collect::<Vec<_>>()
+    );
+    println!("distinct_venues_touched={}", signals.distinct_venues_touched);
+    println!("received_only={}", signals.received_only);
 }
 
 fn print_clean_economic_outcome(
