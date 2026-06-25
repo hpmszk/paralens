@@ -22,6 +22,7 @@ pub fn intent_label(kind: IntentKind) -> &'static str {
         IntentKind::NativeUnwrapOnly => "Unwrap ETH",
         IntentKind::NonEconomic => "No value movement",
         IntentKind::ContractDeployment => "Contract deployment",
+        IntentKind::ContractInteraction => "Contract interaction",
 
         // Trading
         IntentKind::Swap => "Swap",
