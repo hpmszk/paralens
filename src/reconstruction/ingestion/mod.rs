@@ -6,8 +6,10 @@ use crate::reconstruction::error::ReconstructionError;
 use crate::reconstruction::trace_rpc::{NormalizedCallFrame, ProviderId};
 
 pub mod chainnodes;
+pub mod fixture;
 
 pub use chainnodes::ChainnodesProvider;
+pub use fixture::FixtureProvider;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ChainId {
