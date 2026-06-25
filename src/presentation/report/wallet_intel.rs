@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 
 use crate::presentation::intel_row::WalletClassifyRowV4;
+use crate::registry::flagged;
 
 use super::pnl::PortfolioPnl;
 use super::{build_summary, ReportMeta};
@@ -229,8 +230,17 @@ pub fn build_wallet_intel(
     let intent_sequences = intent_sequences(rows, &ordered);
     let token_continuity = token_continuity_analysis(rows, &ordered);
     let episodes = activity_episodes(rows, &ordered);
-    let archetype_hypotheses =
-        score_archetypes(&kpis, &mev_signals, &execution, &tokens, &protocols, &temporal);
+    let exploit = exploit_signals(&meta.wallet, rows);
+    let archetype_hypotheses = score_archetypes(
+        &meta.wallet,
+        &kpis,
+        &mev_signals,
+        &execution,
+        &tokens,
+        &protocols,
+        &temporal,
+        &exploit,
+    );
     let portfolio_pnl = pnl.map(|p| PortfolioPnlSummary {
         realized_usd: p.realized_usd.text.clone(),
         unrealized_usd: p.unrealized_usd.text.clone(),
@@ -1218,14 +1228,17 @@ fn row_category(row: &WalletClassifyRowV4) -> String {
 }
 
 fn score_archetypes(
+    wallet: &str,
     kpis: &WalletKpis,
     mev: &MevSignals,
     exec: &ExecutionFingerprint,
-    _tokens: &TokenFlowAnalysis,
+    tokens: &TokenFlowAnalysis,
     protocols: &ProtocolAnalysis,
     temporal: &TemporalAnalysis,
+    exploit: &ExploitSignals,
 ) -> Vec<ArchetypeHypothesis> {
     let mut hypotheses = vec![
+        score_exploiter(wallet, kpis, mev, exec, tokens, exploit),
         score_mev_searcher(kpis, mev, exec, protocols, temporal),
         score_aggregator_router(kpis, mev, exec, protocols),
         score_retail_trader(kpis, mev, exec),
@@ -1423,6 +1436,164 @@ fn score_treasury(kpis: &WalletKpis, mev: &MevSignals) -> ArchetypeHypothesis {
         confidence_pct: score.min(70),
         supporting_evidence: support,
         contradicting_evidence: Vec::new(),
+    }
+}
+
+/// Structural signals that distinguish exploit-proceeds / drainer / funds-movement
+/// wallets from ordinary traders. Computed from per-row counterparties and ETH values.
+#[derive(Debug, Clone, Default)]
+struct ExploitSignals {
+    /// Number of outbound native-ETH transfers ≥ 100 ETH.
+    large_eth_transfers: usize,
+    /// Largest single native-ETH transfer (in ETH).
+    max_eth_transfer: f64,
+    /// Total native ETH moved out (in ETH).
+    total_eth_out: f64,
+    /// Outbound transfers that are an exact whole number of ETH ≥ 1 (round-number hops).
+    round_eth_transfers: usize,
+    /// Distinct counterparties (tx_to) excluding self.
+    unique_counterparties: usize,
+    /// Distinct counterparties that are publicly flagged.
+    distinct_flagged_counterparties: usize,
+    /// Txs whose counterparty is publicly flagged.
+    flagged_counterparty_txs: usize,
+    /// Share of txs that settle out to native ETH (0..=100).
+    eth_out_share: f64,
+    /// EIP-7702-style delegated-EOA hint: signer == wallet but actor differs.
+    delegated_eoa: bool,
+}
+
+const WEI_PER_ETH: f64 = 1e18;
+
+fn exploit_signals(wallet: &str, rows: &[WalletClassifyRowV4]) -> ExploitSignals {
+    let self_addr = wallet.trim().to_ascii_lowercase();
+    let mut s = ExploitSignals::default();
+    let mut counterparties: BTreeMap<String, usize> = BTreeMap::new();
+    let mut flagged_cps: BTreeMap<String, usize> = BTreeMap::new();
+    let mut eth_out_txs = 0usize;
+    let total = rows.len().max(1) as f64;
+
+    for r in rows {
+        // Native ETH value moved (tx_value_wei is a decimal wei string).
+        if let Ok(wei) = r.tx_value_wei.trim().parse::<u128>() {
+            if wei > 0 {
+                let eth = wei as f64 / WEI_PER_ETH;
+                s.total_eth_out += eth;
+                if eth > s.max_eth_transfer {
+                    s.max_eth_transfer = eth;
+                }
+                if eth >= 100.0 {
+                    s.large_eth_transfers += 1;
+                }
+                // Exact whole-ETH amount ≥ 1 (round-number consolidation hops).
+                if eth >= 1.0 && wei % (WEI_PER_ETH as u128) == 0 {
+                    s.round_eth_transfers += 1;
+                }
+            }
+        }
+        // Counterparty (tx_to), excluding self / empty placeholders.
+        let to = r.tx_to.trim().to_ascii_lowercase();
+        if !to.is_empty() && to != "—" && to != self_addr {
+            *counterparties.entry(to.clone()).or_default() += 1;
+            if let Some(tag) = flagged::flagged_label(&to) {
+                let _ = tag;
+                *flagged_cps.entry(to).or_default() += 1;
+                s.flagged_counterparty_txs += 1;
+            }
+        }
+        if r.token_out.eq_ignore_ascii_case("ETH") {
+            eth_out_txs += 1;
+        }
+        if !r.intent_actor_matches_signer && r.signer.trim().eq_ignore_ascii_case(&self_addr) {
+            s.delegated_eoa = true;
+        }
+    }
+
+    s.unique_counterparties = counterparties.len();
+    s.distinct_flagged_counterparties = flagged_cps.len();
+    s.eth_out_share = (eth_out_txs as f64 / total) * 100.0;
+    s
+}
+
+/// Score the "Exploit / Funds Movement (flagged)" archetype.
+///
+/// Two evidence channels: (1) public attribution — the wallet itself or its
+/// counterparties are flagged — which yields high confidence; and (2) structural —
+/// large round-number ETH fan-out, ETH-only settlement, EOA-direct control — which
+/// yields a moderate, registry-independent score so the class generalizes to
+/// un-labelled drainers.
+fn score_exploiter(
+    wallet: &str,
+    kpis: &WalletKpis,
+    mev: &MevSignals,
+    _exec: &ExecutionFingerprint,
+    _tokens: &TokenFlowAnalysis,
+    sig: &ExploitSignals,
+) -> ArchetypeHypothesis {
+    let mut score = 0u8;
+    let mut support = Vec::new();
+    let mut contra = Vec::new();
+
+    // (1) Public attribution.
+    let flagged_self = flagged::flagged_label(wallet);
+    if let Some(tag) = flagged_self {
+        score = score.saturating_add(70);
+        support.push(format!(
+            "publicly flagged: {} ({}; via {})",
+            tag.label,
+            tag.category.as_str(),
+            tag.source
+        ));
+    }
+    if sig.distinct_flagged_counterparties > 0 {
+        score = score.saturating_add(20);
+        support.push(format!(
+            "transacts with {} flagged sibling address(es) across {} txs",
+            sig.distinct_flagged_counterparties, sig.flagged_counterparty_txs
+        ));
+    }
+
+    // (2) Structural funds-movement fingerprint.
+    if sig.large_eth_transfers > 0 {
+        score = score.saturating_add(15);
+        support.push(format!(
+            "{} outbound transfer(s) ≥ 100 ETH (max {:.0} ETH; {:.0} ETH total moved)",
+            sig.large_eth_transfers, sig.max_eth_transfer, sig.total_eth_out
+        ));
+    }
+    if sig.round_eth_transfers >= 3 {
+        score = score.saturating_add(10);
+        support.push(format!(
+            "{} round-number whole-ETH hops (consolidation/dispersion pattern)",
+            sig.round_eth_transfers
+        ));
+    }
+    if sig.eth_out_share > 80.0 && kpis.actor_ne_signer_pct < 10.0 {
+        score = score.saturating_add(10);
+        support.push(format!(
+            "{:.0}% native-ETH settlement, EOA-direct — pure value movement, not trading",
+            sig.eth_out_share
+        ));
+    }
+    if sig.delegated_eoa {
+        score = score.saturating_add(5);
+        support.push("EIP-7702 delegated EOA (smart-account execution)".to_string());
+    }
+
+    // Contradictions: genuine trading / DeFi structure argues against a pure drainer.
+    if mev.aggregated_swap_pct > 20.0 || mev.cyclic_arbitrage_tx_pct > 1.0 {
+        contra.push("non-trivial swap/arb structure (more trader than drainer)".to_string());
+    }
+    if flagged_self.is_none() && sig.distinct_flagged_counterparties == 0 && sig.large_eth_transfers == 0
+    {
+        contra.push("no public flag and no large ETH movement".to_string());
+    }
+
+    ArchetypeHypothesis {
+        archetype: "Exploit / Funds Movement (flagged)".to_string(),
+        confidence_pct: score.min(98),
+        supporting_evidence: support,
+        contradicting_evidence: contra,
     }
 }
 
