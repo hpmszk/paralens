@@ -1,0 +1,13 @@
+{
+  "tx_hash": "0x48f1494c42c04e0f6243970b1dfab3a2b17b9d27ba65682e68e384c11752cf18",
+  "chain": "ethereum",
+  "category": "mev",
+  "intent_kind": "AggregatedSwap",
+  "primary_motifs": [
+    "ProtocolSwap",
+    "ProtocolMultiHopExchange"
+  ],
+  "actor_ne_signer": true,
+  "flagged_actor": false,
+  "notes": "MEV 13-swap parallel rebalance. Migrated from tests/golden/live_benchmarks.rs (was #[ignore], RPC-bound) to a hermetic fixture. Pins the multi-motif AggregatedSwap composition (not single-capture) and that the actor is not a V4 hook."
+}
