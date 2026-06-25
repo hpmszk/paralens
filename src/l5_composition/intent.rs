@@ -61,6 +61,12 @@ pub enum IntentKind {
     // Movement-only
     NonEconomic,
     ContractDeployment,
+    /// A method call that drove substantial contract activity (touched multiple
+    /// venues/pools) but produced no classifiable value outcome for the signer —
+    /// e.g. a probe/seed/harvest over many pools that nets only dust, or a setup
+    /// call in an attacker/MEV campaign. Distinct from `NonEconomic` (nothing
+    /// happened) and `UnknownComplexFlow` (a complex *value* flow we can't name).
+    ContractInteraction,
     SimpleTransfer,
     BatchTransfer,
     NativeWrapOnly,

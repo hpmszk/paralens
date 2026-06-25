@@ -41,6 +41,8 @@ pub fn compose_primary_intent(
         0,
         None,
         false,
+        0,
+        false,
     );
     if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
         return ctx.build_empty_value_intent(IntentKind::ContractDeployment);
@@ -55,6 +57,49 @@ pub(crate) fn rule_non_economic(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     ctx.motifs
         .is_empty()
         .then(|| ctx.build_empty_value_intent(IntentKind::NonEconomic))
+}
+
+/// The transaction's primary effect is deploying contract(s) — factory/pair/token
+/// creation or an attacker's helper-contract deploy — surfaced from CREATE/CREATE2
+/// frames even when `tx.to` is set (so it is not a raw top-level deploy). Registered
+/// as a bottom fallback: it only fires when no value-bearing motif formed, so it can
+/// only upgrade what would otherwise be `NonEconomic`. Actor is the signer.
+pub(crate) fn rule_contract_deployment(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if ctx.deployed_contract_count == 0 || !ctx.value_motifs().is_empty() {
+        return None;
+    }
+    let mut intent = ctx.build_empty_value_intent(IntentKind::ContractDeployment);
+    intent.actor = Some(ctx.attribution.tx_signer);
+    Some(intent)
+}
+
+/// The signer called a contract that drove activity across multiple venues/pools but
+/// received only (no real outflow) and produced no classifiable value outcome — a
+/// probe/seed/harvest with dust net, the multi-pool-interaction signature of an
+/// attacker/MEV setup (see `dust_multipool_interaction`). Registered as a bottom
+/// fallback above `non_economic`: it only fires when the motifs are empty or just a
+/// single `ClosedValueFlow` shadow of the churn, so it upgrades exactly what would
+/// otherwise be `NonEconomic` / `UnknownComplexFlow`. Actor is the signer.
+pub(crate) fn rule_contract_interaction(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if !ctx.dust_multipool_interaction {
+        return None;
+    }
+    if ctx
+        .value_motifs()
+        .iter()
+        .any(|motif| motif.kind != MotifKind::ClosedValueFlow)
+    {
+        return None;
+    }
+    let primary = ctx.value_motifs();
+    let mut intent = ctx.build_intent(
+        IntentKind::ContractInteraction,
+        primary,
+        Vec::new(),
+        Some(IntentStatus::Proven),
+    );
+    intent.actor = Some(ctx.attribution.tx_signer);
+    Some(intent)
 }
 
 pub(crate) fn rule_transaction_reverted(ctx: &GrammarCtx<'_>) -> Option<Intent> {

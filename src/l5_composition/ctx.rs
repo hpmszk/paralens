@@ -38,6 +38,15 @@ pub(crate) struct GrammarCtx<'a> {
     /// an NFT purchase/mint that L3/L4 only saw as transfers or a generic exchange.
     /// `false` on fallback/diagnostic paths.
     pub(crate) authority_acquired_nft: bool,
+    /// How many contracts this transaction deployed (CREATE/CREATE2 frames). Lets L5
+    /// recognise a deployment (factory/pair/token/attack-contract creation) even when
+    /// `tx.to` is set. `0` on fallback/diagnostic paths.
+    pub(crate) deployed_contract_count: usize,
+    /// True when the signer called a contract that drove activity across multiple
+    /// venues/pools but received only (no real outflow) — a probe/seed/harvest with
+    /// no classifiable value outcome (the multi-pool interaction signature of an
+    /// attacker/MEV setup). `false` on fallback/diagnostic paths.
+    pub(crate) dust_multipool_interaction: bool,
 }
 
 /// True when `deltas` is profit-only: at least one strictly-positive lane and no
@@ -67,6 +76,8 @@ impl<'a> GrammarCtx<'a> {
         registry_swap_event_count: usize,
         authority_deltas: Option<BTreeMap<LaneId, I256>>,
         authority_acquired_nft: bool,
+        deployed_contract_count: usize,
+        dust_multipool_interaction: bool,
     ) -> Self {
         // In a conduit/infrastructure-routed transaction (`tx.to` is a public
         // router/aggregator or a zero-net pass-through, so no economic operator is
@@ -109,6 +120,8 @@ impl<'a> GrammarCtx<'a> {
             has_registry_swap_event,
             registry_swap_event_count,
             authority_acquired_nft,
+            deployed_contract_count,
+            dust_multipool_interaction,
         }
     }
 
