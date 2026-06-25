@@ -998,6 +998,9 @@ fn derive_behavioral_tags(analysis: &TransactionAnalysis) -> String {
         IntentKind::ContractDeployment => {
             tags.insert("contract_deploy");
         }
+        IntentKind::ContractInteraction => {
+            tags.insert("contract_interaction");
+        }
         IntentKind::SimpleTransfer | IntentKind::BatchTransfer => {
             tags.insert("transfer");
         }
