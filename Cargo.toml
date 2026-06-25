@@ -76,3 +76,7 @@ path = "tests/l4_motif/main.rs"
 [[test]]
 name = "golden"
 path = "tests/golden/main.rs"
+
+[[test]]
+name = "corpus"
+path = "tests/corpus/main.rs"
