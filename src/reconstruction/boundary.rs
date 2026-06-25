@@ -5,13 +5,13 @@ use std::fmt;
 use thiserror::Error;
 
 /// Block header fields from HyperSync `Block`, when joined to the transaction.
-#[derive(Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RawBlockMeta {
     pub base_fee_per_gas: Option<U256>,
     pub miner: Option<Address>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct RawTransaction {
     pub hash: B256,
     pub block_number: u64,
@@ -31,7 +31,7 @@ pub struct RawTransaction {
     pub traces: Vec<RawTrace>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct RawLog {
     pub address: Address,
     pub topics: Vec<[u8; 32]>,
@@ -39,7 +39,7 @@ pub struct RawLog {
     pub log_index: u32,
 }
 
-#[derive(Clone)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct RawTrace {
     pub frame_index: u32,
     pub from: Address,

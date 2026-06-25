@@ -21,7 +21,7 @@ pub use boundary::{
 };
 pub use error::ReconstructionError;
 pub use gas_accounting::GasAccounting;
-pub use ingestion::{ChainId, ChainProvider, ChainnodesProvider};
+pub use ingestion::{ChainId, ChainProvider, ChainnodesProvider, FixtureProvider};
 pub use movements::{
     canonicalize_movements, reconstruct_movements, split_economic_movements, AssetId, Movement,
     MovementOrigin, MovementSource, Movements, NonEconomicMovement, NonEconomicReason,
