@@ -46,6 +46,8 @@ pub fn compose_intents(
     registry_swap_event_count: usize,
     authority_deltas: Option<BTreeMap<LaneId, I256>>,
     authority_acquired_nft: bool,
+    deployed_contract_count: usize,
+    dust_multipool_interaction: bool,
 ) -> Vec<Intent> {
     vec![
         graph::compose_intent_composition(
@@ -58,6 +60,8 @@ pub fn compose_intents(
             registry_swap_event_count,
             authority_deltas,
             authority_acquired_nft,
+            deployed_contract_count,
+            dust_multipool_interaction,
         )
         .projected_intent,
     ]
