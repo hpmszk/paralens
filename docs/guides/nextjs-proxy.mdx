@@ -4,7 +4,11 @@ sidebarTitle: "Next.js Proxy"
 description: "Create a Next.js App Router API route that proxies requests to ParaLens, keeping your base URL private and enabling future API key support."
 ---
 
-The easiest way to integrate ParaLens into a Next.js app is to create an API route that proxies requests. This hides the Railway URL from client-side code, forwards future API keys securely via server-side environment variables, and gives you a single place to add caching or logging as your app grows.
+The easiest way to integrate ParaLens into a Next.js app is to create an API route that proxies requests. This hides `api.paralens.ai` from client-side code, forwards future API keys securely via server-side environment variables, and gives you a single place to add caching or logging as your app grows.
+
+<Tip>
+  The live [ParaLens transaction explorer](https://paralens.ai/txn) uses this pattern — the browser calls same-origin `POST /api/analyze` on `paralens.ai`, and the Next.js route forwards to `https://api.paralens.ai/analyze`.
+</Tip>
 
 ## Prerequisites
 
@@ -38,20 +42,20 @@ The easiest way to integrate ParaLens into a Next.js app is to create an API rou
   </Step>
 
   <Step title="Add the environment variable">
-    Add the Railway base URL to `.env.local`. This file is read only by Next.js server-side code and is never included in the client bundle.
+    Add the API base URL to `.env.local`. This file is read only by Next.js server-side code and is never included in the client bundle.
 
     ```bash
     # .env.local
-    PARALENS_API_URL=https://paralens-production.up.railway.app
+    PARALENS_API_URL=https://api.paralens.ai
     ```
 
     <Warning>
-      Never prefix this variable with `NEXT_PUBLIC_`. Public variables are embedded in the client bundle and visible to anyone who inspects your JavaScript. Keep the Railway URL server-side only.
+      Never prefix this variable with `NEXT_PUBLIC_`. Public variables are embedded in the client bundle and visible to anyone who inspects your JavaScript. Keep `PARALENS_API_URL` server-side only.
     </Warning>
   </Step>
 
   <Step title="Call the proxy from your frontend">
-    In any client component, call `/api/analyze` instead of the Railway URL directly.
+    In any client component, call `/api/analyze` instead of `https://api.paralens.ai/analyze` directly.
 
     ```ts
     // lib/analyze.ts
@@ -174,12 +178,12 @@ Add the key to `.env.local` when you receive one:
 
 ```bash
 # .env.local
-PARALENS_API_URL=https://paralens-production.up.railway.app
+PARALENS_API_URL=https://api.paralens.ai
 PARALENS_API_KEY=your-api-key-here
 ```
 
 <Note>
-  Never expose your Railway URL or API key in client-side code or public environment variables (i.e., variables prefixed with `NEXT_PUBLIC_`). Always read credentials in server-only code such as API routes, Server Components, or `getServerSideProps`.
+  Never expose `PARALENS_API_URL` or an API key in client-side code or public environment variables (i.e., variables prefixed with `NEXT_PUBLIC_`). Always read credentials in server-only code such as API routes, Server Components, or `getServerSideProps`.
 </Note>
 
 ## Next Steps
