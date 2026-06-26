@@ -16,6 +16,9 @@ ParaLens is a free HTTP API that decodes any Ethereum transaction into a structu
   <Card title="Use Cases" icon="chart-network" href="/use-cases/transaction-visualizer">
     See how teams use ParaLens in production
   </Card>
+  <Card title="Try the Explorer" icon="magnifying-glass" href="https://paralens.ai/txn">
+    Analyze any Ethereum transaction in the browser
+  </Card>
   <Card title="Integration Guides" icon="puzzle-piece" href="/guides/frontend-integration">
     Connect ParaLens to your app or agent
   </Card>
@@ -28,7 +31,7 @@ ParaLens is a free HTTP API that decodes any Ethereum transaction into a structu
     The API is free and requires no authentication today. Just pick a transaction hash and start querying.
   </Step>
   <Step title="POST a transaction hash to /analyze">
-    Send a JSON body containing your `chain` and `tx_hash` to `https://paralens-production.up.railway.app/analyze`.
+    Send a JSON body containing your `chain` and `tx_hash` to `https://api.paralens.ai/analyze`.
   </Step>
   <Step title="Read the TxReport">
     The response contains a full structured report: intent classification, token economics, actor attribution, and more.
