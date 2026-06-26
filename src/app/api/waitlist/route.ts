@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { joinWaitlistFromBody } from "../../../../api/waitlist";
+import { joinWaitlistFromBody } from "@/lib/waitlist";
 
 export async function POST(req: Request) {
   let body: unknown = {};
