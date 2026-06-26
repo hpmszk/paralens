@@ -36,7 +36,6 @@
     "src/app/**/*.tsx",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "api/**/*.ts",
     "db/**/*.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
