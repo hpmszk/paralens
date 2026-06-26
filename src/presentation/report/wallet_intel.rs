@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 
 use crate::presentation::intel_row::WalletClassifyRowV4;
-use crate::registry::flagged;
+use crate::registry::{flagged, infra};
 
 use super::pnl::PortfolioPnl;
 use super::{build_summary, ReportMeta};
@@ -1461,6 +1461,10 @@ struct ExploitSignals {
     eth_out_share: f64,
     /// EIP-7702-style delegated-EOA hint: signer == wallet but actor differs.
     delegated_eoa: bool,
+    /// Txs whose counterparty is known execution infrastructure (a block builder /
+    /// coinbase recipient). These are block-inclusion payments, not value
+    /// distribution, and are excluded from the economic counterparty fan-out.
+    infra_counterparty_txs: usize,
 }
 
 const WEI_PER_ETH: f64 = 1e18;
@@ -1494,11 +1498,18 @@ fn exploit_signals(wallet: &str, rows: &[WalletClassifyRowV4]) -> ExploitSignals
         // Counterparty (tx_to), excluding self / empty placeholders.
         let to = r.tx_to.trim().to_ascii_lowercase();
         if !to.is_empty() && to != "—" && to != self_addr {
-            *counterparties.entry(to.clone()).or_default() += 1;
-            if let Some(tag) = flagged::flagged_label(&to) {
-                let _ = tag;
-                *flagged_cps.entry(to).or_default() += 1;
-                s.flagged_counterparty_txs += 1;
+            // Known execution infrastructure (block builders / coinbase recipients):
+            // ETH here is a block-inclusion payment, not value distribution. Keep it
+            // out of the economic counterparty/cluster fan-out and count separately.
+            if infra::is_infrastructure_address(&to) {
+                s.infra_counterparty_txs += 1;
+            } else {
+                *counterparties.entry(to.clone()).or_default() += 1;
+                if let Some(tag) = flagged::flagged_label(&to) {
+                    let _ = tag;
+                    *flagged_cps.entry(to).or_default() += 1;
+                    s.flagged_counterparty_txs += 1;
+                }
             }
         }
         if r.token_out.eq_ignore_ascii_case("ETH") {
@@ -1587,6 +1598,12 @@ fn score_exploiter(
     if flagged_self.is_none() && sig.distinct_flagged_counterparties == 0 && sig.large_eth_transfers == 0
     {
         contra.push("no public flag and no large ETH movement".to_string());
+    }
+    if sig.infra_counterparty_txs > 0 {
+        contra.push(format!(
+            "{} tx(s) pay a known block builder (coinbase/block-inclusion payment, not value distribution)",
+            sig.infra_counterparty_txs
+        ));
     }
 
     ArchetypeHypothesis {
