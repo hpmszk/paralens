@@ -1,5 +1,8 @@
+"use client";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { WebGLRenderer } from "three";
+import { theme, hexToThree } from "@/lib/theme";
 
 export default function HeroModel({ children }: { children?: ReactNode }) {
   const canvasHostRef = useRef<HTMLDivElement>(null);
@@ -21,11 +24,11 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
       if (cancelled || !host.isConnected) return;
       if (!host.clientWidth || !host.clientHeight) { setIsLoaded(true); return; }
 
-      const BG     = 0x050508;
-      const DOT    = 0xc8cdd8;
-      const CYAN   = 0x00f5ff;
-      const VIOLET = 0xbf5fff;
-      const HOT    = 0xffffff;
+      const BG     = hexToThree(theme.colors.surface);
+      const DOT    = hexToThree(theme.colors.dot);
+      const CYAN   = hexToThree(theme.colors.cyan);
+      const VIOLET = hexToThree(theme.colors.violet);
+      const HOT    = hexToThree(theme.colors.hot);
 
       const clock = new THREE.Clock();
       let animationId = 0;
@@ -362,7 +365,7 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
   }, []);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[var(--hero-surface)]">
+    <div className="relative h-full w-full overflow-hidden bg-surface">
       <div
         ref={canvasHostRef}
         className="absolute inset-0 z-0"
@@ -378,7 +381,7 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
         </div>
       ) : null}
       <div
-        className="pointer-events-none absolute inset-0 z-[10] bg-[var(--hero-surface)] transition-[opacity] duration-[150ms] ease-out"
+        className="pointer-events-none absolute inset-0 z-[10] bg-surface transition-[opacity] duration-[150ms] ease-out"
         style={{ opacity: isLoaded ? 0 : 1 }}
       />
     </div>
