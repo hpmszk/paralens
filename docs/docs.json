@@ -17,12 +17,16 @@
       {
         "label": "Try Txn",
         "href": "https://paralens.ai/txn"
+      },
+      {
+        "label": "Website",
+        "href": "https://paralens.ai"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Try the API",
-      "href": "https://paralens-production.up.railway.app/health"
+      "label": "API Health",
+      "href": "https://api.paralens.ai/health"
     }
   },
   "navigation": {
