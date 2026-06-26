@@ -4,7 +4,11 @@ sidebarTitle: "Tx Visualizer"
 description: "Use ParaLens to build a shareable transaction page that shows intent, actor, token flows, gas cost, and Etherscan links for any Ethereum tx hash."
 ---
 
-Take any Ethereum transaction hash and render a rich, human-readable page that shows exactly what happened — the economic intent, who was involved, what tokens moved, and how much gas was spent. ParaLens does the heavy lifting: one `POST /analyze` call returns a fully structured `TxReport` with labeled intent, actor attribution, token flows, and supporting motif evidence, so your UI can focus on display logic rather than on-chain trace decoding.
+Take any Ethereum transaction hash and render a rich, human-readable page that shows exactly what happened — the economic intent, who was involved, what tokens moved, and how much gas was spent. ParaLens does the heavy lifting: one `POST /analyze` call to **`https://api.paralens.ai/analyze`** returns a fully structured `TxReport` with labeled intent, actor attribution, token flows, and supporting motif evidence, so your UI can focus on display logic rather than on-chain trace decoding.
+
+<Tip>
+  See a production implementation at [paralens.ai/txn](https://paralens.ai/txn) — each report is shareable at `https://paralens.ai/tx/{hash}`.
+</Tip>
 
 ## What to Display
 
