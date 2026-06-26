@@ -4,7 +4,7 @@ sidebarTitle: "Frontend Integration"
 description: "Connect your web app to the ParaLens API using a backend proxy — keep your API URL private, add caching, and handle errors gracefully."
 ---
 
-ParaLens uses permissive CORS so browsers can call the API directly, but production apps should use a backend or API route as a proxy. This keeps the Railway URL out of client code and gives you control over caching, rate limiting, and future API key forwarding.
+ParaLens uses permissive CORS so browsers can call the API directly, but production apps should use a backend or API route as a proxy. This keeps `api.paralens.ai` out of client code and gives you control over caching, rate limiting, and future API key forwarding.
 
 ## Direct vs. Proxied Calls
 
@@ -12,7 +12,7 @@ ParaLens uses permissive CORS so browsers can call the API directly, but product
 |---|---|---|
 | **Setup complexity** | None — call the API from your component | Requires a small backend route |
 | **Best for** | Prototyping, local development | Production applications |
-| **Railway URL exposure** | Visible in browser network tab | Stays server-side |
+| **API URL exposure** | Visible in browser network tab | Stays server-side |
 | **API key support** | Cannot be added securely | Forward via server environment variable |
 | **Caching** | Not available | Add at the proxy layer |
 
@@ -74,11 +74,11 @@ The following example uses a Node.js Express server as the proxy. If you are usi
   </Step>
 
   <Step title="Set the environment variable">
-    Add the Railway URL to your server environment. Never commit this value to source control.
+    Add the API base URL to your server environment. Never commit this value to source control.
 
     ```bash
     # .env (server-side only)
-    PARALENS_API_URL=https://paralens-production.up.railway.app
+    PARALENS_API_URL=https://api.paralens.ai
     ```
   </Step>
 
