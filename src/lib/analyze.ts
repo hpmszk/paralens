@@ -1,4 +1,4 @@
-const DEFAULT_API_URL = "https://paralens-production.up.railway.app";
+const DEFAULT_API_URL = "https://api.paralens.ai";
 
 export type AnalyzeResult =
   | { status: number; body: unknown }
