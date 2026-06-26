@@ -9,7 +9,7 @@ The `/health` endpoint confirms the server process is running. It does not perfo
 ## Request
 
 ```bash
-curl https://paralens-production.up.railway.app/health
+curl https://api.paralens.ai/health
 ```
 
 No request body or headers are required.
@@ -34,5 +34,5 @@ ok
 
 ## Use Cases
 
-- **Deployment platform healthchecks** — point Railway, Fly.io, Render, or similar platforms at `/health` to determine when the container is ready to serve traffic.
+- **Deployment platform healthchecks** — point your orchestrator at `https://api.paralens.ai/health` to determine when the API is ready to serve traffic.
 - **Uptime monitoring** — configure tools such as [UptimeRobot](https://uptimerobot.com) or [Better Uptime](https://betteruptime.com) to poll `/health` at a regular interval and alert on non-`200` responses.
