@@ -86,7 +86,7 @@ The snippet below demonstrates a robust fetch wrapper that distinguishes user-co
 
 ```ts
 async function analyzeWithErrorHandling(txHash: string) {
-  const res = await fetch('https://paralens-production.up.railway.app/analyze', {
+  const res = await fetch('https://api.paralens.ai/analyze', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ chain: 'ethereum', tx_hash: txHash }),
