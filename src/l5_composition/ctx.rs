@@ -28,11 +28,25 @@ pub(crate) struct GrammarCtx<'a> {
     /// signal used to recognise arbitrage when L3 could not assemble the swap
     /// legs into an exchange motif. `false` on fallback/diagnostic paths.
     pub(crate) has_registry_swap_event: bool,
+    /// How many logs decoded to a registry `Swap` event. Lets a rescue rule tell a
+    /// single-hop routed swap (`== 1`) apart from a multi-hop one (`>= 2`) when the
+    /// swap legs shattered (e.g. the output was delivered to an external recipient,
+    /// so no exchange motif formed). `0` on fallback/diagnostic paths.
+    pub(crate) registry_swap_event_count: usize,
     /// True when the authority (signer) received an NFT (ERC-721/1155) in this
     /// transaction — the actor acquired an NFT against a payment. Lets L5 recognise
     /// an NFT purchase/mint that L3/L4 only saw as transfers or a generic exchange.
     /// `false` on fallback/diagnostic paths.
     pub(crate) authority_acquired_nft: bool,
+    /// How many contracts this transaction deployed (CREATE/CREATE2 frames). Lets L5
+    /// recognise a deployment (factory/pair/token/attack-contract creation) even when
+    /// `tx.to` is set. `0` on fallback/diagnostic paths.
+    pub(crate) deployed_contract_count: usize,
+    /// True when the signer called a contract that drove activity across multiple
+    /// venues/pools but received only (no real outflow) — a probe/seed/harvest with
+    /// no classifiable value outcome (the multi-pool interaction signature of an
+    /// attacker/MEV setup). `false` on fallback/diagnostic paths.
+    pub(crate) dust_multipool_interaction: bool,
 }
 
 /// True when `deltas` is profit-only: at least one strictly-positive lane and no
@@ -59,8 +73,11 @@ impl<'a> GrammarCtx<'a> {
         classifier_version: u32,
         operating_subject_deltas: Option<BTreeMap<LaneId, I256>>,
         has_registry_swap_event: bool,
+        registry_swap_event_count: usize,
         authority_deltas: Option<BTreeMap<LaneId, I256>>,
         authority_acquired_nft: bool,
+        deployed_contract_count: usize,
+        dust_multipool_interaction: bool,
     ) -> Self {
         // In a conduit/infrastructure-routed transaction (`tx.to` is a public
         // router/aggregator or a zero-net pass-through, so no economic operator is
@@ -101,7 +118,10 @@ impl<'a> GrammarCtx<'a> {
             classifier_version,
             operating_subject_deltas,
             has_registry_swap_event,
+            registry_swap_event_count,
             authority_acquired_nft,
+            deployed_contract_count,
+            dust_multipool_interaction,
         }
     }
 

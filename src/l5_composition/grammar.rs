@@ -38,7 +38,10 @@ pub fn compose_primary_intent(
         classifier_version,
         None,
         false,
+        0,
         None,
+        false,
+        0,
         false,
     );
     if evidence.tx.to.is_none() && ctx.motifs.is_empty() {
@@ -54,6 +57,49 @@ pub(crate) fn rule_non_economic(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     ctx.motifs
         .is_empty()
         .then(|| ctx.build_empty_value_intent(IntentKind::NonEconomic))
+}
+
+/// The transaction's primary effect is deploying contract(s) — factory/pair/token
+/// creation or an attacker's helper-contract deploy — surfaced from CREATE/CREATE2
+/// frames even when `tx.to` is set (so it is not a raw top-level deploy). Registered
+/// as a bottom fallback: it only fires when no value-bearing motif formed, so it can
+/// only upgrade what would otherwise be `NonEconomic`. Actor is the signer.
+pub(crate) fn rule_contract_deployment(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if ctx.deployed_contract_count == 0 || !ctx.value_motifs().is_empty() {
+        return None;
+    }
+    let mut intent = ctx.build_empty_value_intent(IntentKind::ContractDeployment);
+    intent.actor = Some(ctx.attribution.tx_signer);
+    Some(intent)
+}
+
+/// The signer called a contract that drove activity across multiple venues/pools but
+/// received only (no real outflow) and produced no classifiable value outcome — a
+/// probe/seed/harvest with dust net, the multi-pool-interaction signature of an
+/// attacker/MEV setup (see `dust_multipool_interaction`). Registered as a bottom
+/// fallback above `non_economic`: it only fires when the motifs are empty or just a
+/// single `ClosedValueFlow` shadow of the churn, so it upgrades exactly what would
+/// otherwise be `NonEconomic` / `UnknownComplexFlow`. Actor is the signer.
+pub(crate) fn rule_contract_interaction(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if !ctx.dust_multipool_interaction {
+        return None;
+    }
+    if ctx
+        .value_motifs()
+        .iter()
+        .any(|motif| motif.kind != MotifKind::ClosedValueFlow)
+    {
+        return None;
+    }
+    let primary = ctx.value_motifs();
+    let mut intent = ctx.build_intent(
+        IntentKind::ContractInteraction,
+        primary,
+        Vec::new(),
+        Some(IntentStatus::Proven),
+    );
+    intent.actor = Some(ctx.attribution.tx_signer);
+    Some(intent)
 }
 
 pub(crate) fn rule_transaction_reverted(ctx: &GrammarCtx<'_>) -> Option<Intent> {
@@ -761,6 +807,102 @@ pub(crate) fn rule_operating_contract_aggregated_swap(ctx: &GrammarCtx<'_>) -> O
     ))
 }
 
+/// A routed token swap executed *through a registered infrastructure venue* (a
+/// public router / aggregator) whose legs L3 could not assemble into an exchange
+/// motif because the swap **output was delivered to a different address than the
+/// payer** (a swap with an external `recipient`/`receiver`: a sponsored/gasless
+/// swap, a "buy and send to another wallet", or MEV inventory funding). The payer
+/// and the beneficiary are different nodes, so no node both pays the input and
+/// receives the output, no exchange leg forms, and the recognised pool `Swap`
+/// event has no motif to upgrade — the transaction otherwise degrades to
+/// `BatchTransfer`.
+///
+/// This is the bare-EOA counterpart to [`is_operating_contract_routed_swap`]
+/// (which handles the operating-contract case): here there is **no** operating
+/// subject and the actor's net is a one-sided outflow (the bought asset left to the
+/// third party), so neither the operating-subject gate nor a bilateral-net gate can
+/// fire. Gates:
+/// 1. no operating contract is elected (`tx.to` is the infrastructure router);
+/// 2. `tx.to` is infrastructure — the swap was *routed* through a registered venue,
+///    which a genuine multisend (whose `tx.to` is an unregistered contract) is not;
+/// 3. a registry `Swap` event fired — proof a swap happened, the discriminator from
+///    a genuine batch send / payroll / airdrop (no swap event);
+/// 4. every value motif is pure swap **mechanics** — a transfer leg or the native
+///    wrap/unwrap of the input/output ([`is_swap_mechanics_kind`]) — with at least
+///    one transfer leg (the one that delivered the output to the external
+///    recipient). This implies no exchange/lending/NFT/bridge/LP motif formed, and
+///    that the output never returned to the actor (a returning output would have
+///    formed an exchange motif). It catches both decompositions seen in the wild:
+///    all-`LinearTransfer` legs, and a `LinearTransfer` output leg plus an
+///    `IdentityWrap` of the input ETH (e.g. the SushiSwap router path).
+fn is_infrastructure_routed_swap(ctx: &GrammarCtx<'_>) -> bool {
+    if ctx.attribution.operating_subject.is_some() {
+        return false;
+    }
+    if !ctx.attribution.tx_to_is_infrastructure {
+        return false;
+    }
+    if ctx.registry_swap_event_count == 0 {
+        return false;
+    }
+    let value_motifs = ctx.value_motifs();
+    let has_transfer_leg = value_motifs
+        .iter()
+        .any(|motif| motif.kind == MotifKind::LinearTransfer);
+    has_transfer_leg
+        && value_motifs
+            .iter()
+            .all(|motif| is_swap_mechanics_kind(motif.kind))
+}
+
+/// Motif kinds that are pure mechanics of a routed swap: the transfer legs, the
+/// native-token wrap/unwrap of the input/output, and the single-lane `ClosedValueFlow`
+/// shadow a conduit-routed swap leaves when L3 reads its WETH pass-through as a closed
+/// system. A swap whose legs shattered (e.g. the output was delivered to an external
+/// recipient, or it was split across pools through a zero-net conduit, so no exchange
+/// motif formed) decomposes into only these. Deliberately excludes every *named*
+/// protocol motif (exchange/lending/NFT/bridge/LP), so the presence of any of those
+/// makes [`is_infrastructure_routed_swap`] decline.
+fn is_swap_mechanics_kind(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::LinearTransfer
+            | MotifKind::IdentityWrap
+            | MotifKind::IdentityUnwrap
+            | MotifKind::ClosedValueFlow
+    )
+}
+
+/// Fallback rule: a swap routed through a registered router/aggregator whose output
+/// went to an external recipient, so L3 could not assemble it into an exchange motif
+/// (see [`is_infrastructure_routed_swap`]). Emits `Swap` for a single-hop route
+/// (one `Swap` event) and `AggregatedSwap` for a multi-hop one (`>= 2`), from the
+/// transfer legs, rather than letting it degrade to `BatchTransfer`. Status is
+/// `PartiallyProven` (Medium): the swap is inferred from the registry swap event(s)
+/// plus the routed-transfer structure, not from a structurally-closed exchange.
+pub(crate) fn rule_infrastructure_routed_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
+    if !is_infrastructure_routed_swap(ctx) {
+        return None;
+    }
+    let primary = ctx.value_motifs();
+    if primary.is_empty() {
+        return None;
+    }
+    let primary_ids: Vec<_> = primary.iter().map(|motif| motif.id).collect();
+    let secondary = ctx
+        .motifs
+        .iter()
+        .copied()
+        .filter(|motif| !primary_ids.contains(&motif.id))
+        .collect();
+    let kind = if ctx.registry_swap_event_count == 1 {
+        IntentKind::Swap
+    } else {
+        IntentKind::AggregatedSwap
+    };
+    Some(ctx.build_intent(kind, primary, secondary, Some(IntentStatus::PartiallyProven)))
+}
+
 pub(crate) fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let liquidates = ctx.motifs_of_kind(MotifKind::Liquidate);
     if liquidates.len() != 1 {
@@ -1151,18 +1293,40 @@ pub(crate) fn rule_loan_refinanced_with_transfers(ctx: &GrammarCtx<'_>) -> Optio
         .collect();
     Some(ctx.build_intent(IntentKind::LoanRefinanced, primary, secondary, None))
 }
+/// Motif kinds that are the payment *mechanics* of a marketplace settlement and are
+/// absorbed into an NFT-sale/purchase intent: the transfer legs to the seller and fee
+/// recipients, the native wrap/unwrap, the single-lane `ClosedValueFlow` payment
+/// shadow, and the `StructuralExchange` that L3 forms from the NFT↔payment legs
+/// (structurally the sale itself). A *named, decoded* DeFi action (`ProtocolSwap`,
+/// `…MultiHopExchange`, lending, bridge, LP) is NOT here, so a genuinely compound tx
+/// still defers to `rule_batch`.
+fn is_nft_settlement_mechanics_kind(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::LinearTransfer
+            | MotifKind::IdentityWrap
+            | MotifKind::IdentityUnwrap
+            | MotifKind::ClosedValueFlow
+            | MotifKind::StructuralExchange
+    )
+}
+
 pub(crate) fn rule_nft_sale_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
-    let sale = ctx.motifs_of_kind(MotifKind::NftSale).into_iter().next()?;
-    // A marketplace settlement's payment legs are ancillary: the transfer(s) to the
-    // seller and fee recipients, or the single-lane `ClosedValueFlow` shadow of the
-    // payment. Absorb them; a genuinely different value action (a swap exchange leg)
-    // still blocks the pure-NFT classification.
-    let mut primary = vec![sale];
+    // A marketplace fill can emit several orders (a Seaport bid-acceptance emits two
+    // `OrderFulfilled` logs — the buyer's and the seller's — so two `NftSale` motifs).
+    // Take them all as the primary action, then absorb the settlement payment legs.
+    let sales = ctx.motifs_of_kind(MotifKind::NftSale);
+    if sales.is_empty() {
+        return None;
+    }
+    let sale_ids: Vec<_> = sales.iter().map(|m| m.id).collect();
+    let mut primary = sales;
     primary.extend(ctx.value_motifs().into_iter().filter(|motif| {
-        motif.id != sale.id
-            && (is_ancillary_value_kind(motif.kind) || motif.kind == MotifKind::ClosedValueFlow)
+        !sale_ids.contains(&motif.id) && is_nft_settlement_mechanics_kind(motif.kind)
     }));
     let primary_ids: Vec<_> = primary.iter().map(|m| m.id).collect();
+    // A value motif that is neither a sale nor settlement mechanics is a genuinely
+    // different action (a decoded DEX swap, lending, bridge, …) — defer to `rule_batch`.
     if ctx
         .value_motifs()
         .iter()
@@ -1176,17 +1340,13 @@ pub(crate) fn rule_nft_sale_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Inten
         .copied()
         .filter(|m| !primary_ids.contains(&m.id))
         .collect();
-    // Buyer vs seller: the `NftSale` motif's actor is the marketplace offerer
-    // (seller). When the transaction's authority (the EOA) is not that seller, the
-    // EOA is acquiring the NFT — classify as a purchase.
-    let authority = ctx
-        .attribution
-        .authority_subject
-        .unwrap_or(ctx.attribution.tx_signer);
-    let kind = if sale.actor == Some(authority) {
-        IntentKind::NftSale
-    } else {
+    // Buyer vs seller from the actor's own outcome: if the authority (the EOA) ended
+    // the transaction holding the NFT, it bought; otherwise it sold. This is robust to
+    // multi-order settlements where each order's offerer differs.
+    let kind = if ctx.authority_acquired_nft {
         IntentKind::NftPurchase
+    } else {
+        IntentKind::NftSale
     };
     Some(ctx.build_intent(kind, primary, secondary, None))
 }

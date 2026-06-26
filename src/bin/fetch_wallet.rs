@@ -48,7 +48,7 @@ use paralens::presentation::registry_candidates::{
 use paralens::presentation::report::{
     compute_portfolio_pnl, merge_latest_prices, unix_to_ymd, write_report, ReportMeta,
 };
-use paralens::reconstruction::ingestion::{ChainId, ChainProvider, ChainnodesProvider};
+use paralens::reconstruction::ingestion::{ChainId, ChainProvider, HyperSyncProvider};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl};
 use paralens::wallet_query::{
@@ -57,7 +57,59 @@ use paralens::wallet_query::{
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
-const DEFAULT_LIMIT: usize =1000;
+const DEFAULT_LIMIT: usize =83;
+
+/// QuickNode free-tier allows 15 req/s. We keep it only for `prestateTracer`
+/// balance diffs (HyperSync serves everything else), so cap prestate calls to
+/// stay under that ceiling on cold caches.
+const PRESTATE_RPS: u32 = 15;
+
+/// Minimum-interval limiter: enforces `<= n` acquisitions per second across the
+/// (sequential) classification loop. Cheap; only sleeps when ahead of schedule.
+struct RateLimiter {
+    interval: std::time::Duration,
+    next: tokio::sync::Mutex<Instant>,
+}
+
+impl RateLimiter {
+    fn per_second(n: u32) -> Self {
+        Self {
+            interval: std::time::Duration::from_secs_f64(1.0 / n.max(1) as f64),
+            next: tokio::sync::Mutex::new(Instant::now()),
+        }
+    }
+
+    async fn acquire(&self) {
+        let mut next = self.next.lock().await;
+        let now = Instant::now();
+        if now < *next {
+            tokio::time::sleep(*next - now).await;
+        }
+        *next = Instant::now() + self.interval;
+    }
+}
+
+fn prestate_limiter() -> &'static RateLimiter {
+    static LIMITER: std::sync::OnceLock<RateLimiter> = std::sync::OnceLock::new();
+    LIMITER.get_or_init(|| RateLimiter::per_second(PRESTATE_RPS))
+}
+
+/// Fetch ground-truth balance diffs for L6 (fee-on-transfer / rebasing guard),
+/// rate-limited to the QuickNode free-tier ceiling. Failures degrade to `None`
+/// (the diff is a valuation guardrail, never a classification input).
+async fn fetch_balance_diff<P: ChainProvider>(
+    provider: &P,
+    tx_hash: B256,
+) -> Option<paralens::l1_evidence::BalanceDiff> {
+    prestate_limiter().acquire().await;
+    match provider.fetch_prestate_diff(tx_hash).await {
+        Ok(diff) => diff,
+        Err(err) => {
+            tracing::warn!(tx = %format!("{tx_hash:#x}"), error = %err, "prestate unavailable");
+            None
+        }
+    }
+}
 
 pub(crate) fn progress(message: impl AsRef<str>) {
     eprintln!("fetch_wallet: {}", message.as_ref());
@@ -502,6 +554,9 @@ async fn classify_transaction_inner<P: ChainProvider>(
     ctx: WalletRowContext,
     on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)>,
 ) -> anyhow::Result<ClassifyOutcome> {
+    // Ground-truth balance diffs (QuickNode prestateTracer) for L6 valuation
+    // correctness; HyperSync serves all other L0 data. Rate-limited; degrades to None.
+    let balance_diff = fetch_balance_diff(provider, tx_hash).await;
     let analysis = analyze_transaction(
         provider,
         tx_hash,
@@ -510,7 +565,7 @@ async fn classify_transaction_inner<P: ChainProvider>(
             registry,
             classifier_version: 1,
             price_rpc_url: Some(rpc_url),
-            balance_diff: None,
+            balance_diff,
             on_stage,
         },
     )
@@ -773,9 +828,35 @@ async fn main() -> anyhow::Result<()> {
     ));
 
     progress_phase("setup (provider + registry)");
-    progress("initializing Chainnodes provider (RPC/trace reads use datastore)");
-    let provider = ChainnodesProvider::from_env_with_store(chain_id, Some(store))
-        .map_err(|e| anyhow::anyhow!("Chainnodes provider: {e}"))?;
+    progress("initializing HyperSync provider (tx+logs+traces+block); QuickNode kept for prestate balance diffs only");
+    let provider = HyperSyncProvider::from_env(chain_id, Some(store.clone()))
+        .map_err(|e| anyhow::anyhow!("HyperSync provider: {e}"))?;
+
+    // Bulk-prefetch enrichment for the selected block range in one JoinAll stream,
+    // so per-tx classification reads tx+logs+traces+block locally instead of
+    // round-tripping Geth N×4. Bounded to the blocks we actually classify.
+    if let (Some(min_block), Some(max_block)) = (
+        to_classify.iter().map(|t| t.block_number).min(),
+        to_classify.iter().map(|t| t.block_number).max(),
+    ) {
+        progress_phase("enrichment prefetch (HyperSync JoinAll)");
+        match provider
+            .prefetch(
+                &store,
+                vec![cli.address.clone()],
+                min_block,
+                Some(max_block + 1),
+            )
+            .await
+        {
+            Ok(n) => progress(format!(
+                "enrichment prefetched: {n} tx rows over blocks {min_block}..={max_block}"
+            )),
+            Err(e) => progress(format!(
+                "enrichment prefetch failed ({e}); falling back to per-tx HyperSync queries"
+            )),
+        }
+    }
     progress("loading semantic registry");
     let registry = load_default_registry()?;
     progress(format!(

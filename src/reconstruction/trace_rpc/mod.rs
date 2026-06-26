@@ -2,11 +2,13 @@ use alloy_primitives::B256;
 use async_trait::async_trait;
 use thiserror::Error;
 
+pub mod from_flat;
 pub mod geth;
 pub mod normalize;
 pub mod schema;
 pub mod synthesize;
 
+pub use from_flat::{build_call_tree, FlatTrace};
 pub use geth::{
     infer_provider_from_url, trace_provider_id_for_url, trace_provider_id_from_env,
     trace_rpc_url_from_env, GethTraceClient,

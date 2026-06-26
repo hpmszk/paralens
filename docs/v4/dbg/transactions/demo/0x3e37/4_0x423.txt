@@ -1,0 +1,173 @@
+Transaction - 0x42cffc2cd2bfe12f0f974d1288449059c869aa187181a4e0c9691fad1877194c
+
+Etherscan Overview
+
+
+Transaction Action
+Call
+0x44efad35
+Method by
+JaredFromSubway Exploiter 1
+on
+ 
+0xEEE172A0...37E944ec2
+Transaction Hash:
+0x42cffc2cd2bfe12f0f974d1288449059c869aa187181a4e0c9691fad1877194c 
+Status:
+Success
+Block:
+25352603
+34692 Block Confirmations
+Timestamp:
+Sponsored:
+From:
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0 (JaredFromSubway Exploiter 1) 
+Interacted With (To):
+0xEEE172A069f5171b407eBf47e8FCFB637E944ec2 
+ERC-20 Tokens Transferred: 3
+All Transfers
+Net Transfers
+From
+JaredFromSubway Exploiter 1
+To
+0xEEE172A0...37E944ec2
+For
+0.9
+($1,508.42)
+
+Wrapped Ethe... (WETH)
+From
+0xEEE172A0...37E944ec2
+To
+0x6bEA01eC...20c8E8c4E
+For
+0.9
+($1,508.42)
+
+Wrapped Ethe... (WETH)
+From
+Null: 0x000...000
+To
+JaredFromSubway Exploiter 1
+For
+0.9
+
+ERC20 ***
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000028163578147848 ETH
+$0.05
+Gas Price:
+0.384260136 Gwei (0.000000000384260136 ETH)
+
+Internal transactions
+
+The contract call From 0x3e37f4A1...BEdeA65d0 To 0xEEE172A0...37E944ec2 produced 5 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Token
+0xEEE172A0...37E944ec2
+0x6bEA01eC...20c8E8c4E
+0 ETH	64,021
+call	
+Transfer From
+0xEEE172A0...37E944ec2
+Wrapped Ether
+0 ETH	58,104
+staticcall	
+Allowance
+0xEEE172A0...37E944ec2
+Wrapped Ether
+0 ETH	25,559
+call	
+Wrap To
+0xEEE172A0...37E944ec2
+0x6bEA01eC...20c8E8c4E
+0 ETH	21,966
+call	
+Transfer From
+0x6bEA01eC...20c8E8c4E
+Wrapped Ether
+0 ETH	18,207
+
+
+Logs
+Transaction Receipt Event Logs
+940
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0
+2: dst
+0xEEE172A069f5171b407eBf47e8FCFB637E944ec2
+Data
+
+
+wad (uint256) :
+900000000000000000
+941
+Address
+0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+(Wrapped Ether)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0xEEE172A069f5171b407eBf47e8FCFB637E944ec2
+2: dst
+0x6bEA01eC24CD029B1ed0898Ab30c8F620c8E8c4E
+Data
+
+
+wad (uint256) :
+900000000000000000
+942
+Address
+0x6bea01ec24cd029b1ed0898ab30c8f620c8e8c4e   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x0000000000000000000000000000000000000000
+2: to
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0
+Data
+
+
+value (uint256) :
+900000000000000000
+943
+Address
+0x6bea01ec24cd029b1ed0898ab30c8f620c8e8c4e   
+Name
+Wrap (index_topic_1 address sender, uint256 amount, index_topic_2 address to)View Source
+
+Topics
+0 0xeb5580a0908e96b78bdcb1a3c5638793b491a6073c3ff56061a069cb20581773
+1: sender
+0xEEE172A069f5171b407eBf47e8FCFB637E944ec2
+2: to
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0
+Data
+
+
+amount (uint256) :
+900000000000000000
+
+Paralens Output 
+Batch and many other things, you should run and look them thru

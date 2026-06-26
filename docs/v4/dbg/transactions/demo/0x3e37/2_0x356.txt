@@ -1,0 +1,122 @@
+Transaction - 0x356ffba4ae1b847bf3244d147c8496c2dac691e1198ae91eca46625be3e2a7d6
+
+Etherscan Overview
+
+Transaction Action
+Call
+0x8fb9993e
+Method by
+JaredFromSubway Exploiter 1
+on
+ 
+0x4dE8C729...49e4FEb98
+Transaction Hash:
+0x356ffba4ae1b847bf3244d147c8496c2dac691e1198ae91eca46625be3e2a7d6 
+Status:
+Success
+Block:
+25354563
+32692 Block Confirmations
+Timestamp:
+|Confirmed within 3 secs
+Sponsored:
+From:
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0 (JaredFromSubway Exploiter 1) 
+To:
+0x4dE8C729A064Ff6087Cc84A4152969349e4FEb98 
+[  0xf6b3e837a70cf235f57e03fe22f9ddbb9d1c3c92 Created ] 
+[  0xe81da54c9dab64a03fd39997e002a90a6c3c5ad4 Created ] 
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.00095081553103068 ETH
+$1.58
+Gas Price:
+0.19072942 Gwei (0.00000000019072942 ETH)
+
+Internal transactions
+
+The contract call From 0x3e37f4A1...BEdeA65d0 To 0x4dE8C729...49e4FEb98 produced 6 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Create Pair
+0x4dE8C729...49e4FEb98
+Ring Protocol: Ring Swap Factory
+0 ETH	4,920,630
+create2	
+0x60806040
+Ring Protocol: Ring Swap Factory
+0xF6b3e837...B9D1c3C92
+0 ETH	4,804,045
+call	
+Initialize
+Ring Protocol: Ring Swap Factory
+0xF6b3e837...B9D1c3C92
+0 ETH	2,516,763
+call	
+Create Pair
+0x4dE8C729...49e4FEb98
+Ring Protocol: Ring Swap Factory
+0 ETH	2,477,577
+create2	
+0x60806040
+Ring Protocol: Ring Swap Factory
+0xe81DA54C...A6c3c5AD4
+0 ETH	2,399,155
+call	
+Initialize
+Ring Protocol: Ring Swap Factory
+0xe81DA54C...A6c3c5AD4
+0 ETH	111,873
+
+Logs
+
+Transaction Receipt Event Logs
+63
+Address
+0xeb2a625b704d73e82946d8d026e1f588eed06416
+(Ring Protocol: Ring Swap Factory)   
+Name
+PairCreated (index_topic_1 address token0, index_topic_2 address token1, address pair, uint256)View Source
+
+Topics
+0 0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9
+1: token0
+0x6bEA01eC24CD029B1ed0898Ab30c8F620c8E8c4E
+2: token1
+0xf2Ae7ACF310812fb33451610A97020ef961f0521
+Data
+
+
+pair (address) :
+0xF6b3e837a70CF235f57e03Fe22f9DDBB9D1c3C92
+(uint256) :
+378
+64
+Address
+0xeb2a625b704d73e82946d8d026e1f588eed06416
+(Ring Protocol: Ring Swap Factory)   
+Name
+PairCreated (index_topic_1 address token0, index_topic_2 address token1, address pair, uint256)View Source
+
+Topics
+0 0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9
+1: token0
+0xF0008650c7Ddc91Fe58fBe3EeD5479d27e381Bc4
+2: token1
+0xf2Ae7ACF310812fb33451610A97020ef961f0521
+Data
+
+
+pair (address) :
+0xe81DA54C9DaB64a03Fd39997e002a90A6c3c5AD4
+(uint256) :
+379
+
+Paralens Output 
+
+No value movement and many other things, you should run and look them thru

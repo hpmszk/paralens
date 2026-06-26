@@ -1,4 +1,5 @@
 use std::env;
+use std::io::Write;
 use std::process;
 
 use alloy_primitives::{Address, B256};
@@ -13,7 +14,7 @@ use paralens::economic_valuation::{
 };
 use paralens::l6_economic::TransactionEconomicOutcome;
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
-use paralens::reconstruction::{ChainId, ChainnodesProvider};
+use paralens::reconstruction::{ChainId, ChainProvider, ChainnodesProvider};
 use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl, RegistrySnapshot};
 
 #[tokio::main]
@@ -22,6 +23,11 @@ async fn main() {
         eprintln!("error: {error:#}");
         process::exit(1);
     }
+}
+
+fn progress(stage: &'static str) {
+    eprintln!("… {stage}");
+    let _ = std::io::stderr().flush();
 }
 
 fn empty_registry_resolver() -> RegistryResolverImpl {
@@ -42,29 +48,115 @@ fn empty_registry_resolver() -> RegistryResolverImpl {
 
 async fn run() -> Result<()> {
     dotenvy::dotenv().ok();
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H0",
+            "paralens.rs:run",
+            "startup: dotenv loaded",
+            serde_json::json!({}),
+        );
+    }
+    // #endregion
     let args = Args::parse(env::args().skip(1))?;
-    let chainnodes_url =
-        trace_rpc_url_from_env().context("trace RPC URL required (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY)")?;
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H0",
+            "paralens.rs:run",
+            "args parsed",
+            serde_json::json!({
+                "tx": format!("{:#x}", args.tx_hash),
+                "chain": args.chain_id.as_u64(),
+            }),
+        );
+    }
+    // #endregion
+    // The transaction-intelligence engine sources ALL tx data (tx, trace,
+    // prestate, logs) from QuickNode only. HyperSync belongs to the wallet
+    // engine (`bin/fetch_wallet`) and is intentionally not wired here.
+    let quicknode_url = trace_rpc_url_from_env().context(
+        "trace RPC URL required (QUICKNODE_RPC_URL, TRACE_RPC_URL, or CHAINNODES_API_KEY)",
+    )?;
     let valuation_rpc_url =
-        std::env::var("ETH_RPC_URL").unwrap_or_else(|_| chainnodes_url.clone());
-    let hypersync_url = std::env::var("HYPERSYNC_URL")
-        .unwrap_or_else(|_| "https://eth-traces.hypersync.xyz".to_string());
-    let store = DataStore::from_env(args.chain_id, &chainnodes_url, &hypersync_url, false, false)
+        std::env::var("ETH_RPC_URL").unwrap_or_else(|_| quicknode_url.clone());
+    // No HyperSync URL: the tx engine never issues HyperSync queries, so the
+    // datastore's HyperSync cache path is unused (empty string keeps it inert).
+    let store = DataStore::from_env(args.chain_id, &quicknode_url, "", false, false)
         .context("open paralens datastore")?;
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H3",
+            "paralens.rs:run",
+            "datastore opened",
+            serde_json::json!({ "data_dir": store.root().display().to_string() }),
+        );
+    }
+    // #endregion
     let provider = ChainnodesProvider::from_env_with_store(args.chain_id, Some(store))
         .context("failed to initialize provider")?;
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H0",
+            "paralens.rs:run",
+            "provider initialized",
+            serde_json::json!({ "provider": format!("{:?}", provider.provider_id()) }),
+        );
+    }
+    // #endregion
     let registry = if args.empty_registry {
         empty_registry_resolver()
     } else {
         load_default_registry(args.chain_id)?
     };
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H1",
+            "paralens.rs:run",
+            "stage start: fetch_prestate_diff",
+            serde_json::json!({ "tx": format!("{:#x}", args.tx_hash) }),
+        );
+    }
+    // #endregion
+    progress("fetching prestate balance diff (debug_traceTransaction, may take 1–2 min on cold cache)");
     let balance_diff = match provider.fetch_prestate_diff(args.tx_hash).await {
-        Ok(diff) => Some(diff),
+        Ok(diff) => diff,
         Err(err) => {
             eprintln!("warning: prestateTracer unavailable: {err}");
             None
         }
     };
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H1",
+            "paralens.rs:run",
+            "stage done: fetch_prestate_diff",
+            serde_json::json!({ "has_diff": balance_diff.is_some() }),
+        );
+    }
+    // #endregion
+    // #region agent log
+    {
+        use paralens::agent_debug;
+        agent_debug::log(
+            "H2",
+            "paralens.rs:run",
+            "stage start: analyze_transaction",
+            serde_json::json!({}),
+        );
+    }
+    // #endregion
+    progress("analyzing transaction (trace + L0–L6 pipeline)");
     let analysis = analyze_transaction(
         &provider,
         args.tx_hash,
@@ -74,10 +166,25 @@ async fn run() -> Result<()> {
             classifier_version: 1,
             price_rpc_url: Some(&valuation_rpc_url),
             balance_diff,
-            on_stage: None,
+            on_stage: Some(&progress),
         },
     )
     .await?;
+
+    if let Some(dir) = &args.dump_fixture {
+        dump_fixture(dir, &provider, args.tx_hash, args.chain_id, &analysis).await?;
+        println!("fixture written to {}", dir.display());
+        println!("review {}/expected.json before committing", dir.display());
+        return Ok(());
+    }
+
+    if matches!(args.mode, OutputMode::ReportJson) {
+        let report =
+            paralens::presentation::tx_report::tx_report(&analysis, args.chain_id.as_u64());
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(());
+    }
+
     let block_number = analysis.reconstruction.block_number;
     let reconstruction = &analysis.reconstruction;
     let evidence = &analysis.evidence;
@@ -153,7 +260,121 @@ async fn run() -> Result<()> {
         &asset_display,
     );
 
+    print_behavioral_signals(&analysis.behavioral);
+
     Ok(())
+}
+
+/// `format!("{:?}")` truncated to the leading enum variant name.
+fn variant_name<T: std::fmt::Debug>(value: &T) -> String {
+    let dbg = format!("{value:?}");
+    dbg.split(|c: char| c == '(' || c == '{' || c == ' ')
+        .next()
+        .unwrap_or(&dbg)
+        .to_string()
+}
+
+fn chain_slug(chain_id: ChainId) -> String {
+    match chain_id {
+        ChainId::Ethereum => "ethereum".to_string(),
+        ChainId::Base => "base".to_string(),
+        ChainId::Arbitrum => "arbitrum".to_string(),
+        ChainId::Optimism => "optimism".to_string(),
+        ChainId::Polygon => "polygon".to_string(),
+        ChainId::Other(id) => id.to_string(),
+    }
+}
+
+/// Mint a hermetic corpus fixture from a (cached or live) run: writes the L0
+/// inputs (`tx.json`, `trace.json`) plus a pre-filled `expected.json` for the
+/// engineer to review/trim. See `tests/corpus/main.rs` and `CLAUDE.md`.
+async fn dump_fixture<P: ChainProvider>(
+    dir: &std::path::Path,
+    provider: &P,
+    tx_hash: B256,
+    chain_id: ChainId,
+    analysis: &paralens::analysis::TransactionAnalysis,
+) -> Result<()> {
+    std::fs::create_dir_all(dir)
+        .with_context(|| format!("create fixture dir {}", dir.display()))?;
+
+    let raw = provider
+        .fetch_transaction(tx_hash)
+        .await
+        .context("fetch raw transaction for fixture")?;
+    let trace = provider
+        .fetch_trace(tx_hash)
+        .await
+        .context("fetch trace for fixture")?;
+
+    std::fs::write(dir.join("tx.json"), serde_json::to_vec_pretty(&raw)?)
+        .context("write tx.json")?;
+    std::fs::write(dir.join("trace.json"), serde_json::to_vec_pretty(&trace)?)
+        .context("write trace.json")?;
+
+    let intent = &analysis.intent_composition.projected_intent;
+    let primary_motifs: Vec<String> = analysis
+        .l4
+        .motifs
+        .iter()
+        .filter(|m| intent.primary_motifs.contains(&m.id))
+        .map(|m| variant_name(&m.kind))
+        .collect();
+    let signer = analysis.evidence.tx.from;
+    let actor_flagged = intent
+        .actor
+        .map(|a| paralens::registry::flagged::is_flagged(&format!("{a:#x}")))
+        .unwrap_or(false);
+    let actor_ne_signer = intent.actor.map(|act| act != signer).unwrap_or(false);
+
+    let expected = serde_json::json!({
+        "tx_hash": format!("{tx_hash:#x}"),
+        "chain": chain_slug(chain_id),
+        "category": "unknown",
+        "intent_kind": variant_name(&intent.kind),
+        "primary_motifs": primary_motifs,
+        "flagged_actor": actor_flagged,
+        "actor_ne_signer": actor_ne_signer,
+        "notes": "AUTO-GENERATED by --dump-fixture; review category/expectations before committing"
+    });
+    std::fs::write(
+        dir.join("expected.json"),
+        serde_json::to_vec_pretty(&expected)?,
+    )
+    .context("write expected.json")?;
+
+    Ok(())
+}
+
+fn print_behavioral_signals(signals: &paralens::analysis::BehavioralSignals) {
+    println!("\n=== Behavioral Signals ===");
+    let flagged_str = |tag: &Option<paralens::registry::FlaggedTag>| {
+        tag.map(|t| format!("{} [{}] ({})", t.label, t.category.as_str(), t.source))
+            .unwrap_or_else(|| "none".into())
+    };
+    println!("flagged_actor={}", flagged_str(&signals.flagged_actor));
+    println!(
+        "flagged_counterparty={}",
+        flagged_str(&signals.flagged_counterparty)
+    );
+    println!(
+        "top_level_selector={}",
+        signals
+            .top_level_selector
+            .map(|s| format!("0x{}", hex::encode(s)))
+            .unwrap_or_else(|| "none".into())
+    );
+    println!(
+        "contracts_created={} {:?}",
+        signals.contracts_created.len(),
+        signals
+            .contracts_created
+            .iter()
+            .map(|a| format!("{a:#x}"))
+            .collect::<Vec<_>>()
+    );
+    println!("distinct_venues_touched={}", signals.distinct_venues_touched);
+    println!("received_only={}", signals.received_only);
 }
 
 fn print_clean_economic_outcome(
@@ -424,11 +645,23 @@ fn format_address(address: Address) -> String {
     address.to_string()
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OutputMode {
+    /// Per-layer diagnostic dump (default, unchanged).
+    Diagnostic,
+    /// Canonical single-transaction `TxReport` as pretty JSON.
+    ReportJson,
+}
+
 #[derive(Debug)]
 struct Args {
     tx_hash: B256,
     chain_id: ChainId,
     empty_registry: bool,
+    mode: OutputMode,
+    /// When set, write a corpus fixture (`tx.json`/`trace.json`/`expected.json`)
+    /// to this directory instead of printing the diagnostic dump.
+    dump_fixture: Option<std::path::PathBuf>,
 }
 
 impl Args {
@@ -439,11 +672,36 @@ impl Args {
         let mut tx_hash = None;
         let mut chain_id = ChainId::Ethereum;
         let mut empty_registry = false;
+        let mut mode = OutputMode::Diagnostic;
+        let mut dump_fixture = None;
 
         while let Some(arg) = args.next() {
             match arg.as_str() {
                 "--empty-registry" => {
                     empty_registry = true;
+                }
+                "--dump-fixture" => {
+                    let value = args
+                        .next()
+                        .context("--dump-fixture requires a directory path")?;
+                    dump_fixture = Some(std::path::PathBuf::from(value));
+                }
+                _ if arg.starts_with("--dump-fixture=") => {
+                    let value = arg.split_once('=').map(|(_, v)| v).unwrap_or_default();
+                    dump_fixture = Some(std::path::PathBuf::from(value));
+                }
+                "--report" => {
+                    mode = OutputMode::ReportJson;
+                }
+                "--format" => {
+                    let value = args
+                        .next()
+                        .context("--format requires a value (json)")?;
+                    mode = parse_output_mode(&value)?;
+                }
+                _ if arg.starts_with("--format=") => {
+                    let value = arg.split_once('=').map(|(_, v)| v).unwrap_or_default();
+                    mode = parse_output_mode(value)?;
                 }
                 "--chain" => {
                     let value = args
@@ -470,13 +728,24 @@ impl Args {
             }
         }
 
-        let tx_hash =
-            tx_hash.context("usage: paralens [--empty-registry] [--chain <chain>] <tx_hash>")?;
+        let tx_hash = tx_hash.context(
+            "usage: paralens [--empty-registry] [--chain <chain>] [--report | --format json] <tx_hash>",
+        )?;
         Ok(Self {
             tx_hash,
             chain_id,
             empty_registry,
+            mode,
+            dump_fixture,
         })
+    }
+}
+
+fn parse_output_mode(value: &str) -> Result<OutputMode> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "json" | "report" => Ok(OutputMode::ReportJson),
+        "diagnostic" | "text" => Ok(OutputMode::Diagnostic),
+        other => bail!("unsupported --format `{other}` (expected `json`)"),
     }
 }
 

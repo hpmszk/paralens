@@ -88,7 +88,7 @@ fn evidence_with_to(to: Option<Address>) -> Evidence {
 }
 
 fn compose_with_evidence(l4: &L4Meaning, evidence: &Evidence) -> paralens::l5_composition::Intent {
-    compose_intents(l4, &attribution(), evidence, CLASSIFIER_VERSION, None, false, None, false)
+    compose_intents(l4, &attribution(), evidence, CLASSIFIER_VERSION, None, false, 0, None, false, 0, false)
         .into_iter()
         .next()
         .expect("one primary intent")
@@ -112,7 +112,7 @@ fn attribution() -> AttributionContext {
 }
 
 fn compose(l4: &L4Meaning) -> paralens::l5_composition::Intent {
-    compose_intents(l4, &attribution(), &evidence(), CLASSIFIER_VERSION, None, false, None, false)
+    compose_intents(l4, &attribution(), &evidence(), CLASSIFIER_VERSION, None, false, 0, None, false, 0, false)
         .into_iter()
         .next()
         .expect("one primary intent")
@@ -122,7 +122,7 @@ fn compose_with_attribution(
     l4: &L4Meaning,
     attribution: &AttributionContext,
 ) -> paralens::l5_composition::Intent {
-    compose_intents(l4, attribution, &evidence(), CLASSIFIER_VERSION, None, false, None, false)
+    compose_intents(l4, attribution, &evidence(), CLASSIFIER_VERSION, None, false, 0, None, false, 0, false)
         .into_iter()
         .next()
         .expect("one primary intent")
@@ -439,7 +439,7 @@ fn v2_composition_exposes_flash_funded_arbitrage_fragment() {
     ]);
 
     let composition =
-        compose_intent_composition(&l4, &attribution(), &evidence(), CLASSIFIER_VERSION, None, false, None, false);
+        compose_intent_composition(&l4, &attribution(), &evidence(), CLASSIFIER_VERSION, None, false, 0, None, false, 0, false);
 
     assert_eq!(composition.projected_intent.kind, IntentKind::Arbitrage);
     assert_eq!(composition.fragments.len(), 1);

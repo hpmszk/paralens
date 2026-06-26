@@ -2,7 +2,7 @@
 //!
 //! Public surface: transaction hash -> deterministic canonical transfers.
 
-pub(crate) mod agent_debug;
+pub mod agent_debug;
 pub mod datastore;
 pub mod analysis;
 pub mod economic_valuation;
@@ -23,5 +23,6 @@ pub mod wallet_query;
 pub use datastore::{data_dir_from_env, DataStore, DEFAULT_DATA_DIR};
 pub use reconstruction::{
     process_transaction, process_transaction_full, AssetId, ChainId, ChainProvider,
-    ChainnodesProvider, ExecutionOutcome, GasAccounting, ReconstructionError, ReconstructionOutput,
+    ChainnodesProvider, ExecutionOutcome, FixtureProvider, GasAccounting, ReconstructionError,
+    ReconstructionOutput,
 };

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet Intelligence — 0xae2f…ae13</title>
+<link rel="stylesheet" href="../_shared/paralens-dashboard/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+.pl-app.pl-fit .pl-tab-body { overflow: hidden; }
+.pl-app.pl-fit .pl-tab-panel { overflow: hidden; }
+.pl-app.pl-fit .pl-card.flex-1,
+.pl-app.pl-fit .pl-grid-2 { flex: none; align-items: stretch; }
+.pl-app.pl-fit .pl-card .subtitle-inline {
+  font-size: 11px;
+  color: var(--pl-muted);
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+.pl-app.pl-fit .swimlane-svg { width: 100%; height: clamp(140px, 26vh, 200px); display: block; margin-top: 4px; }
+.pl-app.pl-fit .intent-row { display: flex; gap: 14px; align-items: stretch; min-height: 0; }
+.pl-app.pl-fit .intent-row .pl-chart-wrap.fixed-h { width: 42%; flex: none; }
+.pl-app.pl-fit .intent-row #intentLegend { flex: 1; min-width: 0; font-size: 12px; }
+.pl-app.pl-fit .flow-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pl-app.pl-fit .flow-col-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pl-muted); margin-bottom: 8px; }
+.pl-app.pl-fit .flow-settle {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--pl-radius-sm);
+  background: rgba(138, 92, 245, 0.08);
+  border: 1px solid rgba(138, 92, 245, 0.25);
+  font-size: 12px;
+  color: var(--pl-muted);
+  text-align: center;
+}
+.pl-app.pl-fit .flow-settle strong { color: var(--pl-purple); }
+.pl-app.pl-fit .carry-head { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+.pl-app.pl-fit .carry-head .pl-kpi { flex: 1; padding: 10px 12px; }
+.pl-app.pl-fit .arch { margin-top: 4px; gap: 8px; justify-content: center; }
+.pl-app.pl-fit .arch .node { padding: 12px; min-width: 160px; flex: 1; max-width: 240px; }
+.pl-app.pl-fit .arch .nm { font-size: 12px; }
+.pl-app.pl-fit .arch .desc { font-size: 11px; line-height: 1.45; }
+.pl-app.pl-fit .tiles { margin-top: 0; gap: 8px; grid-template-columns: repeat(6, 1fr); }
+.pl-app.pl-fit .tile { padding: 10px; }
+.pl-app.pl-fit .tile .num { font-size: 18px; }
+.pl-app.pl-fit .loop { margin-top: 8px; gap: 6px; }
+.pl-app.pl-fit .lstep { padding: 8px; min-width: 100px; }
+.pl-app.pl-fit .lstep .t { font-size: 11px; }
+.pl-app.pl-fit .lstep .d { font-size: 9px; }
+.pl-app.pl-fit .loop-meta { margin-top: 8px; gap: 12px; font-size: 11px; }
+.pl-app.pl-fit .caveats { margin-top: 0; gap: 6px; display: grid; grid-template-columns: 1fr 1fr; }
+.pl-app.pl-fit .cav { padding: 8px 10px; }
+.pl-app.pl-fit .cav p { font-size: 11px; }
+.pl-app.pl-fit .cav .ci { font-size: 10px; }
+.pl-app.pl-fit .analysis-stack { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.pl-app.pl-fit .analysis-stack .tiles { flex-shrink: 0; }
+.pl-app.pl-fit .analysis-stack .pl-grid-2 { flex: none; }
+.pl-app.pl-fit .analysis-stack > .pl-card:last-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pl-app.pl-fit .analysis-stack > .pl-card:last-child .caveats { flex: 1; min-height: 0; align-content: start; }
+</style>
+</head>
+<body class="pl-app pl-fit">
+<h1 class="sr-only">Wallet intelligence for 0xae2f automated MEV bot, 1000 txs May 31 2026</h1>
+<header class="pl-topbar"><div class="pl-logo">paralens</div><div class="pl-topbar-meta">MEV bot · single day</div></header>
+<section class="pl-header">
+  <div class="pl-header-row">
+    <div><div class="pl-eyebrow">On-chain intelligence · Ethereum Mainnet</div><div class="pl-wallet-addr">0xae2f…ae13</div><div class="pl-window">2026-05-31 · 1,000 txs · blocks 25,214,177–25,216,889 · ~9 hours</div></div>
+    <div class="pl-badges"><span class="pl-badge pl-badge-purple">MEV / Cross-Venue Arb Bot</span></div>
+  </div>
+</section>
+<nav class="pl-tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="pl-tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button class="pl-tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+  <button class="pl-tab" role="tab" data-tab="protocols" aria-selected="false">Protocols</button>
+  <button class="pl-tab" role="tab" data-tab="flows" aria-selected="false">Flows</button>
+  <button class="pl-tab" role="tab" data-tab="episodes" aria-selected="false">Episodes</button>
+  <button class="pl-tab" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+</nav>
+<main class="pl-main">
+
+<section class="pl-tab-panel active" data-tab="overview" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-grid-6">
+      <div class="pl-kpi"><div class="pl-kpi-label">Transactions</div><div class="pl-kpi-value">1,000</div><div class="pl-kpi-sub">single day</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Duration</div><div class="pl-kpi-value">≈9 hrs</div><div class="pl-kpi-sub">block window</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Episodes</div><div class="pl-kpi-value purple">27</div><div class="pl-kpi-sub">≤12 blocks apart</div></div>
+      <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Actor ≠ signer</div><div class="pl-kpi-value purple">98.5%</div><div class="pl-kpi-sub">executor pattern</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Protocols</div><div class="pl-kpi-value">17</div><div class="pl-kpi-sub">cross-venue</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Gas burned</div><div class="pl-kpi-value">$5,876</div><div class="pl-kpi-sub">in-window</div></div>
+    </div>
+    <div class="pl-verdict">Automated cross-venue arbitrage bot with aggregator-routed swaps as secondary activity. Four mega-episodes (209 · 129 · 117 · 114 txs) dominate the day; WETH is the settlement asset throughout.</div>
+    <div class="pl-grid-2">
+      <div class="pl-card">
+        <div class="pl-section-label">Largest burst episodes · txs per cluster</div>
+        <p class="subtitle-inline">Each bar is one activity burst (≤12 blocks apart). Four mega-episodes account for <b>569 / 1,000 txs (57%)</b> of the day.</p>
+        <div class="pl-chart-wrap fixed-h"><canvas id="c_episodes_top" role="img" aria-label="Top burst episodes by transaction count: 209, 129, 117, 114, 56 transactions"></canvas></div>
+        <p class="pl-note">Color = dominant intent in episode · <span style="color:#5AA2F0">blue</span> swap · <span style="color:#F5A623">amber</span> arbitrage</p>
+      </div>
+      <div class="pl-card">
+        <div class="pl-section-label">Archetype classification · % match</div>
+        <p class="subtitle-inline">How well this wallet fits known behavioral profiles. Scores are relative, not mutually exclusive.</p>
+        <div class="pl-chart-wrap fixed-h"><canvas id="c_archetype" role="img" aria-label="Archetype scores: MEV arbitrage 55%, aggregator swapper 35%, retail 15%"></canvas></div>
+        <p class="pl-note"><b>Primary</b> — MEV / cross-venue arbitrage bot (55%). <b>Secondary</b> — aggregator-routed swapper (35%) shares routing infrastructure.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="activity" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-card">
+      <div class="pl-section-label">Activity timeline · 27 burst episodes across ~9 hours</div>
+      <p class="subtitle-inline">Each block = one burst cluster (txs ≤12 blocks apart). <b>Bar height</b> = tx count · <b>position left→right</b> = block number · numbers label episodes ≥50 txs.</p>
+      <svg id="swimlane" class="swimlane-svg" viewBox="0 0 1180 300" preserveAspectRatio="xMidYMid meet" aria-label="Episode swimlane by block"></svg>
+      <div class="pl-legend">
+        <span><span class="pl-legend-dot" style="background:#5AA2F0"></span>Swap-dominant</span>
+        <span><span class="pl-legend-dot" style="background:#F5A623"></span>Arbitrage-dominant</span>
+        <span><span class="pl-legend-dot" style="background:#6B7280"></span>Aggregator swap</span>
+        <span style="color:var(--pl-muted)">Block 25.214M → 25.217M</span>
+      </div>
+    </div>
+    <div class="pl-grid-3">
+      <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Largest burst</div><div class="pl-kpi-value purple">209 txs</div><div class="pl-kpi-sub">Episode 5 · swap</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">2nd largest</div><div class="pl-kpi-value">129 txs</div><div class="pl-kpi-sub">Episode 24 · arbitrage</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Median spacing</div><div class="pl-kpi-value">3 blocks</div><div class="pl-kpi-sub">≈36 sec between txs</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="protocols" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-grid-2">
+      <div class="pl-card">
+        <div class="pl-section-label">Protocol routing · top 8</div>
+        <p class="subtitle-inline">WETH wrapping is near-universal; v2, v3 and v4 are all live in parallel — arbitrage across pool versions, not just venues.</p>
+        <div class="pl-chart-wrap fixed-h"><canvas id="c_proto" role="img" aria-label="Protocol share: weth 75%, uniswap_v2 46%, uniswap_v3 46%, uniswap_v4 34%"></canvas></div>
+        <p class="pl-note">% = share of txs touching each protocol · counts can exceed 100% (multi-protocol txs)</p>
+      </div>
+      <div class="pl-card">
+        <div class="pl-section-label">Intent mix · swaps and arb evenly</div>
+        <p class="subtitle-inline">Swaps and arbitrage together are 67% of 1,000 classified txs — consistent with inventory maintenance around the core loop.</p>
+        <div class="intent-row">
+          <div class="pl-chart-wrap fixed-h"><canvas id="c_intent" role="img" aria-label="Intent mix: Swap 367, Arbitrage 306, LP add 112"></canvas></div>
+          <div id="intentLegend"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="flows" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-grid-2">
+      <div class="pl-card">
+        <div class="pl-section-label">Token flows · % of classified legs</div>
+        <p class="subtitle-inline">Share of token legs flowing in vs out across all txs. ETH/WETH dominate; stables cycle through between trades.</p>
+        <div class="flow-cols">
+          <div>
+            <div class="flow-col-label">Tokens in →</div>
+            <div id="tokensInBars"></div>
+          </div>
+          <div>
+            <div class="flow-col-label">→ Tokens out</div>
+            <div id="tokensOutBars"></div>
+          </div>
+        </div>
+        <div class="flow-settle">Settlement asset between trades: <strong>WETH</strong> — bot returns inventory to wrapped ETH after each loop</div>
+      </div>
+      <div class="pl-card">
+        <div class="pl-section-label">Inventory carry · token reused between consecutive txs</div>
+        <p class="subtitle-inline">When tx N and tx N+1 share a token leg, the wallet is carrying inventory forward rather than starting fresh each time.</p>
+        <div class="carry-head">
+          <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Pairs with shared leg</div><div class="pl-kpi-value purple">52.2%</div><div class="pl-kpi-sub">521 / 999 consecutive pairs</div></div>
+          <div class="pl-kpi"><div class="pl-kpi-label">Top carry token</div><div class="pl-kpi-value">WETH</div><div class="pl-kpi-sub">20.7% of all pairs</div></div>
+        </div>
+        <div class="pl-chart-wrap fixed-h"><canvas id="c_carry" role="img" aria-label="Carry tokens by share of consecutive pairs: WETH 20.7%, USDC 5.2%, USDT 4.5%"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="episodes" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-card">
+      <div class="pl-section-label">Execution architecture · signer → contract → protocols</div>
+      <p class="subtitle-inline">The signing EOA never executes logic directly. A single operating contract is the economic actor on 985 / 1,000 txs — classic controller/executor bot wiring.</p>
+      <div class="pl-grid-4" style="margin-bottom:12px">
+        <div class="pl-kpi"><div class="pl-kpi-label">Signers</div><div class="pl-kpi-value">1</div><div class="pl-kpi-sub">EOA only</div></div>
+        <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Operating contract</div><div class="pl-kpi-value purple">0x1f2f…f387</div><div class="pl-kpi-sub">985 / 1,000 txs</div></div>
+        <div class="pl-kpi"><div class="pl-kpi-label">Protocols touched</div><div class="pl-kpi-value">17</div><div class="pl-kpi-sub">Uni v2/v3/v4 + routers</div></div>
+        <div class="pl-kpi"><div class="pl-kpi-label">Call depth</div><div class="pl-kpi-value">4</div><div class="pl-kpi-sub">median per tx · 7 contracts</div></div>
+      </div>
+      <div class="arch">
+        <div class="node">
+          <div class="role n">Signer · EOA</div>
+          <div class="nm">0xae2f…ae13</div>
+          <div class="desc">Signs 100% of txs. Holds funds, authorizes execution. No on-chain logic.</div>
+        </div>
+        <div class="arrowwrap"><span>signs</span><span style="position:absolute;font-size:22px">→</span></div>
+        <div class="node signal">
+          <div class="role">Operating contract · actor</div>
+          <div class="nm">0x1f2f…f387</div>
+          <div class="desc"><b style="color:var(--pl-purple)">tx_to == economic actor</b> on 985 / 1,000 txs. Routes swaps and settles inventory.</div>
+        </div>
+        <div class="arrowwrap"><span>calls</span><span style="position:absolute;font-size:22px">→</span></div>
+        <div class="node">
+          <div class="role n">Protocols · 17 venues</div>
+          <div class="nm">Uni v2 / v3 / v4 · routers</div>
+          <div class="desc">WETH, Universal Router, Permit2, DODO, Bancor, Curve — cross-version arb surface.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="analysis" role="tabpanel">
+  <div class="pl-tab-body analysis-stack">
+    <div class="tiles">
+      <div class="tile hot"><div class="lab">● Actor ≠ signer</div><div class="num">98.5%</div><div class="sub">controller pattern</div></div>
+      <div class="tile"><div class="lab">● Median blocks / tx</div><div class="num">3</div><div class="sub">~36s spacing</div></div>
+      <div class="tile"><div class="lab">● Exactly 1 tx / block</div><div class="num">34.6%</div><div class="sub">often bundled</div></div>
+      <div class="tile zero"><div class="lab">● Flash-loan txs</div><div class="num">0.0%</div><div class="sub">self-funded</div></div>
+      <div class="tile arb"><div class="lab">● Cyclic arbitrage</div><div class="num">7.5%</div><div class="sub">closed loops</div></div>
+      <div class="tile arb"><div class="lab">● Closed value flow</div><div class="num">4.1%</div><div class="sub">balanced cycles</div></div>
+    </div>
+    <div class="pl-grid-2">
+      <div class="pl-card">
+        <div class="pl-section-label">Strategy loop</div>
+        <div class="loop">
+          <div class="lstep"><div class="n">01</div><div class="t">Detect spread</div><div class="d">gap across Uni v2/v3/v4</div></div>
+          <div class="larrow">→</div>
+          <div class="lstep"><div class="n">02</div><div class="t">Route</div><div class="d">Universal Router · Permit2</div></div>
+          <div class="larrow">→</div>
+          <div class="lstep"><div class="n">03</div><div class="t">Execute</div><div class="d">via 0x1f2f…f387</div></div>
+          <div class="larrow">→</div>
+          <div class="lstep"><div class="n">04</div><div class="t">Settle</div><div class="d">back to WETH inventory</div></div>
+          <div class="larrow" style="color:var(--pl-purple)">↺</div>
+        </div>
+        <div class="loop-meta">
+          <div><b>52%</b> inventory carried</div>
+          <div><b>50</b> burst clusters</div>
+          <div><b>≈3 blk</b> median cadence</div>
+          <div><b>0</b> flash loans</div>
+        </div>
+      </div>
+      <div class="pl-card">
+        <div class="pl-section-label">Recurring 3-tx patterns</div>
+        <div class="pl-chart-wrap fixed-h"><canvas id="c_seq" role="img" aria-label="Top intent sequences: Swap-Swap-Swap 100, Swap-Swap-Arb 75"></canvas></div>
+      </div>
+    </div>
+    <div class="pl-card">
+      <div class="pl-section-label">Caveats &amp; confidence</div>
+      <div class="caveats">
+        <div class="cav"><div class="ci">01</div><p>Observation window is <b>~9 hours of a single day</b> — patterns are real but the full lifecycle isn't captured.</p></div>
+        <div class="cav"><div class="ci">02</div><p>No pre-window cost basis — <b>FIFO PnL undefined</b>. Net ≈ flat after ~$5.9k gas.</p></div>
+        <div class="cav"><div class="ci">03</div><p>Episodes are <b>proximity-based, not causal</b>. Only 7.5% cyclic + 4.1% closed-flow structurally confirmed.</p></div>
+        <div class="cav"><div class="ci">04</div><p>No cross-wallet clustering, mempool, or Flashbots detection — <b>out of scope</b>.</p></div>
+        <div class="cav"><div class="ci">05</div><p>14% txs unpriced; 277 tokens touched. Token-flow shares are <b>directional, not exhaustive</b>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="../_shared/paralens-dashboard/dashboard.js"></script>
+<script>
+const PL = window.plDashboard.colors;
+const C = { blue: '#5AA2F0', amber: PL.warning, gray: PL.neutral, cyan: PL.purple, ink: '#FFFFFF', muted: PL.muted, faint: '#5A6573', line: 'rgba(138,138,138,0.12)', bg2: '#1A1A1A' };
+
+const DATA = {
+  archetypes: [
+    { a: 'MEV searcher / arbitrage', v: 55 },
+    { a: 'Aggregator-routed swapper', v: 35 },
+    { a: 'Retail / discretionary', v: 15 },
+    { a: 'Liquidation searcher', v: 0 },
+    { a: 'Treasury / operational', v: 0 }
+  ],
+  intents: [
+    { k: 'Swap', v: 367, c: C.blue },
+    { k: 'Arbitrage', v: 306, c: C.amber },
+    { k: 'LP add', v: 112, c: PL.lime },
+    { k: 'Swap (aggregator)', v: 105, c: '#8FB4E8' },
+    { k: 'LP remove', v: 67, c: '#C98A5A' },
+    { k: 'Other', v: 43, c: C.gray }
+  ],
+  protocols: [
+    { k: 'weth', v: 75.4 }, { k: 'uniswap_v2', v: 46.5 }, { k: 'uniswap_v3', v: 45.9 },
+    { k: 'uniswap_v4', v: 33.9 }, { k: 'universal_router', v: 31.5 }, { k: 'permit2', v: 27.5 },
+    { k: 'dodo', v: 7.4 }, { k: 'bancor', v: 2.6 }
+  ],
+  tokensIn: [{ k: 'ETH', v: 98.5 }, { k: 'WETH', v: 46.2 }, { k: 'USDC', v: 19.8 }, { k: 'USDT', v: 15.4 }, { k: 'DAI', v: 2.3 }],
+  tokensOut: [{ k: 'WETH', v: 28.9 }, { k: 'USDT', v: 11.8 }, { k: 'USDC', v: 11.0 }, { k: 'ETH', v: 1.5 }, { k: '(others)', v: 1.2 }],
+  carry: [{ k: 'WETH', v: 20.7 }, { k: 'USDC', v: 5.2 }, { k: 'USDT', v: 4.5 }, { k: 'ETH', v: 1.5 }, { k: 'ERC20 0x6B20…', v: 1.1 }],
+  seq: [
+    { k: 'Swap → Swap → Swap', v: 100 },
+    { k: 'Swap → Swap → Arb', v: 75 },
+    { k: 'Arb → Arb → Arb', v: 63 },
+    { k: 'Arb → Swap → Swap', v: 55 },
+    { k: 'Swap → Arb → Arb', v: 46 }
+  ],
+  episodes: [
+    [1, 25214177, 25214323, 56, 'swap'], [2, 25214350, 25214422, 29, 'swap'], [3, 25214438, 25214500, 23, 'swap'],
+    [4, 25214514, 25214578, 28, 'arb'], [5, 25214591, 25215078, 209, 'swap'], [6, 25215091, 25215135, 15, 'swap'],
+    [7, 25215160, 25215220, 21, 'swap'], [8, 25215238, 25215372, 52, 'swap'], [9, 25215404, 25215497, 32, 'arb'],
+    [10, 25215510, 25215527, 13, 'swap'], [11, 25215544, 25215551, 2, 'arb'], [12, 25215579, 25215596, 9, 'agg'],
+    [13, 25215612, 25215627, 7, 'swap'], [14, 25215658, 25215730, 31, 'swap'], [15, 25215745, 25215762, 5, 'agg'],
+    [16, 25215775, 25215796, 10, 'swap'], [17, 25215809, 25216054, 117, 'swap'], [18, 25216067, 25216069, 3, 'swap'],
+    [19, 25216083, 25216297, 114, 'arb'], [20, 25216326, 25216360, 14, 'arb'], [21, 25216375, 25216470, 50, 'swap'],
+    [22, 25216483, 25216492, 3, 'arb'], [23, 25216507, 25216537, 12, 'arb'], [24, 25216555, 25216809, 129, 'arb'],
+    [25, 25216831, 25216846, 10, 'swap'], [26, 25216859, 25216863, 2, 'arb'], [27, 25216878, 25216889, 4, 'arb']
+  ],
+  blockStart: 25214177, blockEnd: 25216889
+};
+const kindColor = { swap: C.blue, arb: C.amber, agg: C.gray };
+
+function renderFlowBars(containerId, items, side) {
+  const max = Math.max(...items.map(d => d.v));
+  document.getElementById(containerId).innerHTML = items.map(d => {
+    const barColor = d.highlight
+      ? (side === 'in' ? C.blue : C.cyan)
+      : (side === 'in' ? 'rgba(90,162,240,0.5)' : C.amber);
+    return `<div class="pl-bar-row">
+      <span class="pl-bar-label">${d.k}</span>
+      <div class="pl-bar-track"><div class="pl-bar-fill" style="width:${(d.v / max * 100).toFixed(1)}%;background:${barColor}"></div></div>
+      <span class="pl-bar-val">${d.v}%</span>
+    </div>`;
+  }).join('');
+}
+renderFlowBars('tokensInBars', DATA.tokensIn.map((d, i) => ({ ...d, highlight: i === 0 })), 'in');
+renderFlowBars('tokensOutBars', DATA.tokensOut.map(d => ({ ...d, highlight: d.k === 'WETH' })), 'out');
+
+const topEpisodes = [...DATA.episodes]
+  .sort((a, b) => b[3] - a[3])
+  .slice(0, 5)
+  .map(([id, , , ct, kind]) => ({ label: `Episode ${id} · ${ct} txs`, ct, kind }));
+
+(function () {
+  const svg = document.getElementById('swimlane'); const W = 1180, H = 300, pad = 24, base = H - 34;
+  const span = DATA.blockEnd - DATA.blockStart;
+  const maxC = Math.max(...DATA.episodes.map(e => e[3]));
+  const x = b => pad + (b - DATA.blockStart) / span * (W - 2 * pad);
+  let s = `<line x1="${pad}" y1="${base}" x2="${W - pad}" y2="${base}" stroke="${C.line}"/>`;
+  DATA.episodes.forEach(([, sb, eb, ct, kind]) => {
+    const x0 = x(sb), x1 = x(eb); const w = Math.max(3, x1 - x0);
+    const h = Math.sqrt(ct / maxC) * (base - 30);
+    s += `<rect x="${x0.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${kindColor[kind]}" opacity="0.85"/>`;
+    if (ct >= 50) s += `<text x="${(x0 + w / 2).toFixed(1)}" y="${(base - h - 7).toFixed(1)}" fill="${C.ink}" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">${ct}</text>`;
+  });
+  for (let i = 0; i <= 4; i++) {
+    const b = DATA.blockStart + span * i / 4; const xx = x(b);
+    s += `<line x1="${xx.toFixed(1)}" y1="${base}" x2="${xx.toFixed(1)}" y2="${base + 5}" stroke="${C.faint}"/>`;
+    s += `<text x="${xx.toFixed(1)}" y="${base + 22}" fill="${C.faint}" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">${(b / 1e6).toFixed(3)}M</text>`;
+  }
+  svg.innerHTML = s;
+})();
+
+function whenChart(fn) { if (window.Chart) fn(); else { let n = 0; const t = setInterval(() => { if (window.Chart || n++ > 40) { clearInterval(t); if (window.Chart) fn(); } }, 80); } }
+whenChart(() => {
+  Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = C.muted;
+  const grid = { color: C.line, drawTicks: false }; const noGrid = { display: false };
+
+  new Chart(document.getElementById('c_episodes_top'), {
+    type: 'bar',
+    data: {
+      labels: topEpisodes.map(e => e.label),
+      datasets: [{
+        label: 'Transactions',
+        data: topEpisodes.map(e => e.ct),
+        backgroundColor: topEpisodes.map(e => kindColor[e.kind] || C.gray),
+        borderRadius: 4,
+        barThickness: 22
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.raw} txs in this burst` } }
+      },
+      scales: {
+        x: { grid, ticks: { font: { size: 10 }, callback: v => v + ' txs' } },
+        y: { grid: noGrid, ticks: { color: C.ink, font: { size: 10 } } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('c_archetype'), {
+    type: 'bar',
+    data: { labels: DATA.archetypes.map(d => d.a), datasets: [{ data: DATA.archetypes.map(d => d.v), backgroundColor: DATA.archetypes.map((d, i) => i === 0 ? C.cyan : (i === 1 ? C.blue : C.gray)), borderRadius: 4, barThickness: 20 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + '%' } } }, scales: { x: { max: 60, grid, ticks: { callback: v => v + '%', font: { size: 10 } } }, y: { grid: noGrid, ticks: { color: C.ink, font: { size: 10 } } } } }
+  });
+
+  new Chart(document.getElementById('c_intent'), {
+    type: 'doughnut',
+    data: { labels: DATA.intents.map(d => d.k), datasets: [{ data: DATA.intents.map(d => d.v), backgroundColor: DATA.intents.map(d => d.c), borderColor: C.bg2, borderWidth: 3, hoverOffset: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.label + ': ' + c.raw + ' txs' } } } }
+  });
+  document.getElementById('intentLegend').innerHTML = DATA.intents.map(d => `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid ${C.line};font-family:var(--pl-mono);font-size:12px"><i style="width:10px;height:10px;border-radius:2px;background:${d.c};flex-shrink:0"></i><span style="flex:1;color:var(--pl-text)">${d.k}</span><span style="color:var(--pl-muted)">${d.v}</span><span style="color:${C.faint};width:44px;text-align:right">${(d.v / 10).toFixed(1)}%</span></div>`).join('');
+
+  new Chart(document.getElementById('c_proto'), {
+    type: 'bar',
+    data: { labels: DATA.protocols.map(d => d.k), datasets: [{ data: DATA.protocols.map(d => d.v), backgroundColor: DATA.protocols.map(d => d.k.includes('uniswap') || d.k === 'universal_router' || d.k === 'permit2' ? C.blue : (d.k === 'weth' ? C.cyan : C.gray)), borderRadius: 4, barThickness: 22 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + '% of txs' } } }, scales: { x: { max: 80, grid, ticks: { callback: v => v + '%', font: { size: 10 } } }, y: { grid: noGrid, ticks: { color: C.ink, font: { size: 10 } } } } }
+  });
+
+  new Chart(document.getElementById('c_carry'), {
+    type: 'bar',
+    data: { labels: DATA.carry.map(d => d.k), datasets: [{ data: DATA.carry.map(d => d.v), backgroundColor: DATA.carry.map((d, i) => i === 0 ? C.cyan : C.blue), borderRadius: 4, barThickness: 16 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + '%' } } }, scales: { x: { max: 24, grid, ticks: { callback: v => v + '%', font: { size: 10 } } }, y: { grid: noGrid, ticks: { color: C.ink, font: { size: 10 } } } } }
+  });
+
+  new Chart(document.getElementById('c_seq'), {
+    type: 'bar',
+    data: { labels: DATA.seq.map(d => d.k), datasets: [{ data: DATA.seq.map(d => d.v), backgroundColor: DATA.seq.map(d => d.k.includes('Arb') && !d.k.includes('Swap') ? C.amber : (d.k.includes('Arb') ? '#C99A5A' : C.blue)), borderRadius: 4, barThickness: 22 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + ' occurrences' } } }, scales: { x: { grid, ticks: { callback: v => v + '×', font: { size: 10 } } }, y: { grid: noGrid, ticks: { color: C.ink, font: { size: 10 } } } } }
+  });
+});
+</script>
+</body>
+</html>

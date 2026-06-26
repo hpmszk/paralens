@@ -32,6 +32,8 @@ jobs:
           rustup show
       - name: Build
         run: cargo build
+      - name: Build API server (release)
+        run: cargo build --release --bin server
       - name: Test
         run: cargo test
       - name: Layer 4 invariant tests

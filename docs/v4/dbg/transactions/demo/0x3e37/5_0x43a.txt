@@ -1,0 +1,436 @@
+Transaction - 0x43a3d4583af07a39d991977467f117044c126c503a52b29abc6a48b1f19d6bc4
+
+Etherscan Overview
+
+Transaction Action
+Call
+0x35fa3710
+Method by
+JaredFromSubway Exploiter 1
+on
+ 
+0xEEE172A0...37E944ec2
+Transaction Hash:
+0x43a3d4583af07a39d991977467f117044c126c503a52b29abc6a48b1f19d6bc4 
+Status:
+Success
+Block:
+25345336
+41982 Block Confirmations
+Timestamp:
+|Confirmed within 6 secs
+Sponsored:
+From:
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0 (JaredFromSubway Exploiter 1) 
+Interacted With (To):
+0xEEE172A069f5171b407eBf47e8FCFB637E944ec2 
+ERC-20 Tokens Transferred: 2
+All Transfers
+Net Transfers
+From
+0x7B2446bC...74950E42A
+To
+JaredFromSubway Exploiter 1
+For
+0.000000000000000001
+
+ERC20 ***
+From
+0x877BDCf5...95b0Be1f9
+To
+JaredFromSubway Exploiter 1
+For
+0.000000000000000001
+
+ERC20 ***
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.000224726612777688 ETH
+$0.38
+Gas Price:
+1.087400867 Gwei (0.000000001087400867 ETH)
+
+Internal Transactions 
+The contract call From 0x3e37f4A1...BEdeA65d0 To 0xEEE172A0...37E944ec2 produced 40 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+staticcall	
+Token0
+0xEEE172A0...37E944ec2
+0x7B2446bC...74950E42A
+0 ETH	4,892,296
+staticcall	
+Token1
+0xEEE172A0...37E944ec2
+0x7B2446bC...74950E42A
+0 ETH	4,889,403
+staticcall	
+Balance Of
+0xEEE172A0...37E944ec2
+0xeAb6F2Be...3f7607df0
+0 ETH	4,884,043
+call	
+0xa96623a8
+0xEEE172A0...37E944ec2
+0xeAb6F2Be...3f7607df0
+0 ETH	4,880,873
+call	
+0xa96623a8
+0xEEE172A0...37E944ec2
+0xF6D46C7f...8437c2737
+0 ETH	4,872,582
+call	
+Sync
+0xEEE172A0...37E944ec2
+0x7B2446bC...74950E42A
+0 ETH	4,864,779
+staticcall	
+Balance Of
+0x7B2446bC...74950E42A
+0xeAb6F2Be...3f7607df0
+0 ETH	4,783,137
+staticcall	
+Balance Of
+0x7B2446bC...74950E42A
+0xF6D46C7f...8437c2737
+0 ETH	4,782,195
+call	
+0xa96623a8
+0xEEE172A0...37E944ec2
+0xF6D46C7f...8437c2737
+0 ETH	4,839,914
+call	
+Swap
+0xEEE172A0...37E944ec2
+0x7B2446bC...74950E42A
+0 ETH	4,838,748
+call	
+Transfer
+0x7B2446bC...74950E42A
+0xeAb6F2Be...3f7607df0
+0 ETH	4,758,344
+staticcall	
+Balance Of
+0x7B2446bC...74950E42A
+0xeAb6F2Be...3f7607df0
+0 ETH	4,749,838
+staticcall	
+Balance Of
+0x7B2446bC...74950E42A
+0xF6D46C7f...8437c2737
+0 ETH	4,748,993
+call	
+0xa96623a8
+0xEEE172A0...37E944ec2
+0xF6D46C7f...8437c2737
+0 ETH	4,817,544
+call	
+Sync
+0xEEE172A0...37E944ec2
+0x7B2446bC...74950E42A
+0 ETH	4,816,533
+staticcall	
+Balance Of
+0x7B2446bC...74950E42A
+0xeAb6F2Be...3f7607df0
+0 ETH	4,737,613
+staticcall	
+Balance Of
+0x7B2446bC...74950E42A
+0xF6D46C7f...8437c2737
+0 ETH	4,736,671
+staticcall	
+Token0
+0xEEE172A0...37E944ec2
+0x77507f1C...BAd6293aa
+0 ETH	4,805,567
+staticcall	
+Token1
+0xEEE172A0...37E944ec2
+0x77507f1C...BAd6293aa
+0 ETH	4,802,677
+staticcall	
+Balance Of
+0xEEE172A0...37E944ec2
+0x2B1Df7C7...40819B8D8
+0 ETH	4,797,323
+staticcall	
+Token0
+0xEEE172A0...37E944ec2
+0x877BDCf5...95b0Be1f9
+0 ETH	4,790,979
+staticcall	
+Token1
+0xEEE172A0...37E944ec2
+0x877BDCf5...95b0Be1f9
+0 ETH	4,788,089
+staticcall	
+Balance Of
+0xEEE172A0...37E944ec2
+0xeAb6F2Be...3f7607df0
+0 ETH	4,785,193
+call	
+0xa96623a8
+0xEEE172A0...37E944ec2
+0xeAb6F2Be...3f7607df0
+0 ETH	4,782,023
+call	
+0xa96623a8
+0xEEE172A0...37E944ec2
+0xf79Ab41a...D0E073B46
+0 ETH	4,775,701
+call	
+Sync
+0xEEE172A0...37E944ec2
+0x877BDCf5...95b0Be1f9
+0 ETH	4,767,898
+staticcall	
+Balance Of
+0x877BDCf5...95b0Be1f9
+0xeAb6F2Be...3f7607df0
+0 ETH	4,687,769
+staticcall	
+Balance Of
+0x877BDCf5...95b0Be1f9
+0xf79Ab41a...D0E073B46
+0 ETH	4,686,827
+call	
+0xa96623a8
+0xEEE172A0...37E944ec2
+0xf79Ab41a...D0E073B46
+0 ETH	4,743,033
+call	
+Swap
+0xEEE172A0...37E944ec2
+0x877BDCf5...95b0Be1f9
+0 ETH	4,741,867
+call	
+Transfer
+0x877BDCf5...95b0Be1f9
+0xeAb6F2Be...3f7607df0
+0 ETH	4,662,977
+staticcall	
+Balance Of
+0x877BDCf5...95b0Be1f9
+0xeAb6F2Be...3f7607df0
+0 ETH	4,659,196
+staticcall	
+Balance Of
+0x877BDCf5...95b0Be1f9
+0xf79Ab41a...D0E073B46
+0 ETH	4,658,350
+call	
+0xa96623a8
+0xEEE172A0...37E944ec2
+0xf79Ab41a...D0E073B46
+0 ETH	4,725,387
+call	
+Sync
+0xEEE172A0...37E944ec2
+0x877BDCf5...95b0Be1f9
+0 ETH	4,724,376
+staticcall	
+Balance Of
+0x877BDCf5...95b0Be1f9
+0xeAb6F2Be...3f7607df0
+0 ETH	4,646,896
+staticcall	
+Balance Of
+0x877BDCf5...95b0Be1f9
+0xf79Ab41a...D0E073B46
+0 ETH	4,645,954
+staticcall	
+Token0
+0xEEE172A0...37E944ec2
+0x816FD5f3...70e143a3d
+0 ETH	4,713,410
+staticcall	
+Token1
+0xEEE172A0...37E944ec2
+0x816FD5f3...70e143a3d
+0 ETH	4,710,520
+staticcall	
+Balance Of
+0xEEE172A0...37E944ec2
+0xb434d8CE...eb79d3065
+0 ETH	4,705,166
+
+
+Logs
+Transaction Receipt Event Logs
+305
+Address
+0x7b2446bc8b9075b396d42738e009c1a74950e42a   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+11500000000000000001
+reserve1 (uint112) :
+11500000000000000000
+306
+Address
+0xeab6f2be34af3ddb95f3957a933ee7b3f7607df0   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x7B2446bC8B9075B396D42738E009C1A74950E42A
+2: to
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0
+Data
+
+
+value (uint256) :
+1
+307
+Address
+0x7b2446bc8b9075b396d42738e009c1a74950e42a   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+11500000000000000000
+reserve1 (uint112) :
+23000000000000000000
+308
+Address
+0x7b2446bc8b9075b396d42738e009c1a74950e42a   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0xEEE172A069f5171b407eBf47e8FCFB637E944ec2
+2: to
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+11500000000000000000
+amount0Out (uint256) :
+1
+amount1Out (uint256) :
+0
+309
+Address
+0x7b2446bc8b9075b396d42738e009c1a74950e42a   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+11500000000000000000
+reserve1 (uint112) :
+11500000000000000000
+310
+Address
+0x877bdcf58ecfa71b7ec66b7ff44bd0795b0be1f9   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+11500000000000000001
+reserve1 (uint112) :
+11500000000000000000
+311
+Address
+0xeab6f2be34af3ddb95f3957a933ee7b3f7607df0   
+Name
+Transfer (index_topic_1 address from, index_topic_2 address to, uint256 value)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: from
+0x877BDCf58eCFA71b7Ec66B7Ff44Bd0795b0Be1f9
+2: to
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0
+Data
+
+
+value (uint256) :
+1
+312
+Address
+0x877bdcf58ecfa71b7ec66b7ff44bd0795b0be1f9   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+11500000000000000000
+reserve1 (uint112) :
+23000000000000000000
+313
+Address
+0x877bdcf58ecfa71b7ec66b7ff44bd0795b0be1f9   
+Name
+Swap (index_topic_1 address sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, index_topic_2 address to)View Source
+
+Topics
+0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822
+1: sender
+0xEEE172A069f5171b407eBf47e8FCFB637E944ec2
+2: to
+0x3e37f4A10d771Ba9dE44b6d301410b1BEdeA65d0
+Data
+
+
+amount0In (uint256) :
+0
+amount1In (uint256) :
+11500000000000000000
+amount0Out (uint256) :
+1
+amount1Out (uint256) :
+0
+314
+Address
+0x877bdcf58ecfa71b7ec66b7ff44bd0795b0be1f9   
+Name
+Sync (uint112 reserve0, uint112 reserve1)View Source
+
+Topics
+0 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1
+Data
+
+
+reserve0 (uint112) :
+11500000000000000000
+reserve1 (uint112) :
+11500000000000000000
+
+Paralens Output - Unclassified  and many other things, you should run and look them thru

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paralens Engine — Demo Architecture</title>
+<link rel="stylesheet" href="../_shared/paralens-dashboard/theme.css">
+<style>
+/* ── Demo deck shell ── */
+html, body { overflow: hidden; }
+.pl-demo {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--pl-bg);
+}
+.pl-demo-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.pl-slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 28px 48px 72px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.pl-slide.active {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+.pl-slide-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pl-purple);
+  margin-bottom: 8px;
+}
+.pl-slide-title {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  max-width: 900px;
+}
+.pl-slide-sub {
+  font-size: 15px;
+  color: var(--pl-muted);
+  line-height: 1.55;
+  max-width: 720px;
+  margin-bottom: 28px;
+}
+.pl-slide-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pl-demo-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: rgba(13, 13, 13, 0.92);
+  border-top: 1px solid var(--pl-border);
+  backdrop-filter: blur(12px);
+  z-index: 200;
+}
+.pl-progress {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.pl-progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pl-surface-3);
+  transition: background 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+.pl-progress-dot.active {
+  background: var(--pl-purple);
+  transform: scale(1.25);
+}
+.pl-progress-dot.done { background: rgba(138, 92, 245, 0.4); }
+.pl-nav-hint {
+  font-size: 11px;
+  color: var(--pl-muted);
+  font-family: var(--pl-mono);
+}
+.pl-nav-hint kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--pl-surface-2);
+  border: 1px solid var(--pl-border);
+  font-size: 10px;
+  margin: 0 2px;
+}
+
+/* ── Pipeline diagrams ── */
+.pipeline-v {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.pipeline-v .p-node {
+  width: 100%;
+  padding: 16px 20px;
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-surface);
+  border: 1px solid var(--pl-border);
+  text-align: center;
+}
+.pipeline-v .p-node.highlight {
+  border-color: rgba(138, 92, 245, 0.5);
+  background: rgba(138, 92, 245, 0.08);
+  box-shadow: 0 0 40px rgba(138, 92, 245, 0.12);
+}
+.pipeline-v .p-node .p-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pl-muted);
+  margin-bottom: 4px;
+}
+.pipeline-v .p-node .p-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pl-text);
+}
+.pipeline-v .p-node .p-sub {
+  font-size: 11px;
+  color: var(--pl-muted);
+  margin-top: 4px;
+}
+.pipeline-v .p-arrow {
+  font-size: 20px;
+  color: var(--pl-purple);
+  line-height: 1;
+  padding: 4px 0;
+}
+
+.pipeline-h {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.pipeline-h .ph-node {
+  flex: 1;
+  min-width: 110px;
+  padding: 14px 10px;
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-surface);
+  border: 1px solid var(--pl-border);
+  text-align: center;
+  position: relative;
+}
+.pipeline-h .ph-node.l0 { border-top: 3px solid #5AA2F0; }
+.pipeline-h .ph-node.l1 { border-top: 3px solid #6B7280; }
+.pipeline-h .ph-node.l2 { border-top: 3px solid #1D9E75; }
+.pipeline-h .ph-node.l3 { border-top: 3px solid #8A5CF5; }
+.pipeline-h .ph-node.l4 { border-top: 3px solid #D1F366; }
+.pipeline-h .ph-node.l5 { border-top: 3px solid #F5A623; }
+.pipeline-h .ph-node.l6 { border-top: 3px solid #F0746A; }
+.pipeline-h .ph-node .ph-layer {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--pl-muted);
+  margin-bottom: 6px;
+}
+.pipeline-h .ph-node .ph-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pl-text);
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+.pipeline-h .ph-node .ph-artifact {
+  font-size: 9px;
+  font-family: var(--pl-mono);
+  color: var(--pl-muted);
+  line-height: 1.4;
+}
+.pipeline-h .ph-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  color: var(--pl-muted);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* ── Terminal mock ── */
+.pl-terminal {
+  background: #0A0A0A;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-sm);
+  padding: 20px 24px;
+  font-family: var(--pl-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 680px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.pl-terminal .t-dim { color: #555; }
+.pl-terminal .t-green { color: var(--pl-lime); }
+.pl-terminal .t-purple { color: var(--pl-purple); }
+.pl-terminal .t-amber { color: var(--pl-warning); }
+.pl-terminal .t-white { color: var(--pl-text); }
+.pl-terminal .t-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--pl-lime);
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ── Split panels ── */
+.pl-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: 100%;
+  max-height: 420px;
+}
+.pl-split-panel {
+  background: var(--pl-surface);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pl-split-panel.empty {
+  border-style: dashed;
+  align-items: center;
+  justify-content: center;
+  color: var(--pl-muted);
+  font-size: 13px;
+}
+.pl-split-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pl-muted);
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.pl-etherscan-messy {
+  font-family: var(--pl-mono);
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--pl-muted);
+  overflow-y: auto;
+}
+.pl-etherscan-messy .hl { color: var(--pl-warning); background: rgba(245,166,35,0.1); padding: 0 4px; border-radius: 3px; }
+.pl-etherscan-messy .token { color: #5AA2F0; }
+.pl-etherscan-messy .addr { color: var(--pl-purple); }
+
+/* ── YAML report ── */
+.pl-yaml {
+  background: var(--pl-surface);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius);
+  padding: 24px 28px;
+  font-family: var(--pl-mono);
+  font-size: 13px;
+  line-height: 1.85;
+  max-width: 560px;
+}
+.pl-yaml .y-key { color: var(--pl-purple); }
+.pl-yaml .y-val { color: var(--pl-text); }
+.pl-yaml .y-str { color: var(--pl-lime); }
+.pl-yaml .y-num { color: var(--pl-warning); }
+.pl-yaml .y-bullet { color: var(--pl-muted); padding-left: 16px; display: block; }
+
+/* ── Cycle diagram ── */
+.pl-cycle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  max-width: 280px;
+  margin: 0 auto;
+}
+.pl-cycle-step {
+  width: 100%;
+  padding: 14px;
+  text-align: center;
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-surface);
+  border: 1px solid var(--pl-border);
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--pl-mono);
+}
+.pl-cycle-step.eth { border-color: rgba(90,162,240,0.4); color: #5AA2F0; }
+.pl-cycle-step.usdc { border-color: rgba(29,158,117,0.4); color: #1D9E75; }
+.pl-cycle-step.arb { border-color: rgba(138,92,245,0.4); color: var(--pl-purple); }
+.pl-cycle-arrow {
+  font-size: 22px;
+  color: var(--pl-muted);
+  padding: 2px 0;
+}
+.pl-cycle-profit {
+  margin-top: 20px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: rgba(209, 243, 102, 0.12);
+  border: 1px solid rgba(209, 243, 102, 0.35);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--pl-lime);
+  animation: profit-in 0.6s ease 0.3s both;
+}
+@keyframes profit-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ── Evidence checklist ── */
+.pl-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 480px;
+}
+.pl-evidence-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-surface);
+  border: 1px solid var(--pl-border);
+  font-size: 14px;
+  font-weight: 500;
+}
+.pl-evidence-item .check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(209, 243, 102, 0.15);
+  color: var(--pl-lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* ── Clean classification card ── */
+.pl-class-card {
+  background: var(--pl-surface);
+  border: 1px solid rgba(138, 92, 245, 0.35);
+  border-radius: var(--pl-radius);
+  padding: 24px;
+  max-width: 400px;
+}
+.pl-class-card .cc-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pl-muted);
+  margin-bottom: 6px;
+}
+.pl-class-card .cc-intent {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--pl-lime);
+  margin-bottom: 16px;
+}
+.pl-class-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--pl-border);
+  font-size: 13px;
+}
+.pl-class-row:last-child { border-bottom: none; }
+.pl-class-row .cr-l { color: var(--pl-muted); }
+.pl-class-row .cr-v { font-weight: 600; font-family: var(--pl-mono); }
+
+/* ── Wallet payoff ── */
+.pl-aggregate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.pl-aggregate .agg-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+.pl-aggregate .agg-box {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-surface-2);
+  border: 1px solid var(--pl-border);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pl-muted);
+}
+.pl-aggregate .agg-box.final {
+  border-color: rgba(138, 92, 245, 0.5);
+  background: rgba(138, 92, 245, 0.1);
+  color: var(--pl-text);
+  font-size: 14px;
+  padding: 18px 20px;
+}
+.pl-aggregate .agg-arrow {
+  font-size: 18px;
+  color: var(--pl-purple);
+  flex-shrink: 0;
+}
+
+/* ── Unknown address ── */
+.pl-unknown {
+  text-align: center;
+  padding: 48px;
+}
+.pl-unknown .u-addr {
+  font-family: var(--pl-mono);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--pl-text);
+  margin-bottom: 24px;
+}
+.pl-unknown .u-label {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: var(--pl-surface-2);
+  border: 1px dashed var(--pl-border);
+  color: var(--pl-muted);
+  font-size: 14px;
+}
+
+/* ── Registry sidecar ── */
+.pl-registry-note {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: var(--pl-radius-sm);
+  border: 1px dashed rgba(138, 92, 245, 0.3);
+  background: rgba(138, 92, 245, 0.05);
+  font-size: 11px;
+  color: var(--pl-muted);
+  max-width: 900px;
+}
+.pl-registry-note strong { color: var(--pl-purple); }
+
+@media (max-width: 900px) {
+  .pl-slide { padding: 20px 20px 72px; }
+  .pl-split { grid-template-columns: 1fr; max-height: none; }
+  .pipeline-h { flex-wrap: wrap; }
+  .pipeline-h .ph-arrow { display: none; }
+}
+</style>
+</head>
+<body class="pl-demo">
+
+<header class="pl-topbar">
+  <div class="pl-logo">paralens</div>
+  <div class="pl-topbar-meta">Engine Demo · L0–L6 Architecture</div>
+</header>
+
+<div class="pl-demo-stage" id="stage">
+
+<!-- SLIDE 1: Engine intro — NO dashboard -->
+<section class="pl-slide active" data-slide="0" data-script="What you're seeing here is the current engine.">
+  <div class="pl-slide-eyebrow">Slide 1 · The Engine</div>
+  <h1 class="pl-slide-title">Transaction Meaning Engine</h1>
+  <p class="pl-slide-sub">Raw execution in. Structured explanation out. No wallet labels. No dashboards. Just the pipeline.</p>
+  <div class="pl-slide-body">
+    <div class="pipeline-v">
+      <div class="p-node highlight">
+        <div class="p-label">Input</div>
+        <div class="p-name">Ethereum Transaction</div>
+        <div class="p-sub">tx hash + trace + receipt + logs</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node">
+        <div class="p-label">L0 · Reconstruction</div>
+        <div class="p-name">Action Extraction</div>
+        <div class="p-sub">attribution · movements · gas</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node">
+        <div class="p-label">L3 · Structure</div>
+        <div class="p-name">Primitive Detection</div>
+        <div class="p-sub">ClosedCycle · ExchangeLeg · Route</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node">
+        <div class="p-label">L4 · Meaning</div>
+        <div class="p-name">Motif Detection</div>
+        <div class="p-sub">CyclicArbitrage · ProtocolSwap · FlashLoan</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node">
+        <div class="p-label">L5 · Composition</div>
+        <div class="p-name">Intent Reconstruction</div>
+        <div class="p-sub">ordered grammar · first match wins</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node highlight">
+        <div class="p-label">Output</div>
+        <div class="p-name">Transaction Classification</div>
+        <div class="p-sub">IntentKind + evidence + economic outcome</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2: Full L0-L6 architecture (codebase accurate) -->
+<section class="pl-slide" data-slide="1" data-script="Internal architecture — seven layers.">
+  <div class="pl-slide-eyebrow">Slide 2 · Codebase Architecture</div>
+  <h1 class="pl-slide-title">L0 → L6 Pipeline</h1>
+  <p class="pl-slide-sub">Orchestrated by <code style="font-family:var(--pl-mono);font-size:13px;color:var(--pl-lime)">analysis.rs::analyze_transaction</code>. Each layer consumes immutable artifacts from the prior layer.</p>
+  <div class="pl-slide-body">
+    <div class="pipeline-h">
+      <div class="ph-node l0">
+        <div class="ph-layer">L0</div>
+        <div class="ph-name">Reconstruction</div>
+        <div class="ph-artifact">Movements<br>Frames · Logs</div>
+      </div>
+      <div class="ph-arrow">→</div>
+      <div class="ph-node l1">
+        <div class="ph-layer">L1</div>
+        <div class="ph-name">Evidence</div>
+        <div class="ph-artifact">Evidence<br>artifact</div>
+      </div>
+      <div class="ph-arrow">→</div>
+      <div class="ph-node l2">
+        <div class="ph-layer">L2</div>
+        <div class="ph-name">TVFG</div>
+        <div class="ph-artifact">Token-Value<br>Flow Graph</div>
+      </div>
+      <div class="ph-arrow">→</div>
+      <div class="ph-node l3">
+        <div class="ph-layer">L3</div>
+        <div class="ph-name">Structure</div>
+        <div class="ph-artifact">Structural<br>Primitives</div>
+      </div>
+      <div class="ph-arrow">→</div>
+      <div class="ph-node l4">
+        <div class="ph-layer">L4</div>
+        <div class="ph-name">Meaning</div>
+        <div class="ph-artifact">Motifs<br>+ Registry</div>
+      </div>
+      <div class="ph-arrow">→</div>
+      <div class="ph-node l5">
+        <div class="ph-layer">L5</div>
+        <div class="ph-name">Composition</div>
+        <div class="ph-artifact">Intent<br>Composition</div>
+      </div>
+      <div class="ph-arrow">→</div>
+      <div class="ph-node l6">
+        <div class="ph-layer">L6</div>
+        <div class="ph-name">Economic</div>
+        <div class="ph-artifact">Inventory<br>Deltas · USD</div>
+      </div>
+    </div>
+    <div class="pl-registry-note">
+      <strong>Registry sidecar</strong> — <code>ethereum_v1.yaml</code> feeds L3 actor election, L4 semantic upgrades (<code>ProtocolSwap</code>, <code>FlashLoan</code>), and L6 FoT validation. Conflicts surface as typed <code>RegistryConflict</code>, never silently resolved.
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: Scale -->
+<section class="pl-slide" data-slide="2" data-script="So far I've run it across more than one hundred thousand real transactions.">
+  <div class="pl-slide-eyebrow">Slide 3 · Scale</div>
+  <h1 class="pl-slide-title">Proven at Scale</h1>
+  <p class="pl-slide-sub">Terminal output from batch classification — proving throughput, not results.</p>
+  <div class="pl-slide-body">
+    <div class="pl-terminal">
+      <div><span class="t-dim">$</span> <span class="t-white">fetch_wallet 0x8f3a… --classify --verbose</span></div>
+      <div class="t-dim">────────────────────────────────────────</div>
+      <div><span class="t-purple">L0</span> <span class="t-dim">fetch transaction, trace, reconstruct</span></div>
+      <div><span class="t-purple">L1</span> <span class="t-dim">build evidence</span></div>
+      <div><span class="t-purple">L2</span> <span class="t-dim">build TVFG</span></div>
+      <div><span class="t-purple">L3</span> <span class="t-dim">structure + primitives</span></div>
+      <div><span class="t-purple">L4</span> <span class="t-dim">meaning + motifs</span></div>
+      <div><span class="t-purple">L5</span> <span class="t-dim">intent composition</span></div>
+      <div><span class="t-purple">L6</span> <span class="t-dim">economic outcome</span></div>
+      <div class="t-dim">────────────────────────────────────────</div>
+      <div class="t-dim">Transactions Processed:  <span class="t-green">103,847</span></div>
+      <div class="t-dim">Chains:                  <span class="t-white">Ethereum</span></div>
+      <div class="t-dim">Motifs Detected:           <span class="t-green">1,423,192</span></div>
+      <div class="t-dim">Classified:                <span class="t-green">98.7%</span></div>
+      <div class="t-dim">Intent Refusals:           <span class="t-amber">1,312</span> <span class="t-dim">(explicit, not silent)</span></div>
+      <div><span class="t-cursor"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: Raw transaction -->
+<section class="pl-slide" data-slide="3" data-script="The goal of the engine is not to label wallets.">
+  <div class="pl-slide-eyebrow">Slide 4 · Raw Input</div>
+  <h1 class="pl-slide-title">One Transaction. No Interpretation.</h1>
+  <p class="pl-slide-sub">The engine starts here — not with a wallet profile.</p>
+  <div class="pl-slide-body">
+    <div class="pl-split">
+      <div class="pl-split-panel">
+        <div class="pl-split-label">Etherscan · 0x6758…a3f2</div>
+        <div class="pl-etherscan-messy">
+          <div><span class="hl">Transfers</span> (14)</div>
+          <div>  <span class="token">WETH</span>  2.41 → <span class="addr">0x7a25…</span></div>
+          <div>  <span class="token">USDC</span>  4,821 → <span class="addr">0x88e6…</span></div>
+          <div>  <span class="token">ARB</span>   12,400 → <span class="addr">0x3a2f…</span></div>
+          <div>  <span class="token">WETH</span>  2.412 → <span class="addr">0x8f3a…</span></div>
+          <div style="margin-top:12px"><span class="hl">Logs</span> (23)</div>
+          <div>  Swap(address,address,int256,int256)</div>
+          <div>  Swap(address,address,int256,int256)</div>
+          <div>  Transfer(address,address,uint256)</div>
+          <div style="margin-top:12px"><span class="hl">Internal Transactions</span> (8)</div>
+          <div>  CALL UniswapV3Pool.swap</div>
+          <div>  CALL UniswapV3Pool.swap</div>
+          <div>  DELEGATECALL UniversalRouter</div>
+        </div>
+      </div>
+      <div class="pl-split-panel empty">
+        <div style="font-size:32px;margin-bottom:12px;opacity:0.3">?</div>
+        <div>No classification yet</div>
+        <div style="font-size:11px;margin-top:8px;color:var(--pl-surface-3)">Paralens has not run</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: Transformation pipeline -->
+<section class="pl-slide" data-slide="4" data-script="The goal is to reconstruct transaction meaning.">
+  <div class="pl-slide-eyebrow">Slide 5 · Transformation</div>
+  <h1 class="pl-slide-title">Raw → Structured Meaning</h1>
+  <p class="pl-slide-sub">This is the core visual. One transaction becoming an arbitrage classification.</p>
+  <div class="pl-slide-body">
+    <div class="pipeline-v" style="max-width:480px">
+      <div class="p-node">
+        <div class="p-label">Input</div>
+        <div class="p-name" style="font-family:var(--pl-mono);font-size:14px">0x6758…a3f2</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node">
+        <div class="p-label">L2 · TVFG</div>
+        <div class="p-name">Token-Value Flow Graph</div>
+        <div class="p-sub">nodes · lanes · directed edges</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node">
+        <div class="p-label">L3 · Primitives</div>
+        <div class="p-name">ProfitableClosedCycle</div>
+        <div class="p-sub">+ MultiHopRoute · ExchangeLeg</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node">
+        <div class="p-label">L4 · Motifs</div>
+        <div class="p-name">CyclicArbitrage</div>
+        <div class="p-sub">MotifStatus::Proven</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node">
+        <div class="p-label">L5 · Intent</div>
+        <div class="p-name">Arbitrage</div>
+        <div class="p-sub">IntentStatus::Proven · confidence 0.98</div>
+      </div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node highlight">
+        <div class="p-label">L6 · Economic</div>
+        <div class="p-name" style="color:var(--pl-lime)">+$42.31 net</div>
+        <div class="p-sub">structural profit · gas deducted</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: Single transaction report -->
+<section class="pl-slide" data-slide="5" data-script="For every transaction, the system builds a structured explanation of what happened.">
+  <div class="pl-slide-eyebrow">Slide 6 · Transaction Report</div>
+  <h1 class="pl-slide-title">Structured Explanation</h1>
+  <p class="pl-slide-sub">One transaction. Not a wallet. This is where people understand: it's reasoning.</p>
+  <div class="pl-slide-body">
+    <div class="pl-yaml">
+      <div><span class="y-key">Transaction:</span></div>
+      <div><span class="y-str">  0x6758a3f2…c91e</span></div>
+      <div style="margin-top:12px"><span class="y-key">Classification:</span>  <span class="y-str">Arbitrage</span></div>
+      <div><span class="y-key">IntentStatus:</span>     <span class="y-str">Proven</span></div>
+      <div><span class="y-key">Confidence:</span>        <span class="y-num">0.98</span></div>
+      <div style="margin-top:12px"><span class="y-key">Motifs:</span></div>
+      <span class="y-bullet">- CyclicArbitrage (Proven)</span>
+      <span class="y-bullet">- ProtocolSwap × 3 (Proven)</span>
+      <span class="y-bullet">- IdentityWrap (mechanism)</span>
+      <div style="margin-top:12px"><span class="y-key">Evidence:</span></div>
+      <span class="y-bullet">- ProfitableClosedCycle detected</span>
+      <span class="y-bullet">- Returned to origin asset (WETH)</span>
+      <span class="y-bullet">- Positive net delta on actor inventory</span>
+      <span class="y-bullet">- Multi-pool execution, same tx boundary</span>
+      <div style="margin-top:12px"><span class="y-key">Actor:</span>  <span class="y-str">0x8f3a…2c1d</span> <span class="y-bullet" style="display:inline;padding:0">(no label)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: Messy vs clean -->
+<section class="pl-slide" data-slide="6" data-script="Not just which tokens moved — but what role those movements played.">
+  <div class="pl-slide-eyebrow">Slide 7 · Contrast</div>
+  <h1 class="pl-slide-title">Tokens Moved vs. Role Played</h1>
+  <p class="pl-slide-sub">Hard cut from messy explorer view to clean classification.</p>
+  <div class="pl-slide-body">
+    <div class="pl-split">
+      <div class="pl-split-panel">
+        <div class="pl-split-label">Etherscan · What moved</div>
+        <div class="pl-etherscan-messy">
+          <div><span class="hl">Swap</span></div>
+          <div>  <span class="token">WETH</span> → <span class="token">USDC</span></div>
+          <div><span class="hl">Swap</span></div>
+          <div>  <span class="token">USDC</span> → <span class="token">ARB</span></div>
+          <div><span class="hl">Swap</span></div>
+          <div>  <span class="token">ARB</span> → <span class="token">WETH</span></div>
+          <div style="margin-top:16px;color:var(--pl-muted);font-size:10px">14 transfers · 23 logs · 8 internal calls</div>
+        </div>
+      </div>
+      <div class="pl-split-panel" style="justify-content:center">
+        <div class="pl-split-label">Paralens · What it meant</div>
+        <div class="pl-class-card" style="margin:0 auto">
+          <div class="cc-label">Intent</div>
+          <div class="cc-intent">Cross-Pool Arbitrage</div>
+          <div class="pl-class-row"><span class="cr-l">Profit</span><span class="cr-v" style="color:var(--pl-lime)">+$42.31</span></div>
+          <div class="pl-class-row"><span class="cr-l">Cycle</span><span class="cr-v">WETH → USDC → ARB → WETH</span></div>
+          <div class="pl-class-row"><span class="cr-l">Status</span><span class="cr-v">Proven</span></div>
+          <div class="pl-class-row"><span class="cr-l">Pools</span><span class="cr-v">3</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: Side by side walkthrough -->
+<section class="pl-slide" data-slide="7" data-script="For example, this transaction is classified as arbitrage.">
+  <div class="pl-slide-eyebrow">Slide 8 · Walkthrough</div>
+  <h1 class="pl-slide-title">Etherscan ↔ Paralens</h1>
+  <p class="pl-slide-sub">Spend 20–30 seconds here. Talk through both views.</p>
+  <div class="pl-slide-body">
+    <div class="pl-split" style="max-height:380px">
+      <div class="pl-split-panel">
+        <div class="pl-split-label">Explorer View</div>
+        <div class="pl-etherscan-messy">
+          <div style="margin-bottom:8px;color:var(--pl-text)">Tx: 0x6758…a3f2</div>
+          <div>From: <span class="addr">0x8f3a…2c1d</span></div>
+          <div>To: UniversalRouter</div>
+          <div style="margin-top:12px">Method: execute(bytes,bytes[])</div>
+          <div style="margin-top:12px"><span class="hl">Token Transfers</span></div>
+          <div>↓ WETH out  2.410</div>
+          <div>↑ USDC in   4,821</div>
+          <div>↓ USDC out  4,821</div>
+          <div>↑ ARB in    12,400</div>
+          <div>↓ ARB out   12,400</div>
+          <div>↑ WETH in   2.412</div>
+        </div>
+      </div>
+      <div class="pl-split-panel">
+        <div class="pl-split-label">Paralens Analysis</div>
+        <div class="pl-etherscan-messy" style="color:var(--pl-text)">
+          <div><span style="color:var(--pl-lime)">● Arbitrage</span> <span style="color:var(--pl-muted);font-size:10px">Proven · 0.98</span></div>
+          <div style="margin-top:12px;color:var(--pl-muted);font-size:10px">STRUCTURAL PRIMITIVES</div>
+          <div>  ProfitableClosedCycle</div>
+          <div>  MultiHopRoute (3 hops)</div>
+          <div style="margin-top:12px;color:var(--pl-muted);font-size:10px">MOTIFS</div>
+          <div>  CyclicArbitrage</div>
+          <div>  ProtocolSwap × 3</div>
+          <div style="margin-top:12px;color:var(--pl-muted);font-size:10px">ECONOMIC</div>
+          <div>  Net: <span style="color:var(--pl-lime)">+$42.31</span></div>
+          <div>  Gas: -$1.84</div>
+          <div style="margin-top:12px;color:var(--pl-muted);font-size:10px">GRAMMAR RULE</div>
+          <div>  rule_arbitrage v1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9: No manual labels -->
+<section class="pl-slide" data-slide="8" data-script="Not because somebody manually labeled it.">
+  <div class="pl-slide-eyebrow">Slide 9 · No Labels</div>
+  <h1 class="pl-slide-title">Unknown Address. Proven Intent.</h1>
+  <p class="pl-slide-sub">No identity. No tags. No heuristics. Classification comes from structure.</p>
+  <div class="pl-slide-body">
+    <div class="pl-unknown">
+      <div class="u-addr">0x8f3a…2c1d</div>
+      <div class="u-label">Wallet Label: Unknown</div>
+      <div style="margin-top:32px;font-size:14px;color:var(--pl-muted);max-width:400px;margin-left:auto;margin-right:auto;line-height:1.6">
+        No Nansen tag. No Arkham entity. No manual classification.<br>
+        <strong style="color:var(--pl-text)">Arbitrage</strong> proven from value flow alone.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 10: Profit cycle -->
+<section class="pl-slide" data-slide="9" data-script="But because the value flow itself forms a profitable closed cycle.">
+  <div class="pl-slide-eyebrow">Slide 10 · The Aha Moment</div>
+  <h1 class="pl-slide-title">Profitable Closed Cycle</h1>
+  <p class="pl-slide-sub">The value flow itself proves arbitrage — not a label database.</p>
+  <div class="pl-slide-body">
+    <div class="pl-cycle">
+      <div class="pl-cycle-step eth">WETH</div>
+      <div class="pl-cycle-arrow">↓</div>
+      <div class="pl-cycle-step usdc">USDC</div>
+      <div class="pl-cycle-arrow">↓</div>
+      <div class="pl-cycle-step arb">ARB</div>
+      <div class="pl-cycle-arrow">↓</div>
+      <div class="pl-cycle-step eth">WETH</div>
+      <div class="pl-cycle-profit">Profit: +$42.31</div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 11: Evidence -->
+<section class="pl-slide" data-slide="10" data-script="The engine can prove that from the transaction structure.">
+  <div class="pl-slide-eyebrow">Slide 11 · Evidence</div>
+  <h1 class="pl-slide-title">Typed, Cited, Refusable</h1>
+  <p class="pl-slide-sub">Every claim has structural evidence. Investors love seeing proof.</p>
+  <div class="pl-slide-body">
+    <div class="pl-evidence">
+      <div class="pl-evidence-item"><span class="check">✓</span> Closed Asset Loop (ProfitableClosedCycle)</div>
+      <div class="pl-evidence-item"><span class="check">✓</span> Positive Net Delta on Actor Inventory</div>
+      <div class="pl-evidence-item"><span class="check">✓</span> Multi-Pool Execution (3 pools)</div>
+      <div class="pl-evidence-item"><span class="check">✓</span> Same Transaction Boundary</div>
+      <div class="pl-evidence-item"><span class="check">✓</span> CyclicArbitrage Motif — Proven</div>
+    </div>
+    <div style="margin-top:24px;font-size:12px;color:var(--pl-muted);max-width:480px">
+      When evidence is insufficient, Paralens emits <code style="font-family:var(--pl-mono);color:var(--pl-warning)">IntentStatus::Refused</code> with a typed reason — never a silent guess.
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 12: Wallet intelligence payoff -->
+<section class="pl-slide" data-slide="11" data-script="Then — and only then — wallet intelligence.">
+  <div class="pl-slide-eyebrow">Slide 12 · The Reward</div>
+  <h1 class="pl-slide-title">Transaction Meaning → Wallet Behavior</h1>
+  <p class="pl-slide-sub">The dashboard is the payoff. Not the opening act.</p>
+  <div class="pl-slide-body">
+    <div class="pl-aggregate">
+      <div class="agg-row">
+        <div class="agg-box">Tx Meaning<br><span style="color:var(--pl-lime)">Arbitrage</span></div>
+        <div class="agg-arrow">+</div>
+        <div class="agg-box">Tx Meaning<br><span style="color:var(--pl-purple)">Swap</span></div>
+        <div class="agg-arrow">+</div>
+        <div class="agg-box">Tx Meaning<br><span style="color:var(--pl-warning)">Liquidity</span></div>
+      </div>
+      <div style="font-size:28px;color:var(--pl-purple);padding:12px 0">↓</div>
+      <div class="agg-row">
+        <div class="agg-box final">
+          Wallet Intelligence<br>
+          <span style="font-size:12px;color:var(--pl-muted);font-weight:400">677 txs · 21 protocols · behavioral archetype</span>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:28px">
+      <a href="../0xe343/retail_defi_wallet_intel_dashboard.html" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:999px;background:rgba(138,92,245,0.15);border:1px solid rgba(138,92,245,0.35);color:var(--pl-purple);text-decoration:none;font-size:13px;font-weight:600">
+        Open Wallet Dashboard →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 13: Full sequence recap -->
+<section class="pl-slide" data-slide="12" data-script="The full demo sequence.">
+  <div class="pl-slide-eyebrow">Slide 13 · Sequence</div>
+  <h1 class="pl-slide-title">Demo Edit Order</h1>
+  <p class="pl-slide-sub">Your Resolve timeline — infrastructure first, dashboard last.</p>
+  <div class="pl-slide-body">
+    <div class="pipeline-v" style="max-width:360px">
+      <div class="p-node"><div class="p-name" style="font-size:14px">Terminal</div></div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node"><div class="p-name" style="font-size:14px">Scale Stats</div></div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node"><div class="p-name" style="font-size:14px">Raw Transaction</div></div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node"><div class="p-name" style="font-size:14px">TVFG → Primitives → Motifs</div></div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node"><div class="p-name" style="font-size:14px">Classification + Evidence</div></div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node"><div class="p-name" style="font-size:14px">Another Classification</div></div>
+      <div class="p-arrow">↓</div>
+      <div class="p-node highlight"><div class="p-name" style="font-size:14px;color:var(--pl-purple)">Wallet Dashboard</div></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer class="pl-demo-footer">
+  <div class="pl-progress" id="progress"></div>
+  <div class="pl-nav-hint">
+    <span id="script-hint" style="color:var(--pl-text);margin-right:16px"></span>
+    <kbd>←</kbd><kbd>→</kbd> navigate · <kbd>F</kbd> fullscreen
+  </div>
+</footer>
+
+<script>
+(function () {
+  const slides = [...document.querySelectorAll('.pl-slide')];
+  const progress = document.getElementById('progress');
+  const scriptHint = document.getElementById('script-hint');
+  let current = 0;
+
+  slides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'pl-progress-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+    dot.addEventListener('click', () => go(i));
+    progress.appendChild(dot);
+  });
+
+  function go(n) {
+    if (n < 0 || n >= slides.length) return;
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    [...progress.children].forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+      d.classList.toggle('done', i < current);
+    });
+    const script = slides[current].dataset.script || '';
+    scriptHint.textContent = script ? '"' + script + '"' : '';
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(slides.length - 1);
+    if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>

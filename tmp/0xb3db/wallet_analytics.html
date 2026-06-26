@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wallet Analytics — 0xb3db46971393c86f5b4f435ef177b21e52cd8a0d</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+         color: #1c2330; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.35rem; }
+  h2 { font-size: 1.05rem; margin-top: 2rem; border-bottom: 2px solid #eef0f4; padding-bottom: 0.3rem; }
+  .meta { color: #5a6473; font-size: 0.9rem; }
+  .cards { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1rem 0; }
+  .card { background: #f7f8fa; border-radius: 8px; padding: 0.7rem 0.9rem; min-width: 120px; }
+  .card .label { color: #5a6473; font-size: 0.72rem; text-transform: uppercase; }
+  .card .value { font-size: 1.15rem; font-weight: 600; }
+  .bar-row { display: flex; align-items: center; gap: 0.6rem; margin: 0.35rem 0; font-size: 0.85rem; }
+  .bar-label { width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { flex: 1; background: #eef0f4; border-radius: 4px; height: 14px; }
+  .bar-fill { background: #3d6fa8; height: 100%; border-radius: 4px; }
+  .bar-val { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin-top: 0.5rem; }
+  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #eef0f4; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .hypothesis { background: #f7f8fa; border-radius: 8px; padding: 0.7rem 1rem; margin: 0.5rem 0; }
+  .pct { color: #2f6fb0; font-weight: 600; }
+  code { background: #eef0f4; padding: 0 0.25rem; border-radius: 3px; font-size: 0.82rem; }
+</style>
+</head>
+<body>
+<h1>Wallet Cross-Transaction Analytics</h1>
+<p class="meta">Wallet: <code>0xb3db46971393c86f5b4f435ef177b21e52cd8a0d</code> · Ethereum Mainnet · 1000 txs · 2026-06-18 → 2026-06-23</p>
+<p class="meta">Debug artifact — pair with <code>wallet_intel_brief.md</code> + <code>ai_analyst_prompt.md</code> for AI analysis.</p>
+
+<h2>Engine hypothesis</h2>
+<div class="hypothesis"><strong>Retail / discretionary trader</strong> <span class="pct">55%</span><ul><li>actor usually equals signer (EOA-direct)</li><li>no MEV structural motifs</li><li>simpler contract touch sets per tx</li></ul></div><div class="hypothesis"><strong>MEV Searcher / automated arbitrage</strong> <span class="pct">25%</span><ul><li>99.9% of active blocks have exactly one tx (bot cadence)</li><li>104 burst clusters (≥3 txs / 50 blocks)</li></ul></div><div class="hypothesis"><strong>Treasury / operational wallet</strong> <span class="pct">15%</span><ul><li>minimal swap/arb intents</li></ul></div><div class="hypothesis"><strong>Aggregator-routed swapper / routing bot</strong> <span class="pct">0%</span><ul></ul></div>
+
+<h2>Automation / MEV signals</h2>
+<div class="cards">
+  <div class="card"><div class="label">Flash loan txs</div><div class="value">0.0%</div></div>
+  <div class="card"><div class="label">Cyclic arb</div><div class="value">0.0%</div></div>
+  <div class="card"><div class="label">Cross-pool</div><div class="value">0.0%</div></div>
+  <div class="card"><div class="label">1 tx / block</div><div class="value">99.9%</div></div>
+  <div class="card"><div class="label">Actor ≠ signer</div><div class="value">0.0%</div></div>
+  <div class="card"><div class="label">Token carry</div><div class="value">0.0%</div></div>
+</div>
+
+<h2>Protocol affinity</h2>
+<p class="meta">No data.</p>
+
+<h2>Daily activity</h2>
+<div class="bar-row"><span class="bar-label"></span><div class="bar-track"><div class="bar-fill" style="width:2.9%"></div></div><span class="bar-val">7</span></div><div class="bar-row"><span class="bar-label">2026-06-18</span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><span class="bar-val">243</span></div><div class="bar-row"><span class="bar-label">2026-06-19</span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><span class="bar-val">243</span></div><div class="bar-row"><span class="bar-label">2026-06-20</span><div class="bar-track"><div class="bar-fill" style="width:65.8%"></div></div><span class="bar-val">160</span></div><div class="bar-row"><span class="bar-label">2026-06-21</span><div class="bar-track"><div class="bar-fill" style="width:56.4%"></div></div><span class="bar-val">137</span></div><div class="bar-row"><span class="bar-label">2026-06-22</span><div class="bar-track"><div class="bar-fill" style="width:72.4%"></div></div><span class="bar-val">176</span></div><div class="bar-row"><span class="bar-label">2026-06-23</span><div class="bar-track"><div class="bar-fill" style="width:14.0%"></div></div><span class="bar-val">34</span></div>
+
+<h2>Intent sequences (3-tx)</h2>
+<table><thead><tr><th>Sequence</th><th>Count</th><th>Example</th></tr></thead><tbody><tr><td><code>SimpleTransfer → SimpleTransfer → SimpleTransfer</code></td><td class="num">991</td><td>0x2b2f89cb5fb8a35d530ad0a30fb577ff30b19c3dcd5e855d265c7d86e49b5c4b</td></tr><tr><td><code>error: trace RPC network error: error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): client error (SendRequest): connection error: connection reset → error: trace RPC network error: error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): client error (SendRequest): connection error: connection reset → error: trace RPC network error: error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): client error (SendRequest): connection error: connection reset</code></td><td class="num">4</td><td>0xa565bbedad5f417aab09b39f2edbdc1649be404c4627bb3ab4b432111590b766</td></tr><tr><td><code>error: trace RPC network error: error decoding response body: error decoding response body: request or response body error: error reading a body from connection: connection reset → error: trace RPC network error: error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): client error (SendRequest): connection error: connection reset → error: trace RPC network error: error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): client error (SendRequest): connection error: connection reset</code></td><td class="num">1</td><td>0x93ea62dfd66d49fe7bc0b12644290d44c5a4dad97bf5326f6e3f0bd5b5bdd384</td></tr><tr><td><code>error: trace RPC network error: error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): client error (SendRequest): connection error: connection reset → SimpleTransfer → SimpleTransfer</code></td><td class="num">1</td><td>0x24e17f7c9add7fd4a5773da5108224ddf6bc94884c63ca198f3a3815932da667</td></tr><tr><td><code>error: trace RPC network error: error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): client error (SendRequest): connection error: connection reset → error: trace RPC network error: error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): error sending request for url (https://prettiest-withered-flower.ethereum-mainnet.quiknode.pro/ee207d4ad456068080991db742638f1a16ea07f6/): client error (SendRequest): connection error: connection reset → SimpleTransfer</code></td><td class="num">1</td><td>0x24f24a7ed426a85ae2c661f0d0b985cab578dd975372cf8b563a358a51d6133b</td></tr></tbody></table>
+
+<h2>Activity episodes</h2>
+<table><thead><tr><th>ID</th><th>Blocks</th><th>Txs</th><th>Intents</th><th>Summary</th></tr></thead><tbody><tr><td>1</td><td>0–0</td><td class="num">7</td><td>Error</td><td>Error ×7 via ?</td></tr><tr><td>2</td><td>25340769–25340769</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>3</td><td>25340900–25340900</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>4</td><td>25340913–25340913</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>5</td><td>25340936–25340941</td><td class="num">2</td><td>Transfer</td><td>Transfer ×2 via ?</td></tr><tr><td>6</td><td>25340958–25340966</td><td class="num">2</td><td>Transfer</td><td>Transfer ×2 via ?</td></tr><tr><td>7</td><td>25340983–25340994</td><td class="num">2</td><td>Transfer</td><td>Transfer ×2 via ?</td></tr><tr><td>8</td><td>25341054–25341054</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>9</td><td>25341070–25341082</td><td class="num">3</td><td>Transfer</td><td>Transfer ×3 via ?</td></tr><tr><td>10</td><td>25341113–25341125</td><td class="num">2</td><td>Transfer</td><td>Transfer ×2 via ?</td></tr><tr><td>11</td><td>25341154–25341154</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>12</td><td>25341170–25341170</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr></tbody></table>
+</body>
+</html>
