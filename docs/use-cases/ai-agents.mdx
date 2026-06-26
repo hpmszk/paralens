@@ -130,7 +130,7 @@ async function analyzeEthereumTransaction({
   chain?: string;
 }) {
   const res = await fetch(
-    "https://paralens-production.up.railway.app/analyze",
+    "https://api.paralens.ai/analyze",
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
