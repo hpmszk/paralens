@@ -1,0 +1,108 @@
+{
+  "projectType": "api-service",
+  "projectName": "ParaLens",
+  "projectDescription": "ParaLens is a free HTTP API that turns an Ethereum transaction hash into a structured, human-readable intelligence report covering intent classification, value flow, economics, and DeFi position effects.",
+  "theme": "luma",
+  "primaryColor": "#ef7025",
+  "lightColor": "#eec9bc",
+  "darkColor": "#4fa1ab",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "core-concepts"
+            ]
+          },
+          {
+            "group": "Use Cases",
+            "pages": [
+              "use-cases/transaction-visualizer",
+              "use-cases/defi-enrichment",
+              "use-cases/mev-bot-analysis",
+              "use-cases/compliance-triage",
+              "use-cases/ai-agents"
+            ]
+          },
+          {
+            "group": "Integration Guides",
+            "pages": [
+              "guides/frontend-integration",
+              "guides/nextjs-proxy",
+              "guides/dashboard-layouts",
+              "guides/versioning"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "troubleshooting",
+              "faq"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api-reference/overview",
+              "api-reference/health",
+              "api-reference/analyze"
+            ]
+          },
+          {
+            "group": "Response Schema",
+            "pages": [
+              "api-reference/tx-report",
+              "api-reference/classification",
+              "api-reference/economics",
+              "api-reference/inventory-deltas",
+              "api-reference/motifs",
+              "api-reference/attribution",
+              "api-reference/position-effects",
+              "api-reference/pipeline-stats"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "api-reference/intent-kinds",
+              "api-reference/errors"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Classify any Ethereum transaction into 25+ intent kinds (Swap, Arbitrage, MEV, Liquidation, Bridge, etc.)",
+    "Reconstruct full value-flow graph from raw trace data",
+    "Compute economics: inflows, outflows, net USD, realized PnL",
+    "Elect the true economic actor even when signer ≠ actor (smart wallets, routers, bots)",
+    "Expose structural motifs and proof fragments for analyst drill-down",
+    "Surface DeFi position effects (borrow, repay, collateral, liquidity)",
+    "Block-aligned USD valuation with per-asset pricing coverage",
+    "Stateless, single-request API — no wallet indexing required",
+    "Frontend-ready TxReport JSON designed for dashboards and AI agents"
+  ],
+  "publicApiSurface": [
+    "GET /health",
+    "POST /analyze",
+    "TxReport (schema_version, chain, tx, execution, classification, economics, inventory_deltas, position_effects, motifs, attribution, pipeline_stats)",
+    "DisplayMoney shape (text, available, reason)",
+    "classification.intent_kind enum (25+ values)",
+    "economics.realized_pnl",
+    "economics.valuation",
+    "inventory_deltas[] per-subject asset changes",
+    "motifs[] structural proof",
+    "attribution (tx_signer, authority_subject, operating_subject)"
+  ]
+}

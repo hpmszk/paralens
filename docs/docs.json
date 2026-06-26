@@ -1,0 +1,107 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "luma",
+  "name": "ParaLens",
+  "colors": {
+    "primary": "#ef7025",
+    "light": "#eec9bc",
+    "dark": "#4fa1ab"
+  },
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Try Txn",
+        "href": "https://paralens.ai/txn"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Try the API",
+      "href": "https://paralens-production.up.railway.app/health"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "core-concepts"
+            ]
+          },
+          {
+            "group": "Use Cases",
+            "pages": [
+              "use-cases/transaction-visualizer",
+              "use-cases/defi-enrichment",
+              "use-cases/mev-bot-analysis",
+              "use-cases/compliance-triage",
+              "use-cases/ai-agents"
+            ]
+          },
+          {
+            "group": "Integration Guides",
+            "pages": [
+              "guides/frontend-integration",
+              "guides/nextjs-proxy",
+              "guides/dashboard-layouts",
+              "guides/versioning"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "troubleshooting",
+              "faq"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api-reference/overview",
+              "api-reference/health",
+              "api-reference/analyze"
+            ]
+          },
+          {
+            "group": "Response Schema",
+            "pages": [
+              "api-reference/tx-report",
+              "api-reference/classification",
+              "api-reference/economics",
+              "api-reference/inventory-deltas",
+              "api-reference/motifs",
+              "api-reference/attribution",
+              "api-reference/position-effects",
+              "api-reference/pipeline-stats"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "api-reference/intent-kinds",
+              "api-reference/errors"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "socials": {}
+  }
+}
