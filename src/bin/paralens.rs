@@ -74,13 +74,17 @@ async fn run() -> Result<()> {
         );
     }
     // #endregion
-    let chainnodes_url =
-        trace_rpc_url_from_env().context("trace RPC URL required (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY)")?;
+    // The transaction-intelligence engine sources ALL tx data (tx, trace,
+    // prestate, logs) from QuickNode only. HyperSync belongs to the wallet
+    // engine (`bin/fetch_wallet`) and is intentionally not wired here.
+    let quicknode_url = trace_rpc_url_from_env().context(
+        "trace RPC URL required (QUICKNODE_RPC_URL, TRACE_RPC_URL, or CHAINNODES_API_KEY)",
+    )?;
     let valuation_rpc_url =
-        std::env::var("ETH_RPC_URL").unwrap_or_else(|_| chainnodes_url.clone());
-    let hypersync_url = std::env::var("HYPERSYNC_URL")
-        .unwrap_or_else(|_| "https://eth-traces.hypersync.xyz".to_string());
-    let store = DataStore::from_env(args.chain_id, &chainnodes_url, &hypersync_url, false, false)
+        std::env::var("ETH_RPC_URL").unwrap_or_else(|_| quicknode_url.clone());
+    // No HyperSync URL: the tx engine never issues HyperSync queries, so the
+    // datastore's HyperSync cache path is unused (empty string keeps it inert).
+    let store = DataStore::from_env(args.chain_id, &quicknode_url, "", false, false)
         .context("open paralens datastore")?;
     // #region agent log
     {
