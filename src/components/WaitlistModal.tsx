@@ -1,3 +1,5 @@
+"use client";
+
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -58,7 +60,7 @@ export function WaitlistModal({ open, onClose }: WaitlistModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm"
+      className="modal-overlay"
       onClick={handleBackdrop}
     >
       <div className="relative w-full max-w-md border border-border bg-background p-10">
@@ -73,27 +75,27 @@ export function WaitlistModal({ open, onClose }: WaitlistModalProps) {
 
         {done ? (
           <div className="text-center py-6">
-            <p className="text-xs font-sans tracking-widest text-muted-foreground uppercase mb-4">
+            <p className="text-label mb-4">
               You're on the list.
             </p>
-            <h2 className="text-2xl font-extralight text-primary mb-4">We'll be in touch.</h2>
+            <h2 className="text-2xl font-heading mb-4">We'll be in touch.</h2>
             <p className="text-sm text-muted-foreground">
               Early access to Paralens is limited. You'll hear from us when your spot opens.
             </p>
             <Button
               type="button"
               onClick={onClose}
-              className="mt-8 rounded-none bg-primary text-primary-foreground hover:bg-primary/90 uppercase tracking-wider text-xs font-bold px-8"
+              className="mt-8 btn-primary-solid px-8"
             >
               Done
             </Button>
           </div>
         ) : (
           <>
-            <p className="text-xs font-sans tracking-widest text-muted-foreground uppercase mb-6">
+            <p className="text-label mb-6">
               Early access
             </p>
-            <h2 className="text-2xl font-extralight text-primary mb-2">Join the waitlist.</h2>
+            <h2 className="text-2xl font-heading mb-2">Join the waitlist.</h2>
             <p className="text-sm text-muted-foreground mb-8">
               Paralens is in private access. Leave your email and we'll reach out when your spot is ready.
             </p>
@@ -105,15 +107,15 @@ export function WaitlistModal({ open, onClose }: WaitlistModalProps) {
                 placeholder="your@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="rounded-none border-border bg-transparent text-primary placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:border-primary h-11"
+                className="input-brand"
               />
 
-              {serverError ? <p className="text-xs text-red-400 font-sans">{serverError}</p> : null}
+              {serverError ? <p className="text-xs text-destructive font-sans">{serverError}</p> : null}
 
               <Button
                 type="submit"
                 disabled={mutation.isPending}
-                className="w-full rounded-none bg-primary text-primary-foreground hover:bg-primary/90 uppercase tracking-wider text-xs font-bold h-11"
+                className="w-full btn-primary-solid h-11"
               >
                 {mutation.isPending ? "Submitting..." : "Request Access"}
               </Button>
