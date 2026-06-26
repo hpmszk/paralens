@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { analyzeFromBody } from "../../../../api/analyze";
+import { analyzeFromBody } from "@/lib/analyze";
 
 export async function POST(req: Request) {
   let body: unknown = {};
