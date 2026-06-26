@@ -6,3 +6,7 @@ target/
 .vscode/
 .idea/
 *.log
+.paralens_data/
+tmp/
+docs/
+.github/
