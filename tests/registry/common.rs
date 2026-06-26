@@ -168,6 +168,7 @@ pub fn frame(to: Address, sighash: [u8; 4]) -> ExecutionFrame {
     }
 }
 
+#[allow(dead_code)]
 pub fn round_trip_tvfg() -> (TVFG, StructuralPrimitive) {
     let provider = addr(0xba);
     let borrower = addr(0x22);
@@ -228,6 +229,7 @@ pub fn round_trip_tvfg() -> (TVFG, StructuralPrimitive) {
     (tvfg, primitive)
 }
 
+#[allow(dead_code)]
 fn edge(id: u32, from: u32, to: u32, asset: B256, execution_index: u32) -> Edge {
     Edge {
         id,
