@@ -124,7 +124,7 @@ async fn run() -> Result<()> {
     // #endregion
     progress("fetching prestate balance diff (debug_traceTransaction, may take 1–2 min on cold cache)");
     let balance_diff = match provider.fetch_prestate_diff(args.tx_hash).await {
-        Ok(diff) => Some(diff),
+        Ok(diff) => diff,
         Err(err) => {
             eprintln!("warning: prestateTracer unavailable: {err}");
             None
