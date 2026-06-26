@@ -36,7 +36,7 @@ A reverted transaction means the on-chain execution failed. Reverted transaction
     Submit the transaction hash to the `/analyze` endpoint.
 
     ```bash
-    curl -X POST https://paralens-production.up.railway.app/analyze \
+    curl -X POST https://api.paralens.ai/analyze \
       -H "Content-Type: application/json" \
       -d '{"chain": "ethereum", "tx_hash": "0xYOUR_TX_HASH"}'
     ```
@@ -117,7 +117,7 @@ async function triageBatch(txHashes: string[]) {
   const results = await Promise.allSettled(
     txHashes.map(async (hash) => {
       const res = await fetch(
-        "https://paralens-production.up.railway.app/analyze",
+        "https://api.paralens.ai/analyze",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
