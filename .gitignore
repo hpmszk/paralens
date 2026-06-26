@@ -11,14 +11,12 @@ Purpose.txt
 
 #/target
 labels.csv
+config/eth_labels/
 *.ndjson
-*.json
 *.venv/
 *.venv-report/
 .py
-*.html
 .pyc
 *.pyc
-*.html
 *.py
 examples/

@@ -19,7 +19,8 @@ use crate::l6_economic::{
     EconomicCost, EconomicCostKind, EconomicOutcomeBuilder, EconomicPolicy, GasAttribution,
     PricePolicy, PriceSnapshot, TransactionEconomicOutcome,
 };
-use crate::reconstruction::attribution::AttributedTransaction;
+use crate::reconstruction::attribution::{AttributedTransaction, CallType};
+use crate::registry::flagged::{flagged_label, FlaggedTag};
 use crate::reconstruction::{
     process_transaction_full, AssetId, ChainId, ChainProvider, ExecutionOutcome, GasAccounting,
     ReconstructionOutput,
@@ -61,6 +62,32 @@ pub struct TransactionAnalysis {
     pub price_snapshot: Option<PriceSnapshot>,
     pub price_warning: Option<String>,
     pub economic: TransactionEconomicOutcome,
+    /// Per-transaction non-value behavioral / exploit signals (deployments, method
+    /// selector, venues touched, flagged actor/counterparty). Single-transaction
+    /// groundwork for wallet profiling / auto exploit detection.
+    pub behavioral: BehavioralSignals,
+}
+
+/// Non-value, behavioral signals extracted from a single transaction — the kind of
+/// attributes (contract deployments, method calls, multi-venue activity, flagged
+/// counterparties) that characterise attacker/MEV behavior and feed exploit scoring
+/// without needing a cross-transaction wallet engine.
+#[derive(Debug, Clone, Default)]
+pub struct BehavioralSignals {
+    /// Public attribution for the resolved actor / signer, if flagged (e.g. a known
+    /// exploiter/drainer).
+    pub flagged_actor: Option<FlaggedTag>,
+    /// Public attribution for `tx.to`, if flagged.
+    pub flagged_counterparty: Option<FlaggedTag>,
+    /// The transaction's top-level 4-byte function selector.
+    pub top_level_selector: Option<[u8; 4]>,
+    /// Contracts deployed by this transaction (CREATE/CREATE2 frames).
+    pub contracts_created: Vec<Address>,
+    /// Distinct contract addresses the signer's call reached (a proxy for the number
+    /// of venues/pools touched).
+    pub distinct_venues_touched: usize,
+    /// The signer's net position is receive-only (no real outflow lane).
+    pub received_only: bool,
 }
 
 pub async fn analyze_transaction<P: ChainProvider>(
@@ -245,19 +272,28 @@ pub async fn analyze_transaction<P: ChainProvider>(
         .and_then(|address| tvfg.by_address.get(&address))
         .and_then(|node_id| tvfg.nodes.get(node_id))
         .map(|node| node.delta.clone());
-    // Whether any log decodes to a registry `Swap` event. Used as a fallback
+    // How many logs decode to a registry `Swap` event. Used as a fallback
     // "trading happened" signal for a profit-only operating contract when L3
     // could not assemble the swap legs into an exchange motif (e.g. Bancor
-    // native-ETH flash arbs whose cycle stays in a Residual scope).
-    let has_registry_swap_event = evidence.logs.iter().any(|log| {
-        options
-            .registry
-            .resolve_event(chain_id, log, reconstruction.block_number)
-            .iter()
-            .any(|reference| {
-                options.registry.event_semantic(reference) == Some(crate::registry::EventSemantic::Swap)
-            })
-    });
+    // native-ETH flash arbs whose cycle stays in a Residual scope), and to tell a
+    // single-hop routed swap (count == 1) apart from a multi-hop one (count >= 2)
+    // when the legs shattered (e.g. a swap whose output went to an external
+    // recipient). `has_registry_swap_event` is derived from the count.
+    let registry_swap_event_count = evidence
+        .logs
+        .iter()
+        .filter(|log| {
+            options
+                .registry
+                .resolve_event(chain_id, log, reconstruction.block_number)
+                .iter()
+                .any(|reference| {
+                    options.registry.event_semantic(reference)
+                        == Some(crate::registry::EventSemantic::Swap)
+                })
+        })
+        .count();
+    let has_registry_swap_event = registry_swap_event_count > 0;
     // Whole-transaction net inventory deltas of the authority / signer. L5 uses
     // this for conduit-routed transactions to tell a signer's genuine arbitrage
     // (profit-only) apart from a directional swap whose routing artifact L3 can
@@ -284,6 +320,54 @@ pub async fn analyze_transaction<P: ChainProvider>(
                 )
         })
     });
+    // --- Per-transaction behavioral / exploit signals (non-value) ---
+    // Contracts deployed by this tx (CREATE/CREATE2 frames), even when tx.to is set.
+    let contracts_created: Vec<Address> = attribution
+        .frames
+        .iter()
+        .filter(|frame| matches!(frame.call_type, CallType::Create | CallType::Create2))
+        .filter_map(|frame| frame.to)
+        .collect();
+    let deployed_contract_count = contracts_created.len();
+    // Top-level method selector (first 4 bytes of the tx input).
+    let top_level_selector = attribution
+        .frames
+        .iter()
+        .find(|frame| frame.call_type == CallType::TopLevel)
+        .and_then(|frame| frame.sighash);
+    // Distinct contracts the signer's call reached (CALL frames) — a proxy for the
+    // number of venues/pools touched.
+    let distinct_venues_touched = attribution
+        .frames
+        .iter()
+        .filter(|frame| frame.call_type == CallType::Call)
+        .filter_map(|frame| frame.to)
+        .filter(|to| *to != authority_address)
+        .collect::<std::collections::BTreeSet<Address>>()
+        .len();
+    // The signer's net is receive-only (received value, no real outflow lane) — the
+    // signature of a dust probe/seed/harvest, not a trade.
+    let received_only = authority_deltas.as_ref().is_some_and(|deltas| {
+        deltas.values().any(|v| v.is_positive()) && !deltas.values().any(|v| v.is_negative())
+    });
+    // Multi-venue, receive-only contract call with no real value outcome (gated tight;
+    // the L5 rule only fires as a bottom fallback).
+    let dust_multipool_interaction =
+        evidence.tx.to.is_some() && distinct_venues_touched >= 2 && received_only;
+    let flagged_actor = flagged_label(&authority_address.to_string());
+    let flagged_counterparty = evidence
+        .tx
+        .to
+        .and_then(|to| flagged_label(&to.to_string()));
+    let behavioral = BehavioralSignals {
+        flagged_actor,
+        flagged_counterparty,
+        top_level_selector,
+        contracts_created,
+        distinct_venues_touched,
+        received_only,
+    };
+
     let intent_composition = compose_intent_composition(
         &l4,
         &l3.attribution,
@@ -291,8 +375,11 @@ pub async fn analyze_transaction<P: ChainProvider>(
         options.classifier_version,
         operating_subject_deltas,
         has_registry_swap_event,
+        registry_swap_event_count,
         authority_deltas,
         authority_acquired_nft,
+        deployed_contract_count,
+        dust_multipool_interaction,
     );
     let intents = vec![intent_composition.projected_intent.clone()];
 
@@ -383,6 +470,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         price_snapshot,
         price_warning,
         economic,
+        behavioral,
     })
 }
 

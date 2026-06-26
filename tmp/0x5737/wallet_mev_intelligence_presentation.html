@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet Intelligence — MEV Searcher · 0x5737…8b24e</title>
+<link rel="stylesheet" href="../_shared/paralens-dashboard/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="pl-app">
+
+<h1 class="sr-only">Wallet Intelligence Dashboard: 0x57372f8a11d98b2c5f242f4da4ae4dd47478b24e, Ethereum Mainnet. MEV Arbitrage Searcher, 3263 transactions across 807 days, March 2024 to June 2026.</h1>
+
+<header class="pl-topbar">
+  <div class="pl-logo">paralens</div>
+  <div class="pl-topbar-meta">MEV Searcher · 807 days</div>
+</header>
+
+<section class="pl-header">
+  <div class="pl-header-row">
+    <div>
+      <div class="pl-eyebrow">On-chain intelligence · Ethereum Mainnet</div>
+      <div class="pl-wallet-addr">0x57372f8a11d98b2c5f242f4da4ae4dd47478b24e</div>
+      <div class="pl-window">2024-03-31 → 2026-06-16 · 807 days · blocks 19,551,732–25,330,072 · Generated 2026-06-16</div>
+    </div>
+    <div class="pl-badges">
+      <span class="pl-badge pl-badge-purple">MEV Searcher</span>
+    </div>
+  </div>
+</section>
+
+<nav class="pl-tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="pl-tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button class="pl-tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+  <button class="pl-tab" role="tab" data-tab="protocols" aria-selected="false">Protocols</button>
+  <button class="pl-tab" role="tab" data-tab="flows" aria-selected="false">Flows</button>
+  <button class="pl-tab" role="tab" data-tab="episodes" aria-selected="false">Episodes</button>
+  <button class="pl-tab" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+</nav>
+
+<main class="pl-main">
+
+<section class="pl-tab-panel active" data-tab="overview" role="tabpanel">
+  <div class="pl-grid-6">
+    <div class="pl-kpi"><div class="pl-kpi-label">Transactions</div><div class="pl-kpi-value">3,263</div><div class="pl-kpi-sub">807-day window</div></div>
+    <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Arb intent</div><div class="pl-kpi-value purple">89.4%</div><div class="pl-kpi-sub">of all txs</div></div>
+    <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Cyclic arb signal</div><div class="pl-kpi-value purple">84.3%</div><div class="pl-kpi-sub">MEV confirmed</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Actor ≠ signer</div><div class="pl-kpi-value">96.2%</div><div class="pl-kpi-sub">controller/exec arch</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Total gas cost</div><div class="pl-kpi-value">$22,359</div><div class="pl-kpi-sub">~$6.85 median/tx</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Unique protocols</div><div class="pl-kpi-value">8</div><div class="pl-kpi-sub">cross-venue routing</div></div>
+  </div>
+  <div class="pl-tab-body">
+    <div class="pl-verdict">Long-running MEV arbitrage searcher with 89.4% arb intent, 84.3% cyclic arb signals, and 96.2% actor≠signer pattern. Controller/executor architecture via <code class="mono">0x782ffae1…573d4</code>. Peak activity Nov 2025 (249 txs).</div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Monthly transaction volume · Mar 2024 – Jun 2026</div>
+      <div class="pl-legend">
+        <span><span class="pl-legend-dot" style="background:#8A5CF5"></span>Arbitrage</span>
+        <span><span class="pl-legend-dot" style="background:#6B7280"></span>Non-arbitrage</span>
+      </div>
+      <div class="pl-chart-wrap"><canvas id="wi-month-chart" role="img" aria-label="Stacked bar chart of monthly transactions March 2024 to June 2026. Peak November 2025 at 249 txs, mostly arbitrage.">Monthly transactions peak at 249 in November 2025. Arbitrage dominates throughout.</canvas></div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="activity" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Monthly transaction volume · Mar 2024 – Jun 2026</div>
+      <div class="pl-legend">
+        <span><span class="pl-legend-dot" style="background:#8A5CF5"></span>Arbitrage</span>
+        <span><span class="pl-legend-dot" style="background:#6B7280"></span>Non-arbitrage</span>
+      </div>
+      <div class="pl-chart-wrap"><canvas id="wi-month-chart-2" role="img" aria-label="Stacked bar chart monthly txs Mar 2024 to Jun 2026. Peak Nov 2025 at 249.">Peak Nov 2025 at 249 txs.</canvas></div>
+    </div>
+    <div class="pl-grid-3">
+      <div class="pl-kpi"><div class="pl-kpi-label">Burst clusters</div><div class="pl-kpi-value">20</div><div class="pl-kpi-sub">≥3 txs / 50 blocks</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Multi-tx episodes</div><div class="pl-kpi-value">95</div><div class="pl-kpi-sub">cross-tx clusters</div></div>
+      <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Peak month</div><div class="pl-kpi-value purple">Nov 2025</div><div class="pl-kpi-sub">249 txs</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Max txs/day</div><div class="pl-kpi-value">26</div><div class="pl-kpi-sub">single day max</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Median blk gap</div><div class="pl-kpi-value">794.5</div><div class="pl-kpi-sub">between txs</div></div>
+      <div class="pl-kpi"><div class="pl-kpi-label">Active days</div><div class="pl-kpi-value">694 / 807</div><div class="pl-kpi-sub">86% coverage</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="protocols" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-grid-2">
+      <div class="pl-card flex-1">
+        <div class="pl-section-label">Protocol affinity</div>
+        <div class="pl-chart-wrap"><canvas id="wi-proto-chart" role="img" aria-label="Horizontal bar chart of protocol usage percentages. WETH 96.1%, Uniswap v3 85.9%, Uniswap v2 67.6%, 1inch 10.1%.">WETH 96.1%, Uniswap v3 85.9%, Uniswap v2 67.6%, 1inch 10.1%.</canvas></div>
+      </div>
+      <div class="pl-card flex-1">
+        <div class="pl-section-label">MEV signal breakdown</div>
+        <div class="pl-bar-row"><span class="pl-bar-label">Arb intent</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:89.4%"></div></div><span class="pl-bar-val">89.4%</span></div>
+        <div class="pl-bar-row"><span class="pl-bar-label">Cyclic arbitrage</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:84.3%"></div></div><span class="pl-bar-val">84.3%</span></div>
+        <div class="pl-bar-row"><span class="pl-bar-label">Closed value flow</span><div class="pl-bar-track"><div class="pl-bar-fill lime" style="width:51.4%"></div></div><span class="pl-bar-val">51.4%</span></div>
+        <div class="pl-bar-row"><span class="pl-bar-label">Aggregated swap</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:4.2%;background:#F5A623"></div></div><span class="pl-bar-val">4.2%</span></div>
+        <div class="pl-bar-row"><span class="pl-bar-label">Flash loan</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:0.6%;background:#F5A623"></div></div><span class="pl-bar-val">0.6%</span></div>
+        <div class="pl-bar-row"><span class="pl-bar-label">Cross-pool conv.</span><div class="pl-bar-track"><div class="pl-bar-fill neutral" style="width:0%"></div></div><span class="pl-bar-val">0.0%</span></div>
+        <hr class="pl-divider">
+        <div class="pl-section-label">Execution fingerprint</div>
+        <div class="pl-bar-row"><span class="pl-bar-label">Actor ≠ signer</span><div class="pl-bar-track"><div class="pl-bar-fill" style="width:96.2%"></div></div><span class="pl-bar-val">96.2%</span></div>
+        <div class="pl-bar-row"><span class="pl-bar-label">1 tx per block</span><div class="pl-bar-track"><div class="pl-bar-fill lime" style="width:100%"></div></div><span class="pl-bar-val">100%</span></div>
+        <div class="pl-bar-row"><span class="pl-bar-label">Inventory carry</span><div class="pl-bar-track"><div class="pl-bar-fill neutral" style="width:22.3%"></div></div><span class="pl-bar-val">22.3%</span></div>
+      </div>
+    </div>
+    <div class="pl-grid-2">
+      <div class="pl-card">
+        <div class="pl-section-label">Transaction intent distribution</div>
+        <div class="pl-legend">
+          <span><span class="pl-legend-dot" style="background:#8A5CF5"></span>Arbitrage 89.4%</span>
+          <span><span class="pl-legend-dot" style="background:#D1F366"></span>Agg.swap 4.2%</span>
+          <span><span class="pl-legend-dot" style="background:#6B7280"></span>Transfer 3.8%</span>
+          <span><span class="pl-legend-dot" style="background:#F5A623"></span>Treasury 1.6%</span>
+        </div>
+        <div class="pl-chart-wrap fixed-h"><canvas id="wi-intent-chart" role="img" aria-label="Donut chart of transaction intents. Arbitrage 89.4%, AggregatedSwap 4.2%, SimpleTransfer 3.8%.">Arbitrage 89.4%, AggregatedSwap 4.2%, SimpleTransfer 3.8%.</canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="flows" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-grid-2">
+      <div class="pl-card flex-1">
+        <div class="pl-section-label">Top intent 3-gram sequences</div>
+        <div class="pl-scroll-region">
+          <div class="pl-seq-row"><span class="pl-seq-tag">Arb</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag">Arb</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag">Arb</span><span class="pl-seq-count">×2,518</span></div>
+          <div class="pl-seq-row"><span class="pl-seq-tag">Arb</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag">Arb</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag transfer">Transfer</span><span class="pl-seq-count">×66</span></div>
+          <div class="pl-seq-row"><span class="pl-seq-tag transfer">Transfer</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag">Arb</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag">Arb</span><span class="pl-seq-count">×64</span></div>
+          <div class="pl-seq-row"><span class="pl-seq-tag">Arb</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag transfer">Transfer</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag">Arb</span><span class="pl-seq-count">×60</span></div>
+          <div class="pl-seq-row"><span class="pl-seq-tag swap">AggSwap</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag">Arb</span><span style="color:var(--pl-muted);font-size:11px">→</span><span class="pl-seq-tag">Arb</span><span class="pl-seq-count">×54</span></div>
+        </div>
+      </div>
+      <div class="pl-card flex-1">
+        <div class="pl-section-label">Execution infrastructure</div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Primary executor contract</span></div>
+        <div style="margin-bottom:8px"><code>0x782ffae1f86962c6c574a5f9216e7af24b8573d4</code></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Unique signers</span><span class="pl-stat-val">4</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Unique actors</span><span class="pl-stat-val">31</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Median call depth</span><span class="pl-stat-val">5</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Median contracts/tx</span><span class="pl-stat-val">13</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Median gas used</span><span class="pl-stat-val">386,412</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Revert rate</span><span class="pl-stat-val">0.06%</span></div>
+        <hr class="pl-divider">
+        <div class="pl-section-label">Token inventory</div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Unique tokens</span><span class="pl-stat-val">5</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">ETH carry rate</span><span class="pl-stat-val">20.1%</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">WETH carry rate</span><span class="pl-stat-val">1.9%</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Inventory carry (all)</span><span class="pl-stat-val">22.3%</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Top outflow token</span><span class="pl-stat-val">ETH 52.1%</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Top inflow token</span><span class="pl-stat-val">WETH 93.7%</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Realized PnL (FIFO)</span><span class="pl-stat-val" style="color:var(--pl-danger)">-$5.67</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="episodes" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-grid-3">
+      <div class="pl-card">
+        <div class="pl-section-label">Activity bursts</div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Burst clusters (≥3/50 blk)</span><span class="pl-stat-val">20</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Multi-tx episodes</span><span class="pl-stat-val">95</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Max txs in one day</span><span class="pl-stat-val">26</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Peak month</span><span class="pl-stat-val">Nov 2025</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Peak month txs</span><span class="pl-stat-val">249</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Median blk gap</span><span class="pl-stat-val">794.5</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Active days</span><span class="pl-stat-val">694 / 807</span></div>
+      </div>
+      <div class="pl-card">
+        <div class="pl-section-label">Flash loan detail</div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Flash loan txs</span><span class="pl-stat-val">20 (0.6%)</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">First appearance</span><span class="pl-stat-val">May 2025</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Frequency trend</span><span class="pl-stat-val" style="color:var(--pl-lime)">↑ increasing</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">FL in 2024</span><span class="pl-stat-val">0</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">FL in 2025</span><span class="pl-stat-val">11</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">FL in 2026 (partial)</span><span class="pl-stat-val">9</span></div>
+        <div class="pl-stat-row"><span class="pl-stat-lbl">Balancer v2 vault</span><span class="pl-stat-val">provider</span></div>
+      </div>
+      <div class="pl-card">
+        <div class="pl-section-label">Supporting evidence</div>
+        <div class="pl-finding"><span class="pl-finding-icon">◆</span><span>96.2% txs have actor ≠ signer (controller/executor pattern)</span></div>
+        <div class="pl-finding"><span class="pl-finding-icon">◆</span><span>100% of active blocks have exactly one tx (bot cadence)</span></div>
+        <div class="pl-finding"><span class="pl-finding-icon">◆</span><span>Structural arb motifs (cyclic/closed flow) present</span></div>
+        <div class="pl-finding"><span class="pl-finding-icon">◆</span><span>8 distinct protocols touched (cross-venue activity)</span></div>
+        <div class="pl-finding"><span class="pl-finding-icon">◆</span><span>20 burst clusters (≥3 txs / 50 blocks)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pl-tab-panel" data-tab="analysis" role="tabpanel">
+  <div class="pl-tab-body">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Strategy inference</div>
+      <div class="pl-prose pl-scroll-region">
+        <p><strong>Primary role:</strong> MEV arbitrage searcher operating via controller/executor contract architecture. 89.4% arb intent with 84.3% cyclic arbitrage signals confirms closed-loop profit extraction across Uniswap v2/v3, WETH, and 1inch routes.</p>
+        <p><strong>Execution model:</strong> 96.2% actor≠signer with 100% one-tx-per-block cadence indicates automated submission via executor contract <code>0x782ffae1f86962c6c574a5f9216e7af24b8573d4</code>. Median 794.5 blocks between txs suggests opportunistic rather than continuous scanning.</p>
+        <p><strong>Capital evolution:</strong> Flash loan usage emerged May 2025 (0% in 2024 → 11 in 2025 → 9 in 2026 partial) via Balancer v2 vault — indicates scaling strategy without pre-positioned inventory.</p>
+        <p><strong>PnL caveat:</strong> In-window FIFO realized PnL of -$5.67 is unreliable without pre-window cost basis. Gas spend of $22,359 over 807 days suggests sustainable operation despite negative window PnL.</p>
+        <p><strong>Intent dominance:</strong> <code>Arb → Arb → Arb</code> sequence appears 2,518 times — machine-grade repetitive cadence consistent with programmatic searcher.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../_shared/paralens-dashboard/dashboard.js"></script>
+<script>
+const C = window.plDashboard.colors;
+const S = window.plDashboard.chartScales;
+const mlbls = ["Mar'24","Apr'24","May'24","Jun'24","Jul'24","Aug'24","Sep'24","Oct'24","Nov'24","Dec'24","Jan'25","Feb'25","Mar'25","Apr'25","May'25","Jun'25","Jul'25","Aug'25","Sep'25","Oct'25","Nov'25","Dec'25","Jan'26","Feb'26","Mar'26","Apr'26","May'26","Jun'26"];
+const arbD = [0,7,48,153,232,76,183,178,73,16,35,73,105,56,129,65,51,180,163,183,237,172,123,143,76,93,51,17];
+const nonD = [1,10,5,6,6,10,1,4,1,4,14,27,72,22,52,23,5,4,8,6,12,1,6,7,0,2,4,32];
+const monthOpts = {
+  type: 'bar',
+  data: { labels: mlbls, datasets: [
+    { label: 'Arbitrage', data: arbD, backgroundColor: C.purple, borderWidth: 0, stack: 's' },
+    { label: 'Non-arb', data: nonD, backgroundColor: C.neutral, borderWidth: 0, stack: 's' }
+  ]},
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => i[0].label, label: i => ` ${i.dataset.label}: ${i.raw}` } } },
+    scales: { x: { ...S().x, stacked: true, ticks: { ...S().x.ticks, autoSkip: true, maxRotation: 45 } }, y: { ...S().y, stacked: true } }
+  }
+};
+new Chart(document.getElementById('wi-month-chart'), monthOpts);
+new Chart(document.getElementById('wi-month-chart-2'), monthOpts);
+new Chart(document.getElementById('wi-proto-chart'), {
+  type: 'bar',
+  data: { labels: ['weth','uniswap_v3','uniswap_v2','1inch','uniswap_v4','lido','balancer_v2','rocket_pool'],
+    datasets: [{ label: '% txs', data: [96.1,85.9,67.6,10.1,1.3,0.9,0.6,0.5], backgroundColor: C.purple, borderWidth: 0, borderRadius: 4 }] },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: i => ` ${i.raw}%` } } },
+    scales: { x: { ...S().x, max: 100, ticks: { ...S().x.ticks, callback: v => v + '%' } }, y: S().y }
+  }
+});
+new Chart(document.getElementById('wi-intent-chart'), {
+  type: 'doughnut',
+  data: { labels: ['Arbitrage','AggregatedSwap','SimpleTransfer','TreasurySweep','Batch','CyclicExchange','Other'],
+    datasets: [{ data: [2918,137,123,52,16,11,6], backgroundColor: [C.purple, C.lime, C.neutral, C.warning, '#6B4CC9', C.danger, '#8A8A8A'], borderWidth: 0, hoverOffset: 4 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: i => ` ${i.label}: ${i.raw} (${((i.raw/3263)*100).toFixed(1)}%)` } } }
+  }
+});
+</script>
+</body>
+</html>

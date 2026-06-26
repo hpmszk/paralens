@@ -5,7 +5,7 @@ use crate::reconstruction::movements::v4::V4_POOL_MANAGER;
 
 use crate::reconstruction::trace_rpc::schema::RpcCallFrame;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct NormalizedCallFrame {
     pub call_type: CallType,
     pub from: Address,
@@ -23,7 +23,7 @@ pub struct NormalizedCallFrame {
     pub logs: Vec<NormalizedCallFrameLog>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct NormalizedCallFrameLog {
     pub address: Address,
     pub topics: Vec<B256>,

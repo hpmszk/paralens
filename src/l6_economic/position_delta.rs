@@ -208,6 +208,7 @@ pub fn classify_intent_position_effect(kind: IntentKind) -> (PositionEffect, Pos
         }
         IntentKind::NonEconomic
         | IntentKind::ContractDeployment
+        | IntentKind::ContractInteraction
         | IntentKind::SimpleTransfer
         | IntentKind::BatchTransfer
         | IntentKind::NativeWrapOnly
@@ -271,6 +272,7 @@ mod tests {
         IntentKind::BridgeDeposit,
         IntentKind::NonEconomic,
         IntentKind::ContractDeployment,
+        IntentKind::ContractInteraction,
         IntentKind::SimpleTransfer,
         IntentKind::BatchTransfer,
         IntentKind::NativeWrapOnly,

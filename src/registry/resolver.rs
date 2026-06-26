@@ -14,7 +14,13 @@ use crate::registry::types::{
 };
 
 /// Pure registry resolver interface used by L4 semantic detectors.
-pub trait RegistryResolver {
+///
+/// `Send + Sync` so `&dyn RegistryResolver` can be held across `.await` points
+/// (e.g. price-snapshot fetches in `economic_valuation`). This lets the engine
+/// run inside multi-threaded async servers like the Axum transaction API, whose
+/// handler futures must be `Send`. All resolvers are immutable data, so this is
+/// a no-op for existing implementors.
+pub trait RegistryResolver: Send + Sync {
     /// Resolve a known contract address at a block.
     fn resolve_contract(
         &self,

@@ -12,8 +12,16 @@ use crate::registry::types::{RegistryEntryId, RegistrySnapshot};
 pub fn load_registry_from_yaml(path: &Path) -> Result<RegistrySnapshot> {
     let bytes = std::fs::read(path)
         .with_context(|| format!("reading registry YAML at {}", path.display()))?;
-    let mut snapshot: RegistrySnapshot = serde_yaml::from_slice(&bytes)
-        .with_context(|| format!("deserializing registry YAML at {}", path.display()))?;
+    load_registry_from_slice(&bytes, &path.display().to_string())
+}
+
+/// Load a registry snapshot from in-memory YAML bytes. Mirrors
+/// [`load_registry_from_yaml`] but reads no filesystem — used by binaries (e.g.
+/// the HTTP API) that embed the registry with `include_str!` so they run in a
+/// stripped runtime image with no source tree on disk.
+pub fn load_registry_from_slice(bytes: &[u8], source: &str) -> Result<RegistrySnapshot> {
+    let mut snapshot: RegistrySnapshot = serde_yaml::from_slice(bytes)
+        .with_context(|| format!("deserializing registry YAML from {source}"))?;
     let loaded_id = (!snapshot.id.is_empty()).then(|| snapshot.id.clone());
 
     normalize_snapshot_entries(&mut snapshot);

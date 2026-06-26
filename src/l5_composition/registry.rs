@@ -242,6 +242,16 @@ pub(crate) fn default_rule_set() -> RuleSet {
             "operating_contract_aggregated_swap",
             grammar::rule_operating_contract_aggregated_swap,
         ))
+        // Sibling fallback for the bare-EOA case: a swap routed through a registered
+        // router whose output went to an external recipient (so the payer != the
+        // beneficiary, no exchange motif forms). Outranks batch so it is labeled
+        // Swap/AggregatedSwap rather than a batch. Gated (infrastructure tx.to + a
+        // registry Swap event + shattered all-transfer legs), so a genuine multisend
+        // (no swap event / unregistered tx.to) is untouched.
+        .rule(LegacyRule::new(
+            "infrastructure_routed_swap",
+            grammar::rule_infrastructure_routed_swap,
+        ))
         .rule(LegacyRule::new(
             "approval_and_action",
             grammar::rule_approval_and_action,
@@ -258,6 +268,18 @@ pub(crate) fn default_rule_set() -> RuleSet {
         .rule(LegacyRule::new(
             "closed_outflow_transfer",
             grammar::rule_closed_outflow_transfer,
+        ))
+        // Non-value transaction types: a contract deployment (CREATE/CREATE2) or a
+        // multi-venue method call that nets only dust. Registered as bottom fallbacks
+        // above `non_economic` so they only upgrade what would otherwise be
+        // `NonEconomic`/`UnknownComplexFlow` — never overriding a real value intent.
+        .rule(LegacyRule::new(
+            "contract_deployment",
+            grammar::rule_contract_deployment,
+        ))
+        .rule(LegacyRule::new(
+            "contract_interaction",
+            grammar::rule_contract_interaction,
         ))
         .rule(LegacyRule::new("non_economic", grammar::rule_non_economic))
         .extend(rules::utility::rules())
@@ -288,7 +310,10 @@ pub fn explain_rules(
         classifier_version,
         None,
         false,
+        0,
         None,
+        false,
+        0,
         false,
     );
     get_default_rule_set()

@@ -2,7 +2,7 @@ use alloy_primitives::{Address, B256, U256};
 
 use crate::reconstruction::trace_rpc::ProviderId;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum CallType {
     Call,
     StaticCall,
