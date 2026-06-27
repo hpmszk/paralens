@@ -23,6 +23,7 @@ Mintlify docs at `/docs` are proxied via `vercel.json` to `paralens.mintlify.sit
 
 | Variable | Purpose |
 | -------- | ------- |
-| `PARALENS_API_URL` | Server-side override for `/api/analyze` proxy |
-| `NEXT_PUBLIC_PARALENS_API_URL` | Client-side API base for the txn dashboard |
-| `PARALENS_API_KEY` | Optional API key for analyze requests |
+| `PARALENS_API_URL` | Optional server override for `/api/analyze` (skips hostname routing) |
+| `PARALENS_API_KEY` | Optional API key forwarded to the upstream analyze endpoint |
+
+Hostname routing (when `PARALENS_API_URL` is unset): `paralens.ai` → `api.paralens.ai`; `localhost` and Vercel preview URLs → `paralens-staging.up.railway.app`.
