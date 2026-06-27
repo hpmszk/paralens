@@ -1,9 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { exampleRows, examples, type ExampleTx } from "@/dashboard/lib/examples";
-import { txHashPath } from "@/dashboard/lib/format";
-import { accentClass } from "@/dashboard/lib/view-profile";
+import { exampleCategoryLabel, exampleRows, examples, type ExampleTx } from "@/dashboard/lib/examples";
+import { shortAddress, txHashPath } from "@/dashboard/lib/format";
 import { cn } from "@/lib/utils";
 
 const ROW_DURATIONS = ["82s", "96s", "74s"] as const;
@@ -17,8 +16,6 @@ function ExampleCard({
   duplicate?: boolean;
   onSelect: (hash: string) => void;
 }) {
-  const accent = example.accent;
-
   return (
     <button
       type="button"
@@ -26,17 +23,22 @@ function ExampleCard({
       tabIndex={duplicate ? -1 : undefined}
       onClick={() => onSelect(example.hash)}
       className={cn(
-        "example-marquee-card w-[13.75rem] shrink-0 border p-3.5 text-left transition hover:-translate-y-0.5",
+        "example-marquee-card group w-[14.25rem] shrink-0 border border-white/10 bg-black/25 p-3.5 text-left transition",
+        "hover:border-white/20 hover:bg-white/[0.035]",
+        example.featured && "border-white/15 bg-white/[0.03]",
         duplicate && "example-marquee-card-duplicate",
-        accent
-          ? cn(accentClass(accent, "border"), accentClass(accent, "bg"), "hover:brightness-110")
-          : "border-white/10 bg-white/[0.04] hover:border-pl-purple/45 hover:bg-white/[0.07]",
       )}
     >
-      <div className={cn("text-sm font-medium", accent ? accentClass(accent, "text") : "text-white")}>
-        {example.label}
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-[10px] uppercase tracking-[0.18em] text-pl-muted">
+          {exampleCategoryLabel(example.category)}
+        </span>
+        <span className="font-mono text-[10px] text-white/25 transition group-hover:text-white/40">
+          {shortAddress(example.hash, 8, 6)}
+        </span>
       </div>
-      <div className="mt-1 text-xs leading-5 text-pl-muted">{example.description}</div>
+      <div className="text-sm font-medium leading-5 text-white/90">{example.label}</div>
+      <div className="mt-1.5 text-xs leading-5 text-pl-muted">{example.description}</div>
     </button>
   );
 }
@@ -82,7 +84,11 @@ export function ExampleMarquee() {
   }
 
   return (
-    <div data-hero className="example-marquee relative mx-auto mt-6 w-full max-w-3xl">
+    <div data-hero className="example-marquee relative mx-auto mt-8 w-full max-w-3xl text-left">
+      <p className="mb-3 text-center text-[10px] uppercase tracking-[0.22em] text-pl-muted">
+        Corpus fixtures · Ethereum mainnet
+      </p>
+
       <div
         aria-hidden
         className="example-marquee-edge example-marquee-edge-left pointer-events-none absolute inset-y-0 left-0 z-10"
