@@ -1,5 +1,6 @@
 export type ExampleCategory =
   | "trading"
+  | "arbitrage"
   | "defi"
   | "movement"
   | "deploy"
@@ -18,6 +19,7 @@ export type ExampleTx = {
 
 const CATEGORY_LABEL: Record<ExampleCategory, string> = {
   trading: "Trading",
+  arbitrage: "Arbitrage",
   defi: "DeFi",
   movement: "Movement",
   deploy: "Deploy",
@@ -38,6 +40,69 @@ export const examples: ExampleTx[] = [
     hash: "0x80cca5d01e0be7e7a40d392ea24d07ec6c20671438d51c50840689f49a589159",
     category: "trading",
     featured: true,
+  },
+  {
+    label: "Cyclic arb",
+    description: "$1.48 profit · USDC/FRAX route · Uniswap V2+V3 · actor ≠ signer",
+    hash: "0x0bc5366f7c1c6f3d8753d61a4c15b07f72c84298dfceaa7583da007b48401ecd",
+    category: "arbitrage",
+    featured: true,
+  },
+  {
+    label: "Cyclic arb",
+    description: "$0.58 profit · multi-pool V2+V3 cyclic loop · 0x1a64 bot",
+    hash: "0xd70cfd9275548a0ecebc625a98fa58c34d08f2218fa324ae0da41d4352acc205",
+    category: "arbitrage",
+  },
+  {
+    label: "Cyclic arb",
+    description: "$0.29 profit · proven CyclicArbitrage motif · WETH loop",
+    hash: "0x5769104b7be55cad0fe912490342db787a06522efea41700ef2c76836170b303",
+    category: "arbitrage",
+  },
+  {
+    label: "Cyclic arb",
+    description: "$0.24 profit · triple V3 callback settlement + USDC",
+    hash: "0x710ba052b009b2935b9a9637a4f666f9998407dda2166756173bea1fd7169b8b",
+    category: "arbitrage",
+  },
+  {
+    label: "Cyclic arb",
+    description: "Canonical 0x1a64 arb bot · closed WETH loop · actor ≠ signer",
+    hash: "0x26120e441b1d75fdfd45e1fe28cbd0f081b5b99d5dd68b3f75cf82419cb7021e",
+    category: "arbitrage",
+    featured: true,
+  },
+  {
+    label: "Cyclic arb",
+    description: "0x5737 searcher · 2,518 arb episodes · V2+V3 cyclic",
+    hash: "0x1ebab943da857b4a21a214e805399a2e49db97e23de4188d86a390a029e2d582",
+    category: "arbitrage",
+  },
+  {
+    label: "Cyclic arb",
+    description: "0xffa0 pure arb bot · 100% arbitrage-class intents",
+    hash: "0x4ec73077d400ce8f19acf06c0753c81fd085885292a5920f15c14ca129bf27c2",
+    category: "arbitrage",
+  },
+  {
+    label: "Flash-funded arb",
+    description: "Balancer flash loan + WETH arb · 0x5737 searcher",
+    hash: "0x9ab93c1ccb106185038ad69556a3dd6e5bfe2e9ab6d5e0956526e864712fad5d",
+    category: "arbitrage",
+    featured: true,
+  },
+  {
+    label: "Cyclic arb",
+    description: "Mixed trading wallet · Uniswap V4 + cyclic WETH route",
+    hash: "0xb698cd8e3c3d9ec6e8b1c99c1c03e8e7c1d11cd52abde74116ecb22a167ef749",
+    category: "arbitrage",
+  },
+  {
+    label: "Cyclic arb",
+    description: "Legacy Maker oracle arb via Uniswap V2 + WETH",
+    hash: "0x5fc73490fc9c808c86c2bd73580bb0f62d9b399210a21b34f3fdc4d02a406521",
+    category: "arbitrage",
   },
   {
     label: "Contract interaction",
@@ -63,13 +128,6 @@ export const examples: ExampleTx[] = [
     description: "Contract call with no value movement",
     hash: "0xbb426e9b398f03fe1ca205fa360256cac89d5adc7f1766db253d84530b178b2e",
     category: "movement",
-  },
-  {
-    label: "Arbitrage",
-    description: "WETH cyclic arb bot (Uniswap V2/V3)",
-    hash: "0x26120e441b1d75fdfd45e1fe28cbd0f081b5b99d5dd68b3f75cf82419cb7021e",
-    category: "trading",
-    featured: true,
   },
   {
     label: "DEX swap",
@@ -142,13 +200,6 @@ export const examples: ExampleTx[] = [
     description: "Failed tx, gas spent only",
     hash: "0x3dbf8c2d0affea00dc8619190ef0b35cceebd222a5aae6c6d29d59a3330600cd",
     category: "failed",
-    featured: true,
-  },
-  {
-    label: "Flash-funded arbitrage",
-    description: "Balancer flash loan + WETH arb",
-    hash: "0x9ab93c1ccb106185038ad69556a3dd6e5bfe2e9ab6d5e0956526e864712fad5d",
-    category: "trading",
     featured: true,
   },
   {
