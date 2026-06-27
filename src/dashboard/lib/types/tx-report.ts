@@ -111,6 +111,34 @@ export type MotifRow = {
   actor?: string;
 };
 
+export type StepCounterparty = {
+  address: string;
+  label?: string;
+};
+
+export type StepAssetFlow = {
+  asset_lane: string;
+  asset_label: string;
+  quantity: string;
+  usd: DisplayMoney;
+};
+
+export type ExecutionStepRow = {
+  index: number;
+  kind: string;
+  label: string;
+  narrative: string;
+  status: string;
+  confidence: string;
+  mechanism: boolean;
+  actor?: string;
+  protocol?: string;
+  inputs: StepAssetFlow[];
+  outputs: StepAssetFlow[];
+  counterparties: StepCounterparty[];
+  value_usd: DisplayMoney;
+};
+
 export type AttributionInfo = {
   tx_signer: string;
   authority_subject?: string;
@@ -135,6 +163,7 @@ export type TxReport = {
   execution: ExecutionInfo;
   classification: Classification;
   economics: Economics;
+  steps: ExecutionStepRow[];
   inventory_deltas: InventoryDeltaRow[];
   position_effects: PositionEffectRow[];
   motifs: MotifRow[];
