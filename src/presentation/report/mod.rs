@@ -14,7 +14,7 @@ mod labels;
 pub mod pnl;
 mod wallet_intel;
 
-pub use labels::intent_label;
+pub use labels::{intent_label, motif_label, protocol_label};
 pub use pnl::{compute_portfolio_pnl, merge_latest_prices, PortfolioPnl};
 pub use wallet_intel::{
     build_wallet_intel, render_ai_analyst_prompt, render_analytics_html, render_episodes_csv,
