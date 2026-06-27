@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { ExampleMarquee } from "@/dashboard/components/ExampleMarquee";
 import { examples } from "@/dashboard/lib/examples";
 import { txHashPath } from "@/dashboard/lib/format";
 
@@ -52,18 +53,7 @@ export function SearchPanel() {
           </button>
         </form>
 
-        <div data-hero className="mx-auto mt-5 grid max-w-3xl gap-3 text-left sm:grid-cols-3">
-          {examples.map((example) => (
-            <button
-              key={example.hash}
-              onClick={() => router.push(txHashPath(example.hash))}
-              className="border border-white/10 bg-white/[0.04] p-4 transition hover:-translate-y-0.5 hover:border-pl-purple/45 hover:bg-white/[0.07]"
-            >
-              <div className="text-sm font-medium text-white">{example.label}</div>
-              <div className="mt-1 text-xs leading-5 text-pl-muted">{example.description}</div>
-            </button>
-          ))}
-        </div>
+        <ExampleMarquee />
       </section>
     </div>
   );
