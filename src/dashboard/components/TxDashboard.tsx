@@ -31,7 +31,7 @@ export function TxDashboard({ hash }: { hash: string }) {
   if (state.isLoading) {
     return (
       <>
-        <Topbar />
+        <Topbar showSearch currentHash={hash} />
         <main className="mx-auto max-w-7xl px-5 py-10">
           <div className="grid gap-4">
             <div className="card h-52 animate-pulse" />
@@ -52,7 +52,7 @@ export function TxDashboard({ hash }: { hash: string }) {
   if (state.error || !state.data || !profile) {
     return (
       <>
-        <Topbar />
+        <Topbar showSearch currentHash={hash} />
         <main className="mx-auto max-w-3xl px-5 py-24">
           <div className="card p-8 text-center">
             <AlertTriangle className="mx-auto text-pl-danger" />
@@ -69,7 +69,7 @@ export function TxDashboard({ hash }: { hash: string }) {
 
   return (
     <div ref={rootRef}>
-      <Topbar report={state.data} />
+      <Topbar report={state.data} showSearch currentHash={hash} />
       <main className="mx-auto max-w-7xl space-y-5 px-5 py-8">
         <HeroSummary report={state.data} profile={profile} />
         <ProfileVisual report={state.data} profile={profile} />
