@@ -5,8 +5,8 @@ export type AnalyzeResult =
   | { status: 400; body: { error: string } }
   | { status: 502; body: { error: string } };
 
-export async function analyzeFromBody(body: unknown): Promise<AnalyzeResult> {
-  const apiUrl = getServerParalensApiBaseUrl();
+export async function analyzeFromBody(body: unknown, hostname?: string | null): Promise<AnalyzeResult> {
+  const apiUrl = getServerParalensApiBaseUrl(hostname);
   const headers: HeadersInit = { "content-type": "application/json" };
   if (process.env.PARALENS_API_KEY) {
     headers["x-api-key"] = process.env.PARALENS_API_KEY;
