@@ -1,33 +1,40 @@
-> **First-time setup**: Customize this file for your project. Prompt the user to customize this file for their project.
-> For Mintlify product knowledge (components, configuration, writing standards),
-> install the Mintlify skill: `npx skills add https://mintlify.com/docs`
-
-# Documentation project instructions
+# ParaLens documentation — agent instructions
 
 ## About this project
 
-- This is a documentation site built on [Mintlify](https://mintlify.com)
-- Pages are MDX files with YAML frontmatter
-- Configuration lives in `docs.json`
-- Use the Mintlify MCP server, `https://mcp.mintlify.com`, to edit content and settings via MCP
-- Use the Mintlify docs MCP server, `https://www.mintlify.com/docs/mcp`, to query information about using Mintlify via MCP
+- Documentation for the **ParaLens** Ethereum transaction intelligence API
+- Hosted at `https://paralens.ai/docs`
+- API base URL: `https://api.paralens.ai`
+- Pages are MDX with YAML frontmatter; configuration is in `docs.json`
+- Built with [Mintlify](https://mintlify.com) and proxied through the Next.js frontend
 
 ## Terminology
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
+- **ParaLens** — product name (capital P, capital L)
+- **TxReport** — the structured JSON response from `POST /analyze`
+- **intent_kind** — machine-readable classification enum
+- **intent_label** — human-readable classification label
+- **actor** — elected economic beneficiary (may differ from `tx.signer`)
 
 ## Style preferences
 
-{/* Add any project-specific style rules below */}
-
 - Use active voice and second person ("you")
-- Keep sentences concise — one idea per sentence
+- Keep sentences concise
 - Use sentence case for headings
-- Bold for UI elements: Click **Settings**
-- Code formatting for file names, commands, paths, and code references
+- Bold UI elements: Click **Analyze**
+- Code formatting for endpoints, fields, paths, and commands
+- Always use `https://api.paralens.ai` for API URLs (not legacy hosts)
 
 ## Content boundaries
 
-{/* Define what should and shouldn't be documented */}
-{/* Example: Don't document internal admin features */}
+- Document the public API and integration patterns only
+- Ethereum mainnet, single-transaction scope
+- Do not document internal pipeline implementation details unless exposed in the API schema
+
+## Local preview
+
+```bash
+npm run dev   # http://localhost:3000/docs
+# or from docs/
+mint dev
+```
