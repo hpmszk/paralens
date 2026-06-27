@@ -1,8 +1,4 @@
-interface NavBarProps {
-  onOpenWaitlist: () => void;
-}
-
-export function NavBar({ onOpenWaitlist }: NavBarProps) {
+export function NavBar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-5 text-foreground">
       <div className="flex items-center">
@@ -28,13 +24,6 @@ export function NavBar({ onOpenWaitlist }: NavBarProps) {
         >
           API Docs
         </a>
-        <button
-          type="button"
-          onClick={onOpenWaitlist}
-          className="btn-ghost-outline"
-        >
-          Join Waitlist
-        </button>
       </div>
     </nav>
   );
