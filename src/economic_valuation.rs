@@ -538,6 +538,23 @@ pub fn realized_pnl_gross_quote_value(
     Some(quote_value_for_signed_quantity(signed_quantity, price))
 }
 
+/// Value an arbitrary `(asset, amount)` pair in the snapshot quote asset.
+///
+/// Returns `None` when there is no snapshot or the asset has no pinned price.
+/// Used by per-step presentation (the execution timeline) where each step's USD
+/// must be priced from its own moved amount rather than a net per-subject delta.
+#[must_use]
+pub fn amount_quote_value(
+    asset: LaneId,
+    amount: U256,
+    price_snapshot: Option<&PriceSnapshot>,
+) -> Option<FixedPointAmount> {
+    let snapshot = price_snapshot?;
+    let price = snapshot.price_for(asset)?;
+    let signed_quantity = I256::try_from(amount).ok()?;
+    Some(quote_value_for_signed_quantity(signed_quantity, price))
+}
+
 /// Sum of gross realized PnL across all entries, valued in the quote asset.
 #[must_use]
 pub fn realized_pnl_total_gross_quote_value(
