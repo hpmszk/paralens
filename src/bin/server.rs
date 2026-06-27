@@ -186,7 +186,7 @@ async fn analyze(
     .await
     .map_err(|e| ApiError::upstream(format!("analysis failed: {e:#}")))?;
 
-    let report = tx_report(&analysis, chain_id.as_u64());
+    let report = tx_report(&analysis, chain_id.as_u64(), &state.registry);
     Ok(Json(report))
 }
 
