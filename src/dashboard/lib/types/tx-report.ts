@@ -163,7 +163,7 @@ export type TxReport = {
   execution: ExecutionInfo;
   classification: Classification;
   economics: Economics;
-  steps: ExecutionStepRow[];
+  steps?: ExecutionStepRow[];
   inventory_deltas: InventoryDeltaRow[];
   position_effects: PositionEffectRow[];
   motifs: MotifRow[];
