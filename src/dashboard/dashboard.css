@@ -38,3 +38,105 @@
   background-size: 48px 48px;
 }
 
+@keyframes example-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.example-marquee-viewport {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.15) 8%,
+    black 22%,
+    black 78%,
+    rgb(0 0 0 / 0.15) 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.15) 8%,
+    black 22%,
+    black 78%,
+    rgb(0 0 0 / 0.15) 92%,
+    transparent 100%
+  );
+}
+
+.example-marquee-track {
+  animation: example-marquee-scroll 82s linear infinite;
+  will-change: transform;
+}
+
+.example-marquee-track-reverse {
+  animation-direction: reverse;
+}
+
+.example-marquee:hover .example-marquee-track {
+  animation-play-state: paused;
+}
+
+.example-marquee-edge {
+  width: clamp(3.5rem, 18%, 6.5rem);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+
+.example-marquee-edge-left {
+  background: linear-gradient(
+    90deg,
+    #050508 0%,
+    #050508 18%,
+    rgb(5 5 8 / 0.96) 42%,
+    rgb(5 5 8 / 0.72) 68%,
+    rgb(5 5 8 / 0.2) 88%,
+    transparent 100%
+  );
+}
+
+.example-marquee-edge-right {
+  background: linear-gradient(
+    270deg,
+    #050508 0%,
+    #050508 18%,
+    rgb(5 5 8 / 0.96) 42%,
+    rgb(5 5 8 / 0.72) 68%,
+    rgb(5 5 8 / 0.2) 88%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .example-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .example-marquee-card-duplicate {
+    display: none;
+  }
+
+  .example-marquee-viewport {
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .example-marquee-edge {
+    display: none;
+  }
+
+  .example-marquee-card {
+    width: auto;
+    flex: 1 1 12rem;
+    max-width: 16rem;
+  }
+}
+
