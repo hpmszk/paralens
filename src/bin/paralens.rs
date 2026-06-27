@@ -179,8 +179,11 @@ async fn run() -> Result<()> {
     }
 
     if matches!(args.mode, OutputMode::ReportJson) {
-        let report =
-            paralens::presentation::tx_report::tx_report(&analysis, args.chain_id.as_u64());
+        let report = paralens::presentation::tx_report::tx_report(
+            &analysis,
+            args.chain_id.as_u64(),
+            &registry,
+        );
         println!("{}", serde_json::to_string_pretty(&report)?);
         return Ok(());
     }
