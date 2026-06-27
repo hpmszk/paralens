@@ -1,4 +1,4 @@
-const DEFAULT_API_URL = "https://api.paralens.ai";
+import { getServerParalensApiBaseUrl } from "@/lib/paralens-api";
 
 export type AnalyzeResult =
   | { status: number; body: unknown }
@@ -6,7 +6,7 @@ export type AnalyzeResult =
   | { status: 502; body: { error: string } };
 
 export async function analyzeFromBody(body: unknown): Promise<AnalyzeResult> {
-  const apiUrl = process.env.PARALENS_API_URL ?? DEFAULT_API_URL;
+  const apiUrl = getServerParalensApiBaseUrl();
   const headers: HeadersInit = { "content-type": "application/json" };
   if (process.env.PARALENS_API_KEY) {
     headers["x-api-key"] = process.env.PARALENS_API_KEY;
