@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { HeroSection } from "@/components/HeroSection";
 import { NavBar } from "@/components/NavBar";
 import { StickyFooter } from "@/components/StickyFooter";
-import { WaitlistModal } from "@/components/WaitlistModal";
 
 export default function LandingScreen() {
-  const [waitlistOpen, setWaitlistOpen] = useState(false);
-
   const isSnappingRef = useRef(false);
   const touchStartYRef = useRef(0);
 
@@ -57,14 +54,13 @@ export default function LandingScreen() {
 
   return (
     <main className="bg-background h-screen overflow-hidden">
-      <NavBar onOpenWaitlist={() => setWaitlistOpen(true)} />
+      <NavBar />
 
       <div className="h-screen">
         <HeroSection />
       </div>
 
       <StickyFooter />
-      <WaitlistModal open={waitlistOpen} onClose={() => setWaitlistOpen(false)} />
     </main>
   );
 }
