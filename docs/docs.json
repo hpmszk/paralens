@@ -1,16 +1,17 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "luma",
-  "name": "ParaLens",
+  "name": "ParaLens Docs",
   "colors": {
-    "primary": "#ef7025",
-    "light": "#eec9bc",
-    "dark": "#4fa1ab"
+    "primary": "#00f5ff",
+    "light": "#bf5fff",
+    "dark": "#050508"
   },
   "favicon": "/favicon.svg",
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "/logo/paralens.jpg",
+    "dark": "/logo/paralens.jpg",
+    "href": "https://paralens.ai/docs"
   },
   "navbar": {
     "links": [
@@ -106,6 +107,25 @@
     ]
   },
   "footer": {
+    "links": [
+      {
+        "header": "ParaLens",
+        "items": [
+          {
+            "label": "Website",
+            "href": "https://paralens.ai"
+          },
+          {
+            "label": "Txn Explorer",
+            "href": "https://paralens.ai/txn"
+          },
+          {
+            "label": "API",
+            "href": "https://api.paralens.ai"
+          }
+        ]
+      }
+    ],
     "socials": {}
   }
 }
