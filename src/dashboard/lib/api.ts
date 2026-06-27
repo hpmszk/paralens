@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getClientParalensApiBaseUrl } from "@/lib/paralens-api";
 import type { ApiError, TxReport } from "@/dashboard/lib/types/tx-report";
 
 export type AnalyzeState = {
@@ -16,7 +15,7 @@ type InternalAnalyzeState = AnalyzeState & {
 };
 
 export async function analyzeTransaction(txHash: string, chain = "ethereum", signal?: AbortSignal): Promise<TxReport> {
-  const response = await fetch(`${getClientParalensApiBaseUrl()}/analyze`, {
+  const response = await fetch("/api/analyze", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ chain, tx_hash: txHash }),
