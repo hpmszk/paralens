@@ -9,6 +9,7 @@ import { EconomicsWaterfall } from "@/dashboard/components/report/EconomicsWater
 import { AttributionChain } from "@/dashboard/components/report/AttributionChain";
 import { InventoryTable } from "@/dashboard/components/report/InventoryTable";
 import { AdvancedDrawer } from "@/dashboard/components/report/AdvancedDrawer";
+import { ExecutionTimeline } from "@/dashboard/components/report/ExecutionTimeline";
 import { ProfileVisual } from "@/dashboard/components/viz/ProfileVisual";
 import { useAnalyze } from "@/dashboard/lib/api";
 import { resolveViewProfile } from "@/dashboard/lib/view-profile";
@@ -73,6 +74,7 @@ export function TxDashboard({ hash }: { hash: string }) {
       <main className="mx-auto max-w-7xl space-y-5 px-5 py-8">
         <HeroSummary report={state.data} profile={profile} />
         <ProfileVisual report={state.data} profile={profile} />
+        <ExecutionTimeline report={state.data} />
         <div data-report-section className="grid gap-5 xl:grid-cols-[1.4fr_0.9fr]">
           <EconomicsWaterfall report={state.data} profile={profile} />
           <AttributionChain report={state.data} />
