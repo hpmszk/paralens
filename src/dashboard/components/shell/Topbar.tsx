@@ -22,12 +22,12 @@ export function Topbar({
               <img src="/paralens-logo.jpg" alt="Paralens" className="h-7 w-auto object-contain" />
               <span className="hidden sm:inline">ParaLens Txn</span>
             </Link>
-            <Link
+            <a
               href="/docs"
               className="hidden border border-white/20 px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-white/70 transition hover:border-white/60 hover:text-white md:inline-flex"
             >
               API Docs
-            </Link>
+            </a>
           </div>
           {report ? (
             <a
