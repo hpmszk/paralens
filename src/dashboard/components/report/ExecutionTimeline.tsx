@@ -10,15 +10,16 @@ import { moneyText } from "@/dashboard/lib/format";
 export function ExecutionTimeline({ report }: { report: TxReport }) {
   const ref = useRef<HTMLDivElement>(null);
   const [showInternal, setShowInternal] = useState(false);
+  const steps = report.steps ?? [];
 
   const internalCount = useMemo(
-    () => report.steps.filter((step) => step.mechanism).length,
-    [report.steps],
+    () => steps.filter((step) => step.mechanism).length,
+    [steps],
   );
 
   const visibleSteps = useMemo(
-    () => report.steps.filter((step) => showInternal || !step.mechanism),
-    [report.steps, showInternal],
+    () => steps.filter((step) => showInternal || !step.mechanism),
+    [steps, showInternal],
   );
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export function ExecutionTimeline({ report }: { report: TxReport }) {
     // Re-run when the set of rendered steps changes (tx switch or toggle).
   }, [report.tx.hash, showInternal]);
 
-  if (report.steps.length === 0) return null;
+  if (steps.length === 0) return null;
 
   return (
     <section ref={ref} data-report-section className="card p-5 sm:p-6">
@@ -104,18 +105,18 @@ function StepCard({ step }: { step: ExecutionStepRow }) {
 
           <p className="mt-2 text-sm leading-6 text-white/80">{step.narrative}</p>
 
-          {(step.outputs.length > 0 || step.inputs.length > 0) && (
+          {(step.outputs?.length > 0 || step.inputs?.length > 0) && (
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5">
-              {step.outputs.map((flow, i) => (
+              {step.outputs?.map((flow, i) => (
                 <FlowChip key={`out-${i}`} flow={flow} direction="out" />
               ))}
-              {step.inputs.map((flow, i) => (
+              {step.inputs?.map((flow, i) => (
                 <FlowChip key={`in-${i}`} flow={flow} direction="in" />
               ))}
             </div>
           )}
 
-          {step.counterparties.length > 0 && (
+          {step.counterparties && step.counterparties.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-pl-muted">
               <span className="uppercase tracking-[0.16em]">via</span>
               {step.counterparties.map((cp) => (
