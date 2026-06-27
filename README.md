@@ -65,6 +65,9 @@ curl -X POST localhost:8080/analyze \
 `paralens --report-json`. Errors: bad `tx_hash`/unsupported `chain` → `400`;
 RPC/analysis failure → `502` (`{"error": "..."}`).
 
+Full endpoint, schema, error, and integration docs:
+[`docs/TRANSACTION_API.md`](docs/TRANSACTION_API.md).
+
 ### Deploy on Railway
 
 `Dockerfile` + `railway.json` build and run `bin/server` only. Set these env vars
