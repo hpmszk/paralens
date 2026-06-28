@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet Intelligence — Multi-Strategy EOA · 0x629e…6f43</title>
+<link rel="stylesheet" href="../_shared/paralens-dashboard/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="pl-app">
+
+<h1 class="sr-only">Wallet Intelligence Dashboard for 0x629ec4737cc3197dad07ece6001b31cddc776f43, a long-lived multi-strategy externally-owned account on Ethereum Mainnet. 398 transactions over roughly four years (December 2021 to November 2025) spanning plain transfers, NFT trades, DEX and aggregator swaps, limit orders, and a recent EIP-7702 smart-account delegation. The engine's strongest single hypothesis is automated/MEV behavior at only 50 percent confidence, contradicted by actor-equals-signer in 98.5 percent of transactions, so the wallet reads as a sophisticated discretionary plus partly-automated operator rather than a pure bot.</h1>
+
+<header class="pl-topbar">
+  <div class="pl-logo">paralens</div>
+  <div class="pl-topbar-meta">Multi-strategy EOA · ~4 yr · 398 txs</div>
+</header>
+
+<section class="pl-header">
+  <div class="pl-header-row">
+    <div>
+      <div class="pl-eyebrow">On-chain intelligence · Ethereum Mainnet</div>
+      <div class="pl-wallet-addr">0x629ec4737cc3197dad07ece6001b31cddc776f43</div>
+      <div class="pl-window">2021-12-03 → 2025-11-04 · 1,433 days · blocks 13,730,944 – 23,727,714 · 398 txs</div>
+    </div>
+    <div class="pl-badges">
+      <span class="pl-badge pl-badge-purple">Multi-Strategy EOA</span>
+      <span class="pl-badge pl-badge-warning">EIP-7702 delegated</span>
+      <span class="pl-badge pl-badge-neutral">top hypothesis 50%</span>
+    </div>
+  </div>
+</section>
+
+<nav class="pl-tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="pl-tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button class="pl-tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+  <button class="pl-tab" role="tab" data-tab="protocols" aria-selected="false">Protocols</button>
+  <button class="pl-tab" role="tab" data-tab="flows" aria-selected="false">Flows</button>
+  <button class="pl-tab" role="tab" data-tab="episodes" aria-selected="false">Episodes</button>
+  <button class="pl-tab" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+</nav>
+
+<main class="pl-main">
+
+<!-- ════════════════════ OVERVIEW ════════════════════ -->
+<section class="pl-tab-panel active" data-tab="overview" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-alert">
+    <div class="pl-alert-title">Mixed signals — no clean archetype</div>
+    <div class="pl-alert-body">The engine's strongest single read is automation/MEV at just <strong>50%</strong>, and it self-contradicts: <code>actor = signer</code> in 98.5% of txs (EOA-direct, not a controller/executor bot), median gap is 51 blocks (not bot cadence), and arbitrage-intent is 0%. This is a <strong>sophisticated, long-lived human-or-desk EOA</strong> running several strategies over four years — part discretionary, part automated.</div>
+  </div>
+
+  <div class="pl-grid-6" style="margin-top:12px">
+    <div class="pl-kpi"><div class="pl-kpi-label">Transactions</div><div class="pl-kpi-value">398</div><div class="pl-kpi-sub">over 1,433 days</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Distinct intents</div><div class="pl-kpi-value">14</div><div class="pl-kpi-sub">multi-modal</div></div>
+    <div class="pl-kpi highlight-lime"><div class="pl-kpi-label">Realized PnL</div><div class="pl-kpi-value lime">$273K</div><div class="pl-kpi-sub">FIFO, in-window</div></div>
+    <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Actor = signer</div><div class="pl-kpi-value purple">98.5%</div><div class="pl-kpi-sub">EOA-direct</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Protocols</div><div class="pl-kpi-value">11</div><div class="pl-kpi-sub">107 tokens touched</div></div>
+    <div class="pl-kpi highlight-warning"><div class="pl-kpi-label">Gas spent</div><div class="pl-kpi-value warning">$4,494</div><div class="pl-kpi-sub">398 txs, 4 yrs</div></div>
+  </div>
+
+  <div class="pl-verdict">A <strong>multi-strategy externally-owned account</strong>, active since Dec 2021 and scaling through 2024 (177 txs). It mixes plain transfers (36%), token approvals, DEX swaps routed through five aggregators (0x, 1inch, CoW, Uniswap, Permit2), NFT buying &amp; selling (Seaport/Blur), DEX limit orders, and batch transfers — recently upgraded to an <strong>EIP-7702 smart account</strong>. The automation footprint (43 burst clusters, 6% cyclic-arb-tagged) is real but secondary to a broad, hands-on trading book. FIFO realized PnL is positive <strong>+$273K</strong> in-window; unrealized is slightly negative.</div>
+
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Four-year activity arc — transactions per year</div>
+    <div class="pl-chart-wrap"><canvas id="yearChart" role="img" aria-label="Bar chart of transactions per year: 2021 had 3, 2022 had 32, 2023 had 101, 2024 peaked at 177, and 2025 had 85 through early November."></canvas></div>
+    <p class="pl-note">Onboarded late 2021, ramped through 2023–24 to a 177-tx peak, tapering in 2025. Activity is bursty and episodic — long dormant stretches punctuated by multi-tx sessions — not the steady cadence of a production bot.</p>
+  </div>
+</div></section>
+
+<!-- ════════════════════ ACTIVITY ════════════════════ -->
+<section class="pl-tab-panel" data-tab="activity" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-card">
+    <div class="pl-section-label">Burst clusters — txs per cluster (43 clusters, ≥3 txs / 50 blocks), colored by dominant intent</div>
+    <div class="pl-legend">
+      <span><span class="pl-legend-dot" style="background:#8A5CF5"></span>Swap / AggSwap</span>
+      <span><span class="pl-legend-dot" style="background:#F5A623"></span>Transfer / Batch</span>
+      <span><span class="pl-legend-dot" style="background:#D1F366"></span>NFT</span>
+      <span><span class="pl-legend-dot" style="background:#F0746A"></span>Reverted</span>
+      <span><span class="pl-legend-dot" style="background:#6B7280"></span>Approval / other</span>
+    </div>
+    <div class="pl-chart-wrap fixed-h"><canvas id="burstChart" role="img" aria-label="Bar chart of 43 burst clusters, each 3 to 6 transactions, colored by dominant intent — a mix of swaps, transfers, NFT trades, approvals, and a notable run of reverted-transaction clusters in 2024."></canvas></div>
+    <p class="pl-note">Clusters span the whole history. A conspicuous run of <strong>reverted</strong>-dominant clusters in 2024 (failed swaps/approvals) hints at automated retry behavior alongside the manual trading.</p>
+  </div>
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Activity by weekday</div>
+      <div class="pl-chart-wrap fixed-h"><canvas id="weekdayChart" role="img" aria-label="Bar chart of activity by weekday. Wednesday highest at 88, Monday 70, Saturday 60, Friday 54, Thursday 47, Tuesday 41, Sunday 38."></canvas></div>
+      <p class="pl-note">Spread across all seven days — Wed/Mon heaviest. No 24/7 uniformity, consistent with a human-driven schedule.</p>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Cadence signals</div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl">Active blocks with exactly 1 tx</span><span class="pl-stat-val">100%</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl">Median blocks between txs</span><span class="pl-stat-val">51</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl">Burst clusters (≥3 / 50 blk)</span><span class="pl-stat-val">43</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl">Busiest day</span><span class="pl-stat-val">2024-05-27 · 18 txs</span></div>
+      <div class="pl-stat-row"><span class="pl-stat-lbl">Reverted txs</span><span class="pl-stat-val">3.5%</span></div>
+      <p class="pl-note">"100% one-tx-per-block" + bursts triggered the MEV hypothesis, but the 51-block median gap is far too slow for atomic searching.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ════════════════════ PROTOCOLS ════════════════════ -->
+<section class="pl-tab-panel" data-tab="protocols" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Protocol / venue affinity (count of txs)</div>
+      <div class="pl-chart-wrap fixed-h"><canvas id="protoChart" role="img" aria-label="Horizontal bar chart of protocol usage. WETH 138, Uniswap v2 75, 0x aggregator 58, Uniswap v3 55, 1inch 25, Seaport 19, Permit2 8, CoW 7, Universal Router 2, Blur 1, Safe 1."></canvas></div>
+      <p class="pl-note">Five distinct DEX aggregators/routers (0x, 1inch, CoW, Uniswap Universal, Permit2) plus two NFT marketplaces (Seaport, Blur) — a broad, venue-agnostic toolkit.</p>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Intent mix (per-tx, 398 txs)</div>
+      <div class="pl-legend">
+        <span><span class="pl-legend-dot" style="background:#6B7280"></span>Transfer 145</span>
+        <span><span class="pl-legend-dot" style="background:#5AA2F0"></span>Approval 68</span>
+        <span><span class="pl-legend-dot" style="background:#8A5CF5"></span>Swap+Agg 90</span>
+        <span><span class="pl-legend-dot" style="background:#D1F366"></span>NFT 25</span>
+        <span><span class="pl-legend-dot" style="background:#F5A623"></span>Other 70</span>
+      </div>
+      <div class="pl-chart-wrap fixed-h"><canvas id="intentChart" role="img" aria-label="Doughnut chart of intent mix: transfers 145, approvals 68, swaps and aggregated swaps 90 combined, NFT buys and sells 25, and 70 other including non-economic, reverted, limit orders, batch transfers, and unwraps."></canvas></div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Execution profile (per-tx medians)</div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Median gas used</span><span class="pl-stat-val">57,460</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Median unique contracts touched</span><span class="pl-stat-val">3</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Median economic movements</span><span class="pl-stat-val">1</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Median call depth</span><span class="pl-stat-val">1</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Unpriced txs</span><span class="pl-stat-val">10.1%</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Primary tx-to</span><span class="pl-stat-val">USDC token (0xa0b8…eb48)</span></div>
+    <p class="pl-note">Shallow per-tx footprint (call depth 1, one economic movement) — most txs are a single transfer/approval/swap, not deeply nested bot routing.</p>
+  </div>
+</div></section>
+
+<!-- ════════════════════ FLOWS ════════════════════ -->
+<section class="pl-tab-panel" data-tab="flows" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-3">
+    <div class="pl-kpi highlight-lime"><div class="pl-kpi-label">Realized PnL (window)</div><div class="pl-kpi-value lime">$273,040</div><div class="pl-kpi-sub">175 disposals · FIFO</div></div>
+    <div class="pl-kpi highlight-danger"><div class="pl-kpi-label">Unrealized (open lots)</div><div class="pl-kpi-value danger">−$12,748</div><div class="pl-kpi-sub">marked to last price</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Inventory carry</div><div class="pl-kpi-value">6.8%</div><div class="pl-kpi-sub">mostly USDC</div></div>
+  </div>
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Top tokens acquired (token-in, count of txs)</div>
+      <div class="pl-chart-wrap fixed-h"><canvas id="tokInChart" role="img" aria-label="Horizontal bar chart of acquired tokens: USDC 42, token 0xaaeE1A 29, token 0x21413c 16, token 0xD101dC 15, WETH 13, token 0x000000 9, ETH 7."></canvas></div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Settlement assets (token-out, count of txs)</div>
+      <div class="pl-chart-wrap fixed-h"><canvas id="tokOutChart" role="img" aria-label="Horizontal bar chart of settlement tokens: ETH 133, USDC 94, token 0xaaeE1A 43, token 0xD101dC 6, WETH 6, token 0x21413c 4."></canvas></div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Counterparties &amp; delegation</div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Primary signer (this EOA)</span><span class="pl-stat-val">0x629e…6f43 · 379 txs</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Secondary signer</span><span class="pl-stat-val">0x6081…fe80 · 13 txs</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">EIP-7702 delegate (actor)</span><span class="pl-stat-val">0x0000…1887Ac · 6 txs</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Other signers</span><span class="pl-stat-val">3 (1–4 txs each)</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Most-traded NFT collection</span><span class="pl-stat-val">0x5C59C8…12D923</span></div>
+    <p class="pl-note">In 6 txs the acting contract differs from the signer — an EIP-7702 delegated smart-account executor (<code>0x0000…1887Ac</code>) operating on this EOA's behalf. The wallet also signed for two adjacent EOAs, hinting at a small linked cluster.</p>
+  </div>
+</div></section>
+
+<!-- ════════════════════ EPISODES ════════════════════ -->
+<section class="pl-tab-panel" data-tab="episodes" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Intent sequences (3-tx windows)</div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-count">×34</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-tag">ApprovalOnly</span><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-count">×20</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">ApprovalOnly</span><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-tag">ApprovalOnly</span><span class="pl-seq-count">×17</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-count">×17</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-count">×16</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-tag">ApprovalOnly</span><span class="pl-seq-count">×14</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-count">×12</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-tag">SimpleTransfer</span><span class="pl-seq-count">×8</span></div>
+      <p class="pl-note">Two recurring rhythms: pure <strong>transfer/approval</strong> housekeeping chains, and <strong>swap</strong> chains (approve → swap → move proceeds). The "Swap×3" run is the closest thing to an automated loop.</p>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Early activity episodes</div>
+      <table class="pl-table">
+        <thead><tr><th>Blocks</th><th class="num">Txs</th><th>Theme</th></tr></thead>
+        <tbody>
+          <tr><td>13,730,944</td><td class="num">1</td><td>Transfer</td></tr>
+          <tr><td>13,804,987</td><td class="num">1</td><td>NFT purchase</td></tr>
+          <tr><td>14,225,085–094</td><td class="num">2</td><td>Approval + contract deploy</td></tr>
+          <tr><td>14,445,478</td><td class="num">1</td><td>NFT purchase</td></tr>
+          <tr><td>15,487,255–277</td><td class="num">4</td><td>Approval / NFT sale / unwrap</td></tr>
+          <tr><td>18,629–18,823k</td><td class="num">~30</td><td>2023 swap-heavy run</td></tr>
+          <tr><td>20,924,861–096</td><td class="num">11</td><td>2024 batch-transfer bursts</td></tr>
+          <tr><td>23,677,976–23,727k</td><td class="num">9</td><td>2025 approval/transfer wind-down</td></tr>
+        </tbody>
+      </table>
+      <p class="pl-note">The lifecycle reads as: NFT collector &amp; deployer (2022) → active DEX trader (2023–24) → consolidation/housekeeping (2025).</p>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Behavioral fingerprint (tx tags, may overlap)</div>
+    <div class="pl-bar-row"><div class="pl-bar-label">transfer</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:100%;background:#6B7280"></div></div><div class="pl-bar-val">152</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">swap</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:59%"></div></div><div class="pl-bar-val">90</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">approval</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:46%;background:#5AA2F0"></div></div><div class="pl-bar-val">70</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">closed_value_flow</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:19%"></div></div><div class="pl-bar-val">29</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">nft</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:18%;background:#D1F366"></div></div><div class="pl-bar-val">28</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">cyclic_arbitrage</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:16%"></div></div><div class="pl-bar-val">24</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">actor_ne_signer (7702)</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:4%;background:#F5A623"></div></div><div class="pl-bar-val">6</div></div>
+  </div>
+</div></section>
+
+<!-- ════════════════════ ANALYSIS ════════════════════ -->
+<section class="pl-tab-panel" data-tab="analysis" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Archetype hypotheses (engine confidence)</div>
+      <div class="pl-bar-row"><div class="pl-bar-label">MEV searcher / automation</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:50%"></div></div><div class="pl-bar-val">50%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Aggregator-routed swapper</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:35%"></div></div><div class="pl-bar-val">35%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Retail / discretionary</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:35%;background:#F5A623"></div></div><div class="pl-bar-val">35%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Exploit / funds movement</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:15%;background:#6B7280"></div></div><div class="pl-bar-val">15%</div></div>
+      <p class="pl-note">No hypothesis clears 50% — the wallet genuinely straddles automated and discretionary behavior. Exploit is contradicted: no public flag, no large one-way ETH drain.</p>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Structural / MEV signals (% of txs)</div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Aggregated swap</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:11%"></div></div><div class="pl-bar-val">11.1%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Closed value flow</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:7%"></div></div><div class="pl-bar-val">7.3%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Cyclic arbitrage</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:6%;background:#F5A623"></div></div><div class="pl-bar-val">6.0%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Arbitrage intent</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:1%;background:#6B7280"></div></div><div class="pl-bar-val">0.0%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Flash loan</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:1%;background:#6B7280"></div></div><div class="pl-bar-val">0.0%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Cross-pool convergence</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:1%;background:#6B7280"></div></div><div class="pl-bar-val">0.0%</div></div>
+      <p class="pl-note">Some cyclic/closed-flow structure (6–7%) but zero flash loans and zero arbitrage intent — automation exists but isn't the core business.</p>
+    </div>
+  </div>
+
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Strategy inference</div>
+    <div class="pl-prose">
+      <p><strong>A sophisticated, long-lived operator EOA — not a pure bot, not pure retail.</strong> Across four years it behaves like an active crypto-native individual or a small desk: accumulating and disposing tokens through whichever aggregator gives the best route (0x, 1inch, CoW), trading NFTs on Seaport and Blur, placing on-chain DEX limit orders, and moving funds in batch-transfer sessions. The 2024 ramp to 177 txs and the recent <strong>EIP-7702 delegation</strong> (a smart-account executor acting for the EOA in 6 txs) show it adopting newer tooling over time.</p>
+      <p>The engine's automation flags are real but partial: 43 burst clusters and 6% cyclic-arb-tagged txs indicate <em>some</em> scripted activity (likely automated swap loops or retry logic — note the reverted-dominant clusters), but <code>actor = signer</code> 98.5%, a 51-block median gap, shallow call depth (1), and 0% arbitrage intent rule out an atomic MEV searcher. Best read: <strong>discretionary trading with automated assistance.</strong></p>
+    </div>
+  </div>
+
+  <div class="pl-card">
+    <div class="pl-section-label">Caveats — read the P&amp;L carefully</div>
+    <div class="pl-finding"><span>The summed per-tx <code>net_usd</code> is <strong>−$560,452</strong>, but that figure is <strong>not</strong> wallet profit — it's the sum of transaction-local quote residuals (asymmetric/unpriced legs, transfers counted one-sided). It must not be read as a loss.</span></div>
+    <div class="pl-finding"><span>Realized PnL <strong>+$273,040</strong> uses FIFO over the analyzed window only; lots acquired before 2021-12 (or off this 398-tx sample) carry no cost basis, so their disposal reads as full proceeds — inflating realized PnL. 10.1% of txs are unpriced. Treat it as directional, not exact.</span></div>
+    <div class="pl-finding"><span>Cross-tx strategy inference is heuristic — episodes, sequences, and the lifecycle narrative are proximity-based, not causal proof. "Flagged %" in the raw KPIs counts tagged txs (transfers/approvals/etc.), <strong>not</strong> a security flag — there is no public exploit attribution on this address.</span></div>
+  </div>
+</div></section>
+
+</main>
+
+<script src="../_shared/paralens-dashboard/dashboard.js"></script>
+<script>
+const C = window.plDashboard.colors;
+const S = window.plDashboard.chartScales;
+const purple = C.purple, amber = C.warning, lime = C.lime, gray = C.neutral, danger = C.danger, blue = '#5AA2F0';
+
+new Chart(document.getElementById('yearChart'), {
+  type: 'bar',
+  data: { labels: ['2021','2022','2023','2024','2025'],
+    datasets: [{ data: [3,32,101,177,85], backgroundColor: [gray,purple,purple,amber,purple], borderRadius: 4 }] },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: i => ` ${i.raw} txs` } } },
+    scales: { x: S().x, y: S().y } }
+});
+
+// 43 burst clusters: tx counts + color by dominant intent
+const burstCounts = [4,3,4,3,4,5,4,3,3,4,3,4,3,3,3,3,3,6,4,3,3,4,4,3,3,3,3,3,4,3,5,6,3,3,4,4,3,3,4,3,3,6,3];
+const burstCat    = ['n','L','R','P','n','n','L','P','P','P','P','n','R','n','A','A','R','P','P','A','R','n','R','R','P','P','P','R','R','R','A','A','P','L','A','n','n','n','n','R','A','n','A'];
+const catColor = { P: purple, A: amber, L: lime, R: danger, n: gray };
+new Chart(document.getElementById('burstChart'), {
+  type: 'bar',
+  data: { labels: burstCounts.map((_,i)=>i+1),
+    datasets: [{ data: burstCounts, backgroundColor: burstCat.map(c=>catColor[c]), borderRadius: 3 }] },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => 'Cluster ' + i[0].label, label: i => ` ${i.raw} txs` } } },
+    scales: { x: { ...S().x, ticks: { ...S().x.ticks, font: { size: 8 } } }, y: S().y } }
+});
+
+new Chart(document.getElementById('weekdayChart'), {
+  type: 'bar',
+  data: { labels: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    datasets: [{ data: [38,70,41,88,47,54,60], backgroundColor: purple, borderRadius: 4 }] },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } }, scales: { x: S().x, y: S().y } }
+});
+
+new Chart(document.getElementById('protoChart'), {
+  type: 'bar',
+  data: { labels: ['weth','uniswap_v2','0x','uniswap_v3','1inch','seaport','permit2','cow','univ_router','blur','safe'],
+    datasets: [{ data: [138,75,58,55,25,19,8,7,2,1,1], backgroundColor: [gray,purple,blue,purple,blue,lime,gray,blue,purple,lime,gray], borderRadius: 4 }] },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } }, scales: { x: S().x, y: S().y } }
+});
+
+new Chart(document.getElementById('intentChart'), {
+  type: 'doughnut',
+  data: { labels: ['Transfer','Approval','Swap+AggSwap','NFT buy/sell','Other (non-econ, revert, limit, batch, unwrap)'],
+    datasets: [{ data: [145,68,90,25,70], backgroundColor: [gray,blue,purple,lime,amber], borderWidth: 0, hoverOffset: 4 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: i => ` ${i.label}: ${i.raw}` } } } }
+});
+
+new Chart(document.getElementById('tokInChart'), {
+  type: 'bar',
+  data: { labels: ['USDC','0xaaeE1A…','0x21413c…','0xD101dC…','WETH','0x000000…','ETH'],
+    datasets: [{ data: [42,29,16,15,13,9,7], backgroundColor: purple, borderRadius: 4 }] },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } }, scales: { x: S().x, y: S().y } }
+});
+
+new Chart(document.getElementById('tokOutChart'), {
+  type: 'bar',
+  data: { labels: ['ETH','USDC','0xaaeE1A…','0xD101dC…','WETH','0x21413c…'],
+    datasets: [{ data: [133,94,43,6,6,4], backgroundColor: lime, borderRadius: 4 }] },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } }, scales: { x: S().x, y: S().y } }
+});
+</script>
+</body>
+</html>
