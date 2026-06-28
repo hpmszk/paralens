@@ -104,6 +104,18 @@ cargo run --bin paralens -- --dump-fixture <dir> <tx_hash>   # mint a fixture
 cargo run --bin fetch_wallet -- --report <dir> <address>     # wallet bundle
 ```
 
+## Wallet dashboards
+
+Wallet-intelligence dashboards (the HTML emitted alongside a `fetch_wallet`
+bundle) are **all instances of one shared design system** — a dark analytical
+terminal with a fixed 6-tab shell. Never hand-roll a new layout. Build on the
+shell in `tmp/_shared/paralens-dashboard/` (`theme.css` + `dashboard.js` +
+`shell.html`) and follow [`docs/WALLET_DASHBOARD_DESIGN.md`](docs/WALLET_DASHBOARD_DESIGN.md)
+(tokens, components, per-archetype patterns, the new-dashboard checklist).
+Source every number from the wallet bundle (`wallet_intel.json`,
+`wallet_report.csv`); label any claim taken from investigation notes rather than
+the data, and state FIFO/in-window + heuristic caveats explicitly.
+
 ## Conventions
 
 - Tests are organized **by layer** (`tests/l2_tvfg`, `l3_scope`, `l4_motif`,
