@@ -10,12 +10,12 @@ You are acting as a senior on-chain intelligence analyst. You are NOT summarizin
 
 ## Wallet under analysis
 
-- Address: `0xb3db46971393c86f5b4f435ef177b21e52cd8a0d`
+- Address: `0x629ec4737cc3197dad07ece6001b31cddc776f43`
 - Chain: `Ethereum Mainnet`
-- Generated: `2026-06-23`
-- Transactions: 1000
-- Observation window: 2026-06-18 → 2026-06-23
-- Engine primary hypothesis: **Retail / discretionary trader (55% confidence)**
+- Generated: `2026-06-28`
+- Transactions: 398
+- Observation window: 2021-12-03 → 2025-11-04
+- Engine primary hypothesis: **MEV Searcher / automated arbitrage (50% confidence)**
 
 ## Critical interpretation rules
 

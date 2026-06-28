@@ -23,9 +23,11 @@ use std::sync::Arc;
 
 use axum::{
     extract::State,
-    http::StatusCode,
+    http::{Request, StatusCode},
+    middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{get, post},
+    body::Body,
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
@@ -47,6 +49,10 @@ struct AppState {
     registry: Arc<RegistryResolverImpl>,
     quicknode_url: Arc<String>,
     valuation_rpc_url: Arc<String>,
+    /// Shared secret required in the `x-api-key` header to reach `/analyze`.
+    /// `None` when `API_KEY` is unset (the endpoint is then unauthenticated —
+    /// only acceptable for local development).
+    api_key: Option<Arc<String>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -119,17 +125,38 @@ async fn main() -> anyhow::Result<()> {
     )?;
     let registry = Arc::new(RegistryResolverImpl::new(snapshot));
 
+    // Shared secret guarding `/analyze`. The Next.js proxy (which performs the
+    // per-user waitlist check) holds this key and forwards it as `x-api-key`;
+    // direct public callers without it are rejected. If unset, the endpoint is
+    // left open and we warn loudly — only suitable for local development.
+    let api_key = std::env::var("API_KEY")
+        .ok()
+        .filter(|k| !k.trim().is_empty())
+        .map(|k| Arc::new(k.trim().to_string()));
+    if api_key.is_none() {
+        eprintln!(
+            "WARNING: API_KEY is unset — /analyze is UNAUTHENTICATED. Set API_KEY before exposing this server publicly."
+        );
+    }
+
     let state = AppState {
         registry,
         quicknode_url: Arc::new(quicknode_url),
         valuation_rpc_url: Arc::new(valuation_rpc_url),
+        api_key,
     };
 
-    // TODO(auth): gate `/analyze` behind an `x-api-key` middleware reading an
-    // `API_KEY` env var before exposing this publicly.
+    // `/health` stays open for load-balancer probes; `/analyze` is gated by the
+    // `x-api-key` middleware below.
     let app = Router::new()
         .route("/health", get(health))
-        .route("/analyze", post(analyze))
+        .route(
+            "/analyze",
+            post(analyze).route_layer(middleware::from_fn_with_state(
+                state.clone(),
+                require_api_key,
+            )),
+        )
         .layer(CorsLayer::permissive())
         .with_state(state);
 
@@ -147,6 +174,48 @@ async fn main() -> anyhow::Result<()> {
 
 async fn health() -> &'static str {
     "ok"
+}
+
+/// Reject `/analyze` requests whose `x-api-key` header does not match the
+/// configured `API_KEY`. When no key is configured the request passes through
+/// (see the startup warning). Uses a constant-time comparison.
+async fn require_api_key(
+    State(state): State<AppState>,
+    request: Request<Body>,
+    next: Next,
+) -> Response {
+    let Some(expected) = state.api_key.as_deref() else {
+        return next.run(request).await;
+    };
+
+    let provided = request
+        .headers()
+        .get("x-api-key")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+
+    if constant_time_eq(provided.as_bytes(), expected.as_bytes()) {
+        next.run(request).await
+    } else {
+        ApiError {
+            status: StatusCode::UNAUTHORIZED,
+            message: "missing or invalid API key".to_string(),
+        }
+        .into_response()
+    }
+}
+
+/// Length-independent constant-time byte comparison to avoid leaking the key
+/// via response timing.
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (x, y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
 }
 
 async fn analyze(
