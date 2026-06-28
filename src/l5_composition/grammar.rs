@@ -340,11 +340,15 @@ pub(crate) fn rule_swap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent> {
         return None;
     }
     let swap = swaps[0];
-    if ctx
-        .value_motifs()
-        .iter()
-        .any(|motif| motif.id != swap.id && !is_ancillary_value_kind(motif.kind))
-    {
+    // The swap's ancillary legs — fee/wrap transfers and the single-lane
+    // `ClosedValueFlow` shadow of an MEV builder tip (an ETH `coinbase`/tip leg an
+    // MEV bot bundles with its swap) — are absorbed. Any *other* value action blocks
+    // the pure-swap classification.
+    if ctx.value_motifs().iter().any(|motif| {
+        motif.id != swap.id
+            && !is_ancillary_value_kind(motif.kind)
+            && motif.kind != MotifKind::ClosedValueFlow
+    }) {
         return None;
     }
 
