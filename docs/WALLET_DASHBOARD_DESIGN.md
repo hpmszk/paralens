@@ -7,10 +7,25 @@ Shared source of truth lives in `tmp/_shared/paralens-dashboard/`:
 
 ```
 tmp/_shared/paralens-dashboard/
-  theme.css       # all tokens + every pl-* component (required)
-  dashboard.js    # tab routing, keyboard nav, Chart.js defaults, window.plDashboard
-  shell.html      # the DOM skeleton to copy
+  theme.css            # all tokens + every pl-* component (required)
+  dashboard.js         # tab routing, keyboard nav, Chart.js defaults, window.plDashboard
+  shell.html           # the DOM skeleton to copy
+  chart.umd.min.js     # vendored Chart.js 4.4.1 (for inlining)
+  inline.py            # makes a dashboard self-contained (final build step)
 ```
+
+**Ship a single self-contained file.** Develop against the shared files via
+relative `<link>`/`<script>`, but the **delivered** dashboard must inline
+everything — CSS, `dashboard.js`, and Chart.js — so it renders standalone with
+no sibling files and no network. A dashboard you can't email or drop in Slack on
+its own is not done. Run the inliner as the last build step:
+
+```
+python3 tmp/_shared/paralens-dashboard/inline.py <dashboard.html>
+```
+
+It replaces the three external references with inlined content (idempotent) and
+warns if any `../`-relative ref survives. Expect a ~270KB single file.
 
 Reference instances (study these before building a new one):
 
@@ -180,3 +195,12 @@ column. ≤768px: KPI grids → 2-col. Tab nav scrolls horizontally (scrollbar h
 7. Source numbers from the wallet bundle (`wallet_intel.json`, `wallet_report.csv`), not prose — label any claim that comes from investigation notes rather than the data.
 8. Wrap long analysis in `pl-prose` + a caveat card; state FIFO/in-window and heuristic limits explicitly.
 9. For deep-dive wallets, add `pl-section` blocks **inside** tab bodies — don't replace the shell.
+10. **Validate the chart script before shipping** — every `<canvas>` lives in one
+    `<script>`, so a single syntax error blanks *all* charts. Extract the block and
+    run `node --check` until it passes. (Common trap: a doughnut whose `options`
+    object isn't closed on its own line drops a `}`, and the trailing `)` throws
+    `Unexpected token ')'`, killing the whole script.)
+11. **Inline for delivery** — run `python3 tmp/_shared/paralens-dashboard/inline.py
+    <dashboard.html>` so the shipped file is a single self-contained ~270KB HTML
+    with zero external/sibling references. Confirm with
+    `grep -oE '(href|src)="(\.\./|https?:)[^"]*"' <file>` returning nothing.
