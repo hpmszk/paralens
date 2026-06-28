@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet Intelligence — Positional Trading Desk · 0xbdb3…f47b6</title>
+<link rel="stylesheet" href="../_shared/paralens-dashboard/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="pl-app">
+
+<h1 class="sr-only">Wallet Intelligence Dashboard for 0xbdb3ba9ffe392549e1f8658dd2630c141fdf47b6, an on-chain positional trading desk running a shared-inventory swap contract on Ethereum Mainnet. 1,000 transactions across a 1,260-block window. Per-transaction net is approximately zero; profit is realized across holding periods, not inside individual transactions.</h1>
+
+<header class="pl-topbar">
+  <div class="pl-logo">paralens</div>
+  <div class="pl-topbar-meta">Positional trading desk · 1,000 txs</div>
+</header>
+
+<section class="pl-header">
+  <div class="pl-header-row">
+    <div>
+      <div class="pl-eyebrow">On-chain intelligence · Ethereum Mainnet</div>
+      <div class="pl-wallet-addr">0xbdb3ba9ffe392549e1f8658dd2630c141fdf47b6</div>
+      <div class="pl-window">2026-06-27 · blocks 25,408,363 – 25,409,623 (1,260-block window, ≈4.2 h) · 1 of 1.25M lifetime txs sampled</div>
+    </div>
+    <div class="pl-badges">
+      <span class="pl-badge pl-badge-purple">MEV Bot Contract</span>
+      <span class="pl-badge pl-badge-warning">Algo Rebalancer</span>
+      <span class="pl-badge pl-badge-neutral">70% confidence</span>
+    </div>
+  </div>
+</section>
+
+<nav class="pl-tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="pl-tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button class="pl-tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+  <button class="pl-tab" role="tab" data-tab="protocols" aria-selected="false">Protocols</button>
+  <button class="pl-tab" role="tab" data-tab="flows" aria-selected="false">Flows</button>
+  <button class="pl-tab" role="tab" data-tab="episodes" aria-selected="false">Episodes</button>
+  <button class="pl-tab" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+</nav>
+
+<main class="pl-main">
+
+<!-- ════════════════════ OVERVIEW ════════════════════ -->
+<section class="pl-tab-panel active" data-tab="overview" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-alert">
+    <div class="pl-alert-title">Per-tx P&amp;L ≈ $0 is expected, not anomalous</div>
+    <div class="pl-alert-body">Every transaction nets ≈$0 because each swap exchanges value for equal value at that moment's prices. The engine flags <code>realized_pnl = unsupported_requires_multi_transaction_state</code> — the edge lives in the price difference between opening and closing a position across blocks, not inside any single tx.</div>
+  </div>
+
+  <div class="pl-grid-6" style="margin-top:12px">
+    <div class="pl-kpi"><div class="pl-kpi-label">Txs analyzed</div><div class="pl-kpi-value">1,000</div><div class="pl-kpi-sub">of 1.25M lifetime</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Window</div><div class="pl-kpi-value">≈4.2 h</div><div class="pl-kpi-sub">1,260 blocks</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Per-tx net USD</div><div class="pl-kpi-value">−$0.02</div><div class="pl-kpi-sub">summed over 1,000</div></div>
+    <div class="pl-kpi highlight-lime"><div class="pl-kpi-label">Realized PnL</div><div class="pl-kpi-value lime">$906K</div><div class="pl-kpi-sub">FIFO, in-window only</div></div>
+    <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Actor ≠ signer</div><div class="pl-kpi-value purple">99.5%</div><div class="pl-kpi-sub">controller/executor</div></div>
+    <div class="pl-kpi highlight-warning"><div class="pl-kpi-label">Gas spent</div><div class="pl-kpi-value warning">$2,268</div><div class="pl-kpi-sub">borne by signer EOAs</div></div>
+  </div>
+
+  <div class="pl-verdict">On-chain <strong>proprietary trading desk</strong> operating a shared-inventory swap contract — not an atomic arbitrage bot. It has all the MEV infrastructure (custom contract, 24-EOA signer fleet, private builder channels, 8-venue routing) but <strong>0% flash-loan / 0% cyclic-arb</strong> structure: it deliberately holds positions across blocks (34.4% inventory carry) and captures price moves larger than the instantaneous cross-venue spread. Profit is a portfolio return realized over holding periods, not a per-tx skim.</div>
+
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Activity bursts across the window — 25 back-to-back clusters (tx count per ~50-block cluster)</div>
+    <div class="pl-legend">
+      <span><span class="pl-legend-dot" style="background:#8A5CF5"></span>AggregatedSwap-dominant</span>
+      <span><span class="pl-legend-dot" style="background:#F5A623"></span>Swap-dominant</span>
+    </div>
+    <div class="pl-chart-wrap"><canvas id="burstChart" role="img" aria-label="Bar chart of 25 activity bursts spanning the window, each 16 to 63 transactions, alternating between aggregated-swap-dominant and swap-dominant clusters with no idle gaps."></canvas></div>
+    <p class="pl-note">Continuous saturation — no idle stretch in the entire 1,260-block window. Peak cluster 63 txs / 50 blocks; median gap between txs 2 blocks; 52.9% of blocks carry exactly one tx. Sustained machine cadence, not episodic trading.</p>
+  </div>
+</div></section>
+
+<!-- ════════════════════ ACTIVITY ════════════════════ -->
+<section class="pl-tab-panel" data-tab="activity" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-card">
+    <div class="pl-section-label">Burst intensity — txs per cluster (labelled by start block suffix)</div>
+    <div class="pl-chart-wrap fixed-h"><canvas id="burstChart2" role="img" aria-label="Bar chart of transaction count per burst cluster across the window."></canvas></div>
+    <p class="pl-note">25 clusters, each ≥3 txs within 50 blocks. 13 are AggregatedSwap-dominant, 12 are Swap-dominant — the two intent modes interleave continuously.</p>
+  </div>
+  <div class="pl-grid-4">
+    <div class="pl-kpi"><div class="pl-kpi-label">Burst clusters</div><div class="pl-kpi-value">25</div><div class="pl-kpi-sub">≥3 txs / 50 blocks</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Median gap</div><div class="pl-kpi-value">2 blk</div><div class="pl-kpi-sub">between txs</div></div>
+    <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Peak cluster</div><div class="pl-kpi-value purple">63</div><div class="pl-kpi-sub">txs / 50 blocks</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">1 tx / block</div><div class="pl-kpi-value">52.9%</div><div class="pl-kpi-sub">of active blocks</div></div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Cluster dominant-intent split</div>
+    <div class="pl-bar-row"><div class="pl-bar-label">AggregatedSwap-dominant</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:52%;background:#8A5CF5"></div></div><div class="pl-bar-val">13</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">Swap-dominant</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:48%;background:#F5A623"></div></div><div class="pl-bar-val">12</div></div>
+    <p class="pl-note">Single trading day (2026-06-27, Saturday). All 1,000 txs land in one continuous session; zero reverts.</p>
+  </div>
+</div></section>
+
+<!-- ════════════════════ PROTOCOLS ════════════════════ -->
+<section class="pl-tab-panel" data-tab="protocols" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Protocol / venue affinity (% of txs)</div>
+      <div class="pl-chart-wrap fixed-h"><canvas id="protoChart" role="img" aria-label="Horizontal bar chart of protocol usage. WETH 94.8 percent, Uniswap v3 57.6, Uniswap v4 44.5, Uniswap v2 26.3, Balancer v1 7.8, Curve 5.6, Curve crypto 5.5, Lido 0.4."></canvas></div>
+      <p class="pl-note">8 venues. WETH is the universal routing leg (94.8%); top co-occurrence uni_v3+weth (568 txs), uni_v4+weth (424), uni_v2+uni_v3 (226).</p>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Intent mix (per-tx, proven)</div>
+      <div class="pl-legend">
+        <span><span class="pl-legend-dot" style="background:#8A5CF5"></span>AggregatedSwap 501</span>
+        <span><span class="pl-legend-dot" style="background:#F5A623"></span>Swap 478</span>
+        <span><span class="pl-legend-dot" style="background:#6B7280"></span>SimpleTransfer 15</span>
+        <span><span class="pl-legend-dot" style="background:#D1F366"></span>Arbitrage 4</span>
+        <span><span class="pl-legend-dot" style="background:#F0746A"></span>TreasurySweep 2</span>
+      </div>
+      <div class="pl-chart-wrap fixed-h"><canvas id="intentChart" role="img" aria-label="Doughnut chart of intent mix: AggregatedSwap 501, Swap 478, SimpleTransfer 15, Arbitrage 4, TreasurySweep 2."></canvas></div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Execution profile (per-tx medians)</div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Median gas used</span><span class="pl-stat-val">155,921</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Median unique contracts touched</span><span class="pl-stat-val">7</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Median economic movements</span><span class="pl-stat-val">9</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Median call depth</span><span class="pl-stat-val">4.5</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Reverted txs</span><span class="pl-stat-val">0.0%</span></div>
+    <div class="pl-stat-row"><span class="pl-stat-lbl">Unpriced txs</span><span class="pl-stat-val">2.5%</span></div>
+    <p class="pl-note">Zero reverts across 1,000 txs — execution is simulated and gas-position-certain before landing. Primary actor &amp; tx-to is the contract itself.</p>
+  </div>
+</div></section>
+
+<!-- ════════════════════ FLOWS ════════════════════ -->
+<section class="pl-tab-panel" data-tab="flows" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-3">
+    <div class="pl-kpi highlight-lime"><div class="pl-kpi-label">Realized PnL (window)</div><div class="pl-kpi-value lime">$906,214</div><div class="pl-kpi-sub">1,406 disposals · FIFO</div></div>
+    <div class="pl-kpi"><div class="pl-kpi-label">Unrealized (open lots)</div><div class="pl-kpi-value">$2,707</div><div class="pl-kpi-sub">marked to last price</div></div>
+    <div class="pl-kpi highlight-purple"><div class="pl-kpi-label">Inventory carry</div><div class="pl-kpi-value purple">34.4%</div><div class="pl-kpi-sub">tokens held tx→tx</div></div>
+  </div>
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Top tokens acquired (token-in, count of txs)</div>
+      <div class="pl-chart-wrap fixed-h"><canvas id="tokInChart" role="img" aria-label="Horizontal bar chart of acquired tokens: WETH 609, ETH 534, USDC 175, USDT 125, token 0x7Fc665 105."></canvas></div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Settlement assets (token-out, count of txs)</div>
+      <div class="pl-chart-wrap fixed-h"><canvas id="tokOutChart" role="img" aria-label="Horizontal bar chart of settlement tokens: ETH 454, WETH 339, USDC 317, USDT 275, token 0x7Fc665 121."></canvas></div>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Inventory carried across consecutive transactions</div>
+    <div class="pl-bar-row"><div class="pl-bar-label">ETH</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:100%"></div></div><div class="pl-bar-val">193</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">WETH</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:67%"></div></div><div class="pl-bar-val">130</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">USDC</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:16%"></div></div><div class="pl-bar-val">30</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">USDT</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:9%"></div></div><div class="pl-bar-val">17</div></div>
+    <p class="pl-note">34.4% of 999 consecutive pairs carry inventory forward — positions persist across blocks, the defining trait of positional (vs. atomic) trading. 119 distinct tokens touched; ETH/WETH/USDC/USDT dominate both sides as liquid settlement rails.</p>
+  </div>
+</div></section>
+
+<!-- ════════════════════ EPISODES ════════════════════ -->
+<section class="pl-tab-panel" data-tab="episodes" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Intent sequences (3-tx windows)</div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-count">×151</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-count">×127</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-count">×124</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-count">×123</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-count">×108</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-count">×102</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-count">×101</span></div>
+      <div class="pl-seq-row"><span class="pl-seq-tag">AggregatedSwap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-tag">Swap</span><span class="pl-seq-count">×99</span></div>
+      <p class="pl-note">Near-uniform across all 8 orderings — swaps interleave continuously, consistent with a steadily-rebalancing book rather than a fixed scripted pipeline.</p>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Operating structure — two strategies, one inventory</div>
+      <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%">
+        <title>Shared-inventory trading architecture: a 24-EOA signer fleet signs into one actor contract that runs two strategy selectors over a shared capital pool, routing to eight venues.</title>
+        <defs><marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#8A8A8A"/></marker></defs>
+
+        <!-- signer fleet -->
+        <rect x="24" y="40" width="170" height="48" rx="8" fill="#8A5CF5" opacity="0.15" stroke="#8A5CF5" stroke-width="1"/>
+        <text x="109" y="60" text-anchor="middle" font-size="11" font-weight="500" fill="#8A5CF5" font-family="var(--pl-sans)">Strategic signer 0x5b43…efd1</text>
+        <text x="109" y="76" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="var(--pl-sans)">416 txs · selector 0x000000c3</text>
+
+        <rect x="24" y="126" width="170" height="48" rx="8" fill="#F5A623" opacity="0.14" stroke="#F5A623" stroke-width="1"/>
+        <text x="109" y="146" text-anchor="middle" font-size="11" font-weight="500" fill="#F5A623" font-family="var(--pl-sans)">Tactical co-operators</text>
+        <text x="109" y="162" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="var(--pl-sans)">0x8e76… +22 · selector 0x70000000</text>
+
+        <rect x="24" y="212" width="170" height="44" rx="8" fill="#6B7280" opacity="0.12" stroke="#6B7280" stroke-width="0.6"/>
+        <text x="109" y="231" text-anchor="middle" font-size="10" fill="#B4B2A9" font-family="var(--pl-sans)">24 signer EOAs total</text>
+        <text x="109" y="246" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="var(--pl-sans)">gas charged here, not to actor</text>
+
+        <!-- actor contract -->
+        <rect x="262" y="98" width="166" height="92" rx="8" fill="#F0746A" opacity="0.10" stroke="#F0746A" stroke-width="1.5"/>
+        <text x="345" y="128" text-anchor="middle" font-size="12" font-weight="500" fill="#F0746A" font-family="var(--pl-sans)">Actor contract</text>
+        <text x="345" y="146" text-anchor="middle" font-size="10" fill="#B4B2A9" font-family="var(--pl-mono)">0xbdb3…f47b6</text>
+        <text x="345" y="166" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="var(--pl-sans)">shared capital + token inventory</text>
+        <text x="345" y="180" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="var(--pl-sans)">99.5% actor ≠ signer</text>
+
+        <line x1="194" y1="64" x2="262" y2="120" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah)"/>
+        <line x1="194" y1="150" x2="262" y2="150" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah)"/>
+        <line x1="194" y1="234" x2="262" y2="178" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah)"/>
+
+        <!-- venues -->
+        <rect x="496" y="44" width="160" height="40" rx="6" fill="#1D9E75" opacity="0.12" stroke="#1D9E75" stroke-width="0.5"/>
+        <text x="576" y="62" text-anchor="middle" font-size="10" font-weight="500" fill="#1D9E75" font-family="var(--pl-sans)">Uniswap v3 / v4 / v2</text>
+        <text x="576" y="76" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="var(--pl-sans)">57.6 / 44.5 / 26.3%</text>
+
+        <rect x="496" y="98" width="160" height="40" rx="6" fill="#1D9E75" opacity="0.12" stroke="#1D9E75" stroke-width="0.5"/>
+        <text x="576" y="116" text-anchor="middle" font-size="10" font-weight="500" fill="#1D9E75" font-family="var(--pl-sans)">Balancer / Curve</text>
+        <text x="576" y="130" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="var(--pl-sans)">7.8 / 5.6%</text>
+
+        <rect x="496" y="152" width="160" height="40" rx="6" fill="#D1F366" opacity="0.12" stroke="#D1F366" stroke-width="0.5"/>
+        <text x="576" y="170" text-anchor="middle" font-size="10" font-weight="500" fill="#D1F366" font-family="var(--pl-sans)">WETH settlement leg</text>
+        <text x="576" y="184" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="var(--pl-sans)">94.8% of txs</text>
+
+        <line x1="428" y1="130" x2="496" y2="64" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah)"/>
+        <line x1="428" y1="144" x2="496" y2="118" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah)"/>
+        <line x1="428" y1="158" x2="496" y2="172" stroke="#8A8A8A" stroke-width="0.7" marker-end="url(#ah)"/>
+
+        <text x="345" y="278" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="var(--pl-mono)">enumerate fleet → WHERE tx_to = '0xbdb3…f47b6'</text>
+      </svg>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-section-label">Signer fleet (gas-paying operators, top 6 of 24)</div>
+    <div class="pl-bar-row"><div class="pl-bar-label">0x5b43…efd1 · strategic</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:100%"></div></div><div class="pl-bar-val">416</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">0x497a…8963</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:46%"></div></div><div class="pl-bar-val">190</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">0x6a5a…81f7</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:21%"></div></div><div class="pl-bar-val">87</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">0x5e2a…d3a0</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:17%"></div></div><div class="pl-bar-val">70</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">0x5d17…b6e3</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:13%"></div></div><div class="pl-bar-val">56</div></div>
+    <div class="pl-bar-row"><div class="pl-bar-label">0x8e76…9c36 · co-operator</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:6%;background:#F5A623"></div></div><div class="pl-bar-val">24</div></div>
+    <p class="pl-note">+ 18 more signers in the long tail. Gas ($2,268 total) is charged to these EOAs, never deducted from the contract's trading P&amp;L (<code>actor_gas_attribution = not_charged_to_actor</code>).</p>
+  </div>
+</div></section>
+
+<!-- ════════════════════ ANALYSIS ════════════════════ -->
+<section class="pl-tab-panel" data-tab="analysis" role="tabpanel"><div class="pl-tab-body">
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Archetype hypotheses (engine confidence)</div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Aggregator-routed swapper</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:70%"></div></div><div class="pl-bar-val">70%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">MEV searcher / automation</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:65%"></div></div><div class="pl-bar-val">65%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Retail / discretionary</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:20%;background:#6B7280"></div></div><div class="pl-bar-val">20%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Exploit / funds movement</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:2%;background:#6B7280"></div></div><div class="pl-bar-val">0%</div></div>
+      <p class="pl-note">No public flag, no large one-way ETH movement — structure is trader, not drainer.</p>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Structural / MEV signals (% of txs)</div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Closed value flow</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:54%"></div></div><div class="pl-bar-val">53.6%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Aggregated swap</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:50%"></div></div><div class="pl-bar-val">50.1%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Arbitrage intent</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:4%;background:#F5A623"></div></div><div class="pl-bar-val">0.4%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Cross-pool convergence</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:2%;background:#F5A623"></div></div><div class="pl-bar-val">0.1%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Flash loan</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:1%;background:#6B7280"></div></div><div class="pl-bar-val">0.0%</div></div>
+      <div class="pl-bar-row"><div class="pl-bar-label">Cyclic arbitrage</div><div class="pl-bar-track"><div class="pl-bar-fill" style="width:1%;background:#6B7280"></div></div><div class="pl-bar-val">0.0%</div></div>
+      <p class="pl-note">All MEV <em>infrastructure</em>, zero atomic-arb <em>structure</em> — confirms positional trading.</p>
+    </div>
+  </div>
+
+  <div class="pl-grid-2">
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Decision logic — buy signals (accumulate)</div>
+      <div class="pl-prose">
+        <p>Token underpriced vs. the desk's model · increase allocation to an asset expected to appreciate · rebalance back to target weight after a sale. <strong>Observed:</strong> WLD accumulated across ≥4 txs in-session.</p>
+      </div>
+      <div class="pl-section-label" style="margin-top:12px">Sell signals (liquidate)</div>
+      <div class="pl-prose">
+        <p>Position appreciated → take profit, or moved against → cut loss · allocation exceeded target weight · free capital for a stronger opportunity. <strong>Observed:</strong> XCN liquidated across 2 txs in-session.</p>
+      </div>
+    </div>
+    <div class="pl-card flex-1">
+      <div class="pl-section-label">Economics — where money enters &amp; exits</div>
+      <div class="pl-prose">
+        <p><strong>Revenue:</strong> portfolio return (thin per-turn edge × huge turnover across hundreds of positions) plus spread capture on external order flow, hedged at market in the ≈$0 rebalancing leg.</p>
+        <p><strong>Costs:</strong> gas $2,268 (charged to signer EOAs) · builder tips for block-position certainty (e.g. Titan Builder in tx <code>0x9589…</code>) · LP/swap fees 0.01–0.3% per hop — the source of each tx's ≈$0 residual.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pl-card flex-1">
+    <div class="pl-section-label">Strategy inference</div>
+    <div class="pl-prose">
+      <p><strong>An on-chain proprietary trading operation where profit is measured across holding periods, not within transactions.</strong> The engine computes <code>actor_usd_before_gas ≈ $0</code> per tx because it compares tokens paid vs. received at that moment's prices. Real P&amp;L is the difference between what the desk paid for a token earlier and what it receives selling it later — the multi-transaction state a single-tx classifier cannot produce.</p>
+      <p>Two strategy layers share one capital pool: a <strong>strategic layer</strong> (<code>0x000000c3</code> selector, large rebalancing batches) and a <strong>tactical layer</strong> (<code>0x70000000</code> selector, smaller co-operator-triggered trades). Inventory accumulated by one is unwound by the other. The model itself is off-chain — plausibly DEX-vs-oracle divergence, momentum, mean-reversion, or basket-weight rebalancing — but its footprint is visible as consistent directional accumulation/liquidation per token within a session.</p>
+    </div>
+  </div>
+
+  <div class="pl-card">
+    <div class="pl-section-label">Caveats</div>
+    <div class="pl-finding"><span>Per-tx <code>net_usd</code> / <code>received_usd</code> are transaction-local quotes, <strong>not</strong> wallet-level profit.</span></div>
+    <div class="pl-finding"><span>Realized PnL uses FIFO over the analyzed window only; lots acquired before the window carry no cost basis, so their disposal reads as full proceeds — <strong>inflating</strong> the $906K figure. The honest takeaway is directional, not exact.</span></div>
+    <div class="pl-finding"><span>Cross-tx strategy inference is heuristic — episodes, continuity, and the buy/sell narrative are proximity-based, not causal proof. The ~25.66 ETH balance and specific token names (WLD, XCN, ETHFI, ZAMA) and the Titan-builder tip come from prior investigation notes, not these five data files.</span></div>
+  </div>
+</div></section>
+
+</main>
+
+<script src="../_shared/paralens-dashboard/dashboard.js"></script>
+<script>
+const C = window.plDashboard.colors;
+const S = window.plDashboard.chartScales;
+const purple = C.purple, amber = C.warning, lime = C.lime, gray = C.neutral, danger = C.danger, teal = '#1D9E75';
+
+// burst clusters (real data: 25 clusters, colored by dominant intent)
+const burstCounts = [21,40,44,32,38,30,47,49,24,50,39,32,55,54,48,46,24,32,36,33,51,47,63,49,16];
+const burstDom    = ['A','A','S','A','A','A','S','S','A','S','A','S','S','A','A','S','S','A','S','S','A','A','S','A','S'];
+const burstLabels = ['8363','8414','8465','8516','8567','8619','8671','8725','8777','8829','8880','8931','8985','9038','9089','9141','9192','9244','9299','9351','9403','9454','9505','9556','9612'];
+const burstColors = burstDom.map(d => d === 'A' ? purple : amber);
+const burstCfg = {
+  type: 'bar',
+  data: { labels: burstLabels, datasets: [{ data: burstCounts, backgroundColor: burstColors, borderRadius: 3 }] },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: i => ` ${i.raw} txs` } } },
+    scales: { x: { ...S().x, ticks: { ...S().x.ticks, font: { size: 8 } } }, y: S().y } }
+};
+new Chart(document.getElementById('burstChart'), burstCfg);
+new Chart(document.getElementById('burstChart2'), burstCfg);
+
+new Chart(document.getElementById('protoChart'), {
+  type: 'bar',
+  data: { labels: ['weth','uniswap_v3','uniswap_v4','uniswap_v2','balancer_v1','curve','curve_crypto','lido'],
+    datasets: [{ data: [94.8,57.6,44.5,26.3,7.8,5.6,5.5,0.4], backgroundColor: [gray,teal,teal,teal,purple,purple,purple,amber], borderRadius: 4 }] },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: i => ` ${i.raw}%` } } },
+    scales: { x: { ...S().x, max: 100, ticks: { ...S().x.ticks, callback: v => v + '%' } }, y: S().y } }
+});
+
+new Chart(document.getElementById('intentChart'), {
+  type: 'doughnut',
+  data: { labels: ['AggregatedSwap','Swap','SimpleTransfer','Arbitrage','TreasurySweep'],
+    datasets: [{ data: [501,478,15,4,2], backgroundColor: [purple,amber,gray,lime,danger], borderWidth: 0, hoverOffset: 4 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: i => ` ${i.label}: ${i.raw}` } } }
+});
+
+new Chart(document.getElementById('tokInChart'), {
+  type: 'bar',
+  data: { labels: ['WETH','ETH','USDC','USDT','0x7Fc665…'],
+    datasets: [{ data: [609,534,175,125,105], backgroundColor: purple, borderRadius: 4 }] },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } }, scales: { x: S().x, y: S().y } }
+});
+
+new Chart(document.getElementById('tokOutChart'), {
+  type: 'bar',
+  data: { labels: ['ETH','WETH','USDC','USDT','0x7Fc665…'],
+    datasets: [{ data: [454,339,317,275,121], backgroundColor: lime, borderRadius: 4 }] },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } }, scales: { x: S().x, y: S().y } }
+});
+</script>
+</body>
+</html>
