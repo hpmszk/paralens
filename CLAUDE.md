@@ -114,7 +114,10 @@ shell in `tmp/_shared/paralens-dashboard/` (`theme.css` + `dashboard.js` +
 (tokens, components, per-archetype patterns, the new-dashboard checklist).
 Source every number from the wallet bundle (`wallet_intel.json`,
 `wallet_report.csv`); label any claim taken from investigation notes rather than
-the data, and state FIFO/in-window + heuristic caveats explicitly.
+the data, and state FIFO/in-window + heuristic caveats explicitly. Before
+shipping, `node --check` the chart `<script>` (one syntax error blanks every
+chart) and inline all assets with `tmp/_shared/paralens-dashboard/inline.py` so
+the delivered dashboard is a single self-contained file (no sibling/CDN refs).
 
 ## Conventions
 
