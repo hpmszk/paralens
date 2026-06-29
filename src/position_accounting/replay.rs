@@ -6,7 +6,7 @@ use crate::l6_economic::outcome::TransactionEconomicOutcome;
 use crate::position_accounting::policy::AccountingPolicy;
 use crate::position_accounting::storage::PositionStore;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ReplayCursor {
     pub chain_id: u64,
     pub block_number: u64,
@@ -26,7 +26,7 @@ pub enum ReplayError {
 /// A finalized L6 outcome paired with the on-chain coordinates required to
 /// replay it deterministically. The outcome itself is transaction-local and
 /// carries no block/tx context, so the replay layer supplies it here.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ReplayRecord {
     pub chain_id: u64,
     pub block_number: u64,
