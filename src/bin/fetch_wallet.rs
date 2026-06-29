@@ -37,11 +37,14 @@ use paralens::datastore::{
     StoredHyperSyncChunk, DEFAULT_DATA_DIR, SCHEMA_VERSION,
 };
 use paralens::economic_valuation::fetch_block_timestamps;
-use paralens::l5_composition::IntentKind;
 use paralens::l2_ledger::tvfg::LaneId;
+use paralens::l5_composition::IntentKind;
 use paralens::l6_economic::policy::PinnedPrice;
+use paralens::persistence::Persistence;
 use paralens::position_accounting::ReplayRecord;
-use paralens::presentation::intel_row::{wallet_classify_row_v4, WalletClassifyRowV4, WalletRowContext};
+use paralens::presentation::intel_row::{
+    wallet_classify_row_v4, WalletClassifyRowV4, WalletRowContext,
+};
 use paralens::presentation::registry_candidates::{
     write_registry_candidates, RegistryCandidateAccumulator,
 };
@@ -57,7 +60,7 @@ use paralens::wallet_query::{
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
-const DEFAULT_LIMIT: usize =1000;
+const DEFAULT_LIMIT: usize = 1000;
 
 /// QuickNode free-tier allows 15 req/s. We keep it only for `prestateTracer`
 /// balance diffs (HyperSync serves everything else), so cap prestate calls to
@@ -323,13 +326,14 @@ fn looks_like_raw_address(s: &str) -> bool {
     s.len() == 40 && s.chars().all(|c| c.is_ascii_hexdigit())
 }
 
-fn load_wallet_index_from_store(
+async fn load_wallet_index_from_store(
     store: &DataStore,
     query_id: &str,
     limit: usize,
 ) -> anyhow::Result<Option<Vec<WalletTxRef>>> {
     if let Some(txs) = store
         .load_hypersync_wallet_result(query_id)
+        .await
         .context("load hypersync wallet result")?
     {
         progress(format!(
@@ -341,6 +345,7 @@ fn load_wallet_index_from_store(
 
     let manifest = store
         .load_hypersync_wallet_manifest(query_id)
+        .await
         .context("load hypersync manifest")?;
     let Some(manifest) = manifest else {
         return Ok(None);
@@ -351,6 +356,7 @@ fn load_wallet_index_from_store(
 
     let indices = store
         .list_hypersync_chunk_indices(query_id)
+        .await
         .context("list hypersync chunks")?;
     if indices.is_empty() {
         return Ok(None);
@@ -364,6 +370,7 @@ fn load_wallet_index_from_store(
     for idx in indices {
         let Some(chunk) = store
             .load_hypersync_chunk(query_id, idx)
+            .await
             .context("load hypersync chunk")?
         else {
             continue;
@@ -376,6 +383,7 @@ fn load_wallet_index_from_store(
     }
     store
         .store_hypersync_wallet_result(query_id, &transactions)
+        .await
         .context("write hypersync wallet result")?;
     Ok(Some(transactions))
 }
@@ -389,7 +397,7 @@ async fn fetch_wallet_transactions(
 ) -> anyhow::Result<Vec<WalletTxRef>> {
     let reverse = true;
     let query_id = store.hypersync_wallet_query_id(address, from_block, to_block_excl, reverse);
-    if let Some(txs) = load_wallet_index_from_store(store.as_ref(), &query_id, limit)? {
+    if let Some(txs) = load_wallet_index_from_store(store.as_ref(), &query_id, limit).await? {
         return Ok(txs);
     }
 
@@ -435,6 +443,7 @@ async fn fetch_wallet_transactions(
         let stored = StoredHyperSyncChunk::from(&chunk);
         store
             .store_hypersync_chunk(&query_id, chunk_idx, &stored)
+            .await
             .context("store hypersync chunk")?;
 
         let chunk_txs = wallet_transactions_from_response(&chunk);
@@ -474,6 +483,7 @@ async fn fetch_wallet_transactions(
 
     store
         .store_hypersync_wallet_result(&query_id, &transactions)
+        .await
         .context("store hypersync wallet result")?;
     let manifest = HyperSyncWalletManifest {
         schema_version: SCHEMA_VERSION,
@@ -489,6 +499,7 @@ async fn fetch_wallet_transactions(
     };
     store
         .store_hypersync_wallet_manifest(&query_id, &manifest)
+        .await
         .context("store hypersync manifest")?;
 
     Ok(transactions)
@@ -632,11 +643,8 @@ async fn classify_rows_headless<P: ChainProvider>(
         let n = index + 1;
         let hash_label = &tx.hash;
 
-        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> = if verbose {
-            Some(&verbose_stage)
-        } else {
-            None
-        };
+        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> =
+            if verbose { Some(&verbose_stage) } else { None };
 
         if verbose {
             progress_step(format!(
@@ -651,13 +659,7 @@ async fn classify_rows_headless<P: ChainProvider>(
             tx_index: index as u32,
         };
         let outcome = classify_transaction(
-            provider,
-            registry,
-            rpc_url,
-            tx_hash,
-            chain_id,
-            ctx,
-            on_stage,
+            provider, registry, rpc_url, tx_hash, chain_id, ctx, on_stage,
         )
         .await;
         let elapsed_ms = started.elapsed().as_millis();
@@ -787,10 +789,12 @@ async fn main() -> anyhow::Result<()> {
 
     let chain_id = ChainId::Ethereum;
     let hypersync_url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
-    let chainnodes_url = trace_rpc_url_from_env()
-        .ok_or_else(|| anyhow::anyhow!("trace RPC URL required (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY)"))?;
-    let valuation_rpc_url =
-        std::env::var("ETH_RPC_URL").unwrap_or_else(|_| chainnodes_url.clone());
+    let chainnodes_url = trace_rpc_url_from_env().ok_or_else(|| {
+        anyhow::anyhow!(
+            "trace RPC URL required (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY)"
+        )
+    })?;
+    let valuation_rpc_url = std::env::var("ETH_RPC_URL").unwrap_or_else(|_| chainnodes_url.clone());
 
     let store = DataStore::from_env(
         chain_id,
@@ -866,6 +870,10 @@ async fn main() -> anyhow::Result<()> {
         registry.snapshot().events.len(),
         registry.snapshot().selectors.len()
     ));
+    let persistence = Persistence::from_env().await?;
+    if persistence.is_some() {
+        progress("Postgres persistence enabled (DATABASE_URL)");
+    }
 
     if let Some(report_dir) = &cli.report_dir {
         progress_phase(format!(
@@ -890,14 +898,24 @@ async fn main() -> anyhow::Result<()> {
 
         // Multi-transaction PnL: replay the wallet's outcomes through the
         // accounting engine and mark open lots to the latest on-chain prices.
-        let pnl = match cli.address.parse::<Address>() {
-            Ok(wallet) => Some(compute_portfolio_pnl(
+        let wallet_address = cli.address.parse::<Address>().ok();
+        if let (Some(persistence), Some(wallet)) = (&persistence, wallet_address) {
+            for record in &records {
+                persistence
+                    .persist_replay_record(Some(wallet), record)
+                    .await?;
+            }
+            progress(format!("persisted {} tx outcomes", records.len()));
+        }
+
+        let pnl = match wallet_address {
+            Some(wallet) => Some(compute_portfolio_pnl(
                 wallet,
                 chain_id.as_u64(),
                 records,
                 latest_prices,
             )),
-            Err(_) => None,
+            None => None,
         };
         if let Some(pnl) = &pnl {
             progress(format!(
@@ -920,15 +938,15 @@ async fn main() -> anyhow::Result<()> {
             chain: "Ethereum Mainnet".to_string(),
             generated,
         };
-        let paths = write_report(report_dir, &meta, &rows, pnl.as_ref())
-            .context("write wallet report")?;
+        let paths =
+            write_report(report_dir, &meta, &rows, pnl.as_ref()).context("write wallet report")?;
 
         let mut registry_acc = RegistryCandidateAccumulator::new(&cli.address);
         for row in &rows {
             registry_acc.record_row(row);
         }
-        if let Some(candidates_path) =
-            write_registry_candidates(report_dir, &registry_acc).context("write registry candidates")?
+        if let Some(candidates_path) = write_registry_candidates(report_dir, &registry_acc)
+            .context("write registry candidates")?
         {
             eprintln!(
                 "fetch_wallet: registry candidates written\n  YAML: {}",

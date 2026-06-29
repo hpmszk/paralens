@@ -7,7 +7,7 @@ use crate::l2_ledger::tvfg::{LaneId, TVFG};
 use crate::l3_structure::{StructuralPrimitive, StructuralPrimitiveId, StructuralPrimitiveKind};
 use crate::l4_meaning::{Motif, MotifId, MotifKind};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct StructuralProfit {
     pub beneficiary: Address,
     pub asset: LaneId,

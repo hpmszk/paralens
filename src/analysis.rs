@@ -8,8 +8,6 @@ use alloy_primitives::{Address, B256};
 
 use crate::economic_valuation::{build_usd_price_snapshot, usd_quote_lane_id};
 use crate::l1_evidence::{BalanceDiff, Evidence, EvidenceTx};
-use crate::reconstruction::movements::v4 as v4_movements;
-use crate::reconstruction::movements::{NonEconomicMovement, NonEconomicReason};
 use crate::l2_ledger::tvfg::TVFG;
 use crate::l2_ledger::{asset_lane_id, build_tvfg, collapse_relay_nodes};
 use crate::l3_structure::{build_l3_structure_with_registry, L3Structure};
@@ -20,11 +18,13 @@ use crate::l6_economic::{
     PricePolicy, PriceSnapshot, TransactionEconomicOutcome,
 };
 use crate::reconstruction::attribution::{AttributedTransaction, CallType};
-use crate::registry::flagged::{flagged_label, FlaggedTag};
+use crate::reconstruction::movements::v4 as v4_movements;
+use crate::reconstruction::movements::{NonEconomicMovement, NonEconomicReason};
 use crate::reconstruction::{
     process_transaction_full, AssetId, ChainId, ChainProvider, ExecutionOutcome, GasAccounting,
     ReconstructionOutput,
 };
+use crate::registry::flagged::{flagged_label, FlaggedTag};
 use crate::registry::{RegistryResolver, RegistryResolverImpl};
 
 #[derive(Clone)]
@@ -180,12 +180,13 @@ pub async fn analyze_transaction<P: ChainProvider>(
                         dupes.len()
                     );
                     for m in dupes {
-                        reconstruction.movements.non_economic.push(
-                            NonEconomicMovement {
+                        reconstruction
+                            .movements
+                            .non_economic
+                            .push(NonEconomicMovement {
                                 movement: m,
                                 reason: NonEconomicReason::V4SettlementDuplicate,
-                            },
-                        );
+                            });
                     }
                 }
 
@@ -355,10 +356,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
     let dust_multipool_interaction =
         evidence.tx.to.is_some() && distinct_venues_touched >= 2 && received_only;
     let flagged_actor = flagged_label(&authority_address.to_string());
-    let flagged_counterparty = evidence
-        .tx
-        .to
-        .and_then(|to| flagged_label(&to.to_string()));
+    let flagged_counterparty = evidence.tx.to.and_then(|to| flagged_label(&to.to_string()));
     let behavioral = BehavioralSignals {
         flagged_actor,
         flagged_counterparty,
@@ -438,14 +436,13 @@ pub async fn analyze_transaction<P: ChainProvider>(
     let gas_attribution = economic_policy.gas_attribution;
     let require_balance_diff = economic_policy.require_balance_diff_for_fot_or_rebasing;
     let economic_actor = intents.iter().find_map(|intent| intent.actor);
-    let mut economic_builder =
-        EconomicOutcomeBuilder::new(economic_policy).with_costs(gas_costs(
-            chain_id,
-            &evidence,
-            &reconstruction.gas,
-            gas_attribution,
-            economic_actor,
-        ));
+    let mut economic_builder = EconomicOutcomeBuilder::new(economic_policy).with_costs(gas_costs(
+        chain_id,
+        &evidence,
+        &reconstruction.gas,
+        gas_attribution,
+        economic_actor,
+    ));
     if let Some(snapshot) = price_snapshot.clone() {
         economic_builder = economic_builder.with_price_snapshot(snapshot);
     }
@@ -495,7 +492,9 @@ fn debug_assert_invariants(
                 continue;
             }
             for (lane, delta) in &node.delta {
-                *lane_totals.entry(*lane).or_insert(alloy_primitives::I256::ZERO) += *delta;
+                *lane_totals
+                    .entry(*lane)
+                    .or_insert(alloy_primitives::I256::ZERO) += *delta;
             }
         }
         for (lane, total) in &lane_totals {
@@ -514,7 +513,10 @@ fn debug_assert_invariants(
         if let Some(actor) = intent.actor {
             if let Some(node_id) = tvfg.by_address.get(&actor) {
                 if let Some(node) = tvfg.nodes.get(node_id) {
-                    let has_nonzero = node.delta.values().any(|v| *v != alloy_primitives::I256::ZERO);
+                    let has_nonzero = node
+                        .delta
+                        .values()
+                        .any(|v| *v != alloy_primitives::I256::ZERO);
                     if !has_nonzero {
                         tracing::warn!(
                             actor = ?actor,
@@ -534,11 +536,7 @@ fn debug_assert_invariants(
             if motif.mechanism {
                 continue; // subordinated motifs are excluded from uniqueness check
             }
-            for edge_id in motif
-                .input_edges
-                .iter()
-                .chain(motif.output_edges.iter())
-            {
+            for edge_id in motif.input_edges.iter().chain(motif.output_edges.iter()) {
                 edge_to_motif.entry(*edge_id).or_default().push(motif.id);
             }
         }
@@ -599,10 +597,12 @@ fn append_balance_diff_refusals(
             });
         if is_fot_or_rebasing {
             flagged.insert(lane);
-            economic.refusals.push(EconomicRefusal::balance_diff_required(
-                lane,
-                "fee-on-transfer/rebasing: transfer amount may differ from amount received",
-            ));
+            economic
+                .refusals
+                .push(EconomicRefusal::balance_diff_required(
+                    lane,
+                    "fee-on-transfer/rebasing: transfer amount may differ from amount received",
+                ));
         }
     }
 }
@@ -629,7 +629,11 @@ fn gas_costs(
 /// Who the gas cost is attributed to, per policy. The payer determines whose
 /// net-after-gas it is subtracted from (see `subject_cost_quote_value`);
 /// `total_cost_quote_value` ignores payer, so gas is always reported.
-fn gas_payer(attribution: GasAttribution, signer: Address, actor: Option<Address>) -> Option<Address> {
+fn gas_payer(
+    attribution: GasAttribution,
+    signer: Address,
+    actor: Option<Address>,
+) -> Option<Address> {
     match attribution {
         // Charge the signer who actually paid the base fee.
         GasAttribution::TxSigner => Some(signer),
@@ -649,7 +653,10 @@ mod gas_attribution_tests {
     fn tx_signer_charges_the_signer() {
         let signer = Address::repeat_byte(0x11);
         let actor = Some(Address::repeat_byte(0x22));
-        assert_eq!(gas_payer(GasAttribution::TxSigner, signer, actor), Some(signer));
+        assert_eq!(
+            gas_payer(GasAttribution::TxSigner, signer, actor),
+            Some(signer)
+        );
     }
 
     #[test]

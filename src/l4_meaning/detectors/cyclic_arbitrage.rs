@@ -140,7 +140,10 @@ fn profit_beneficiary(
 fn is_passive_profit_role(role: ContractRole) -> bool {
     matches!(
         role,
-        ContractRole::Pool | ContractRole::FeeCollector | ContractRole::Wrapper | ContractRole::Vault
+        ContractRole::Pool
+            | ContractRole::FeeCollector
+            | ContractRole::Wrapper
+            | ContractRole::Vault
     )
 }
 

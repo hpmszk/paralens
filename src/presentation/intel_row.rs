@@ -8,9 +8,7 @@ use std::collections::BTreeSet;
 use alloy_primitives::U256;
 
 use crate::analysis::TransactionAnalysis;
-use crate::economic_valuation::{
-    asset_display_map, format_asset_quantity, AssetDisplay,
-};
+use crate::economic_valuation::{asset_display_map, format_asset_quantity, AssetDisplay};
 use crate::l4_meaning::motif::MotifKind;
 use crate::l4_meaning::semantic::SemanticScopeKind;
 use crate::l5_composition::intent::IntentKind;
@@ -368,18 +366,20 @@ pub fn wallet_classify_row_v4(
         matched_rule: provenance.matched_rule.clone().unwrap_or_default(),
         motif_details: motif_intel.details,
         behavioral_tags,
-        primary_motif_ids: join_pipe(&intent.primary_motifs.iter().map(|id| id.to_string()).collect::<Vec<_>>()),
+        primary_motif_ids: join_pipe(
+            &intent
+                .primary_motifs
+                .iter()
+                .map(|id| id.to_string())
+                .collect::<Vec<_>>(),
+        ),
         net_usd_before_gas: summary.net_usd_before_gas,
         structural_profit_usd: summary.structural_profit_usd,
         structural_profit_native: economic.structural_profit_native,
         realized_pnl_native: economic.realized_pnl_native,
         realized_pnl_usd: economic.realized_pnl_usd,
         realized_pnl_basis: economic.realized_pnl_basis,
-        price_snapshot_id: summary
-            .valuation
-            .snapshot_id
-            .clone()
-            .unwrap_or_default(),
+        price_snapshot_id: summary.valuation.snapshot_id.clone().unwrap_or_default(),
         review_reasons: join_pipe(&review),
         protocols: protocol_intel.protocols,
         routers: protocol_intel.routers,
@@ -408,11 +408,7 @@ pub fn wallet_classify_row_v4(
         flash_loan_provider: protocol_intel.flash_loan_provider,
         bridge_contract: protocol_intel.bridge_contract,
         gas_used: analysis.reconstruction.gas.gas_used.to_string(),
-        priority_fee_per_gas: analysis
-            .reconstruction
-            .gas
-            .priority_fee_per_gas
-            .to_string(),
+        priority_fee_per_gas: analysis.reconstruction.gas.priority_fee_per_gas.to_string(),
         has_flash_loan_motif: bool_str(motif_intel.has_flash_loan),
         has_cyclic_arbitrage: bool_str(motif_intel.has_cyclic_arbitrage),
         has_cross_pool_convergence: bool_str(motif_intel.has_cross_pool_convergence),
@@ -572,10 +568,11 @@ fn extract_protocol_intel(
                     semantic_scopes.push(format!("RouterCall:{router:#x}"));
                 }
                 SemanticScopeKind::MulticallItem {
-                    aggregator, item_index, ..
+                    aggregator,
+                    item_index,
+                    ..
                 } => {
-                    semantic_scopes
-                        .push(format!("MulticallItem:{aggregator:#x}:{item_index}"));
+                    semantic_scopes.push(format!("MulticallItem:{aggregator:#x}:{item_index}"));
                 }
                 SemanticScopeKind::FlashLoanEnvelopeCandidate { provider } => {
                     flash_loan_provider = format!("{provider:#x}");
@@ -620,7 +617,10 @@ fn extract_protocol_intel(
     let coverage = if touched.is_empty() {
         "100".to_string()
     } else {
-        format!("{:.1}", (labeled.len() as f64 / touched.len() as f64) * 100.0)
+        format!(
+            "{:.1}",
+            (labeled.len() as f64 / touched.len() as f64) * 100.0
+        )
     };
 
     ProtocolIntel {
@@ -698,7 +698,10 @@ fn extract_token_flows_structured(
     }
 }
 
-fn lane_display_addr(lane: crate::l2_ledger::tvfg::LaneId, display: Option<&AssetDisplay>) -> String {
+fn lane_display_addr(
+    lane: crate::l2_ledger::tvfg::LaneId,
+    display: Option<&AssetDisplay>,
+) -> String {
     if display.is_some_and(|d| d.label == "ETH") {
         "native:eth".to_string()
     } else {
@@ -873,7 +876,11 @@ fn extract_economic_depth(
                     .unwrap_or("?");
                 format!(
                     "{} {}",
-                    format_asset_quantity(p.amount, labels.get(&p.asset).and_then(|d| d.decimals), 6),
+                    format_asset_quantity(
+                        p.amount,
+                        labels.get(&p.asset).and_then(|d| d.decimals),
+                        6
+                    ),
                     sym
                 )
             })
@@ -1041,8 +1048,7 @@ fn derive_behavioral_tags(analysis: &TransactionAnalysis) -> String {
     }
 
     if !analysis.intent_composition.projected_intent.actor.is_none()
-        && analysis.intent_composition.projected_intent.actor
-            != Some(analysis.evidence.tx.from)
+        && analysis.intent_composition.projected_intent.actor != Some(analysis.evidence.tx.from)
     {
         tags.insert("actor_ne_signer");
     }
@@ -1090,7 +1096,10 @@ fn review_reasons_v4(row: &WalletClassifyRowV2) -> Vec<String> {
         reasons.push("reverted".to_string());
     }
     if row.intent_confidence == "Medium" || row.intent_confidence == "Low" {
-        reasons.push(format!("{} confidence", row.intent_confidence.to_lowercase()));
+        reasons.push(format!(
+            "{} confidence",
+            row.intent_confidence.to_lowercase()
+        ));
     }
     if row.actor != "—" && row.actor != row.signer {
         reasons.push("actor ≠ signer".to_string());

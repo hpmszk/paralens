@@ -27,8 +27,8 @@ use crate::{
     classify_transaction, display_motifs, print_classify_table, print_summary_table, progress,
     progress_phase, progress_step, verbose_stage,
 };
-use paralens::wallet_query::WalletTxRef;
 use paralens::reconstruction::ingestion::ChainProvider;
+use paralens::wallet_query::WalletTxRef;
 
 const CACHE_DIR: &str = ".cache";
 /// Cap redraws during classification (~30 fps).
@@ -469,7 +469,10 @@ impl App {
                 if copy_text_to_clipboard(&row.hash) {
                     format!("Copied hash: {}", short_hash(&row.hash))
                 } else {
-                    eprintln!("fetch_wallet: copy hash (clipboard unavailable): {}", row.hash);
+                    eprintln!(
+                        "fetch_wallet: copy hash (clipboard unavailable): {}",
+                        row.hash
+                    );
                     format!(
                         "Clipboard unavailable — full hash printed to terminal: {}",
                         short_hash(&row.hash)
@@ -767,13 +770,19 @@ fn tx_hash_display_lines(hash: &str, width: u16) -> Vec<Line<'_>> {
     let (first, rest) = hash_chars.split_at(first_line_chars);
     lines.push(Line::from(vec![
         Span::styled(LABEL, Style::new().fg(theme_muted())),
-        Span::styled(first.iter().collect::<String>(), Style::new().fg(theme_accent())),
+        Span::styled(
+            first.iter().collect::<String>(),
+            Style::new().fg(theme_accent()),
+        ),
     ]));
     let indent = " ".repeat(label_len);
     for chunk in rest.chunks(usable.saturating_sub(label_len).max(20)) {
         lines.push(Line::from(vec![
             Span::raw(indent.clone()),
-            Span::styled(chunk.iter().collect::<String>(), Style::new().fg(theme_accent())),
+            Span::styled(
+                chunk.iter().collect::<String>(),
+                Style::new().fg(theme_accent()),
+            ),
         ]));
     }
     lines
@@ -1112,19 +1121,28 @@ fn draw_selected_tx(frame: &mut Frame, app: &mut App, area: Rect) {
         if !row.unpriced_assets.is_empty() {
             lines.push(Line::from(vec![
                 Span::styled("Unpriced ", Style::new().fg(theme_muted())),
-                Span::styled(row.unpriced_assets.as_str(), Style::new().fg(theme_border_paused())),
+                Span::styled(
+                    row.unpriced_assets.as_str(),
+                    Style::new().fg(theme_border_paused()),
+                ),
             ]));
         }
         if !row.warnings.is_empty() {
             lines.push(Line::from(vec![
                 Span::styled("Warnings ", Style::new().fg(theme_muted())),
-                Span::styled(row.warnings.as_str(), Style::new().fg(theme_border_paused())),
+                Span::styled(
+                    row.warnings.as_str(),
+                    Style::new().fg(theme_border_paused()),
+                ),
             ]));
         }
         if !row.refusals.is_empty() {
             lines.push(Line::from(vec![
                 Span::styled("Refusals ", Style::new().fg(theme_muted())),
-                Span::styled(row.refusals.as_str(), Style::new().fg(theme_border_paused())),
+                Span::styled(
+                    row.refusals.as_str(),
+                    Style::new().fg(theme_border_paused()),
+                ),
             ]));
         }
     } else if let Some(hash) = &app.current_hash {
@@ -1313,11 +1331,8 @@ async fn classify_with_tui(
             .parse()
             .with_context(|| format!("invalid tx hash {}", tx.hash))?;
         let n = app.next_index + 1;
-        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> = if verbose {
-            Some(&verbose_stage)
-        } else {
-            None
-        };
+        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> =
+            if verbose { Some(&verbose_stage) } else { None };
         if verbose {
             progress_step(format!(
                 "[{n}/{}] {} block={}",
@@ -1332,13 +1347,7 @@ async fn classify_with_tui(
             tx_index: app.next_index as u32,
         };
         let outcome = classify_transaction(
-            provider,
-            registry,
-            rpc_url,
-            tx_hash,
-            chain_id,
-            ctx,
-            on_stage,
+            provider, registry, rpc_url, tx_hash, chain_id, ctx, on_stage,
         )
         .await;
         if verbose {
@@ -1357,10 +1366,7 @@ async fn classify_with_tui(
         }
 
         app.clear_current();
-        app.push_row(
-            ClassifyRow::from(outcome.row),
-            outcome.unclassified,
-        );
+        app.push_row(ClassifyRow::from(outcome.row), outcome.unclassified);
         ui_poll(terminal, &mut app, Duration::ZERO, true)?;
     }
 
@@ -1410,11 +1416,8 @@ async fn classify_plain(
             .parse()
             .with_context(|| format!("invalid tx hash {}", tx.hash))?;
         let n = index + 1;
-        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> = if verbose {
-            Some(&verbose_stage)
-        } else {
-            None
-        };
+        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> =
+            if verbose { Some(&verbose_stage) } else { None };
         if verbose {
             progress_step(format!(
                 "[{n}/{total}] {} block={}",
@@ -1428,13 +1431,7 @@ async fn classify_plain(
             tx_index: index as u32,
         };
         let outcome = classify_transaction(
-            provider,
-            registry,
-            rpc_url,
-            tx_hash,
-            chain_id,
-            ctx,
-            on_stage,
+            provider, registry, rpc_url, tx_hash, chain_id, ctx, on_stage,
         )
         .await;
         if outcome.unclassified {

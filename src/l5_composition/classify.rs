@@ -20,9 +20,7 @@ pub(crate) fn is_value_kind(kind: MotifKind) -> bool {
 pub(crate) fn is_ancillary_value_kind(kind: MotifKind) -> bool {
     matches!(
         kind,
-        MotifKind::LinearTransfer
-            | MotifKind::IdentityWrap
-            | MotifKind::IdentityUnwrap
+        MotifKind::LinearTransfer | MotifKind::IdentityWrap | MotifKind::IdentityUnwrap
     )
 }
 
@@ -118,9 +116,7 @@ pub(crate) fn is_single_swap_kind(kind: MotifKind) -> bool {
 pub(crate) fn is_cycle_envelope_kind(kind: MotifKind) -> bool {
     matches!(
         kind,
-        MotifKind::CyclicExchange
-            | MotifKind::CyclicArbitrage
-            | MotifKind::StructuralRoundTrip
+        MotifKind::CyclicExchange | MotifKind::CyclicArbitrage | MotifKind::StructuralRoundTrip
     )
 }
 

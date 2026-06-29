@@ -45,10 +45,7 @@ pub trait PositionStore {
     /// Rewind state to the last checkpoint at or before `block_number`, dropping
     /// everything applied after it. Returns the restored cursor. The default
     /// reports that rewind is unsupported.
-    fn rewind_to_block(
-        &mut self,
-        _block_number: u64,
-    ) -> Result<Option<ReplayCursor>, StoreError> {
+    fn rewind_to_block(&mut self, _block_number: u64) -> Result<Option<ReplayCursor>, StoreError> {
         Err(StoreError::Backend("rewind not supported".into()))
     }
 }

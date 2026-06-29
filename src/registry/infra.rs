@@ -103,7 +103,10 @@ pub fn is_block_builder(addr: &str) -> bool {
 
 fn normalize(addr: &str) -> String {
     let t = addr.trim();
-    let t = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")).unwrap_or(t);
+    let t = t
+        .strip_prefix("0x")
+        .or_else(|| t.strip_prefix("0X"))
+        .unwrap_or(t);
     format!("0x{}", t.to_ascii_lowercase())
 }
 

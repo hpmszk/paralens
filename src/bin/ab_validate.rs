@@ -39,16 +39,20 @@ async fn main() -> Result<()> {
         collect_corpus_tx_hashes()?
     } else {
         args.iter()
-            .map(|a| a.parse::<B256>().with_context(|| format!("bad tx hash {a}")))
+            .map(|a| {
+                a.parse::<B256>()
+                    .with_context(|| format!("bad tx hash {a}"))
+            })
             .collect::<Result<_>>()?
     };
     eprintln!("ab_validate: {} transaction(s)", tx_hashes.len());
 
     let chain_id = ChainId::Ethereum;
-    let chainnodes_url = trace_rpc_url_from_env()
-        .context("trace RPC URL required (TRACE_RPC_URL / QUICKNODE_RPC_URL / CHAINNODES_API_KEY)")?;
-    let hypersync_url =
-        std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| "https://eth-traces.hypersync.xyz".into());
+    let chainnodes_url = trace_rpc_url_from_env().context(
+        "trace RPC URL required (TRACE_RPC_URL / QUICKNODE_RPC_URL / CHAINNODES_API_KEY)",
+    )?;
+    let hypersync_url = std::env::var("HYPERSYNC_URL")
+        .unwrap_or_else(|_| "https://eth-traces.hypersync.xyz".into());
     let store = DataStore::from_env(chain_id, &chainnodes_url, &hypersync_url, false, false)
         .context("open datastore")?;
 
@@ -56,8 +60,7 @@ async fn main() -> Result<()> {
         .map_err(|e| anyhow::anyhow!("geth provider: {e}"))?;
     let hypersync = HyperSyncProvider::from_env(chain_id, Some(store.clone()))
         .map_err(|e| anyhow::anyhow!("hypersync provider: {e}"))?;
-    let registry_path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("src/registry/ethereum_v1.yaml");
+    let registry_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/registry/ethereum_v1.yaml");
     let snapshot =
         load_registry_from_yaml(&registry_path).map_err(|e| anyhow::anyhow!("registry: {e}"))?;
     let registry = RegistryResolverImpl::new(snapshot);
@@ -143,7 +146,11 @@ impl Facets {
 fn facets(a: &TransactionAnalysis) -> Facets {
     let mut intents: Vec<String> = a.intents.iter().map(|i| format!("{:?}", i.kind)).collect();
     intents.sort();
-    let mut motifs: Vec<String> = a.l4.motifs.iter().map(|m| format!("{:?}", m.kind)).collect();
+    let mut motifs: Vec<String> =
+        a.l4.motifs
+            .iter()
+            .map(|m| format!("{:?}", m.kind))
+            .collect();
     motifs.sort();
     Facets {
         intents,
@@ -202,7 +209,8 @@ fn frame_sig(a: &TransactionAnalysis) -> Vec<String> {
                     .join("."),
                 f.call_type,
                 f.from,
-                f.to.map(|t| format!("{t:#x}")).unwrap_or_else(|| "∅".into()),
+                f.to.map(|t| format!("{t:#x}"))
+                    .unwrap_or_else(|| "∅".into()),
                 f.value,
             )
         })

@@ -2,7 +2,7 @@
 
 **Wallet:** `0x629ec4737cc3197dad07ece6001b31cddc776f43`
 **Chain:** Ethereum Mainnet
-**Window:** 2021-12-03 → 2025-11-04 (398 txs, blocks 13730944–23727714, ~1432.7 days)
+**Window:** ? → ? (398 txs, blocks 13730944–23727714, ~0.0 days)
 
 ## Primary hypothesis (engine-derived)
 
@@ -19,7 +19,7 @@ Contradicting / ambiguous evidence:
 
 ## Cross-transaction KPIs
 
-- Classified: 99.7% | Flagged: 54.3%
+- Classified: 99.7% | Flagged: 76.1%
 - Actor ≠ signer: 1.5% | Exactly 1 tx/block: 100.0%
 - Median blocks between txs: 51.0
 - Unique protocols: 11 | Unique tokens: 107 | Unique actors: 6
@@ -81,8 +81,8 @@ Episodes group txs within ≤12 blocks. Use `wallet_episodes.csv` for the full t
 
 ## Portfolio PnL (FIFO, bounded window)
 
-- Realized: $273039.52328545
-- Unrealized: $-12747.57891821
+- Realized: $13999.337726
+- Unrealized: —
 - Note: FIFO cost basis over the analyzed transactions only — lots acquired before this window carry no basis, so realized PnL on them reads as full proceeds. Unrealized PnL marks open lots to the latest on-chain price.
 
 ## Data quality caveats
@@ -90,3 +90,4 @@ Episodes group txs within ≤12 blocks. Use `wallet_episodes.csv` for the full t
 - Per-tx `net_usd` / `received_usd` are transaction-local quotes, not wallet-level profit.
 - Portfolio PnL uses FIFO over the analyzed window only; pre-window acquisitions have no cost basis.
 - Cross-tx strategy inference is heuristic — episodes and continuity are proximity-based, not causal.
+- 398 rows missing resolved dates (block timestamps unavailable).

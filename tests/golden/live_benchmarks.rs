@@ -10,8 +10,8 @@
 use alloy_primitives::B256;
 use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::l5_composition::IntentKind;
-use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl, RegistrySnapshot};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
+use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl, RegistrySnapshot};
 use paralens::{ChainId, ChainnodesProvider};
 
 fn empty_registry() -> RegistryResolverImpl {
@@ -51,10 +51,9 @@ fn load_ethereum_registry() -> RegistryResolverImpl {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "requires trace RPC (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY); uses cached data when available"]
 async fn live_tx_a_mev_rebalance_classifies_as_aggregated_swap() {
-    let tx_hash: B256 =
-        "0x48f1494c42c04e0f6243970b1dfab3a2b17b9d27ba65682e68e384c11752cf18"
-            .parse()
-            .unwrap();
+    let tx_hash: B256 = "0x48f1494c42c04e0f6243970b1dfab3a2b17b9d27ba65682e68e384c11752cf18"
+        .parse()
+        .unwrap();
 
     let _url = trace_rpc_url_from_env().expect("trace RPC URL required (see .env.example)");
     let provider = ChainnodesProvider::from_env(ChainId::Ethereum).expect("provider");
@@ -116,12 +115,7 @@ async fn live_tx_a_mev_rebalance_classifies_as_aggregated_swap() {
         .l4
         .motifs
         .iter()
-        .filter(|m| {
-            matches!(
-                m.kind,
-                MotifKind::IdentityWrap | MotifKind::IdentityUnwrap
-            )
-        })
+        .filter(|m| matches!(m.kind, MotifKind::IdentityWrap | MotifKind::IdentityUnwrap))
         .collect();
     for m in &wrap_motifs {
         assert!(
@@ -143,8 +137,13 @@ async fn live_tx_a_mev_rebalance_classifies_as_aggregated_swap() {
         "Tx A actor should have inventory deltas"
     );
 
-    eprintln!("Tx A: intent={:?}, actor={actor}, primary_motifs={}, total_motifs={}, actor_deltas={}",
-        intent.kind, intent.primary_motifs.len(), result.l4.motifs.len(), actor_deltas.len());
+    eprintln!(
+        "Tx A: intent={:?}, actor={actor}, primary_motifs={}, total_motifs={}, actor_deltas={}",
+        intent.kind,
+        intent.primary_motifs.len(),
+        result.l4.motifs.len(),
+        actor_deltas.len()
+    );
 }
 
 /// Tx B: Pure V4 cyclic arb.
@@ -159,10 +158,9 @@ async fn live_tx_a_mev_rebalance_classifies_as_aggregated_swap() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "requires trace RPC (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY); uses cached data when available"]
 async fn live_tx_b_v4_cyclic_arb_not_native_unwrap() {
-    let tx_hash: B256 =
-        "0x88e7c240dd8a794aa8a1877fcffeee84d716ec2a8a46743e4fba2040fa58e623"
-            .parse()
-            .unwrap();
+    let tx_hash: B256 = "0x88e7c240dd8a794aa8a1877fcffeee84d716ec2a8a46743e4fba2040fa58e623"
+        .parse()
+        .unwrap();
 
     let _url = trace_rpc_url_from_env().expect("trace RPC URL required (see .env.example)");
     let provider = ChainnodesProvider::from_env(ChainId::Ethereum).expect("provider");
@@ -201,13 +199,15 @@ async fn live_tx_b_v4_cyclic_arb_not_native_unwrap() {
     // Should be some form of arbitrage or cyclic exchange
     let is_arb_like = matches!(
         intent.kind,
-        IntentKind::Arbitrage
-            | IntentKind::AggregatedSwap
+        IntentKind::Arbitrage | IntentKind::AggregatedSwap
     );
     // Print what we got regardless
     eprintln!(
         "Tx B: intent={:?}, actor={:?}, movements={}, motifs={}",
-        intent.kind, intent.actor, econ_count, result.l4.motifs.len()
+        intent.kind,
+        intent.actor,
+        econ_count,
+        result.l4.motifs.len()
     );
 
     if !is_arb_like {

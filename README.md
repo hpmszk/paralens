@@ -68,6 +68,27 @@ RPC/analysis failure → `502` (`{"error": "..."}`).
 Full endpoint, schema, error, and integration docs:
 [`docs/TRANSACTION_API.md`](docs/TRANSACTION_API.md).
 
+## Wallet storage
+
+`fetch_wallet` uses tiered storage:
+
+- Hot path: in-memory `TxEnrichment` built from HyperSync chunks.
+- Cold L0 cache: Parquet blobs under `PARALENS_STORAGE_BACKEND` (`local` by
+  default, or S3-compatible backends such as R2/Supabase Storage).
+- Semantic state: optional Postgres via `DATABASE_URL` for L6 outcomes and
+  durable PnL replay state.
+
+Schema v2 is a clean break from the older JSON chunk cache. Existing
+`.paralens_data` JSON files are ignored and data is re-fetched into Parquet.
+
+Key env vars:
+
+- `PARALENS_DATA_DIR=.paralens_data`
+- `PARALENS_STORAGE_BACKEND=local|s3|r2|supabase`
+- `PARALENS_BUCKET`, `PARALENS_S3_ENDPOINT`, `AWS_ACCESS_KEY_ID`,
+  `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` for S3-compatible object storage
+- `DATABASE_URL` for Postgres persistence and migrations
+
 ### Deploy on Railway
 
 `Dockerfile` + `railway.json` build and run `bin/server` only. Set these env vars

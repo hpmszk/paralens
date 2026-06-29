@@ -45,8 +45,11 @@ pub fn compute_portfolio_pnl(
 ) -> PortfolioPnl {
     // Deterministic chronological order.
     records.sort_by(|a, b| {
-        (a.block_number, a.tx_index, &a.report_hash)
-            .cmp(&(b.block_number, b.tx_index, &b.report_hash))
+        (a.block_number, a.tx_index, &a.report_hash).cmp(&(
+            b.block_number,
+            b.tx_index,
+            &b.report_hash,
+        ))
     });
 
     let policy = AccountingPolicy {
@@ -56,7 +59,10 @@ pub fn compute_portfolio_pnl(
     };
     let mut store = InMemoryPositionStore::new();
     let mut engine = LotReplayEngine::new();
-    let last_block = records.last().map(|record| record.block_number).unwrap_or(0);
+    let last_block = records
+        .last()
+        .map(|record| record.block_number)
+        .unwrap_or(0);
     for record in &records {
         // The in-memory store is infallible; ignore the cursor.
         let _ = engine.apply_report(&mut store, &policy, record);
@@ -119,7 +125,9 @@ mod tests {
     use super::*;
     use crate::l2_ledger::tvfg::AssetKind;
     use crate::l6_economic::delta::{InventoryDelta, InventoryDirection};
-    use crate::l6_economic::outcome::{PricedDelta, TransactionEconomicOutcome, TransactionOutcomeKind};
+    use crate::l6_economic::outcome::{
+        PricedDelta, TransactionEconomicOutcome, TransactionOutcomeKind,
+    };
     use crate::l6_economic::policy::{EconomicPolicy, FixedPointAmount, PriceConfidence};
     use alloy_primitives::{B256, I256, U256};
 
@@ -166,7 +174,12 @@ mod tests {
             report_hash: format!("0x{block:064x}"),
             outcome: TransactionEconomicOutcome {
                 kind: TransactionOutcomeKind::ValueAndPositionDeltas,
-                subject: Some(deltas.first().map(|d| d.inventory_delta.subject).unwrap_or_default()),
+                subject: Some(
+                    deltas
+                        .first()
+                        .map(|d| d.inventory_delta.subject)
+                        .unwrap_or_default(),
+                ),
                 inventory_deltas: deltas.iter().map(|d| d.inventory_delta.clone()).collect(),
                 position_deltas: Vec::new(),
                 structural_profit: Vec::new(),

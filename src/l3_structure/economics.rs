@@ -143,4 +143,3 @@ fn actor_has_profit_on_route_lanes(
             .is_positive()
     })
 }
-

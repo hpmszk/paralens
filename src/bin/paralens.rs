@@ -8,9 +8,8 @@ use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::datastore::DataStore;
 use paralens::economic_valuation::{
     actor_after_gas_quote_value, asset_display_map, format_asset_quantity,
-    format_fixed_point_amount, realized_pnl_net_quote_value,
-    realized_pnl_total_gross_quote_value, subject_cost_quote_value, subject_quote_value,
-    total_cost_quote_value,
+    format_fixed_point_amount, realized_pnl_net_quote_value, realized_pnl_total_gross_quote_value,
+    subject_cost_quote_value, subject_quote_value, total_cost_quote_value,
 };
 use paralens::l6_economic::TransactionEconomicOutcome;
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
@@ -80,8 +79,7 @@ async fn run() -> Result<()> {
     let quicknode_url = trace_rpc_url_from_env().context(
         "trace RPC URL required (QUICKNODE_RPC_URL, TRACE_RPC_URL, or CHAINNODES_API_KEY)",
     )?;
-    let valuation_rpc_url =
-        std::env::var("ETH_RPC_URL").unwrap_or_else(|_| quicknode_url.clone());
+    let valuation_rpc_url = std::env::var("ETH_RPC_URL").unwrap_or_else(|_| quicknode_url.clone());
     // No HyperSync URL: the tx engine never issues HyperSync queries, so the
     // datastore's HyperSync cache path is unused (empty string keeps it inert).
     let store = DataStore::from_env(args.chain_id, &quicknode_url, "", false, false)
@@ -126,7 +124,9 @@ async fn run() -> Result<()> {
         );
     }
     // #endregion
-    progress("fetching prestate balance diff (debug_traceTransaction, may take 1–2 min on cold cache)");
+    progress(
+        "fetching prestate balance diff (debug_traceTransaction, may take 1–2 min on cold cache)",
+    );
     let balance_diff = match provider.fetch_prestate_diff(args.tx_hash).await {
         Ok(diff) => diff,
         Err(err) => {
@@ -257,11 +257,7 @@ async fn run() -> Result<()> {
         );
     }
 
-    print_clean_economic_outcome(
-        &economic_outcome,
-        price_snapshot,
-        &asset_display,
-    );
+    print_clean_economic_outcome(&economic_outcome, price_snapshot, &asset_display);
 
     print_behavioral_signals(&analysis.behavioral);
 
@@ -376,18 +372,29 @@ fn print_behavioral_signals(signals: &paralens::analysis::BehavioralSignals) {
             .map(|a| format!("{a:#x}"))
             .collect::<Vec<_>>()
     );
-    println!("distinct_venues_touched={}", signals.distinct_venues_touched);
+    println!(
+        "distinct_venues_touched={}",
+        signals.distinct_venues_touched
+    );
     println!("received_only={}", signals.received_only);
 }
 
 fn print_clean_economic_outcome(
     outcome: &TransactionEconomicOutcome,
     price_snapshot: Option<&paralens::l6_economic::PriceSnapshot>,
-    asset_display: &std::collections::BTreeMap<paralens::l2_ledger::tvfg::LaneId, paralens::economic_valuation::AssetDisplay>,
+    asset_display: &std::collections::BTreeMap<
+        paralens::l2_ledger::tvfg::LaneId,
+        paralens::economic_valuation::AssetDisplay,
+    >,
 ) {
     println!("\n=== L6 Economic Outcome ===");
     let actor = outcome.subject;
-    println!("actor={}", actor.map(format_address).unwrap_or_else(|| "unknown".into()));
+    println!(
+        "actor={}",
+        actor
+            .map(format_address)
+            .unwrap_or_else(|| "unknown".into())
+    );
     println!("classification_scope=single_transaction");
 
     if let Some(actor) = actor {
@@ -443,19 +450,17 @@ fn print_clean_economic_outcome(
             let label = display
                 .map(|display| display.label.as_str())
                 .unwrap_or("UNKNOWN_ASSET");
-            let decimals = display
-                .and_then(|display| display.decimals)
-                .or_else(|| {
-                    price_snapshot
-                        .and_then(|snapshot| snapshot.price_for(delta.asset))
-                        .map(|price| price.asset_decimals)
-                });
-            let quantity = format_asset_quantity(
-                delta.quantity,
-                decimals,
-                8,
-            );
-            let sign = if delta.signed_quantity.is_negative() { "-" } else { "+" };
+            let decimals = display.and_then(|display| display.decimals).or_else(|| {
+                price_snapshot
+                    .and_then(|snapshot| snapshot.price_for(delta.asset))
+                    .map(|price| price.asset_decimals)
+            });
+            let quantity = format_asset_quantity(delta.quantity, decimals, 8);
+            let sign = if delta.signed_quantity.is_negative() {
+                "-"
+            } else {
+                "+"
+            };
             let usd = outcome
                 .priced_deltas
                 .iter()
@@ -470,9 +475,7 @@ fn print_clean_economic_outcome(
                 .and_then(|snapshot| {
                     snapshot
                         .price_for(delta.asset)
-                        .map(|price| {
-                            format!(" [{:?} via {}]", price.confidence, price.source_id)
-                        })
+                        .map(|price| format!(" [{:?} via {}]", price.confidence, price.source_id))
                         .or_else(|| {
                             snapshot
                                 .failure_for(delta.asset)
@@ -573,7 +576,10 @@ fn valuation_label(has_snapshot: bool, priced: usize, total: usize) -> &'static 
 
 fn missing_price_labels(
     outcome: &TransactionEconomicOutcome,
-    asset_display: &std::collections::BTreeMap<paralens::l2_ledger::tvfg::LaneId, paralens::economic_valuation::AssetDisplay>,
+    asset_display: &std::collections::BTreeMap<
+        paralens::l2_ledger::tvfg::LaneId,
+        paralens::economic_valuation::AssetDisplay,
+    >,
 ) -> Vec<String> {
     let mut labels = std::collections::BTreeSet::new();
     for refusal in &outcome.refusals {
@@ -610,10 +616,7 @@ fn format_usd_net(
             .map(|(p, t)| format!(" ({p}/{t} tokens priced)"))
             .unwrap_or_default();
         match amount {
-            Some(amount) => format!(
-                "{}{count_label}",
-                format_usd(Some(amount)),
-            ),
+            Some(amount) => format!("{}{count_label}", format_usd(Some(amount)),),
             None => format!("unavailable_missing_prices{count_label}"),
         }
     } else {
@@ -697,9 +700,7 @@ impl Args {
                     mode = OutputMode::ReportJson;
                 }
                 "--format" => {
-                    let value = args
-                        .next()
-                        .context("--format requires a value (json)")?;
+                    let value = args.next().context("--format requires a value (json)")?;
                     mode = parse_output_mode(&value)?;
                 }
                 _ if arg.starts_with("--format=") => {

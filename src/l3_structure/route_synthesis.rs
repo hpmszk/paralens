@@ -44,7 +44,10 @@ fn dedupe_overlapping_transaction_routes(primitives: &mut Vec<StructuralPrimitiv
             if left_id == right_id || remove.contains(right_id) {
                 continue;
             }
-            let Some(right) = primitives.iter().find(|primitive| primitive.id == *right_id) else {
+            let Some(right) = primitives
+                .iter()
+                .find(|primitive| primitive.id == *right_id)
+            else {
                 continue;
             };
             if left.scope_id != right.scope_id || left.actor != right.actor {
@@ -74,7 +77,8 @@ fn dedupe_overlapping_transaction_routes(primitives: &mut Vec<StructuralPrimitiv
     }
 
     primitives.retain(|primitive| {
-        primitive.kind != StructuralPrimitiveKind::TransactionRoute || !remove.contains(&primitive.id)
+        primitive.kind != StructuralPrimitiveKind::TransactionRoute
+            || !remove.contains(&primitive.id)
     });
 }
 

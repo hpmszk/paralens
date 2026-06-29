@@ -38,14 +38,15 @@ impl RegistryCandidateAccumulator {
             if addr.is_empty() {
                 continue;
             }
-            let entry = self.by_address.entry(addr.to_string()).or_insert_with(|| {
-                RegistryCandidate {
-                    address: addr.to_string(),
-                    hit_count: 0,
-                    wallet: self.wallet.clone(),
-                    tx_hashes: Vec::new(),
-                }
-            });
+            let entry =
+                self.by_address
+                    .entry(addr.to_string())
+                    .or_insert_with(|| RegistryCandidate {
+                        address: addr.to_string(),
+                        hit_count: 0,
+                        wallet: self.wallet.clone(),
+                        tx_hashes: Vec::new(),
+                    });
             entry.hit_count += 1;
             if entry.tx_hashes.len() < 5 && !entry.tx_hashes.contains(&row.hash) {
                 entry.tx_hashes.push(row.hash.clone());
@@ -56,7 +57,11 @@ impl RegistryCandidateAccumulator {
     #[must_use]
     pub fn candidates(&self) -> Vec<RegistryCandidate> {
         let mut out: Vec<_> = self.by_address.values().cloned().collect();
-        out.sort_by(|a, b| b.hit_count.cmp(&a.hit_count).then_with(|| a.address.cmp(&b.address)));
+        out.sort_by(|a, b| {
+            b.hit_count
+                .cmp(&a.hit_count)
+                .then_with(|| a.address.cmp(&b.address))
+        });
         out
     }
 

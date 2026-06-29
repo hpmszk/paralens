@@ -131,12 +131,13 @@ fn build_node(
     children_of: &HashMap<Vec<u32>, Vec<usize>>,
 ) -> NormalizedCallFrame {
     let f = &flats[idx];
-    let call_type = if is_root { CallType::TopLevel } else { f.call_type };
-    let sighash = (f.input.len() >= 4).then(|| {
-        f.input[..4]
-            .try_into()
-            .expect("slice is exactly 4 bytes")
-    });
+    let call_type = if is_root {
+        CallType::TopLevel
+    } else {
+        f.call_type
+    };
+    let sighash =
+        (f.input.len() >= 4).then(|| f.input[..4].try_into().expect("slice is exactly 4 bytes"));
     // Mirror `normalize_call_frame`: full input preserved only for V4 PoolManager.
     let input = (f.to == Some(V4_POOL_MANAGER) && f.input.len() >= 4).then(|| f.input.clone());
 
@@ -191,7 +192,10 @@ fn delegate_aware_hosting_view(traces: &[RawTrace]) -> Vec<RawTrace> {
         .iter()
         .map(|t| {
             let mut t = t.clone();
-            if matches!(t.call_type.as_deref(), Some("delegatecall") | Some("callcode")) {
+            if matches!(
+                t.call_type.as_deref(),
+                Some("delegatecall") | Some("callcode")
+            ) {
                 t.to = Some(t.from);
                 t.created_address = None;
             }

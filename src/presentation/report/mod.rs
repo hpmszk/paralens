@@ -87,7 +87,10 @@ fn review_reasons(row: &WalletClassifyRowV4) -> Vec<String> {
         reasons.push("reverted".to_string());
     }
     if row.intent_confidence == "Medium" || row.intent_confidence == "Low" {
-        reasons.push(format!("{} confidence", row.intent_confidence.to_lowercase()));
+        reasons.push(format!(
+            "{} confidence",
+            row.intent_confidence.to_lowercase()
+        ));
     }
     // actor != signer (and an actor was elected)
     if row.actor != "—" && row.actor != row.signer {
@@ -406,7 +409,13 @@ fn v4_csv_fields(row: &WalletClassifyRowV4) -> Vec<String> {
 #[must_use]
 pub fn render_csv(rows: &[WalletClassifyRowV4]) -> String {
     let mut out = String::new();
-    out.push_str(&CSV_HEADER.iter().map(|h| h.to_string()).collect::<Vec<_>>().join(","));
+    out.push_str(
+        &CSV_HEADER
+            .iter()
+            .map(|h| h.to_string())
+            .collect::<Vec<_>>()
+            .join(","),
+    );
     out.push('\n');
     for row in rows {
         out.push_str(&csv_row(&v4_csv_fields(row)));
@@ -842,13 +851,19 @@ mod tests {
             "etherscan_url",
         ];
         for (index, name) in legacy.iter().enumerate() {
-            assert_eq!(CSV_HEADER[index], *name, "legacy column order drift at {index}");
+            assert_eq!(
+                CSV_HEADER[index], *name,
+                "legacy column order drift at {index}"
+            );
         }
     }
 
     #[test]
     fn csv_has_header_and_one_row_per_tx() {
-        let rows = vec![row("Swap", "Swap", "High"), row("UnknownComplexFlow", "Unclassified", "Low")];
+        let rows = vec![
+            row("Swap", "Swap", "High"),
+            row("UnknownComplexFlow", "Unclassified", "Low"),
+        ];
         let csv = render_csv(&rows);
         let lines: Vec<&str> = csv.lines().collect();
         assert_eq!(lines.len(), 3); // header + 2 rows

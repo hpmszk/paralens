@@ -1,17 +1,16 @@
 //! HyperSync stream chunk and wallet-index result persistence.
 
-use std::path::{Path, PathBuf};
-
 use hypersync_client::simple_types::{Block, Log, Trace, Transaction};
 use hypersync_client::QueryResponse;
 use serde::{Deserialize, Serialize};
 
 use super::key;
+use super::parquet_l0::{decode_chunk, encode_chunk, ChunkMeta, ParquetChunk};
 use super::wallet_index::WalletTxRef;
 use super::DataStore;
 use super::SCHEMA_VERSION;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct StoredHyperSyncChunk {
     pub schema_version: u32,
     pub archive_height: Option<u64>,
@@ -52,6 +51,35 @@ pub struct HyperSyncWalletManifest {
     pub limit: usize,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct StoredHyperSyncChunkMeta {
+    schema_version: u32,
+    archive_height: Option<u64>,
+    next_block: u64,
+    total_execution_time: u64,
+}
+
+impl From<&StoredHyperSyncChunk> for StoredHyperSyncChunkMeta {
+    fn from(chunk: &StoredHyperSyncChunk) -> Self {
+        Self {
+            schema_version: SCHEMA_VERSION,
+            archive_height: chunk.archive_height,
+            next_block: chunk.next_block,
+            total_execution_time: chunk.total_execution_time,
+        }
+    }
+}
+
+impl From<StoredHyperSyncChunkMeta> for ChunkMeta {
+    fn from(meta: StoredHyperSyncChunkMeta) -> Self {
+        Self {
+            archive_height: meta.archive_height,
+            next_block: meta.next_block,
+            total_execution_time: meta.total_execution_time,
+        }
+    }
+}
+
 impl DataStore {
     pub fn hypersync_wallet_query_id(
         &self,
@@ -69,147 +97,194 @@ impl DataStore {
         )
     }
 
-    pub fn hypersync_wallet_query_dir(&self, query_id: &str) -> PathBuf {
-        self.root
-            .join("hypersync")
-            .join(&self.chain_segment)
-            .join("wallet_index")
-            .join(query_id)
+    pub fn hypersync_wallet_query_prefix(&self, query_id: &str) -> String {
+        format!("hypersync/{}/wallet_index/{query_id}", self.chain_segment)
     }
 
-    pub fn load_hypersync_wallet_result(
+    pub async fn load_hypersync_wallet_result(
         &self,
         query_id: &str,
     ) -> std::io::Result<Option<Vec<WalletTxRef>>> {
         if self.refresh_hypersync {
             return Ok(None);
         }
-        let path = self
-            .hypersync_wallet_query_dir(query_id)
-            .join("result.json");
-        if !path.is_file() {
-            return Ok(None);
-        }
-        let bytes = std::fs::read(&path)?;
-        let txs: Vec<WalletTxRef> = serde_json::from_slice(&bytes).map_err(|err| {
-            std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!("decode {}: {err}", path.display()),
-            )
-        })?;
-        Ok(Some(txs))
+        read_json_blob(
+            self,
+            &format!(
+                "{}/result.json",
+                self.hypersync_wallet_query_prefix(query_id)
+            ),
+        )
+        .await
     }
 
-    pub fn store_hypersync_wallet_result(
+    pub async fn store_hypersync_wallet_result(
         &self,
         query_id: &str,
         txs: &[WalletTxRef],
     ) -> std::io::Result<()> {
-        let path = self
-            .hypersync_wallet_query_dir(query_id)
-            .join("result.json");
-        write_json_atomic(&path, txs)
+        write_json_blob(
+            self,
+            &format!(
+                "{}/result.json",
+                self.hypersync_wallet_query_prefix(query_id)
+            ),
+            txs,
+        )
+        .await
     }
 
-    pub fn load_hypersync_wallet_manifest(
+    pub async fn load_hypersync_wallet_manifest(
         &self,
         query_id: &str,
     ) -> std::io::Result<Option<HyperSyncWalletManifest>> {
-        let path = self
-            .hypersync_wallet_query_dir(query_id)
-            .join("manifest.json");
-        if !path.is_file() {
-            return Ok(None);
-        }
-        let bytes = std::fs::read(&path)?;
-        serde_json::from_slice(&bytes).map(Some).map_err(|err| {
-            std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!("decode {}: {err}", path.display()),
-            )
-        })
+        read_json_blob(
+            self,
+            &format!(
+                "{}/manifest.json",
+                self.hypersync_wallet_query_prefix(query_id)
+            ),
+        )
+        .await
     }
 
-    pub fn store_hypersync_wallet_manifest(
+    pub async fn store_hypersync_wallet_manifest(
         &self,
         query_id: &str,
         manifest: &HyperSyncWalletManifest,
     ) -> std::io::Result<()> {
-        let path = self
-            .hypersync_wallet_query_dir(query_id)
-            .join("manifest.json");
-        write_json_atomic(&path, manifest)
+        write_json_blob(
+            self,
+            &format!(
+                "{}/manifest.json",
+                self.hypersync_wallet_query_prefix(query_id)
+            ),
+            manifest,
+        )
+        .await
     }
 
-    pub fn load_hypersync_chunk(
+    pub async fn load_hypersync_chunk(
         &self,
         query_id: &str,
         chunk_index: u64,
     ) -> std::io::Result<Option<StoredHyperSyncChunk>> {
-        let path = self.hypersync_chunk_path(query_id, chunk_index);
-        if !path.is_file() {
+        let prefix = self.hypersync_chunk_prefix(query_id, chunk_index);
+        let Some(meta): Option<StoredHyperSyncChunkMeta> =
+            read_json_blob(self, &format!("{prefix}/meta.json")).await?
+        else {
             return Ok(None);
-        }
-        let bytes = std::fs::read(&path)?;
-        serde_json::from_slice(&bytes).map(Some).map_err(|err| {
-            std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!("decode {}: {err}", path.display()),
-            )
-        })
+        };
+        let Some(blocks) = self.blob().get(format!("{prefix}/blocks.parquet")).await? else {
+            return Ok(None);
+        };
+        let Some(transactions) = self
+            .blob()
+            .get(format!("{prefix}/transactions.parquet"))
+            .await?
+        else {
+            return Ok(None);
+        };
+        let Some(logs) = self.blob().get(format!("{prefix}/logs.parquet")).await? else {
+            return Ok(None);
+        };
+        let Some(traces) = self.blob().get(format!("{prefix}/traces.parquet")).await? else {
+            return Ok(None);
+        };
+
+        decode_chunk(
+            meta.into(),
+            ParquetChunk {
+                blocks: blocks.to_vec(),
+                transactions: transactions.to_vec(),
+                logs: logs.to_vec(),
+                traces: traces.to_vec(),
+            },
+        )
+        .map(Some)
     }
 
-    pub fn store_hypersync_chunk(
+    pub async fn store_hypersync_chunk(
         &self,
         query_id: &str,
         chunk_index: u64,
         chunk: &StoredHyperSyncChunk,
     ) -> std::io::Result<()> {
-        let path = self.hypersync_chunk_path(query_id, chunk_index);
-        write_json_atomic(&path, chunk)
+        let prefix = self.hypersync_chunk_prefix(query_id, chunk_index);
+        let parquet = encode_chunk(chunk)?;
+        write_json_blob(
+            self,
+            &format!("{prefix}/meta.json"),
+            &StoredHyperSyncChunkMeta::from(chunk),
+        )
+        .await?;
+        self.blob()
+            .put(format!("{prefix}/blocks.parquet"), parquet.blocks)
+            .await?;
+        self.blob()
+            .put(
+                format!("{prefix}/transactions.parquet"),
+                parquet.transactions,
+            )
+            .await?;
+        self.blob()
+            .put(format!("{prefix}/logs.parquet"), parquet.logs)
+            .await?;
+        self.blob()
+            .put(format!("{prefix}/traces.parquet"), parquet.traces)
+            .await
     }
 
-    pub fn list_hypersync_chunk_indices(&self, query_id: &str) -> std::io::Result<Vec<u64>> {
-        let dir = self.hypersync_wallet_query_dir(query_id).join("chunks");
-        if !dir.is_dir() {
-            return Ok(Vec::new());
-        }
+    pub async fn list_hypersync_chunk_indices(&self, query_id: &str) -> std::io::Result<Vec<u64>> {
+        let prefix = format!("{}/chunks", self.hypersync_wallet_query_prefix(query_id));
+        let keys = self.blob().list(&prefix).await?;
         let mut indices = Vec::new();
-        for entry in std::fs::read_dir(dir)? {
-            let entry = entry?;
-            let name = entry.file_name();
-            let Some(name) = name.to_str() else {
-                continue;
-            };
-            if let Some(stem) = name.strip_suffix(".json") {
-                if let Ok(idx) = stem.parse::<u64>() {
+        for key in keys {
+            let rest = key.trim_start_matches(&prefix).trim_start_matches('/');
+            if let Some(first_segment) = rest.split('/').next() {
+                if let Ok(idx) = first_segment.parse::<u64>() {
                     indices.push(idx);
                 }
             }
         }
         indices.sort_unstable();
+        indices.dedup();
         Ok(indices)
     }
 
-    fn hypersync_chunk_path(&self, query_id: &str, chunk_index: u64) -> PathBuf {
-        self.hypersync_wallet_query_dir(query_id)
-            .join("chunks")
-            .join(format!("{chunk_index:08}.json"))
+    fn hypersync_chunk_prefix(&self, query_id: &str, chunk_index: u64) -> String {
+        format!(
+            "{}/chunks/{chunk_index:08}",
+            self.hypersync_wallet_query_prefix(query_id)
+        )
     }
 }
 
-fn write_json_atomic<T: Serialize + ?Sized>(path: &Path, value: &T) -> std::io::Result<()> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    let tmp = path.with_extension("json.tmp");
+async fn write_json_blob<T: Serialize + ?Sized>(
+    store: &DataStore,
+    key: &str,
+    value: &T,
+) -> std::io::Result<()> {
     let bytes = serde_json::to_vec_pretty(value).map_err(|err| {
         std::io::Error::new(
             std::io::ErrorKind::InvalidData,
-            format!("encode {}: {err}", path.display()),
+            format!("encode {key}: {err}"),
         )
     })?;
-    std::fs::write(&tmp, bytes)?;
-    std::fs::rename(tmp, path)?;
-    Ok(())
+    store.blob().put(key, bytes).await
+}
+
+async fn read_json_blob<T: for<'de> Deserialize<'de>>(
+    store: &DataStore,
+    key: &str,
+) -> std::io::Result<Option<T>> {
+    let Some(bytes) = store.blob().get(key).await? else {
+        return Ok(None);
+    };
+    serde_json::from_slice(&bytes).map(Some).map_err(|err| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("decode {key}: {err}"),
+        )
+    })
 }
