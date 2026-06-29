@@ -251,13 +251,15 @@ fn realized_pnl_for_atomic_arbitrage(
     if !grouped.is_empty() {
         return grouped
             .into_iter()
-            .map(|(profit_asset, (gross_amount, primitive_ids))| RealizedPnl {
-                beneficiary: actor,
-                profit_asset,
-                gross_amount,
-                basis: RealizedPnlBasis::AtomicClosedCycle,
-                primitive_ids,
-            })
+            .map(
+                |(profit_asset, (gross_amount, primitive_ids))| RealizedPnl {
+                    beneficiary: actor,
+                    profit_asset,
+                    gross_amount,
+                    basis: RealizedPnlBasis::AtomicClosedCycle,
+                    primitive_ids,
+                },
+            )
             .collect();
     }
 
@@ -348,10 +350,7 @@ mod realized_pnl_tests {
 
         // The cycle reports surplus for the actor AND for a pool/counterparty;
         // only the actor's surplus is realized PnL (regression for over-counting).
-        let profits = vec![
-            profit(actor, weth, 1_880),
-            profit(pool, usdt, 124_809_966),
-        ];
+        let profits = vec![profit(actor, weth, 1_880), profit(pool, usdt, 124_809_966)];
         let intents = vec![intent(IntentKind::Arbitrage, Some(actor))];
 
         let realized = realized_pnl_for_atomic_arbitrage(&intents, &profits, &[]);
@@ -393,7 +392,11 @@ mod realized_pnl_tests {
         assert!(realized_pnl_for_atomic_arbitrage(&intents, &profits, &[]).is_empty());
     }
 
-    fn inv(subject: Address, asset: B256, signed: i64) -> crate::l6_economic::delta::InventoryDelta {
+    fn inv(
+        subject: Address,
+        asset: B256,
+        signed: i64,
+    ) -> crate::l6_economic::delta::InventoryDelta {
         use crate::l2_ledger::tvfg::AssetKind;
         use crate::l6_economic::delta::InventoryDirection;
         use alloy_primitives::I256;
@@ -423,7 +426,10 @@ mod realized_pnl_tests {
         let actor = Address::repeat_byte(0x11);
         let weth = B256::repeat_byte(0xaa);
         let intents = vec![intent(IntentKind::Arbitrage, Some(actor))];
-        let deltas = vec![inv(actor, weth, 333), inv(Address::repeat_byte(0x22), weth, -333)];
+        let deltas = vec![
+            inv(actor, weth, 333),
+            inv(Address::repeat_byte(0x22), weth, -333),
+        ];
 
         let realized = realized_pnl_for_atomic_arbitrage(&intents, &[], &deltas);
         assert_eq!(realized.len(), 1);
@@ -466,7 +472,10 @@ fn price_inventory_deltas_if_requested(
     policy: &EconomicPolicy,
     price_snapshot: Option<&PriceSnapshot>,
     inventory_deltas: &[crate::l6_economic::delta::InventoryDelta],
-) -> (Vec<crate::l6_economic::outcome::PricedDelta>, Vec<EconomicRefusal>) {
+) -> (
+    Vec<crate::l6_economic::outcome::PricedDelta>,
+    Vec<EconomicRefusal>,
+) {
     match &policy.price_policy {
         PricePolicy::TokenDeltaOnly => (Vec::new(), Vec::new()),
         PricePolicy::PinnedSnapshot {
