@@ -1,4 +1,6 @@
-use crate::reconstruction::trace_rpc::{trace_provider_id_from_env, trace_rpc_url_from_env, ProviderId};
+use crate::reconstruction::trace_rpc::{
+    trace_provider_id_from_env, trace_rpc_url_from_env, ProviderId,
+};
 
 #[derive(Debug, Clone)]
 pub struct PipelineConfig {
