@@ -88,10 +88,22 @@ fn evidence_with_to(to: Option<Address>) -> Evidence {
 }
 
 fn compose_with_evidence(l4: &L4Meaning, evidence: &Evidence) -> paralens::l5_composition::Intent {
-    compose_intents(l4, &attribution(), evidence, CLASSIFIER_VERSION, None, false, 0, None, false, 0, false)
-        .into_iter()
-        .next()
-        .expect("one primary intent")
+    compose_intents(
+        l4,
+        &attribution(),
+        evidence,
+        CLASSIFIER_VERSION,
+        None,
+        false,
+        0,
+        None,
+        false,
+        0,
+        false,
+    )
+    .into_iter()
+    .next()
+    .expect("one primary intent")
 }
 
 fn attribution() -> AttributionContext {
@@ -112,20 +124,44 @@ fn attribution() -> AttributionContext {
 }
 
 fn compose(l4: &L4Meaning) -> paralens::l5_composition::Intent {
-    compose_intents(l4, &attribution(), &evidence(), CLASSIFIER_VERSION, None, false, 0, None, false, 0, false)
-        .into_iter()
-        .next()
-        .expect("one primary intent")
+    compose_intents(
+        l4,
+        &attribution(),
+        &evidence(),
+        CLASSIFIER_VERSION,
+        None,
+        false,
+        0,
+        None,
+        false,
+        0,
+        false,
+    )
+    .into_iter()
+    .next()
+    .expect("one primary intent")
 }
 
 fn compose_with_attribution(
     l4: &L4Meaning,
     attribution: &AttributionContext,
 ) -> paralens::l5_composition::Intent {
-    compose_intents(l4, attribution, &evidence(), CLASSIFIER_VERSION, None, false, 0, None, false, 0, false)
-        .into_iter()
-        .next()
-        .expect("one primary intent")
+    compose_intents(
+        l4,
+        attribution,
+        &evidence(),
+        CLASSIFIER_VERSION,
+        None,
+        false,
+        0,
+        None,
+        false,
+        0,
+        false,
+    )
+    .into_iter()
+    .next()
+    .expect("one primary intent")
 }
 
 #[test]
@@ -326,12 +362,7 @@ fn round_trip_with_exchange_route_composes_arbitrage_not_aggregated_swap() {
             MotifStatus::StructurallyClosed,
             Some(actor),
         ),
-        motif(
-            3,
-            MotifKind::IdentityWrap,
-            MotifStatus::Proven,
-            Some(actor),
-        ),
+        motif(3, MotifKind::IdentityWrap, MotifStatus::Proven, Some(actor)),
         motif(
             4,
             MotifKind::StructuralMultiHopExchange,
@@ -344,12 +375,7 @@ fn round_trip_with_exchange_route_composes_arbitrage_not_aggregated_swap() {
             MotifStatus::StructurallyClosed,
             Some(actor),
         ),
-        motif(
-            6,
-            MotifKind::IdentityUnwrap,
-            MotifStatus::Proven,
-            None,
-        ),
+        motif(6, MotifKind::IdentityUnwrap, MotifStatus::Proven, None),
     ]);
 
     let intent = compose(&l4);
@@ -438,8 +464,19 @@ fn v2_composition_exposes_flash_funded_arbitrage_fragment() {
         ),
     ]);
 
-    let composition =
-        compose_intent_composition(&l4, &attribution(), &evidence(), CLASSIFIER_VERSION, None, false, 0, None, false, 0, false);
+    let composition = compose_intent_composition(
+        &l4,
+        &attribution(),
+        &evidence(),
+        CLASSIFIER_VERSION,
+        None,
+        false,
+        0,
+        None,
+        false,
+        0,
+        false,
+    );
 
     assert_eq!(composition.projected_intent.kind, IntentKind::Arbitrage);
     assert_eq!(composition.fragments.len(), 1);
@@ -744,7 +781,12 @@ fn liquidation_with_multiple_exchanges_composes_mev_bundle() {
     attribution.operating_subject = Some(bot);
     let l4 = l4(vec![
         motif(0, MotifKind::Liquidate, MotifStatus::Proven, Some(bot)),
-        motif(1, MotifKind::StructuralExchange, MotifStatus::Proven, Some(bot)),
+        motif(
+            1,
+            MotifKind::StructuralExchange,
+            MotifStatus::Proven,
+            Some(bot),
+        ),
         motif(
             2,
             MotifKind::StructuralMultiHopExchange,
@@ -785,7 +827,12 @@ fn user_unwrap_without_operating_contract_stays_native_unwrap_only() {
     // Same shape as the sweep but no operating contract: a user unwrapping their
     // own balance must remain NativeUnwrapOnly, not TreasurySweep.
     let l4 = l4(vec![
-        motif(0, MotifKind::IdentityUnwrap, MotifStatus::Proven, Some(addr(1))),
+        motif(
+            0,
+            MotifKind::IdentityUnwrap,
+            MotifStatus::Proven,
+            Some(addr(1)),
+        ),
         motif(
             1,
             MotifKind::LinearTransfer,
