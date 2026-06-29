@@ -104,6 +104,16 @@ cargo run --bin paralens -- --dump-fixture <dir> <tx_hash>   # mint a fixture
 cargo run --bin fetch_wallet -- --report <dir> <address>     # wallet bundle
 ```
 
+## Storage
+
+Wallet bulk L0 cache is schema v2: HyperSync chunks are stored as Parquet blobs
+through `DataStore` (`PARALENS_STORAGE_BACKEND=local|s3|r2|supabase`). Local dev
+defaults to `.paralens_data/`; production should use object storage for raw L0
+and Postgres (`DATABASE_URL`) for `TransactionEconomicOutcome`, replay cursors,
+open inventory lots, and realization events. This is a clean break from the old
+JSON chunk cache: do not try to preserve v1 `.paralens_data` files; re-fetch them
+or delete the directory when debugging storage behavior.
+
 ## Wallet dashboards
 
 Wallet-intelligence dashboards (the HTML emitted alongside a `fetch_wallet`
