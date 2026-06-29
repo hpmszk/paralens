@@ -1,6 +1,5 @@
 //! Raw JSON-RPC request/response records on disk.
 
-use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
@@ -47,50 +46,51 @@ impl DataStore {
         key::rpc_request_id(&self.endpoint_id, method, params)
     }
 
-    pub fn rpc_record_path(&self, request_id: &str) -> std::path::PathBuf {
-        self.root
-            .join("chainnodes")
-            .join(&self.chain_segment)
-            .join(&self.endpoint_id)
-            .join("rpc")
-            .join(format!("{request_id}.json"))
+    pub fn rpc_record_key(&self, request_id: &str) -> String {
+        format!(
+            "chainnodes/{}/{}/rpc/{request_id}.json",
+            self.chain_segment, self.endpoint_id
+        )
     }
 
-    pub fn load_rpc_record(&self, request_id: &str) -> std::io::Result<Option<RpcRecord>> {
+    pub async fn load_rpc_record(&self, request_id: &str) -> std::io::Result<Option<RpcRecord>> {
         if self.refresh_chainnodes {
             return Ok(None);
         }
-        let path = self.rpc_record_path(request_id);
-        if !path.is_file() {
+        let key = self.rpc_record_key(request_id);
+        let Some(bytes) = self.blob().get(&key).await? else {
             return Ok(None);
-        }
-        let bytes = std::fs::read(&path)?;
+        };
         let record: RpcRecord = serde_json::from_slice(&bytes).map_err(|err| {
             std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                format!("decode {}: {err}", path.display()),
+                format!("decode {key}: {err}"),
             )
         })?;
         Ok(Some(record))
     }
 
-    pub fn store_rpc_record(&self, request_id: &str, record: &RpcRecord) -> std::io::Result<()> {
-        let path = self.rpc_record_path(request_id);
-        write_json_atomic(&path, record)
+    pub async fn store_rpc_record(
+        &self,
+        request_id: &str,
+        record: &RpcRecord,
+    ) -> std::io::Result<()> {
+        write_json_blob(self, &self.rpc_record_key(request_id), record).await
     }
 
-    pub fn load_rpc_response_value(
+    pub async fn load_rpc_response_value(
         &self,
         method: &str,
         params: &Value,
     ) -> std::io::Result<Option<Value>> {
         let request_id = self.rpc_request_id(method, params);
         Ok(self
-            .load_rpc_record(&request_id)?
+            .load_rpc_record(&request_id)
+            .await?
             .map(|record| record.response))
     }
 
-    pub fn store_rpc_exchange(
+    pub async fn store_rpc_exchange(
         &self,
         provider: &str,
         method: &str,
@@ -106,19 +106,19 @@ impl DataStore {
         })?;
         let request_id = self.rpc_request_id(method, params);
         let record = RpcRecord::new(provider, method, params.clone(), request.clone(), response);
-        self.store_rpc_record(&request_id, &record)
+        self.store_rpc_record(&request_id, &record).await
     }
 
-    pub fn trace_record_path(&self, tx_hash: alloy_primitives::B256) -> std::path::PathBuf {
-        self.root
-            .join("chainnodes")
-            .join(&self.chain_segment)
-            .join(&self.endpoint_id)
-            .join("trace")
-            .join(format!("{}.json", key::trace_file_name(tx_hash)))
+    pub fn trace_record_key(&self, tx_hash: alloy_primitives::B256) -> String {
+        format!(
+            "chainnodes/{}/{}/trace/{}.json",
+            self.chain_segment,
+            self.endpoint_id,
+            key::trace_file_name(tx_hash)
+        )
     }
 
-    pub fn load_trace_response_bytes(
+    pub async fn load_trace_response_bytes(
         &self,
         tx_hash: alloy_primitives::B256,
         request: &Value,
@@ -126,14 +126,14 @@ impl DataStore {
         if self.refresh_chainnodes {
             return Ok(None);
         }
-        let path = self.trace_record_path(tx_hash);
-        if !path.is_file() {
+        let key = self.trace_record_key(tx_hash);
+        let Some(bytes) = self.blob().get(&key).await? else {
             return Ok(None);
-        }
-        let record: RpcRecord = serde_json::from_slice(&std::fs::read(&path)?).map_err(|err| {
+        };
+        let record: RpcRecord = serde_json::from_slice(&bytes).map_err(|err| {
             std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                format!("decode trace {}: {err}", path.display()),
+                format!("decode trace {key}: {err}"),
             )
         })?;
         if record.request != *request {
@@ -144,16 +144,16 @@ impl DataStore {
             .map_err(Into::into)
     }
 
-    pub fn prestate_record_path(&self, tx_hash: alloy_primitives::B256) -> std::path::PathBuf {
-        self.root
-            .join("chainnodes")
-            .join(&self.chain_segment)
-            .join(&self.endpoint_id)
-            .join("trace")
-            .join(format!("{}_prestate.json", key::trace_file_name(tx_hash)))
+    pub fn prestate_record_key(&self, tx_hash: alloy_primitives::B256) -> String {
+        format!(
+            "chainnodes/{}/{}/trace/{}_prestate.json",
+            self.chain_segment,
+            self.endpoint_id,
+            key::trace_file_name(tx_hash)
+        )
     }
 
-    pub fn load_prestate_response_bytes(
+    pub async fn load_prestate_response_bytes(
         &self,
         tx_hash: alloy_primitives::B256,
         request: &Value,
@@ -161,14 +161,14 @@ impl DataStore {
         if self.refresh_chainnodes {
             return Ok(None);
         }
-        let path = self.prestate_record_path(tx_hash);
-        if !path.is_file() {
+        let key = self.prestate_record_key(tx_hash);
+        let Some(bytes) = self.blob().get(&key).await? else {
             return Ok(None);
-        }
-        let record: RpcRecord = serde_json::from_slice(&std::fs::read(&path)?).map_err(|err| {
+        };
+        let record: RpcRecord = serde_json::from_slice(&bytes).map_err(|err| {
             std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                format!("decode prestate {}: {err}", path.display()),
+                format!("decode prestate {key}: {err}"),
             )
         })?;
         if record.request != *request {
@@ -179,7 +179,7 @@ impl DataStore {
             .map_err(Into::into)
     }
 
-    pub fn store_prestate_exchange(
+    pub async fn store_prestate_exchange(
         &self,
         provider: &str,
         tx_hash: alloy_primitives::B256,
@@ -192,7 +192,6 @@ impl DataStore {
                 format!("prestate response is not JSON for {tx_hash:#x}: {err}"),
             )
         })?;
-        let path = self.prestate_record_path(tx_hash);
         let record = RpcRecord::new(
             provider,
             "debug_traceTransaction_prestate",
@@ -200,10 +199,10 @@ impl DataStore {
             request.clone(),
             response,
         );
-        write_json_atomic(&path, &record)
+        write_json_blob(self, &self.prestate_record_key(tx_hash), &record).await
     }
 
-    pub fn store_trace_exchange(
+    pub async fn store_trace_exchange(
         &self,
         provider: &str,
         tx_hash: alloy_primitives::B256,
@@ -216,7 +215,6 @@ impl DataStore {
                 format!("trace response is not JSON for {tx_hash:#x}: {err}"),
             )
         })?;
-        let path = self.trace_record_path(tx_hash);
         let record = RpcRecord::new(
             provider,
             "debug_traceTransaction",
@@ -224,24 +222,22 @@ impl DataStore {
             request.clone(),
             response,
         );
-        write_json_atomic(&path, &record)
+        write_json_blob(self, &self.trace_record_key(tx_hash), &record).await
     }
 }
 
-fn write_json_atomic<T: Serialize + ?Sized>(path: &Path, value: &T) -> std::io::Result<()> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    let tmp = path.with_extension("json.tmp");
+async fn write_json_blob<T: Serialize + ?Sized>(
+    store: &DataStore,
+    key: &str,
+    value: &T,
+) -> std::io::Result<()> {
     let bytes = serde_json::to_vec_pretty(value).map_err(|err| {
         std::io::Error::new(
             std::io::ErrorKind::InvalidData,
-            format!("encode {}: {err}", path.display()),
+            format!("encode {key}: {err}"),
         )
     })?;
-    std::fs::write(&tmp, bytes)?;
-    std::fs::rename(tmp, path)?;
-    Ok(())
+    store.blob().put(key, bytes).await
 }
 
 fn unix_ms_now() -> u64 {
