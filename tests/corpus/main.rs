@@ -162,13 +162,12 @@ fn check_expectations(a: &TransactionAnalysis, spec: &Expected) -> Vec<String> {
     }
 
     if let Some(want) = &spec.primary_motifs {
-        let primary_kinds: Vec<String> = a
-            .l4
-            .motifs
-            .iter()
-            .filter(|m| intent.primary_motifs.contains(&m.id))
-            .map(|m| variant_name(&m.kind))
-            .collect();
+        let primary_kinds: Vec<String> =
+            a.l4.motifs
+                .iter()
+                .filter(|m| intent.primary_motifs.contains(&m.id))
+                .map(|m| variant_name(&m.kind))
+                .collect();
         for w in want {
             if !primary_kinds.contains(w) {
                 errs.push(format!(
