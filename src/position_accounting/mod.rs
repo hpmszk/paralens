@@ -8,6 +8,7 @@
 pub mod engine;
 pub mod event;
 pub mod lot;
+pub mod pg_store;
 pub mod policy;
 pub mod reorg;
 pub mod replay;
@@ -21,9 +22,10 @@ pub use engine::{
 };
 pub use event::{AccountingEvent, AccountingEventKind, RealizationEvent};
 pub use lot::{DebtLot, InventoryLot, LotId};
+pub use pg_store::PgPositionStore;
 pub use policy::{AccountingPolicy, LotSelectionMethod, MarkPolicy};
 pub use reorg::{ReorgHandler, ReorgPlan};
-pub use replay::{ReplayCursor, ReplayEngine, ReplayError, ReportSource, ReplayRecord};
+pub use replay::{ReplayCursor, ReplayEngine, ReplayError, ReplayRecord, ReportSource};
 pub use state::{AccountingSubject, InventoryAccount, PositionAccount, PositionAccountKind};
 pub use storage::{PositionStore, StoreError};
 pub use valuation::{UnrealizedPnl, ValuationSnapshot, ValuationSnapshotProvider};
