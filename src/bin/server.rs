@@ -22,12 +22,12 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::{
+    body::Body,
     extract::State,
     http::{Request, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{get, post},
-    body::Body,
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
@@ -35,14 +35,13 @@ use tower_http::cors::CorsLayer;
 
 use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::presentation::tx_report::{tx_report, TxReport};
-use paralens::reconstruction::{ChainId, ChainProvider, ChainnodesProvider};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
+use paralens::reconstruction::{ChainId, ChainProvider, ChainnodesProvider};
 use paralens::registry::{load_registry_from_slice, RegistryResolverImpl};
 
 /// Registry snapshot embedded at compile time so the deployed binary needs no
 /// source tree on disk (mirrors `paralens.rs::load_default_registry`).
-const ETHEREUM_REGISTRY_YAML: &str =
-    include_str!("../registry/ethereum_v1.yaml");
+const ETHEREUM_REGISTRY_YAML: &str = include_str!("../registry/ethereum_v1.yaml");
 
 #[derive(Clone)]
 struct AppState {
@@ -116,8 +115,7 @@ async fn main() -> anyhow::Result<()> {
             "trace RPC URL required (set QUICKNODE_RPC_URL, TRACE_RPC_URL, or CHAINNODES_API_KEY)"
         )
     })?;
-    let valuation_rpc_url =
-        std::env::var("ETH_RPC_URL").unwrap_or_else(|_| quicknode_url.clone());
+    let valuation_rpc_url = std::env::var("ETH_RPC_URL").unwrap_or_else(|_| quicknode_url.clone());
 
     let snapshot = load_registry_from_slice(
         ETHEREUM_REGISTRY_YAML.as_bytes(),
@@ -235,10 +233,7 @@ async fn analyze(
 
     // Prestate balance diff is best-effort, mirroring the CLI: a missing diff
     // degrades native-balance economics but does not fail the request.
-    let balance_diff = provider
-        .fetch_prestate_diff(tx_hash)
-        .await
-        .unwrap_or(None);
+    let balance_diff = provider.fetch_prestate_diff(tx_hash).await.unwrap_or(None);
 
     let analysis = analyze_transaction(
         &provider,
