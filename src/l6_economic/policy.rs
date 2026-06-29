@@ -6,7 +6,7 @@ use alloy_primitives::I256;
 
 use crate::l2_ledger::tvfg::LaneId;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct FixedPointAmount {
     pub value: I256,
     pub scale: u32,
@@ -16,7 +16,9 @@ pub struct FixedPointAmount {
 ///
 /// Variants are declared low-to-high so the derived `Ord` makes
 /// `High > Medium > Low`; callers can compare and pick the strongest source.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum PriceConfidence {
     /// Thin-pool or spot-reserve pricing that is plausibly manipulable.
     Low,
@@ -28,7 +30,7 @@ pub enum PriceConfidence {
     High,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PinnedPrice {
     pub asset: LaneId,
     pub quote_asset: LaneId,
@@ -44,7 +46,7 @@ pub struct PinnedPrice {
     pub liquidity_usd: Option<u64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PriceSnapshot {
     pub snapshot_id: String,
     pub prices: BTreeMap<LaneId, PinnedPrice>,
@@ -67,7 +69,7 @@ impl PriceSnapshot {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum PricePolicy {
     TokenDeltaOnly,
     PinnedSnapshot {
@@ -76,20 +78,24 @@ pub enum PricePolicy {
     },
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum GasAttribution {
     TxSigner,
     EconomicActor,
     ReportOnly,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum FeePolicy {
     ReportSeparately,
     IncludeInTransactionOutcome,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EconomicPolicy {
     pub price_policy: PricePolicy,
     pub gas_attribution: GasAttribution,

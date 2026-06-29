@@ -549,9 +549,18 @@ fn execution_steps(
             .min()
             .unwrap_or(u32::MAX);
 
-        let inputs = aggregate_flows(&motif.input_edges, &edge_by_id, asset_display, price_snapshot);
-        let outputs =
-            aggregate_flows(&motif.output_edges, &edge_by_id, asset_display, price_snapshot);
+        let inputs = aggregate_flows(
+            &motif.input_edges,
+            &edge_by_id,
+            asset_display,
+            price_snapshot,
+        );
+        let outputs = aggregate_flows(
+            &motif.output_edges,
+            &edge_by_id,
+            asset_display,
+            price_snapshot,
+        );
 
         let protocol = motif
             .registry_evidence

@@ -1,6 +1,8 @@
-//! Persistent on-disk cache for Chainnodes JSON-RPC and HyperSync stream responses.
+//! Persistent cache for Chainnodes JSON-RPC and HyperSync stream responses.
 //!
-//! Layout under [`DEFAULT_DATA_DIR`] (override with `PARALENS_DATA_DIR`):
+//! Local development stores blobs under [`DEFAULT_DATA_DIR`] (override with
+//! `PARALENS_DATA_DIR`). Production can point the same object keys at S3/R2/
+//! Supabase Storage via `PARALENS_STORAGE_BACKEND`.
 //!
 //! ```text
 //! .paralens_data/
@@ -8,19 +10,22 @@
 //!   chainnodes/{chain}/{endpoint_id}/rpc/{request_id}.json
 //!   chainnodes/{chain}/{endpoint_id}/trace/{tx_hash}.json
 //!   hypersync/{chain}/wallet_index/{query_id}/manifest.json
-//!   hypersync/{chain}/wallet_index/{query_id}/chunks/00000001.json
+//!   hypersync/{chain}/wallet_index/{query_id}/chunks/00000001/{blocks,transactions,logs,traces}.parquet
 //!   hypersync/{chain}/wallet_index/{query_id}/result.json
 //! ```
 //!
-//! Each RPC file stores the full JSON-RPC request and response bodies. HyperSync chunk
-//! files store the decoded chunk payload (blocks, transactions, logs, traces). A completed
+//! RPC files still store the full JSON-RPC request and response bodies as JSON.
+//! HyperSync chunk files store the decoded chunk payload as Parquet. A completed
 //! wallet index also writes `result.json` for fast replay without re-walking chunks.
 
+mod blob;
 mod hypersync;
 mod key;
+mod parquet_l0;
 mod rpc;
 pub mod wallet_index;
 
+pub use blob::BlobStore;
 pub use hypersync::{HyperSyncWalletManifest, StoredHyperSyncChunk};
 pub use rpc::RpcRecord;
 pub use wallet_index::{
@@ -36,7 +41,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::reconstruction::ingestion::ChainId;
 
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
 pub const DEFAULT_DATA_DIR: &str = ".paralens_data";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -49,6 +54,7 @@ struct StoreMeta {
 #[derive(Debug, Clone)]
 pub struct DataStore {
     root: PathBuf,
+    blob: BlobStore,
     chain_segment: String,
     endpoint_id: String,
     hypersync_endpoint_id: String,
@@ -75,9 +81,20 @@ impl DataStore {
             };
             let bytes = serde_json::to_vec_pretty(&meta).map_err(std::io::Error::other)?;
             std::fs::write(&meta_path, bytes)?;
+        } else {
+            // Clean break: v1 JSON chunk caches are ignored by v2 code. Rewrite
+            // only the metadata marker; old files can remain until deleted.
+            let meta = StoreMeta {
+                schema_version: SCHEMA_VERSION,
+                created_at_ms: unix_ms_now(),
+            };
+            let bytes = serde_json::to_vec_pretty(&meta).map_err(std::io::Error::other)?;
+            std::fs::write(&meta_path, bytes)?;
         }
+        let blob = BlobStore::from_env(&root)?;
         Ok(Arc::new(Self {
             root,
+            blob,
             chain_segment: chain_segment(chain_id),
             endpoint_id: key::endpoint_id(chainnodes_url),
             hypersync_endpoint_id: key::endpoint_id(hypersync_url),
@@ -105,6 +122,10 @@ impl DataStore {
 
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    pub fn blob(&self) -> &BlobStore {
+        &self.blob
     }
 
     pub fn refresh_chainnodes(&self) -> bool {

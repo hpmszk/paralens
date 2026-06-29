@@ -149,7 +149,7 @@ impl ChainnodesProvider {
             "params": params.clone(),
         });
         if let Some(store) = &self.store {
-            if let Ok(Some(cached)) = store.load_rpc_response_value(method, &params) {
+            if let Ok(Some(cached)) = store.load_rpc_response_value(method, &params).await {
                 let response: RpcResponse<T> =
                     serde_json::from_value(cached).map_err(TraceError::from)?;
                 if let Some(error) = response.error {
@@ -177,13 +177,15 @@ impl ChainnodesProvider {
             .map_err(TraceError::from)?;
 
         if let Some(store) = &self.store {
-            let _ = store.store_rpc_exchange(
-                self.provider_id.store_slug(),
-                method,
-                &params,
-                &body,
-                &bytes,
-            );
+            let _ = store
+                .store_rpc_exchange(
+                    self.provider_id.store_slug(),
+                    method,
+                    &params,
+                    &body,
+                    &bytes,
+                )
+                .await;
         }
 
         let response: RpcResponse<T> = serde_json::from_slice(&bytes).map_err(TraceError::from)?;

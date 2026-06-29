@@ -8,7 +8,9 @@ use crate::l3_structure::ScopeId;
 use crate::l4_meaning::{Motif, MotifId, MotifKind};
 use crate::l5_composition::{Intent, IntentId, IntentKind};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum PositionEffect {
     Open,
     Increase,
@@ -19,7 +21,9 @@ pub enum PositionEffect {
     Unknown,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum PositionKind {
     LpPosition,
     LendingPosition,
@@ -37,26 +41,28 @@ pub enum PositionKind {
     Unknown,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PositionKey {
     pub scope_id: ScopeId,
     pub kind: PositionKind,
     pub source: PositionSource,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum PositionSource {
     Motif(MotifId),
     Intent(IntentId),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct DebtDelta {
     pub asset: LaneId,
     pub signed_quantity: I256,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PositionDelta {
     pub subject: Option<Address>,
     pub key: PositionKey,

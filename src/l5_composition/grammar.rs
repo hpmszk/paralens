@@ -14,9 +14,8 @@ use crate::l3_structure::{AttributionContext, AuthorityStatus, ScopeId};
 use crate::l4_meaning::{Motif, MotifKind, MotifStatus, SemanticScope, SemanticScopeKind};
 
 use super::classify::{
-    is_ancillary_value_kind, is_cycle_envelope_kind, is_dominant_defi_value_kind,
-    is_exchange_kind, is_exchange_or_arbitrage_kind, is_single_defi_envelope,
-    is_single_swap_kind,
+    is_ancillary_value_kind, is_cycle_envelope_kind, is_dominant_defi_value_kind, is_exchange_kind,
+    is_exchange_or_arbitrage_kind, is_single_defi_envelope, is_single_swap_kind,
 };
 use super::ctx::GrammarCtx;
 use super::intent::{Intent, IntentKind, IntentStatus};
@@ -196,12 +195,7 @@ pub(crate) fn rule_unwrap_with_transfers(ctx: &GrammarCtx<'_>) -> Option<Intent>
         .filter(|m| !primary_ids.contains(&m.id))
         .collect();
 
-    Some(ctx.build_intent(
-        IntentKind::NativeUnwrapOnly,
-        primary,
-        secondary,
-        None,
-    ))
+    Some(ctx.build_intent(IntentKind::NativeUnwrapOnly, primary, secondary, None))
 }
 pub(crate) fn rule_simple_transfer(ctx: &GrammarCtx<'_>) -> Option<Intent> {
     let transfers = ctx.motifs_of_kind(MotifKind::LinearTransfer);
@@ -299,11 +293,13 @@ pub(crate) fn rule_closed_outflow_transfer(ctx: &GrammarCtx<'_>) -> Option<Inten
 /// a leverage open — so the generic swap rules defer to the dedicated repay/borrow
 /// rules rather than understating the transaction as a plain swap.
 fn defers_to_debt_action(ctx: &GrammarCtx<'_>) -> bool {
-    [MotifKind::Repay, MotifKind::Borrow].into_iter().any(|kind| {
-        ctx.motifs_of_kind(kind)
-            .iter()
-            .any(|motif| motif.status == MotifStatus::Proven)
-    })
+    [MotifKind::Repay, MotifKind::Borrow]
+        .into_iter()
+        .any(|kind| {
+            ctx.motifs_of_kind(kind)
+                .iter()
+                .any(|motif| motif.status == MotifStatus::Proven)
+        })
 }
 
 pub(crate) fn rule_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {
@@ -574,7 +570,9 @@ pub(crate) fn rule_arbitrage_from_cycle_and_route(ctx: &GrammarCtx<'_>) -> Optio
     // actor ends profit-only (otherwise it is a flash-assisted repay/leverage op).
     let has_cycle = !ctx.motifs_of_kind(MotifKind::CyclicExchange).is_empty()
         || !ctx.motifs_of_kind(MotifKind::CyclicArbitrage).is_empty()
-        || (!ctx.motifs_of_kind(MotifKind::StructuralRoundTrip).is_empty()
+        || (!ctx
+            .motifs_of_kind(MotifKind::StructuralRoundTrip)
+            .is_empty()
             && flash_envelope_is_arbitrage(ctx));
     if !has_cycle {
         return None;
@@ -904,7 +902,12 @@ pub(crate) fn rule_infrastructure_routed_swap(ctx: &GrammarCtx<'_>) -> Option<In
     } else {
         IntentKind::AggregatedSwap
     };
-    Some(ctx.build_intent(kind, primary, secondary, Some(IntentStatus::PartiallyProven)))
+    Some(ctx.build_intent(
+        kind,
+        primary,
+        secondary,
+        Some(IntentStatus::PartiallyProven),
+    ))
 }
 
 pub(crate) fn rule_liquidation_with_swap(ctx: &GrammarCtx<'_>) -> Option<Intent> {

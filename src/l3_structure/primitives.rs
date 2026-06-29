@@ -8,8 +8,8 @@ use crate::l1_evidence::EvidenceRef;
 use crate::l2_ledger::asset_lane_id;
 use crate::l2_ledger::tvfg::{AssetKind, EdgeId, LaneId, NodeId, TVFG};
 use crate::l3_structure::scope_tree::ScopeTree;
-use crate::reconstruction::AssetId;
 use crate::reconstruction::movements::v4::CANONICAL_WETH_MAINNET;
+use crate::reconstruction::AssetId;
 
 const PROFIT_THRESHOLD_DENOMINATOR: u64 = 10_000;
 

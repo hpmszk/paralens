@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wallet Analytics — 0x629ec4737cc3197dad07ece6001b31cddc776f43</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+         color: #1c2330; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.35rem; }
+  h2 { font-size: 1.05rem; margin-top: 2rem; border-bottom: 2px solid #eef0f4; padding-bottom: 0.3rem; }
+  .meta { color: #5a6473; font-size: 0.9rem; }
+  .cards { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1rem 0; }
+  .card { background: #f7f8fa; border-radius: 8px; padding: 0.7rem 0.9rem; min-width: 120px; }
+  .card .label { color: #5a6473; font-size: 0.72rem; text-transform: uppercase; }
+  .card .value { font-size: 1.15rem; font-weight: 600; }
+  .bar-row { display: flex; align-items: center; gap: 0.6rem; margin: 0.35rem 0; font-size: 0.85rem; }
+  .bar-label { width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { flex: 1; background: #eef0f4; border-radius: 4px; height: 14px; }
+  .bar-fill { background: #3d6fa8; height: 100%; border-radius: 4px; }
+  .bar-val { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin-top: 0.5rem; }
+  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #eef0f4; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .hypothesis { background: #f7f8fa; border-radius: 8px; padding: 0.7rem 1rem; margin: 0.5rem 0; }
+  .pct { color: #2f6fb0; font-weight: 600; }
+  code { background: #eef0f4; padding: 0 0.25rem; border-radius: 3px; font-size: 0.82rem; }
+</style>
+</head>
+<body>
+<h1>Wallet Cross-Transaction Analytics</h1>
+<p class="meta">Wallet: <code>0x629ec4737cc3197dad07ece6001b31cddc776f43</code> · Ethereum Mainnet · 398 txs · ? → ?</p>
+<p class="meta">Debug artifact — pair with <code>wallet_intel_brief.md</code> + <code>ai_analyst_prompt.md</code> for AI analysis.</p>
+
+<h2>Engine hypothesis</h2>
+<div class="hypothesis"><strong>MEV Searcher / automated arbitrage</strong> <span class="pct">50%</span><ul><li>100.0% of active blocks have exactly one tx (bot cadence)</li><li>structural arb motifs (cyclic/closed flow) present</li><li>11 distinct protocols touched (cross-venue activity)</li><li>43 burst clusters (≥3 txs / 50 blocks)</li></ul></div><div class="hypothesis"><strong>Aggregator-routed swapper / routing bot</strong> <span class="pct">35%</span><ul><li>5 distinct routers used</li><li>11 protocols (multi-venue routing)</li></ul></div><div class="hypothesis"><strong>Retail / discretionary trader</strong> <span class="pct">35%</span><ul><li>actor usually equals signer (EOA-direct)</li><li>simpler contract touch sets per tx</li></ul></div><div class="hypothesis"><strong>Exploit / Funds Movement (flagged)</strong> <span class="pct">15%</span><ul><li>17 round-number whole-ETH hops (consolidation/dispersion pattern)</li><li>EIP-7702 delegated EOA (smart-account execution)</li></ul></div>
+
+<h2>Automation / MEV signals</h2>
+<div class="cards">
+  <div class="card"><div class="label">Flash loan txs</div><div class="value">0.0%</div></div>
+  <div class="card"><div class="label">Cyclic arb</div><div class="value">6.0%</div></div>
+  <div class="card"><div class="label">Cross-pool</div><div class="value">0.0%</div></div>
+  <div class="card"><div class="label">1 tx / block</div><div class="value">100.0%</div></div>
+  <div class="card"><div class="label">Actor ≠ signer</div><div class="value">1.5%</div></div>
+  <div class="card"><div class="label">Token carry</div><div class="value">6.8%</div></div>
+</div>
+
+<h2>Protocol affinity</h2>
+<div class="bar-row"><span class="bar-label">weth</span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><span class="bar-val">35</span></div><div class="bar-row"><span class="bar-label">uniswap_v2</span><div class="bar-track"><div class="bar-fill" style="width:54.3%"></div></div><span class="bar-val">19</span></div><div class="bar-row"><span class="bar-label">0x</span><div class="bar-track"><div class="bar-fill" style="width:42.0%"></div></div><span class="bar-val">15</span></div><div class="bar-row"><span class="bar-label">uniswap_v3</span><div class="bar-track"><div class="bar-fill" style="width:39.9%"></div></div><span class="bar-val">14</span></div><div class="bar-row"><span class="bar-label">1inch</span><div class="bar-track"><div class="bar-fill" style="width:18.1%"></div></div><span class="bar-val">6</span></div><div class="bar-row"><span class="bar-label">seaport</span><div class="bar-track"><div class="bar-fill" style="width:13.8%"></div></div><span class="bar-val">5</span></div><div class="bar-row"><span class="bar-label">permit2</span><div class="bar-track"><div class="bar-fill" style="width:5.8%"></div></div><span class="bar-val">2</span></div><div class="bar-row"><span class="bar-label">cow</span><div class="bar-track"><div class="bar-fill" style="width:5.1%"></div></div><span class="bar-val">2</span></div><div class="bar-row"><span class="bar-label">uniswap_universal_router</span><div class="bar-track"><div class="bar-fill" style="width:1.4%"></div></div><span class="bar-val">1</span></div><div class="bar-row"><span class="bar-label">blur</span><div class="bar-track"><div class="bar-fill" style="width:0.7%"></div></div><span class="bar-val">0</span></div>
+
+<h2>Daily activity</h2>
+<div class="bar-row"><span class="bar-label"></span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><span class="bar-val">398</span></div>
+
+<h2>Intent sequences (3-tx)</h2>
+<table><thead><tr><th>Sequence</th><th>Count</th><th>Example</th></tr></thead><tbody><tr><td><code>SimpleTransfer → SimpleTransfer → SimpleTransfer</code></td><td class="num">34</td><td>0x624b9fe6df2fa1b7e0a9e0c0b848d9228ee6c62e39edc1042acf192158aabb4f</td></tr><tr><td><code>SimpleTransfer → ApprovalOnly → SimpleTransfer</code></td><td class="num">20</td><td>0xecacc072e1d954d32bd175d680dc84bbd3b55983f73a6ec94ebabfc7500037fc</td></tr><tr><td><code>ApprovalOnly → SimpleTransfer → ApprovalOnly</code></td><td class="num">17</td><td>0x9f350b0999ca5f462a4da33418cc0649fea8c6c3ec72148c7102724f841ec2db</td></tr><tr><td><code>SimpleTransfer → AggregatedSwap → SimpleTransfer</code></td><td class="num">17</td><td>0x6277beea27ade0b0c49fdc55fa4870c5acb760865d56804651b4586752034b1e</td></tr><tr><td><code>Swap → Swap → Swap</code></td><td class="num">16</td><td>0xc93e5b6b388cd47a5dc2b9102391d0cb9de5c6ae9c694df0fea2ca65097e7dc7</td></tr><tr><td><code>SimpleTransfer → SimpleTransfer → ApprovalOnly</code></td><td class="num">14</td><td>0xe2c684f596f79b65bab0778ec4f722f6363386f2ce65a28290047527db413d2a</td></tr><tr><td><code>AggregatedSwap → SimpleTransfer → AggregatedSwap</code></td><td class="num">12</td><td>0x1461515aeff3bd2db6f3b49f53cac158b49d0ed1c2f132e42b2d147996257dea</td></tr><tr><td><code>AggregatedSwap → SimpleTransfer → SimpleTransfer</code></td><td class="num">8</td><td>0x144450205c684580258ba0309a84424acf496520b0c976c5be349fee819f02be</td></tr></tbody></table>
+
+<h2>Activity episodes</h2>
+<table><thead><tr><th>ID</th><th>Blocks</th><th>Txs</th><th>Intents</th><th>Summary</th></tr></thead><tbody><tr><td>1</td><td>13730944–13730944</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>2</td><td>13800999–13800999</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>3</td><td>13804987–13804987</td><td class="num">1</td><td>NFT purchase</td><td>NFT purchase ×1 via ?</td></tr><tr><td>4</td><td>14225085–14225094</td><td class="num">2</td><td>Approval only|Contract deployment</td><td>Contract deployment ×2 via ?</td></tr><tr><td>5</td><td>14296423–14296423</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>6</td><td>14445478–14445478</td><td class="num">1</td><td>NFT purchase</td><td>NFT purchase ×1 via ?</td></tr><tr><td>7</td><td>14445602–14445602</td><td class="num">1</td><td>Approval only</td><td>Approval only ×1 via ?</td></tr><tr><td>8</td><td>14446487–14446487</td><td class="num">1</td><td>No value movement</td><td>No value movement ×1 via ?</td></tr><tr><td>9</td><td>15317066–15317066</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>10</td><td>15443564–15443564</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>11</td><td>15454882–15454882</td><td class="num">1</td><td>Transfer</td><td>Transfer ×1 via ?</td></tr><tr><td>12</td><td>15487255–15487277</td><td class="num">4</td><td>Approval only|NFT sale|Unwrap ETH</td><td>Approval only ×4 via weth</td></tr></tbody></table>
+</body>
+</html>

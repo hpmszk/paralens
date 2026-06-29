@@ -2,14 +2,16 @@
 
 use crate::l2_ledger::tvfg::LaneId;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EconomicRefusal {
     pub reason: EconomicRefusalReason,
     pub asset: Option<LaneId>,
     pub details: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum EconomicRefusalReason {
     /// Core cannot match disposals to historical acquisition lots.
     RealizedPnlRequiresMultiTransactionState,

@@ -172,13 +172,13 @@ pub fn tx_economic_summary(analysis: &TransactionAnalysis) -> TxEconomicSummary 
     let tx_signer = analysis.evidence.tx.from;
     let price_snapshot = analysis.price_snapshot.as_ref();
     let asset_display = asset_display_map(analysis.evidence.tx.chain_id, &analysis.evidence);
-    let reverted = matches!(analysis.reconstruction.outcome, ExecutionOutcome::Reverted { .. });
-    let unpriced_assets =
-        subject.map_or_else(Vec::new, |subject| unpriced_assets_for_subject(
-            &analysis.economic,
-            subject,
-            &asset_display,
-        ));
+    let reverted = matches!(
+        analysis.reconstruction.outcome,
+        ExecutionOutcome::Reverted { .. }
+    );
+    let unpriced_assets = subject.map_or_else(Vec::new, |subject| {
+        unpriced_assets_for_subject(&analysis.economic, subject, &asset_display)
+    });
     let has_unpriced_assets = !unpriced_assets.is_empty();
 
     let fee_usd = total_cost_quote_value(&analysis.economic, price_snapshot)
@@ -300,7 +300,10 @@ pub fn subject_token_flows(analysis: &TransactionAnalysis) -> (String, String) {
 pub fn wallet_classify_row(analysis: &TransactionAnalysis) -> WalletClassifyRowV2 {
     let summary = tx_economic_summary(analysis);
     let intent = &analysis.intent_composition.projected_intent;
-    let reverted = matches!(analysis.reconstruction.outcome, ExecutionOutcome::Reverted { .. });
+    let reverted = matches!(
+        analysis.reconstruction.outcome,
+        ExecutionOutcome::Reverted { .. }
+    );
     let flags = row_flags(&summary, reverted);
     let (token_in, token_out) = subject_token_flows(analysis);
     let hash = format!("{:#x}", analysis.evidence.tx.hash);

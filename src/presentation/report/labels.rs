@@ -171,8 +171,9 @@ fn title_case_id(id: &str) -> String {
     id.split('_')
         .filter(|word| !word.is_empty())
         .map(|word| {
-            let is_version =
-                word.len() >= 2 && word.starts_with('v') && word[1..].chars().all(|c| c.is_ascii_digit());
+            let is_version = word.len() >= 2
+                && word.starts_with('v')
+                && word[1..].chars().all(|c| c.is_ascii_digit());
             if is_version {
                 word.to_string()
             } else {
