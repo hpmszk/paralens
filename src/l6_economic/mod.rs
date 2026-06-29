@@ -17,7 +17,9 @@ pub mod refusal;
 pub mod structural_profit;
 
 pub use builder::{build_transaction_economic_outcome, EconomicOutcomeBuilder};
-pub use delta::{extract_inventory_deltas, InventoryDelta, InventoryDeltaExtractor, InventoryDirection};
+pub use delta::{
+    extract_inventory_deltas, InventoryDelta, InventoryDeltaExtractor, InventoryDirection,
+};
 pub use outcome::{
     AccountingClaimKind, EconomicCost, EconomicCostKind, PricedDelta, RealizedPnl,
     RealizedPnlBasis, TransactionEconomicOutcome, TransactionOutcomeKind, TransactionValuator,
