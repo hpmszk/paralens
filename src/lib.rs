@@ -3,8 +3,8 @@
 //! Public surface: transaction hash -> deterministic canonical transfers.
 
 pub mod agent_debug;
-pub mod datastore;
 pub mod analysis;
+pub mod datastore;
 pub mod economic_valuation;
 pub mod enrichment;
 pub mod l1_evidence;
@@ -13,6 +13,7 @@ pub mod l3_structure;
 pub mod l4_meaning;
 pub mod l5_composition;
 pub mod l6_economic;
+pub mod persistence;
 pub mod position_accounting;
 pub mod presentation;
 pub mod pricing;
