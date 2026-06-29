@@ -356,7 +356,10 @@ pub fn render_intel_brief_md(intel: &WalletIntelReport) -> String {
 
     out.push_str("## Protocol affinity (top)\n\n");
     for item in intel.protocols.top_protocols.iter().take(8) {
-        out.push_str(&format!("- {} — {} txs ({:.1}%)\n", item.label, item.count, item.pct));
+        out.push_str(&format!(
+            "- {} — {} txs ({:.1}%)\n",
+            item.label, item.count, item.pct
+        ));
     }
     out.push('\n');
 
@@ -381,7 +384,10 @@ pub fn render_intel_brief_md(intel: &WalletIntelReport) -> String {
             "- `{}` × {} (e.g. {})\n",
             seq.sequence,
             seq.count,
-            seq.example_tx_hashes.first().map(|s| s.as_str()).unwrap_or("—")
+            seq.example_tx_hashes
+                .first()
+                .map(|s| s.as_str())
+                .unwrap_or("—")
         ));
     }
     out.push('\n');
@@ -530,7 +536,15 @@ Write for an internal blockchain analytics team. No marketing tone. Cite specifi
 
 #[must_use]
 pub fn render_analytics_html(meta: &ReportMeta, intel: &WalletIntelReport) -> String {
-    let intent_bars = bar_rows(&intel.protocols.top_protocols.iter().take(10).map(|p| (p.label.clone(), p.pct)).collect::<Vec<_>>());
+    let intent_bars = bar_rows(
+        &intel
+            .protocols
+            .top_protocols
+            .iter()
+            .take(10)
+            .map(|p| (p.label.clone(), p.pct))
+            .collect::<Vec<_>>(),
+    );
     let daily_bars = bar_rows(
         &intel
             .temporal
@@ -601,7 +615,12 @@ pub fn render_analytics_html(meta: &ReportMeta, intel: &WalletIntelReport) -> St
                 "<tr><td><code>{}</code></td><td class=\"num\">{}</td><td>{}</td></tr>",
                 html_escape(&s.sequence),
                 s.count,
-                html_escape(s.example_tx_hashes.first().map(|s| s.as_str()).unwrap_or("—")),
+                html_escape(
+                    s.example_tx_hashes
+                        .first()
+                        .map(|s| s.as_str())
+                        .unwrap_or("—")
+                ),
             )
         })
         .collect();
@@ -700,14 +719,8 @@ fn observation_window(
     ordered: &[usize],
     summary: &super::WalletReportSummary,
 ) -> ObservationWindow {
-    let block_start = ordered
-        .first()
-        .map(|&i| rows[i].block_number)
-        .unwrap_or(0);
-    let block_end = ordered
-        .last()
-        .map(|&i| rows[i].block_number)
-        .unwrap_or(0);
+    let block_start = ordered.first().map(|&i| rows[i].block_number).unwrap_or(0);
+    let block_end = ordered.last().map(|&i| rows[i].block_number).unwrap_or(0);
     let ts_start = ordered
         .first()
         .and_then(|&i| (rows[i].block_timestamp > 0).then_some(rows[i].block_timestamp));
@@ -779,7 +792,8 @@ fn wallet_kpis(
     }
 
     let one_tx_per_block = txs_per_block.values().filter(|&&c| c == 1).count();
-    let one_tx_per_block_pct = (one_tx_per_block as f64 / txs_per_block.len().max(1) as f64) * 100.0;
+    let one_tx_per_block_pct =
+        (one_tx_per_block as f64 / txs_per_block.len().max(1) as f64) * 100.0;
 
     WalletKpis {
         classified_pct,
@@ -837,7 +851,13 @@ fn temporal_analysis(rows: &[WalletClassifyRowV4], ordered: &[usize]) -> Tempora
     txs_per_day.sort_by(|a, b| a.date.cmp(&b.date));
 
     let weekday_names = [
-        "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
     ];
     let active_weekdays: Vec<(String, usize)> = weekday_counts
         .into_iter()
@@ -910,8 +930,10 @@ fn protocol_analysis(rows: &[WalletClassifyRowV4]) -> ProtocolAnalysis {
     let total = rows.len().max(1);
     let top_protocols = ranked_from_map(count_field(rows, |r| split_pipe(&r.protocols)), total);
     let top_routers = ranked_from_map(count_field(rows, |r| split_pipe(&r.routers)), total);
-    let top_contracts =
-        ranked_from_map(count_field(rows, |r| split_pipe(&r.contracts_called)), total);
+    let top_contracts = ranked_from_map(
+        count_field(rows, |r| split_pipe(&r.contracts_called)),
+        total,
+    );
     let protocol_pairs = protocol_co_occurrence(rows);
     ProtocolAnalysis {
         top_protocols,
@@ -923,14 +945,9 @@ fn protocol_analysis(rows: &[WalletClassifyRowV4]) -> ProtocolAnalysis {
 
 fn token_flow_analysis(rows: &[WalletClassifyRowV4]) -> TokenFlowAnalysis {
     let total = rows.len().max(1);
-    let top_tokens_in = ranked_from_map(
-        count_field(rows, |r| split_pipe(&r.token_in_syms)),
-        total,
-    );
-    let top_tokens_out = ranked_from_map(
-        count_field(rows, |r| split_pipe(&r.token_out_syms)),
-        total,
-    );
+    let top_tokens_in = ranked_from_map(count_field(rows, |r| split_pipe(&r.token_in_syms)), total);
+    let top_tokens_out =
+        ranked_from_map(count_field(rows, |r| split_pipe(&r.token_out_syms)), total);
     let settlement_candidates = top_tokens_out.clone();
     let inventory_tokens = ranked_from_map(
         count_field(rows, |r| {
@@ -1070,7 +1087,11 @@ fn intent_sequences(rows: &[WalletClassifyRowV4], ordered: &[usize]) -> Vec<Inte
             example_tx_hashes: hashes,
         })
         .collect();
-    out.sort_by(|a, b| b.count.cmp(&a.count).then_with(|| a.sequence.cmp(&b.sequence)));
+    out.sort_by(|a, b| {
+        b.count
+            .cmp(&a.count)
+            .then_with(|| a.sequence.cmp(&b.sequence))
+    });
     out.truncate(15);
     out
 }
@@ -1141,20 +1162,12 @@ fn activity_episodes(rows: &[WalletClassifyRowV4], ordered: &[usize]) -> Vec<Act
         let prev_block = rows[ordered[idx - 1]].block_number;
         let curr_block = rows[ordered[idx]].block_number;
         if curr_block.saturating_sub(prev_block) > MAX_GAP {
-            episodes.push(build_episode(
-                episode_id,
-                rows,
-                &ordered[group_start..idx],
-            ));
+            episodes.push(build_episode(episode_id, rows, &ordered[group_start..idx]));
             episode_id += 1;
             group_start = idx;
         }
     }
-    episodes.push(build_episode(
-        episode_id,
-        rows,
-        &ordered[group_start..],
-    ));
+    episodes.push(build_episode(episode_id, rows, &ordered[group_start..]));
     episodes
 }
 
@@ -1276,7 +1289,10 @@ fn score_mev_searcher(
     }
     if mev.flash_loan_tx_pct > 5.0 {
         score += 15;
-        support.push(format!("{:.1}% flash-loan motif txs", mev.flash_loan_tx_pct));
+        support.push(format!(
+            "{:.1}% flash-loan motif txs",
+            mev.flash_loan_tx_pct
+        ));
     }
     if mev.cyclic_arbitrage_tx_pct > 3.0 || mev.closed_value_flow_tx_pct > 3.0 {
         score += 15;
@@ -1343,7 +1359,10 @@ fn score_aggregator_router(
     }
     if kpis.unique_protocols >= 5 {
         score += 15;
-        support.push(format!("{} protocols (multi-venue routing)", kpis.unique_protocols));
+        support.push(format!(
+            "{} protocols (multi-venue routing)",
+            kpis.unique_protocols
+        ));
     }
     if exec.median_unique_contracts >= 8.0 {
         score += 10;
@@ -1353,7 +1372,9 @@ fn score_aggregator_router(
         ));
     }
     if mev.flash_loan_tx_pct > 20.0 {
-        contra.push("high flash-loan rate suggests capital-efficient arb over simple routing".to_string());
+        contra.push(
+            "high flash-loan rate suggests capital-efficient arb over simple routing".to_string(),
+        );
     }
     ArchetypeHypothesis {
         archetype: "Aggregator-routed swapper / routing bot".to_string(),
@@ -1363,7 +1384,11 @@ fn score_aggregator_router(
     }
 }
 
-fn score_retail_trader(kpis: &WalletKpis, mev: &MevSignals, exec: &ExecutionFingerprint) -> ArchetypeHypothesis {
+fn score_retail_trader(
+    kpis: &WalletKpis,
+    mev: &MevSignals,
+    exec: &ExecutionFingerprint,
+) -> ArchetypeHypothesis {
     let mut score = 0u8;
     let mut support = Vec::new();
     let mut contra = Vec::new();
@@ -1595,7 +1620,9 @@ fn score_exploiter(
     if mev.aggregated_swap_pct > 20.0 || mev.cyclic_arbitrage_tx_pct > 1.0 {
         contra.push("non-trivial swap/arb structure (more trader than drainer)".to_string());
     }
-    if flagged_self.is_none() && sig.distinct_flagged_counterparties == 0 && sig.large_eth_transfers == 0
+    if flagged_self.is_none()
+        && sig.distinct_flagged_counterparties == 0
+        && sig.large_eth_transfers == 0
     {
         contra.push("no public flag and no large ETH movement".to_string());
     }
@@ -1658,7 +1685,10 @@ fn join_pipe(values: &[String]) -> String {
     values.join("|")
 }
 
-fn count_field<'a, I>(rows: &'a [WalletClassifyRowV4], f: impl Fn(&'a WalletClassifyRowV4) -> I) -> BTreeMap<String, usize>
+fn count_field<'a, I>(
+    rows: &'a [WalletClassifyRowV4],
+    f: impl Fn(&'a WalletClassifyRowV4) -> I,
+) -> BTreeMap<String, usize>
 where
     I: IntoIterator<Item = &'a str>,
 {
@@ -1770,7 +1800,11 @@ fn bar_rows(items: &[(String, f64)]) -> String {
     if items.is_empty() {
         return "<p class=\"meta\">No data.</p>".to_string();
     }
-    let max = items.iter().map(|(_, v)| *v).fold(0.0f64, f64::max).max(1.0);
+    let max = items
+        .iter()
+        .map(|(_, v)| *v)
+        .fold(0.0f64, f64::max)
+        .max(1.0);
     items
         .iter()
         .map(|(label, value)| {
