@@ -62,7 +62,8 @@ impl HyperSyncProvider {
         chain_id: ChainId,
         store: Option<Arc<DataStore>>,
     ) -> Result<Self, ReconstructionError> {
-        let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_HYPERSYNC_URL.to_string());
+        let url =
+            std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_HYPERSYNC_URL.to_string());
         let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
             ReconstructionError::Provider(
                 "ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens".to_string(),
@@ -135,12 +136,12 @@ impl HyperSyncProvider {
         let query_id = store.hypersync_wallet_query_id(&key_addr, from_block, to_block_excl, false);
 
         // Offline path: replay cached enrichment chunks when the stream completed before.
-        if let Ok(Some(manifest)) = store.load_hypersync_wallet_manifest(&query_id) {
+        if let Ok(Some(manifest)) = store.load_hypersync_wallet_manifest(&query_id).await {
             if manifest.completed {
-                if let Ok(indices) = store.list_hypersync_chunk_indices(&query_id) {
+                if let Ok(indices) = store.list_hypersync_chunk_indices(&query_id).await {
                     let mut count = 0usize;
                     for idx in indices {
-                        if let Ok(Some(chunk)) = store.load_hypersync_chunk(&query_id, idx) {
+                        if let Ok(Some(chunk)) = store.load_hypersync_chunk(&query_id, idx).await {
                             self.ingest_chunk(&chunk).await;
                             count += chunk.transactions.iter().map(Vec::len).sum::<usize>();
                         }
@@ -167,7 +168,9 @@ impl HyperSyncProvider {
                 .map_err(|err| ReconstructionError::Provider(format!("stream chunk: {err}")))?;
             chunk_idx += 1;
             let stored = StoredHyperSyncChunk::from(&chunk);
-            let _ = store.store_hypersync_chunk(&query_id, chunk_idx, &stored);
+            let _ = store
+                .store_hypersync_chunk(&query_id, chunk_idx, &stored)
+                .await;
             tx_count += stored.transactions.iter().map(Vec::len).sum::<usize>();
             self.ingest_chunk(&stored).await;
         }
@@ -184,22 +187,18 @@ impl HyperSyncProvider {
             completed: true,
             limit: 0,
         };
-        let _ = store.store_hypersync_wallet_manifest(&query_id, &manifest);
+        let _ = store
+            .store_hypersync_wallet_manifest(&query_id, &manifest)
+            .await;
         Ok(tx_count)
     }
 
-    async fn get_or_fetch(
-        &self,
-        tx_hash: B256,
-    ) -> Result<Arc<TxEnrichment>, ReconstructionError> {
+    async fn get_or_fetch(&self, tx_hash: B256) -> Result<Arc<TxEnrichment>, ReconstructionError> {
         if let Some(hit) = self.cache.read().await.get(&tx_hash).cloned() {
             return Ok(hit);
         }
         let enrichment = Arc::new(self.live_fetch(tx_hash).await?);
-        self.cache
-            .write()
-            .await
-            .insert(tx_hash, enrichment.clone());
+        self.cache.write().await.insert(tx_hash, enrichment.clone());
         Ok(enrichment)
     }
 
@@ -307,7 +306,9 @@ fn build_enrichments(
             if out.contains_key(&hash) {
                 continue;
             }
-            let block = tx.block_number.and_then(|n| block_by_number.get(&u64::from(n)).copied());
+            let block = tx
+                .block_number
+                .and_then(|n| block_by_number.get(&u64::from(n)).copied());
             let tx_logs = logs_by_tx.get(&hash).map(Vec::as_slice).unwrap_or(&[]);
             let tx_traces = traces_by_tx.get(&hash).map(Vec::as_slice).unwrap_or(&[]);
             match build_one(hash, tx, tx_logs, tx_traces, block) {
@@ -330,11 +331,7 @@ fn build_one(
     tx_traces: &[&Trace],
     block: Option<&Block>,
 ) -> Result<TxEnrichment, String> {
-    let from = tx
-        .from
-        .as_ref()
-        .map(hs_addr)
-        .unwrap_or(Address::ZERO);
+    let from = tx.from.as_ref().map(hs_addr).unwrap_or(Address::ZERO);
     let to = tx.to.as_ref().map(hs_addr);
     let value = tx.value.as_ref().map(q_to_u256).unwrap_or(U256::ZERO);
 
@@ -368,7 +365,9 @@ fn build_one(
             .or(tx.gas_price.as_ref())
             .map(q_to_u256)
             .unwrap_or(U256::ZERO),
-        base_fee: block.and_then(|b| b.base_fee_per_gas.as_ref()).map(q_to_u256),
+        base_fee: block
+            .and_then(|b| b.base_fee_per_gas.as_ref())
+            .map(q_to_u256),
         miner: block.and_then(|b| b.miner.as_ref()).map(hs_addr),
         // Success unless the provider explicitly reports failure; reverted txs
         // carry status 0 and suppress success-only movements downstream.
@@ -425,7 +424,10 @@ fn flat_trace(t: &Trace) -> FlatTrace {
 
     // Effective callee: called addr / created contract / self-destruct refund target.
     let to = if is_create {
-        t.action_address.as_ref().or(t.address.as_ref()).map(hs_addr)
+        t.action_address
+            .as_ref()
+            .or(t.address.as_ref())
+            .map(hs_addr)
     } else if is_suicide {
         t.refund_address.as_ref().or(t.to.as_ref()).map(hs_addr)
     } else {
@@ -439,9 +441,15 @@ fn flat_trace(t: &Trace) -> FlatTrace {
     };
 
     let input = if is_create {
-        t.init.as_ref().map(|d| d.as_ref().to_vec()).unwrap_or_default()
+        t.init
+            .as_ref()
+            .map(|d| d.as_ref().to_vec())
+            .unwrap_or_default()
     } else {
-        t.input.as_ref().map(|d| d.as_ref().to_vec()).unwrap_or_default()
+        t.input
+            .as_ref()
+            .map(|d| d.as_ref().to_vec())
+            .unwrap_or_default()
     };
 
     FlatTrace {
@@ -470,7 +478,11 @@ fn raw_log(log: &Log) -> RawLog {
     RawLog {
         address: log.address.as_ref().map(hs_addr).unwrap_or(Address::ZERO),
         topics,
-        data: log.data.as_ref().map(|d| d.as_ref().to_vec()).unwrap_or_default(),
+        data: log
+            .data
+            .as_ref()
+            .map(|d| d.as_ref().to_vec())
+            .unwrap_or_default(),
         log_index: log
             .log_index
             .map(|i| u64::from(i).min(u32::MAX as u64) as u32)
