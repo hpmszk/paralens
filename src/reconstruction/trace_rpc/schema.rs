@@ -61,7 +61,10 @@ pub struct RpcCallFrameLog {
     pub index: u32,
     /// Child-call index where the log was emitted. QuickNode sometimes omits this field;
     /// missing values default to [`u32::MAX`] so attribution keeps them on the current frame.
-    #[serde(default = "default_missing_log_position", deserialize_with = "de_log_position")]
+    #[serde(
+        default = "default_missing_log_position",
+        deserialize_with = "de_log_position"
+    )]
     pub position: u32,
 }
 
