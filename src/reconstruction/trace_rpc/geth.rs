@@ -227,7 +227,7 @@ impl GethTraceClient {
         });
 
         let bytes = if let Some(store) = &self.store {
-            if let Ok(Some(cached)) = store.load_trace_response_bytes(tx_hash, &body) {
+            if let Ok(Some(cached)) = store.load_trace_response_bytes(tx_hash, &body).await {
                 cached
             } else {
                 let bytes = self
@@ -239,12 +239,9 @@ impl GethTraceClient {
                     .error_for_status()?
                     .bytes()
                     .await?;
-                let _ = store.store_trace_exchange(
-                    self.provider_id.store_slug(),
-                    tx_hash,
-                    &body,
-                    &bytes,
-                );
+                let _ = store
+                    .store_trace_exchange(self.provider_id.store_slug(), tx_hash, &body, &bytes)
+                    .await;
                 bytes.to_vec()
             }
         } else {
@@ -298,7 +295,7 @@ impl GethTraceClient {
         });
 
         let bytes = if let Some(store) = &self.store {
-            if let Ok(Some(cached)) = store.load_prestate_response_bytes(tx_hash, &body) {
+            if let Ok(Some(cached)) = store.load_prestate_response_bytes(tx_hash, &body).await {
                 cached
             } else {
                 let bytes = self
@@ -310,12 +307,9 @@ impl GethTraceClient {
                     .error_for_status()?
                     .bytes()
                     .await?;
-                let _ = store.store_prestate_exchange(
-                    self.provider_id.store_slug(),
-                    tx_hash,
-                    &body,
-                    &bytes,
-                );
+                let _ = store
+                    .store_prestate_exchange(self.provider_id.store_slug(), tx_hash, &body, &bytes)
+                    .await;
                 bytes.to_vec()
             }
         } else {
@@ -379,11 +373,8 @@ where
 
 fn parse_prestate_diff(result: &PrestateDiffResult) -> BalanceDiff {
     let mut native = BTreeMap::new();
-    let all_addresses: std::collections::BTreeSet<&Address> = result
-        .pre
-        .keys()
-        .chain(result.post.keys())
-        .collect();
+    let all_addresses: std::collections::BTreeSet<&Address> =
+        result.pre.keys().chain(result.post.keys()).collect();
 
     for address in all_addresses {
         let pre_balance = result
@@ -477,10 +468,7 @@ mod tests {
                     None => std::env::remove_var(key),
                 }
             }
-            Self {
-                _lock: lock,
-                saved,
-            }
+            Self { _lock: lock, saved }
         }
     }
 
@@ -501,7 +489,10 @@ mod tests {
     fn quicknode_url_is_resolved_from_env() {
         let _guard = EnvGuard::new(&[
             ("TRACE_RPC_URL", None),
-            ("QUICKNODE_RPC_URL", Some("https://foo.ethereum-mainnet.quiknode.pro/token/")),
+            (
+                "QUICKNODE_RPC_URL",
+                Some("https://foo.ethereum-mainnet.quiknode.pro/token/"),
+            ),
             ("CHAINNODES_API_KEY", None),
         ]);
         assert_eq!(
@@ -513,10 +504,7 @@ mod tests {
     #[test]
     fn trace_rpc_url_takes_precedence_over_quicknode_when_provider_unset() {
         let _guard = EnvGuard::new(&[
-            (
-                "TRACE_RPC_URL",
-                Some("https://mainnet.chainnodes.org/abc"),
-            ),
+            ("TRACE_RPC_URL", Some("https://mainnet.chainnodes.org/abc")),
             ("QUICKNODE_RPC_URL", Some("https://foo.quiknode.pro/token/")),
             ("TRACE_PROVIDER_ID", None),
             ("CHAINNODES_API_KEY", None),
@@ -530,10 +518,7 @@ mod tests {
     #[test]
     fn trace_provider_id_selects_quicknode_when_both_urls_configured() {
         let _guard = EnvGuard::new(&[
-            (
-                "TRACE_RPC_URL",
-                Some("https://mainnet.chainnodes.org/abc"),
-            ),
+            ("TRACE_RPC_URL", Some("https://mainnet.chainnodes.org/abc")),
             (
                 "QUICKNODE_RPC_URL",
                 Some("https://foo.ethereum-mainnet.quiknode.pro/token/"),
