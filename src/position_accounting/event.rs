@@ -7,14 +7,14 @@ use crate::l6_economic::outcome::TransactionEconomicOutcome;
 use crate::l6_economic::policy::FixedPointAmount;
 use crate::position_accounting::lot::LotId;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AccountingEvent {
     pub report_hash: String,
     pub subject: Address,
     pub kind: AccountingEventKind,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum AccountingEventKind {
     InventoryAcquired { asset: LaneId, quantity: U256 },
     InventoryDisposed { asset: LaneId, quantity: U256 },
@@ -23,7 +23,7 @@ pub enum AccountingEventKind {
     PositionClosed,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RealizationEvent {
     pub disposal_report_hash: String,
     /// Holder whose lots were disposed, so realized PnL can be scoped to one
