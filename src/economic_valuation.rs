@@ -118,7 +118,9 @@ pub struct AssetDisplay {
 
 #[derive(Debug, thiserror::Error)]
 pub enum ValuationSnapshotError {
-    #[error("valuation snapshot supports Ethereum mainnet only for live USD pricing, got chain {0}")]
+    #[error(
+        "valuation snapshot supports Ethereum mainnet only for live USD pricing, got chain {0}"
+    )]
     UnsupportedChain(u64),
     #[error("RPC call failed: {0}")]
     Rpc(String),
@@ -358,7 +360,10 @@ async fn apply_transaction_implied_prices(
     // received (+) when it is `to`, sent (-) when it is `from`.
     let mut by_counterparty: BTreeMap<Address, BTreeMap<LaneId, (AssetId, I256)>> = BTreeMap::new();
     for movement in &evidence.movements.economic {
-        if !matches!(movement.movement_source, MovementSource::Log | MovementSource::Trace) {
+        if !matches!(
+            movement.movement_source,
+            MovementSource::Log | MovementSource::Trace
+        ) {
             continue;
         }
         let amount = I256::try_from(movement.amount).unwrap_or(I256::ZERO);
@@ -756,10 +761,7 @@ fn cost_quote_value(cost: &EconomicCost, snapshot: &PriceSnapshot) -> Option<Fix
     Some(quote_value_for_signed_quantity(signed_quantity, price))
 }
 
-fn quote_value_for_signed_quantity(
-    signed_quantity: I256,
-    price: &PinnedPrice,
-) -> FixedPointAmount {
+fn quote_value_for_signed_quantity(signed_quantity: I256, price: &PinnedPrice) -> FixedPointAmount {
     let divisor = I256::try_from(pow10(price.asset_decimals)).expect("10^decimals fits in I256");
     FixedPointAmount {
         value: signed_quantity
@@ -787,7 +789,10 @@ fn unique_assets(evidence: &Evidence) -> Vec<AssetId> {
     assets.insert(asset_sort_key(&AssetId::NativeEth), AssetId::NativeEth);
     for movement in &evidence.movements.economic {
         // Log-backed and trace-backed movements are both valid for valuation.
-        if matches!(movement.movement_source, MovementSource::Log | MovementSource::Trace) {
+        if matches!(
+            movement.movement_source,
+            MovementSource::Log | MovementSource::Trace
+        ) {
             assets.insert(asset_sort_key(&movement.asset), movement.asset);
         }
     }
@@ -875,8 +880,15 @@ async fn price_for_asset(
             {
                 return Ok(Ok(price));
             }
-            resolve_erc20_price(rpc, chain_id, block_number, block_timestamp, *address, eth_usd)
-                .await
+            resolve_erc20_price(
+                rpc,
+                chain_id,
+                block_number,
+                block_timestamp,
+                *address,
+                eth_usd,
+            )
+            .await
         }
         AssetId::Nft(..) | AssetId::Erc1155(..) => Ok(Err(PriceFailure::UnsupportedAssetKind)),
     }
@@ -1161,7 +1173,9 @@ async fn fetch_decimals(
     }
     let result = rpc.eth_call(token, &SEL_DECIMALS, block_number).await?;
     if result.len() < 32 {
-        return Err(ValuationSnapshotError::Rpc("decimals() response too short".into()));
+        return Err(ValuationSnapshotError::Rpc(
+            "decimals() response too short".into(),
+        ));
     }
     let decimals = result[31];
     if decimals > 36 {
@@ -1292,10 +1306,7 @@ fn pinned_erc20_price(
     confidence: PriceConfidence,
     liquidity_usd: Option<u64>,
 ) -> Result<Option<PinnedPrice>, ValuationSnapshotError> {
-    if price_usd <= 0.0
-        || !price_usd.is_finite()
-        || price_usd > MAX_REASONABLE_TOKEN_PRICE_USD
-    {
+    if price_usd <= 0.0 || !price_usd.is_finite() || price_usd > MAX_REASONABLE_TOKEN_PRICE_USD {
         return Ok(None);
     }
     let scaled = (price_usd * 10_f64.powi(USD_PRICE_SCALE as i32)).round();
@@ -1339,7 +1350,9 @@ async fn select_v3_pool(
         }
         for fee in V3_FEE_TIERS {
             let pool = v3_pool_address(token, quote, fee)?;
-            let liquidity = query_v3_liquidity(rpc, pool, block_number).await.unwrap_or(0);
+            let liquidity = query_v3_liquidity(rpc, pool, block_number)
+                .await
+                .unwrap_or(0);
             if liquidity < MIN_V3_RAW_LIQUIDITY {
                 continue;
             }
@@ -1353,7 +1366,10 @@ async fn select_v3_pool(
                 continue;
             }
             let liquidity_usd = liquidity_usd as u64;
-            if best.as_ref().is_none_or(|(best_usd, ..)| liquidity_usd > *best_usd) {
+            if best
+                .as_ref()
+                .is_none_or(|(best_usd, ..)| liquidity_usd > *best_usd)
+            {
                 best = Some((liquidity_usd, pool, quote, fee));
             }
         }
@@ -1410,11 +1426,15 @@ async fn twap_tick(
 
     let result = rpc.eth_call(pool, &calldata, block_number).await?;
     if result.len() < 192 {
-        return Err(ValuationSnapshotError::Rpc("observe() response too short".into()));
+        return Err(ValuationSnapshotError::Rpc(
+            "observe() response too short".into(),
+        ));
     }
     let ticks_offset = U256::from_be_slice(&result[0..32]).to::<usize>();
     if result.len() < ticks_offset.saturating_add(96) {
-        return Err(ValuationSnapshotError::Rpc("observe() ticks out of bounds".into()));
+        return Err(ValuationSnapshotError::Rpc(
+            "observe() ticks out of bounds".into(),
+        ));
     }
     // tickCumulative grows unbounded over a pool's lifetime, so it must be kept
     // as full I256 until *after* the difference is taken. Narrowing each
@@ -1435,7 +1455,9 @@ async fn get_v2_reserves(
 ) -> Result<(U256, U256), ValuationSnapshotError> {
     let result = rpc.eth_call(pair, &SEL_GET_RESERVES, block_number).await?;
     if result.len() < 96 {
-        return Err(ValuationSnapshotError::Rpc("getReserves() response too short".into()));
+        return Err(ValuationSnapshotError::Rpc(
+            "getReserves() response too short".into(),
+        ));
     }
     Ok((
         U256::from_be_slice(&result[0..32]),
@@ -1456,7 +1478,10 @@ fn quote_usd_f64(quote: Address, eth_usd: Option<I256>) -> Result<f64, Valuation
 }
 
 fn quote_tokens() -> Result<Vec<Address>, ValuationSnapshotError> {
-    QUOTE_TOKENS.iter().map(|token| parse_address(token)).collect()
+    QUOTE_TOKENS
+        .iter()
+        .map(|token| parse_address(token))
+        .collect()
 }
 
 fn v2_pair_address(token_a: Address, token_b: Address) -> Result<Address, ValuationSnapshotError> {
@@ -1691,7 +1716,11 @@ async fn fetch_eth_usd_price(
     block_number: u64,
 ) -> Result<I256, ValuationSnapshotError> {
     let result = rpc
-        .eth_call(parse_address(CHAINLINK_ETH_USD)?, &SEL_LATEST_ROUND_DATA, block_number)
+        .eth_call(
+            parse_address(CHAINLINK_ETH_USD)?,
+            &SEL_LATEST_ROUND_DATA,
+            block_number,
+        )
         .await?;
     if result.len() < 160 {
         return Err(ValuationSnapshotError::Rpc(
@@ -1825,7 +1854,10 @@ mod valuation_math_tests {
         let mut base_bytes = [0u8; 32];
         base_bytes[6] = 1; // 2^200, far beyond i64::MAX
         let base = I256::from_be_bytes(base_bytes);
-        assert!(base > I256::try_from(i64::MAX).unwrap(), "fixture must exceed i64");
+        assert!(
+            base > I256::try_from(i64::MAX).unwrap(),
+            "fixture must exceed i64"
+        );
 
         let seconds = I256::try_from(V3_TWAP_SECONDS).unwrap();
         let avg_tick = 123_i64;
@@ -1926,14 +1958,21 @@ mod registry_derivation_tests {
     fn known_stables_resolve_to_stable_relation() {
         let registry = load_registry();
         // FRAX — not in the hardcoded is_stablecoin set; only registry knows it.
-        let frax = AssetId::Erc20(Address::from_str("0x853d955aCEf822Db058eb8505911ED77F175b99e").unwrap());
-        assert_eq!(relation_kind(&registry, frax), Some(AssetRelationKind::KnownStableUsd));
+        let frax = AssetId::Erc20(
+            Address::from_str("0x853d955aCEf822Db058eb8505911ED77F175b99e").unwrap(),
+        );
+        assert_eq!(
+            relation_kind(&registry, frax),
+            Some(AssetRelationKind::KnownStableUsd)
+        );
     }
 
     #[test]
     fn wsteth_is_staked_derivative_with_controller() {
         let registry = load_registry();
-        let wsteth = AssetId::Erc20(Address::from_str("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0").unwrap());
+        let wsteth = AssetId::Erc20(
+            Address::from_str("0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0").unwrap(),
+        );
         let evidence = registry.resolve_asset(1, wsteth, 21_000_000);
         let relation = evidence
             .iter()
@@ -1949,7 +1988,9 @@ mod registry_derivation_tests {
     fn aave_receipt_underlying_is_the_base_token() {
         let registry = load_registry();
         // aEthUSDC → underlying USDC.
-        let ausdc = AssetId::Erc20(Address::from_str("0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c").unwrap());
+        let ausdc = AssetId::Erc20(
+            Address::from_str("0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c").unwrap(),
+        );
         let evidence = registry.resolve_asset(1, ausdc, 21_000_000);
         let relation = evidence
             .iter()
