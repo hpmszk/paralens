@@ -11,14 +11,18 @@ use crate::l6_economic::position_delta::PositionDelta;
 use crate::l6_economic::refusal::{EconomicRefusal, EconomicRefusalReason};
 use crate::l6_economic::structural_profit::StructuralProfit;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum TransactionOutcomeKind {
     ValueAndPositionDeltas,
     GasOnly,
     NonEconomic,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum AccountingClaimKind {
     RealizedPnl,
     UnrealizedPnl,
@@ -26,7 +30,9 @@ pub enum AccountingClaimKind {
 
 /// Why a realized PnL figure is deterministically computable for this
 /// single transaction.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum RealizedPnlBasis {
     /// A position opened and closed within this one transaction (atomic or
     /// flash-funded arbitrage), so gross profit is the closed-cycle surplus and
@@ -38,7 +44,7 @@ pub enum RealizedPnlBasis {
 ///
 /// L6 stays token-native by design; USD valuation of `gross_amount` (and the
 /// net after gas) is performed by the valuation layer (`economic_valuation`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RealizedPnl {
     /// Address that retains the closed-cycle surplus.
     pub beneficiary: Address,
@@ -52,7 +58,7 @@ pub struct RealizedPnl {
     pub primitive_ids: Vec<crate::l3_structure::StructuralPrimitiveId>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EconomicCost {
     pub payer: Option<Address>,
     pub asset: LaneId,
@@ -60,7 +66,9 @@ pub struct EconomicCost {
     pub kind: EconomicCostKind,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum EconomicCostKind {
     Gas,
     FlashLoanFee,
@@ -68,7 +76,7 @@ pub enum EconomicCostKind {
     ProtocolFee,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PricedDelta {
     pub inventory_delta: InventoryDelta,
     pub quote_asset: LaneId,
@@ -117,7 +125,7 @@ impl TransactionValuator for PinnedSnapshotValuator {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct TransactionEconomicOutcome {
     pub kind: TransactionOutcomeKind,
     pub subject: Option<Address>,
@@ -166,7 +174,10 @@ fn priced_delta(
     }
 }
 
-fn quote_value_for_delta(inventory_delta: &InventoryDelta, price: &PinnedPrice) -> FixedPointAmount {
+fn quote_value_for_delta(
+    inventory_delta: &InventoryDelta,
+    price: &PinnedPrice,
+) -> FixedPointAmount {
     let divisor = I256::try_from(pow10(price.asset_decimals)).expect("10^decimals fits in I256");
     let value = inventory_delta
         .signed_quantity
