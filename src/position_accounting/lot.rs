@@ -7,7 +7,7 @@ use crate::l6_economic::policy::FixedPointAmount;
 
 pub type LotId = String;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct InventoryLot {
     pub id: LotId,
     pub subject: Address,
@@ -18,7 +18,7 @@ pub struct InventoryLot {
     pub acquisition_report_hash: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct DebtLot {
     pub id: LotId,
     pub subject: Address,
