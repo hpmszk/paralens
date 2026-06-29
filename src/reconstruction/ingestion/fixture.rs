@@ -85,7 +85,10 @@ impl ChainProvider for FixtureProvider {
         Ok(tx)
     }
 
-    async fn fetch_trace(&self, _tx_hash: B256) -> Result<NormalizedCallFrame, ReconstructionError> {
+    async fn fetch_trace(
+        &self,
+        _tx_hash: B256,
+    ) -> Result<NormalizedCallFrame, ReconstructionError> {
         self.read_json(TRACE_FILE)
     }
 }
