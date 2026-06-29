@@ -198,10 +198,7 @@ impl PositionStore for InMemoryPositionStore {
         self.checkpoints.sort_by_key(|(block, _)| *block);
     }
 
-    fn rewind_to_block(
-        &mut self,
-        block_number: u64,
-    ) -> Result<Option<ReplayCursor>, StoreError> {
+    fn rewind_to_block(&mut self, block_number: u64) -> Result<Option<ReplayCursor>, StoreError> {
         let restored = self
             .checkpoints
             .iter()
@@ -466,7 +463,7 @@ fn consume_lots(
                 None => break,
             }
         } else if lots.is_empty() {
-            break
+            break;
         } else {
             0
         };
@@ -602,7 +599,9 @@ mod tests {
     use super::*;
     use crate::l2_ledger::tvfg::AssetKind;
     use crate::l6_economic::delta::{InventoryDelta, InventoryDirection};
-    use crate::l6_economic::outcome::{PricedDelta, TransactionEconomicOutcome, TransactionOutcomeKind};
+    use crate::l6_economic::outcome::{
+        PricedDelta, TransactionEconomicOutcome, TransactionOutcomeKind,
+    };
     use crate::l6_economic::policy::{EconomicPolicy, PriceConfidence};
     use alloy_primitives::{Address, B256};
 
@@ -659,7 +658,12 @@ mod tests {
             report_hash: format!("report-{block}"),
             outcome: TransactionEconomicOutcome {
                 kind: TransactionOutcomeKind::ValueAndPositionDeltas,
-                subject: Some(deltas.first().map(|d| d.inventory_delta.subject).unwrap_or_default()),
+                subject: Some(
+                    deltas
+                        .first()
+                        .map(|d| d.inventory_delta.subject)
+                        .unwrap_or_default(),
+                ),
                 inventory_deltas: deltas.iter().map(|d| d.inventory_delta.clone()).collect(),
                 position_deltas: Vec::new(),
                 structural_profit: Vec::new(),
@@ -690,15 +694,36 @@ mod tests {
         let pol = policy(LotSelectionMethod::Fifo);
 
         // Buy 10 @ $1 (=$10), then 10 @ $2 (=$20).
-        engine.apply_report(&mut store, &pol, &record(1, vec![priced(actor, token, 10, 10)])).unwrap();
-        engine.apply_report(&mut store, &pol, &record(2, vec![priced(actor, token, 10, 20)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(1, vec![priced(actor, token, 10, 10)]),
+            )
+            .unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(2, vec![priced(actor, token, 10, 20)]),
+            )
+            .unwrap();
         // Sell 10 for $30 — FIFO matches the $1 lot, cost basis $10, PnL +$20.
-        engine.apply_report(&mut store, &pol, &record(3, vec![priced(actor, token, -10, -30)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(3, vec![priced(actor, token, -10, -30)]),
+            )
+            .unwrap();
 
         let pnl = engine.total_realized_pnl().expect("realized");
         assert_eq!(pnl, usd(20));
         // 10 units remain (the $2 lot).
-        let subject = AccountingSubject { chain_id: CHAIN, address: actor };
+        let subject = AccountingSubject {
+            chain_id: CHAIN,
+            address: actor,
+        };
         assert_eq!(store.balance_of(&subject, token), U256::from(10u8));
     }
 
@@ -710,10 +735,28 @@ mod tests {
         let mut engine = LotReplayEngine::new();
         let pol = policy(LotSelectionMethod::Lifo);
 
-        engine.apply_report(&mut store, &pol, &record(1, vec![priced(actor, token, 10, 10)])).unwrap();
-        engine.apply_report(&mut store, &pol, &record(2, vec![priced(actor, token, 10, 20)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(1, vec![priced(actor, token, 10, 10)]),
+            )
+            .unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(2, vec![priced(actor, token, 10, 20)]),
+            )
+            .unwrap();
         // Sell 10 for $30 — LIFO matches the $2 lot, cost basis $20, PnL +$10.
-        engine.apply_report(&mut store, &pol, &record(3, vec![priced(actor, token, -10, -30)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(3, vec![priced(actor, token, -10, -30)]),
+            )
+            .unwrap();
 
         assert_eq!(engine.total_realized_pnl().unwrap(), usd(10));
     }
@@ -727,9 +770,27 @@ mod tests {
         let pol = policy(LotSelectionMethod::WeightedAverageCost);
 
         // Buy 10 @ $1 and 10 @ $3 => avg $2/unit. Sell 10 for $30 => basis $20, PnL +$10.
-        engine.apply_report(&mut store, &pol, &record(1, vec![priced(actor, token, 10, 10)])).unwrap();
-        engine.apply_report(&mut store, &pol, &record(2, vec![priced(actor, token, 10, 30)])).unwrap();
-        engine.apply_report(&mut store, &pol, &record(3, vec![priced(actor, token, -10, -30)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(1, vec![priced(actor, token, 10, 10)]),
+            )
+            .unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(2, vec![priced(actor, token, 10, 30)]),
+            )
+            .unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(3, vec![priced(actor, token, -10, -30)]),
+            )
+            .unwrap();
 
         assert_eq!(engine.total_realized_pnl().unwrap(), usd(10));
     }
@@ -742,9 +803,18 @@ mod tests {
         let mut engine = LotReplayEngine::new();
         let pol = policy(LotSelectionMethod::Fifo);
         // Buy 10 @ $1 = $10 cost.
-        engine.apply_report(&mut store, &pol, &record(1, vec![priced(actor, token, 10, 10)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(1, vec![priced(actor, token, 10, 10)]),
+            )
+            .unwrap();
 
-        let subject = AccountingSubject { chain_id: CHAIN, address: actor };
+        let subject = AccountingSubject {
+            chain_id: CHAIN,
+            address: actor,
+        };
         let account = store.inventory_account(&subject, token).unwrap().unwrap();
         // Mark at $2.50/unit (0-decimal asset): market $25, cost $10, unrealized +$15.
         let snapshot = ValuationSnapshot {
@@ -802,9 +872,27 @@ mod tests {
         let pol = policy(LotSelectionMethod::Fifo);
 
         // Alice buys 10 @ $10 then sells for $30 (+$20). Bob buys 10 @ $10 and holds.
-        engine.apply_report(&mut store, &pol, &record(1, vec![priced(alice, token, 10, 10)])).unwrap();
-        engine.apply_report(&mut store, &pol, &record(2, vec![priced(bob, token, 10, 10)])).unwrap();
-        engine.apply_report(&mut store, &pol, &record(3, vec![priced(alice, token, -10, -30)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(1, vec![priced(alice, token, 10, 10)]),
+            )
+            .unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(2, vec![priced(bob, token, 10, 10)]),
+            )
+            .unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(3, vec![priced(alice, token, -10, -30)]),
+            )
+            .unwrap();
 
         assert_eq!(engine.realized_pnl_for(alice), Some(usd(20)));
         assert_eq!(engine.realized_pnl_for(bob), None);
@@ -820,7 +908,10 @@ mod tests {
                     asset: token,
                     quote_asset: lane(0xff),
                     asset_decimals: 0,
-                    price: FixedPointAmount { value: I256::try_from(200_000_000i64).unwrap(), scale: 8 },
+                    price: FixedPointAmount {
+                        value: I256::try_from(200_000_000i64).unwrap(),
+                        scale: 8,
+                    },
                     source_id: "test".into(),
                     as_of_block: 9,
                     confidence: PriceConfidence::High,
@@ -828,8 +919,14 @@ mod tests {
                 },
             )]),
         };
-        let bob_subject = AccountingSubject { chain_id: CHAIN, address: bob };
-        assert_eq!(unrealized_pnl_for_subject(&store, &bob_subject, &snapshot), Some(usd(10)));
+        let bob_subject = AccountingSubject {
+            chain_id: CHAIN,
+            address: bob,
+        };
+        assert_eq!(
+            unrealized_pnl_for_subject(&store, &bob_subject, &snapshot),
+            Some(usd(10))
+        );
     }
 
     #[test]
@@ -837,14 +934,29 @@ mod tests {
         use crate::position_accounting::reorg::ReorgHandler as _;
         let actor = Address::repeat_byte(0x11);
         let token = lane(0xaa);
-        let subject = AccountingSubject { chain_id: CHAIN, address: actor };
+        let subject = AccountingSubject {
+            chain_id: CHAIN,
+            address: actor,
+        };
         let mut store = InMemoryPositionStore::new();
         let mut engine = LotReplayEngine::new();
         let pol = policy(LotSelectionMethod::Fifo);
 
-        engine.apply_report(&mut store, &pol, &record(1, vec![priced(actor, token, 10, 10)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(1, vec![priced(actor, token, 10, 10)]),
+            )
+            .unwrap();
         store.checkpoint(1);
-        engine.apply_report(&mut store, &pol, &record(2, vec![priced(actor, token, 5, 5)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(2, vec![priced(actor, token, 5, 5)]),
+            )
+            .unwrap();
         store.checkpoint(2);
 
         let handler = CheckpointReorgHandler;
@@ -853,7 +965,9 @@ mod tests {
             .plan_reorg(&store, B256::repeat_byte(0xee))
             .unwrap()
             .expect("reorg plan");
-        handler.rollback_to_common_ancestor(&mut store, &plan).unwrap();
+        handler
+            .rollback_to_common_ancestor(&mut store, &plan)
+            .unwrap();
         assert_eq!(store.balance_of(&subject, token), U256::from(10u8));
     }
 
@@ -861,14 +975,29 @@ mod tests {
     fn reorg_rewind_restores_prior_block_state() {
         let actor = Address::repeat_byte(0x11);
         let token = lane(0xaa);
-        let subject = AccountingSubject { chain_id: CHAIN, address: actor };
+        let subject = AccountingSubject {
+            chain_id: CHAIN,
+            address: actor,
+        };
         let mut store = InMemoryPositionStore::new();
         let mut engine = LotReplayEngine::new();
         let pol = policy(LotSelectionMethod::Fifo);
 
-        engine.apply_report(&mut store, &pol, &record(1, vec![priced(actor, token, 10, 10)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(1, vec![priced(actor, token, 10, 10)]),
+            )
+            .unwrap();
         store.checkpoint(1);
-        engine.apply_report(&mut store, &pol, &record(2, vec![priced(actor, token, 5, 5)])).unwrap();
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(2, vec![priced(actor, token, 5, 5)]),
+            )
+            .unwrap();
         store.checkpoint(2);
         assert_eq!(store.balance_of(&subject, token), U256::from(15u8));
 
