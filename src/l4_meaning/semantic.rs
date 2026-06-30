@@ -1089,6 +1089,27 @@ fn is_zero_approval_data(data: &[u8]) -> bool {
             .all(|byte| *byte == 0)
 }
 
+/// Whether an ERC-20 `Approval` amount word is *effectively unlimited* — the
+/// `type(uint256).max` / near-max sentinel that wallets use to grant a spender
+/// unbounded allowance. This is the dangerous kind of approval most thefts ride
+/// on, and the risk layer keys its "dangerous approval" rule on it.
+///
+/// The amount is the final 32-byte word of the log data (the non-indexed value).
+/// We treat it as unlimited when it is `>= 2^255` — i.e. the most-significant
+/// byte has its high bit set. That threshold cleanly separates the handful of
+/// max-sentinel values (`2^256-1`, `2^255`, and the common near-max constants)
+/// from any realistic transferable balance (even a whale moving `10^30` base
+/// units sits around `2^100`, far below the cut). It never flags a bounded
+/// approval, which is what keeps the downstream alert free of false positives.
+#[must_use]
+pub fn is_unlimited_approval_amount(data: &[u8]) -> bool {
+    if data.len() < 32 {
+        return false;
+    }
+    // High bit of the most-significant byte of the 32-byte amount word.
+    data[data.len() - 32] & 0x80 != 0
+}
+
 fn is_false_bool_data(data: &[u8]) -> bool {
     is_zero_approval_data(data)
 }
@@ -1120,4 +1141,48 @@ fn scope_for_frame(structure: &L3Structure, tvfg: &TVFG, frame_index: usize) -> 
 
 fn topic_address(topic: &alloy_primitives::B256) -> Address {
     Address::from_slice(&topic.as_slice()[12..32])
+}
+
+#[cfg(test)]
+mod approval_amount_tests {
+    use super::is_unlimited_approval_amount;
+
+    /// 32-byte big-endian word with `value` in the low 8 bytes.
+    fn word(value: u64) -> Vec<u8> {
+        let mut w = vec![0u8; 32];
+        w[24..32].copy_from_slice(&value.to_be_bytes());
+        w
+    }
+
+    #[test]
+    fn max_uint256_is_unlimited() {
+        assert!(is_unlimited_approval_amount(&[0xff; 32]));
+    }
+
+    #[test]
+    fn two_pow_255_is_unlimited() {
+        let mut w = vec![0u8; 32];
+        w[0] = 0x80; // exactly 2^255
+        assert!(is_unlimited_approval_amount(&w));
+    }
+
+    #[test]
+    fn ordinary_large_amount_is_not_unlimited() {
+        // 10^24 base units (a million 18-decimal tokens) ≈ 2^79.
+        let big = alloy_primitives::U256::from(10u128).pow(alloy_primitives::U256::from(24u8));
+        let w = big.to_be_bytes::<32>().to_vec();
+        assert!(!is_unlimited_approval_amount(&w));
+    }
+
+    #[test]
+    fn small_amount_is_not_unlimited() {
+        assert!(!is_unlimited_approval_amount(&word(1)));
+        assert!(!is_unlimited_approval_amount(&word(0)));
+    }
+
+    #[test]
+    fn short_data_is_not_unlimited() {
+        assert!(!is_unlimited_approval_amount(&[0xff; 16]));
+        assert!(!is_unlimited_approval_amount(&[]));
+    }
 }
