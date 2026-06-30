@@ -20,6 +20,7 @@ pub mod pricing;
 pub mod profile;
 pub mod reconstruction;
 pub mod registry;
+pub mod tripwire;
 pub mod wallet_query;
 pub use datastore::{data_dir_from_env, DataStore, DEFAULT_DATA_DIR};
 pub use reconstruction::{
