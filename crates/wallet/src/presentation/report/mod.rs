@@ -10,11 +10,10 @@
 //! build dependency-free; dates are derived from unix timestamps with a small
 //! civil-date conversion (see [`unix_to_ymd`]).
 
-mod labels;
 pub mod pnl;
 mod wallet_intel;
 
-pub use labels::{intent_label, motif_label, protocol_label};
+pub use paralens::presentation::labels::{intent_label, motif_label, protocol_label};
 pub use pnl::{compute_portfolio_pnl, merge_latest_prices, PortfolioPnl};
 pub use wallet_intel::{
     build_wallet_intel, render_ai_analyst_prompt, render_analytics_html, render_episodes_csv,
@@ -25,7 +24,7 @@ use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
 
-use crate::presentation::economic::DisplayMoney;
+use paralens::presentation::economic::DisplayMoney;
 use crate::presentation::intel_row::{flatten_unpriced_assets, WalletClassifyRowV4};
 
 /// Metadata describing the wallet and run, shown in the HTML header.
@@ -687,7 +686,7 @@ pub fn write_report(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::presentation::economic::DisplayMoney;
+    use paralens::presentation::economic::DisplayMoney;
 
     fn row(intent: &str, label: &str, confidence: &str) -> WalletClassifyRowV4 {
         WalletClassifyRowV4 {
@@ -706,7 +705,7 @@ mod tests {
             token_in: "469.71 USDT".to_string(),
             token_out: "469.48 USDC".to_string(),
             fee_usd: DisplayMoney::zero(),
-            received_usd: DisplayMoney::amount(&crate::l6_economic::policy::FixedPointAmount {
+            received_usd: DisplayMoney::amount(&paralens::l6_economic::policy::FixedPointAmount {
                 value: alloy_primitives::I256::try_from(46_971_000_000i64).unwrap(),
                 scale: 8,
             }),
@@ -904,7 +903,7 @@ mod tests {
 
         // With PnL, the section renders.
         let pnl = PortfolioPnl {
-            realized_usd: DisplayMoney::amount(&crate::l6_economic::policy::FixedPointAmount {
+            realized_usd: DisplayMoney::amount(&paralens::l6_economic::policy::FixedPointAmount {
                 value: alloy_primitives::I256::try_from(500_000_000i64).unwrap(),
                 scale: 8,
             }),
