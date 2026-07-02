@@ -240,33 +240,11 @@ impl ChainnodesProvider {
         &self,
         tx_hash: B256,
     ) -> Result<crate::l1_evidence::BalanceDiff, ReconstructionError> {
-        // #region agent log
-        {
-            use crate::agent_debug;
-            agent_debug::log(
-                "H1",
-                "chainnodes.rs:fetch_prestate_diff",
-                "stage start: prestateTracer RPC",
-                serde_json::json!({ "tx": format!("{tx_hash:#x}") }),
-            );
-        }
-        // #endregion
         let result = self
             .trace
             .prestate_diff(tx_hash)
             .await
             .map_err(ReconstructionError::from);
-        // #region agent log
-        {
-            use crate::agent_debug;
-            agent_debug::log(
-                "H1",
-                "chainnodes.rs:fetch_prestate_diff",
-                "stage done: prestateTracer RPC",
-                serde_json::json!({ "ok": result.is_ok() }),
-            );
-        }
-        // #endregion
         result
     }
 }
@@ -285,17 +263,6 @@ impl ChainProvider for ChainnodesProvider {
         &self,
         tx_hash: B256,
     ) -> Result<RawTransaction, ReconstructionError> {
-        // #region agent log
-        {
-            use crate::agent_debug;
-            agent_debug::log(
-                "H2",
-                "chainnodes.rs:fetch_transaction",
-                "stage start: try_join tx+receipt+trace",
-                serde_json::json!({ "tx": format!("{tx_hash:#x}") }),
-            );
-        }
-        // #endregion
         let (tx, receipt, root) = tokio::try_join!(
             self.rpc_transaction(tx_hash),
             self.rpc_receipt(tx_hash),
