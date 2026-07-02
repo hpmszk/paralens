@@ -72,9 +72,111 @@ impl std::fmt::Display for PriceFailure {
     }
 }
 
+// ── Depeg-aware stable pricing ───────────────────────────────────────────────
+
+use crate::l6_economic::policy::FixedPointAmount;
+use alloy_primitives::I256;
+
+/// The $1 peg in USD fixed-point at scale 8.
+pub const USD_PEG_E8: i64 = 100_000_000;
+
+/// The outcome of pricing a "stable" asset: the price to use, its confidence, and
+/// whether the asset has visibly *depegged* from $1.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PegAssessment {
+    pub price: FixedPointAmount,
+    pub confidence: PriceConfidence,
+    /// `true` when an observed market price deviated from the peg beyond the
+    /// threshold — the exact moments (USDC SVB wobble, UST collapse) when PnL
+    /// matters most and a hardcoded $1 lies.
+    pub depegged: bool,
+}
+
+/// Decide a stablecoin's USD price. Given an optionally-observed market price
+/// (from the asset's own pool/oracle, at USD scale 8), return the peg ($1, High
+/// confidence) when the asset is trading at par, or the *observed* price (Medium
+/// confidence, `depegged = true`) when it has moved beyond `threshold_bps`.
+///
+/// This is the pure decision the stable-pricing branch should call instead of
+/// hardcoding $1: with no observation it falls back to the peg (today's
+/// behavior), but the moment a depeg is observable it stops lying.
+#[must_use]
+pub fn assess_peg(observed: Option<FixedPointAmount>, threshold_bps: u32) -> PegAssessment {
+    let peg = FixedPointAmount {
+        value: I256::try_from(USD_PEG_E8).expect("1e8 fits"),
+        scale: 8,
+    };
+    let Some(observed) = observed else {
+        return PegAssessment {
+            price: peg,
+            confidence: PriceConfidence::High,
+            depegged: false,
+        };
+    };
+    // Deviation in basis points: |observed − peg| * 10_000 / peg. Both at scale 8.
+    let diff = (observed.value - peg.value).unsigned_abs();
+    let deviation_bps = diff
+        .checked_mul(alloy_primitives::U256::from(10_000u32))
+        .map(|n| n / peg.value.unsigned_abs())
+        .unwrap_or(alloy_primitives::U256::MAX);
+    if deviation_bps > alloy_primitives::U256::from(threshold_bps) {
+        PegAssessment {
+            price: observed,
+            confidence: PriceConfidence::Medium,
+            depegged: true,
+        }
+    } else {
+        PegAssessment {
+            price: peg,
+            confidence: PriceConfidence::High,
+            depegged: false,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn usd(cents_e6: i64) -> FixedPointAmount {
+        // helper: value at scale 8 for a given e8 integer.
+        FixedPointAmount {
+            value: I256::try_from(cents_e6).unwrap(),
+            scale: 8,
+        }
+    }
+
+    #[test]
+    fn no_observation_falls_back_to_peg() {
+        let a = assess_peg(None, 200);
+        assert_eq!(a.price.value, I256::try_from(USD_PEG_E8).unwrap());
+        assert!(!a.depegged);
+        assert_eq!(a.confidence, PriceConfidence::High);
+    }
+
+    #[test]
+    fn at_par_uses_peg() {
+        // $0.999 — within a 2% threshold → peg, not depegged.
+        let a = assess_peg(Some(usd(99_900_000)), 200);
+        assert!(!a.depegged);
+        assert_eq!(a.price.value, I256::try_from(USD_PEG_E8).unwrap());
+    }
+
+    #[test]
+    fn clear_depeg_uses_observed_price() {
+        // $0.90 — a 10% depeg, well beyond 2% → use the real (lower) price.
+        let a = assess_peg(Some(usd(90_000_000)), 200);
+        assert!(a.depegged);
+        assert_eq!(a.price.value, I256::try_from(90_000_000i64).unwrap());
+        assert_eq!(a.confidence, PriceConfidence::Medium);
+    }
+
+    #[test]
+    fn threshold_boundary_is_exclusive() {
+        // Exactly 2% off ($0.98) with a 200 bps threshold → not depegged (uses >).
+        let a = assess_peg(Some(usd(98_000_000)), 200);
+        assert!(!a.depegged);
+    }
 
     #[test]
     fn failure_codes_are_stable_and_distinct() {
