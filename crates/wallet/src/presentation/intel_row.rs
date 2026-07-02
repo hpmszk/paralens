@@ -7,20 +7,20 @@ use std::collections::BTreeSet;
 
 use alloy_primitives::U256;
 
-use crate::analysis::TransactionAnalysis;
-use crate::economic_valuation::{asset_display_map, format_asset_quantity, AssetDisplay};
-use crate::l4_meaning::motif::MotifKind;
-use crate::l4_meaning::semantic::SemanticScopeKind;
-use crate::l5_composition::intent::IntentKind;
-use crate::l6_economic::delta::InventoryDirection;
-use crate::l6_economic::outcome::{EconomicCostKind, RealizedPnlBasis};
-use crate::presentation::economic::{
+use paralens::analysis::TransactionAnalysis;
+use paralens::economic_valuation::{asset_display_map, format_asset_quantity, AssetDisplay};
+use paralens::l4_meaning::motif::MotifKind;
+use paralens::l4_meaning::semantic::SemanticScopeKind;
+use paralens::l5_composition::intent::IntentKind;
+use paralens::l6_economic::delta::InventoryDirection;
+use paralens::l6_economic::outcome::{EconomicCostKind, RealizedPnlBasis};
+use paralens::presentation::economic::{
     economic_subject, tx_economic_summary, wallet_classify_row, DisplayMoney, WalletClassifyRowV2,
 };
-use crate::reconstruction::attribution::CallType;
-use crate::reconstruction::movements::{MovementOrigin, MovementSource};
-use crate::reconstruction::{AssetId, ExecutionOutcome};
-use crate::registry::{RegistryResolver, RegistryResolverImpl};
+use paralens::reconstruction::attribution::CallType;
+use paralens::reconstruction::movements::{MovementOrigin, MovementSource};
+use paralens::reconstruction::{AssetId, ExecutionOutcome};
+use paralens::registry::{RegistryResolver, RegistryResolverImpl};
 
 /// Context supplied by the wallet report layer (not part of on-chain analysis).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -56,7 +56,7 @@ pub struct WalletClassifyRowV4 {
     pub fragments: String,
     pub gas_native: String,
     pub etherscan_url: String,
-    pub unpriced_assets: Vec<crate::presentation::economic::AssetLabel>,
+    pub unpriced_assets: Vec<paralens::presentation::economic::AssetLabel>,
     pub warnings: Vec<String>,
     pub refusals: Vec<String>,
     pub legacy_pnl_usd: Option<String>,
@@ -699,7 +699,7 @@ fn extract_token_flows_structured(
 }
 
 fn lane_display_addr(
-    lane: crate::l2_ledger::tvfg::LaneId,
+    lane: paralens::l2_ledger::tvfg::LaneId,
     display: Option<&AssetDisplay>,
 ) -> String {
     if display.is_some_and(|d| d.label == "ETH") {
@@ -857,7 +857,7 @@ fn unique_assets_from_evidence(analysis: &TransactionAnalysis) -> BTreeSet<Asset
 
 fn extract_economic_depth(
     analysis: &TransactionAnalysis,
-    summary: &crate::presentation::economic::TxEconomicSummary,
+    summary: &paralens::presentation::economic::TxEconomicSummary,
 ) -> EconomicDepth {
     let subject = economic_subject(analysis);
     let labels = asset_display_map(analysis.evidence.tx.chain_id, &analysis.evidence);
@@ -917,7 +917,7 @@ fn extract_economic_depth(
                 if let Some(price) = snapshot.price_for(pnl.profit_asset) {
                     if let Ok(quantity) = alloy_primitives::I256::try_from(pnl.gross_amount) {
                         let divisor = pow10(price.asset_decimals);
-                        let value = crate::l6_economic::policy::FixedPointAmount {
+                        let value = paralens::l6_economic::policy::FixedPointAmount {
                             value: quantity * price.price.value / divisor,
                             scale: price.price.scale,
                         };
@@ -1132,7 +1132,7 @@ fn pow10(decimals: u8) -> alloy_primitives::I256 {
 
 /// Flatten unpriced assets for CSV export.
 #[must_use]
-pub fn flatten_unpriced_assets(labels: &[crate::presentation::economic::AssetLabel]) -> String {
+pub fn flatten_unpriced_assets(labels: &[paralens::presentation::economic::AssetLabel]) -> String {
     labels
         .iter()
         .map(|a| format!("{}={}", a.lane, a.label))
