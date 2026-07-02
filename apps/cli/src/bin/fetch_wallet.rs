@@ -40,20 +40,20 @@ use paralens::economic_valuation::fetch_block_timestamps;
 use paralens::l2_ledger::tvfg::LaneId;
 use paralens::l5_composition::IntentKind;
 use paralens::l6_economic::policy::PinnedPrice;
-use paralens::persistence::Persistence;
-use paralens::position_accounting::ReplayRecord;
-use paralens::presentation::intel_row::{
+use paralens_wallet::persistence::Persistence;
+use paralens_wallet::position_accounting::ReplayRecord;
+use paralens_wallet::presentation::intel_row::{
     wallet_classify_row_v4, WalletClassifyRowV4, WalletRowContext,
 };
-use paralens::presentation::registry_candidates::{
+use paralens_wallet::presentation::registry_candidates::{
     write_registry_candidates, RegistryCandidateAccumulator,
 };
-use paralens::presentation::report::{
+use paralens_wallet::presentation::report::{
     compute_portfolio_pnl, merge_latest_prices, unix_to_ymd, write_report, ReportMeta,
 };
 use paralens::reconstruction::ingestion::{ChainId, ChainProvider, HyperSyncProvider};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
-use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl};
+use paralens::registry::RegistryResolverImpl;
 use paralens::wallet_query::{
     hypersync_chunk_stats, take_recent, unique_wallet_transaction_count, wallet_index_query,
     wallet_transactions_from_response, WalletTxRef,
@@ -506,13 +506,7 @@ async fn fetch_wallet_transactions(
 }
 
 fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("src")
-        .join("registry")
-        .join("ethereum_v1.yaml");
-    let snapshot = load_registry_from_yaml(&path)
-        .with_context(|| format!("loading registry at {}", path.display()))?;
-    Ok(RegistryResolverImpl::new(snapshot))
+    paralens::registry::load_embedded_ethereum_registry()
 }
 
 pub(crate) struct ClassifyOutcome {
@@ -964,7 +958,7 @@ async fn main() -> anyhow::Result<()> {
             paths.episodes_csv.display(),
             paths.ai_prompt.display(),
             rows.len(),
-            paralens::presentation::report::review_queue(&rows).len(),
+            paralens_wallet::presentation::report::review_queue(&rows).len(),
         );
         return Ok(());
     }
