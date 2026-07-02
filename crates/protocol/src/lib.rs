@@ -1,0 +1,27 @@
+//! ParaLens protocol-intelligence layer — the top of the transaction → wallet →
+//! **protocol** stack.
+//!
+//! A *protocol* is a named set of on-chain contracts. This crate aggregates all
+//! activity touching that set, reusing the `paralens` core engine
+//! (`analyze_transaction`) and the wallet-layer analytics, and turns it into the
+//! product surfaces protocol teams pay for:
+//!
+//! * **Usage & flow intelligence** — what is actually happening in the protocol
+//!   (ABI-decoded, dollar-denominated, per market/token/day).
+//! * **Smart money & top wallets** — who the important users are, ranked by
+//!   phantom-free (sellable) position quality and behavioral archetype.
+//!
+//! Morpho is the first modeled protocol. The `protocol` abstraction is
+//! deliberately generic so later protocols are additive, not forks.
+
+pub mod activity;
+pub mod definition;
+pub mod report;
+pub mod smart_money;
+pub mod usage;
+
+pub use activity::{load_protocol_txs_from_csv, ProtocolTx};
+pub use definition::{ProtocolDefinition, ProtocolId};
+pub use report::{ProtocolIntelReport, ProtocolMeta};
+pub use smart_money::{build_smart_money, SmartMoneyEntry};
+pub use usage::{build_usage, DailyActivity, ProtocolUsage, RankedCount};
