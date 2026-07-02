@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 
 use crate::presentation::intel_row::WalletClassifyRowV4;
-use crate::registry::{flagged, infra};
+use paralens::registry::{flagged, infra};
 
 use super::pnl::PortfolioPnl;
 use super::{build_summary, ReportMeta};
@@ -1835,7 +1835,7 @@ fn html_escape(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::presentation::economic::DisplayMoney;
+    use paralens::presentation::economic::DisplayMoney;
 
     fn sample_row(intent: &str, block: u64, idx: u32) -> WalletClassifyRowV4 {
         WalletClassifyRowV4 {
