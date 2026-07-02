@@ -26,7 +26,7 @@ use crate::l6_economic::policy::PriceSnapshot;
 use crate::presentation::economic::{
     subject_token_flows, tx_economic_summary, DisplayMoney, TxWarning, ValuationState,
 };
-use crate::presentation::report::{intent_label, motif_label, protocol_label};
+use crate::presentation::labels::{intent_label, motif_label, protocol_label};
 use crate::reconstruction::ExecutionOutcome;
 use crate::registry::{flagged_label, infra_label, RegistryResolver, RegistryResolverImpl};
 
