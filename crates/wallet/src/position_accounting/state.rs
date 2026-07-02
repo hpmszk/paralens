@@ -2,7 +2,7 @@
 
 use alloy_primitives::{Address, B256, U256};
 
-use crate::l2_ledger::tvfg::LaneId;
+use paralens::l2_ledger::tvfg::LaneId;
 use crate::position_accounting::lot::{DebtLot, InventoryLot};
 
 #[derive(
