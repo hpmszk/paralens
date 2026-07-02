@@ -7,6 +7,7 @@
 
 pub mod engine;
 pub mod event;
+pub mod haircut;
 pub mod lot;
 pub mod pg_store;
 pub mod policy;
@@ -17,9 +18,11 @@ pub mod storage;
 pub mod valuation;
 
 pub use engine::{
-    replay_all, unrealized_pnl_event, unrealized_pnl_for_account, unrealized_pnl_for_subject,
+    replay_all, sellable_market_value_for_account, unrealized_pnl_event,
+    unrealized_pnl_for_account, unrealized_pnl_for_account_sellable, unrealized_pnl_for_subject,
     CheckpointReorgHandler, InMemoryPositionStore, LotReplayEngine, VecReportSource,
 };
+pub use haircut::{apply_bps, price_haircut_bps, sellability_bps};
 pub use event::{AccountingEvent, AccountingEventKind, RealizationEvent};
 pub use lot::{DebtLot, InventoryLot, LotId};
 pub use pg_store::PgPositionStore;
