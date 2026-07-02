@@ -1,0 +1,15 @@
+[package]
+name = "paralens-protocol"
+version = "0.1.0"
+edition = "2021"
+
+# The protocol-intelligence layer: transaction → wallet → **protocol**. Depends
+# only on the `paralens` core engine's public API, so the boundary is enforced by
+# the crate graph. Morpho is the first modeled protocol.
+[dependencies]
+paralens = { path = "../core", package = "paralens-core" }
+anyhow = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+alloy-primitives = { version = "0.8", features = ["serde"] }
+csv = "1"
