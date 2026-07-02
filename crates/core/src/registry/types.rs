@@ -370,6 +370,9 @@ pub enum SemanticField {
     TaxAmount,
     Asset,
     LpToken,
+    /// A protocol-scoped market identifier carried raw as `bytes32` (e.g. Morpho
+    /// Blue's market id in `topic1`). Extracted as `B256`, never an address.
+    MarketId,
 }
 
 /// Function argument schema used by selector-aware semantic scopes.
