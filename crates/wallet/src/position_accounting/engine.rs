@@ -4,16 +4,16 @@
 //! lot-tracking [`ReplayEngine`] that produces realized PnL via disposal
 //! matching, mark-to-market unrealized PnL, and checkpoint-based reorg rewind.
 //!
-//! All money math reuses [`crate::economic_valuation::add_fixed_point`] so
+//! All money math reuses [`paralens::economic_valuation::add_fixed_point`] so
 //! scales are aligned, never silently dropped.
 
 use std::collections::BTreeMap;
 
 use alloy_primitives::{I256, U256};
 
-use crate::economic_valuation::add_fixed_point;
-use crate::l2_ledger::tvfg::LaneId;
-use crate::l6_economic::policy::{FixedPointAmount, PinnedPrice};
+use paralens::economic_valuation::add_fixed_point;
+use paralens::l2_ledger::tvfg::LaneId;
+use paralens::l6_economic::policy::{FixedPointAmount, PinnedPrice};
 use crate::position_accounting::event::RealizationEvent;
 use crate::position_accounting::lot::InventoryLot;
 use crate::position_accounting::policy::{AccountingPolicy, LotSelectionMethod};
@@ -558,6 +558,49 @@ pub fn unrealized_pnl_for_account(
     Some(add_fixed_point(market, &negate(&cost)))
 }
 
+/// The **sellable** market value of an account's open lots — the raw mark
+/// discounted by the [`haircut`](crate::position_accounting::haircut) for the
+/// price's trust tier and pool liquidity. This is what a holding could plausibly
+/// be *realized* for, not its paper mark; the product/smart-money layer should
+/// value holdings with this to avoid phantom value from thin/manipulated pools.
+/// `None` when the asset has no price in the snapshot.
+#[must_use]
+pub fn sellable_market_value_for_account(
+    account: &InventoryAccount,
+    snapshot: &ValuationSnapshot,
+) -> Option<FixedPointAmount> {
+    let price = snapshot.prices.get(&account.asset)?;
+    let bps = crate::position_accounting::haircut::price_haircut_bps(price);
+    let mut market: Option<FixedPointAmount> = None;
+    for lot in &account.open_lots {
+        let raw = market_value(lot.quantity_remaining, price);
+        market = sum_amount(
+            market,
+            crate::position_accounting::haircut::apply_bps(&raw, bps),
+        );
+    }
+    market
+}
+
+/// Unrealized PnL of an inventory account using the **sellable** (haircut) market
+/// value: `sellable_market_value(open lots) - sum(remaining acquisition cost)`.
+/// Cost basis is never haircut — only the mark. `None` when the asset is unpriced.
+#[must_use]
+pub fn unrealized_pnl_for_account_sellable(
+    account: &InventoryAccount,
+    snapshot: &ValuationSnapshot,
+) -> Option<FixedPointAmount> {
+    let market = sellable_market_value_for_account(account, snapshot)?;
+    let mut cost: Option<FixedPointAmount> = None;
+    for lot in &account.open_lots {
+        if let Some(lot_cost) = &lot.acquisition_cost {
+            cost = sum_amount(cost, lot_cost.clone());
+        }
+    }
+    let cost = cost.unwrap_or_else(|| zero(market.scale));
+    Some(add_fixed_point(market, &negate(&cost)))
+}
+
 /// Total unrealized PnL for a subject across every inventory account it holds in
 /// `store`, marked against `snapshot`. Accounts whose asset has no price in the
 /// snapshot contribute nothing. Returns `None` if the subject holds no priced
@@ -597,12 +640,12 @@ pub fn unrealized_pnl_event(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::l2_ledger::tvfg::AssetKind;
-    use crate::l6_economic::delta::{InventoryDelta, InventoryDirection};
-    use crate::l6_economic::outcome::{
+    use paralens::l2_ledger::tvfg::AssetKind;
+    use paralens::l6_economic::delta::{InventoryDelta, InventoryDirection};
+    use paralens::l6_economic::outcome::{
         PricedDelta, TransactionEconomicOutcome, TransactionOutcomeKind,
     };
-    use crate::l6_economic::policy::{EconomicPolicy, PriceConfidence};
+    use paralens::l6_economic::policy::{EconomicPolicy, PriceConfidence};
     use alloy_primitives::{Address, B256};
 
     const CHAIN: u64 = 1;
@@ -841,6 +884,79 @@ mod tests {
         };
         let unrealized = unrealized_pnl_for_account(&account, &snapshot).unwrap();
         assert_eq!(unrealized, usd(15));
+    }
+
+    #[test]
+    fn sellable_mark_haircuts_thin_pools_but_not_anchors() {
+        let actor = Address::repeat_byte(0x11);
+        let token = lane(0xaa);
+        let mut store = InMemoryPositionStore::new();
+        let mut engine = LotReplayEngine::new();
+        let pol = policy(LotSelectionMethod::Fifo);
+        // Buy 10 @ $1 = $10 cost.
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(1, vec![priced(actor, token, 10, 10)]),
+            )
+            .unwrap();
+        let subject = AccountingSubject {
+            chain_id: CHAIN,
+            address: actor,
+        };
+        let account = store.inventory_account(&subject, token).unwrap().unwrap();
+
+        // Mark at $2.50/unit (0-decimal): raw market $25, raw unrealized +$15.
+        let snap = |confidence: PriceConfidence, liquidity_usd: Option<u64>| ValuationSnapshot {
+            snapshot_id: "s".into(),
+            chain_id: CHAIN,
+            block_number: 5,
+            prices: BTreeMap::from([(
+                token,
+                PinnedPrice {
+                    asset: token,
+                    quote_asset: lane(0xff),
+                    asset_decimals: 0,
+                    price: FixedPointAmount {
+                        value: I256::try_from(250_000_000i64).unwrap(),
+                        scale: 8,
+                    },
+                    source_id: "test".into(),
+                    as_of_block: 5,
+                    confidence,
+                    liquidity_usd,
+                },
+            )]),
+        };
+
+        // Authoritative anchor: sellable value == raw mark, unrealized unchanged.
+        let hi = snap(PriceConfidence::High, None);
+        assert_eq!(
+            sellable_market_value_for_account(&account, &hi).unwrap(),
+            usd(25)
+        );
+        assert_eq!(
+            unrealized_pnl_for_account_sellable(&account, &hi).unwrap(),
+            unrealized_pnl_for_account(&account, &hi).unwrap(),
+        );
+
+        // Thin, low-confidence pool: mark discounted to 5% (500 bps). The paper
+        // +$15 gain collapses to a loss once we account for sellability.
+        let lo = snap(PriceConfidence::Low, Some(1_000));
+        assert_eq!(
+            sellable_market_value_for_account(&account, &lo).unwrap(),
+            crate::position_accounting::haircut::apply_bps(&usd(25), 500),
+        );
+        let sellable = unrealized_pnl_for_account_sellable(&account, &lo).unwrap();
+        assert!(
+            sellable.value < I256::ZERO,
+            "phantom gain from a thin pool must be suppressed"
+        );
+        assert!(
+            sellable.value < unrealized_pnl_for_account(&account, &lo).unwrap().value,
+            "sellable unrealized must be below the raw mark"
+        );
     }
 
     #[test]
