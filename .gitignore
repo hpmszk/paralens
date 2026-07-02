@@ -11,7 +11,7 @@ Purpose.txt
 
 #/target
 labels.csv
-config/eth_labels/
+config/
 *.ndjson
 *.venv/
 *.venv-report/
@@ -20,3 +20,4 @@ config/eth_labels/
 *.pyc
 *.py
 examples/
+/.cursor/
