@@ -113,7 +113,7 @@ pub fn write_registry_candidates(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::presentation::economic::DisplayMoney;
+    use paralens::presentation::economic::DisplayMoney;
 
     fn minimal_row(unknown: &str, hash: &str) -> WalletClassifyRowV4 {
         WalletClassifyRowV4 {
