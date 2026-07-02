@@ -27,7 +27,7 @@ pub trait PositionStore {
     fn inventory_account(
         &self,
         subject: &AccountingSubject,
-        asset: crate::l2_ledger::tvfg::LaneId,
+        asset: paralens::l2_ledger::tvfg::LaneId,
     ) -> Result<Option<InventoryAccount>, StoreError> {
         Ok(self
             .inventory_accounts(subject)?
