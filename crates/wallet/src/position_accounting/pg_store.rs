@@ -4,10 +4,9 @@
 //! with `block_in_place`. It is intended for wallet-worker/server runtimes, not
 //! for the pure core/corpus path.
 
-use alloy_primitives::Address;
 use sqlx::{PgPool, Row};
 
-use crate::l2_ledger::tvfg::LaneId;
+use paralens::l2_ledger::tvfg::LaneId;
 use crate::position_accounting::replay::ReplayCursor;
 use crate::position_accounting::state::{AccountingSubject, InventoryAccount, PositionAccount};
 use crate::position_accounting::storage::{PositionStore, StoreError};
@@ -178,9 +177,4 @@ impl PositionStore for PgPositionStore {
         )?;
         Ok(None)
     }
-}
-
-#[allow(dead_code)]
-fn _address_label(address: Address) -> String {
-    format!("{address:#x}")
 }
