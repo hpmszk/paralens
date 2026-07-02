@@ -66,6 +66,10 @@ pub struct TransactionAnalysis {
     /// selector, venues touched, flagged actor/counterparty). Single-transaction
     /// groundwork for wallet profiling / auto exploit detection.
     pub behavioral: BehavioralSignals,
+    /// Typed Morpho Blue actions decoded from this transaction's logs (which
+    /// market, what action, who, how much) — the market-attribution spine of the
+    /// protocol-intelligence layer. Empty for non-Morpho transactions.
+    pub morpho_actions: Vec<crate::morpho::MorphoActionRef>,
 }
 
 /// Non-value, behavioral signals extracted from a single transaction — the kind of
@@ -95,33 +99,8 @@ pub async fn analyze_transaction<P: ChainProvider>(
     tx_hash: B256,
     options: AnalyzeOptions<'_>,
 ) -> anyhow::Result<TransactionAnalysis> {
-    // #region agent log
-    {
-        use crate::agent_debug;
-        agent_debug::log(
-            "H1",
-            "analysis.rs:analyze_transaction",
-            "stage start: process_transaction_full",
-            serde_json::json!({ "tx": format!("{tx_hash:#x}") }),
-        );
-    }
-    // #endregion
     options.stage("L0 fetch transaction, trace, reconstruct");
     let (mut reconstruction, attribution) = process_transaction_full(provider, tx_hash).await?;
-    // #region agent log
-    {
-        use crate::agent_debug;
-        agent_debug::log(
-            "H1",
-            "analysis.rs:analyze_transaction",
-            "stage done: process_transaction_full",
-            serde_json::json!({
-                "frames": attribution.frames.len(),
-                "economic_movements": reconstruction.movements.economic.len(),
-            }),
-        );
-    }
-    // #endregion
     let tx_reverted = matches!(reconstruction.outcome, ExecutionOutcome::Reverted { .. });
     let chain_id = options.chain_id.as_u64();
 
@@ -228,30 +207,8 @@ pub async fn analyze_transaction<P: ChainProvider>(
             .is_some_and(crate::registry::is_infrastructure_role)
     });
     collapse_relay_nodes(&mut tvfg, evidence.tx.from, evidence.tx.to, protect_tx_to);
-    // #region agent log
-    {
-        use crate::agent_debug;
-        agent_debug::log(
-            "H4",
-            "analysis.rs:analyze_transaction",
-            "stage start: build_l3_structure",
-            serde_json::json!({ "tvfg_edges": tvfg.edges.len() }),
-        );
-    }
-    // #endregion
     options.stage("L3 structure + primitives");
     let l3 = build_l3_structure_with_registry(&evidence, &tvfg, options.registry);
-    // #region agent log
-    {
-        use crate::agent_debug;
-        agent_debug::log(
-            "H4",
-            "analysis.rs:analyze_transaction",
-            "stage done: build_l3_structure",
-            serde_json::json!({ "primitives": l3.primitives.len() }),
-        );
-    }
-    // #endregion
     options.stage("L4 meaning + motifs");
     let l4 = build_l4_meaning_from_evidence(
         &evidence,
@@ -381,17 +338,6 @@ pub async fn analyze_transaction<P: ChainProvider>(
     );
     let intents = vec![intent_composition.projected_intent.clone()];
 
-    // #region agent log
-    {
-        use crate::agent_debug;
-        agent_debug::log(
-            "H5",
-            "analysis.rs:analyze_transaction",
-            "stage start: build_usd_price_snapshot",
-            serde_json::json!({ "has_price_rpc": options.price_rpc_url.is_some() }),
-        );
-    }
-    // #endregion
     options.stage("L6 USD pricing");
     let (price_snapshot, price_warning) = match options.price_rpc_url {
         Some(rpc_url) => match build_usd_price_snapshot(
@@ -408,20 +354,6 @@ pub async fn analyze_transaction<P: ChainProvider>(
         },
         None => (None, None),
     };
-    // #region agent log
-    {
-        use crate::agent_debug;
-        agent_debug::log(
-            "H5",
-            "analysis.rs:analyze_transaction",
-            "stage done: build_usd_price_snapshot",
-            serde_json::json!({
-                "priced": price_snapshot.as_ref().map(|s| s.prices.len()).unwrap_or(0),
-                "warning": price_warning.is_some(),
-            }),
-        );
-    }
-    // #endregion
 
     let economic_policy = price_snapshot
         .as_ref()
@@ -455,6 +387,8 @@ pub async fn analyze_transaction<P: ChainProvider>(
     // Runtime invariant assertions (diagnostic, never panic in release)
     debug_assert_invariants(&tvfg, &l4, &intent_composition.projected_intent, &evidence);
 
+    let morpho_actions = crate::morpho::extract_morpho_actions(&evidence.logs);
+
     Ok(TransactionAnalysis {
         reconstruction,
         attribution,
@@ -468,6 +402,7 @@ pub async fn analyze_transaction<P: ChainProvider>(
         price_warning,
         economic,
         behavioral,
+        morpho_actions,
     })
 }
 
