@@ -201,20 +201,6 @@ impl GethTraceClient {
     }
 
     async fn trace_once(&self, tx_hash: B256) -> Result<NormalizedCallFrame, TraceError> {
-        // #region agent log
-        {
-            use crate::agent_debug;
-            agent_debug::log(
-                "H2",
-                "geth.rs:trace_once",
-                "stage start: callTracer RPC",
-                serde_json::json!({
-                    "tx": format!("{tx_hash:#x}"),
-                    "provider": format!("{:?}", self.provider_id),
-                }),
-            );
-        }
-        // #endregion
         let tracer_opts = call_tracer_options(&self.provider_id);
         let body = json!({
             "jsonrpc": "2.0",
@@ -267,17 +253,6 @@ impl GethTraceClient {
 
         let envelope: JsonRpcEnvelope<RpcCallFrame> = serde_json::from_slice(&bytes)?;
         let frame = normalize_call_frame(envelope.into_result());
-        // #region agent log
-        {
-            use crate::agent_debug;
-            agent_debug::log(
-                "H2",
-                "geth.rs:trace_once",
-                "stage done: callTracer RPC",
-                serde_json::json!({ "bytes": bytes.len() }),
-            );
-        }
-        // #endregion
         Ok(frame)
     }
 
