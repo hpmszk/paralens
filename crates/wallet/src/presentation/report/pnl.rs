@@ -10,15 +10,15 @@ use std::collections::BTreeMap;
 
 use alloy_primitives::Address;
 
-use crate::l2_ledger::tvfg::LaneId;
-use crate::l6_economic::policy::PinnedPrice;
+use paralens::l2_ledger::tvfg::LaneId;
+use paralens::l6_economic::policy::PinnedPrice;
 use crate::position_accounting::policy::{AccountingPolicy, LotSelectionMethod, MarkPolicy};
 use crate::position_accounting::replay::{ReplayEngine, ReplayRecord};
 use crate::position_accounting::valuation::ValuationSnapshot;
 use crate::position_accounting::{
     unrealized_pnl_for_subject, AccountingSubject, InMemoryPositionStore, LotReplayEngine,
 };
-use crate::presentation::economic::DisplayMoney;
+use paralens::presentation::economic::DisplayMoney;
 
 /// Customer-facing portfolio PnL for one wallet over the analyzed window.
 #[derive(Debug, Clone)]
@@ -123,12 +123,12 @@ pub fn merge_latest_prices(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::l2_ledger::tvfg::AssetKind;
-    use crate::l6_economic::delta::{InventoryDelta, InventoryDirection};
-    use crate::l6_economic::outcome::{
+    use paralens::l2_ledger::tvfg::AssetKind;
+    use paralens::l6_economic::delta::{InventoryDelta, InventoryDirection};
+    use paralens::l6_economic::outcome::{
         PricedDelta, TransactionEconomicOutcome, TransactionOutcomeKind,
     };
-    use crate::l6_economic::policy::{EconomicPolicy, FixedPointAmount, PriceConfidence};
+    use paralens::l6_economic::policy::{EconomicPolicy, FixedPointAmount, PriceConfidence};
     use alloy_primitives::{B256, I256, U256};
 
     fn usd(dollars: i64) -> FixedPointAmount {
