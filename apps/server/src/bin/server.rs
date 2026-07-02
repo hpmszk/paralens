@@ -41,7 +41,7 @@ use paralens::registry::{load_registry_from_slice, RegistryResolverImpl};
 
 /// Registry snapshot embedded at compile time so the deployed binary needs no
 /// source tree on disk (mirrors `paralens.rs::load_default_registry`).
-const ETHEREUM_REGISTRY_YAML: &str = include_str!("../registry/ethereum_v1.yaml");
+const ETHEREUM_REGISTRY_YAML: &str = paralens::registry::EMBEDDED_ETHEREUM_V1_YAML;
 
 #[derive(Clone)]
 struct AppState {
