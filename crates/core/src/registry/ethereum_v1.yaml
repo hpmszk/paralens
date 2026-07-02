@@ -590,6 +590,18 @@ contracts:
     confidence: "High"
     source_url: "https://docs.cow.fi/cow-protocol/reference/contracts/ethflow"
     source_note: "CoW Protocol EthFlow router; escrows ETH for an off-chain solver-settled order. Pass-through, never the economic actor."
+  # Morpho Blue — singleton lending protocol. Every market lives inside this one
+  # contract, identified by a bytes32 market id (indexed topic1 of each event),
+  # not by per-pool contracts. MetaMorpho ERC-4626 vaults sit on top.
+  - address: "0xBBBBBBBBBB9cC5e90e3b3Af64bdAF62C37EEFFCb"
+    chain_id: 1
+    protocol: "morpho_blue"
+    role: "LendingPool"
+    valid_from_block: 18883124
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://etherscan.io/address/0xBBBBBBBBBB9cC5e90e3b3Af64bdAF62C37EEFFCb"
+    source_note: "Morpho Blue singleton; all supply/withdraw/borrow/repay/liquidate flows route through it."
 
 events:
     # Token standards
@@ -1159,6 +1171,113 @@ events:
     confidence: "High"
     source_url: "https://etherscan.io/address/0xED14e2a569e7BB0EDaF92E0cD4C4Dd29Cb84C1Ba#code"
     source_note: "C1Evm Transfer event marks a user deposit into the bridge"
+
+  # ── Morpho Blue events ──────────────────────────────────────────────────────
+  # Singleton emitter; topic1 is the bytes32 market id on every event. Indexed
+  # address topics: onBehalf is the economic actor (the supplier/borrower EOA),
+  # receiver is the payout target. topic0s computed from the canonical signatures.
+  - topic0: "0xedf8870433c83823eb071d3df1caa8d008f12f6440918c20d75a3602cda30fe0"
+    signature: "Supply(bytes32,address,address,uint256,uint256)"
+    protocol: "morpho_blue"
+    action: "Supply"
+    semantic: "Deposit"
+    # indexed: id(1), caller(2), onBehalf(3)
+    schema:
+      fields:
+        MarketId: { Topic: 1 }
+        User: { Topic: 3 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - topic0: "0xa56fc0ad5702ec05ce63666221f796fb62437c32db1aa1aa075fc6484cf58fbf"
+    signature: "Withdraw(bytes32,address,address,address,uint256,uint256)"
+    protocol: "morpho_blue"
+    action: "Withdraw"
+    semantic: "Withdraw"
+    # indexed: id(1), onBehalf(2), receiver(3); caller is unindexed
+    schema:
+      fields:
+        MarketId: { Topic: 1 }
+        User: { Topic: 2 }
+        Receiver: { Topic: 3 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - topic0: "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43"
+    signature: "Borrow(bytes32,address,address,address,uint256,uint256)"
+    protocol: "morpho_blue"
+    action: "Borrow"
+    semantic: "Borrow"
+    # indexed: id(1), onBehalf(2), receiver(3); caller is unindexed
+    schema:
+      fields:
+        MarketId: { Topic: 1 }
+        User: { Topic: 2 }
+        Receiver: { Topic: 3 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - topic0: "0x52acb05cebbd3cd39715469f22afbf5a17496295ef3bc9bb5944056c63ccaa09"
+    signature: "Repay(bytes32,address,address,uint256,uint256)"
+    protocol: "morpho_blue"
+    action: "Repay"
+    semantic: "Repay"
+    # indexed: id(1), caller(2), onBehalf(3)
+    schema:
+      fields:
+        MarketId: { Topic: 1 }
+        User: { Topic: 3 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - topic0: "0xa3b9472a1399e17e123f3c2e6586c23e504184d504de59cdaa2b375e880c6184"
+    signature: "SupplyCollateral(bytes32,address,address,uint256)"
+    protocol: "morpho_blue"
+    action: "SupplyCollateral"
+    semantic: "Deposit"
+    # indexed: id(1), caller(2), onBehalf(3)
+    schema:
+      fields:
+        MarketId: { Topic: 1 }
+        User: { Topic: 3 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - topic0: "0xe80ebd7cc9223d7382aab2e0d1d6155c65651f83d53c8b9b06901d167e321142"
+    signature: "WithdrawCollateral(bytes32,address,address,address,uint256)"
+    protocol: "morpho_blue"
+    action: "WithdrawCollateral"
+    semantic: "Withdraw"
+    # indexed: id(1), onBehalf(2), receiver(3); caller is unindexed
+    schema:
+      fields:
+        MarketId: { Topic: 1 }
+        User: { Topic: 2 }
+        Receiver: { Topic: 3 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - topic0: "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+    signature: "Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+    protocol: "morpho_blue"
+    action: "Liquidate"
+    semantic: "Liquidation"
+    # indexed: id(1), caller/liquidator(2), borrower(3)
+    schema:
+      fields:
+        MarketId: { Topic: 1 }
+        Liquidator: { Topic: 2 }
+        Borrower: { Topic: 3 }
+    valid_emitter_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
 selectors:
   # Generic standards
   - selector: "0x095ea7b3"
@@ -1538,6 +1657,82 @@ selectors:
     source: "Authoritative"
     confidence: "Low"
     source_url: "https://www.alchemy.com/docs/wallets/reference/bundler-faqs"
+
+  # ── Morpho Blue functions (singleton target) ────────────────────────────────
+  # First arg is the MarketParams tuple (loanToken, collateralToken, oracle, irm,
+  # lltv). Selectors computed from the canonical signatures.
+  - selector: "0xa99aad89"
+    signature: "supply((address,address,address,address,uint256),uint256,uint256,address,bytes)"
+    protocol: "morpho_blue"
+    action: "Supply"
+    semantic: "Deposit"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - selector: "0x5c2bea49"
+    signature: "withdraw((address,address,address,address,uint256),uint256,uint256,address,address)"
+    protocol: "morpho_blue"
+    action: "Withdraw"
+    semantic: "Withdraw"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - selector: "0x50d8cd4b"
+    signature: "borrow((address,address,address,address,uint256),uint256,uint256,address,address)"
+    protocol: "morpho_blue"
+    action: "Borrow"
+    semantic: "Borrow"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - selector: "0x20b76e81"
+    signature: "repay((address,address,address,address,uint256),uint256,uint256,address,bytes)"
+    protocol: "morpho_blue"
+    action: "Repay"
+    semantic: "Repay"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - selector: "0x238d6579"
+    signature: "supplyCollateral((address,address,address,address,uint256),uint256,address,bytes)"
+    protocol: "morpho_blue"
+    action: "SupplyCollateral"
+    semantic: "Deposit"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - selector: "0x8720316d"
+    signature: "withdrawCollateral((address,address,address,address,uint256),uint256,address,address)"
+    protocol: "morpho_blue"
+    action: "WithdrawCollateral"
+    semantic: "Withdraw"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - selector: "0xd8eabcb8"
+    signature: "liquidate((address,address,address,address,uint256),address,uint256,uint256,bytes)"
+    protocol: "morpho_blue"
+    action: "Liquidate"
+    semantic: "Liquidation"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
+  - selector: "0xe0232b42"
+    signature: "flashLoan(address,uint256,bytes)"
+    protocol: "morpho_blue"
+    action: "FlashLoan"
+    semantic: "FlashLoan"
+    valid_target_roles: ["LendingPool"]
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://github.com/morpho-org/morpho-blue/blob/main/src/interfaces/IMorpho.sol"
 
 capabilities:
   - protocol: "uniswap_v3"
