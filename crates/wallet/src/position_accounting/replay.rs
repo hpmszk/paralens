@@ -2,7 +2,7 @@
 
 use alloy_primitives::B256;
 
-use crate::l6_economic::outcome::TransactionEconomicOutcome;
+use paralens::l6_economic::outcome::TransactionEconomicOutcome;
 use crate::position_accounting::policy::AccountingPolicy;
 use crate::position_accounting::storage::PositionStore;
 
