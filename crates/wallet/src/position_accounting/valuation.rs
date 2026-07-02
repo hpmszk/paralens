@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 
 use alloy_primitives::Address;
 
-use crate::l2_ledger::tvfg::LaneId;
-use crate::l6_economic::policy::{FixedPointAmount, PinnedPrice};
+use paralens::l2_ledger::tvfg::LaneId;
+use paralens::l6_economic::policy::{FixedPointAmount, PinnedPrice};
 use crate::position_accounting::state::PositionAccount;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
