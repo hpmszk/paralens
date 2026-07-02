@@ -1,0 +1,478 @@
+//! Morpho Blue typed projection: actions, markets, and lending legs.
+//!
+//! Morpho Blue is a singleton (`0xBBBB…EEFFCb`); every market lives inside it,
+//! keyed by a `bytes32` market id carried as `topic1` on all seven core events.
+//! This module turns those raw logs into typed, market-attributed facts:
+//!
+//! * [`MorphoActionRef`] — one decoded Morpho event (action, market id, parties,
+//!   raw amounts), extracted purely from `AttributedLog`s. Attached to
+//!   `TransactionAnalysis` so every downstream consumer sees *which market* a
+//!   transaction touched, not just that it touched Morpho.
+//! * [`MarketRegistry`] — the `market_id → MarketParams` index built from
+//!   `CreateMarket` logs (offline) and/or cached on-chain reads, with human
+//!   label resolution (`wstETH/USDC · 86%`). Every label carries a confidence —
+//!   a raw id is never silently presented as resolved.
+//! * [`lending_legs`] — the join of L4 lending motifs to Morpho actions, which
+//!   makes actions *inside `Batch` transactions* countable (the "liquidation
+//!   hidden in a batch shows as 0%" fix) and, when market params are known,
+//!   USD-values each leg with the transaction's own price snapshot.
+//!
+//! Everything here is deterministic and offline: topic0 constants are keccak
+//! hashes of the canonical `IMorpho` signatures (same values as the registry
+//! YAML), and decoding reads only topics/data words.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use alloy_primitives::{Address, B256, U256};
+use serde::{Deserialize, Serialize};
+
+use crate::economic_valuation::amount_quote_value;
+use crate::l2_ledger::asset_lane_id;
+use crate::l4_meaning::motif::{Motif, MotifKind};
+use crate::l6_economic::policy::{FixedPointAmount, PriceSnapshot};
+use crate::reconstruction::attribution::types::AttributedLog;
+use crate::reconstruction::AssetId;
+
+/// The Morpho Blue singleton on Ethereum mainnet.
+pub const MORPHO_BLUE_ADDRESS: &str = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb";
+
+// topic0 constants — keccak256 of the canonical IMorpho event signatures.
+// Identical to the values in registry/ethereum_v1.yaml; duplicated as typed
+// constants so this decoder is self-contained and compile-time checked.
+const SUPPLY: &str = "0xedf8870433c83823eb071d3df1caa8d008f12f6440918c20d75a3602cda30fe0";
+const WITHDRAW: &str = "0xa56fc0ad5702ec05ce63666221f796fb62437c32db1aa1aa075fc6484cf58fbf";
+const BORROW: &str = "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43";
+const REPAY: &str = "0x52acb05cebbd3cd39715469f22afbf5a17496295ef3bc9bb5944056c63ccaa09";
+const SUPPLY_COLLATERAL: &str =
+    "0xa3b9472a1399e17e123f3c2e6586c23e504184d504de59cdaa2b375e880c6184";
+const WITHDRAW_COLLATERAL: &str =
+    "0xe80ebd7cc9223d7382aab2e0d1d6155c65651f83d53c8b9b06901d167e321142";
+const LIQUIDATE: &str = "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41";
+/// `CreateMarket(bytes32,(address,address,address,address,uint256))`.
+const CREATE_MARKET: &str = "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac";
+
+fn topic(hex: &str) -> B256 {
+    hex.parse().expect("valid topic0 constant")
+}
+
+fn morpho_blue() -> Address {
+    MORPHO_BLUE_ADDRESS.parse().expect("valid singleton address")
+}
+
+/// The seven Morpho Blue core actions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum MorphoAction {
+    Supply,
+    Withdraw,
+    Borrow,
+    Repay,
+    SupplyCollateral,
+    WithdrawCollateral,
+    Liquidate,
+}
+
+impl MorphoAction {
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            MorphoAction::Supply => "Supply",
+            MorphoAction::Withdraw => "Withdraw",
+            MorphoAction::Borrow => "Borrow",
+            MorphoAction::Repay => "Repay",
+            MorphoAction::SupplyCollateral => "SupplyCollateral",
+            MorphoAction::WithdrawCollateral => "WithdrawCollateral",
+            MorphoAction::Liquidate => "Liquidate",
+        }
+    }
+
+    /// Parse the `as_str` form back (CSV round-trip).
+    #[must_use]
+    pub fn parse(s: &str) -> Option<Self> {
+        Some(match s {
+            "Supply" => MorphoAction::Supply,
+            "Withdraw" => MorphoAction::Withdraw,
+            "Borrow" => MorphoAction::Borrow,
+            "Repay" => MorphoAction::Repay,
+            "SupplyCollateral" => MorphoAction::SupplyCollateral,
+            "WithdrawCollateral" => MorphoAction::WithdrawCollateral,
+            "Liquidate" => MorphoAction::Liquidate,
+            _ => return None,
+        })
+    }
+
+    /// Whether the moved asset is the market's loan token (vs collateral token).
+    /// For `Liquidate`, the *repaid* amount is loan-token; the seized amount is
+    /// collateral and carried separately.
+    #[must_use]
+    pub fn moves_loan_token(self) -> bool {
+        !matches!(
+            self,
+            MorphoAction::SupplyCollateral | MorphoAction::WithdrawCollateral
+        )
+    }
+}
+
+/// One decoded Morpho Blue event: which market, what action, who, how much.
+/// Raw (token-native) amounts; USD attribution happens in [`lending_legs`]
+/// where the market params and the tx price snapshot are both available.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MorphoActionRef {
+    pub log_index: u32,
+    pub action: MorphoAction,
+    pub market_id: B256,
+    /// The transaction-level caller of the singleton (indexed or data word 0,
+    /// depending on the event).
+    pub caller: Option<Address>,
+    /// The position owner the action applies to (supplier / borrower).
+    pub on_behalf: Option<Address>,
+    /// Payout target for withdraw/borrow-style actions.
+    pub receiver: Option<Address>,
+    /// The liquidated borrower (`Liquidate` only; `on_behalf` is unset there).
+    pub borrower: Option<Address>,
+    /// Primary asset amount: assets for supply/withdraw/borrow/repay/collateral
+    /// actions; *repaid* assets for `Liquidate`.
+    pub assets: U256,
+    /// Collateral seized (`Liquidate` only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seized_assets: Option<U256>,
+    /// Bad debt realized by the market (`Liquidate` only) — socialized to
+    /// suppliers, so a nonzero value here is a first-class risk signal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bad_debt_assets: Option<U256>,
+}
+
+fn topic_addr(log: &AttributedLog, index: usize) -> Option<Address> {
+    log.topics
+        .get(index)
+        .map(|t| Address::from_slice(&t.as_slice()[12..]))
+}
+
+fn data_word(log: &AttributedLog, index: usize) -> Option<U256> {
+    let start = index.checked_mul(32)?;
+    let end = start.checked_add(32)?;
+    log.data
+        .get(start..end)
+        .map(|w| U256::from_be_slice(w))
+}
+
+fn data_word_addr(log: &AttributedLog, index: usize) -> Option<Address> {
+    let start = index.checked_mul(32)?;
+    let word = log.data.get(start..start + 32)?;
+    Some(Address::from_slice(&word[12..32]))
+}
+
+/// Decode one Morpho Blue log into a typed action. Returns `None` for logs that
+/// are not Morpho core events or not emitted by the singleton.
+///
+/// Data layouts follow the canonical `IMorpho` definitions — which parameters
+/// are indexed differs per event, so the word offsets below are load-bearing:
+/// * `Supply(id ix, caller ix, onBehalf ix, assets, shares)` → assets = w0
+/// * `Withdraw(id ix, caller, onBehalf ix, receiver ix, assets, shares)` → caller = w0, assets = w1
+/// * `Borrow` — same shape as `Withdraw`
+/// * `Repay(id ix, caller ix, onBehalf ix, assets, shares)` → assets = w0
+/// * `SupplyCollateral(id ix, caller ix, onBehalf ix, assets)` → assets = w0
+/// * `WithdrawCollateral(id ix, caller, onBehalf ix, receiver ix, assets)` → caller = w0, assets = w1
+/// * `Liquidate(id ix, caller ix, borrower ix, repaid, repaidShares, seized, badDebt, badDebtShares)`
+///   → repaid = w0, seized = w2, badDebt = w3
+#[must_use]
+pub fn decode_morpho_log(log: &AttributedLog) -> Option<MorphoActionRef> {
+    if log.address != morpho_blue() {
+        return None;
+    }
+    let topic0 = *log.topics.first()?;
+    let market_id = *log.topics.get(1)?;
+    let make = |action: MorphoAction| MorphoActionRef {
+        log_index: log.log_index,
+        action,
+        market_id,
+        caller: None,
+        on_behalf: None,
+        receiver: None,
+        borrower: None,
+        assets: U256::ZERO,
+        seized_assets: None,
+        bad_debt_assets: None,
+    };
+
+    let action = if topic0 == topic(SUPPLY) {
+        let mut a = make(MorphoAction::Supply);
+        a.caller = topic_addr(log, 2);
+        a.on_behalf = topic_addr(log, 3);
+        a.assets = data_word(log, 0)?;
+        a
+    } else if topic0 == topic(WITHDRAW) {
+        let mut a = make(MorphoAction::Withdraw);
+        a.caller = data_word_addr(log, 0);
+        a.on_behalf = topic_addr(log, 2);
+        a.receiver = topic_addr(log, 3);
+        a.assets = data_word(log, 1)?;
+        a
+    } else if topic0 == topic(BORROW) {
+        let mut a = make(MorphoAction::Borrow);
+        a.caller = data_word_addr(log, 0);
+        a.on_behalf = topic_addr(log, 2);
+        a.receiver = topic_addr(log, 3);
+        a.assets = data_word(log, 1)?;
+        a
+    } else if topic0 == topic(REPAY) {
+        let mut a = make(MorphoAction::Repay);
+        a.caller = topic_addr(log, 2);
+        a.on_behalf = topic_addr(log, 3);
+        a.assets = data_word(log, 0)?;
+        a
+    } else if topic0 == topic(SUPPLY_COLLATERAL) {
+        let mut a = make(MorphoAction::SupplyCollateral);
+        a.caller = topic_addr(log, 2);
+        a.on_behalf = topic_addr(log, 3);
+        a.assets = data_word(log, 0)?;
+        a
+    } else if topic0 == topic(WITHDRAW_COLLATERAL) {
+        let mut a = make(MorphoAction::WithdrawCollateral);
+        a.caller = data_word_addr(log, 0);
+        a.on_behalf = topic_addr(log, 2);
+        a.receiver = topic_addr(log, 3);
+        a.assets = data_word(log, 1)?;
+        a
+    } else if topic0 == topic(LIQUIDATE) {
+        let mut a = make(MorphoAction::Liquidate);
+        a.caller = topic_addr(log, 2);
+        a.borrower = topic_addr(log, 3);
+        a.assets = data_word(log, 0)?; // repaid assets (loan token)
+        a.seized_assets = data_word(log, 2);
+        a.bad_debt_assets = data_word(log, 3);
+        a
+    } else {
+        return None;
+    };
+    Some(action)
+}
+
+/// Extract every Morpho action from a transaction's logs, in log order.
+#[must_use]
+pub fn extract_morpho_actions(logs: &[AttributedLog]) -> Vec<MorphoActionRef> {
+    let mut actions: Vec<MorphoActionRef> = logs.iter().filter_map(decode_morpho_log).collect();
+    actions.sort_by_key(|a| a.log_index);
+    actions
+}
+
+// ── Market registry: market_id → params + label ─────────────────────────────
+
+/// A Morpho Blue market's immutable parameters.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MarketParams {
+    pub loan_token: Address,
+    pub collateral_token: Address,
+    pub oracle: Address,
+    pub irm: Address,
+    /// WAD-scaled liquidation LTV (1e18 = 100%).
+    pub lltv: U256,
+}
+
+impl MarketParams {
+    /// LLTV as a percentage (e.g. 86.0).
+    #[must_use]
+    pub fn lltv_pct(&self) -> f64 {
+        // lltv / 1e16 = percent; safe in f64 for display purposes.
+        let scaled = self.lltv / U256::from(10u64).pow(U256::from(12u64));
+        scaled.to::<u128>() as f64 / 10_000.0
+    }
+}
+
+/// How a market label was resolved. A raw id is never shown as if resolved.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LabelConfidence {
+    Resolved,
+    Unresolved,
+}
+
+/// The `market_id → MarketParams` index. Built offline from `CreateMarket` logs
+/// in the fetched window, optionally merged with a cached on-chain
+/// `idToMarketParams` dump (`market_registry.json`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MarketRegistry {
+    pub markets: BTreeMap<B256, MarketParams>,
+}
+
+impl MarketRegistry {
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Decode a `CreateMarket` log (`topic1` = id; data = the five MarketParams
+    /// words) and index it. Returns `true` if the log was a CreateMarket.
+    pub fn ingest_create_market(&mut self, log: &AttributedLog) -> bool {
+        if log.address != morpho_blue() || log.topics.first() != Some(&topic(CREATE_MARKET)) {
+            return false;
+        }
+        let Some(id) = log.topics.get(1).copied() else {
+            return false;
+        };
+        let (Some(loan), Some(collateral), Some(oracle), Some(irm), Some(lltv)) = (
+            data_word_addr(log, 0),
+            data_word_addr(log, 1),
+            data_word_addr(log, 2),
+            data_word_addr(log, 3),
+            data_word(log, 4),
+        ) else {
+            return false;
+        };
+        self.markets.insert(
+            id,
+            MarketParams {
+                loan_token: loan,
+                collateral_token: collateral,
+                oracle,
+                irm,
+                lltv,
+            },
+        );
+        true
+    }
+
+    /// Scan a transaction's logs for `CreateMarket` events.
+    pub fn ingest_logs(&mut self, logs: &[AttributedLog]) {
+        for log in logs {
+            self.ingest_create_market(log);
+        }
+    }
+
+    #[must_use]
+    pub fn params(&self, id: &B256) -> Option<&MarketParams> {
+        self.markets.get(id)
+    }
+
+    /// Human label for a market: `"wstETH/USDC · 86%"` when params + symbols
+    /// resolve, else the truncated raw id with `Unresolved` confidence.
+    pub fn label(
+        &self,
+        id: &B256,
+        symbol_of: &dyn Fn(Address) -> Option<String>,
+    ) -> (String, LabelConfidence) {
+        if let Some(p) = self.markets.get(id) {
+            if let (Some(coll), Some(loan)) = (symbol_of(p.collateral_token), symbol_of(p.loan_token))
+            {
+                return (
+                    format!("{coll}/{loan} · {:.0}%", p.lltv_pct()),
+                    LabelConfidence::Resolved,
+                );
+            }
+        }
+        let hex = format!("{id:#x}");
+        (format!("{}…{}", &hex[..10], &hex[hex.len() - 4..]), LabelConfidence::Unresolved)
+    }
+
+    pub fn load_json(path: &Path) -> anyhow::Result<Self> {
+        let bytes = std::fs::read(path)?;
+        Ok(serde_json::from_slice(&bytes)?)
+    }
+
+    pub fn save_json(&self, path: &Path) -> anyhow::Result<()> {
+        std::fs::write(path, serde_json::to_vec_pretty(self)?)?;
+        Ok(())
+    }
+
+    /// Merge another registry (e.g. an on-chain dump) into this one.
+    pub fn merge(&mut self, other: MarketRegistry) {
+        self.markets.extend(other.markets);
+    }
+}
+
+// ── Lending legs: L4 motifs joined to Morpho actions ────────────────────────
+
+/// One lending action inside a transaction, market-attributed and (when the
+/// market's token is known) USD-valued. A simple tx has one leg; a `Batch` tx
+/// has one per embedded lending motif — which is what makes batch-embedded
+/// liquidations countable.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct LendingLeg {
+    /// The L4 motif kind, e.g. "LendingDeposit", "Liquidate".
+    pub motif_kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<MorphoAction>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub market_id: Option<B256>,
+    /// Raw primary amount (token-native), from the Morpho event.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assets: Option<U256>,
+    /// USD value of the primary amount, priced with the tx's own snapshot when
+    /// the market's token is known via the [`MarketRegistry`]. Never guessed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub usd: Option<FixedPointAmount>,
+    /// Seized collateral USD for liquidation legs, when priceable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seized_usd: Option<FixedPointAmount>,
+}
+
+fn lending_motif(kind: MotifKind) -> bool {
+    matches!(
+        kind,
+        MotifKind::LendingDeposit
+            | MotifKind::LendingWithdraw
+            | MotifKind::Borrow
+            | MotifKind::Repay
+            | MotifKind::Liquidate
+    )
+}
+
+/// Join lending motifs to Morpho actions by log index and value each leg.
+///
+/// Pure over its inputs: motifs (L4), decoded actions, the tx price snapshot,
+/// and an optional market registry for token resolution. A leg with no matching
+/// Morpho action (e.g. an Aave motif in the same tx) keeps `action: None`.
+#[must_use]
+pub fn lending_legs(
+    motifs: &[Motif],
+    actions: &[MorphoActionRef],
+    price_snapshot: Option<&PriceSnapshot>,
+    chain_id: u64,
+    markets: Option<&MarketRegistry>,
+) -> Vec<LendingLeg> {
+    use crate::l1_evidence::EvidenceRef;
+
+    let value = |token: Address, amount: U256| -> Option<FixedPointAmount> {
+        amount_quote_value(
+            asset_lane_id(chain_id, &AssetId::Erc20(token)),
+            amount,
+            price_snapshot,
+        )
+    };
+
+    let mut legs = Vec::new();
+    for motif in motifs {
+        if !lending_motif(motif.kind) {
+            continue;
+        }
+        let log_index = motif.evidence.iter().find_map(|e| match e {
+            EvidenceRef::Log(idx) => Some(*idx),
+            _ => None,
+        });
+        let action = log_index.and_then(|idx| actions.iter().find(|a| a.log_index == idx));
+
+        let mut leg = LendingLeg {
+            motif_kind: format!("{:?}", motif.kind),
+            action: action.map(|a| a.action),
+            market_id: action.map(|a| a.market_id),
+            assets: action.map(|a| a.assets),
+            usd: None,
+            seized_usd: None,
+        };
+        if let (Some(a), Some(reg)) = (action, markets) {
+            if let Some(params) = reg.params(&a.market_id) {
+                let primary_token = if a.action.moves_loan_token() {
+                    params.loan_token
+                } else {
+                    params.collateral_token
+                };
+                leg.usd = value(primary_token, a.assets);
+                if let Some(seized) = a.seized_assets {
+                    leg.seized_usd = value(params.collateral_token, seized);
+                }
+            }
+        }
+        legs.push(leg);
+    }
+    legs
+}
