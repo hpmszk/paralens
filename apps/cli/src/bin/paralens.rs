@@ -14,7 +14,7 @@ use paralens::economic_valuation::{
 use paralens::l6_economic::TransactionEconomicOutcome;
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
 use paralens::reconstruction::{ChainId, ChainProvider, ChainnodesProvider};
-use paralens::registry::{load_registry_from_yaml, RegistryResolverImpl, RegistrySnapshot};
+use paralens::registry::{RegistryResolverImpl, RegistrySnapshot};
 
 #[tokio::main]
 async fn main() {
@@ -47,32 +47,7 @@ fn empty_registry_resolver() -> RegistryResolverImpl {
 
 async fn run() -> Result<()> {
     dotenvy::dotenv().ok();
-    // #region agent log
-    {
-        use paralens::agent_debug;
-        agent_debug::log(
-            "H0",
-            "paralens.rs:run",
-            "startup: dotenv loaded",
-            serde_json::json!({}),
-        );
-    }
-    // #endregion
     let args = Args::parse(env::args().skip(1))?;
-    // #region agent log
-    {
-        use paralens::agent_debug;
-        agent_debug::log(
-            "H0",
-            "paralens.rs:run",
-            "args parsed",
-            serde_json::json!({
-                "tx": format!("{:#x}", args.tx_hash),
-                "chain": args.chain_id.as_u64(),
-            }),
-        );
-    }
-    // #endregion
     // The transaction-intelligence engine sources ALL tx data (tx, trace,
     // prestate, logs) from QuickNode only. HyperSync belongs to the wallet
     // engine (`bin/fetch_wallet`) and is intentionally not wired here.
@@ -84,46 +59,13 @@ async fn run() -> Result<()> {
     // datastore's HyperSync cache path is unused (empty string keeps it inert).
     let store = DataStore::from_env(args.chain_id, &quicknode_url, "", false, false)
         .context("open paralens datastore")?;
-    // #region agent log
-    {
-        use paralens::agent_debug;
-        agent_debug::log(
-            "H3",
-            "paralens.rs:run",
-            "datastore opened",
-            serde_json::json!({ "data_dir": store.root().display().to_string() }),
-        );
-    }
-    // #endregion
     let provider = ChainnodesProvider::from_env_with_store(args.chain_id, Some(store))
         .context("failed to initialize provider")?;
-    // #region agent log
-    {
-        use paralens::agent_debug;
-        agent_debug::log(
-            "H0",
-            "paralens.rs:run",
-            "provider initialized",
-            serde_json::json!({ "provider": format!("{:?}", provider.provider_id()) }),
-        );
-    }
-    // #endregion
     let registry = if args.empty_registry {
         empty_registry_resolver()
     } else {
         load_default_registry(args.chain_id)?
     };
-    // #region agent log
-    {
-        use paralens::agent_debug;
-        agent_debug::log(
-            "H1",
-            "paralens.rs:run",
-            "stage start: fetch_prestate_diff",
-            serde_json::json!({ "tx": format!("{:#x}", args.tx_hash) }),
-        );
-    }
-    // #endregion
     progress(
         "fetching prestate balance diff (debug_traceTransaction, may take 1–2 min on cold cache)",
     );
@@ -134,28 +76,6 @@ async fn run() -> Result<()> {
             None
         }
     };
-    // #region agent log
-    {
-        use paralens::agent_debug;
-        agent_debug::log(
-            "H1",
-            "paralens.rs:run",
-            "stage done: fetch_prestate_diff",
-            serde_json::json!({ "has_diff": balance_diff.is_some() }),
-        );
-    }
-    // #endregion
-    // #region agent log
-    {
-        use paralens::agent_debug;
-        agent_debug::log(
-            "H2",
-            "paralens.rs:run",
-            "stage start: analyze_transaction",
-            serde_json::json!({}),
-        );
-    }
-    // #endregion
     progress("analyzing transaction (trace + L0–L6 pipeline)");
     let analysis = analyze_transaction(
         &provider,
@@ -757,17 +677,7 @@ fn load_default_registry(chain_id: ChainId) -> Result<RegistryResolverImpl> {
     if chain_id.as_u64() != 1 {
         return Ok(empty_registry_resolver());
     }
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("src")
-        .join("registry")
-        .join("ethereum_v1.yaml");
-    let snapshot = load_registry_from_yaml(&path).with_context(|| {
-        format!(
-            "loading default Ethereum registry snapshot at {}",
-            path.display()
-        )
-    })?;
-    Ok(RegistryResolverImpl::new(snapshot))
+    paralens::registry::load_embedded_ethereum_registry()
 }
 
 fn parse_chain_id(value: &str) -> Result<ChainId> {
