@@ -1,0 +1,542 @@
+{
+  "protocol": {
+    "id": "morpho_blue",
+    "name": "Morpho Blue",
+    "chain_id": 1,
+    "contract_count": 1
+  },
+  "observed_txs": 1000,
+  "usage": {
+    "total_txs": 1000,
+    "reverted_txs": 40,
+    "unique_users": 247,
+    "unique_actors": 247,
+    "intents": [
+      {
+        "key": "Lending withdraw",
+        "count": 472,
+        "pct": 47.2
+      },
+      {
+        "key": "Batch / multi-action",
+        "count": 300,
+        "pct": 30.0
+      },
+      {
+        "key": "No value movement",
+        "count": 102,
+        "pct": 10.2
+      },
+      {
+        "key": "Borrow",
+        "count": 60,
+        "pct": 6.0
+      },
+      {
+        "key": "Reverted",
+        "count": 40,
+        "pct": 4.0
+      },
+      {
+        "key": "Repay",
+        "count": 26,
+        "pct": 2.6
+      }
+    ],
+    "daily": [
+      {
+        "date": "2026-07-02",
+        "tx_count": 114,
+        "top_intent": "Lending withdraw"
+      },
+      {
+        "date": "2026-07-01",
+        "tx_count": 218,
+        "top_intent": "Lending withdraw"
+      },
+      {
+        "date": "2026-06-30",
+        "tx_count": 177,
+        "top_intent": "Lending withdraw"
+      },
+      {
+        "date": "2026-06-29",
+        "tx_count": 167,
+        "top_intent": "Lending withdraw"
+      },
+      {
+        "date": "2026-06-28",
+        "tx_count": 59,
+        "top_intent": "Lending withdraw"
+      },
+      {
+        "date": "2026-06-27",
+        "tx_count": 123,
+        "top_intent": "Lending withdraw"
+      },
+      {
+        "date": "2026-06-26",
+        "tx_count": 142,
+        "top_intent": "Batch / multi-action"
+      }
+    ],
+    "top_tokens_in": [
+      {
+        "key": "USDC",
+        "count": 372,
+        "pct": 37.2
+      },
+      {
+        "key": "USDT",
+        "count": 28,
+        "pct": 2.8
+      },
+      {
+        "key": "WETH",
+        "count": 24,
+        "pct": 2.4
+      },
+      {
+        "key": "ERC20(0x000000...a9012a)",
+        "count": 19,
+        "pct": 1.9
+      },
+      {
+        "key": "ERC20(0x98A878...674665)",
+        "count": 19,
+        "pct": 1.9
+      },
+      {
+        "key": "ERC20(0x74dB7a...E3e119)",
+        "count": 9,
+        "pct": 0.9
+      },
+      {
+        "key": "ERC20(0x2260FA...c2C599)",
+        "count": 8,
+        "pct": 0.8
+      },
+      {
+        "key": "ERC20(0x7f39C5...5E2Ca0)",
+        "count": 6,
+        "pct": 0.6
+      },
+      {
+        "key": "DAI",
+        "count": 4,
+        "pct": 0.4
+      },
+      {
+        "key": "ERC20(0xBd373c...C3227C)",
+        "count": 4,
+        "pct": 0.4
+      },
+      {
+        "key": "ERC20(0x09D421...8F2b34)",
+        "count": 3,
+        "pct": 0.3
+      },
+      {
+        "key": "ERC20(0x22aE3D...87d4c7)",
+        "count": 3,
+        "pct": 0.3
+      },
+      {
+        "key": "ERC20(0x38EEb5...Fe8a6A)",
+        "count": 3,
+        "pct": 0.3
+      },
+      {
+        "key": "ERC20(0x657d9A...C96dCb)",
+        "count": 3,
+        "pct": 0.3
+      },
+      {
+        "key": "ERC20(0x890A51...0bd74A)",
+        "count": 3,
+        "pct": 0.3
+      }
+    ],
+    "top_tokens_out": [
+      {
+        "key": "USDC",
+        "count": 206,
+        "pct": 20.6
+      },
+      {
+        "key": "ERC20(0x22aE3D...87d4c7)",
+        "count": 21,
+        "pct": 2.1
+      },
+      {
+        "key": "ERC20(0x000000...a9012a)",
+        "count": 16,
+        "pct": 1.6
+      },
+      {
+        "key": "USDT",
+        "count": 14,
+        "pct": 1.4
+      },
+      {
+        "key": "ERC20(0x2260FA...c2C599)",
+        "count": 12,
+        "pct": 1.2
+      },
+      {
+        "key": "WETH",
+        "count": 10,
+        "pct": 1.0
+      },
+      {
+        "key": "ERC20(0x98A878...674665)",
+        "count": 8,
+        "pct": 0.8
+      },
+      {
+        "key": "DAI",
+        "count": 7,
+        "pct": 0.7
+      },
+      {
+        "key": "ERC20(0xb45ad1...157305)",
+        "count": 5,
+        "pct": 0.5
+      },
+      {
+        "key": "ERC20(0x7f39C5...5E2Ca0)",
+        "count": 4,
+        "pct": 0.4
+      },
+      {
+        "key": "ERC20(0xCAcd6f...586E29)",
+        "count": 4,
+        "pct": 0.4
+      },
+      {
+        "key": "ERC20(0xb5Be35...cEF150)",
+        "count": 4,
+        "pct": 0.4
+      },
+      {
+        "key": "ERC20(0xc1906a...212140)",
+        "count": 3,
+        "pct": 0.3
+      },
+      {
+        "key": "ERC20(0x19ebb3...65F7F6)",
+        "count": 2,
+        "pct": 0.2
+      },
+      {
+        "key": "ERC20(0x8292Bb...6317eD)",
+        "count": 2,
+        "pct": 0.2
+      }
+    ],
+    "net_usd_total": 29404803.46421663,
+    "priced_tx_pct": 81.6
+  },
+  "smart_money": [
+    {
+      "wallet": "0xb4fb31e7b1471a8e52dd1e962a281a732ead59c1",
+      "tx_count": 10,
+      "realized_pnl_usd": null,
+      "net_usd": 8031475.75616324,
+      "first_block": 25404447,
+      "last_block": 25424660,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xa65e8ca77d2ccd61e1a57dddfd2ae2669b30a68c",
+      "tx_count": 6,
+      "realized_pnl_usd": null,
+      "net_usd": 2723270.6143879998,
+      "first_block": 25398935,
+      "last_block": 25429642,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x21c9ce0611541099583e4249bfb583606715a796",
+      "tx_count": 8,
+      "realized_pnl_usd": null,
+      "net_usd": 2668648.81063888,
+      "first_block": 25403101,
+      "last_block": 25444705,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xd7583e3cf08bbcab66f1242195227bbf9f865fda",
+      "tx_count": 4,
+      "realized_pnl_usd": null,
+      "net_usd": 1982385.40297225,
+      "first_block": 25400276,
+      "last_block": 25442524,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x9f0dca77e93a980750a6d1102c54d4713d7df952",
+      "tx_count": 40,
+      "realized_pnl_usd": null,
+      "net_usd": 1448801.3412603,
+      "first_block": 25400214,
+      "last_block": 25439674,
+      "top_intent": "Batch / multi-action",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x0daf132c5554fd7d5eb422585426af557d8847e0",
+      "tx_count": 1,
+      "realized_pnl_usd": null,
+      "net_usd": 1240989.21562543,
+      "first_block": 25402801,
+      "last_block": 25402801,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xc948b768c3092c520d526cd37c189254b58646df",
+      "tx_count": 5,
+      "realized_pnl_usd": null,
+      "net_usd": 960891.51981105,
+      "first_block": 25399837,
+      "last_block": 25443056,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x4b4704ed5956224c009dd3423cd42cf1efd22d0e",
+      "tx_count": 10,
+      "realized_pnl_usd": null,
+      "net_usd": 801557.4242738798,
+      "first_block": 25429993,
+      "last_block": 25438104,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x7fa3c5626f1a5503753e8792e57e2a33ab959b45",
+      "tx_count": 6,
+      "realized_pnl_usd": null,
+      "net_usd": 774968.3182381801,
+      "first_block": 25400281,
+      "last_block": 25442931,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x000001ac4e512d670c34fedf6c71ce2f49fb160a",
+      "tx_count": 20,
+      "realized_pnl_usd": null,
+      "net_usd": 608647.77047245,
+      "first_block": 25405379,
+      "last_block": 25435634,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x6554874f13f5e953aee06ff38b501cf233e8f438",
+      "tx_count": 4,
+      "realized_pnl_usd": null,
+      "net_usd": 576420.99203274,
+      "first_block": 25403709,
+      "last_block": 25422529,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xb52bf1ddb5832b1619b651114e5388fef7eca169",
+      "tx_count": 1,
+      "realized_pnl_usd": null,
+      "net_usd": 531344.72477002,
+      "first_block": 25436439,
+      "last_block": 25436439,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x8335504c04eb7f84cd2708d9faa6b7066ab29ff9",
+      "tx_count": 4,
+      "realized_pnl_usd": null,
+      "net_usd": 526033.57841084,
+      "first_block": 25399664,
+      "last_block": 25442993,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xc9ea40c50a5e77ad63597d13e0c3918eac5482d2",
+      "tx_count": 1,
+      "realized_pnl_usd": null,
+      "net_usd": 523139.00313636,
+      "first_block": 25404030,
+      "last_block": 25404030,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xd55c2c01e0bdb7db9953d7ec0e60f9303aac0474",
+      "tx_count": 2,
+      "realized_pnl_usd": null,
+      "net_usd": 503346.09004913,
+      "first_block": 25421641,
+      "last_block": 25421644,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xc200fa64bfefbc45ed398757038e91c213d0fdd4",
+      "tx_count": 1,
+      "realized_pnl_usd": null,
+      "net_usd": 424285.54524259,
+      "first_block": 25429662,
+      "last_block": 25429662,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x0a5e1db3671faccd146404925bda5c59929f66c3",
+      "tx_count": 7,
+      "realized_pnl_usd": null,
+      "net_usd": 365745.63566582,
+      "first_block": 25399804,
+      "last_block": 25421491,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x3096d872e1fcc96e5e55f43411971d49bb137b9b",
+      "tx_count": 5,
+      "realized_pnl_usd": null,
+      "net_usd": 316788.42485224,
+      "first_block": 25407594,
+      "last_block": 25441825,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xd2b2a8ab7a8c903501f4db4ee45c67522a4511ed",
+      "tx_count": 1,
+      "realized_pnl_usd": null,
+      "net_usd": 300518.22965168,
+      "first_block": 25418120,
+      "last_block": 25418120,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xaaafca717fd613929b30d293531b2f6b5bcfa811",
+      "tx_count": 1,
+      "realized_pnl_usd": null,
+      "net_usd": 300073.50340972,
+      "first_block": 25429407,
+      "last_block": 25429407,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x4992b11a44ccdae37936da8098afd86427bad833",
+      "tx_count": 1,
+      "realized_pnl_usd": null,
+      "net_usd": 300065.43831312,
+      "first_block": 25422369,
+      "last_block": 25422369,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x72c3943dcbadf4725fe1e079f4b4ec17163c22af",
+      "tx_count": 18,
+      "realized_pnl_usd": null,
+      "net_usd": 276519.25760126,
+      "first_block": 25401145,
+      "last_block": 25445407,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x3e756be298ea913947525b0b0babcd0b09e3e708",
+      "tx_count": 16,
+      "realized_pnl_usd": null,
+      "net_usd": 208698.32564832002,
+      "first_block": 25407460,
+      "last_block": 25445210,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0x8eaed0c875d0af5134eeac3da91becf8de505e2b",
+      "tx_count": 2,
+      "realized_pnl_usd": null,
+      "net_usd": 200346.45506774,
+      "first_block": 25421582,
+      "last_block": 25424462,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    },
+    {
+      "wallet": "0xe74e85b86bb4b03c33a564b2e9995e2b42441fa5",
+      "tx_count": 3,
+      "realized_pnl_usd": null,
+      "net_usd": 200198.22309538,
+      "first_block": 25407174,
+      "last_block": 25429074,
+      "top_intent": "Lending withdraw",
+      "tags": [
+        "lending"
+      ]
+    }
+  ]
+}
