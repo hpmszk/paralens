@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use alloy_primitives::B256;
 use anyhow::Context;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, MouseButton, MouseEventKind};
-use paralens::presentation::intel_row::{WalletClassifyRowV4, WalletRowContext};
+use paralens_wallet::presentation::intel_row::{WalletClassifyRowV4, WalletRowContext};
 use paralens::reconstruction::ingestion::ChainId;
 use paralens::registry::RegistryResolverImpl;
 use ratatui::layout::{Constraint, Direction, Layout, Margin, Rect};
