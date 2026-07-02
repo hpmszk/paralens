@@ -2,8 +2,8 @@
 
 use alloy_primitives::{Address, I256, U256};
 
-use crate::l2_ledger::tvfg::LaneId;
-use crate::l6_economic::policy::FixedPointAmount;
+use paralens::l2_ledger::tvfg::LaneId;
+use paralens::l6_economic::policy::FixedPointAmount;
 
 pub type LotId = String;
 
