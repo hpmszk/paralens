@@ -186,6 +186,19 @@ impl RegistryResolverImpl {
         self.snapshot.contracts.iter().find(|entry| entry.id == id)
     }
 
+    /// Every registered contract belonging to `protocol` on `chain_id`. This is
+    /// the "protocol = contract set" lookup: the reverse of the point lookups,
+    /// used by the protocol-intelligence layer to materialize a protocol's
+    /// contract set (e.g. `contracts_by_protocol(1, "morpho_blue")`).
+    #[must_use]
+    pub fn contracts_by_protocol(&self, chain_id: u64, protocol: &str) -> Vec<&ContractEntry> {
+        self.snapshot
+            .contracts
+            .iter()
+            .filter(|entry| entry.chain_id == chain_id && entry.protocol.as_str() == protocol)
+            .collect()
+    }
+
     fn rebuild_indices(&mut self) {
         for (index, entry) in self.snapshot.contracts.iter().enumerate() {
             self.contracts_by_address
