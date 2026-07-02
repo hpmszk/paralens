@@ -2,9 +2,9 @@
 
 use alloy_primitives::{Address, U256};
 
-use crate::l2_ledger::tvfg::LaneId;
-use crate::l6_economic::outcome::TransactionEconomicOutcome;
-use crate::l6_economic::policy::FixedPointAmount;
+use paralens::l2_ledger::tvfg::LaneId;
+use paralens::l6_economic::outcome::TransactionEconomicOutcome;
+use paralens::l6_economic::policy::FixedPointAmount;
 use crate::position_accounting::lot::LotId;
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
