@@ -311,7 +311,7 @@ pub fn wallet_classify_row(analysis: &TransactionAnalysis) -> WalletClassifyRowV
     WalletClassifyRowV2 {
         schema_version: WalletClassifyRowV2::SCHEMA_VERSION,
         intent: format!("{:?}", intent.kind),
-        intent_label: crate::presentation::report::intent_label(intent.kind).to_string(),
+        intent_label: crate::presentation::labels::intent_label(intent.kind).to_string(),
         intent_status: format!("{:?}", intent.status),
         intent_confidence: format!("{:?}", intent.confidence),
         signer: format!("{:?}", summary.tx_signer),
