@@ -16,12 +16,16 @@
 
 pub mod activity;
 pub mod definition;
+pub mod liquidations;
+pub mod markets;
 pub mod report;
 pub mod smart_money;
 pub mod usage;
 
-pub use activity::{load_protocol_txs_from_csv, ProtocolTx};
+pub use activity::{load_protocol_txs_from_csv, ProtocolTx, TxMorphoAction};
 pub use definition::{ProtocolDefinition, ProtocolId};
-pub use report::{ProtocolIntelReport, ProtocolMeta};
+pub use liquidations::{build_liquidations, LiquidationForensics, LiquidatorStat};
+pub use markets::{build_markets, MarketConcentration, MarketRollup, WithdrawalVelocity};
+pub use report::{DataQuality, ProtocolIntelReport, ProtocolMeta, RiskSummary};
 pub use smart_money::{build_smart_money, SmartMoneyEntry};
 pub use usage::{build_usage, DailyActivity, ProtocolUsage, RankedCount};
