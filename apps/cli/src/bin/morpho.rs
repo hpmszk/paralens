@@ -105,8 +105,25 @@ fn run() -> Result<()> {
         eprintln!("morpho: market_registry.json loaded (labels enabled)");
     }
 
-    let report =
-        ProtocolIntelReport::build_v2(&def, &txs, args.top, market_registry.as_ref(), &|_| None);
+    // Vault labels from the registry ("Steakhouse USDC (steakUSDC)"), keyed by
+    // lowercase address; the leading source_note sentence is the display name.
+    let vault_labels: std::collections::BTreeMap<String, String> = registry
+        .contracts_by_protocol(1, "metamorpho")
+        .into_iter()
+        .map(|e| {
+            let name = e
+                .source_note
+                .as_deref()
+                .and_then(|n| n.split(". ").next())
+                .unwrap_or_default()
+                .to_string();
+            (format!("{:#x}", e.address), if name.is_empty() { format!("{:#x}", e.address) } else { name })
+        })
+        .collect();
+
+    let report = ProtocolIntelReport::build_v2(
+        &def, &txs, args.top, market_registry.as_ref(), &|_| None, &vault_labels,
+    );
 
     // Human summary.
     let u = &report.usage;
@@ -190,6 +207,13 @@ fn run() -> Result<()> {
                 s.markets.len(),
                 100.0 * s.revert_rate
             );
+        }
+        if !report.vaults.is_empty() {
+            println!("■ Vaults (allocator rotation)");
+            for v in report.vaults.iter().take(10) {
+                let net = v.net_flow_usd.map(|x| format!("net ${x:+.0}")).unwrap_or_else(|| "net —".into());
+                println!("  {:<34} {:>3} actions, {}, {} market(s)", v.name, v.actions_total, net, v.allocation_changes.len());
+            }
         }
         if !report.risk.exit_pressure_markets.is_empty() {
             println!("■ EXIT PRESSURE: {:?}", report.risk.exit_pressure_markets);
