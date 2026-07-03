@@ -23,6 +23,7 @@ pub mod markets;
 pub mod report;
 pub mod smart_money;
 pub mod usage;
+pub mod vaults;
 
 pub use activity::{load_protocol_txs_from_csv, ProtocolTx, TxMorphoAction};
 pub use cohort::{classify_cohort, Cohort, CohortCall};
@@ -33,3 +34,4 @@ pub use markets::{build_markets, MarketConcentration, MarketRollup, WithdrawalVe
 pub use report::{DataQuality, ProtocolIntelReport, ProtocolMeta, RiskSummary};
 pub use smart_money::{build_smart_money, SmartMoneyEntry};
 pub use usage::{build_usage, DailyActivity, ProtocolUsage, RankedCount};
+pub use vaults::{build_vaults, AllocationChange, VaultRollup};
