@@ -15,7 +15,9 @@
 //! deliberately generic so later protocols are additive, not forks.
 
 pub mod activity;
+pub mod cohort;
 pub mod definition;
+pub mod enrich;
 pub mod liquidations;
 pub mod markets;
 pub mod report;
@@ -23,7 +25,9 @@ pub mod smart_money;
 pub mod usage;
 
 pub use activity::{load_protocol_txs_from_csv, ProtocolTx, TxMorphoAction};
+pub use cohort::{classify_cohort, Cohort, CohortCall};
 pub use definition::{ProtocolDefinition, ProtocolId};
+pub use enrich::{build_enriched_users, build_users, EnrichedUser, UsersSection};
 pub use liquidations::{build_liquidations, LiquidationForensics, LiquidatorStat};
 pub use markets::{build_markets, MarketConcentration, MarketRollup, WithdrawalVelocity};
 pub use report::{DataQuality, ProtocolIntelReport, ProtocolMeta, RiskSummary};
