@@ -37,9 +37,10 @@ fn parse_args() -> Result<Args> {
             "--top" => top = it.next().context("--top needs a number")?.parse().context("invalid --top")?,
             "--out" => out = Some(PathBuf::from(it.next().context("--out needs a path")?)),
             "--markets" => markets = true,
+            "--enrich-top" => top = it.next().context("--enrich-top needs a number")?.parse().context("invalid --enrich-top")?,
             "-h" | "--help" => {
                 eprintln!(
-                    "morpho --from-report <dir|wallet_report.csv> [--markets] [--top N] [--out protocol_intel.json]\n\
+                    "morpho --from-report <dir|wallet_report.csv> [--markets] [--top N] [--enrich-top N] [--out protocol_intel.json]\n\
                      \n\
                      --markets  print the per-market wedge view (flows, concentration,\n\
                      \x20          liquidation forensics). Labels resolve when the report dir\n\
@@ -121,19 +122,36 @@ fn run() -> Result<()> {
     for i in u.intents.iter().take(6) {
         println!("    {:<24} {:>4}  ({:.0}%)", i.key, i.count, i.pct);
     }
+    println!("  cohorts:");
+    for (cohort, count) in &report.users.cohorts {
+        println!("    {cohort:<20} {count:>4}");
+    }
+    println!(
+        "  user concentration: top1 {:.0}% · top10 {:.0}% · top25 {:.0}% of priced flow",
+        report.users.concentration_top1_pct,
+        report.users.concentration_top10_pct,
+        report.users.concentration_top25_pct
+    );
     println!("  top users:");
-    for (n, w) in report.smart_money.iter().take(10).enumerate() {
-        let pnl = w
+    for (n, u) in report.users.top_wallets.iter().take(10).enumerate() {
+        let flow = u
+            .flow_usd
+            .map(|v| format!("${v:.0} flow"))
+            .unwrap_or_else(|| "flow —".to_string());
+        let pnl = u
             .realized_pnl_usd
             .map(|v| format!("pnl ${v:.0}"))
             .unwrap_or_else(|| "pnl —".to_string());
         println!(
-            "    {:>2}. {}  {} txs, {}, top={}",
+            "    {:>2}. {}  [{}] {} txs, {}, {}, {} ({})",
             n + 1,
-            w.wallet,
-            w.tx_count,
+            u.wallet,
+            u.cohort.as_str(),
+            u.tx_count,
+            flow,
             pnl,
-            w.top_intent
+            u.top_action,
+            u.reconcile_status,
         );
     }
     println!();
