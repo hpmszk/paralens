@@ -22,20 +22,29 @@ struct Args {
     report: PathBuf,
     top: usize,
     out: Option<PathBuf>,
+    markets: bool,
 }
 
 fn parse_args() -> Result<Args> {
     let mut report = None;
     let mut top = 25usize;
     let mut out = None;
+    let mut markets = false;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
             "--from-report" => report = Some(PathBuf::from(it.next().context("--from-report needs a path")?)),
             "--top" => top = it.next().context("--top needs a number")?.parse().context("invalid --top")?,
             "--out" => out = Some(PathBuf::from(it.next().context("--out needs a path")?)),
+            "--markets" => markets = true,
             "-h" | "--help" => {
-                eprintln!("morpho --from-report <dir|wallet_report.csv> [--top N] [--out protocol_intel.json]");
+                eprintln!(
+                    "morpho --from-report <dir|wallet_report.csv> [--markets] [--top N] [--out protocol_intel.json]\n\
+                     \n\
+                     --markets  print the per-market wedge view (flows, concentration,\n\
+                     \x20          liquidation forensics). Labels resolve when the report dir\n\
+                     \x20          holds a market_registry.json (CreateMarket scan / on-chain dump)."
+                );
                 process::exit(0);
             }
             other => bail!("unexpected argument `{other}`"),
@@ -45,6 +54,7 @@ fn parse_args() -> Result<Args> {
         report: report.context("--from-report <dir|csv> is required")?,
         top,
         out,
+        markets,
     })
 }
 
@@ -81,7 +91,21 @@ fn run() -> Result<()> {
         def.contracts.len()
     );
 
-    let report = ProtocolIntelReport::build(&def, &txs, args.top);
+    // Market labels resolve when the report dir carries a market_registry.json
+    // (built from a CreateMarket scan or a cached on-chain dump). Absent → ids
+    // stay honestly unresolved.
+    let market_registry = args
+        .report
+        .is_dir()
+        .then(|| args.report.join("market_registry.json"))
+        .filter(|p| p.exists())
+        .and_then(|p| paralens::morpho::MarketRegistry::load_json(&p).ok());
+    if market_registry.is_some() {
+        eprintln!("morpho: market_registry.json loaded (labels enabled)");
+    }
+
+    let report =
+        ProtocolIntelReport::build_v2(&def, &txs, args.top, market_registry.as_ref(), &|_| None);
 
     // Human summary.
     let u = &report.usage;
@@ -113,6 +137,50 @@ fn run() -> Result<()> {
         );
     }
     println!();
+
+    if args.markets {
+        println!("■ Markets ({} attributed)", report.markets.len());
+        for m in report.markets.iter().take(15) {
+            let net = m
+                .net_flow_usd
+                .map(|v| format!("net ${v:+.0}"))
+                .unwrap_or_else(|| "net —".to_string());
+            println!(
+                "  {:<28} {:>4} actions, {:>3} users, {}, top1-exit {:.0}%  [{}] {}",
+                m.label,
+                m.actions_total,
+                m.unique_users,
+                net,
+                m.concentration.top1_withdraw_pct,
+                m.trend,
+                if m.label_confidence == "unresolved" { "(id unresolved)" } else { "" },
+            );
+        }
+        let l = &report.liquidations;
+        println!(
+            "■ Liquidations: {} total ({} inside batches, {} failed attempts{})",
+            l.total,
+            l.batch_embedded,
+            l.failed_attempts,
+            if l.failed_cluster { " — CLUSTER" } else { "" },
+        );
+        for s in l.by_liquidator.iter().take(5) {
+            println!(
+                "    {}  {} liqs across {} market(s), revert rate {:.0}%",
+                s.wallet,
+                s.liquidations,
+                s.markets.len(),
+                100.0 * s.revert_rate
+            );
+        }
+        if !report.risk.exit_pressure_markets.is_empty() {
+            println!("■ EXIT PRESSURE: {:?}", report.risk.exit_pressure_markets);
+        }
+        for c in &report.data_quality.caveats {
+            println!("  caveat: {c}");
+        }
+        println!();
+    }
 
     let json = report.to_json()?;
     match &args.out {
