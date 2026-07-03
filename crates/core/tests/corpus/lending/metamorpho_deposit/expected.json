@@ -1,0 +1,13 @@
+{
+  "actor_ne_signer": false,
+  "category": "lending",
+  "chain": "ethereum",
+  "flagged_actor": false,
+  "intent_kind": "Batch",
+  "notes": "MetaMorpho deposit: user deposits into steakUSDC; the ERC-4626 vault supplies Morpho Blue on_behalf = the VAULT (0xBEEF01\u202664CB). Pins vault attribution \u2014 the mechanism behind allocator-rotation intelligence.",
+  "primary_motifs": [
+    "LendingDeposit",
+    "LinearTransfer"
+  ],
+  "tx_hash": "0xd9607370dbbf1c401db06cc5a76b6d2c261e666084917a5ea0b36ad378778d2a"
+}
