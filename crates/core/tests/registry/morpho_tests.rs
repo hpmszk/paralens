@@ -94,3 +94,25 @@ fn morpho_liquidate_resolves_to_liquidation() {
         EventSemantic::Liquidation,
     );
 }
+
+#[test]
+fn metamorpho_vaults_form_a_contract_set_with_share_relations() {
+    let reg = load_embedded_ethereum_registry().expect("embedded registry loads");
+    let vaults = reg.contracts_by_protocol(1, "metamorpho");
+    assert_eq!(vaults.len(), 10, "ten chain-verified MetaMorpho vaults seeded");
+    assert!(vaults.iter().all(|v| v.role == ContractRole::Vault));
+
+    // The share tokens resolve as ERC-4626 relations — the first in the registry.
+    use paralens::registry::AssetRelationKind;
+    use paralens::reconstruction::AssetId;
+    let steak_usdc: Address = "0xBEEF01735c132Ada46AA9aA4c54623cAA92A64CB".parse().unwrap();
+    let refs = reg.resolve_asset(1, AssetId::Erc20(steak_usdc), AT_BLOCK);
+    let kinds: Vec<_> = refs
+        .iter()
+        .filter_map(|r| reg.asset_relation_kind(r))
+        .collect();
+    assert!(
+        kinds.iter().any(|k| matches!(k, AssetRelationKind::Erc4626Share)),
+        "steakUSDC share must carry Erc4626Share, got {kinds:?}"
+    );
+}
