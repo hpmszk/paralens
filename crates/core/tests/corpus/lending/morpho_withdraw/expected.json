@@ -1,0 +1,13 @@
+{
+  "actor_ne_signer": false,
+  "category": "lending",
+  "chain": "ethereum",
+  "flagged_actor": false,
+  "intent_kind": "LendingWithdraw",
+  "notes": "Morpho Blue Withdraw: supplier exits a market. Pins LendingWithdraw intent and the Withdraw event decode (unindexed caller in data word 0).",
+  "primary_motifs": [
+    "LendingWithdraw",
+    "LinearTransfer"
+  ],
+  "tx_hash": "0x590cf9fbae80df8522ec8840b0a41b559340a68732f10617bc2f36fc2799cc97"
+}
