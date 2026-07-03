@@ -21,6 +21,7 @@ Each row is a directory under `tests/corpus/<category>/<id>/` holding `tx.json`,
 | `lending/morpho_repay` | lending | [`0x0ac1d1a6…f4bded`](https://etherscan.io/tx/0x0ac1d1a6f6bf45f66e52a44765a1e6c1020c2b04c4f05d63b644679676f4bded) | Morpho Blue Repay. Pins `Repay` intent/motif + event decode. |
 | `lending/morpho_liquidate_in_batch` | lending | [`0xfd410887…a3d90f`](https://etherscan.io/tx/0xfd410887c7201f26514a663765ca782762810634120b12be114d8456c2a3d90f) | **Liquidation embedded in a Batch** — top-level intent is `Batch`, the `Liquidate` motif + Morpho `Liquidate` event (repaid/seized/badDebt) live inside. Pins the "liquidations show 0% by category" fix; the wedge signal for liquidation forensics. |
 | `lending/morpho_batch_supply` | lending | [`0x1f1029eb…774ec3`](https://etherscan.io/tx/0x1f1029eb2f1a9023cf57fc253eba02e1a1d713bf4c71392667b16d2faf774ec3) | Morpho Supply embedded in a Batch. Pins batch-leg surfacing of the Supply action + market id under a `Batch` top-level intent. |
+| `lending/metamorpho_deposit` | lending | [`0xd9607370…778d2a`](https://etherscan.io/tx/0xd9607370dbbf1c401db06cc5a76b6d2c261e666084917a5ea0b36ad378778d2a) | MetaMorpho deposit into steakUSDC: the ERC-4626 vault supplies Blue `on_behalf = the vault`. Pins vault attribution (the allocator-rotation mechanism) + the first vault fixture. |
 
 ## Pending (known-gap) fixtures
 
