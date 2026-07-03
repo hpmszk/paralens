@@ -64,7 +64,7 @@ fn feed() -> Vec<paralens_protocol::ProtocolTx> {
 fn build(txs: &[paralens_protocol::ProtocolTx]) -> ProtocolIntelReport {
     let reg = load_embedded_ethereum_registry().unwrap();
     let def = ProtocolDefinition::morpho(&reg);
-    ProtocolIntelReport::build_v2(&def, txs, 10, None, &|_| None)
+    ProtocolIntelReport::build_v2(&def, txs, 10, None, &|_| None, &Default::default())
 }
 
 #[test]
