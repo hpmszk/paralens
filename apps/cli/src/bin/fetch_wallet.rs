@@ -31,20 +31,16 @@ use comfy_table::modifiers::UTF8_ROUND_CORNERS;
 use comfy_table::presets::UTF8_FULL;
 use comfy_table::{Cell, CellAlignment, ContentArrangement, Table};
 use hypersync_client::{Client, StreamConfig};
-use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::datastore::{
     dedupe_wallet_transactions, wallet_txs_from_stored_chunk, DataStore, HyperSyncWalletManifest,
     StoredHyperSyncChunk, DEFAULT_DATA_DIR, SCHEMA_VERSION,
 };
 use paralens::economic_valuation::fetch_block_timestamps;
 use paralens::l2_ledger::tvfg::LaneId;
-use paralens::l5_composition::IntentKind;
 use paralens::l6_economic::policy::PinnedPrice;
 use paralens_wallet::persistence::Persistence;
 use paralens_wallet::position_accounting::ReplayRecord;
-use paralens_wallet::presentation::intel_row::{
-    wallet_classify_row_v4, WalletClassifyRowV4, WalletRowContext,
-};
+use paralens_wallet::presentation::intel_row::{WalletClassifyRowV4, WalletRowContext};
 use paralens_wallet::presentation::registry_candidates::{
     write_registry_candidates, RegistryCandidateAccumulator,
 };
@@ -532,17 +528,11 @@ fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
     paralens::registry::load_embedded_ethereum_registry()
 }
 
-pub(crate) struct ClassifyOutcome {
-    row: WalletClassifyRowV4,
-    unclassified: bool,
-    /// Finalized economic outcome + coordinates for multi-tx PnL replay. `None`
-    /// when analysis failed.
-    record: Option<ReplayRecord>,
-    /// Pinned prices observed for this transaction (merged into the latest-price
-    /// map used to mark open lots).
-    prices: std::collections::BTreeMap<LaneId, PinnedPrice>,
-}
+pub(crate) use paralens_wallet::classify::ClassifyOutcome;
 
+/// Bin-side wrapper: applies the rate-limited prestate balance-diff policy,
+/// then delegates to the library classifier
+/// ([`paralens_wallet::classify::classify_transaction`]).
 pub(crate) async fn classify_transaction<P: ChainProvider>(
     provider: &P,
     registry: &RegistryResolverImpl,
@@ -552,89 +542,18 @@ pub(crate) async fn classify_transaction<P: ChainProvider>(
     ctx: WalletRowContext,
     on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)>,
 ) -> ClassifyOutcome {
-    match classify_transaction_inner(
-        provider,
-        registry,
-        rpc_url,
-        tx_hash,
-        chain_id,
-        ctx.clone(),
-        on_stage,
+    let balance_diff = fetch_balance_diff(provider, tx_hash).await;
+    paralens_wallet::classify::classify_transaction(
+        provider, registry, rpc_url, tx_hash, chain_id, ctx, balance_diff, on_stage,
     )
     .await
-    {
-        Ok(outcome) => outcome,
-        Err(err) => ClassifyOutcome {
-            row: WalletClassifyRowV4::classification_error(tx_hash, &err, ctx.clone()),
-            unclassified: true,
-            record: None,
-            prices: std::collections::BTreeMap::new(),
-        },
-    }
-}
-
-async fn classify_transaction_inner<P: ChainProvider>(
-    provider: &P,
-    registry: &RegistryResolverImpl,
-    rpc_url: &str,
-    tx_hash: B256,
-    chain_id: ChainId,
-    ctx: WalletRowContext,
-    on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)>,
-) -> anyhow::Result<ClassifyOutcome> {
-    // Ground-truth balance diffs (QuickNode prestateTracer) for L6 valuation
-    // correctness; HyperSync serves all other L0 data. Rate-limited; degrades to None.
-    let balance_diff = fetch_balance_diff(provider, tx_hash).await;
-    let analysis = analyze_transaction(
-        provider,
-        tx_hash,
-        AnalyzeOptions {
-            chain_id,
-            registry,
-            classifier_version: 1,
-            price_rpc_url: Some(rpc_url),
-            balance_diff,
-            on_stage,
-        },
-    )
-    .await?;
-    let unclassified = analysis
-        .intents
-        .iter()
-        .all(|intent| intent.kind == IntentKind::UnknownComplexFlow);
-    let prices = analysis
-        .price_snapshot
-        .as_ref()
-        .map(|snapshot| snapshot.prices.clone())
-        .unwrap_or_default();
-    // Pair the finalized outcome with its block coordinates for PnL replay.
-    // tx_index is assigned by the caller from run order; block_hash is unused in
-    // the report path (no reorg), so zero is fine.
-    let record = ReplayRecord {
-        chain_id: chain_id.as_u64(),
-        block_number: analysis.reconstruction.block_number,
-        block_hash: B256::ZERO,
-        tx_index: 0,
-        report_hash: format!("{tx_hash:#x}"),
-        outcome: analysis.economic.clone(),
-    };
-    Ok(ClassifyOutcome {
-        row: wallet_classify_row_v4(&analysis, registry, ctx),
-        unclassified,
-        record: Some(record),
-        prices,
-    })
 }
 
 /// Classify every transaction headlessly, returning the raw product rows (no
 /// TUI, no `ClassifyRow` display conversion). Used by `--report`.
 /// Headless classification output: the product rows plus the inputs needed to
 /// replay multi-transaction PnL.
-struct HeadlessClassification {
-    rows: Vec<WalletClassifyRowV4>,
-    records: Vec<ReplayRecord>,
-    latest_prices: std::collections::BTreeMap<LaneId, PinnedPrice>,
-}
+use paralens_wallet::classify::HeadlessClassification;
 
 async fn classify_rows_headless<P: ChainProvider>(
     to_classify: &[WalletTxRef],
