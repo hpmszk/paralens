@@ -203,6 +203,12 @@ mod tests {
             fragment_details: String::new(),
             wallet_address: "0xabc".to_string(),
             tx_index: "0".to_string(),
+            morpho_market_ids: String::new(),
+            morpho_actions: String::new(),
+            morpho_on_behalf: String::new(),
+            morpho_counterparties: String::new(),
+            tx_selector: String::new(),
+            batch_legs: String::new(),
         }
     }
 
