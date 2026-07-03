@@ -47,6 +47,59 @@ pub struct ProtocolTx {
     pub tokens_in: Vec<String>,
     pub tokens_out: Vec<String>,
     pub behavioral_tags: Vec<String>,
+    /// Typed Morpho actions in this tx (parsed from the aligned pipe-joined
+    /// CSV columns). Empty when the feed predates schema 91 or the tx is
+    /// non-Morpho.
+    pub morpho_actions: Vec<TxMorphoAction>,
+    /// Top-level 4-byte call selector (lowercase hex, e.g. "0xd8eabcb8") —
+    /// the only signal for *reverted* actions, which emit no logs.
+    pub tx_selector: String,
+    /// Market-attributed lending legs (JSON column), including legs inside a
+    /// `Batch` transaction.
+    pub batch_legs: Vec<paralens::morpho::LendingLeg>,
+}
+
+/// One Morpho action as carried by the CSV (index-aligned columns).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TxMorphoAction {
+    /// bytes32 market id, lowercase 0x hex.
+    pub market_id: String,
+    pub action: paralens::morpho::MorphoAction,
+    /// Position owner ("-" absent → None).
+    pub on_behalf: Option<String>,
+    /// Borrower (liquidations) or receiver (withdraw/borrow style).
+    pub counterparty: Option<String>,
+}
+
+/// Zip the four aligned morpho columns into typed actions. Rows whose action
+/// string doesn't parse are skipped (never guessed).
+fn parse_morpho_actions(
+    ids: &str,
+    actions: &str,
+    on_behalf: &str,
+    counterparties: &str,
+) -> Vec<TxMorphoAction> {
+    let ids = split_pipe(ids);
+    let actions = split_pipe(actions);
+    let on_behalf = split_pipe(on_behalf);
+    let counterparties = split_pipe(counterparties);
+    let opt = |v: &[String], i: usize| -> Option<String> {
+        v.get(i)
+            .filter(|s| *s != "-")
+            .map(|s| s.to_ascii_lowercase())
+    };
+    ids.iter()
+        .enumerate()
+        .filter_map(|(i, id)| {
+            let action = paralens::morpho::MorphoAction::parse(actions.get(i)?)?;
+            Some(TxMorphoAction {
+                market_id: id.to_ascii_lowercase(),
+                action,
+                on_behalf: opt(&on_behalf, i),
+                counterparty: opt(&counterparties, i),
+            })
+        })
+        .collect()
 }
 
 /// Parse a display-USD cell ("$1,234.56", "-$50", "—", "") into a number.
@@ -112,6 +165,14 @@ pub fn load_protocol_txs_from_csv(path: &Path) -> Result<Vec<ProtocolTx>> {
             tokens_in: split_pipe(get("token_in_syms")),
             tokens_out: split_pipe(get("token_out_syms")),
             behavioral_tags: split_pipe(get("behavioral_tags")),
+            morpho_actions: parse_morpho_actions(
+                get("morpho_market_ids"),
+                get("morpho_actions"),
+                get("morpho_on_behalf"),
+                get("morpho_counterparties"),
+            ),
+            tx_selector: get("tx_selector").to_ascii_lowercase(),
+            batch_legs: serde_json::from_str(get("batch_legs")).unwrap_or_default(),
         });
     }
     Ok(out)
