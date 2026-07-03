@@ -9,6 +9,7 @@ use paralens::morpho::MarketRegistry;
 use serde::Serialize;
 
 use crate::activity::ProtocolTx;
+use crate::enrich::{build_users, UsersSection};
 use crate::liquidations::{build_liquidations, LiquidationForensics};
 use crate::markets::{build_markets, MarketRollup};
 use crate::smart_money::{build_smart_money, SmartMoneyEntry};
@@ -62,6 +63,8 @@ pub struct ProtocolIntelReport {
     pub liquidations: LiquidationForensics,
     pub risk: RiskSummary,
     // ── users ──
+    pub users: UsersSection,
+    /// Legacy net-usd ranking, kept for compatibility; `users` is the real view.
     pub smart_money: Vec<SmartMoneyEntry>,
     // ── context (demoted) ──
     pub usage: ProtocolUsage,
@@ -96,6 +99,7 @@ impl ProtocolIntelReport {
         let markets = build_markets(&scoped, &label_of);
         let liquidations = build_liquidations(&scoped);
         let smart_money = build_smart_money(&scoped, def, top_wallets);
+        let users = build_users(&scoped, def, top_wallets);
 
         let total_actions: usize = scoped.iter().map(|t| t.morpho_actions.len()).sum();
         let priced_actions: usize = markets
@@ -157,7 +161,11 @@ impl ProtocolIntelReport {
                 100.0 * priced_actions as f64 / total_actions as f64
             },
             unresolved_markets,
-            reconciled_wallets: 0,
+            reconciled_wallets: users
+                .top_wallets
+                .iter()
+                .filter(|u| u.reconcile_status == "verified")
+                .count(),
             caveats,
         };
 
@@ -172,6 +180,7 @@ impl ProtocolIntelReport {
             markets,
             liquidations,
             risk,
+            users,
             smart_money,
             usage,
             data_quality,
