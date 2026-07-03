@@ -88,16 +88,16 @@ pub struct MarketRollup {
 }
 
 /// One market-attributed action occurrence, flattened from a tx.
-struct Occurrence<'a> {
-    market_id: &'a str,
-    action: MorphoAction,
-    signer: &'a str,
-    date: &'a str,
-    usd: Option<f64>,
+pub(crate) struct Occurrence<'a> {
+    pub(crate) market_id: &'a str,
+    pub(crate) action: MorphoAction,
+    pub(crate) signer: &'a str,
+    pub(crate) date: &'a str,
+    pub(crate) usd: Option<f64>,
 }
 
 /// Flatten a tx into occurrences under the USD-attribution policy.
-fn occurrences(tx: &ProtocolTx) -> Vec<Occurrence<'_>> {
+pub(crate) fn occurrences(tx: &ProtocolTx) -> Vec<Occurrence<'_>> {
     let single_action_usd = if tx.morpho_actions.len() == 1 {
         tx.net_usd.map(f64::abs)
     } else {
