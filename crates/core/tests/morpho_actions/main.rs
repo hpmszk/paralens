@@ -129,3 +129,21 @@ async fn supply_inside_batch_surfaces() {
         .expect("Supply action must surface from inside the batch");
     assert!(supply.assets > U256::ZERO);
 }
+
+/// MetaMorpho deposit: the vault — not the depositor — is the Blue position
+/// owner. `on_behalf == steakUSDC` is the fact that makes allocator-rotation
+/// intelligence possible at the protocol grain.
+#[tokio::test]
+async fn metamorpho_deposit_attributes_position_to_the_vault() {
+    let a = analyze("metamorpho_deposit").await;
+    let supply = a
+        .morpho_actions
+        .iter()
+        .find(|x| x.action == MorphoAction::Supply)
+        .expect("vault Supply surfaces");
+    assert_eq!(
+        format!("{:#x}", supply.on_behalf.expect("on_behalf decoded")),
+        "0xbeef01735c132ada46aa9aa4c54623caa92a64cb",
+        "position owner is the steakUSDC vault"
+    );
+}
