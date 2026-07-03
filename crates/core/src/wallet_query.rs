@@ -6,7 +6,7 @@ use hypersync_client::net_types::{
     query::{JoinMode, Query},
     trace::TraceField,
     transaction::TransactionField,
-    TraceFilter, TransactionFilter,
+    LogFilter, TraceFilter, TransactionFilter,
 };
 
 use crate::datastore::{wallet_txs_from_stored_chunk, StoredHyperSyncChunk};
@@ -65,6 +65,46 @@ pub fn wallet_enrichment_query(
     let mut query = Query::new()
         .from_block(from_block)
         .where_transactions(from_filter.or(to_filter))
+        .join_mode(JoinMode::JoinAll)
+        .select_block_fields([
+            BlockField::Number,
+            BlockField::Timestamp,
+            BlockField::Hash,
+            BlockField::BaseFeePerGas,
+            BlockField::Miner,
+            BlockField::GasUsed,
+            BlockField::GasLimit,
+        ])
+        .select_transaction_fields(full_transaction_fields())
+        .select_log_fields(full_log_fields())
+        .select_trace_fields(full_trace_fields());
+    if let Some(to) = to_block_excl {
+        query = query.to_block_excl(to);
+    }
+    Ok(query)
+}
+
+/// Protocol-scoped activity: every transaction touching a **contract set**.
+///
+/// Two capture paths, OR'd by HyperSync's union semantics with `JoinAll`:
+/// * `tx.to ∈ set` — direct calls to the protocol;
+/// * `log.address ∈ set` — any tx in which a protocol contract *emitted an
+///   event*, which catches bundler/aggregator-routed traffic where `tx.to` is a
+///   third-party router. Every state-changing protocol interaction emits an
+///   event from the protocol contract, so the log path is the authoritative
+///   capture; the `tx.to` path additionally keeps reverted direct calls (which
+///   emit no logs) visible for failed-action forensics.
+pub fn protocol_activity_query(
+    contracts: Vec<String>,
+    from_block: u64,
+    to_block_excl: Option<u64>,
+) -> anyhow::Result<Query> {
+    let to_filter = TransactionFilter::all().and_to(contracts.clone())?;
+    let log_filter = LogFilter::all().and_address(contracts)?;
+    let mut query = Query::new()
+        .from_block(from_block)
+        .where_transactions(to_filter)
+        .where_logs(log_filter)
         .join_mode(JoinMode::JoinAll)
         .select_block_fields([
             BlockField::Number,
