@@ -256,6 +256,29 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
                 positionals.push(normalize_address(v));
                 i += 2;
             }
+            // Protocol-scoped fetch: resolve the registry protocol id to its
+            // contract set and fetch activity on it. v1 supports single-contract
+            // protocols (Morpho Blue = one singleton); the log-union capture for
+            // bundler-routed traffic (`protocol_activity_query`) is wired next to
+            // its live HyperSync verification.
+            "--protocol" => {
+                let v = args
+                    .get(i + 1)
+                    .ok_or_else(|| anyhow::anyhow!("--protocol requires a registry id, e.g. morpho_blue"))?;
+                let registry = paralens::registry::load_embedded_ethereum_registry()?;
+                let contracts = registry.contracts_by_protocol(1, v);
+                anyhow::ensure!(
+                    !contracts.is_empty(),
+                    "protocol {v:?} has no registered contracts"
+                );
+                anyhow::ensure!(
+                    contracts.len() == 1,
+                    "protocol {v:?} has {} contracts; multi-contract protocol fetch lands with the vault expansion",
+                    contracts.len()
+                );
+                positionals.push(normalize_address(&format!("{:#x}", contracts[0].address)));
+                i += 2;
+            }
             a if a.starts_with('-') => {
                 if let Some(addr) = parse_address_arg(a) {
                     positionals.push(addr);
