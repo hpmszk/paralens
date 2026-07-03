@@ -94,6 +94,10 @@ name = "corpus"
 path = "tests/corpus/main.rs"
 
 [[test]]
+name = "morpho_actions"
+path = "tests/morpho_actions/main.rs"
+
+[[test]]
 name = "l5_composition"
 path = "tests/l5_composition.rs"
 
