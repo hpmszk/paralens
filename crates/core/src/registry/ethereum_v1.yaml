@@ -603,6 +603,98 @@ contracts:
     source_url: "https://etherscan.io/address/0xBBBBBBBBBB9cC5e90e3b3Af64bdAF62C37EEFFCb"
     source_note: "Morpho Blue singleton; all supply/withdraw/borrow/repay/liquidate flows route through it."
 
+  # ── MetaMorpho vaults (ERC-4626 on Morpho Blue), run by curators ──
+  - address: "0xBEEF01735c132Ada46AA9aA4c54623cAA92A64CB"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Steakhouse USDC (steakUSDC). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - address: "0xbEEF047a543E45807105E51A8BBEFCc5950fcfBa"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Steakhouse USDT (steakUSDT). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - address: "0xbEeF050ecd6a16c4e7bfFbB52Ebba7846C4b8cD4"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Steakhouse ETH (steakETH). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - address: "0x78Fc2c2eD1A4cDb5402365934aE5648aDAd094d0"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Re7 WETH (Re7WETH). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - address: "0x2371e134e3455e0593363cBF89d3b6cf53740618"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Gauntlet WETH Prime (gtWETH). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - address: "0xdd0f28e19C1780eb6396170735D45153D261490d"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Gauntlet USDC Prime (gtUSDC). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - address: "0x8eB67A509616cd6A7c1B3c8C21D48FF57df3d458"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Gauntlet USDC Core (gtUSDCcore). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - address: "0x38989BBA00BDF8181F4082995b3DEAe96163aC5D"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Flagship ETH (bbETH). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - address: "0xBE40491F3261Fd42724F1AEb465796eb11c06ddF"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Re7 FRAX (Re7FRAX). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - address: "0xd63070114470f685b75B74D60EEc7c1113d33a3D"
+    chain_id: 1
+    protocol: "metamorpho"
+    role: "Vault"
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Usual Boosted USDC (USUALUSDC+). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+
 events:
     # Token standards
   - topic0: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -1912,6 +2004,118 @@ asset_relations:
     source_url: "https://docs.compound.finance/"
     source_note: "cUSDCv3 Comet."
 
+  # ── MetaMorpho vault shares (first ERC-4626 relations in the registry) ──
+  - asset: "0xBEEF01735c132Ada46AA9aA4c54623cAA92A64CB"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0xBEEF01735c132Ada46AA9aA4c54623cAA92A64CB"
+    underlying: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "steakUSDC share token -> Steakhouse USDC underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - asset: "0xbEEF047a543E45807105E51A8BBEFCc5950fcfBa"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0xbEEF047a543E45807105E51A8BBEFCc5950fcfBa"
+    underlying: ["0xdAC17F958D2ee523a2206206994597C13D831ec7"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "steakUSDT share token -> Steakhouse USDT underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - asset: "0xbEeF050ecd6a16c4e7bfFbB52Ebba7846C4b8cD4"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0xbEeF050ecd6a16c4e7bfFbB52Ebba7846C4b8cD4"
+    underlying: ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "steakETH share token -> Steakhouse ETH underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - asset: "0x78Fc2c2eD1A4cDb5402365934aE5648aDAd094d0"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0x78Fc2c2eD1A4cDb5402365934aE5648aDAd094d0"
+    underlying: ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Re7WETH share token -> Re7 WETH underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - asset: "0x2371e134e3455e0593363cBF89d3b6cf53740618"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0x2371e134e3455e0593363cBF89d3b6cf53740618"
+    underlying: ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "gtWETH share token -> Gauntlet WETH Prime underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - asset: "0xdd0f28e19C1780eb6396170735D45153D261490d"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0xdd0f28e19C1780eb6396170735D45153D261490d"
+    underlying: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "gtUSDC share token -> Gauntlet USDC Prime underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - asset: "0x8eB67A509616cd6A7c1B3c8C21D48FF57df3d458"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0x8eB67A509616cd6A7c1B3c8C21D48FF57df3d458"
+    underlying: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "gtUSDCcore share token -> Gauntlet USDC Core underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - asset: "0x38989BBA00BDF8181F4082995b3DEAe96163aC5D"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0x38989BBA00BDF8181F4082995b3DEAe96163aC5D"
+    underlying: ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "bbETH share token -> Flagship ETH underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - asset: "0xBE40491F3261Fd42724F1AEb465796eb11c06ddF"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0xBE40491F3261Fd42724F1AEb465796eb11c06ddF"
+    underlying: ["0x853d955aCEf822Db058eb8505911ED77F175b99e"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "Re7FRAX share token -> Re7 FRAX underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+  - asset: "0xd63070114470f685b75B74D60EEc7c1113d33a3D"
+    chain_id: 1
+    relation: "Erc4626Share"
+    protocol: "metamorpho"
+    controller: "0xd63070114470f685b75B74D60EEc7c1113d33a3D"
+    underlying: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"]
+    valid_from_block: 18883124
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://app.morpho.org/"
+    source_note: "USUALUSDC+ share token -> Usual Boosted USDC underlying. Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
+
 factories:
   - factory: "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
     chain_id: 1
@@ -1955,6 +2159,28 @@ factories:
     source: "Authoritative"
     confidence: "Medium"
     source_url: "https://curve.readthedocs.io/ref-addresses.html"
+  - factory: "0xA9c3D3a366466Fa809d1Ae982Fb2c46E5fC41101"
+    chain_id: 1
+    protocol: "metamorpho"
+    child_role: "Vault"
+    child_codehash: null
+    pool_created_event: "0xed8c95d05909b0f217f3e68171ef917df4b278d5addfe4dda888e90279be7d1d"
+    child_token_extraction: "Generic"
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://docs.morpho.org/"
+    source_note: "MetaMorpho factory v1.0. Chain-verified: isMetaMorpho(steakUSDC) == true. pool_created_event = keccak CreateMetaMorpho(address,address,address,uint256,address,string,string,bytes32)."
+  - factory: "0x1897A8997241C1cD4bD0698647e4EB7213535c24"
+    chain_id: 1
+    protocol: "metamorpho"
+    child_role: "Vault"
+    child_codehash: null
+    pool_created_event: "0xed8c95d05909b0f217f3e68171ef917df4b278d5addfe4dda888e90279be7d1d"
+    child_token_extraction: "Generic"
+    source: "Curated"
+    confidence: "Medium"
+    source_url: "https://docs.morpho.org/"
+    source_note: "MetaMorpho factory v1.1. Responds to isMetaMorpho(address) ABI live; Medium until a v1.1 vault is cross-verified."
 
 bridges:
   - bridge: "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"
