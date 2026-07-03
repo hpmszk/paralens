@@ -476,3 +476,223 @@ pub fn lending_legs(
     }
     legs
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn addr(b: u8) -> Address {
+        Address::from([b; 20])
+    }
+
+    fn addr_topic(a: Address) -> B256 {
+        let mut t = [0u8; 32];
+        t[12..].copy_from_slice(a.as_slice());
+        B256::from(t)
+    }
+
+    fn word(v: u64) -> [u8; 32] {
+        let mut w = [0u8; 32];
+        w[24..].copy_from_slice(&v.to_be_bytes());
+        w
+    }
+
+    fn addr_word(a: Address) -> [u8; 32] {
+        let mut w = [0u8; 32];
+        w[12..].copy_from_slice(a.as_slice());
+        w
+    }
+
+    fn log(topic0: &str, topics_rest: Vec<B256>, data: Vec<[u8; 32]>) -> AttributedLog {
+        let mut topics = vec![topic(topic0)];
+        topics.extend(topics_rest);
+        AttributedLog {
+            log_index: 7,
+            frame_index: 0,
+            address: morpho_blue(),
+            topics,
+            data: data.concat(),
+        }
+    }
+
+    const MARKET: B256 = B256::repeat_byte(0x4d);
+
+    #[test]
+    fn decodes_supply_layout() {
+        // Supply: indexed id, caller, onBehalf; data [assets, shares].
+        let l = log(
+            SUPPLY,
+            vec![MARKET, addr_topic(addr(0xca)), addr_topic(addr(0x0b))],
+            vec![word(4_000_000), word(3_900_000)],
+        );
+        let a = decode_morpho_log(&l).expect("supply decodes");
+        assert_eq!(a.action, MorphoAction::Supply);
+        assert_eq!(a.market_id, MARKET);
+        assert_eq!(a.caller, Some(addr(0xca)));
+        assert_eq!(a.on_behalf, Some(addr(0x0b)));
+        assert_eq!(a.assets, U256::from(4_000_000u64));
+        assert_eq!(a.seized_assets, None);
+    }
+
+    #[test]
+    fn decodes_borrow_layout_with_unindexed_caller() {
+        // Borrow: indexed id, onBehalf, receiver; data [caller, assets, shares].
+        let l = log(
+            BORROW,
+            vec![MARKET, addr_topic(addr(0x0b)), addr_topic(addr(0x5e))],
+            vec![addr_word(addr(0xca)), word(1_500), word(1_499)],
+        );
+        let a = decode_morpho_log(&l).expect("borrow decodes");
+        assert_eq!(a.action, MorphoAction::Borrow);
+        assert_eq!(a.caller, Some(addr(0xca)));
+        assert_eq!(a.on_behalf, Some(addr(0x0b)));
+        assert_eq!(a.receiver, Some(addr(0x5e)));
+        assert_eq!(a.assets, U256::from(1_500u64));
+    }
+
+    #[test]
+    fn decodes_liquidate_with_seized_and_bad_debt() {
+        // Liquidate: indexed id, caller, borrower; data [repaid, repaidShares,
+        // seized, badDebt, badDebtShares].
+        let l = log(
+            LIQUIDATE,
+            vec![MARKET, addr_topic(addr(0x11)), addr_topic(addr(0x22))],
+            vec![word(900), word(890), word(1_000), word(5), word(4)],
+        );
+        let a = decode_morpho_log(&l).expect("liquidate decodes");
+        assert_eq!(a.action, MorphoAction::Liquidate);
+        assert_eq!(a.caller, Some(addr(0x11)), "liquidator = caller");
+        assert_eq!(a.borrower, Some(addr(0x22)));
+        assert_eq!(a.assets, U256::from(900u64), "repaid assets");
+        assert_eq!(a.seized_assets, Some(U256::from(1_000u64)));
+        assert_eq!(a.bad_debt_assets, Some(U256::from(5u64)));
+    }
+
+    #[test]
+    fn ignores_foreign_emitters_and_unknown_topics() {
+        // Same topic0 but emitted by a different contract — must not decode.
+        let mut l = log(SUPPLY, vec![MARKET, addr_topic(addr(1)), addr_topic(addr(2))], vec![word(1), word(1)]);
+        l.address = addr(0x99);
+        assert!(decode_morpho_log(&l).is_none());
+        // Unknown topic0 from the singleton — must not decode.
+        let l2 = log(
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            vec![MARKET],
+            vec![word(1)],
+        );
+        assert!(decode_morpho_log(&l2).is_none());
+    }
+
+    #[test]
+    fn market_registry_ingests_create_market_and_labels() {
+        // CreateMarket: indexed id; data = [loan, collateral, oracle, irm, lltv].
+        let loan = addr(0xaa);
+        let coll = addr(0xbb);
+        let lltv_86pct = U256::from(860_000_000_000_000_000u64); // 0.86e18
+        let mut lltv_word = [0u8; 32];
+        lltv_word.copy_from_slice(&lltv_86pct.to_be_bytes::<32>());
+        let l = log(
+            CREATE_MARKET,
+            vec![MARKET],
+            vec![
+                addr_word(loan),
+                addr_word(coll),
+                addr_word(addr(0x03)),
+                addr_word(addr(0x04)),
+                lltv_word,
+            ],
+        );
+        let mut reg = MarketRegistry::new();
+        assert!(reg.ingest_create_market(&l));
+        let p = reg.params(&MARKET).expect("market indexed");
+        assert_eq!(p.loan_token, loan);
+        assert_eq!(p.collateral_token, coll);
+        assert!((p.lltv_pct() - 86.0).abs() < 0.01);
+
+        let symbols = |a: Address| -> Option<String> {
+            if a == loan {
+                Some("USDC".into())
+            } else if a == coll {
+                Some("wstETH".into())
+            } else {
+                None
+            }
+        };
+        let (label, conf) = reg.label(&MARKET, &symbols);
+        assert_eq!(label, "wstETH/USDC · 86%");
+        assert_eq!(conf, LabelConfidence::Resolved);
+
+        // Unknown market → truncated id, explicitly unresolved.
+        let (raw, conf) = reg.label(&B256::repeat_byte(0x01), &symbols);
+        assert_eq!(conf, LabelConfidence::Unresolved);
+        assert!(raw.starts_with("0x0101"));
+    }
+
+    #[test]
+    fn registry_round_trips_json() {
+        let mut reg = MarketRegistry::new();
+        let l = log(
+            CREATE_MARKET,
+            vec![MARKET],
+            vec![addr_word(addr(1)), addr_word(addr(2)), addr_word(addr(3)), addr_word(addr(4)), word(860)],
+        );
+        reg.ingest_create_market(&l);
+        let dir = std::env::temp_dir().join("paralens-market-registry-test.json");
+        reg.save_json(&dir).unwrap();
+        let loaded = MarketRegistry::load_json(&dir).unwrap();
+        assert_eq!(loaded.markets, reg.markets);
+        let _ = std::fs::remove_file(dir);
+    }
+
+    #[test]
+    fn lending_legs_join_motifs_to_actions_by_log_index() {
+        use crate::l1_evidence::EvidenceRef;
+        use crate::l4_meaning::motif::{MotifProvenance, MotifStatus};
+        use crate::l4_meaning::ClaimConfidence;
+
+        // A liquidate action at log 7 (as produced by `log()` above).
+        let l = log(
+            LIQUIDATE,
+            vec![MARKET, addr_topic(addr(0x11)), addr_topic(addr(0x22))],
+            vec![word(900), word(890), word(1_000), word(0), word(0)],
+        );
+        let actions = extract_morpho_actions(&[l]);
+        assert_eq!(actions.len(), 1);
+
+        // A Liquidate motif citing that log — as the L4 semantic layer emits it.
+        let motif = Motif {
+            id: 1,
+            kind: MotifKind::Liquidate,
+            status: MotifStatus::Proven,
+            confidence: ClaimConfidence::High,
+            scope_id: 0,
+            actor: Some(addr(0x11)),
+            counterparties: Vec::new(),
+            input_edges: Vec::new(),
+            output_edges: Vec::new(),
+            fee_edges: Vec::new(),
+            envelope_shared_edges: Vec::new(),
+            residual_edges: Vec::new(),
+            non_value_events: Vec::new(),
+            structural_primitives: Vec::new(),
+            registry_evidence: Vec::new(),
+            evidence: vec![EvidenceRef::Log(7)],
+            provenance: MotifProvenance {
+                registry_snapshot_id: String::new(),
+                detector_version: 1,
+                detector_id: 0,
+            },
+            refusal_reasons: Vec::new(),
+            mechanism: false,
+        };
+
+        let legs = lending_legs(&[motif], &actions, None, 1, None);
+        assert_eq!(legs.len(), 1);
+        assert_eq!(legs[0].motif_kind, "Liquidate");
+        assert_eq!(legs[0].action, Some(MorphoAction::Liquidate));
+        assert_eq!(legs[0].market_id, Some(MARKET));
+        assert_eq!(legs[0].assets, Some(U256::from(900u64)));
+        // No market registry supplied → USD honestly absent, never guessed.
+        assert_eq!(legs[0].usd, None);
+    }
+}
