@@ -14,6 +14,7 @@ use crate::liquidations::{build_liquidations, LiquidationForensics};
 use crate::markets::{build_markets, MarketRollup};
 use crate::smart_money::{build_smart_money, SmartMoneyEntry};
 use crate::usage::{build_usage, ProtocolUsage};
+use crate::vaults::{build_vaults, VaultRollup};
 use crate::ProtocolDefinition;
 
 #[derive(Debug, Clone, Serialize)]
@@ -60,6 +61,9 @@ pub struct ProtocolIntelReport {
     pub observed_txs: usize,
     // ── the wedge ──
     pub markets: Vec<MarketRollup>,
+    /// MetaMorpho vault rollups (allocator rotation) — empty until vault labels
+    /// are supplied and the feed carries vault-attributed actions.
+    pub vaults: Vec<VaultRollup>,
     pub liquidations: LiquidationForensics,
     pub risk: RiskSummary,
     // ── users ──
@@ -82,6 +86,7 @@ impl ProtocolIntelReport {
         top_wallets: usize,
         market_registry: Option<&MarketRegistry>,
         symbol_of: &dyn Fn(alloy_primitives::Address) -> Option<String>,
+        vault_labels: &std::collections::BTreeMap<String, String>,
     ) -> Self {
         let scoped: Vec<ProtocolTx> =
             all_txs.iter().filter(|t| t.touches(def)).cloned().collect();
@@ -100,6 +105,7 @@ impl ProtocolIntelReport {
         let liquidations = build_liquidations(&scoped);
         let smart_money = build_smart_money(&scoped, def, top_wallets);
         let users = build_users(&scoped, def, top_wallets);
+        let vaults = build_vaults(&scoped, vault_labels);
 
         let total_actions: usize = scoped.iter().map(|t| t.morpho_actions.len()).sum();
         let priced_actions: usize = markets
@@ -124,6 +130,14 @@ impl ProtocolIntelReport {
                 "{unresolved_markets} market id(s) unresolved — provide market_registry.json \
                  (CreateMarket scan or on-chain dump) for human labels"
             ));
+        }
+        if !vault_labels.is_empty() && vaults.is_empty() && total_actions > 0 {
+            caveats.push(
+                "no vault-attributed actions in this window — vault reallocations \
+                 route via the vault contract (tx.to = vault), so the log-capture \
+                 fetch (protocol_activity_query) is required to see them"
+                    .to_string(),
+            );
         }
         if usage.priced_tx_pct < 100.0 {
             caveats.push(format!(
@@ -178,6 +192,7 @@ impl ProtocolIntelReport {
             },
             observed_txs: scoped.len(),
             markets,
+            vaults,
             liquidations,
             risk,
             users,
@@ -190,7 +205,7 @@ impl ProtocolIntelReport {
     /// v1 entry point, kept for compatibility: no market registry, no symbols.
     #[must_use]
     pub fn build(def: &ProtocolDefinition, all_txs: &[ProtocolTx], top_wallets: usize) -> Self {
-        Self::build_v2(def, all_txs, top_wallets, None, &|_| None)
+        Self::build_v2(def, all_txs, top_wallets, None, &|_| None, &Default::default())
     }
 
     /// Pretty JSON for `protocol_intel.json`.
