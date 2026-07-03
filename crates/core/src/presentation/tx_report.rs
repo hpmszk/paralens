@@ -56,6 +56,11 @@ pub struct TxReport {
     pub motifs: Vec<MotifRow>,
     pub attribution: AttributionInfo,
     pub pipeline_stats: PipelineStats,
+    /// Typed Morpho Blue actions (market id, action, parties, raw amounts)
+    /// decoded from this transaction's logs. Empty for non-Morpho transactions;
+    /// omitted from JSON when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub morpho_actions: Vec<crate::morpho::MorphoActionRef>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -452,6 +457,7 @@ pub fn tx_report(
         motifs,
         attribution,
         pipeline_stats,
+        morpho_actions: analysis.morpho_actions.clone(),
     }
 }
 
@@ -897,6 +903,7 @@ mod tests {
                 scopes: 0,
                 primitives: 0,
             },
+            morpho_actions: Vec::new(),
         };
         let json = serde_json::to_string(&report).expect("serialize TxReport");
         assert!(json.contains("\"schema_version\":2"));
