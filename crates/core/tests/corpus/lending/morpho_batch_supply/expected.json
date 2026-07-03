@@ -1,0 +1,13 @@
+{
+  "actor_ne_signer": false,
+  "category": "lending",
+  "chain": "ethereum",
+  "flagged_actor": false,
+  "intent_kind": "Batch",
+  "notes": "Morpho Supply embedded in a Batch tx. Pins batch-leg surfacing: the Supply action + market id must be extractable even when the top-level intent is Batch.",
+  "primary_motifs": [
+    "LendingDeposit",
+    "LinearTransfer"
+  ],
+  "tx_hash": "0x1f1029eb2f1a9023cf57fc253eba02e1a1d713bf4c71392667b16d2faf774ec3"
+}
