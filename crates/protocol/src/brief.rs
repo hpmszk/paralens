@@ -95,6 +95,23 @@ pub fn render_brief(report: &ProtocolIntelReport, title: &str) -> String {
         push(&mut out, "- No high-severity flags in this window.".to_string());
     }
 
+    // ── Deviations (baseline-relative; only when a store was supplied) ──
+    if !report.deviations.is_empty() {
+        push(&mut out, "\n## Deviations vs baseline".to_string());
+        for d in &report.deviations {
+            push(
+                &mut out,
+                format!(
+                    "- **{}** [{}] {}{}",
+                    d.kind,
+                    d.severity,
+                    d.message,
+                    d.z.map(|z| format!(" (z = {z:.1})")).unwrap_or_default()
+                ),
+            );
+        }
+    }
+
     // ── Markets ──
     push(&mut out, "\n## Markets".to_string());
     if report.markets.is_empty() {
