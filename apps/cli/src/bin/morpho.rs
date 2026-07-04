@@ -24,6 +24,7 @@ struct Args {
     out: Option<PathBuf>,
     markets: bool,
     brief: Option<PathBuf>,
+    baseline: Option<PathBuf>,
 }
 
 fn parse_args() -> Result<Args> {
@@ -32,6 +33,7 @@ fn parse_args() -> Result<Args> {
     let mut out = None;
     let mut markets = false;
     let mut brief: Option<PathBuf> = None;
+    let mut baseline: Option<PathBuf> = None;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -39,6 +41,7 @@ fn parse_args() -> Result<Args> {
             "--top" => top = it.next().context("--top needs a number")?.parse().context("invalid --top")?,
             "--out" => out = Some(PathBuf::from(it.next().context("--out needs a path")?)),
             "--markets" => markets = true,
+            "--baseline" => baseline = Some(PathBuf::from(it.next().context("--baseline needs a directory")?)),
             "--brief" => brief = Some(PathBuf::from(it.next().context("--brief needs an output path")?)),
             "--enrich-top" => top = it.next().context("--enrich-top needs a number")?.parse().context("invalid --enrich-top")?,
             "-h" | "--help" => {
@@ -60,6 +63,7 @@ fn parse_args() -> Result<Args> {
         out,
         markets,
         brief,
+        baseline,
     })
 }
 
@@ -125,9 +129,31 @@ fn run() -> Result<()> {
         })
         .collect();
 
-    let report = ProtocolIntelReport::build_v2(
+    let mut report = ProtocolIntelReport::build_v2(
         &def, &txs, args.top, market_registry.as_ref(), &|_| None, &vault_labels,
     );
+
+    // Baseline mode: detect z-scored deviations vs the rolling store, then fold
+    // this window in and persist — the next run's baseline includes today.
+    if let Some(dir) = &args.baseline {
+        std::fs::create_dir_all(dir).with_context(|| format!("create {}", dir.display()))?;
+        let path = dir.join("baselines.json");
+        let mut store = if path.exists() {
+            paralens_protocol::BaselineStore::load_json(&path)?
+        } else {
+            paralens_protocol::BaselineStore::new()
+        };
+        report.deviations = paralens_protocol::detect_and_update(&report, &mut store);
+        store.save_json(&path)?;
+        eprintln!(
+            "morpho: baseline updated ({}); {} deviation(s)",
+            path.display(),
+            report.deviations.len()
+        );
+        for d in &report.deviations {
+            println!("  DEVIATION [{}] {}", d.severity.to_uppercase(), d.message);
+        }
+    }
 
     // Human summary.
     let u = &report.usage;
