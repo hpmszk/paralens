@@ -1,37 +1,32 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { getBetaEmail } from "@/lib/beta-session";
 import { getWaitlistEntry } from "@/lib/waitlist";
 
 export type AccessStatus = {
-  signedIn: boolean;
   email: string | null;
-  /** "pending" | "approved" | "rejected" | null (not on the list) */
+  /** "pending" | "approved" | "rejected" | null */
   status: string | null;
+  approved: boolean;
 };
 
-/** Returns the current user's auth + waitlist status, for the access gate. */
+/** Returns waitlist status for the email stored in the beta cookie. */
 export async function GET() {
-  const user = await getSessionUser();
-  if (!user) {
-    const payload: AccessStatus = {
-      signedIn: false,
-      email: null,
-      status: null,
-    };
+  const resolvedEmail = await getBetaEmail();
+
+  if (!resolvedEmail) {
+    const payload: AccessStatus = { email: null, status: null, approved: false };
     return NextResponse.json(payload, {
-      status: 200,
       headers: { "cache-control": "no-store" },
     });
   }
 
-  const entry = await getWaitlistEntry(user.email);
+  const entry = await getWaitlistEntry(resolvedEmail);
   const payload: AccessStatus = {
-    signedIn: true,
-    email: user.email,
+    email: resolvedEmail,
     status: entry?.status ?? null,
+    approved: entry?.status === "approved",
   };
   return NextResponse.json(payload, {
-    status: 200,
     headers: { "cache-control": "no-store" },
   });
 }
