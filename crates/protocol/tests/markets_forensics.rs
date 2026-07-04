@@ -151,3 +151,20 @@ fn pre_schema_feed_gets_honest_caveat() {
         .iter()
         .any(|c| c.contains("re-fetch")));
 }
+
+#[test]
+fn brief_renders_risk_first_with_data_quality_footer() {
+    let txs = feed();
+    let report = build(&txs);
+    let md = paralens_protocol::render_brief(&report, "Test Brief");
+    // Risk flags lead; the wedge signals appear; the footer is always present.
+    let risk_pos = md.find("## Risk flags").unwrap();
+    let market_pos = md.find("## Markets").unwrap();
+    assert!(risk_pos < market_pos, "risk section renders before markets");
+    assert!(md.contains("EXIT PRESSURE"));
+    assert!(md.contains("FAILED-LIQUIDATION CLUSTER"));
+    assert!(md.contains("WITHDRAWAL VELOCITY") && md.contains("10.0×"));
+    assert!(md.contains("1 inside batches"));
+    assert!(md.contains("## Data quality"));
+    assert!(md.contains("⚠"), "caveats surface in the footer");
+}
