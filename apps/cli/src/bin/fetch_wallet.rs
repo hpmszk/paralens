@@ -56,7 +56,7 @@ use paralens::wallet_query::{
 };
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
-const DEFAULT_LIMIT: usize = 1000;
+const DEFAULT_LIMIT: usize = 74225;
 
 /// QuickNode free-tier allows 15 req/s. We keep it only for `prestateTracer`
 /// balance diffs (HyperSync serves everything else), so cap prestate calls to

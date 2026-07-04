@@ -1,0 +1,2126 @@
+{
+  "schema_version": 1,
+  "wallet": "0xa041feb3a8297c5689fee180083164a061a17fd6",
+  "chain": "Ethereum Mainnet",
+  "generated": "2026-06-18",
+  "observation": {
+    "tx_count": 404,
+    "period_start": "2025-08-14",
+    "period_end": "2025-08-31",
+    "block_start": 23138869,
+    "block_end": 23257733,
+    "span_blocks": 118864,
+    "span_days": 16.58513888888889
+  },
+  "kpis": {
+    "classified_pct": 100.0,
+    "flagged_pct": 26.48514851485149,
+    "unique_intents": 10,
+    "unique_protocols": 15,
+    "unique_tokens_touched": 79,
+    "unique_actors": 10,
+    "unique_signers": 10,
+    "actor_ne_signer_pct": 0.0,
+    "one_tx_per_block_pct": 74.83443708609272,
+    "median_blocks_between_txs": 4.0,
+    "total_gas_usd": 4205.751135020004,
+    "total_net_usd": -18571337.030580472
+  },
+  "archetype_hypotheses": [
+    {
+      "archetype": "MEV Searcher / automated arbitrage",
+      "confidence_pct": 50,
+      "supporting_evidence": [
+        "74.8% of active blocks have exactly one tx (bot cadence)",
+        "structural arb motifs (cyclic/closed flow) present",
+        "15 distinct protocols touched (cross-venue activity)",
+        "27 burst clusters (≥3 txs / 50 blocks)"
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "archetype": "Aggregator-routed swapper / routing bot",
+      "confidence_pct": 35,
+      "supporting_evidence": [
+        "7 distinct routers used",
+        "15 protocols (multi-venue routing)"
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "archetype": "Retail / discretionary trader",
+      "confidence_pct": 35,
+      "supporting_evidence": [
+        "actor usually equals signer (EOA-direct)",
+        "simpler contract touch sets per tx"
+      ],
+      "contradicting_evidence": [
+        "very high frequency — atypical retail"
+      ]
+    },
+    {
+      "archetype": "Liquidation searcher",
+      "confidence_pct": 0,
+      "supporting_evidence": [],
+      "contradicting_evidence": []
+    },
+    {
+      "archetype": "Treasury / operational wallet",
+      "confidence_pct": 0,
+      "supporting_evidence": [],
+      "contradicting_evidence": []
+    }
+  ],
+  "temporal": {
+    "txs_per_day": [
+      {
+        "date": "2025-08-14",
+        "tx_count": 395,
+        "top_intent": "SimpleTransfer",
+        "flash_loan_txs": 0,
+        "arb_tagged_txs": 34
+      },
+      {
+        "date": "2025-08-15",
+        "tx_count": 4,
+        "top_intent": "SimpleTransfer",
+        "flash_loan_txs": 0,
+        "arb_tagged_txs": 0
+      },
+      {
+        "date": "2025-08-30",
+        "tx_count": 3,
+        "top_intent": "SimpleTransfer",
+        "flash_loan_txs": 0,
+        "arb_tagged_txs": 0
+      },
+      {
+        "date": "2025-08-31",
+        "tx_count": 2,
+        "top_intent": "SimpleTransfer",
+        "flash_loan_txs": 0,
+        "arb_tagged_txs": 0
+      }
+    ],
+    "burst_clusters": [
+      {
+        "start_block": 23138869,
+        "end_block": 23138903,
+        "tx_count": 3,
+        "span_blocks": 34,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23138988,
+        "end_block": 23139032,
+        "tx_count": 4,
+        "span_blocks": 44,
+        "dominant_intent": "ApprovalOnly"
+      },
+      {
+        "start_block": 23139146,
+        "end_block": 23139194,
+        "tx_count": 9,
+        "span_blocks": 48,
+        "dominant_intent": "NativeUnwrapOnly"
+      },
+      {
+        "start_block": 23139198,
+        "end_block": 23139247,
+        "tx_count": 7,
+        "span_blocks": 49,
+        "dominant_intent": "ApprovalOnly"
+      },
+      {
+        "start_block": 23139254,
+        "end_block": 23139302,
+        "tx_count": 8,
+        "span_blocks": 48,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23139334,
+        "end_block": 23139357,
+        "tx_count": 3,
+        "span_blocks": 23,
+        "dominant_intent": "ApprovalOnly"
+      },
+      {
+        "start_block": 23139385,
+        "end_block": 23139427,
+        "tx_count": 4,
+        "span_blocks": 42,
+        "dominant_intent": "ApprovalOnly"
+      },
+      {
+        "start_block": 23139445,
+        "end_block": 23139466,
+        "tx_count": 7,
+        "span_blocks": 21,
+        "dominant_intent": "ApprovalOnly"
+      },
+      {
+        "start_block": 23139542,
+        "end_block": 23139588,
+        "tx_count": 42,
+        "span_blocks": 46,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23139593,
+        "end_block": 23139643,
+        "tx_count": 25,
+        "span_blocks": 50,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23139647,
+        "end_block": 23139696,
+        "tx_count": 20,
+        "span_blocks": 49,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23139702,
+        "end_block": 23139747,
+        "tx_count": 10,
+        "span_blocks": 45,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23139753,
+        "end_block": 23139803,
+        "tx_count": 11,
+        "span_blocks": 50,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23139808,
+        "end_block": 23139854,
+        "tx_count": 12,
+        "span_blocks": 46,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23139859,
+        "end_block": 23139909,
+        "tx_count": 33,
+        "span_blocks": 50,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23139911,
+        "end_block": 23139960,
+        "tx_count": 28,
+        "span_blocks": 49,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23139963,
+        "end_block": 23140011,
+        "tx_count": 31,
+        "span_blocks": 48,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23140015,
+        "end_block": 23140063,
+        "tx_count": 34,
+        "span_blocks": 48,
+        "dominant_intent": "ApprovalOnly"
+      },
+      {
+        "start_block": 23140066,
+        "end_block": 23140112,
+        "tx_count": 13,
+        "span_blocks": 46,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23140117,
+        "end_block": 23140167,
+        "tx_count": 14,
+        "span_blocks": 50,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23140169,
+        "end_block": 23140217,
+        "tx_count": 24,
+        "span_blocks": 48,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23140220,
+        "end_block": 23140270,
+        "tx_count": 19,
+        "span_blocks": 50,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23140274,
+        "end_block": 23140316,
+        "tx_count": 12,
+        "span_blocks": 42,
+        "dominant_intent": "SimpleTransfer"
+      },
+      {
+        "start_block": 23140400,
+        "end_block": 23140446,
+        "tx_count": 4,
+        "span_blocks": 46,
+        "dominant_intent": "ApprovalOnly"
+      },
+      {
+        "start_block": 23140452,
+        "end_block": 23140495,
+        "tx_count": 7,
+        "span_blocks": 43,
+        "dominant_intent": "ApprovalOnly"
+      },
+      {
+        "start_block": 23140503,
+        "end_block": 23140533,
+        "tx_count": 4,
+        "span_blocks": 30,
+        "dominant_intent": "AggregatedSwap"
+      },
+      {
+        "start_block": 23141165,
+        "end_block": 23141209,
+        "tx_count": 3,
+        "span_blocks": 44,
+        "dominant_intent": "SimpleTransfer"
+      }
+    ],
+    "active_weekdays": [
+      [
+        "Sunday",
+        2
+      ],
+      [
+        "Thursday",
+        395
+      ],
+      [
+        "Friday",
+        4
+      ],
+      [
+        "Saturday",
+        3
+      ]
+    ]
+  },
+  "protocols": {
+    "top_protocols": [
+      {
+        "label": "weth",
+        "count": 92,
+        "pct": 22.772277227722775
+      },
+      {
+        "label": "uniswap_v3",
+        "count": 66,
+        "pct": 16.33663366336634
+      },
+      {
+        "label": "safe",
+        "count": 61,
+        "pct": 15.099009900990099
+      },
+      {
+        "label": "uniswap_v2",
+        "count": 43,
+        "pct": 10.643564356435643
+      },
+      {
+        "label": "permit2",
+        "count": 39,
+        "pct": 9.653465346534654
+      },
+      {
+        "label": "uniswap_v4",
+        "count": 35,
+        "pct": 8.663366336633663
+      },
+      {
+        "label": "uniswap_universal_router",
+        "count": 10,
+        "pct": 2.4752475247524752
+      },
+      {
+        "label": "curve",
+        "count": 5,
+        "pct": 1.2376237623762376
+      },
+      {
+        "label": "1inch",
+        "count": 3,
+        "pct": 0.7425742574257426
+      },
+      {
+        "label": "0x",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "balancer_v1",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "balancer_v2",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "dodo",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "bancor",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "curve_crypto",
+        "count": 1,
+        "pct": 0.24752475247524752
+      }
+    ],
+    "top_routers": [
+      {
+        "label": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+        "count": 10,
+        "pct": 2.4752475247524752
+      },
+      {
+        "label": "0x39d1d8fcc5e6eeaf567bce4e29b94fec956d3519",
+        "count": 3,
+        "pct": 0.7425742574257426
+      },
+      {
+        "label": "0x390f3595bca2df7d23783dfd126427cceb997bf4",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "0x4dece678ceceb27446b35c672dc7d61f30bad69e",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "0x67fe41a94e779ccfa22cff02cc2957dc9c0e4286",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "0x6d18e1a7faeb1f0467a77c0d293872ab685426dc",
+        "count": 1,
+        "pct": 0.24752475247524752
+      }
+    ],
+    "top_contracts_called": [
+      {
+        "label": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2:weth:Wrapper",
+        "count": 92,
+        "pct": 22.772277227722775
+      },
+      {
+        "label": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552:safe:Manager",
+        "count": 61,
+        "pct": 15.099009900990099
+      },
+      {
+        "label": "0x000000000022d473030f116ddee9f6b43ac78ba3:permit2:Router",
+        "count": 39,
+        "pct": 9.653465346534654
+      },
+      {
+        "label": "0x000000000004444c5dc75cb358380d2e3de08a90:uniswap_v4:Manager",
+        "count": 35,
+        "pct": 8.663366336633663
+      },
+      {
+        "label": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af:uniswap_universal_router:Router",
+        "count": 10,
+        "pct": 2.4752475247524752
+      },
+      {
+        "label": "0x111111125421ca6dc452d289314280a0f8842a65:1inch:Aggregator",
+        "count": 3,
+        "pct": 0.7425742574257426
+      },
+      {
+        "label": "0xba12222222228d8ba445958a75a0704d566bf2c8:balancer_v2:Vault",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "0xdef1c0ded9bec7f1a1670819833240f027b25eff:0x:Aggregator",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f:uniswap_v2:Factory",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d:uniswap_v2:Router",
+        "count": 1,
+        "pct": 0.24752475247524752
+      }
+    ],
+    "protocol_pairs": [
+      {
+        "a": "uniswap_v3",
+        "b": "weth",
+        "co_occurrence_count": 66
+      },
+      {
+        "a": "safe",
+        "b": "weth",
+        "co_occurrence_count": 61
+      },
+      {
+        "a": "safe",
+        "b": "uniswap_v3",
+        "co_occurrence_count": 44
+      },
+      {
+        "a": "uniswap_v2",
+        "b": "weth",
+        "co_occurrence_count": 43
+      },
+      {
+        "a": "permit2",
+        "b": "weth",
+        "co_occurrence_count": 39
+      },
+      {
+        "a": "uniswap_v4",
+        "b": "weth",
+        "co_occurrence_count": 35
+      },
+      {
+        "a": "uniswap_v3",
+        "b": "uniswap_v4",
+        "co_occurrence_count": 34
+      },
+      {
+        "a": "uniswap_v2",
+        "b": "uniswap_v3",
+        "co_occurrence_count": 33
+      },
+      {
+        "a": "permit2",
+        "b": "uniswap_v3",
+        "co_occurrence_count": 32
+      },
+      {
+        "a": "safe",
+        "b": "uniswap_v2",
+        "co_occurrence_count": 31
+      },
+      {
+        "a": "safe",
+        "b": "uniswap_v4",
+        "co_occurrence_count": 31
+      },
+      {
+        "a": "permit2",
+        "b": "safe",
+        "co_occurrence_count": 25
+      },
+      {
+        "a": "uniswap_v2",
+        "b": "uniswap_v4",
+        "co_occurrence_count": 22
+      },
+      {
+        "a": "permit2",
+        "b": "uniswap_v2",
+        "co_occurrence_count": 19
+      },
+      {
+        "a": "permit2",
+        "b": "uniswap_v4",
+        "co_occurrence_count": 19
+      }
+    ]
+  },
+  "tokens": {
+    "top_tokens_in": [
+      {
+        "label": "ETH",
+        "count": 92,
+        "pct": 22.772277227722775
+      }
+    ],
+    "top_tokens_out": [
+      {
+        "label": "ETH",
+        "count": 206,
+        "pct": 50.99009900990099
+      },
+      {
+        "label": "ERC20(0x00c83a...01a7A7)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0x3c3a81...6bf354)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0x698588...3271cd)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0xF57e7e...6e79fF)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0x829033...f3EDD4)",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "ERC20(0xE2AD0B...A1de2A)",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "ERC20(0x04Fa0d...2eF828)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x090185...37e5F6)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x0D8775...2887EF)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x0F5D2f...8cC942)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x0b3821...31B88a)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x163f8C...318753)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x1776e1...b46671)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x18aAA7...65B998)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x1F573D...a7FF1C)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x1f9840...01F984)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x3073f7...1a3073)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x31c8EA...1E64A3)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x350642...e3b4AF)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      }
+    ],
+    "settlement_candidates": [
+      {
+        "label": "ETH",
+        "count": 206,
+        "pct": 50.99009900990099
+      },
+      {
+        "label": "ERC20(0x00c83a...01a7A7)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0x3c3a81...6bf354)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0x698588...3271cd)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0xF57e7e...6e79fF)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0x829033...f3EDD4)",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "ERC20(0xE2AD0B...A1de2A)",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "ERC20(0x04Fa0d...2eF828)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x090185...37e5F6)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x0D8775...2887EF)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x0F5D2f...8cC942)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x0b3821...31B88a)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x163f8C...318753)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x1776e1...b46671)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x18aAA7...65B998)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x1F573D...a7FF1C)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x1f9840...01F984)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x3073f7...1a3073)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x31c8EA...1E64A3)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x350642...e3b4AF)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      }
+    ],
+    "inventory_tokens": [
+      {
+        "label": "ETH",
+        "count": 298,
+        "pct": 73.76237623762376
+      },
+      {
+        "label": "ERC20(0x00c83a...01a7A7)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0x3c3a81...6bf354)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0x698588...3271cd)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0xF57e7e...6e79fF)",
+        "count": 4,
+        "pct": 0.9900990099009901
+      },
+      {
+        "label": "ERC20(0x829033...f3EDD4)",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "ERC20(0xE2AD0B...A1de2A)",
+        "count": 2,
+        "pct": 0.49504950495049505
+      },
+      {
+        "label": "ERC20(0x04Fa0d...2eF828)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x090185...37e5F6)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x0D8775...2887EF)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x0F5D2f...8cC942)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x0b3821...31B88a)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x163f8C...318753)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x1776e1...b46671)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x18aAA7...65B998)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x1F573D...a7FF1C)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x1f9840...01F984)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x3073f7...1a3073)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x31c8EA...1E64A3)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      },
+      {
+        "label": "ERC20(0x350642...e3b4AF)",
+        "count": 1,
+        "pct": 0.24752475247524752
+      }
+    ]
+  },
+  "execution": {
+    "primary_signer": "0xa041feb3a8297c5689fee180083164a061a17fd6",
+    "primary_actor": "0xa041feb3a8297c5689fee180083164a061a17fd6",
+    "primary_tx_to": "0xa041feb3a8297c5689fee180083164a061a17fd6",
+    "median_gas_used": 27360.0,
+    "median_unique_contracts": 2.0,
+    "median_economic_movements": 1.0,
+    "median_call_depth": 0.0,
+    "reverted_tx_pct": 0.0,
+    "unpriced_tx_pct": 0.24752475247524752
+  },
+  "mev_signals": {
+    "flash_loan_tx_pct": 0.0,
+    "cyclic_arbitrage_tx_pct": 1.2376237623762376,
+    "cross_pool_convergence_tx_pct": 0.0,
+    "closed_value_flow_tx_pct": 4.207920792079208,
+    "arbitrage_intent_pct": 7.1782178217821775,
+    "aggregated_swap_pct": 11.386138613861387,
+    "liquidation_intent_pct": 0.0
+  },
+  "intent_sequences": [
+    {
+      "sequence": "SimpleTransfer → SimpleTransfer → SimpleTransfer",
+      "count": 95,
+      "example_tx_hashes": [
+        "0xf8d6ac345df9f5034e459e8eaa3fdac9fc3f4eae6eba26ba48dee69c90aa4cda",
+        "0x70d37dc20b797fa28ef5c2f775d22a972ffd6268c630990df37047f11fbe4a9a",
+        "0x5086de4ddc2e1e9e201ee1884e8ba855e343580c6dc268524a4e6afa2a0e7ac2"
+      ]
+    },
+    {
+      "sequence": "SimpleTransfer → AggregatedSwap → ApprovalOnly",
+      "count": 30,
+      "example_tx_hashes": [
+        "0xd9f3f905a6ecd68f202da05b1cdc62af934064e02387f0229948aefd8fbebb67",
+        "0x0d3fa0828a59d8bc6882310c29ea46cdafd3ebd0ee7f636611102857b4da189c",
+        "0x21a7f1e42d2e9b0d4e50e6fa6d37d9766343f4b1187033295140266e15cc5b6d"
+      ]
+    },
+    {
+      "sequence": "ApprovalOnly → SimpleTransfer → AggregatedSwap",
+      "count": 28,
+      "example_tx_hashes": [
+        "0x5b63d3e898848f58b46bb39658cf058183f278734f85f89d8b79ab314f9925a1",
+        "0x1d93b2bef721e207a962016d54279aab65b81c94797feb46c472960ff62c0beb",
+        "0x3ab337652208554bf377d37a3bb501d11438f97890433645e5a03ced3141c4af"
+      ]
+    },
+    {
+      "sequence": "AggregatedSwap → ApprovalOnly → SimpleTransfer",
+      "count": 27,
+      "example_tx_hashes": [
+        "0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2",
+        "0x2e03b23e9f97a43649cab2900744754654a838c32c0ceb9266c5a792fce31aa0",
+        "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+      ]
+    },
+    {
+      "sequence": "Arbitrage → ApprovalOnly → SimpleTransfer",
+      "count": 27,
+      "example_tx_hashes": [
+        "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec",
+        "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e",
+        "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d"
+      ]
+    },
+    {
+      "sequence": "SimpleTransfer → Arbitrage → ApprovalOnly",
+      "count": 24,
+      "example_tx_hashes": [
+        "0x396c190a7f75bc52611b73151889a1e903c69f5c9f360bf866e1491ab3cba02a",
+        "0x4bc6b2b445512ee875f5d1998969df5a9bc93485c6cd37b13dfaf5f91a73f517",
+        "0x9956feb7ba0c4ed3daec6c93705f1e3335d23b402cf0280cf6fed8d709d1ae7f"
+      ]
+    },
+    {
+      "sequence": "ApprovalOnly → SimpleTransfer → SimpleTransfer",
+      "count": 20,
+      "example_tx_hashes": [
+        "0x87d3f4f156ca237353b6cc86c80351b3c197be561be1e6f448b1909476c0d33b",
+        "0x26468ed9b8b0fb939cc86eb0418d4a17cb1cfc8a713e429759d8340b6c2e40e7",
+        "0x8f41e98b42da5f5931f66a312a5417b3fe47cafb1d16be6ec14474ed6669b5ce"
+      ]
+    },
+    {
+      "sequence": "ApprovalOnly → SimpleTransfer → Arbitrage",
+      "count": 18,
+      "example_tx_hashes": [
+        "0x0e3abf6e81886c7afd18171820d1ff89788e69603f6c83ff36fceeddf1a2e548",
+        "0xdaff47345afff104dc81f64dad7afa33ffc37b7d13c3c129a2bfd10bba95a717",
+        "0xb335859188386924b465b874cbe7ae3dd8a350b2cef2d711748341b8fa5fec2f"
+      ]
+    },
+    {
+      "sequence": "SimpleTransfer → ApprovalOnly → SimpleTransfer",
+      "count": 14,
+      "example_tx_hashes": [
+        "0xd3948eddeedd1f66c2ce5434c8512e71a6c324c2682b9d96e61ab460d734af25",
+        "0xb08fd3456016b83bb2229663717ad9f62073d3ab4b14b217338e7f6b6d0ffbfe",
+        "0x49ea80fbef63f6a4b39d5228acc3333679d7cf588a9e80a10af93d27ae81f97b"
+      ]
+    },
+    {
+      "sequence": "SimpleTransfer → SimpleTransfer → ApprovalOnly",
+      "count": 9,
+      "example_tx_hashes": [
+        "0x39181dec552df4e18ef32be2efa37775c770e8f9f9f57f90126f3e06029a2cc5",
+        "0x1a5500f77dd5ab5f8f8527f36bf082c2318cb6d0a31975733000f1f11c03bdcb",
+        "0x7a56950570b9564e40351705c23ebc12c4441bb8c1339a44f3550a7a09745152"
+      ]
+    },
+    {
+      "sequence": "SimpleTransfer → SimpleTransfer → AggregatedSwap",
+      "count": 7,
+      "example_tx_hashes": [
+        "0xb8ada2da0ccb2aa2d12de603ec241ca0e361a3c39625dfe8fc842c51f92a0c4e",
+        "0x14e21ff123af5dc645fb4c3f68f1ee00e7db3f917fe12615862755b9e8e2baea",
+        "0x6d407f34458f933f210298c92f4fc8ba780c7bb195a90f5f61261e604a5bfcf8"
+      ]
+    },
+    {
+      "sequence": "SimpleTransfer → SimpleTransfer → Arbitrage",
+      "count": 6,
+      "example_tx_hashes": [
+        "0x670685da64fc41222b177eb1cc4bd68539e3e7ae6026d4bc74ab19cbdf6be773",
+        "0x0137bf01e78f328715b2fd9e5a03ea8dfb1200f2ed4a80164c79ce9096e180bf",
+        "0xa7f3755db8ac035abea01a938c39796b029fb3838ac63ed75d41f7b163259246"
+      ]
+    },
+    {
+      "sequence": "AggregatedSwap → SimpleTransfer → ApprovalOnly",
+      "count": 5,
+      "example_tx_hashes": [
+        "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46",
+        "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9",
+        "0x46337eb6d44d7aeaaa235e14de31d19ce4c982758b85e1ea99b52473d80c64ae"
+      ]
+    },
+    {
+      "sequence": "ApprovalOnly → Arbitrage → ApprovalOnly",
+      "count": 5,
+      "example_tx_hashes": [
+        "0x5b026a7f601aea6aac00aee6f3de244434414144400ce417be231390fe89a33c",
+        "0xd0422c87b4d584629414c5d70e7d5947f30977c9c7ce565201314b5611288ebc",
+        "0x9660009b42055bb59fb048393db460148c73e102232e962ddbe7915560818caf"
+      ]
+    },
+    {
+      "sequence": "ApprovalOnly → SimpleTransfer → ApprovalOnly",
+      "count": 5,
+      "example_tx_hashes": [
+        "0x32be77e5484a88d4c286b7ac46fe960eeb63ef0949c2fadc77db84fec75ec9c3",
+        "0x4f3546080477860d73b07d27a3a776c592c48b6ad9b45e34259a8513a36a30a5",
+        "0xd0ac9bf0407a87fbc94ea9793067cd68ef711ed5fc0eebfe2e45527698a55bf2"
+      ]
+    }
+  ],
+  "token_continuity": {
+    "consecutive_pairs": 403,
+    "inventory_carry_pct": 16.129032258064516,
+    "top_carry_tokens": [
+      {
+        "label": "ETH",
+        "count": 65,
+        "pct": 16.129032258064516
+      }
+    ]
+  },
+  "episodes": [
+    {
+      "episode_id": 1,
+      "start_block": 23138869,
+      "end_block": 23138876,
+      "tx_count": 2,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xf8d6ac345df9f5034e459e8eaa3fdac9fc3f4eae6eba26ba48dee69c90aa4cda",
+        "0x70d37dc20b797fa28ef5c2f775d22a972ffd6268c630990df37047f11fbe4a9a"
+      ],
+      "summary": "Transfer ×2 via ?"
+    },
+    {
+      "episode_id": 2,
+      "start_block": 23138903,
+      "end_block": 23138903,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x39181dec552df4e18ef32be2efa37775c770e8f9f9f57f90126f3e06029a2cc5"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 3,
+      "start_block": 23138988,
+      "end_block": 23138988,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x9a0918cc042d525cdfea4fc299db1c9637ac168a01a11baff7e43b658a2651fa"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 4,
+      "start_block": 23139017,
+      "end_block": 23139032,
+      "tx_count": 3,
+      "intents": [
+        "Approval only",
+        "Unwrap ETH"
+      ],
+      "protocols": [
+        "permit2",
+        "uniswap_universal_router",
+        "uniswap_v3",
+        "weth"
+      ],
+      "tokens_in": [
+        "ETH"
+      ],
+      "tokens_out": [
+        "ERC20(0x4DC26f...24C277)"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xc47c25394610b95bb9b03980081470bdb6431364da4ad639836c371c6122c26a",
+        "0x98a8ec47820c89d1a8e2895c5800b4dab52036ca577605dedfa58fc320dce3c9",
+        "0x4a237f4881b9927c3c8b91229b7979a81171b3ca2a9ccf6b6c4b66ef3cd9307a"
+      ],
+      "summary": "Approval only ×3 via weth"
+    },
+    {
+      "episode_id": 5,
+      "start_block": 23139146,
+      "end_block": 23139268,
+      "tx_count": 20,
+      "intents": [
+        "Approval only",
+        "Unwrap ETH",
+        "Swap",
+        "Swap (via aggregator)",
+        "Transfer"
+      ],
+      "protocols": [
+        "permit2",
+        "uniswap_universal_router",
+        "weth",
+        "uniswap_v3",
+        "uniswap_v2"
+      ],
+      "tokens_in": [
+        "ETH"
+      ],
+      "tokens_out": [
+        "ERC20(0x00c83a...01a7A7)",
+        "ERC20(0xE2AD0B...A1de2A)",
+        "ETH",
+        "ERC20(0x3593D1...60c95d)",
+        "ERC20(0x44ff86...91BF73)"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": true,
+      "tx_hashes": [
+        "0xee8359a84665f8dc97e53f89a9f40956e0d60b19b64fa4f1abfcf4e5250c8481",
+        "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea",
+        "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63",
+        "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4",
+        "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71",
+        "0xa03d3fab992541e53e87e293a897dfaf3d56475943772a619d5c9b2ca82bc578",
+        "0x94201a9fb63e36478fe188a29b44cda7b82545385ec1b9c5ec59192a50cf0660",
+        "0x6ebbde9a43c8340faf3854ceb718613e5b88e33fb8e071a5704181bbdf53813b",
+        "0xdf77d80e6391af89c92e441af0dc7c1fc6fac869d732f9d16c79a3dba85d614f",
+        "0xb5b2f9a3ef4b7c80518bcc1833ee869458ee1441ffcbbf45eedde1a38bd49efb",
+        "0xfcd1b9e984b7b2b7848014863fa648bf3c21f95874e07dcbd357cf5c5db47dcf",
+        "0x903abd0a8f5c5ceba9f6054eb76c94ff68c6b40693d17737a6b08a5a9af85659",
+        "0xb73ea33a5a667ef2c0bda66fc889a90ac48b6706c78ea3dfcfc4933f360f407f",
+        "0x1953ee83acc8fe5ccf6edb6820e691e49746d56b696b66ce127ab6a6e7ca5c78",
+        "0x32be77e5484a88d4c286b7ac46fe960eeb63ef0949c2fadc77db84fec75ec9c3",
+        "0xab78642bdb9d4d84d2c12de84cbd4c92d8cd5c3dde971c11d58aabf03719cac8",
+        "0x2361e0128d18c1b65dc2015a95114b0e11bbe81e45ec1a749daab69bfa626cbb",
+        "0xe8bb5214f5095a9f20bf72d292d141de5118a141ff90626a0faf7655faec642e",
+        "0x6f46da22e10cb75b20824d02d5b0efedcc87b6ea9f760a63b003bac30c1a8c43",
+        "0x98cbc523202101c2589308049a7521dc711c62b1c5f9fb8b76ddc908b9b0550e"
+      ],
+      "summary": "Approval only ×20 via weth"
+    },
+    {
+      "episode_id": 6,
+      "start_block": 23139281,
+      "end_block": 23139287,
+      "tx_count": 3,
+      "intents": [
+        "Approval only",
+        "No value movement",
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x378cafdad46de2ff92be308266b31c71431d3b3c9d0383fd74b4f0a5e73eefa6",
+        "0x87d3f4f156ca237353b6cc86c80351b3c197be561be1e6f448b1909476c0d33b",
+        "0x1a5500f77dd5ab5f8f8527f36bf082c2318cb6d0a31975733000f1f11c03bdcb"
+      ],
+      "summary": "Transfer ×3 via ?"
+    },
+    {
+      "episode_id": 7,
+      "start_block": 23139302,
+      "end_block": 23139302,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x869238931da9e12be8d11cd9458c82272f0ec6a91ff0d49109e4a9c1ae5d7bc9"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 8,
+      "start_block": 23139334,
+      "end_block": 23139342,
+      "tx_count": 2,
+      "intents": [
+        "Approval only"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xf86ed8b8a27e73939fd0e4ef797847192a38c01b240475a939fc37e38dd0f3ea",
+        "0xfb13f253c4079f080ee97be301742442b78fee3c3d45c990694a9f8cbbed58d0"
+      ],
+      "summary": "Approval only ×2 via ?"
+    },
+    {
+      "episode_id": 9,
+      "start_block": 23139357,
+      "end_block": 23139357,
+      "tx_count": 1,
+      "intents": [
+        "Approval + action"
+      ],
+      "protocols": [
+        "weth"
+      ],
+      "tokens_in": [
+        "ETH"
+      ],
+      "tokens_out": [
+        "USDC"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": true,
+      "tx_hashes": [
+        "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+      ],
+      "summary": "Approval + action ×1 via weth"
+    },
+    {
+      "episode_id": 10,
+      "start_block": 23139385,
+      "end_block": 23139385,
+      "tx_count": 1,
+      "intents": [
+        "Approval only"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xcb6d64bd730440fa37b7acb4fddc78c1bbd887f1a546480fb6f660eaf00c0e23"
+      ],
+      "summary": "Approval only ×1 via ?"
+    },
+    {
+      "episode_id": 11,
+      "start_block": 23139401,
+      "end_block": 23139401,
+      "tx_count": 1,
+      "intents": [
+        "Approval only"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xb35476b4805d7387c0480f40ab30de031db754d785907cb5b40ddbbf39bf98d6"
+      ],
+      "summary": "Approval only ×1 via ?"
+    },
+    {
+      "episode_id": 12,
+      "start_block": 23139423,
+      "end_block": 23139427,
+      "tx_count": 2,
+      "intents": [
+        "Approval only",
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x26468ed9b8b0fb939cc86eb0418d4a17cb1cfc8a713e429759d8340b6c2e40e7",
+        "0xb8ada2da0ccb2aa2d12de603ec241ca0e361a3c39625dfe8fc842c51f92a0c4e"
+      ],
+      "summary": "Transfer ×2 via ?"
+    },
+    {
+      "episode_id": 13,
+      "start_block": 23139445,
+      "end_block": 23139466,
+      "tx_count": 7,
+      "intents": [
+        "Approval only",
+        "Arbitrage",
+        "Swap (via aggregator)",
+        "Transfer"
+      ],
+      "protocols": [
+        "safe",
+        "uniswap_v2",
+        "weth",
+        "permit2",
+        "uniswap_v3"
+      ],
+      "tokens_in": [
+        "ETH"
+      ],
+      "tokens_out": [
+        "ERC20(0x62D0A8...B0bFcE)",
+        "ERC20(0x829033...f3EDD4)",
+        "ERC20(0xaea46A...41Ad85)",
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xd9f3f905a6ecd68f202da05b1cdc62af934064e02387f0229948aefd8fbebb67",
+        "0xd165e54cf383160b95b51dbeda4fc02e2a8e5c0982641898dd52282fec577338",
+        "0x5b026a7f601aea6aac00aee6f3de244434414144400ce417be231390fe89a33c",
+        "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2",
+        "0xd0422c87b4d584629414c5d70e7d5947f30977c9c7ce565201314b5611288ebc",
+        "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec",
+        "0x8f41e98b42da5f5931f66a312a5417b3fe47cafb1d16be6ec14474ed6669b5ce"
+      ],
+      "summary": "Approval only ×7 via weth"
+    },
+    {
+      "episode_id": 14,
+      "start_block": 23139542,
+      "end_block": 23139542,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x5086de4ddc2e1e9e201ee1884e8ba855e343580c6dc268524a4e6afa2a0e7ac2"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 15,
+      "start_block": 23139566,
+      "end_block": 23140288,
+      "tx_count": 322,
+      "intents": [
+        "Transfer",
+        "Approval only",
+        "Swap (via aggregator)",
+        "Arbitrage",
+        "Swap"
+      ],
+      "protocols": [
+        "weth",
+        "safe",
+        "uniswap_v3",
+        "uniswap_v2",
+        "uniswap_v4"
+      ],
+      "tokens_in": [
+        "ETH"
+      ],
+      "tokens_out": [
+        "ETH",
+        "ERC20(0xF57e7e...6e79fF)",
+        "ERC20(0x3c3a81...6bf354)",
+        "ERC20(0x04Fa0d...2eF828)",
+        "ERC20(0x090185...37e5F6)"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": true,
+      "tx_hashes": [
+        "0xc052b9114aa93cde7fcdea4e488f68cfa41d0efa16a376c7790b6d3322dda812",
+        "0x9a1749847a92744ffac78da238b3d2385c99cdcb62a49ad6ad9d51ddc784f0c8",
+        "0x8e61cd225d52dda4501da4dc429537dcefe11d75fa57ab128c921eaa63c2bfbb",
+        "0x4549360b308d30fc4e8b6b6864d761a11d26ba4e661de3474795c5876893aa1b",
+        "0x74db8551c22f78ca9568c3489ec9781c1f41733c6f2baeab69a63d87aea9414a",
+        "0xfb385d8cf230c13f0b15bf8123de810cfb1b073d08b494dd45cfae6641cd7410",
+        "0x1fced4740d4ee059f053058bc57df8f91d1ae02854dbdccdaf61c14e3d45e14b",
+        "0x3e395e5aa1d3017193ede46c559b306f2198c41b01fd00b9c5ca622e18c69b81",
+        "0x01a9e20ec1561b2915ca57665b3fafe3eec9a1696004c65429f77bc1944a097d",
+        "0x8d1e3a29078fd05c1d5a11d5886e1d8947895caa8406000b8f004939f607f14d",
+        "0xa25aa883405ce9635e5a07eeba6ff10ea6ccb969dccb558013c4962f9b84dfa2",
+        "0x01527a36172504969c425d41983aefc9e7dac60953f45a413a2aca919de40640",
+        "0xe4d7dd7e67c9990afff73065fda82f21e9e49a6ecc0a694d1042a17be41934e6",
+        "0x220d81ba14ff4dff203a941e2dcf6e1766950fa7f64797d58dc755a1379455cb",
+        "0x670685da64fc41222b177eb1cc4bd68539e3e7ae6026d4bc74ab19cbdf6be773",
+        "0x396c190a7f75bc52611b73151889a1e903c69f5c9f360bf866e1491ab3cba02a",
+        "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e",
+        "0x7b6a888eda49aa9f46bce6b4922d7c5bf6932279513f330f3a574a2fbdc92d04",
+        "0x1b79fa9b074f8af4eeebd8f0c3480fe1c209eab6af1f0549cc97c4e4911f6048",
+        "0x8fa08a438f9cb41f27fdfa27cd80c1cfd19134579a68760d48effbcae2659ca6",
+        "0x7881f797c1242e1e2fabc3a883b284bae0bde56ca801424200782305df586d9a",
+        "0x5ffff30003fa337182b21cdd26bb5357c7a4754358471f934f687e5167086933",
+        "0xbd631bc7915f806a7122db67dd3d631b4b9d48859a9626908397535d032a259c",
+        "0x97ee4298fa07ede52fe8ed71a4db233e59f249b7d138cb8d73caef4a6d7f9ec7",
+        "0x6c5cde315dcdd3e56b7ea9c071d27c06961f2814a032ef3abbc302330300f129",
+        "0x96da59aa7de79b0b7e9e1b969503177e79d30bc61595000035637c18cfb11d81",
+        "0x27afd186a26dfa2af8cfa8b116d505f6cdd9a62d33d95618882c1ba0428a1290",
+        "0x2880e5f90e8c4f26901e0238abb2da61f04ffb241f02499825cd583c0c50ed1e",
+        "0x622b5047a910eb392ddd6e7b90a673accd136d1016b817f3466c6a4bb4e04d9d",
+        "0xd8b3175ebbfcb39a950ad72dc7492874cae0249983964880a8509cb832c019df",
+        "0x14e21ff123af5dc645fb4c3f68f1ee00e7db3f917fe12615862755b9e8e2baea",
+        "0x0d3fa0828a59d8bc6882310c29ea46cdafd3ebd0ee7f636611102857b4da189c",
+        "0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2",
+        "0x705140bccf0b8fd4cf972dbcfc0a80b1944397ecfd5032ebc26b4ec20d5b6fe1",
+        "0x8d5caef99d40ab37c8dea86cb1547e7ba1e088a144be025d02a5491962b87418",
+        "0x6d407f34458f933f210298c92f4fc8ba780c7bb195a90f5f61261e604a5bfcf8",
+        "0x21a7f1e42d2e9b0d4e50e6fa6d37d9766343f4b1187033295140266e15cc5b6d",
+        "0x2e03b23e9f97a43649cab2900744754654a838c32c0ceb9266c5a792fce31aa0",
+        "0x6a2a08aaa2691d5fb6ccd8ab22e5df119b134208011ac0a1ad5455e66a9ba6a4",
+        "0x300a21044b970b4ef719886ca0f167dcbe809a5f5c32640d20bef21136021ad9",
+        "0x0137bf01e78f328715b2fd9e5a03ea8dfb1200f2ed4a80164c79ce9096e180bf",
+        "0x4bc6b2b445512ee875f5d1998969df5a9bc93485c6cd37b13dfaf5f91a73f517",
+        "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d",
+        "0x6031d65ab5af3d1b6a7f61175c6639fb427e060d122f8ba7771cc319f7871b46",
+        "0x791b4f0e0fb200e74ddbb669ccf3f68772b54011057864c43704250017365658",
+        "0x747617a068811e9d194db3375e05dd1bf487c43295f32ee0addb42860d81fcb9",
+        "0xbd7e4cc1125aed5b75eb0046f240e1e297f18ea4f0eea7e0df7d521613647230",
+        "0x9e0e0c9d0d52f63d880789f0f4b499762855291bb2c01f6b02093a724f463408",
+        "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a",
+        "0x5b63d3e898848f58b46bb39658cf058183f278734f85f89d8b79ab314f9925a1",
+        "0x7b2ca5cf379b72622e537b237b6f1862c2ecd847d20d57ad6316ca545a5a1d3e",
+        "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8",
+        "0x0e3abf6e81886c7afd18171820d1ff89788e69603f6c83ff36fceeddf1a2e548",
+        "0x9956feb7ba0c4ed3daec6c93705f1e3335d23b402cf0280cf6fed8d709d1ae7f",
+        "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a",
+        "0x1d93b2bef721e207a962016d54279aab65b81c94797feb46c472960ff62c0beb",
+        "0x8a2249ac443b83160e6201382be90704c27b24fbc93706898fb1ecfd417e99f5",
+        "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0",
+        "0x3ab337652208554bf377d37a3bb501d11438f97890433645e5a03ced3141c4af",
+        "0x8620ca36781632b0dc78190a29dc77ef366961e973d9ce1e5ae10c9d282e0bca",
+        "0xbf282ac9b87068fac49f926daac9afa5415cdfae9f762fa9f78d60b4d4eb69e2",
+        "0x1075002ae3ccf6f571bd8961f37cac85ec234e29957e0693173e272bfd651654",
+        "0x5a40309d646431e30b2fb7d0a515de7f486006fc429f45f8179c4ee389a8c8ac",
+        "0xeb3ff6b513b7c9bac36f08df8f4582860105ba3160d5cc2e6359ed6caaf9217a",
+        "0xa1ba9d9bb97f30c2e76873828e6985c80032f6869308c596c61c69c5eb6aec0d",
+        "0x86a0902937506585c6c6abb1b96578fd9e9dd0c484232c2d0fd95c6775323dc8",
+        "0xb436fdc5a13003b5890e119d3c533d2f55b35332c04dbaffb430f687693f2152",
+        "0x3825d26f2642a80c83648cfd48acefdb65808a07031e4611b028689a40b28340",
+        "0xdaff47345afff104dc81f64dad7afa33ffc37b7d13c3c129a2bfd10bba95a717",
+        "0x4184a2d92caf50b36bc62aa14cc29bea7194f91b95db4cbdf61d37a80ee373a1",
+        "0x9aec2b67b15b29a6574910734f3f3bd3fe7ec941718d0171a1560d3bad139626",
+        "0x427557188729b6665dedd3c434923ab4d2745d21772dc79488c019ec0353166b",
+        "0xd2594a6aba5f743f538b01d795f123f8a7586e13acc40406a8d3b56525e57090",
+        "0xa3c306e9d85dff81e4a5ee35043c966fa8df69983bb4f77263557e52d44083dc",
+        "0x7a1c4e3617033a2139343b8f7f9f93af9f75f84e139a1adb22c3b16d1b2f265f",
+        "0xa7f3755db8ac035abea01a938c39796b029fb3838ac63ed75d41f7b163259246",
+        "0xacd1a501f5abc6c449f3bf656fc798d70ccd805d18c625533899777d19c134fc",
+        "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c",
+        "0xc207ce173301b2339c008ef3404446653ad4f025b87ee86e90a91a9d98b9d540",
+        "0x8476237d64dd12e679f654912d0b24fb6ccd01d0c167eaf683978cd4e5bb0492",
+        "0xc465d1dc8cc64b4b4dad44be7a5efdfa7ca534127acc2eaee7c0be829726ff4b",
+        "0x0bfc8edab9a37b065c1206d0f6738f16aa3f90080cc30531bbb0c85574fb17e2",
+        "0x0f285d5d667a69a3b4031b1a07e41dddcb5806aa4f0e99b8864cc403a559135a",
+        "0x540f64dc455bbb9516d58231c29e96544882240b7af2771300f60b8adfd5823b",
+        "0x330a19d560e419df9f4599b8a71046bf17fb93de29a6ab9d061677d99758c06f",
+        "0xf221ffb7de163e432eff10121fb54cac23ac9bc5103e13042856f0028297f7c4",
+        "0x6963090922229fc6179ef07fbee60dd0636c3b80de9111e97487048cf45413e7",
+        "0x250f3e8896136d8b541ee3df64ea588379cae887538251d4ff53d8fa1fe0cdf2",
+        "0x600fdb862f90c4713ae6dd830374f95991a6654682739528d4103aee3ed556f8",
+        "0x36c9db856cb10766f3958ffa3f49ba2caab526c652f5fa19f9c20d68adc0c8e3",
+        "0x81107116917d8d11de14d9b8569027151c2941cb170a614cc05e45648c873507",
+        "0x7058df85fc7a0e9d46fed79f5a9b0532afbe68341f05bf11392c5ccf3f5ad969",
+        "0x1363b278f726d42ff990096cefeffb7b8f5982bf762ce2390decf931502e79ec",
+        "0x080da11e05563c32b9c64b77d65a9a8cc6f11efc061ff082f786c055664663bb",
+        "0xa356eab95d9e6c724d03ce7c23fbf692a13162284f07c17e222725caba8eb7ae",
+        "0xfcb2b3001439e6c4d6e7db2f0d186837e4432f3e3853b88d3844826928dd7b9c",
+        "0xc603e3dd6573c517c79ec4705d7de908c83e81b3c3126c9c0e5e840cf4be2603",
+        "0xb26bcdbb4a9c4af94f7ddd59021cd9d193418600ac09f94796b64c98afe1e14a",
+        "0x22dda22bedebf765908dce7a9ec27fa7d76fdde76e520aeac73c0bc3942fde6f",
+        "0xf1577e2834f4982e1d28de2b3f3142acb42e789c264b5796aa3468feb27c4c7e",
+        "0x6c7eccacff3abab30b5e864e102e5129ea548709ba793d315484d71b63e99bc3",
+        "0x4d4c839bcadf08c6c81445b26857cb6be48665887fc2064f570d9feaf4163f3c",
+        "0x782baf29bebbc3deabf758899bd6113b4bbe8ee90e6d045eb2782fb98cbc3fe0",
+        "0xe9bd2211bb7b0ce129861ccd5ffe06f248c902e42c14e9a1f0ede2f50487e2b8",
+        "0x67db37f93db2914c042fa0c964a36c48d3f5302422caf16ec625822ce0c1cee7",
+        "0x0cd3a74261e2a6ae64767cc078550822ad1e8fea0e1b962f8dd70cdaf48e7e40",
+        "0x27dfd0165bafe25d000034c95f98a2f9aab79b4fb7a6f89abb8e02929b3e3ba1",
+        "0x30b8049e6f94474ec3da6777caedf29b7db1eea2a256bef8cc2ae1137cc74773",
+        "0xa2d6f3b1c055e3158ddcd89b06151a117f984ff2dfa220762ffa58821be06fdd",
+        "0x3e28bb7eb78c34ae8079fa1ee5bc47c143459f6c4b10713ef58d585dd07292ac",
+        "0x950938eaf8800f68307e8688a12eaebae15b052c58ec535a46ef8047c9e5ceca",
+        "0x3a484eda35b202cce1ce451a5044ae4842ec087773689156da26ce250f9967fe",
+        "0xa82188fb6c26d024ef00d1cb9f29588d0692fd682979b1ded428b9309ff2ad47",
+        "0xc740512244839278fa358d1df3d1f9c9c1cbbb68a6aaa3bf3ace2340a7ed2a38",
+        "0xca3c4418d4d1a46629515fdd11850ee47f76e4eb0b47e20fa4e2c10616b8923f",
+        "0xbff9bb77f4cdd4b4cc6af542bd60cea1b9838e8f9ab9a65f1be9f447bd249f43",
+        "0x59144534d4bd02cefacf068564537bd665f2917c369b336ad41f5d92ab4161c4",
+        "0x59f71091cb6874caf355edbe6b6a19a977b2cf344357de28b9bef9a9e3ba3b1d",
+        "0x2d53dad0af989b2a7b38564bb86686a1271f4c39d6a3089b578eb5ee7faae3b6",
+        "0x85d56a86c6fcdc87f73bbf695c8b218e868e1d02fbcfc99b970e92c84ca2df71",
+        "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc",
+        "0x9660009b42055bb59fb048393db460148c73e102232e962ddbe7915560818caf",
+        "0xc415a4ca3725ff01922c5d6576f5220fd51056c97266a7732e49d444d6f75896",
+        "0xac8aab9b36150a22a9e4e579b5f87dcac6af5a28553d22c6fd6554b52192d924",
+        "0xe2ab7ed2e439d27aece1761536144b454daf357677a0066d298327b2de08d7df",
+        "0x769dc44bd0c0c8d7285b5cd35c6358ba15ea9d4f98d50947809b3fe2bc225b29",
+        "0x2c24f5a6e2016e560dc4d5ce30ce6e6f9796bfa8a42845a9e016a637a9dd3b05",
+        "0x77a80254987952b86ed40b66f123724305a6f8b789b1e9465c0df3b46042c29b",
+        "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252",
+        "0xb335859188386924b465b874cbe7ae3dd8a350b2cef2d711748341b8fa5fec2f",
+        "0xfee46bf381deaa543ed17a69fee53dab13a5c2c6f92ed19e786ecec168f36b4f",
+        "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634",
+        "0x1b00d146f7887ca75f4c21678831ecd86b2ebd234e3f7a49d2d55fef1d26ce49",
+        "0x8e517ab9e098f4d1924694f6afa1fa1fab1acf56666ab8bf32ec22cff45de57f",
+        "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766",
+        "0xdaf06190174eb0430a7cc40faae8546600c73f1a4575920a0cace966c7721481",
+        "0x4c3e649b2ce17b436e6e2cc7e62fb204ca633b160440951b135b566241881518",
+        "0x6bf9db361fd289b9a4569af1bbcc31f9690bc3e955af79ac079196a0d6d07131",
+        "0x3401d3495f97800bb62c86da1aff958a198d614853a6dba0dceb8d0ba661106c",
+        "0xafba446d8a3f23470ba31d3fae7c3ab8da6c84edb80de8fd0156bfbb054567f2",
+        "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e",
+        "0x8ac5c06d53095d43b8baf1795e3e4c66c2a46a37d6aedacb72467617148dbd37",
+        "0x2aa4aa6892e1df3f46dd617bd6f2d2e54ad5542eecaf70be555d0783cb6a5b84",
+        "0xdc2462c5c462206c515f51909a8905a49386265cde901e1e3414e5351dd49b3b",
+        "0x735f7528782ee69159b0c6cc59f32c84f6d914e8c5dd8ce1a6d2113b7dc4032c",
+        "0x890762c645a561ec630da79eaffea42684019944588fb27acbc10b4d8a342603",
+        "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98",
+        "0x4476b1dea8dd21bc96ec91aba57bc9de3699bcdf868fe542da051a895e23f897",
+        "0xff85c8f3a92ef04d6194c9fd0b37249cd6b95fa66496788c8f5abfc2962da06e",
+        "0x9fefc12e3cbc12f38fc13c50c832191e0f0ea94331739d1159b78fea4deb64cd",
+        "0xc3f76c94172559af397dc4614a7e036e071830b4fa2cc8c921d4b89903c69a6c",
+        "0xd491e244e8010b025d339f2b126b342f7c6bb2111e0096784f5c366d0944e7b5",
+        "0x4b581e93172efd9f6277cf59b9c0529f0547fe61bf92aa244fff1dab8f6e8393",
+        "0x88e0fb3f20141744833614f98956b5ff180f07f362143b68d75faca595175786",
+        "0x65645b5796165e3413738e7f6d8864006d22ed342db3dee03650ebb7d2aef1a6",
+        "0x0fdbd900d8abd6dc23624b826d5d383e840d122aae97c573df275e33f5391498",
+        "0x4444407d3669a577a2bc8a824ac172aa421311bb5eda486608ab698a11a33cea",
+        "0x94eb7463135741e23c3c8385e7a3a6f22352b6d3fe344ccd81117ddbd6ba3cb1",
+        "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf",
+        "0xe346d930934b685e852a1b4dffcd9429d4b699f06c53d52b3fdad4111f9d0a5b",
+        "0x827b68e2e9f6732421ed4a6acf9b1076604c441489cdabecb02a2cb3d7cfa0a6",
+        "0x78097007fdfe21b804fe3db8870899f5d4b68b80e3b69bca3858c0d534d12ac0",
+        "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43",
+        "0x535806102d5abd812c08884f4b9d6120865fb2a98d3a5ae1a211e4e588ce4b9b",
+        "0xae91c449d0a51e7331125ccbe0f87ae1ff7e55c3e76dd93d5eb3cb183c3acd0c",
+        "0x844ea2692be6f19afb1c1b9ad5b47d886e0c5101984f4ecf8697720c964159d2",
+        "0x1b9c90e0fc4f8de74e24dd9c9cf8f6e6e3aefe29886b9032cd66d59a0de02729",
+        "0x29b600d3fbcfa6757fa0efbc62040bb50ba65d6ab807533e7ca7f1ed23d2c420",
+        "0xf633743ad13a275a5ef81f1b8f62ec09e88873d0484e6788dd6a0ef42ed3a151",
+        "0xa117451166ceb09c273bd26d63877d8eddd598199f98860633f09743919829d5",
+        "0x4bb515d4a2b5022d362bd5dba7088c650eb47247d5e9f86df0072223cd44f59b",
+        "0xdba1159688723c041a06bfa239b072f2497a5585dbaab57e5aaaf4045dd39fd9",
+        "0xbd7a8b70977ed035ab0977ab21f4c0865476943d7bd29415866e2a1abe28d802",
+        "0x880f7c3263597612afa5a5250b111e5b1b0fe17168866588300dd0a5c2c76708",
+        "0x6ece4b93b00433b4ad9885d08bf75e8840bc131a52267af6cd96efecb1cc60bc",
+        "0xedf28152877fa84bd0ab1cef33150acab1d0998c5930d8ea1304fd027641ef3c",
+        "0xae538ac90e153472a497d968a143979daa773ecba1a83397c9c199b998cd7078",
+        "0xfab389a69c702c268109501cd83e6b4fede74ced1559ec74586a7e2d534e6c1a",
+        "0x95cf3edda05494bdccb38d0c56ed21f174b6b10f2566dce800e8091d4cecadb0",
+        "0xad347700db36f30024136ba59c4d1ad3242b569729cc688c70bd9d99fd3a4975",
+        "0x59270000b17ff56b2410ade659c8fadcc236a11d864e9691b07cd487908a4a85",
+        "0xe3fa043811588aa946b8eeb8de2f4b8d55d8c9ca3d0f0a5ffa86ffea5091d46a",
+        "0xd01e1a99a74877331c2fc92bbafe6dff0850b3602c8decf69a8a7f5c21c8c20d",
+        "0xfcd84ddb0cdc26f5cc39cde74a6c84c4b0bfe0dade869ca64ca3bd3d49e5109c",
+        "0xe673a71c69f18ace4fb1890fc10cf7d4b1b0bd57fe601ff011c16e422aa758f6",
+        "0x805822ae00b67adcef1163872302a2acf93aac0114c2b1755a6c9c3a48c022bd",
+        "0xe466e6a0f49d9110595ac7b5bc631d415dbe591561425c311ce4101551e6e311",
+        "0x60fef49c68b41869ac503776c11aa8220842264ed098f46595611c16da7fad63",
+        "0xe1e1eee6f3f258397867e3fd6abf573ced7d6692c56d0d37ee2c02e7bc147cda",
+        "0x0ee68b909fb82741549e0433484f235296be6d09520a23386e00f95a92f5e57c",
+        "0x9b032d0dc8db138207e00393862f4703e3291761d30e8f991750fbff01d07aee",
+        "0x772e9f992ef11bf0819350eb1c6fcbdae63d32167aff5b124416bdf67773989b",
+        "0xf0202a66094ef2cbb39ed91e5258adc853511e35e6eed03c81962d5f0310a320",
+        "0x49931803fb4cc386c9d8581691f21350db6bcb6157998b3a10fd5ec505cb3c2d",
+        "0x9aa502effe7c30929bf499844b591b9e24e46de9077695517a07373d7ec99f3b",
+        "0x30a6da30768bcb4c80850e1a7d995fd1ac79beb0b8572a20b7f2241a27ef12a9",
+        "0x3995c4686805adcec00911f47120a0d53b68a76c09ec77995eeb061ad7e47179",
+        "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe",
+        "0xf3ca6acd53a1cb94d4528e5791c08f16f08834e6437e18acb72675770efc59d3",
+        "0xbc2000d66405f1aeed731ff48f5e70afc7d488643d0db69a4c1de093232365da",
+        "0x8e0a94015a9ace5d23658e1e3cd96486cac24d6764e760e985dce02ef761429b",
+        "0x46be5c91cf5fbfbf3512e41fef691b62d0955881ff2f8902f3ffe28f56627bca",
+        "0x7e0b4e3c778f169b01e8d9c57e7b565559c505753f30c66d76e7cd5b68517b88",
+        "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25",
+        "0xb180b86779c379fe628f35aeab4f99f5fe692e85163ad7e958576958681112a2",
+        "0x2b29fe645d95450c021b61595f66f71897a346f86e9c59b5000915f39b3042db",
+        "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c",
+        "0xb9e30e45f4206a141f880e0e15638c821088ae93cd1e530db5543937c4615057",
+        "0x21f84df9c24f3584ee21f0c5bb25a9b104215aa987754a4d892fd3b4fa193feb",
+        "0x19e0c50c5f4e07fbb6c007a3d0ead2018e10b9e58792351f3e468080583aae08",
+        "0xfe761ec5d6cf29db4c56301f4c52fe0ac92a4b4b506f8fca5baf99dbc573b811",
+        "0x3f2c6e7488793df8d86b57f09333de50f279d9cd6877bdd7b37c60a0b3eafd37",
+        "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c",
+        "0xc582f7a107e46869e6da87879fa40a74c0204fb7a389f57adc973722d16e6782",
+        "0xa46fdb0610144582b1c01028dff0c36772ed1ff65688ed3a6a4874185acefeb1",
+        "0xd5635683b959c60868bf0343dd06ac4c09e15c938757415dc4f6fae73ad02d32",
+        "0xeb441bd1638192f0fe7984fdfb4a7df5ca8bab5f4676513b75b246106fa13ecc",
+        "0xdbb3578b4f4a2ad65cfb72639e4416b618c7f136c22b3977f637a180a29c15e6",
+        "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b",
+        "0x359bf98056310c5539ed68d65307f7dabe689c72a7a4993407947a1c1216c6e3",
+        "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d",
+        "0x135ef08701f432fa1e2e018f6f937159476ed483a39a63dd191c244100112339",
+        "0x7027a9e13974f3dfec5f07abd5d7d0310d79401ac7eb5990c0da390c88d7b7a8",
+        "0x1804e2d47be3f190fecec5afb500c78699009bb03b0e258c056e3d64a5a3e16c",
+        "0x89f41a986372476ee80227b7476b051ebfc72c6b88be42ebf39ca0e80e343ecc",
+        "0xa19b7c161ed9e7435e4be3db1faab833c0a304c367e82d815af7b3beeb31950d",
+        "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9",
+        "0x60ae286f4953825b7e483f72d8b93d048fe2d99171861275b2ea589cdb464f69",
+        "0x33fafb2daead3b2ca5fa9fbb9ab8f08fe141fe8b1877365ce3113259a4270cb7",
+        "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998",
+        "0x5dcd8b0e41ee23a76f39c3feca466a513f821a197e81babc1711f0dee7e34f80",
+        "0x092d4d73d2db8abc0492fc6d09579df493f6e424d1d962b95f8073258d2d716e",
+        "0xf2790d51e9d966187c9a560fd47a3dbaa460f866c6c38dab790539fee846ebc9",
+        "0x78a2003d30536ee46947a8bf575ec9227872e4710bc574e5d8beb329f91863de",
+        "0x42e617f9a475ede73882e6b82005a11034c1e773959b39453ba96c8741d194a8",
+        "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081",
+        "0x9cc064dcf8a328b689abe416981835236126885d07fa80b5538666770e1ef767",
+        "0x20910bbf180ddb54ca3d2fa0cbe3186e9bae36858b082cfe339a289a7b53e34e",
+        "0x6728e298ffb40438f53de4c4118262b9685c98bd6716e719b10318a0c95a57f2",
+        "0xa7d73c767a7f8d79088991b128d40b0815bc8900ede849a4d5d28d6b5f9f850a",
+        "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7",
+        "0x3ea0d1b6f39b45ea753cbb8480c72c59098803ea628e627e03ee45d2d21044ae",
+        "0xddcd8c7eb0883b60e9f0325ffe6ca707eba9a92d28495db05c596136108dfa85",
+        "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd",
+        "0x05546fc54a53b79b1cba2d83b7871a3743262e403d6f08a907a163290d7210b0",
+        "0xdb77c2d4a5c29770edf9722483a423fd2f1fa44173a7733451a097098f13a0b9",
+        "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605",
+        "0xace85710ef3705aebd1b9d81548fd8b43efabfa50669d4b9a038e11bda711725",
+        "0x05c5169edd022732c57a85fd83421812881650a65eaf4f670b48d185853fab13",
+        "0x5a89f46dafbf02e34c5e53554c47c1280f77670f26f5e6045ce6a8b74c9942c4",
+        "0xa0c271947c59f533534f1e0f1dd5759f601059f5d9a3b2fa35ea91b1ce407778",
+        "0x3aa999bc587844e43c102686a60c6f20ca89c987df6f18be4a4233d6a7148baf",
+        "0xe6b81a43f1e711899eb6a3257823e13261f8b86824f0fd99024a33deef266e41",
+        "0x7a56950570b9564e40351705c23ebc12c4441bb8c1339a44f3550a7a09745152",
+        "0xd3948eddeedd1f66c2ce5434c8512e71a6c324c2682b9d96e61ab460d734af25",
+        "0x65ab30a41bf90bea9813328beb3e44f4d190918765e24bbda1315e59ad807477",
+        "0x2df7a4af9bfe821d20ea6cc6f4b0716dff3b9a22222ee1f66e82580c903e4f9b",
+        "0xce125c9a61f223f9d326f721a01b2011a3eafc9e76d3aafa0ab4a27921fd54f2",
+        "0x8ed25accf4b61347122b8f9d7f1d94e39dcdd2955e1bf9ac0efcd61991a553ac",
+        "0xb08fd3456016b83bb2229663717ad9f62073d3ab4b14b217338e7f6b6d0ffbfe",
+        "0xed9550c2e6b399075606db90806420bc46b698297874ff2bfc7aa07edd365cf9",
+        "0xdf28517e175ad35b5a6b2c38fa8447203c32a26582b741bbdc07ad6f2103349e",
+        "0x7aadbd23bb0b5bc91889eca2fed07c86566e66eec205f5cf5f44e91e1e4cb5af",
+        "0x49ea80fbef63f6a4b39d5228acc3333679d7cf588a9e80a10af93d27ae81f97b",
+        "0x615a5b4859cfb3ef13aafb6da2c0b0aad52bd54fa6ad2557b5728ef6e1a5c97c",
+        "0xf4dd7573ccac5079c24997d6b7f71e892bd3ef0c87aad8e40d052bb675108ee0",
+        "0xe582fbdd4ee5ff937434d3ed55c596772ed6f07a2fb778cbcc417c31d84dc402",
+        "0xa841d55515dbadb5042f5fa436ea3caa61c655d92b24c01ae7402d47c70806bd",
+        "0x64b9bbde3bd3b36a72476ed1e0fe8669dbcafb09458cf5506b81eb9dd294e014",
+        "0x90f4665189934bf53dc17268f9dec5f880ae14b0984269517b56b3ccbee52e95",
+        "0xe97dd4da3a30a72e7cb2dd45d68c421e4e4f455c9bc7538126dd19b7c795a1c1",
+        "0xf9cd90503595c9ae6f35707e3e163982b8c82cb6f938ae26a2a279c926f7521f",
+        "0x4f3546080477860d73b07d27a3a776c592c48b6ad9b45e34259a8513a36a30a5",
+        "0x7bf406f5da8c00f8c3982c58451b6ffd604fecfbf3c22afb4a4cd78d881d3758",
+        "0xd0ac9bf0407a87fbc94ea9793067cd68ef711ed5fc0eebfe2e45527698a55bf2",
+        "0x4ddd6bd9ce6c75d34af8b8d8c8d0047ce78fa296ec5af5333f86144885d4d10b",
+        "0x827ddda3d701918f50149307ca241914a783528bcbb94ff234c7ab29249cf2fb",
+        "0x39bc91c8e3d755ec1f7e03305685075d9b1d7d6b549ede700095428ed60c1933",
+        "0x502cd2fdb9aa59322e53ec6488d75c05aaec36e8e0101af57a2bddc6b21cc3f1",
+        "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46",
+        "0xe05bed4c6ad872a65709afb18eb516e9db0be2e36bfa17949a61bcfc8999ceec",
+        "0x1e277f6eed579e70393fe2dac58fce5000c0487c264cfa0ba40db692056481a4",
+        "0x645d18000d77656eb3569c85cef0db7d9db55ab97da6b959e816ca24074efb35",
+        "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9",
+        "0x67151ca4549e77261fb8839fa7ded610a0f0020fad70894e0ad9dba73a99cd8f",
+        "0x24eb59c9e1a7baa4a3b2d00edfe7462cb07bdf79355aa9dc73f025fe8ba787ea",
+        "0x824de1d3865331b05cc285b1ea21956eb6d057ea1e2d4063d496d4c1adce7e4e",
+        "0x92452edf89f716079e0654ba078b370446d3a691e5df6e4da31ec8f73070ade4",
+        "0x6431962212e44b136bc109795b66f030844f940447011eefb3149acc9adcc191",
+        "0xd03865711aabc3b87d672bb395cd088dd48b9e2577062067b2371e7f3b8f7b6d",
+        "0x25925dd242e4d97e0d8694a7bceb4ae7dcc7ffbe2b7a0b3ec4dbdfb046d8b9b6",
+        "0xf0f2ae087b2d6961e07c08362d2f8088810a57a7b5bd681e34dc92d912282eeb",
+        "0xa42093ec76a9b3d965201d86265abf79bd7d5ae3a77f21b34e2f94848a327e55",
+        "0x2955ba194adc86d64aa51d31bb5a6ba8074dc9a5d395463069fe2f508c620bae",
+        "0x01350bad4f7c64587405c32fab49ce018628ae9aa2eb061526f560c86e7a1b4e",
+        "0x2c416c191d3e153a2fdb9810d14376cd44438e06688d232eccbcf6d2b72ff525",
+        "0xaf8d484be9d8fcf939c816eac5db87e30adc30ba404613c416f83add2d9188c9",
+        "0xfd5a5b06e1518440fec29b96e5ab3dea06f43a717107e9ad1744d2c9c962e57c",
+        "0x93892fd8854a5c98c429265d988ce61c9c0a356e05d72a8d13d951ae121caa4f",
+        "0x8ac1d116fb5a883ceeb4d6c0a5ee29d0688d880708afbdf62c43878fc070002a",
+        "0x37bd332c493276f45d830f679abbc5a1e2b39a69f2b8233092943f5394ebc0f2",
+        "0x99e0e83606a02aeb249909f24d8c3c4b1e9ff93466ffa64ab1546a3c0d9ae419",
+        "0xca1cf2141f182ae7e596df16fbe03616e9f0ae42809414d88f7723c47007043b",
+        "0x5c7b9b3d9e896d140dc79c7fddaaba9830671e21f119890dae98b0dba356bbf9",
+        "0x106b16e2a06f44e90376953595466b17808c4489bdc87f407f6331d41f2aab47",
+        "0x8ab7cd7d4c85608f09a1855ae7fe272e07c0ddc0156fbab3a166c8a5b0b75a48",
+        "0x198d9b2a933275f85625ec3c05c3f7886bbe9dab711a6dfba666f49ea5d22565",
+        "0xc024692f3168a1e7bed556dda32b651c57af4da389491c65b737051aad8ad239",
+        "0x46337eb6d44d7aeaaa235e14de31d19ce4c982758b85e1ea99b52473d80c64ae",
+        "0xf5cd96aa6fc15ee1dacdfdb0e25e4e746e73e3f17f785d58da71fb750dc9b9d9",
+        "0x2fee5b60856e377d68325e0fb32d189cecc4920a28724116a9be0c02c25caad7",
+        "0xa3c6da5f0ea49914136d73035278c1c702013931311b4aafe2951addb5644608",
+        "0x6205e6f9447cd5de224e0938f16e893cba5d75c96d0bb227cde9f7d50345db82",
+        "0xafb2e521109325714b8bfa910fd476bb7e1031fe8cc647b782bb61559bb6c0a3",
+        "0xc419739cfb3151fbd79c6bda5b3a89b8ff32f6c99b6d7302c4fad7a061d41316",
+        "0xec0a330500f08ed973b83856eda656f10aae8b69a52a18647f0f6fb42245a35d",
+        "0x5e4af3f283a40671be1353a749b0848a025e9aadb2fcdfd0f94b3fed040dd90d",
+        "0x236911cceced0cbdc50262fa388dad71a14766058edb4d458f3341aac9b7c1cd",
+        "0x5944b51e5ed9b9a84175bd7e441a45f90f768731b233534d980c936ab1e61c9f",
+        "0x63fb632fd61d8d5d4ac95dd4d7afa0743ccac453acc3ec3bc02facbe39ebb2b1",
+        "0xcf008e4c23386ce77164a75613bd141542ae5702285babeab9c73848b1c627ea",
+        "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      ],
+      "summary": "Transfer ×322 via weth"
+    },
+    {
+      "episode_id": 16,
+      "start_block": 23140302,
+      "end_block": 23140316,
+      "tx_count": 5,
+      "intents": [
+        "Approval only",
+        "Transfer",
+        "Swap"
+      ],
+      "protocols": [
+        "uniswap_v2",
+        "weth"
+      ],
+      "tokens_in": [
+        "ETH"
+      ],
+      "tokens_out": [
+        "ETH",
+        "ERC20(0xe28b3B...ceca30)"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x25287b6a9067e94bdf2ed9c5c8a1a11ac171bd49ef2aa78a48e9858c169b5e52",
+        "0x062dab42d08d4d1637871d866a50c984546805f78f0704e04c1c85c52a79af71",
+        "0xa29c4327090261546c37bdb8fb3710eeaf37afae57be5856cb5e45069adabfe0",
+        "0xffa13c9bb81119ceb556af71385750f728ba4ddf8474cc6c2738de039b5cb322",
+        "0xa44fa566d5142374ed6c98a8d0afe505c1cc25f182bd72b0a8972815ba102e13"
+      ],
+      "summary": "Transfer ×5 via weth"
+    },
+    {
+      "episode_id": 17,
+      "start_block": 23140400,
+      "end_block": 23140400,
+      "tx_count": 1,
+      "intents": [
+        "Approval only"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x19815f22a6b4de195ce93320591d6df4731247bebb09fba42be3f4d6fecc1aea"
+      ],
+      "summary": "Approval only ×1 via ?"
+    },
+    {
+      "episode_id": 18,
+      "start_block": 23140421,
+      "end_block": 23140421,
+      "tx_count": 1,
+      "intents": [
+        "Approval only"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x48047f8141b688116eef4c83c709000a6f7035c901218bdf5f64871a59b43470"
+      ],
+      "summary": "Approval only ×1 via ?"
+    },
+    {
+      "episode_id": 19,
+      "start_block": 23140443,
+      "end_block": 23140514,
+      "tx_count": 12,
+      "intents": [
+        "Swap (via aggregator)",
+        "Approval only",
+        "Approval + action",
+        "Batch transfer"
+      ],
+      "protocols": [
+        "weth",
+        "uniswap_v3",
+        "permit2",
+        "curve",
+        "uniswap_v4"
+      ],
+      "tokens_in": [
+        "ETH"
+      ],
+      "tokens_out": [
+        "ERC20(0x698588...3271cd)",
+        "ERC20(0x3c3a81...6bf354)",
+        "ERC20(0x441761...E822c2)",
+        "ERC20(0xe3c408...4ff740)"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": true,
+      "tx_hashes": [
+        "0x4cdd55e0197c8d01f6f1de689b6c67eff40922dd660be9352a6f69545527bc64",
+        "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb",
+        "0xc1a1a036a218f53a0fc06c699bffa71390af33306f418281f05f3b1fd6e1e79d",
+        "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08",
+        "0x53e38f010430eaffdda1822012b11b8870541441e8113aaee9a8135ed91397f3",
+        "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a",
+        "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0",
+        "0xc0c994e818499fe5cc72d590304fe673cb20bc5ff56b702b96715d1ec5f83b27",
+        "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc",
+        "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102",
+        "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072",
+        "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      ],
+      "summary": "Swap (via aggregator) ×12 via weth"
+    },
+    {
+      "episode_id": 20,
+      "start_block": 23140533,
+      "end_block": 23140533,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xc383b61828bc4befb23a90981353933678cd89e622f271556971167083a2b0fd"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 21,
+      "start_block": 23140813,
+      "end_block": 23140813,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x68260ab044f367813a427c75e2214792343fb1958bc2842460a83e87036768b0"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 22,
+      "start_block": 23140837,
+      "end_block": 23140837,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x77b8ddfa13e8d082a499531401647b4597332941f498deb1529f3b2dc14568d3"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 23,
+      "start_block": 23141165,
+      "end_block": 23141165,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x97fc235e53d00b1c4743c36b9ff85bcbe0d2f94340f69f9f8b97310a6d1e6e9d"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 24,
+      "start_block": 23141201,
+      "end_block": 23141209,
+      "tx_count": 2,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x1908e662dca00fe94fd0c5a6a4e3eb5c45d2f555dd6b26ca784e4242b73b5315",
+        "0x304344f6e260dc8cb63450dd5dc19801c2d017d2f6b5327479fe4a1657a7b0e9"
+      ],
+      "summary": "Transfer ×2 via ?"
+    },
+    {
+      "episode_id": 25,
+      "start_block": 23141246,
+      "end_block": 23141257,
+      "tx_count": 2,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x51a7734b71bcccfdf991573f491182e1c763f6b7a50d049b048c1d4983f6ce34",
+        "0x4948adec52e53fc543451cf8afdf9c78e6dd5d29fcca1fc127beb1742b4fbf04"
+      ],
+      "summary": "Transfer ×2 via ?"
+    },
+    {
+      "episode_id": 26,
+      "start_block": 23143341,
+      "end_block": 23143341,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xeacc331395436960715569d2d88e160923b9276249ec0a2f12d7b4d90dc55464"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 27,
+      "start_block": 23143358,
+      "end_block": 23143358,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xb35a1c8fc123595d163dde29276873a6d1bd3f7c0e8a9274a04accc8da463491"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 28,
+      "start_block": 23143393,
+      "end_block": 23143401,
+      "tx_count": 2,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x2538cea08cc288fffe0864681f02f204781992aad320a15feb50b4ed93b8077e",
+        "0x1b27862ed1ec0556a94600197078c794256223d1c75a2a1429bbbfdf2c39a112"
+      ],
+      "summary": "Transfer ×2 via ?"
+    },
+    {
+      "episode_id": 29,
+      "start_block": 23257043,
+      "end_block": 23257043,
+      "tx_count": 1,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x107f52fbb2522398a9815b82ac7fb0bb48a02fa611e38e66fbba5df34e5832a8"
+      ],
+      "summary": "Transfer ×1 via ?"
+    },
+    {
+      "episode_id": 30,
+      "start_block": 23257358,
+      "end_block": 23257370,
+      "tx_count": 2,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0xbcceca580b6efd2173c31e62462ca10687fb2e1279a2f31c3f8e9031946a6327",
+        "0xd79ce6a96b1930fe2acdb0a78bfb20940897a24a13fff5d4dc56b51f18c9c69f"
+      ],
+      "summary": "Transfer ×2 via ?"
+    },
+    {
+      "episode_id": 31,
+      "start_block": 23257723,
+      "end_block": 23257733,
+      "tx_count": 2,
+      "intents": [
+        "Transfer"
+      ],
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
+        "ETH"
+      ],
+      "flash_loan": false,
+      "cyclic_arbitrage": false,
+      "tx_hashes": [
+        "0x1eca5cdb1e2c4246216b5525c72d3e2ea128ba665b5f7a21c1925b4f86ee58af",
+        "0x3e54e248cd81d1e8447c170ee07e9e53ec80eceb77186c90806e3f6cb763d0ca"
+      ],
+      "summary": "Transfer ×2 via ?"
+    }
+  ],
+  "portfolio_pnl": {
+    "realized_usd": "$3556726.44242934",
+    "unrealized_usd": "$-0.00753269",
+    "realized_disposals": 6,
+    "note": "FIFO cost basis over the analyzed transactions only — lots acquired before this window carry no basis, so realized PnL on them reads as full proceeds. Unrealized PnL marks open lots to the latest on-chain price."
+  },
+  "data_quality": {
+    "rows_missing_date": 0,
+    "rows_missing_v4_fields": 1,
+    "analysis_caveats": [
+      "Per-tx `net_usd` / `received_usd` are transaction-local quotes, not wallet-level profit.",
+      "Portfolio PnL uses FIFO over the analyzed window only; pre-window acquisitions have no cost basis.",
+      "Cross-tx strategy inference is heuristic — episodes and continuity are proximity-based, not causal."
+    ]
+  }
+}

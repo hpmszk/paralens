@@ -1,0 +1,4388 @@
+# Auto-generated registry candidates — human review required before merge.
+# Do not auto-merge; registry is classification authority.
+
+candidates:
+  - address: "0x0000000000000000000000000000000000000001"
+    hit_count: 404
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3e54e248cd81d1e8447c170ee07e9e53ec80eceb77186c90806e3f6cb763d0ca"
+      - "0x1eca5cdb1e2c4246216b5525c72d3e2ea128ba665b5f7a21c1925b4f86ee58af"
+      - "0xd79ce6a96b1930fe2acdb0a78bfb20940897a24a13fff5d4dc56b51f18c9c69f"
+      - "0xbcceca580b6efd2173c31e62462ca10687fb2e1279a2f31c3f8e9031946a6327"
+      - "0x107f52fbb2522398a9815b82ac7fb0bb48a02fa611e38e66fbba5df34e5832a8"
+    rank_score: 404
+  - address: "0x0000000000000000000000000000000000000002"
+    hit_count: 404
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3e54e248cd81d1e8447c170ee07e9e53ec80eceb77186c90806e3f6cb763d0ca"
+      - "0x1eca5cdb1e2c4246216b5525c72d3e2ea128ba665b5f7a21c1925b4f86ee58af"
+      - "0xd79ce6a96b1930fe2acdb0a78bfb20940897a24a13fff5d4dc56b51f18c9c69f"
+      - "0xbcceca580b6efd2173c31e62462ca10687fb2e1279a2f31c3f8e9031946a6327"
+      - "0x107f52fbb2522398a9815b82ac7fb0bb48a02fa611e38e66fbba5df34e5832a8"
+    rank_score: 404
+  - address: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    hit_count: 299
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3e54e248cd81d1e8447c170ee07e9e53ec80eceb77186c90806e3f6cb763d0ca"
+      - "0x1eca5cdb1e2c4246216b5525c72d3e2ea128ba665b5f7a21c1925b4f86ee58af"
+      - "0xd79ce6a96b1930fe2acdb0a78bfb20940897a24a13fff5d4dc56b51f18c9c69f"
+      - "0xbcceca580b6efd2173c31e62462ca10687fb2e1279a2f31c3f8e9031946a6327"
+      - "0x107f52fbb2522398a9815b82ac7fb0bb48a02fa611e38e66fbba5df34e5832a8"
+    rank_score: 299
+  - address: "0x290ca4da2c963dea5ae736469a5b8a53d64d4e6a"
+    hit_count: 173
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xcf008e4c23386ce77164a75613bd141542ae5702285babeab9c73848b1c627ea"
+      - "0x236911cceced0cbdc50262fa388dad71a14766058edb4d458f3341aac9b7c1cd"
+      - "0xec0a330500f08ed973b83856eda656f10aae8b69a52a18647f0f6fb42245a35d"
+      - "0xafb2e521109325714b8bfa910fd476bb7e1031fe8cc647b782bb61559bb6c0a3"
+      - "0xa3c6da5f0ea49914136d73035278c1c702013931311b4aafe2951addb5644608"
+    rank_score: 173
+  - address: "0x74de5d4fcbf63e00296fd95d33236b9794016631"
+    hit_count: 61
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x6728e298ffb40438f53de4c4118262b9685c98bd6716e719b10318a0c95a57f2"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 61
+  - address: "0x881d40237659c251811cec9c364ef91dc08d300c"
+    hit_count: 61
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x6728e298ffb40438f53de4c4118262b9685c98bd6716e719b10318a0c95a57f2"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 61
+  - address: "0xf326e4de8f66a0bdc0970b79e0924e33c79f1915"
+    hit_count: 61
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x6728e298ffb40438f53de4c4118262b9685c98bd6716e719b10318a0c95a57f2"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 61
+  - address: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    hit_count: 54
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0x46337eb6d44d7aeaaa235e14de31d19ce4c982758b85e1ea99b52473d80c64ae"
+      - "0x8ab7cd7d4c85608f09a1855ae7fe272e07c0ddc0156fbab3a166c8a5b0b75a48"
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+    rank_score: 54
+  - address: "0x43506849d7c04f9138d1a2050bbf3a0c054402dd"
+    hit_count: 44
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+    rank_score: 44
+  - address: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    hit_count: 44
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+    rank_score: 44
+  - address: "0x4dffeb6b78e57aab41d09e88c796e27cf314de6b"
+    hit_count: 34
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 34
+  - address: "0xbee3211ab312a8d065c4fef0247448e17a8da000"
+    hit_count: 34
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 34
+  - address: "0x0000000000001ff3684f28c67538d4d072c22734"
+    hit_count: 31
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+    rank_score: 31
+  - address: "0xdf31a70a21a1931e02033dbba7deace6c45cfd0f"
+    hit_count: 31
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+    rank_score: 31
+  - address: "0x3261d7831dcd2ca040696a095a94b68f2cd204b8"
+    hit_count: 27
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+      - "0xf2790d51e9d966187c9a560fd47a3dbaa460f866c6c38dab790539fee846ebc9"
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+    rank_score: 27
+  - address: "0x3a77bc2b4208afed4bb9610588b005e90908655f"
+    hit_count: 23
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+    rank_score: 23
+  - address: "0x6131b5fae19ea4f9d964eac0408e4408b66337b5"
+    hit_count: 23
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+    rank_score: 23
+  - address: "0x6e4141d33021b52c91c28608403db4a0ffb50ec6"
+    hit_count: 23
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+    rank_score: 23
+  - address: "0x5705a798f6b0434432d9cc983af2641761ceeb2b"
+    hit_count: 20
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+    rank_score: 20
+  - address: "0xe0e0e08a6a4b9dc7bd67bcb7aade5cf48157d444"
+    hit_count: 20
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+      - "0xf2790d51e9d966187c9a560fd47a3dbaa460f866c6c38dab790539fee846ebc9"
+    rank_score: 20
+  - address: "0x4f82e73edb06d29ff62c91ec8f5ff06571bdeb29"
+    hit_count: 19
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+    rank_score: 19
+  - address: "0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b"
+    hit_count: 19
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 19
+  - address: "0xcab2fa2eeab7065b45cbcf6e3936dde2506b4f6c"
+    hit_count: 19
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+    rank_score: 19
+  - address: "0x7b7f5f0cb077c05f93ed3a4471363e654d66833f"
+    hit_count: 17
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0x8e0a94015a9ace5d23658e1e3cd96486cac24d6764e760e985dce02ef761429b"
+    rank_score: 17
+  - address: "0xb20a278de0f0ebf7794a8c212c0f3bca67768722"
+    hit_count: 17
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0x8e0a94015a9ace5d23658e1e3cd96486cac24d6764e760e985dce02ef761429b"
+    rank_score: 17
+  - address: "0x9ba0cf1588e1dfa905ec948f7fe5104dd40eda31"
+    hit_count: 16
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+    rank_score: 16
+  - address: "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640"
+    hit_count: 15
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46"
+    rank_score: 15
+  - address: "0xe0554a476a092703abdb3ef35c80e0d76d32939f"
+    hit_count: 14
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 14
+  - address: "0x1004c58415b7ffbc02ed08b7f7cd980bfdf1ead1"
+    hit_count: 13
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0x9fefc12e3cbc12f38fc13c50c832191e0f0ea94331739d1159b78fea4deb64cd"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 13
+  - address: "0x11b815efb8f581194ae79006d24e0d814b7697f6"
+    hit_count: 13
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x46337eb6d44d7aeaaa235e14de31d19ce4c982758b85e1ea99b52473d80c64ae"
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0x8e0a94015a9ace5d23658e1e3cd96486cac24d6764e760e985dce02ef761429b"
+    rank_score: 13
+  - address: "0xc2908c1f5707aad5a48e93cdc88e853523fdac82"
+    hit_count: 13
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+    rank_score: 13
+  - address: "0x2905d7e4d048d29954f81b02171dd313f457a4a4"
+    hit_count: 12
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa44fa566d5142374ed6c98a8d0afe505c1cc25f182bd72b0a8972815ba102e13"
+      - "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      - "0x5944b51e5ed9b9a84175bd7e441a45f90f768731b233534d980c936ab1e61c9f"
+      - "0xc419739cfb3151fbd79c6bda5b3a89b8ff32f6c99b6d7302c4fad7a061d41316"
+      - "0x46337eb6d44d7aeaaa235e14de31d19ce4c982758b85e1ea99b52473d80c64ae"
+    rank_score: 12
+  - address: "0xac4c6e212a361c968f1725b4d055b47e63f80b75"
+    hit_count: 12
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa44fa566d5142374ed6c98a8d0afe505c1cc25f182bd72b0a8972815ba102e13"
+      - "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      - "0x5944b51e5ed9b9a84175bd7e441a45f90f768731b233534d980c936ab1e61c9f"
+      - "0xc419739cfb3151fbd79c6bda5b3a89b8ff32f6c99b6d7302c4fad7a061d41316"
+      - "0x46337eb6d44d7aeaaa235e14de31d19ce4c982758b85e1ea99b52473d80c64ae"
+    rank_score: 12
+  - address: "0xad27827c312cd5e71311d68e180a9872d42de23d"
+    hit_count: 12
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa44fa566d5142374ed6c98a8d0afe505c1cc25f182bd72b0a8972815ba102e13"
+      - "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      - "0x5944b51e5ed9b9a84175bd7e441a45f90f768731b233534d980c936ab1e61c9f"
+      - "0xc419739cfb3151fbd79c6bda5b3a89b8ff32f6c99b6d7302c4fad7a061d41316"
+      - "0x46337eb6d44d7aeaaa235e14de31d19ce4c982758b85e1ea99b52473d80c64ae"
+    rank_score: 12
+  - address: "0xcde3eb49d53d932c605efbc1bc425c6affa5eac2"
+    hit_count: 12
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+    rank_score: 12
+  - address: "0xde7259893af7cdbc9fd806c6ba61d22d581d5667"
+    hit_count: 12
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa44fa566d5142374ed6c98a8d0afe505c1cc25f182bd72b0a8972815ba102e13"
+      - "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      - "0x5944b51e5ed9b9a84175bd7e441a45f90f768731b233534d980c936ab1e61c9f"
+      - "0xc419739cfb3151fbd79c6bda5b3a89b8ff32f6c99b6d7302c4fad7a061d41316"
+      - "0x46337eb6d44d7aeaaa235e14de31d19ce4c982758b85e1ea99b52473d80c64ae"
+    rank_score: 12
+  - address: "0x0c5acea6a74dce0af9fcd9e43ce505a08cb6a8ba"
+    hit_count: 11
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 11
+  - address: "0x0f9f2366c6157f2acd3c2bfa45cd9031c152d2cf"
+    hit_count: 11
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 11
+  - address: "0x9af2f3c0cd35283e13f7087e2b34b1444b57a44c"
+    hit_count: 11
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 11
+  - address: "0xade4714610bbdf7361d1aad3bcd74d151432eab2"
+    hit_count: 11
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 11
+  - address: "0xe3d41d19564922c9952f692c5dd0563030f5f2ef"
+    hit_count: 11
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 11
+  - address: "0x000000fee13a103a10d593b9ae06b3e05f2e7e1c"
+    hit_count: 10
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6f46da22e10cb75b20824d02d5b0efedcc87b6ea9f760a63b003bac30c1a8c43"
+      - "0xe8bb5214f5095a9f20bf72d292d141de5118a141ff90626a0faf7655faec642e"
+      - "0xb73ea33a5a667ef2c0bda66fc889a90ac48b6706c78ea3dfcfc4933f360f407f"
+      - "0xb5b2f9a3ef4b7c80518bcc1833ee869458ee1441ffcbbf45eedde1a38bd49efb"
+      - "0x6ebbde9a43c8340faf3854ceb718613e5b88e33fb8e071a5704181bbdf53813b"
+    rank_score: 10
+  - address: "0x49cf2aefee9557220a86adda86259b9cc7895a0a"
+    hit_count: 10
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+    rank_score: 10
+  - address: "0x7a819fa46734a49d0112796f9377e024c350fb26"
+    hit_count: 10
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0x769dc44bd0c0c8d7285b5cd35c6358ba15ea9d4f98d50947809b3fe2bc225b29"
+    rank_score: 10
+  - address: "0xb826162fbeb7c631d1bfb5fbff8b77442432b826"
+    hit_count: 10
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+    rank_score: 10
+  - address: "0x335ac99bb3e51bdbf22025f092ebc1cf2c5cc619"
+    hit_count: 9
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+    rank_score: 9
+  - address: "0x52aa899454998be5b000ad077a46bbe360f4e497"
+    hit_count: 9
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46"
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0xe466e6a0f49d9110595ac7b5bc631d415dbe591561425c311ce4101551e6e311"
+    rank_score: 9
+  - address: "0x6967e68f7f9b3921181f27e66aa9c3ac7e13dbc0"
+    hit_count: 9
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46"
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0xe466e6a0f49d9110595ac7b5bc631d415dbe591561425c311ce4101551e6e311"
+    rank_score: 9
+  - address: "0x6b175474e89094c44da98b954eedeac495271d0f"
+    hit_count: 9
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0x92452edf89f716079e0654ba078b370446d3a691e5df6e4da31ec8f73070ade4"
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0xfab389a69c702c268109501cd83e6b4fede74ced1559ec74586a7e2d534e6c1a"
+      - "0x880f7c3263597612afa5a5250b111e5b1b0fe17168866588300dd0a5c2c76708"
+    rank_score: 9
+  - address: "0x903cf528c0c54ecb99991a69e0e095589917a0ce"
+    hit_count: 9
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+    rank_score: 9
+  - address: "0xcb859ea579b28e02b87a1fde08d087ab9dbe5149"
+    hit_count: 9
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+    rank_score: 9
+  - address: "0xe40b3327b94a910127d282d2c9d85b444a3a67d5"
+    hit_count: 9
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x6bf9db361fd289b9a4569af1bbcc31f9690bc3e955af79ac079196a0d6d07131"
+    rank_score: 9
+  - address: "0xfe837a3530dd566401d35befcd55582af7c4dffc"
+    hit_count: 9
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+    rank_score: 9
+  - address: "0x0fe432e26a300493dbf6bff2c5c5139effce0951"
+    hit_count: 8
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1eca5cdb1e2c4246216b5525c72d3e2ea128ba665b5f7a21c1925b4f86ee58af"
+      - "0xbcceca580b6efd2173c31e62462ca10687fb2e1279a2f31c3f8e9031946a6327"
+      - "0x2538cea08cc288fffe0864681f02f204781992aad320a15feb50b4ed93b8077e"
+      - "0xeacc331395436960715569d2d88e160923b9276249ec0a2f12d7b4d90dc55464"
+      - "0x51a7734b71bcccfdf991573f491182e1c763f6b7a50d049b048c1d4983f6ce34"
+    rank_score: 8
+  - address: "0x0fe45dad26cb523310bcf2f7c310a215e2f90951"
+    hit_count: 8
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3e54e248cd81d1e8447c170ee07e9e53ec80eceb77186c90806e3f6cb763d0ca"
+      - "0xd79ce6a96b1930fe2acdb0a78bfb20940897a24a13fff5d4dc56b51f18c9c69f"
+      - "0x107f52fbb2522398a9815b82ac7fb0bb48a02fa611e38e66fbba5df34e5832a8"
+      - "0x1b27862ed1ec0556a94600197078c794256223d1c75a2a1429bbbfdf2c39a112"
+      - "0xb35a1c8fc123595d163dde29276873a6d1bd3f7c0e8a9274a04accc8da463491"
+    rank_score: 8
+  - address: "0x3c3a81e81dc49a522a592e7622a7e711c06bf354"
+    hit_count: 8
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+      - "0x53e38f010430eaffdda1822012b11b8870541441e8113aaee9a8135ed91397f3"
+      - "0x99e0e83606a02aeb249909f24d8c3c4b1e9ff93466ffa64ab1546a3c0d9ae419"
+      - "0x37bd332c493276f45d830f679abbc5a1e2b39a69f2b8233092943f5394ebc0f2"
+    rank_score: 8
+  - address: "0x67336cec42645f55059eff241cb02ea5cc52ff86"
+    hit_count: 8
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 8
+  - address: "0x6985884c4392d348587b19cb9eaaf157f13271cd"
+    hit_count: 8
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
+      - "0xd0d3f138b6c9fe559790bdbdec6e754231d3a0f56d8f1e1d0ccc150ee8dd4072"
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xc0c994e818499fe5cc72d590304fe673cb20bc5ff56b702b96715d1ec5f83b27"
+    rank_score: 8
+  - address: "0xcd368c1d80120b0dd92447c87eb570154f8e685c"
+    hit_count: 8
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+      - "0x53e38f010430eaffdda1822012b11b8870541441e8113aaee9a8135ed91397f3"
+      - "0x99e0e83606a02aeb249909f24d8c3c4b1e9ff93466ffa64ab1546a3c0d9ae419"
+      - "0x37bd332c493276f45d830f679abbc5a1e2b39a69f2b8233092943f5394ebc0f2"
+    rank_score: 8
+  - address: "0xf57e7e7c23978c3caec3c3548e3d615c346e79ff"
+    hit_count: 8
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3825d26f2642a80c83648cfd48acefdb65808a07031e4611b028689a40b28340"
+      - "0xdaff47345afff104dc81f64dad7afa33ffc37b7d13c3c129a2bfd10bba95a717"
+      - "0x2e03b23e9f97a43649cab2900744754654a838c32c0ceb9266c5a792fce31aa0"
+      - "0x6a2a08aaa2691d5fb6ccd8ab22e5df119b134208011ac0a1ad5455e66a9ba6a4"
+      - "0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2"
+    rank_score: 8
+  - address: "0x1e753c22348ae4c244f6822fa132c1f2c844e8d7"
+    hit_count: 7
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x6bf9db361fd289b9a4569af1bbcc31f9690bc3e955af79ac079196a0d6d07131"
+    rank_score: 7
+  - address: "0x37305b1cd40574e4c5ce33f8e8306be057fd7341"
+    hit_count: 7
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0xfab389a69c702c268109501cd83e6b4fede74ced1559ec74586a7e2d534e6c1a"
+      - "0x880f7c3263597612afa5a5250b111e5b1b0fe17168866588300dd0a5c2c76708"
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+    rank_score: 7
+  - address: "0x836951eb21f3df98273517b7249dceff270d34bf"
+    hit_count: 7
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46"
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0xe466e6a0f49d9110595ac7b5bc631d415dbe591561425c311ce4101551e6e311"
+      - "0xfcd84ddb0cdc26f5cc39cde74a6c84c4b0bfe0dade869ca64ca3bd3d49e5109c"
+    rank_score: 7
+  - address: "0xa250cc729bb3323e7933022a67b52200fe354767"
+    hit_count: 7
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+      - "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0x9aec2b67b15b29a6574910734f3f3bd3fe7ec941718d0171a1560d3bad139626"
+    rank_score: 7
+  - address: "0xee459c9e50f5e2cb58d4d76f0b68f75c66a86650"
+    hit_count: 7
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 7
+  - address: "0xf6e72db5454dd049d0788e411b06cfaf16853042"
+    hit_count: 7
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0cae1ac5b0916bd1c951948d9696129ada5e45839161b50371017a6c79b436bc"
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0xfab389a69c702c268109501cd83e6b4fede74ced1559ec74586a7e2d534e6c1a"
+      - "0x880f7c3263597612afa5a5250b111e5b1b0fe17168866588300dd0a5c2c76708"
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+    rank_score: 7
+  - address: "0x0fe41fe8786329fb6bd8f2baa73aa55e770f0951"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x77b8ddfa13e8d082a499531401647b4597332941f498deb1529f3b2dc14568d3"
+      - "0xc383b61828bc4befb23a90981353933678cd89e622f271556971167083a2b0fd"
+      - "0x25287b6a9067e94bdf2ed9c5c8a1a11ac171bd49ef2aa78a48e9858c169b5e52"
+      - "0x30a6da30768bcb4c80850e1a7d995fd1ac79beb0b8572a20b7f2241a27ef12a9"
+      - "0xc465d1dc8cc64b4b4dad44be7a5efdfa7ca534127acc2eaee7c0be829726ff4b"
+    rank_score: 6
+  - address: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+    rank_score: 6
+  - address: "0x391e7c51a8f57fbad8320cc9b3c95d2ac41617c2"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 6
+  - address: "0x41a0693c4fbed70d85ce89505d23bdea706597ac"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x6bf9db361fd289b9a4569af1bbcc31f9690bc3e955af79ac079196a0d6d07131"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 6
+  - address: "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6728e298ffb40438f53de4c4118262b9685c98bd6716e719b10318a0c95a57f2"
+      - "0x1804e2d47be3f190fecec5afb500c78699009bb03b0e258c056e3d64a5a3e16c"
+      - "0x19e0c50c5f4e07fbb6c007a3d0ead2018e10b9e58792351f3e468080583aae08"
+      - "0x29b600d3fbcfa6757fa0efbc62040bb50ba65d6ab807533e7ca7f1ed23d2c420"
+      - "0xa3c306e9d85dff81e4a5ee35043c966fa8df69983bb4f77263557e52d44083dc"
+    rank_score: 6
+  - address: "0x60fbaf99832fb4360351abc2b55e4b1f2fe98c71"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6728e298ffb40438f53de4c4118262b9685c98bd6716e719b10318a0c95a57f2"
+      - "0x1804e2d47be3f190fecec5afb500c78699009bb03b0e258c056e3d64a5a3e16c"
+      - "0x19e0c50c5f4e07fbb6c007a3d0ead2018e10b9e58792351f3e468080583aae08"
+      - "0x29b600d3fbcfa6757fa0efbc62040bb50ba65d6ab807533e7ca7f1ed23d2c420"
+      - "0xa3c306e9d85dff81e4a5ee35043c966fa8df69983bb4f77263557e52d44083dc"
+    rank_score: 6
+  - address: "0x9ed2af9d4ab71740e4d63fab593be7e8701ea169"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8e0a94015a9ace5d23658e1e3cd96486cac24d6764e760e985dce02ef761429b"
+      - "0x6bf9db361fd289b9a4569af1bbcc31f9690bc3e955af79ac079196a0d6d07131"
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+      - "0x769dc44bd0c0c8d7285b5cd35c6358ba15ea9d4f98d50947809b3fe2bc225b29"
+      - "0x3825d26f2642a80c83648cfd48acefdb65808a07031e4611b028689a40b28340"
+    rank_score: 6
+  - address: "0xad30f7eebd9bd5150a256f47da41d4403033cdf0"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6728e298ffb40438f53de4c4118262b9685c98bd6716e719b10318a0c95a57f2"
+      - "0x1804e2d47be3f190fecec5afb500c78699009bb03b0e258c056e3d64a5a3e16c"
+      - "0x19e0c50c5f4e07fbb6c007a3d0ead2018e10b9e58792351f3e468080583aae08"
+      - "0x29b600d3fbcfa6757fa0efbc62040bb50ba65d6ab807533e7ca7f1ed23d2c420"
+      - "0xa3c306e9d85dff81e4a5ee35043c966fa8df69983bb4f77263557e52d44083dc"
+    rank_score: 6
+  - address: "0xd82e10b9a4107939e55fcca9b53a9ede6cf2fc46"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6728e298ffb40438f53de4c4118262b9685c98bd6716e719b10318a0c95a57f2"
+      - "0x1804e2d47be3f190fecec5afb500c78699009bb03b0e258c056e3d64a5a3e16c"
+      - "0x19e0c50c5f4e07fbb6c007a3d0ead2018e10b9e58792351f3e468080583aae08"
+      - "0x29b600d3fbcfa6757fa0efbc62040bb50ba65d6ab807533e7ca7f1ed23d2c420"
+      - "0xa3c306e9d85dff81e4a5ee35043c966fa8df69983bb4f77263557e52d44083dc"
+    rank_score: 6
+  - address: "0xde2faca4bbc0aca08ff04d387c39b6f6325bf82a"
+    hit_count: 6
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x68260ab044f367813a427c75e2214792343fb1958bc2842460a83e87036768b0"
+      - "0x5086de4ddc2e1e9e201ee1884e8ba855e343580c6dc268524a4e6afa2a0e7ac2"
+      - "0x9a0918cc042d525cdfea4fc299db1c9637ac168a01a11baff7e43b658a2651fa"
+      - "0x39181dec552df4e18ef32be2efa37775c770e8f9f9f57f90126f3e06029a2cc5"
+      - "0x70d37dc20b797fa28ef5c2f775d22a972ffd6268c630990df37047f11fbe4a9a"
+    rank_score: 6
+  - address: "0x0000000000000000000000000000000000000004"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x59144534d4bd02cefacf068564537bd665f2917c369b336ad41f5d92ab4161c4"
+      - "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c"
+    rank_score: 5
+  - address: "0x00c83aecc790e8a4453e5dd3b0b4b3680501a7a7"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71"
+      - "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4"
+      - "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63"
+      - "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea"
+      - "0xee8359a84665f8dc97e53f89a9f40956e0d60b19b64fa4f1abfcf4e5250c8481"
+    rank_score: 5
+  - address: "0x1820a4b7618bde71dce8cdc73aab6c95905fad24"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x92452edf89f716079e0654ba078b370446d3a691e5df6e4da31ec8f73070ade4"
+      - "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71"
+      - "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4"
+      - "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63"
+      - "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea"
+    rank_score: 5
+  - address: "0x4440854b2d02c57a0dc5c58b7a884562d875c0c4"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 5
+  - address: "0x4f848055e3a07ed63c12ee1e0826f6278acb13a5"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+    rank_score: 5
+  - address: "0x556b9306565093c855aea9ae92a594704c2cd59e"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfcd84ddb0cdc26f5cc39cde74a6c84c4b0bfe0dade869ca64ca3bd3d49e5109c"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+      - "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 5
+  - address: "0x573e7fb3967a44b98a94b4916affab8cc37d6625"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+      - "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 5
+  - address: "0x5c2e112783a6854653b4bc7dc22248d3e592559c"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      - "0x5944b51e5ed9b9a84175bd7e441a45f90f768731b233534d980c936ab1e61c9f"
+      - "0x99e0e83606a02aeb249909f24d8c3c4b1e9ff93466ffa64ab1546a3c0d9ae419"
+      - "0xaf8d484be9d8fcf939c816eac5db87e30adc30ba404613c416f83add2d9188c9"
+      - "0x2955ba194adc86d64aa51d31bb5a6ba8074dc9a5d395463069fe2f508c620bae"
+    rank_score: 5
+  - address: "0x63cd1301d8ee992277751a5214f14228f337acdb"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 5
+  - address: "0x7882570840a97a490a37bd8db9e1ae39165bfbd6"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 5
+  - address: "0xa6ed26749cb54591291b4550a82f15ff64ae98d9"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 5
+  - address: "0xcbff3004a20dbfe2731543aa38599a526e0fd6ee"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+      - "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d"
+    rank_score: 5
+  - address: "0xcf5540fffcdc3d510b18bfca6d2b9987b0772559"
+    hit_count: 5
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 5
+  - address: "0x06dd71dab27c1a3e0b172d53735f00bf1a66eb79"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71"
+      - "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4"
+      - "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63"
+      - "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea"
+    rank_score: 4
+  - address: "0x12cc685eeb95d3fcdfae0a996e214e51fa6f7548"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71"
+      - "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4"
+      - "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63"
+      - "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea"
+    rank_score: 4
+  - address: "0x1d085cd2f8b5b64923fbee60ee399d5069b6e735"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71"
+      - "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4"
+      - "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63"
+      - "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea"
+    rank_score: 4
+  - address: "0x2db9ccb342003421544faba8cdf670ab922de5d3"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71"
+      - "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4"
+      - "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63"
+      - "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea"
+    rank_score: 4
+  - address: "0x388364512b2603eb2588ea12eda201423d5f7ffe"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+      - "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe"
+      - "0x59270000b17ff56b2410ade659c8fadcc236a11d864e9691b07cd487908a4a85"
+    rank_score: 4
+  - address: "0x38ecc512703a93cff098300a6b2688fa3e1043f1"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+    rank_score: 4
+  - address: "0x3b07359b1bc09a79595cb8d9779fad73e1cd5755"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 4
+  - address: "0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 4
+  - address: "0x4ee5f270572285776814e32952446e9b7ee15c86"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71"
+      - "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4"
+      - "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63"
+      - "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea"
+    rank_score: 4
+  - address: "0x514910771af9ca656af840dff83e8264ecf986ca"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0x1b00d146f7887ca75f4c21678831ecd86b2ebd234e3f7a49d2d55fef1d26ce49"
+    rank_score: 4
+  - address: "0x538d2b8cc2335c9495a6bfc9a57eb8e9c389d5f1"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71"
+      - "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4"
+      - "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63"
+      - "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea"
+    rank_score: 4
+  - address: "0x56534741cd8b152df6d48adf7ac51f75169a83b2"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d"
+    rank_score: 4
+  - address: "0x8002969ff7fdfb706d76dd52a23428c45b0c4c33"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 4
+  - address: "0x8290333cef9e6d528dd5618fb97a76f268f3edd4"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      - "0x63fb632fd61d8d5d4ac95dd4d7afa0743ccac453acc3ec3bc02facbe39ebb2b1"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+      - "0xd0422c87b4d584629414c5d70e7d5947f30977c9c7ce565201314b5611288ebc"
+    rank_score: 4
+  - address: "0x981cd7c8791da55f0c00ae98b68fef75ffaf3e9f"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 4
+  - address: "0xb603df9f6633fed65f78970b52d05ed8424f9f4e"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 4
+  - address: "0xc04a10fd5e6513242558f47331568abd6185a310"
+    hit_count: 4
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x58a029c3dafa5e9b11587596a111e0113f01d8c38738f11e4eab591557798c71"
+      - "0x81722c1da07041275e5109d0bcd34056bedc9b37ed731ce713113666d290d0e4"
+      - "0x838e8e3b8b3b07bce13eff2bcdfea990aaa1f9745e2dfab18d13c59e6ffe2f63"
+      - "0x9e39024de14b78a262383cc22b2268f173c7b92eb3289d3be263fa52411907ea"
+    rank_score: 4
+  - address: "0x18cd890f4e23422dc4aa8c2d6e0bd3f3bd8873d8"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2e03b23e9f97a43649cab2900744754654a838c32c0ceb9266c5a792fce31aa0"
+      - "0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2"
+      - "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e"
+    rank_score: 3
+  - address: "0x1a91caf199a6b309d9c74a9b43aed8c6674d6e43"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6f46da22e10cb75b20824d02d5b0efedcc87b6ea9f760a63b003bac30c1a8c43"
+      - "0xe8bb5214f5095a9f20bf72d292d141de5118a141ff90626a0faf7655faec642e"
+      - "0x2361e0128d18c1b65dc2015a95114b0e11bbe81e45ec1a749daab69bfa626cbb"
+    rank_score: 3
+  - address: "0x1f9d5ef83c0c08c39bcfc651e32a25d7436299dc"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+    rank_score: 3
+  - address: "0x2486ff197be4553775daf666a815deac482bb6b0"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfcd84ddb0cdc26f5cc39cde74a6c84c4b0bfe0dade869ca64ca3bd3d49e5109c"
+      - "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 3
+  - address: "0x2e1dee213ba8d7af0934c49a23187babeaca8764"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 3
+  - address: "0x3845badade8e6dff049820680d1f14bd3903a5d0"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x29b600d3fbcfa6757fa0efbc62040bb50ba65d6ab807533e7ca7f1ed23d2c420"
+      - "0xf633743ad13a275a5ef81f1b8f62ec09e88873d0484e6788dd6a0ef42ed3a151"
+      - "0xcb6d64bd730440fa37b7acb4fddc78c1bbd887f1a546480fb6f660eaf00c0e23"
+    rank_score: 3
+  - address: "0x38fd6a37eaf7c7d0ee8d52bc95d0424dac445804"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+      - "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 3
+  - address: "0x39d1d8fcc5e6eeaf567bce4e29b94fec956d3519"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+      - "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe"
+      - "0x9aec2b67b15b29a6574910734f3f3bd3fe7ec941718d0171a1560d3bad139626"
+    rank_score: 3
+  - address: "0x408f20ca04b5bdd565d6cae1c9c882a97718e722"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 3
+  - address: "0x40aa958dd87fc8305b97f2ba922cddca374bcd7f"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 3
+  - address: "0x455e53cbb86018ac2b8092fdcd39d8444affc3f6"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xc419739cfb3151fbd79c6bda5b3a89b8ff32f6c99b6d7302c4fad7a061d41316"
+      - "0x6205e6f9447cd5de224e0938f16e893cba5d75c96d0bb227cde9f7d50345db82"
+      - "0x2fee5b60856e377d68325e0fb32d189cecc4920a28724116a9be0c02c25caad7"
+    rank_score: 3
+  - address: "0x4585fe77225b41b697c938b018e2ac67ac5a20c0"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+      - "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d"
+    rank_score: 3
+  - address: "0x4c0d2c74a8d26f1e4f5653021c521f5471f9e566"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46"
+      - "0x502cd2fdb9aa59322e53ec6488d75c05aaec36e8e0101af57a2bddc6b21cc3f1"
+      - "0x827ddda3d701918f50149307ca241914a783528bcbb94ff234c7ab29249cf2fb"
+    rank_score: 3
+  - address: "0x4d224452801aced8b2f0aebe155379bb5d594381"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa29c4327090261546c37bdb8fb3710eeaf37afae57be5856cb5e45069adabfe0"
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+      - "0x135ef08701f432fa1e2e018f6f937159476ed483a39a63dd191c244100112339"
+    rank_score: 3
+  - address: "0x4e273c4ea24f3831aab0479e3c9c2372b14aa7c4"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 3
+  - address: "0x5703b683c7f928b721ca95da988d73a3299d4757"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 3
+  - address: "0x626e8036deb333b408be468f951bdb42433cbf18"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+      - "0x5b63d3e898848f58b46bb39658cf058183f278734f85f89d8b79ab314f9925a1"
+      - "0x87d3f4f156ca237353b6cc86c80351b3c197be561be1e6f448b1909476c0d33b"
+    rank_score: 3
+  - address: "0x667701e51b4d1ca244f17c78f7ab8744b4c99f9b"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 3
+  - address: "0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 3
+  - address: "0x68749665ff8d2d112fa859aa293f07a622782f38"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46"
+      - "0x502cd2fdb9aa59322e53ec6488d75c05aaec36e8e0101af57a2bddc6b21cc3f1"
+      - "0x827ddda3d701918f50149307ca241914a783528bcbb94ff234c7ab29249cf2fb"
+    rank_score: 3
+  - address: "0x6ca298d2983ab03aa1da7679389d955a4efee15c"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfcd84ddb0cdc26f5cc39cde74a6c84c4b0bfe0dade869ca64ca3bd3d49e5109c"
+      - "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 3
+  - address: "0x70cbb871e8f30fc8ce23609e9e0ea87b6b222f58"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 3
+  - address: "0x7f86bf177dd4f3494b841a37e810a34dd56c829b"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+      - "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d"
+    rank_score: 3
+  - address: "0x808c46ff33220725196949a5ebbc86be5cb95f29"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+    rank_score: 3
+  - address: "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c"
+    rank_score: 3
+  - address: "0x95c4f5b83aa70810d4f142d58e5f7242bd891cb0"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+    rank_score: 3
+  - address: "0xb1039883265d21395850d6d9bc4d7d141cc41343"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 3
+  - address: "0xca14007eff0db1f8135f4c25b34de49ab0d42766"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2955ba194adc86d64aa51d31bb5a6ba8074dc9a5d395463069fe2f508c620bae"
+      - "0xd0ac9bf0407a87fbc94ea9793067cd68ef711ed5fc0eebfe2e45527698a55bf2"
+      - "0x4f3546080477860d73b07d27a3a776c592c48b6ad9b45e34259a8513a36a30a5"
+    rank_score: 3
+  - address: "0xce7702c393acb9f771c1ca1d53db7beff458a9d1"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 3
+  - address: "0xe2ad0bf751834f2fbdc62a41014f84d67ca1de2a"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6f46da22e10cb75b20824d02d5b0efedcc87b6ea9f760a63b003bac30c1a8c43"
+      - "0xe8bb5214f5095a9f20bf72d292d141de5118a141ff90626a0faf7655faec642e"
+      - "0x2361e0128d18c1b65dc2015a95114b0e11bbe81e45ec1a749daab69bfa626cbb"
+    rank_score: 3
+  - address: "0xf052cee512c696e91625b07ecc9484fdb6d45629"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 3
+  - address: "0xf3cf2d79a3db7fa0f0bfd8192603333ce2ce00e3"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 3
+  - address: "0xfd76be67fff3bac84e3d5444167bbc018f5968b6"
+    hit_count: 3
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2e03b23e9f97a43649cab2900744754654a838c32c0ceb9266c5a792fce31aa0"
+      - "0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2"
+      - "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e"
+    rank_score: 3
+  - address: "0x0149ebe930260ccfdaaa8e3081b4c39446b6f491"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2e03b23e9f97a43649cab2900744754654a838c32c0ceb9266c5a792fce31aa0"
+      - "0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2"
+    rank_score: 2
+  - address: "0x02950460e2b9529d0e00284a5fa2d7bdf3fa4d72"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+    rank_score: 2
+  - address: "0x048f0e7ea2cfd522a4a058d1b1bdd574a0486c46"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 2
+  - address: "0x04fa0d235c4abf4bcf4787af4cf447de572ef828"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+      - "0x0e3abf6e81886c7afd18171820d1ff89788e69603f6c83ff36fceeddf1a2e548"
+    rank_score: 2
+  - address: "0x07aaba55213bfe46ec3e7df61e7c3081154c48a3"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+    rank_score: 2
+  - address: "0x090185f2135308bad17527004364ebcc2d37e5f6"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x59144534d4bd02cefacf068564537bd665f2917c369b336ad41f5d92ab4161c4"
+      - "0x59f71091cb6874caf355edbe6b6a19a977b2cf344357de28b9bef9a9e3ba3b1d"
+    rank_score: 2
+  - address: "0x0b38210ea11411557c13457d4da7dc6ea731b88a"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+      - "0xace85710ef3705aebd1b9d81548fd8b43efabfa50669d4b9a038e11bda711725"
+    rank_score: 2
+  - address: "0x0d8775f648430679a709e98d2b0cb6250d2887ef"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6728e298ffb40438f53de4c4118262b9685c98bd6716e719b10318a0c95a57f2"
+      - "0xa7d73c767a7f8d79088991b128d40b0815bc8900ede849a4d5d28d6b5f9f850a"
+    rank_score: 2
+  - address: "0x0f4daa365a72c5b134d6e263f21b64de87f2392a"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e"
+    rank_score: 2
+  - address: "0x0f5d2fb29fb7d3cfee444a200298f468908cc942"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x844ea2692be6f19afb1c1b9ad5b47d886e0c5101984f4ecf8697720c964159d2"
+      - "0x1b9c90e0fc4f8de74e24dd9c9cf8f6e6e3aefe29886b9032cd66d59a0de02729"
+    rank_score: 2
+  - address: "0x1241f4a348162d99379a23e73926cf0bfcbf131e"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 2
+  - address: "0x13dc0a39dc00f394e030b97b0b569dedbe634c0d"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 2
+  - address: "0x163f8c2467924be0ae7b5347228cabf260318753"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf0202a66094ef2cbb39ed91e5258adc853511e35e6eed03c81962d5f0310a320"
+      - "0x49931803fb4cc386c9d8581691f21350db6bcb6157998b3a10fd5ec505cb3c2d"
+    rank_score: 2
+  - address: "0x16623c35ef61d92aaaf98f25bd64ea962fbd6a12"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 2
+  - address: "0x1776e1f26f98b1a5df9cd347953a26dd3cb46671"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x3ea0d1b6f39b45ea753cbb8480c72c59098803ea628e627e03ee45d2d21044ae"
+    rank_score: 2
+  - address: "0x18aaa7115705e8be94bffebde57af9bfc265b998"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x60ae286f4953825b7e483f72d8b93d048fe2d99171861275b2ea589cdb464f69"
+    rank_score: 2
+  - address: "0x1a47b40070d4d4b6f9530c1c262f6147a00f9732"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 2
+  - address: "0x1e1bf2adf28e2e0549ad2474f04f3e1b0de77e9c"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd5635683b959c60868bf0343dd06ac4c09e15c938757415dc4f6fae73ad02d32"
+      - "0xeb441bd1638192f0fe7984fdfb4a7df5ca8bab5f4676513b75b246106fa13ecc"
+    rank_score: 2
+  - address: "0x1f573d6fb3f13d689ff844b4ce37794d79a7ff1c"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0xb9e30e45f4206a141f880e0e15638c821088ae93cd1e530db5543937c4615057"
+    rank_score: 2
+  - address: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9aec2b67b15b29a6574910734f3f3bd3fe7ec941718d0171a1560d3bad139626"
+      - "0x427557188729b6665dedd3c434923ab4d2745d21772dc79488c019ec0353166b"
+    rank_score: 2
+  - address: "0x1fcc3e6f76f7a96cd2b9d09f1d3c041ca1403c57"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf0202a66094ef2cbb39ed91e5258adc853511e35e6eed03c81962d5f0310a320"
+      - "0xdc2462c5c462206c515f51909a8905a49386265cde901e1e3414e5351dd49b3b"
+    rank_score: 2
+  - address: "0x2157a7894439191e520825fe9399ab8655e0f708"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 2
+  - address: "0x2291323cf23d1553c6f79dc30b4a8865c03a90cf"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x4b581e93172efd9f6277cf59b9c0529f0547fe61bf92aa244fff1dab8f6e8393"
+      - "0x88e0fb3f20141744833614f98956b5ff180f07f362143b68d75faca595175786"
+    rank_score: 2
+  - address: "0x265740c61c129bff00d4df2ecf0450df19eb5c6b"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 2
+  - address: "0x2b33cf282f867a7ff693a66e11b0fcc5552e4425"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0xb180b86779c379fe628f35aeab4f99f5fe692e85163ad7e958576958681112a2"
+    rank_score: 2
+  - address: "0x2c32dfc4df92df02ae9d9ad0750a3f209ddca61a"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+    rank_score: 2
+  - address: "0x2c4a81e257381f87f5a5c4bd525116466d972e50"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0xdaf06190174eb0430a7cc40faae8546600c73f1a4575920a0cace966c7721481"
+    rank_score: 2
+  - address: "0x2c7bc77f45c733b6b1d1540f4af7db8f8c86b0e0"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 2
+  - address: "0x3073f7aaa4db83f95e9fff17424f71d4751a3073"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd5635683b959c60868bf0343dd06ac4c09e15c938757415dc4f6fae73ad02d32"
+      - "0xeb441bd1638192f0fe7984fdfb4a7df5ca8bab5f4676513b75b246106fa13ecc"
+    rank_score: 2
+  - address: "0x31acaaea0529894e7c3a5c70d3f9ee6d7804684f"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xc415a4ca3725ff01922c5d6576f5220fd51056c97266a7732e49d444d6f75896"
+      - "0xac8aab9b36150a22a9e4e579b5f87dcac6af5a28553d22c6fd6554b52192d924"
+    rank_score: 2
+  - address: "0x31c8eacbffdd875c74b94b077895bd78cf1e64a3"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfab389a69c702c268109501cd83e6b4fede74ced1559ec74586a7e2d534e6c1a"
+      - "0x95cf3edda05494bdccb38d0c56ed21f174b6b10f2566dce800e8091d4cecadb0"
+    rank_score: 2
+  - address: "0x3506424f91fd33084466f402d5d97f05f8e3b4af"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x769dc44bd0c0c8d7285b5cd35c6358ba15ea9d4f98d50947809b3fe2bc225b29"
+      - "0x2c24f5a6e2016e560dc4d5ce30ce6e6f9796bfa8a42845a9e016a637a9dd3b05"
+    rank_score: 2
+  - address: "0x3593d125a4f7849a1b059e64f4517a86dd60c95d"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb73ea33a5a667ef2c0bda66fc889a90ac48b6706c78ea3dfcfc4933f360f407f"
+      - "0x903abd0a8f5c5ceba9f6054eb76c94ff68c6b40693d17737a6b08a5a9af85659"
+    rank_score: 2
+  - address: "0x36e8769222d5e6d0d3dc6aca3cf696fd2c97d203"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 2
+  - address: "0x3ec928235c69ed1bbebe3f32165e2ed7c85e518d"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+    rank_score: 2
+  - address: "0x41e5560054824ea6b0732e656e3ad64e20e94e45"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf2790d51e9d966187c9a560fd47a3dbaa460f866c6c38dab790539fee846ebc9"
+      - "0x78a2003d30536ee46947a8bf575ec9227872e4710bc574e5d8beb329f91863de"
+    rank_score: 2
+  - address: "0x429b9e5607694707dad669e9de1caa793fea4a40"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+    rank_score: 2
+  - address: "0x4364fd2371b6318159366abfa51f190df5c24852"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0x05546fc54a53b79b1cba2d83b7871a3743262e403d6f08a907a163290d7210b0"
+    rank_score: 2
+  - address: "0x441761326490cacf7af299725b6292597ee822c2"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+      - "0x4cdd55e0197c8d01f6f1de689b6c67eff40922dd660be9352a6f69545527bc64"
+    rank_score: 2
+  - address: "0x44ff8620b8ca30902395a7bd3f2407e1a091bf73"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6ebbde9a43c8340faf3854ceb718613e5b88e33fb8e071a5704181bbdf53813b"
+      - "0x94201a9fb63e36478fe188a29b44cda7b82545385ec1b9c5ec59192a50cf0660"
+    rank_score: 2
+  - address: "0x45804880de22913dafe09f4980848ece6ecbaf78"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0x1e277f6eed579e70393fe2dac58fce5000c0487c264cfa0ba40db692056481a4"
+    rank_score: 2
+  - address: "0x459f878908b5d6e8a0f2eb089b0cd29d9766afe5"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 2
+  - address: "0x465e0b6518603e0d75b4737dac052845cf855925"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 2
+  - address: "0x491604c0fdf08347dd1fa4ee062a822a5dd06b5d"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+      - "0x1d93b2bef721e207a962016d54279aab65b81c94797feb46c472960ff62c0beb"
+    rank_score: 2
+  - address: "0x4a220e6096b25eadb88358cb44068a3248254675"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1804e2d47be3f190fecec5afb500c78699009bb03b0e258c056e3d64a5a3e16c"
+      - "0x89f41a986372476ee80227b7476b051ebfc72c6b88be42ebf39ca0e80e343ecc"
+    rank_score: 2
+  - address: "0x4a9038c2619c26472992455c9856232895bc0839"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 2
+  - address: "0x4d63da0421ab1d71fbf2a3d3c8625a66d9b9799d"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6f46da22e10cb75b20824d02d5b0efedcc87b6ea9f760a63b003bac30c1a8c43"
+      - "0xe8bb5214f5095a9f20bf72d292d141de5118a141ff90626a0faf7655faec642e"
+    rank_score: 2
+  - address: "0x4d7d836c0da4f9fdc996245d5c3a4437c2f7002a"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 2
+  - address: "0x4dc26fc5854e7648a064a4abd590bbe71724c277"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x4a237f4881b9927c3c8b91229b7979a81171b3ca2a9ccf6b6c4b66ef3cd9307a"
+      - "0x98a8ec47820c89d1a8e2895c5800b4dab52036ca577605dedfa58fc320dce3c9"
+    rank_score: 2
+  - address: "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+    rank_score: 2
+  - address: "0x5201883feeb05822ce25c9af8ab41fc78ca73fa9"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfed55cd359f37cc63753ccfc5b1a406060676fefea87612889cd20b047dc74b8"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 2
+  - address: "0x5283d291dbcf85356a21ba090e6db59121208b44"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0fdbd900d8abd6dc23624b826d5d383e840d122aae97c573df275e33f5391498"
+      - "0x4444407d3669a577a2bc8a824ac172aa421311bb5eda486608ab698a11a33cea"
+    rank_score: 2
+  - address: "0x57e114b691db790c35207b2e685d4a43181e6061"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x32be77e5484a88d4c286b7ac46fe960eeb63ef0949c2fadc77db84fec75ec9c3"
+    rank_score: 2
+  - address: "0x58b6a8a3302369daec383334672404ee733ab239"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x8ac5c06d53095d43b8baf1795e3e4c66c2a46a37d6aedacb72467617148dbd37"
+    rank_score: 2
+  - address: "0x58d97b57bb95320f9a05dc918aef65434969c2b2"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1abc5ae32879ef3db29e2101da94d87e0c832ba08ee69b6312fe43461e947fdd"
+      - "0x05546fc54a53b79b1cba2d83b7871a3743262e403d6f08a907a163290d7210b0"
+    rank_score: 2
+  - address: "0x5a98fcbea516cf06857215779fd812ca3bef1b32"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0xb180b86779c379fe628f35aeab4f99f5fe692e85163ad7e958576958681112a2"
+    rank_score: 2
+  - address: "0x5b1b5fea1b99d83ad479df0c222f0492385381dd"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+      - "0x9cc064dcf8a328b689abe416981835236126885d07fa80b5538666770e1ef767"
+    rank_score: 2
+  - address: "0x5d4aa78b08bc7c530e21bf7447988b1be7991322"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0xfcd1b9e984b7b2b7848014863fa648bf3c21f95874e07dcbd357cf5c5db47dcf"
+    rank_score: 2
+  - address: "0x5e84190a270333ace5b9202a3f4cebf11b81bb01"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+    rank_score: 2
+  - address: "0x607f4c5bb672230e8672085532f7e901544a7375"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x47c0524b8ed87b66810017da469bb047188a674c29f81b8849cba43cf2d3f54b"
+      - "0x359bf98056310c5539ed68d65307f7dabe689c72a7a4993407947a1c1216c6e3"
+    rank_score: 2
+  - address: "0x62d0a8458ed7719fdaf978fe5929c6d342b0bfce"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd165e54cf383160b95b51dbeda4fc02e2a8e5c0982641898dd52282fec577338"
+      - "0x5b026a7f601aea6aac00aee6f3de244434414144400ce417be231390fe89a33c"
+    rank_score: 2
+  - address: "0x69af81e73a73b40adf4f3d4223cd9b1ece623074"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+      - "0xc582f7a107e46869e6da87879fa40a74c0204fb7a389f57adc973722d16e6782"
+    rank_score: 2
+  - address: "0x6b3595068778dd592e39a122f4f5a5cf09c90fe2"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa1ba9d9bb97f30c2e76873828e6985c80032f6869308c596c61c69c5eb6aec0d"
+      - "0x86a0902937506585c6c6abb1b96578fd9e9dd0c484232c2d0fd95c6775323dc8"
+    rank_score: 2
+  - address: "0x6c6ee5e31d828de241282b9606c8e98ea48526e2"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x880f7c3263597612afa5a5250b111e5b1b0fe17168866588300dd0a5c2c76708"
+      - "0x6ece4b93b00433b4ad9885d08bf75e8840bc131a52267af6cd96efecb1cc60bc"
+    rank_score: 2
+  - address: "0x6d29e934c2744430fff993308e31f853878ef7ee"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 2
+  - address: "0x6e2a43be0b1d33b726f0ca3b8de60b3482b8b050"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x4b581e93172efd9f6277cf59b9c0529f0547fe61bf92aa244fff1dab8f6e8393"
+      - "0x88e0fb3f20141744833614f98956b5ff180f07f362143b68d75faca595175786"
+    rank_score: 2
+  - address: "0x7420b4b9a0110cdc71fb720908340c03f9bc03ec"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfcd84ddb0cdc26f5cc39cde74a6c84c4b0bfe0dade869ca64ca3bd3d49e5109c"
+      - "0xe673a71c69f18ace4fb1890fc10cf7d4b1b0bd57fe601ff011c16e422aa758f6"
+    rank_score: 2
+  - address: "0x74271f2282ed7ee35c166122a60c9830354be42a"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+      - "0x1e277f6eed579e70393fe2dac58fce5000c0487c264cfa0ba40db692056481a4"
+    rank_score: 2
+  - address: "0x7b1140feb376722032c776370d2e385bbc9231b2"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x6bf9db361fd289b9a4569af1bbcc31f9690bc3e955af79ac079196a0d6d07131"
+    rank_score: 2
+  - address: "0x7bba8bd42a19da78326be908e2cd52604399a748"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf0202a66094ef2cbb39ed91e5258adc853511e35e6eed03c81962d5f0310a320"
+      - "0xdc2462c5c462206c515f51909a8905a49386265cde901e1e3414e5351dd49b3b"
+    rank_score: 2
+  - address: "0x7ca7b5eaaf526d93705d28c1b47e9739595c90e7"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+    rank_score: 2
+  - address: "0x7d1afa7b718fb893db30a3abc0cfc608aacfebb0"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x5944b51e5ed9b9a84175bd7e441a45f90f768731b233534d980c936ab1e61c9f"
+      - "0x5e4af3f283a40671be1353a749b0848a025e9aadb2fcdfd0f94b3fed040dd90d"
+    rank_score: 2
+  - address: "0x7dd9c5cba05e151c895fde1cf355c9a1d5da6429"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0xe346d930934b685e852a1b4dffcd9429d4b699f06c53d52b3fdad4111f9d0a5b"
+    rank_score: 2
+  - address: "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0xfcd1b9e984b7b2b7848014863fa648bf3c21f95874e07dcbd357cf5c5db47dcf"
+    rank_score: 2
+  - address: "0x81fbbc40cf075fd7de6afce1bc72eda1bb0e13aa"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2e03b23e9f97a43649cab2900744754654a838c32c0ceb9266c5a792fce31aa0"
+      - "0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2"
+    rank_score: 2
+  - address: "0x8207c1ffc5b6804f6024322ccf34f29c3541ae26"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c"
+      - "0xc207ce173301b2339c008ef3404446653ad4f025b87ee86e90a91a9d98b9d540"
+    rank_score: 2
+  - address: "0x8d92a6812b3da2346883f0631910c96cb9c5a5f9"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa3c306e9d85dff81e4a5ee35043c966fa8df69983bb4f77263557e52d44083dc"
+      - "0x7a1c4e3617033a2139343b8f7f9f93af9f75f84e139a1adb22c3b16d1b2f265f"
+    rank_score: 2
+  - address: "0x930c746a6e92ca8122682df48cd5020bc1771b32"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+      - "0x60ae286f4953825b7e483f72d8b93d048fe2d99171861275b2ea589cdb464f69"
+    rank_score: 2
+  - address: "0x9aac67deef711d438ad711ae495b8cb43a6ee1a8"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa5f7798d713811a4a2297a6cce5576e94df3dc029aec92fac5ea55b17c7e7dd0"
+      - "0xdd6b214a40d6bf7dc149d2e841328b825397d84210e268a171ec6502b4db707a"
+    rank_score: 2
+  - address: "0x9bbdec980705163a158201056b67d7291403d6a3"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd9f3f905a6ecd68f202da05b1cdc62af934064e02387f0229948aefd8fbebb67"
+      - "0xb8ada2da0ccb2aa2d12de603ec241ca0e361a3c39625dfe8fc842c51f92a0c4e"
+    rank_score: 2
+  - address: "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d"
+      - "0x6031d65ab5af3d1b6a7f61175c6639fb427e060d122f8ba7771cc319f7871b46"
+    rank_score: 2
+  - address: "0xa2cd3d43c775978a96bdbf12d733d5a1ed94fb18"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb5b2f9a3ef4b7c80518bcc1833ee869458ee1441ffcbbf45eedde1a38bd49efb"
+      - "0xdf77d80e6391af89c92e441af0dc7c1fc6fac869d732f9d16c79a3dba85d614f"
+    rank_score: 2
+  - address: "0xa35923162c49cf95e6bf26623385eb431ad920d3"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x4bb515d4a2b5022d362bd5dba7088c650eb47247d5e9f86df0072223cd44f59b"
+      - "0xdba1159688723c041a06bfa239b072f2497a5585dbaab57e5aaaf4045dd39fd9"
+    rank_score: 2
+  - address: "0xa478c2975ab1ea89e8196811f51a7b7ade33eb11"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x92452edf89f716079e0654ba078b370446d3a691e5df6e4da31ec8f73070ade4"
+      - "0x59144534d4bd02cefacf068564537bd665f2917c369b336ad41f5d92ab4161c4"
+    rank_score: 2
+  - address: "0xa69babef1ca67a37ffaf7a485dfff3382056e78c"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf0202a66094ef2cbb39ed91e5258adc853511e35e6eed03c81962d5f0310a320"
+      - "0xdc2462c5c462206c515f51909a8905a49386265cde901e1e3414e5351dd49b3b"
+    rank_score: 2
+  - address: "0xa6cc3c2531fdaa6ae1a3ca84c2855806728693e8"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 2
+  - address: "0xaea46a60368a7bd060eec7df8cba43b7ef41ad85"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec"
+      - "0x8f41e98b42da5f5931f66a312a5417b3fe47cafb1d16be6ec14474ed6669b5ce"
+    rank_score: 2
+  - address: "0xaf780de01dc9c6ff4c29c6556b4666e852951584"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 2
+  - address: "0xb131f4a55907b10d1f0a50d8ab8fa09ec342cd74"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+      - "0x535806102d5abd812c08884f4b9d6120865fb2a98d3a5ae1a211e4e588ce4b9b"
+    rank_score: 2
+  - address: "0xb2dc2da9684dfef77cfa5c6bb07e733023715292"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 2
+  - address: "0xb57d3fdd4618d38cb7ef0eadc6346771a8ec58f0"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 2
+  - address: "0xb64ef51c888972c908cfacf59b47c1afbc0ab8ac"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+      - "0xb335859188386924b465b874cbe7ae3dd8a350b2cef2d711748341b8fa5fec2f"
+    rank_score: 2
+  - address: "0xb8ffc3cd6e7cf5a098a1c92f48009765b24088dc"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0xb180b86779c379fe628f35aeab4f99f5fe692e85163ad7e958576958681112a2"
+    rank_score: 2
+  - address: "0xba11d00c5f74255f56a5e366f4f77f5a186d7f55"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8e0a94015a9ace5d23658e1e3cd96486cac24d6764e760e985dce02ef761429b"
+      - "0x46be5c91cf5fbfbf3512e41fef691b62d0955881ff2f8902f3ffe28f56627bca"
+    rank_score: 2
+  - address: "0xba50933c268f567bdc86e1ac131be072c6b0b71a"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x5dcd8b0e41ee23a76f39c3feca466a513f821a197e81babc1711f0dee7e34f80"
+    rank_score: 2
+  - address: "0xba5bde662c17e2adff1075610382b9b691296350"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xc415a4ca3725ff01922c5d6576f5220fd51056c97266a7732e49d444d6f75896"
+      - "0xac8aab9b36150a22a9e4e579b5f87dcac6af5a28553d22c6fd6554b52192d924"
+    rank_score: 2
+  - address: "0xbb0e17ef65f82ab018d8edd776e8dd940327b28b"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6bf9db361fd289b9a4569af1bbcc31f9690bc3e955af79ac079196a0d6d07131"
+      - "0x3401d3495f97800bb62c86da1aff958a198d614853a6dba0dceb8d0ba661106c"
+    rank_score: 2
+  - address: "0xbbbbca6a901c926f240b89eacb641d8aec7aeafd"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+      - "0x9660009b42055bb59fb048393db460148c73e102232e962ddbe7915560818caf"
+    rank_score: 2
+  - address: "0xbe0ed4138121ecfc5c0e56b40517da27e6c5226b"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0ee68b909fb82741549e0433484f235296be6d09520a23386e00f95a92f5e57c"
+      - "0x9b032d0dc8db138207e00393862f4703e3291761d30e8f991750fbff01d07aee"
+    rank_score: 2
+  - address: "0xc00e94cb662c3520282e6f5717214004a7f26888"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xbf282ac9b87068fac49f926daac9afa5415cdfae9f762fa9f78d60b4d4eb69e2"
+      - "0x1075002ae3ccf6f571bd8961f37cac85ec234e29957e0693173e272bfd651654"
+    rank_score: 2
+  - address: "0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+      - "0x9cc064dcf8a328b689abe416981835236126885d07fa80b5538666770e1ef767"
+    rank_score: 2
+  - address: "0xc18360217d8f7ab5e7c516566761ea12ce7f9d72"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe"
+      - "0xf3ca6acd53a1cb94d4528e5791c08f16f08834e6437e18acb72675770efc59d3"
+    rank_score: 2
+  - address: "0xc3a99a855d060d727367c599ecb2423e0bebee24"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 2
+  - address: "0xc480b33ee5229de3fbdfad1d2dcd3f3bad0c56c6"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 2
+  - address: "0xc5f0b4194455e0c175ab68c501400e46c7203504"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+      - "0x9cc064dcf8a328b689abe416981835236126885d07fa80b5538666770e1ef767"
+    rank_score: 2
+  - address: "0xc6342b505d8c1f32883ad85af65402ce160b1ab9"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 2
+  - address: "0xc944e90c64b2c07662a292be6244bdf05cda44a7"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x19e0c50c5f4e07fbb6c007a3d0ead2018e10b9e58792351f3e468080583aae08"
+      - "0xfe761ec5d6cf29db4c56301f4c52fe0ac92a4b4b506f8fca5baf99dbc573b811"
+    rank_score: 2
+  - address: "0xc9cba345ea8ca35de5ee01c84f10228452d9230b"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+    rank_score: 2
+  - address: "0xcbcdf9626bc03e24f779434178a73a0b4bad62ed"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+    rank_score: 2
+  - address: "0xcbd07634ce269b1ccb67ced0aa9e25676ab663b3"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6bf9db361fd289b9a4569af1bbcc31f9690bc3e955af79ac079196a0d6d07131"
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+    rank_score: 2
+  - address: "0xcdf7028ceab81fa0c6971208e83fa7872994bee5"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+      - "0x4476b1dea8dd21bc96ec91aba57bc9de3699bcdf868fe542da051a895e23f897"
+    rank_score: 2
+  - address: "0xce79b081c0c924cb67848723ed3057234d10fc6b"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec"
+    rank_score: 2
+  - address: "0xcf0c122c6b73ff809c693db761e7baebe62b6a2e"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe466e6a0f49d9110595ac7b5bc631d415dbe591561425c311ce4101551e6e311"
+      - "0x60fef49c68b41869ac503776c11aa8220842264ed098f46595611c16da7fad63"
+    rank_score: 2
+  - address: "0xd17b3c9784510e33cd5b87b490e79253bcd81e2e"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 2
+  - address: "0xd1d2eb1b1e90b638588728b4130137d262c87cae"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa3c306e9d85dff81e4a5ee35043c966fa8df69983bb4f77263557e52d44083dc"
+      - "0x7a1c4e3617033a2139343b8f7f9f93af9f75f84e139a1adb22c3b16d1b2f265f"
+    rank_score: 2
+  - address: "0xd26114cd6ee289accf82350c8d8487fedb8a0c07"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd03865711aabc3b87d672bb395cd088dd48b9e2577062067b2371e7f3b8f7b6d"
+      - "0x90f4665189934bf53dc17268f9dec5f880ae14b0984269517b56b3ccbee52e95"
+    rank_score: 2
+  - address: "0xdb90ac1363b479b04c9f427a473074f6046b8559"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9fefc12e3cbc12f38fc13c50c832191e0f0ea94331739d1159b78fea4deb64cd"
+      - "0xc3f76c94172559af397dc4614a7e036e071830b4fa2cc8c921d4b89903c69a6c"
+    rank_score: 2
+  - address: "0xde3a93028f2283cc28756b3674bd657eafb992f4"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0xb180b86779c379fe628f35aeab4f99f5fe692e85163ad7e958576958681112a2"
+    rank_score: 2
+  - address: "0xdebfdf5e05e21be0b95932a27c5a24242e5a571d"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8e0a94015a9ace5d23658e1e3cd96486cac24d6764e760e985dce02ef761429b"
+      - "0x769dc44bd0c0c8d7285b5cd35c6358ba15ea9d4f98d50947809b3fe2bc225b29"
+    rank_score: 2
+  - address: "0xe28b3b32b6c345a34ff64674606124dd5aceca30"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa44fa566d5142374ed6c98a8d0afe505c1cc25f182bd72b0a8972815ba102e13"
+      - "0x062dab42d08d4d1637871d866a50c984546805f78f0704e04c1c85c52a79af71"
+    rank_score: 2
+  - address: "0xe2d5fcc85d2201a961a1f2882c6edc1956639c6d"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+    rank_score: 2
+  - address: "0xe3c408bd53c31c085a1746af401a4042954ff740"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+      - "0xc1a1a036a218f53a0fc06c699bffa71390af33306f418281f05f3b1fd6e1e79d"
+    rank_score: 2
+  - address: "0xe41d2489571d322189246dafa5ebde1f4699f498"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+      - "0x3ab337652208554bf377d37a3bb501d11438f97890433645e5a03ced3141c4af"
+    rank_score: 2
+  - address: "0xe53ec727dbdeb9e2d5456c3be40cff031ab40a55"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xdc2462c5c462206c515f51909a8905a49386265cde901e1e3414e5351dd49b3b"
+      - "0x735f7528782ee69159b0c6cc59f32c84f6d914e8c5dd8ce1a6d2113b7dc4032c"
+    rank_score: 2
+  - address: "0xe92b1734fc37f8acc950d0d13a41475372958730"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0x62fccbd7b86a8c71b0208d4b462d7939430585b203a18ad0675c25210e3eb365"
+    rank_score: 2
+  - address: "0xec53bf9167f50cdeb3ae105f56099aaab9061f83"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+      - "0xdaf06190174eb0430a7cc40faae8546600c73f1a4575920a0cace966c7721481"
+    rank_score: 2
+  - address: "0xedad73fdc67716c7507f3884f4c5955efb6cffb2"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+    rank_score: 2
+  - address: "0xf4c5e0f4590b6679b3030d29a84857f226087fef"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x99e0e83606a02aeb249909f24d8c3c4b1e9ff93466ffa64ab1546a3c0d9ae419"
+      - "0xaf8d484be9d8fcf939c816eac5db87e30adc30ba404613c416f83add2d9188c9"
+    rank_score: 2
+  - address: "0xf540a4bd153fc1b740102d07569a0d24d995990d"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 2
+  - address: "0xf73a1260d222f447210581ddf212d915c09a3249"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6c5b8c55dde687109cbd32cf9fc4c8ad520bee9f3540784eb4ee191a756c4a25"
+      - "0xb180b86779c379fe628f35aeab4f99f5fe692e85163ad7e958576958681112a2"
+    rank_score: 2
+  - address: "0xfa9f4aed404d7c2ae188d0df3a9050e03c72b529"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 2
+  - address: "0xfb19075d77a0f111796fb259819830f4780f1429"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9fefc12e3cbc12f38fc13c50c832191e0f0ea94331739d1159b78fea4deb64cd"
+      - "0xc3f76c94172559af397dc4614a7e036e071830b4fa2cc8c921d4b89903c69a6c"
+    rank_score: 2
+  - address: "0xfdf0e167e6c94c93c8d51c9f46bda6ee5ea4b384"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 2
+  - address: "0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x59270000b17ff56b2410ade659c8fadcc236a11d864e9691b07cd487908a4a85"
+      - "0xe3fa043811588aa946b8eeb8de2f4b8d55d8c9ca3d0f0a5ffa86ffea5091d46a"
+    rank_score: 2
+  - address: "0xff20817765cb7f73d4bde2e66e067e58d11095c2"
+    hit_count: 2
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x92452edf89f716079e0654ba078b370446d3a691e5df6e4da31ec8f73070ade4"
+      - "0x24eb59c9e1a7baa4a3b2d00edfe7462cb07bdf79355aa9dc73f025fe8ba787ea"
+    rank_score: 2
+  - address: "0x00000655388d579492cf53ca6f490eaa30711112"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+    rank_score: 1
+  - address: "0x001b6450083e531a5a7bf310bd2c1af4247e23d4"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+    rank_score: 1
+  - address: "0x00b06862de00a7e67a2d6d3fbeea592a32460de0"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 1
+  - address: "0x04c8577958ccc170eb3d2cca76f9d51bc6e42d8f"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 1
+  - address: "0x04d0231162b4784b706908c787ce32bd075db9b7"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x066d47d010fe82384f75d504bc2685c7a58a7485"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+    rank_score: 1
+  - address: "0x06df3b2bbb68adc8b0e302443692037ed9f91b42"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+    rank_score: 1
+  - address: "0x06f00544c0bc62e6db10f46d370dfccdc23d8189"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x59270000b17ff56b2410ade659c8fadcc236a11d864e9691b07cd487908a4a85"
+    rank_score: 1
+  - address: "0x06f183d52d92c13a5f2b989b8710ba7f00bd6f87"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 1
+  - address: "0x08650bb9dc722c9c8c62e79c2bafa2d3fc5b3293"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x92452edf89f716079e0654ba078b370446d3a691e5df6e4da31ec8f73070ade4"
+    rank_score: 1
+  - address: "0x08e7974cacf66c5a92a37c221a15d3c30c7d97e0"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+    rank_score: 1
+  - address: "0x0c14466009c658b3d52f2cc1b8394203fc8227ce"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+    rank_score: 1
+  - address: "0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1cf02ad0034eca2cf73d5ea5acc8df9f6e0a90d80dc320eed581221388342634"
+    rank_score: 1
+  - address: "0x0e3fe143de98c73e72942c8f760a2e69d98bc1cb"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+    rank_score: 1
+  - address: "0x11b1f53204d03e5529f09eb3091939e4fd8c9cf3"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x844ea2692be6f19afb1c1b9ad5b47d886e0c5101984f4ecf8697720c964159d2"
+    rank_score: 1
+  - address: "0x123fca7e8272a8e9c3bb7113c259abc4901e792b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf2790d51e9d966187c9a560fd47a3dbaa460f866c6c38dab790539fee846ebc9"
+    rank_score: 1
+  - address: "0x135cd19cb3c15f7eb10fc21ff79e1259a65fc958"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 1
+  - address: "0x1373e57f764a7944bdd7a4bd5ca3007d496934da"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+    rank_score: 1
+  - address: "0x14424eeecbff345b38187d0b8b749e56faa68539"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 1
+  - address: "0x157dfa656fdf0d18e1ba94075a53600d81cb3a97"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+    rank_score: 1
+  - address: "0x15e86e6f65ef7ea1dbb72a5e51a07926fb1c82e3"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x92452edf89f716079e0654ba078b370446d3a691e5df6e4da31ec8f73070ade4"
+    rank_score: 1
+  - address: "0x1688d62c82abebf4d33ecea96d983fc1627966f6"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6ebbde9a43c8340faf3854ceb718613e5b88e33fb8e071a5704181bbdf53813b"
+    rank_score: 1
+  - address: "0x16bd096d6d73e3c846d607c89b34a7df0d8e765a"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x769dc44bd0c0c8d7285b5cd35c6358ba15ea9d4f98d50947809b3fe2bc225b29"
+    rank_score: 1
+  - address: "0x18084fba666a33d37592fa2633fd49a74dd93a88"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 1
+  - address: "0x180efc1349a69390ade25667487a826164c9c6e4"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd165e54cf383160b95b51dbeda4fc02e2a8e5c0982641898dd52282fec577338"
+    rank_score: 1
+  - address: "0x1bec4db6c3bc499f3dbf289f5499c30d541fec97"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x844ea2692be6f19afb1c1b9ad5b47d886e0c5101984f4ecf8697720c964159d2"
+    rank_score: 1
+  - address: "0x1c4404a6401a02e61f153a7fed1aedddbd1476ff"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+    rank_score: 1
+  - address: "0x1cddd79c5937c10be0fffb436fd9552b1b609f4d"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+    rank_score: 1
+  - address: "0x1d42064fc4beb5f8aaf85f4617ae8b3b5b8bd801"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9aec2b67b15b29a6574910734f3f3bd3fe7ec941718d0171a1560d3bad139626"
+    rank_score: 1
+  - address: "0x1fd8af16dc4bebd950521308d55d0543b6cdf4a1"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 1
+  - address: "0x2078f336fdd260f708bec4a20c82b063274e1b23"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 1
+  - address: "0x22238c5f73357d9315f6bdbda11b064c23d633c6"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+    rank_score: 1
+  - address: "0x24e2adf50c49633039757ab08bff489b7c5bd6b2"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xc415a4ca3725ff01922c5d6576f5220fd51056c97266a7732e49d444d6f75896"
+    rank_score: 1
+  - address: "0x290a6a7460b308ee3f19023d2d00de604bcf5b42"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x5944b51e5ed9b9a84175bd7e441a45f90f768731b233534d980c936ab1e61c9f"
+    rank_score: 1
+  - address: "0x2a0330c7e979a4d18e5b0c987b877da24dd37d04"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 1
+  - address: "0x2a8e1e676ec238d8a992307b495b45b3feaa5e86"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c"
+    rank_score: 1
+  - address: "0x2b9d5c7f2ead1a221d771fb6bb5e35df04d60ab0"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe466e6a0f49d9110595ac7b5bc631d415dbe591561425c311ce4101551e6e311"
+    rank_score: 1
+  - address: "0x2bf0b9119535a7a5e9a3f8ad1444594845c3a86b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x2bf5a5ba29e60682fc56b2fcf9ce07bef4f6196f"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+    rank_score: 1
+  - address: "0x2f14750b0d267be47dcd30a134796c2e4b1638a3"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x2f9ec37d6ccfff1cab21733bdadede11c823ccb0"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x306121f1344ac5f84760998484c0176d7bfb7134"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 1
+  - address: "0x311ce099976d72f9e093690fd1408a14ad4ed4da"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2955ba194adc86d64aa51d31bb5a6ba8074dc9a5d395463069fe2f508c620bae"
+    rank_score: 1
+  - address: "0x31503dcb60119a812fee820bb7042752019f2355"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xbf282ac9b87068fac49f926daac9afa5415cdfae9f762fa9f78d60b4d4eb69e2"
+    rank_score: 1
+  - address: "0x3416cf6c708da44db2624d63ea0aaef7113527c6"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe8bb5214f5095a9f20bf72d292d141de5118a141ff90626a0faf7655faec642e"
+    rank_score: 1
+  - address: "0x34f78cd823fea1284782641a11a56b9bdff2ce56"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+    rank_score: 1
+  - address: "0x35ef51a8a71f3afd98aaa3e3d9cbae871bb85f6f"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+    rank_score: 1
+  - address: "0x3714e230c4f432d6be259dc4985002038da71a69"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 1
+  - address: "0x38fa0e36a9eb335ca00dbd6d0f203b0bd72ce3b6"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x4a237f4881b9927c3c8b91229b7979a81171b3ca2a9ccf6b6c4b66ef3cd9307a"
+    rank_score: 1
+  - address: "0x390f3595bca2df7d23783dfd126427cceb997bf4"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+    rank_score: 1
+  - address: "0x402f97434a73b2fab48aa4c186a04ea3390ebb3c"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 1
+  - address: "0x4042a04c54ef133ac2a3c93db69d43c6c02a330b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec"
+    rank_score: 1
+  - address: "0x421519633e99ab5f26786145e09e904fb956e082"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 1
+  - address: "0x42bf7367d96afeeecdb6209c8a6573ce6d55b511"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x92452edf89f716079e0654ba078b370446d3a691e5df6e4da31ec8f73070ade4"
+    rank_score: 1
+  - address: "0x43ae24960e5534731fc831386c07755a2dc33d47"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 1
+  - address: "0x48c24b77538bcd1a2a3c8f583b283a0c740b8296"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x48da0965ab2d2cbf1c17c09cfb5cbe67ad5b1406"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x880f7c3263597612afa5a5250b111e5b1b0fe17168866588300dd0a5c2c76708"
+    rank_score: 1
+  - address: "0x48e313460dd00100e22230e56e0a87b394066844"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd03865711aabc3b87d672bb395cd088dd48b9e2577062067b2371e7f3b8f7b6d"
+    rank_score: 1
+  - address: "0x4abada14f8b83f2a0156e7d7fdc950946c3c69d9"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+    rank_score: 1
+  - address: "0x4d1eff861316396dd1915f69b49f4c2d7b11590d"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfcd84ddb0cdc26f5cc39cde74a6c84c4b0bfe0dade869ca64ca3bd3d49e5109c"
+    rank_score: 1
+  - address: "0x4dd26482738be6c06c31467a19dcda9ad781e8c4"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x10e6fbe5b5750afbd0bd7cdc0df943f2ffaaf649949bb56d733501dc5dc06605"
+    rank_score: 1
+  - address: "0x4dece678ceceb27446b35c672dc7d61f30bad69e"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+    rank_score: 1
+  - address: "0x4e15361fd6b4bb609fa63c81a2be19d873717870"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x615a5b4859cfb3ef13aafb6da2c0b0aad52bd54fa6ad2557b5728ef6e1a5c97c"
+    rank_score: 1
+  - address: "0x4e187d91c39686099feaf2b57003bf524a2787c6"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 1
+  - address: "0x4e3b31eb0e5cb73641ee1e65e7dcefe520ba3ef2"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 1
+  - address: "0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+    rank_score: 1
+  - address: "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x59144534d4bd02cefacf068564537bd665f2917c369b336ad41f5d92ab4161c4"
+    rank_score: 1
+  - address: "0x52ae12abe5d8bd778bd5397f99ca900624cfadd4"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x52d9a78afbab0c9c20ca2b1a50c727a8065f1e54"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 1
+  - address: "0x52f706668b8c4adbf163f1c465b941ccc1229fa3"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 1
+  - address: "0x531b6a4b3f962208ea8ed5268c642c84bb29be0b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 1
+  - address: "0x5598931bfbb43eec686fa4b5b92b5152ebadc2f6"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xbf282ac9b87068fac49f926daac9afa5415cdfae9f762fa9f78d60b4d4eb69e2"
+    rank_score: 1
+  - address: "0x56c5627fe79ccad6b4694055159719f3a6f2853b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 1
+  - address: "0x58dd96b4f2b872fe46f59fd583985eabbd3a89fe"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 1
+  - address: "0x5a0d85166a20f9cd27be2cb293e4d10188f0c97d"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+    rank_score: 1
+  - address: "0x5ab53ee1d50eef2c1dd3d5402789cd27bb52c1bb"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 1
+  - address: "0x5ae13baaef0620fdae1d355495dc51a17adb4082"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+    rank_score: 1
+  - address: "0x5e8981ac03c349ecff06ad1b0fe70c2f573ac790"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x844ea2692be6f19afb1c1b9ad5b47d886e0c5101984f4ecf8697720c964159d2"
+    rank_score: 1
+  - address: "0x6146be494fee4c73540cb1c5f87536abf1452500"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+    rank_score: 1
+  - address: "0x6228f64d5ba8376652bfe7e36569d595347cf6fb"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 1
+  - address: "0x649765821d9f64198c905ec0b2b037a4a52bc373"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x67fe41a94e779ccfa22cff02cc2957dc9c0e4286"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+    rank_score: 1
+  - address: "0x68c498df05982d635914ee0ae6501c749a78b473"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 1
+  - address: "0x696c905f8f8c006ca46e9808fe7e00049507798f"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 1
+  - address: "0x6982508145454ce325ddbe47a25d4ec3d2311933"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1953ee83acc8fe5ccf6edb6820e691e49746d56b696b66ce127ab6a6e7ca5c78"
+    rank_score: 1
+  - address: "0x6b29b5762a96275ab3cec55801e26652ff299562"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 1
+  - address: "0x6d18e1a7faeb1f0467a77c0d293872ab685426dc"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c"
+    rank_score: 1
+  - address: "0x70cf99553471fe6c0d513ebfac8acc55ba02ab7b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+    rank_score: 1
+  - address: "0x730515ec27ab0750502abb63753621fbec564103"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6bf9db361fd289b9a4569af1bbcc31f9690bc3e955af79ac079196a0d6d07131"
+    rank_score: 1
+  - address: "0x742c15d71ea7444964bc39b0ed729b3729adc361"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd03865711aabc3b87d672bb395cd088dd48b9e2577062067b2371e7f3b8f7b6d"
+    rank_score: 1
+  - address: "0x744159757cac173a7a3ecf5e97adb10d1a725377"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec"
+    rank_score: 1
+  - address: "0x747a87bd0d701de6aab92d7eb366591f93b2d0fe"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9fefc12e3cbc12f38fc13c50c832191e0f0ea94331739d1159b78fea4deb64cd"
+    rank_score: 1
+  - address: "0x752ebeb79963cf0732e9c0fec72a49fd1defaeac"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 1
+  - address: "0x755c1a8f71f4210cd7b60b9439451efcbeba33d1"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 1
+  - address: "0x76107daca41c995e9d94af27314818bc99cbdc80"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 1
+  - address: "0x7685cd3ddd862b8745b1082a6acb19e14eaa74f3"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xc415a4ca3725ff01922c5d6576f5220fd51056c97266a7732e49d444d6f75896"
+    rank_score: 1
+  - address: "0x78f6fff6af98c57d6e9984a15325ca0b1f476443"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+    rank_score: 1
+  - address: "0x7a1b3db73e5b8c58edc8a821890005064f2b83fd"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 1
+  - address: "0x7baece5d47f1bc5e1953fbe0e9931d54dab6d810"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x4bb515d4a2b5022d362bd5dba7088c650eb47247d5e9f86df0072223cd44f59b"
+    rank_score: 1
+  - address: "0x7c443f4088c0a3a5daeda316762bcc389bd63b4d"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x80d4be160def5875b4cb0b6942bc660032d02bec"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e"
+    rank_score: 1
+  - address: "0x8107fca5494375fc743a9fc4d4844353a1af3d94"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x4bb515d4a2b5022d362bd5dba7088c650eb47247d5e9f86df0072223cd44f59b"
+    rank_score: 1
+  - address: "0x8167a1117691f39e05e9131cfa88f0e3a620e967"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 1
+  - address: "0x819f3450da6f110ba6ea52195b3beafa246062de"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x5944b51e5ed9b9a84175bd7e441a45f90f768731b233534d980c936ab1e61c9f"
+    rank_score: 1
+  - address: "0x823be81bbf96bec0e25ca13170f5aacb5b79ba83"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 1
+  - address: "0x834f96fd4fe9147a2a647d957fbbe67fec62b67b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe466e6a0f49d9110595ac7b5bc631d415dbe591561425c311ce4101551e6e311"
+    rank_score: 1
+  - address: "0x859f7092f56c43bb48bb46de7119d9c799716cdf"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb5b2f9a3ef4b7c80518bcc1833ee869458ee1441ffcbbf45eedde1a38bd49efb"
+    rank_score: 1
+  - address: "0x8626be23f128f5985a5d76359b10bf3db84a7306"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9aec2b67b15b29a6574910734f3f3bd3fe7ec941718d0171a1560d3bad139626"
+    rank_score: 1
+  - address: "0x8661ae7918c0115af9e3691662f605e9c550ddc9"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x844ea2692be6f19afb1c1b9ad5b47d886e0c5101984f4ecf8697720c964159d2"
+    rank_score: 1
+  - address: "0x8878df9e1a7c87dcbf6d3999d997f262c05d8c70"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+    rank_score: 1
+  - address: "0x88ada7b1dd1c728ea87404cea7a0780139eb35d1"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xc419739cfb3151fbd79c6bda5b3a89b8ff32f6c99b6d7302c4fad7a061d41316"
+    rank_score: 1
+  - address: "0x89fcb32f29e509cc42d0c8b6f058c993013a843f"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 1
+  - address: "0x8a0ddda2a1db615d55c325f63795a6630914d6f3"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+    rank_score: 1
+  - address: "0x8a6fe57c08c84e0f4ee97aae68a62e820a37d259"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 1
+  - address: "0x8c1c499b1796d7f3c2521ac37186b52de024e58c"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xfab389a69c702c268109501cd83e6b4fede74ced1559ec74586a7e2d534e6c1a"
+    rank_score: 1
+  - address: "0x8d688646ebb400f7de2b713b80b6a58fcf35d2d9"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x45985084f86b755086a3e6b75e27daff99549bc75ee8c9f4c4b2403d0699b29a"
+    rank_score: 1
+  - address: "0x8df51a9714ae6357a5b829cc8d677b43d7e8bd53"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x8e303d296851b320e6a697bacb979d13c9d6e760"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x92560c178ce069cc014138ed3c2f5221ba71f58a"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe"
+    rank_score: 1
+  - address: "0x948b54a93f5ad1df6b8bff6dc249d99ca2eca052"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec"
+    rank_score: 1
+  - address: "0x95a45a87dd4d3a1803039072f37e075f37b23d75"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6ebbde9a43c8340faf3854ceb718613e5b88e33fb8e071a5704181bbdf53813b"
+    rank_score: 1
+  - address: "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb35476b4805d7387c0480f40ab30de031db754d785907cb5b40ddbbf39bf98d6"
+    rank_score: 1
+  - address: "0x96351b805fb389b761c1318b43a7dc0c679bed5e"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+    rank_score: 1
+  - address: "0x971c1fc94cd89d65243fa76d8b554412d5f18c3f"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe"
+    rank_score: 1
+  - address: "0x994f7725305a10efd4e1557e34566534179bbe38"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0x9a1230a76ca0ea7a1743314e1616c7bee7157e0a"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 1
+  - address: "0x9c4fe5ffd9a9fc5678cfbd93aa2d4fd684b67c4c"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+    rank_score: 1
+  - address: "0x9cb91e5451d29c84b51ffd40df0b724b639bf841"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x4b581e93172efd9f6277cf59b9c0529f0547fe61bf92aa244fff1dab8f6e8393"
+    rank_score: 1
+  - address: "0xa04d13f092f68f603a193832222898b0d9f52c71"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd5635683b959c60868bf0343dd06ac4c09e15c938757415dc4f6fae73ad02d32"
+    rank_score: 1
+  - address: "0xa0c059b3f71a9ae87b4b623639c153874a6ab91d"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x39bc91c8e3d755ec1f7e03305685075d9b1d7d6b549ede700095428ed60c1933"
+    rank_score: 1
+  - address: "0xa17661e7f2cd96633c25edc5455eb29170105ff0"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x92452edf89f716079e0654ba078b370446d3a691e5df6e4da31ec8f73070ade4"
+    rank_score: 1
+  - address: "0xa1d7b2d891e3a1f9ef4bbc5be20630c2feb1c470"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xd31d66df2d3f39f43c585da99bc56ccbbcdcf2a08a5a984bc31e82dc05814081"
+    rank_score: 1
+  - address: "0xa1ec0004ba9557859c18a90e4bf96f39a38450dc"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 1
+  - address: "0xa40bb1c47f6dd27142a2bd7c93bfa98db9d1f5c5"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa0548d789c393322be3069b877274f11f92eea12c1be719b577c4e19c8ab9f4c"
+    rank_score: 1
+  - address: "0xa48e64a3a60594e893bbbba28f8e0ea576bbe489"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0xa692544e1ea1d4728e66adca674011bc71c917da"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+    rank_score: 1
+  - address: "0xa7b7c59a1705e4a624ea8a4ad8a06f9de22dcc33"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c"
+    rank_score: 1
+  - address: "0xa91f80380d9cc9c86eb98d2965a0ded9e2000791"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae3ce72d30316cc76dd665f3ccaf6588f136fc3c8f3f5b4afe24efa3a050aa46"
+    rank_score: 1
+  - address: "0xac4fd96fcf729390a3c8044422a529028ec36751"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2955ba194adc86d64aa51d31bb5a6ba8074dc9a5d395463069fe2f508c620bae"
+    rank_score: 1
+  - address: "0xaeaca8c32039a466fb32bde6f566130a1f49d21e"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0c775ae0ed8c2a27f6f5b6173fe9f97295a87a81afabe5244650f4ff7d1b0e08"
+    rank_score: 1
+  - address: "0xaef16913b6c50ebcf627a394921f306985fc8604"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9744f4f054fdd3b78de86e22873fa9c3c2d9ab3917da73afd4f58f67408f1252"
+    rank_score: 1
+  - address: "0xb07fe2f407f971125d4eb1977f8acee8846c7324"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6235b483b9a98bb5036fa96eab4bd2803c484d807059e10e9998f964f7767c6d"
+    rank_score: 1
+  - address: "0xb431c70f800100d87554ac1142c4a94c5fe4c0c4"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa48cf053ed8fc4ea10e716d82352e22ce7f4cb5b6e0d7580215786f95c568dd9"
+    rank_score: 1
+  - address: "0xb4f3b00d13d20409afd9488ab991d0b40e6a5219"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x880f7c3263597612afa5a5250b111e5b1b0fe17168866588300dd0a5c2c76708"
+    rank_score: 1
+  - address: "0xb5de0c3753b6e1b4dba616db82767f17513e6d4e"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x59144534d4bd02cefacf068564537bd665f2917c369b336ad41f5d92ab4161c4"
+    rank_score: 1
+  - address: "0xb784ced6994c928170b417bbd052a096c6fb17e2"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+    rank_score: 1
+  - address: "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x71929c77c96001406814cc71b4a30386c2b17ada5f5313fe38bbcc2ff71d8b0c"
+    rank_score: 1
+  - address: "0xbaf7cfd9e65b1e1a989cd2631bc29c96408d5dba"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+    rank_score: 1
+  - address: "0xbb4efb22592590d61463e1f6c8c7a2764a3fa2ce"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf2790d51e9d966187c9a560fd47a3dbaa460f866c6c38dab790539fee846ebc9"
+    rank_score: 1
+  - address: "0xbb5d4d54095a30d99d0c9fea026f7f6da3c6fee9"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 1
+  - address: "0xbc530bfa3fca1a731149248afc7f750c18360de1"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe466e6a0f49d9110595ac7b5bc631d415dbe591561425c311ce4101551e6e311"
+    rank_score: 1
+  - address: "0xbd60e9f105541f7e4dfc71f44f57cef3ebdb4cd0"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x1a5500f77dd5ab5f8f8527f36bf082c2318cb6d0a31975733000f1f11c03bdcb"
+    rank_score: 1
+  - address: "0xc0205e203f423bcd8b2a4d6f8c8a154b0aa60f19"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0xc20059e0317de91738d13af027dfc4a50781b066"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xed9550c2e6b399075606db90806420bc46b698297874ff2bfc7aa07edd365cf9"
+    rank_score: 1
+  - address: "0xc2adda861f89bbb333c90c492cb837741916a225"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d"
+    rank_score: 1
+  - address: "0xc2e9f25be6257c210d7adf0d4cd6e3e881ba25f8"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 1
+  - address: "0xc3d03e4f041fd4cd388c549ee2a29a9e5075882f"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x8d351f1d8a7ba3c466b54f1b39ae88c62bb883f84d8e9a7129a7ba9faab01e0a"
+    rank_score: 1
+  - address: "0xc3db44adc1fcdfd5671f555236eae49f4a8eea18"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+    rank_score: 1
+  - address: "0xc4a1c45d5546029fd57128483ae65b56124bfa6a"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb51ea08a7fc216a9fdec127d0e77b5a6eabedfdb7562eb492381df183fe6852e"
+    rank_score: 1
+  - address: "0xc6f348dd3b91a56d117ec0071c1e9b83c0996de4"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 1
+  - address: "0xc730ef0f4973da9cc0ab8ab291890d3e77f58f79"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x7c53d97a51b468cd76abfdbd30386b51f2c56fa72ad79635aa9e504e586950c9"
+    rank_score: 1
+  - address: "0xc931d9fefd06a8361d8057501f1ec522cf69c573"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec"
+    rank_score: 1
+  - address: "0xc9f93163c99695c6526b799ebca2207fdf7d61ad"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+    rank_score: 1
+  - address: "0xca7c2771d248dcbe09eabe0ce57a62e18da178c0"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe466e6a0f49d9110595ac7b5bc631d415dbe591561425c311ce4101551e6e311"
+    rank_score: 1
+  - address: "0xcb08717451aae9ef950a2524e33b6dcaba60147b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x3c8ca6334cd7673ce1ab1135eac0975a79ee32d64b1e1896415124f3b380ed98"
+    rank_score: 1
+  - address: "0xcb68fa1cbbcdcd993651b07e24e7530bab13558e"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xe45958fec8a5d50a7d67a4b29cb68a1d93067dbc95b6dc19fa23a859b8310f43"
+    rank_score: 1
+  - address: "0xcba47689202d31575bfa204efe70e2c83d29da4d"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0xcdaa5019043c630a9ec001f4d562f46637bf95c6"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe"
+    rank_score: 1
+  - address: "0xce9874c42dce7fffbe5e48b026ff1182733266cb"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9fefc12e3cbc12f38fc13c50c832191e0f0ea94331739d1159b78fea4deb64cd"
+    rank_score: 1
+  - address: "0xcffdded873554f362ac02f8fb1f02e5ada10516f"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xbf282ac9b87068fac49f926daac9afa5415cdfae9f762fa9f78d60b4d4eb69e2"
+    rank_score: 1
+  - address: "0xd1faf8baca90e86d2b12650173e972526c48a7cc"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 1
+  - address: "0xd31d41dffa3589bb0c0183e46a1eed983a5e5978"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0ee68b909fb82741549e0433484f235296be6d09520a23386e00f95a92f5e57c"
+    rank_score: 1
+  - address: "0xd533a949740bb3306d119cc777fa900ba034cd52"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x26468ed9b8b0fb939cc86eb0418d4a17cb1cfc8a713e429759d8340b6c2e40e7"
+    rank_score: 1
+  - address: "0xd544610c43594865d64a66896ee63252a78a0c72"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9a009b1bbe84e15cb42a3d5924308a217856fbd733de5e4f55f2459c0dd9b1d0"
+    rank_score: 1
+  - address: "0xddc06da930967f1dce1e160d88f3a7629d963cbc"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+    rank_score: 1
+  - address: "0xde1b3ccfc45e3f5bff7f43516f2cd43364d883e4"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0xe03238cb2a0d5d4b850bb602b6c03ca1927dfa96"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2"
+    rank_score: 1
+  - address: "0xe19fc1907453dc6d32dffdb36739deafbc50c503"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xf6ccf6b12e4ffedcb9354f2781378252a9635705bc9e0e00089c32bae598d998"
+    rank_score: 1
+  - address: "0xe337a067adffd5cd80349155542476907e7cee0e"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x341767d8805bec9df71f28c89f2e0dd6eb52601cd89002910ed3dd0aa0b450cf"
+    rank_score: 1
+  - address: "0xe46935ae80e05cdebd4a4008b6ccaa36d2845370"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb73ea33a5a667ef2c0bda66fc889a90ac48b6706c78ea3dfcfc4933f360f407f"
+    rank_score: 1
+  - address: "0xe5d21d45e1791a3df8753495c71a6548ae8100ff"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e"
+    rank_score: 1
+  - address: "0xe8c6c9227491c0a8156a0106a0204d881bb7e531"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d"
+    rank_score: 1
+  - address: "0xe8e1f50392bd61d0f8f48e8e7af51d3b8a52090a"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x9aec2b67b15b29a6574910734f3f3bd3fe7ec941718d0171a1560d3bad139626"
+    rank_score: 1
+  - address: "0xea4ba4ce14fdd287f380b55419b1c5b6c3f22ab6"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xbf282ac9b87068fac49f926daac9afa5415cdfae9f762fa9f78d60b4d4eb69e2"
+    rank_score: 1
+  - address: "0xeef417e1d5cc832e619ae18d2f140de2999dd4fb"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0xf3b685d24f84b6eeeeee334250cf73ade1f10144"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0xf474954f801ae3a512c7ace69d6d5abddd0f804b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x869238931da9e12be8d11cd9458c82272f0ec6a91ff0d49109e4a9c1ae5d7bc9"
+    rank_score: 1
+  - address: "0xf5ef67632cd2256d939702a126fe2c047d0a07bf"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x880f7c3263597612afa5a5250b111e5b1b0fe17168866588300dd0a5c2c76708"
+    rank_score: 1
+  - address: "0xf6a8e47daeeddcce297e7541523e27df2f167bf3"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xae290f0fa0bf1eadc2f5a40f0f80280b43de7ac4ef294af0e09044dc09010766"
+    rank_score: 1
+  - address: "0xf7849d0852fc588210b9c0d8b26f43c0c9bc1470"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x880f7c3263597612afa5a5250b111e5b1b0fe17168866588300dd0a5c2c76708"
+    rank_score: 1
+  - address: "0xf8001b3b01cf566982f5135174657e7959f3a64b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x208eda57442549775b2010c2f9a17eeaaf918c50ab5dd616d56f72db8f04b2a7"
+    rank_score: 1
+  - address: "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x2a4b543f69e07b26a5f99519fb76b3ddd8f9da66813e2d71175900e7154a4102"
+    rank_score: 1
+  - address: "0xfaba6f8e4a5e8ab82f62fe7c39859fa577269be3"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa03d3fab992541e53e87e293a897dfaf3d56475943772a619d5c9b2ca82bc578"
+    rank_score: 1
+  - address: "0xfb3cd0b8a5371fe93ef92e3988d30df7931e2820"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xa44fa566d5142374ed6c98a8d0afe505c1cc25f182bd72b0a8972815ba102e13"
+    rank_score: 1
+  - address: "0xfd47c74a8030520bacd364fb8e08acb28766ae7b"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0xfee7eeaa0c2f3f7c7e6301751a8de55ce4d059ec"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x63fa41aa8337bba6ed45f615c5cd33fcd10bf56a2a547d0f945e51a210ef329c"
+    rank_score: 1
+  - address: "0xfeeda5a996a6e603b64d113460723a3443960169"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0x6dded5853a618a5b393cdcfa78acd80852ca035f3ab3a5003c2845847975c6fe"
+    rank_score: 1
+  - address: "0xff4161e0f3700bb804ef4623227d397dde33a04e"
+    hit_count: 1
+    wallet: "0xa041feb3a8297c5689fee180083164a061a17fd6"
+    inferred_role: null
+    inferred_protocol: null
+    sample_tx_hashes:
+      - "0xb861b9e98bab679a636066bcea1bb5de40c9676cbeaa5c22c4ff8364ed05b0fb"
+    rank_score: 1
