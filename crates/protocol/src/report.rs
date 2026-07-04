@@ -70,6 +70,9 @@ pub struct ProtocolIntelReport {
     pub users: UsersSection,
     /// Legacy net-usd ranking, kept for compatibility; `users` is the real view.
     pub smart_money: Vec<SmartMoneyEntry>,
+    /// Baseline-relative deviations (empty when no baseline store was supplied;
+    /// filled via `crate::baseline::detect_and_update`).
+    pub deviations: Vec<crate::baseline::Deviation>,
     // ── context (demoted) ──
     pub usage: ProtocolUsage,
     pub data_quality: DataQuality,
@@ -197,6 +200,7 @@ impl ProtocolIntelReport {
             risk,
             users,
             smart_money,
+            deviations: Vec::new(),
             usage,
             data_quality,
         }
