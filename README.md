@@ -4,12 +4,21 @@ Next.js app for [paralens.ai](https://paralens.ai): landing page, transaction da
 
 ## Local development
 
+Terminal 1 — Rust API (`cargo run --bin server` listens on `:8080`):
+
+```bash
+# in the engine repo
+cargo run --bin server
+```
+
+Terminal 2 — Next.js frontend (proxies `/api/analyze` → `http://127.0.0.1:8080` on localhost):
+
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Optional override: `PARALENS_API_URL=http://127.0.0.1:8080` in `.env.local`.
 
 ## Deploy on Vercel
 
@@ -23,50 +32,34 @@ Mintlify docs at `/docs` are proxied via `vercel.json` to `paralens.mintlify.sit
 
 | Variable | Purpose |
 | -------- | ------- |
-| `PARALENS_API_URL` | Optional server override for `/api/analyze` (skips hostname routing) |
-| `PARALENS_API_KEY` | Shared secret forwarded as `x-api-key` to the upstream engine (must match the engine's `API_KEY`) |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (browser-safe) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key (browser-safe) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service-role key for server-side waitlist reads/writes (secret) |
-| `ADMIN_SECRET` | Secret guarding the admin approval routes (`/api/admin/waitlist`) |
-| `DATABASE_URL` / `DIRECT_URL` | Supabase Postgres connection strings |
+| `PARALENS_API_URL` | Force upstream URL (skips hostname routing); e.g. `http://127.0.0.1:8080` |
+| `PARALENS_PRODUCTION_API_URL` | Upstream when site host is `paralens.ai` |
+| `PARALENS_STAGING_API_URL` | Upstream for Vercel preview / non-prod hosts |
+| `PARALENS_LOCAL_API_URL` | Upstream when site host is `localhost` (default `:8080`) |
+| `PARALENS_API_KEY` | Optional `x-api-key` for engines with `API_KEY` set |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (waitlist table) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service-role key for waitlist reads/writes (secret) |
+| `ADMIN_SECRET` | Optional — curl admin routes (`/api/admin/waitlist`) |
+| `DATABASE_URL` / `DIRECT_URL` | Supabase Postgres (run migrations) |
 
-Hostname routing (when `PARALENS_API_URL` is unset): `paralens.ai` → `api.paralens.ai`; `localhost` and Vercel preview URLs → `paralens-staging.up.railway.app`.
+Hostname routing (when `PARALENS_API_URL` is unset): `paralens.ai` → production; `localhost` → local engine (`127.0.0.1:8080`); Vercel previews → staging.
 
-## Beta access (waitlist gating)
+## Beta access (waitlist)
 
-The transaction analyzer (`/txn`) is gated: only signed-in, **waitlist-approved**
-users can reach `POST /api/analyze`, which forwards to the engine with the shared
-`PARALENS_API_KEY`. The engine itself rejects any request whose `x-api-key`
-doesn't match its `API_KEY`, so the endpoint can't be called directly.
+Simple flow — no passwords or magic links.
 
-**Setup**
+1. User enters email on `/txn` → **Continue** → joins waitlist (`pending`).
+2. You approve in Supabase: **Table Editor** → `waitlist` → set `status` to `approved`.
+3. User clicks **Continue** again with the same email → analyzer unlocks.
 
-1. Create the table — run the migration against your Supabase project:
-   ```bash
-   psql "$DIRECT_URL" -f db/migrations/0001_waitlist.sql
-   ```
-2. In the Supabase dashboard → Authentication → URL Configuration, add your
-   site's `…/auth/callback` to the allowed redirect URLs (e.g.
-   `http://localhost:3000/auth/callback`, `https://paralens.ai/auth/callback`).
-3. Set the env vars above (Supabase keys, `ADMIN_SECRET`, `PARALENS_API_KEY`),
-   and set the matching `API_KEY` on the engine server.
+**Setup once**
 
-**Flow**
+1. Run `db/migrations/0001_waitlist.sql` in the Supabase SQL Editor.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`.
 
-- A visitor enters their email at the gate → joins the waitlist (`pending`).
-- They sign in via a one-time email link (Supabase OTP / magic link).
-- Until approved, the gate shows "on the waitlist"; once approved, the analyzer
-  unlocks.
-
-**Approving users** (admin):
+**Optional:** approve via API instead of the dashboard:
 
 ```bash
-# list pending signups
-curl -H "x-admin-secret: $ADMIN_SECRET" \
-  "http://localhost:3000/api/admin/waitlist?status=pending"
-
-# approve someone
 curl -X POST -H "x-admin-secret: $ADMIN_SECRET" -H "content-type: application/json" \
   -d '{"email":"user@example.com","status":"approved"}' \
   http://localhost:3000/api/admin/waitlist
