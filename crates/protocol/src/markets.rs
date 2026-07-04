@@ -85,6 +85,9 @@ pub struct MarketRollup {
     pub trend: String,
     /// Wallets moving the most value (or actions) in this market, largest first.
     pub top_movers: Vec<String>,
+    /// Withdraw-side flow per day (USD when priced, else action count) — the
+    /// series baselines and deviation detection run on.
+    pub daily_withdraw: BTreeMap<String, f64>,
 }
 
 /// One market-attributed action occurrence, flattened from a tx.
@@ -220,6 +223,11 @@ pub fn build_markets(
                 withdrawing_wallets: w.len(),
             };
 
+            let daily_withdraw: BTreeMap<String, f64> = acc
+                .withdraw_by_date
+                .iter()
+                .map(|(d, v)| ((*d).to_string(), *v))
+                .collect();
             let withdrawal_velocity = if acc.withdraw_by_date.len() >= 2 {
                 let mut days: Vec<(&str, f64)> =
                     acc.withdraw_by_date.iter().map(|(d, v)| (*d, *v)).collect();
@@ -275,6 +283,7 @@ pub fn build_markets(
                 withdrawal_velocity,
                 trend,
                 top_movers: movers.into_iter().take(5).map(|(s, _)| s.to_string()).collect(),
+                daily_withdraw,
             }
         })
         .collect();
