@@ -1,12 +1,14 @@
 "use client";
 
 import { TxDashboard } from "@/dashboard/components/TxDashboard";
+import { AccessGate } from "@/dashboard/components/AccessGate";
 
 export default function TxnReportScreen({ hash }: { hash: string }) {
   return (
-    <div className="pl-dashboard">
-      <TxDashboard hash={decodeURIComponent(hash)} />
-    </div>
+    <AccessGate>
+      <div className="pl-dashboard">
+        <TxDashboard hash={decodeURIComponent(hash)} />
+      </div>
+    </AccessGate>
   );
 }
-
