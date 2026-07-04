@@ -3,7 +3,7 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { getServerParalensApiBaseUrl } from "@/lib/paralens-api";
-import { getSessionUser } from "@/lib/auth";
+import { getBetaEmail } from "@/lib/beta-session";
 import { isApproved } from "@/lib/waitlist";
 
 // GET /api/protocol/morpho — the Morpho ProtocolIntelReport v2.
@@ -13,17 +13,16 @@ import { isApproved } from "@/lib/waitlist";
 // yet configured, falls back to the bundled sample report so the product page
 // is always demoable — with `_sample: true` set so the UI can say so honestly.
 export async function GET() {
-  // Same gate as /api/analyze: signed-in + waitlist-approved.
-  const user = await getSessionUser();
-  if (!user) {
+  const email = await getBetaEmail();
+  if (!email) {
     return NextResponse.json(
-      { error: "Sign in required to view protocol intelligence." },
+      { error: "Enter your email on the beta gate first." },
       { status: 401 },
     );
   }
-  if (!(await isApproved(user.email))) {
+  if (!(await isApproved(email))) {
     return NextResponse.json(
-      { error: "Your account is pending waitlist approval." },
+      { error: "Your email is not approved yet." },
       { status: 403 },
     );
   }
