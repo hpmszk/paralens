@@ -52,6 +52,10 @@ struct AppState {
     /// `None` when `API_KEY` is unset (the endpoint is then unauthenticated —
     /// only acceptable for local development).
     api_key: Option<Arc<String>>,
+    /// Path to a precomputed `protocol_intel.json` (env `PROTOCOL_INTEL_PATH`).
+    /// The protocol endpoints re-read it per request, so a regenerated report is
+    /// served without a restart. `None` disables the endpoints with a clear 404.
+    protocol_intel_path: Option<Arc<String>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -137,11 +141,17 @@ async fn main() -> anyhow::Result<()> {
         );
     }
 
+    let protocol_intel_path = std::env::var("PROTOCOL_INTEL_PATH")
+        .ok()
+        .filter(|p| !p.trim().is_empty())
+        .map(|p| Arc::new(p.trim().to_string()));
+
     let state = AppState {
         registry,
         quicknode_url: Arc::new(quicknode_url),
         valuation_rpc_url: Arc::new(valuation_rpc_url),
         api_key,
+        protocol_intel_path,
     };
 
     // `/health` stays open for load-balancer probes; `/analyze` is gated by the
@@ -151,6 +161,20 @@ async fn main() -> anyhow::Result<()> {
         .route(
             "/analyze",
             post(analyze).route_layer(middleware::from_fn_with_state(
+                state.clone(),
+                require_api_key,
+            )),
+        )
+        .route(
+            "/protocol/morpho",
+            get(protocol_full).route_layer(middleware::from_fn_with_state(
+                state.clone(),
+                require_api_key,
+            )),
+        )
+        .route(
+            "/protocol/morpho/:section",
+            get(protocol_section).route_layer(middleware::from_fn_with_state(
                 state.clone(),
                 require_api_key,
             )),
@@ -263,4 +287,45 @@ fn parse_chain(value: &str) -> Result<ChainId, ApiError> {
             "unsupported chain `{other}` (only `ethereum` is supported)"
         ))),
     }
+}
+
+/// Load the precomputed protocol report from disk (fresh on every request).
+fn load_protocol_intel(state: &AppState) -> Result<serde_json::Value, ApiError> {
+    let path = state.protocol_intel_path.as_deref().ok_or(ApiError {
+        status: StatusCode::NOT_FOUND,
+        message: "protocol intelligence not configured (set PROTOCOL_INTEL_PATH)".to_string(),
+    })?;
+    let bytes = std::fs::read(path).map_err(|e| ApiError {
+        status: StatusCode::NOT_FOUND,
+        message: format!("protocol_intel.json unavailable at {path}: {e}"),
+    })?;
+    serde_json::from_slice(&bytes)
+        .map_err(|e| ApiError::upstream(format!("protocol_intel.json is not valid JSON: {e}")))
+}
+
+/// `GET /protocol/morpho` — the full `ProtocolIntelReport` v2.
+async fn protocol_full(
+    State(state): State<AppState>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    load_protocol_intel(&state).map(Json)
+}
+
+/// `GET /protocol/morpho/{section}` — one report section
+/// (`markets` | `vaults` | `liquidations` | `risk` | `users` | `usage` | `data_quality`).
+async fn protocol_section(
+    State(state): State<AppState>,
+    axum::extract::Path(section): axum::extract::Path<String>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    const SECTIONS: [&str; 7] =
+        ["markets", "vaults", "liquidations", "risk", "users", "usage", "data_quality"];
+    if !SECTIONS.contains(&section.as_str()) {
+        return Err(ApiError::bad_request(format!(
+            "unknown section `{section}` (one of {SECTIONS:?})"
+        )));
+    }
+    let full = load_protocol_intel(&state)?;
+    full.get(&section).cloned().map(Json).ok_or_else(|| ApiError {
+        status: StatusCode::NOT_FOUND,
+        message: format!("section `{section}` missing from the report"),
+    })
 }
