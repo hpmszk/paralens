@@ -1,21 +1,20 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { analyzeFromBody } from "@/lib/analyze";
-import { getSessionUser } from "@/lib/auth";
+import { getBetaEmail } from "@/lib/beta-session";
 import { isApproved } from "@/lib/waitlist";
 
 export async function POST(req: Request) {
-  // Gate: only signed-in, waitlist-approved users may reach the upstream API.
-  const user = await getSessionUser();
-  if (!user) {
+  const email = await getBetaEmail();
+  if (!email) {
     return NextResponse.json(
-      { error: "Sign in required to analyze transactions." },
+      { error: "Enter your email on the beta gate first." },
       { status: 401 },
     );
   }
-  if (!(await isApproved(user.email))) {
+  if (!(await isApproved(email))) {
     return NextResponse.json(
-      { error: "Your account is pending waitlist approval." },
+      { error: "Your email is not approved yet. Check back after we enable access." },
       { status: 403 },
     );
   }
@@ -31,4 +30,3 @@ export async function POST(req: Request) {
   const result = await analyzeFromBody(body, host);
   return NextResponse.json(result.body, { status: result.status });
 }
-
