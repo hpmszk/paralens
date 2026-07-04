@@ -23,6 +23,7 @@ struct Args {
     top: usize,
     out: Option<PathBuf>,
     markets: bool,
+    brief: Option<PathBuf>,
 }
 
 fn parse_args() -> Result<Args> {
@@ -30,6 +31,7 @@ fn parse_args() -> Result<Args> {
     let mut top = 25usize;
     let mut out = None;
     let mut markets = false;
+    let mut brief: Option<PathBuf> = None;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -37,6 +39,7 @@ fn parse_args() -> Result<Args> {
             "--top" => top = it.next().context("--top needs a number")?.parse().context("invalid --top")?,
             "--out" => out = Some(PathBuf::from(it.next().context("--out needs a path")?)),
             "--markets" => markets = true,
+            "--brief" => brief = Some(PathBuf::from(it.next().context("--brief needs an output path")?)),
             "--enrich-top" => top = it.next().context("--enrich-top needs a number")?.parse().context("invalid --enrich-top")?,
             "-h" | "--help" => {
                 eprintln!(
@@ -56,6 +59,7 @@ fn parse_args() -> Result<Args> {
         top,
         out,
         markets,
+        brief,
     })
 }
 
@@ -222,6 +226,13 @@ fn run() -> Result<()> {
             println!("  caveat: {c}");
         }
         println!();
+    }
+
+    if let Some(path) = &args.brief {
+        let title = format!("Morpho Blue — Protocol Intelligence Brief");
+        std::fs::write(path, paralens_protocol::render_brief(&report, &title))
+            .with_context(|| format!("write {}", path.display()))?;
+        eprintln!("morpho: wrote brief {}", path.display());
     }
 
     let json = report.to_json()?;
