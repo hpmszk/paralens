@@ -26,6 +26,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use alloy_primitives::{Address, B256};
 use anyhow::Context;
+use futures::StreamExt;
 use classify_tui::run_classification;
 use comfy_table::modifiers::UTF8_ROUND_CORNERS;
 use comfy_table::presets::UTF8_FULL;
@@ -141,6 +142,10 @@ struct Cli {
     verbose: bool,
     /// When set, skip the TUI and write the full wallet report bundle into this directory.
     report_dir: Option<PathBuf>,
+    /// Reuse classified results from `classified_cache.jsonl` in the report dir
+    /// (and rewrite it after the run) so incremental cron runs only pay for new
+    /// transactions. Off by default: after an engine fix you want a full re-run.
+    classified_cache: bool,
 }
 
 fn print_usage() {
@@ -170,6 +175,10 @@ Options:
                          wallet_report.csv, wallet_report.html, wallet_intel.json,
                          wallet_intel_brief.md, wallet_analytics.html,
                          wallet_episodes.csv, ai_analyst_prompt.md
+  --classified-cache     With --report: reuse results from classified_cache.jsonl
+                         in the report dir so only new transactions are classified
+                         (cache is versioned; a version bump forces a full re-run).
+                         Leave off when validating engine changes.
 
 Wallet list uses a lightweight HyperSync stream (newest-first) with per-chunk progress.
 Classification uses a live Ratatui TUI (newest first): a copy all, c copy hash, p pause, s save & stop, q quit.
@@ -196,6 +205,7 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
     let mut resume_classify = false;
     let mut verbose = false;
     let mut report_dir: Option<PathBuf> = None;
+    let mut classified_cache = false;
     let mut positionals: Vec<String> = Vec::new();
 
     let mut i = 0usize;
@@ -211,6 +221,10 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
             }
             "--resume-classify" => {
                 resume_classify = true;
+                i += 1;
+            }
+            "--classified-cache" => {
+                classified_cache = true;
                 i += 1;
             }
             "--verbose" | "-v" => {
@@ -309,6 +323,7 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
         resume_classify,
         verbose,
         report_dir,
+        classified_cache,
     }))
 }
 
@@ -555,6 +570,117 @@ pub(crate) async fn classify_transaction<P: ChainProvider>(
 /// replay multi-transaction PnL.
 use paralens_wallet::classify::HeadlessClassification;
 
+// --- Classified-result cache (`--classified-cache`) -------------------------
+//
+// One JSONL file per report dir: a version header line, then one line per
+// successfully classified tx holding exactly what the merge loop needs
+// (row + replay record + pinned prices). A version mismatch discards the whole
+// cache so a changed engine always re-classifies; unclassified (errored) txs
+// are never cached so transient RPC failures retry on the next run.
+
+const CLASSIFIED_CACHE_FILE: &str = "classified_cache.jsonl";
+
+fn classified_cache_version() -> String {
+    format!(
+        "row_v{}+cli_{}",
+        WalletClassifyRowV4::SCHEMA_VERSION,
+        env!("CARGO_PKG_VERSION")
+    )
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct ClassifiedCacheHeader {
+    classifier_version: String,
+}
+
+/// Owned entry read back from the cache.
+#[derive(serde::Deserialize)]
+struct ClassifiedCacheEntry {
+    tx_hash: String,
+    row: WalletClassifyRowV4,
+    record: Option<ReplayRecord>,
+    prices: BTreeMap<LaneId, PinnedPrice>,
+}
+
+/// Borrowing twin of [`ClassifiedCacheEntry`] so the merge loop can serialize
+/// without cloning the outcome it is about to move.
+#[derive(serde::Serialize)]
+struct ClassifiedCacheEntryRef<'a> {
+    tx_hash: &'a str,
+    row: &'a WalletClassifyRowV4,
+    record: &'a Option<ReplayRecord>,
+    prices: &'a BTreeMap<LaneId, PinnedPrice>,
+}
+
+/// Load the cache keyed by lowercase tx hash. Any problem (missing file, stale
+/// version, corrupt line) degrades to "classify it fresh" — never an error.
+fn load_classified_cache(path: &std::path::Path) -> BTreeMap<String, ClassifiedCacheEntry> {
+    let mut entries = BTreeMap::new();
+    let Ok(contents) = std::fs::read_to_string(path) else {
+        return entries;
+    };
+    let mut lines = contents.lines();
+    let version_ok = lines
+        .next()
+        .and_then(|line| serde_json::from_str::<ClassifiedCacheHeader>(line).ok())
+        .is_some_and(|h| h.classifier_version == classified_cache_version());
+    if !version_ok {
+        progress(format!(
+            "classified cache at {} has a different classifier version — re-classifying everything",
+            path.display()
+        ));
+        return entries;
+    }
+    for line in lines {
+        if let Ok(entry) = serde_json::from_str::<ClassifiedCacheEntry>(line) {
+            entries.insert(entry.tx_hash.to_lowercase(), entry);
+        }
+    }
+    entries
+}
+
+/// Streaming writer that rewrites the cache atomically: entries land in a tmp
+/// file during the run and replace the old cache only on success.
+struct ClassifiedCacheWriter {
+    tmp_path: PathBuf,
+    final_path: PathBuf,
+    writer: std::io::BufWriter<std::fs::File>,
+}
+
+impl ClassifiedCacheWriter {
+    fn create(path: &std::path::Path) -> anyhow::Result<Self> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let tmp_path = path.with_extension(format!("jsonl.tmp{}", std::process::id()));
+        let mut writer = std::io::BufWriter::new(std::fs::File::create(&tmp_path)?);
+        serde_json::to_writer(
+            &mut writer,
+            &ClassifiedCacheHeader {
+                classifier_version: classified_cache_version(),
+            },
+        )?;
+        writeln!(writer)?;
+        Ok(Self {
+            tmp_path,
+            final_path: path.to_path_buf(),
+            writer,
+        })
+    }
+
+    fn append(&mut self, entry: &ClassifiedCacheEntryRef<'_>) -> anyhow::Result<()> {
+        serde_json::to_writer(&mut self.writer, entry)?;
+        writeln!(self.writer)?;
+        Ok(())
+    }
+
+    fn finish(mut self) -> anyhow::Result<()> {
+        self.writer.flush()?;
+        std::fs::rename(&self.tmp_path, &self.final_path)?;
+        Ok(())
+    }
+}
+
 async fn classify_rows_headless<P: ChainProvider>(
     to_classify: &[WalletTxRef],
     wallet_address: &str,
@@ -563,42 +689,98 @@ async fn classify_rows_headless<P: ChainProvider>(
     rpc_url: &str,
     chain_id: ChainId,
     verbose: bool,
+    classified_cache_path: Option<&std::path::Path>,
 ) -> anyhow::Result<HeadlessClassification> {
     let mut rows = Vec::with_capacity(to_classify.len());
     let mut records: Vec<ReplayRecord> = Vec::with_capacity(to_classify.len());
     let mut latest_prices: std::collections::BTreeMap<LaneId, PinnedPrice> =
         std::collections::BTreeMap::new();
     let total = to_classify.len();
-    progress_phase(format!("classify transactions (0/{total})"));
 
-    for (index, tx) in to_classify.iter().enumerate() {
-        let tx_hash: B256 = tx
-            .hash
-            .parse()
-            .with_context(|| format!("invalid tx hash {}", tx.hash))?;
+    let cache = classified_cache_path
+        .map(load_classified_cache)
+        .unwrap_or_default();
+    if !cache.is_empty() {
+        progress(format!(
+            "classified cache: {} reusable results loaded",
+            cache.len()
+        ));
+    }
+    let mut cache_writer = match classified_cache_path {
+        Some(path) => match ClassifiedCacheWriter::create(path) {
+            Ok(writer) => Some(writer),
+            Err(e) => {
+                eprintln!("warn: classified cache disabled ({}: {e})", path.display());
+                None
+            }
+        },
+        None => None,
+    };
+    // Classification of one tx is independent of every other; only the merge
+    // below is order-sensitive. `buffered` (ordered, unlike `buffer_unordered`)
+    // yields results in input order, so the merge runs exactly as the old
+    // sequential loop did and the output is byte-identical at any concurrency.
+    let concurrency: usize = std::env::var("PARALENS_CLASSIFY_CONCURRENCY")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .filter(|n| *n >= 1)
+        .unwrap_or(16);
+    progress_phase(format!(
+        "classify transactions (0/{total}, concurrency {concurrency})"
+    ));
+
+    let cache = &cache;
+    let mut outcomes = futures::stream::iter(to_classify.iter().enumerate())
+        .map(|(index, tx)| async move {
+            // Cache hit: reuse the classified result, re-stamping the two
+            // run-positional fields exactly as a fresh classify would set them.
+            if let Some(cached) = cache.get(&tx.hash.to_lowercase()) {
+                let mut row = cached.row.clone();
+                row.wallet_address = wallet_address.to_string();
+                row.tx_index = (index as u32).to_string();
+                let outcome = ClassifyOutcome {
+                    row,
+                    unclassified: false,
+                    record: cached.record.clone(),
+                    prices: cached.prices.clone(),
+                };
+                return anyhow::Ok((index, tx, outcome, 0u128));
+            }
+
+            let tx_hash: B256 = tx
+                .hash
+                .parse()
+                .with_context(|| format!("invalid tx hash {}", tx.hash))?;
+
+            let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> =
+                if verbose { Some(&verbose_stage) } else { None };
+
+            if verbose {
+                progress_step(format!(
+                    "[{}/{total}] {} block={}",
+                    index + 1,
+                    tx.hash,
+                    tx.block_number
+                ));
+            }
+
+            let started = Instant::now();
+            let ctx = WalletRowContext {
+                wallet_address: wallet_address.to_string(),
+                tx_index: index as u32,
+            };
+            let outcome = classify_transaction(
+                provider, registry, rpc_url, tx_hash, chain_id, ctx, on_stage,
+            )
+            .await;
+            anyhow::Ok((index, tx, outcome, started.elapsed().as_millis()))
+        })
+        .buffered(concurrency);
+
+    while let Some(result) = outcomes.next().await {
+        let (index, tx, outcome, elapsed_ms) = result?;
         let n = index + 1;
         let hash_label = &tx.hash;
-
-        let on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)> =
-            if verbose { Some(&verbose_stage) } else { None };
-
-        if verbose {
-            progress_step(format!(
-                "[{n}/{total}] {hash_label} block={}",
-                tx.block_number
-            ));
-        }
-
-        let started = Instant::now();
-        let ctx = WalletRowContext {
-            wallet_address: wallet_address.to_string(),
-            tx_index: index as u32,
-        };
-        let outcome = classify_transaction(
-            provider, registry, rpc_url, tx_hash, chain_id, ctx, on_stage,
-        )
-        .await;
-        let elapsed_ms = started.elapsed().as_millis();
         let intent_label = outcome.row.intent_label.clone();
         let status = if outcome.unclassified {
             "unclassified"
@@ -609,6 +791,22 @@ async fn classify_rows_headless<P: ChainProvider>(
             "[{n}/{total}] {hash_label} block={} intent={intent_label} status={status} {elapsed_ms}ms",
             tx.block_number
         ));
+        // Persist every successful result (fresh or reused) into the rewritten
+        // cache; errored txs are left out so they retry next run.
+        if let Some(writer) = cache_writer.as_mut() {
+            if !outcome.unclassified {
+                let entry = ClassifiedCacheEntryRef {
+                    tx_hash: &tx.hash,
+                    row: &outcome.row,
+                    record: &outcome.record,
+                    prices: &outcome.prices,
+                };
+                if let Err(e) = writer.append(&entry) {
+                    eprintln!("warn: classified cache write failed ({e}); disabling cache");
+                    cache_writer = None;
+                }
+            }
+        }
         merge_latest_prices(&mut latest_prices, &outcome.prices);
         if let Some(mut record) = outcome.record {
             // Assign a monotonic order index so same-block txs replay in run order.
@@ -616,6 +814,13 @@ async fn classify_rows_headless<P: ChainProvider>(
             records.push(record);
         }
         rows.push(outcome.row);
+    }
+
+    if let Some(writer) = cache_writer {
+        match writer.finish() {
+            Ok(()) => progress("classified cache updated".to_string()),
+            Err(e) => eprintln!("warn: classified cache finalize failed: {e}"),
+        }
     }
 
     progress(format!("classification finished ({total}/{total})"));
@@ -817,6 +1022,9 @@ async fn main() -> anyhow::Result<()> {
             to_classify.len(),
             report_dir.display()
         ));
+        let classified_cache_path = cli
+            .classified_cache
+            .then(|| report_dir.join(CLASSIFIED_CACHE_FILE));
         let HeadlessClassification {
             mut rows,
             records,
@@ -829,6 +1037,7 @@ async fn main() -> anyhow::Result<()> {
             &valuation_rpc_url,
             chain_id,
             cli.verbose,
+            classified_cache_path.as_deref(),
         )
         .await?;
 
