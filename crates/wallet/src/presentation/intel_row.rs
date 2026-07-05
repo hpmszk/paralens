@@ -30,7 +30,9 @@ pub struct WalletRowContext {
 }
 
 /// Schema v4: all v3 customer-facing fields plus intelligence columns for CSV.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// Serde derives exist for the classified-result cache (`classified_cache.jsonl`
+/// in `fetch_wallet --report`), which persists rows across incremental runs.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct WalletClassifyRowV4 {
     // --- v3 base (HTML + legacy columns) ---
     pub schema_version: u32,
