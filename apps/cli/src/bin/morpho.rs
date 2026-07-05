@@ -256,7 +256,7 @@ fn run() -> Result<()> {
 
     if let Some(path) = &args.brief {
         let title = format!("Morpho Blue — Protocol Intelligence Brief");
-        std::fs::write(path, paralens_protocol::render_brief(&report, &title))
+        write_atomic(path, paralens_protocol::render_brief(&report, &title).as_bytes())
             .with_context(|| format!("write {}", path.display()))?;
         eprintln!("morpho: wrote brief {}", path.display());
     }
@@ -264,10 +264,24 @@ fn run() -> Result<()> {
     let json = report.to_json()?;
     match &args.out {
         Some(path) => {
-            std::fs::write(path, &json).with_context(|| format!("write {}", path.display()))?;
+            write_atomic(path, json.as_bytes())
+                .with_context(|| format!("write {}", path.display()))?;
             eprintln!("morpho: wrote {}", path.display());
         }
         None => println!("{json}"),
     }
     Ok(())
+}
+
+/// Write via tmp + rename so a concurrently serving API (which hot-reloads
+/// `protocol_intel.json` by mtime) never reads a torn file.
+fn write_atomic(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        std::fs::create_dir_all(parent)?;
+    }
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(format!(".tmp{}", std::process::id()));
+    let tmp = std::path::PathBuf::from(tmp);
+    std::fs::write(&tmp, bytes)?;
+    std::fs::rename(&tmp, path)
 }
