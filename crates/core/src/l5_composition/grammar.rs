@@ -949,10 +949,16 @@ pub(crate) fn rule_lending_deposit_with_transfers(ctx: &GrammarCtx<'_>) -> Optio
         .into_iter()
         .next()?;
 
+    // A transfer belongs to this deposit if it shares the depositor's actor OR it
+    // moves value into the same protocol contract the deposit targets. The latter
+    // covers a supply-on-behalf, where the caller funds the transfer but the
+    // deposit's actor is a different `onBehalf` beneficiary — funder ≠ beneficiary,
+    // yet both legs touch the same lending pool. Without it such a supply degrades
+    // to `Batch`.
     let transfers: Vec<_> = ctx
         .motifs_of_kind(MotifKind::LinearTransfer)
         .into_iter()
-        .filter(|motif| same_actor(deposit, motif))
+        .filter(|motif| same_actor(deposit, motif) || shares_counterparty(deposit, motif))
         .collect();
 
     // We must have at least one transfer that likely belongs to this deposit
@@ -1434,6 +1440,17 @@ fn same_actor(left: &Motif, right: &Motif) -> bool {
         (Some(_), None) => is_ancillary_value_kind(right.kind),
         (None, Some(_)) => is_ancillary_value_kind(left.kind),
     }
+}
+
+/// Whether two motifs touch a common counterparty contract — e.g. a funding
+/// `LinearTransfer` into the same lending pool a `LendingDeposit` targets. Used to
+/// stitch a deposit's funding leg even when funder ≠ beneficiary (supply-on-behalf).
+fn shares_counterparty(left: &Motif, right: &Motif) -> bool {
+    !left.counterparties.is_empty()
+        && right
+            .counterparties
+            .iter()
+            .any(|addr| left.counterparties.contains(addr))
 }
 
 fn has_arbitrage_route_evidence(ctx: &GrammarCtx<'_>) -> bool {
