@@ -159,6 +159,29 @@ fn risk_flags_exit_pressure_and_cluster() {
 }
 
 #[test]
+fn velocity_ratio_ignores_near_zero_trailing_means() {
+    // Trailing days of ~$10 then a big day → an absurd ratio on a noise base.
+    // The risk summary must not surface it (this pins the 1.7M× bug).
+    let mut csv = vec![HEADER.to_string()];
+    csv.push(row("2026-06-01", "0xs1", "Lending deposit", "0xw1", "$100000", false, "Supply", "0xa99aad89", ""));
+    csv.push(row("2026-06-01", "0xd1", "Lending withdraw", "0xw2", "$10", false, "Withdraw", "0x5c2bea49", ""));
+    csv.push(row("2026-06-02", "0xd2", "Lending withdraw", "0xw3", "$12", false, "Withdraw", "0x5c2bea49", ""));
+    csv.push(row("2026-06-03", "0xd3", "Lending withdraw", "0xw1", "$50000", false, "Withdraw", "0x5c2bea49", ""));
+    let path = std::env::temp_dir().join("paralens-velocity-noise-test.csv");
+    std::fs::write(&path, csv.join("\n")).unwrap();
+    let txs = load_protocol_txs_from_csv(&path).unwrap();
+    let _ = std::fs::remove_file(path);
+
+    let report = build(&txs);
+    let v = report.markets[0].withdrawal_velocity.as_ref().expect("velocity computed");
+    assert!(v.ratio > 1000.0, "precondition: degenerate in-window ratio");
+    assert_eq!(
+        report.risk.top_withdraw_velocity_ratio, None,
+        "near-zero trailing mean must not headline the risk summary"
+    );
+}
+
+#[test]
 fn report_v2_serializes_with_wedge_sections() {
     let txs = feed();
     let json = build(&txs).to_json().unwrap();

@@ -1,6 +1,5 @@
 /target
 .paralens_data/
-/scripts
 .env
 *.log
 .DS_Store

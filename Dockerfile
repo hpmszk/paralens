@@ -26,6 +26,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /app/target/release/server /usr/local/bin/server
 
+# Baked protocol-intel snapshot (refreshed by committing a new db/ snapshot —
+# Railway redeploys on push). PROTOCOL_INTEL_PATH can still be overridden to a
+# mounted volume when a live refresh pipeline lands.
+COPY --from=builder /app/db/protocol_intel.morpho.json /app/db/protocol_intel.morpho.json
+ENV PROTOCOL_INTEL_PATH=/app/db/protocol_intel.morpho.json
+
 # Railway injects $PORT; the server defaults to 8080 if unset.
 EXPOSE 8080
 CMD ["server"]

@@ -158,9 +158,20 @@ impl ProtocolIntelReport {
             .filter(|m| m.trend == "cooling" && m.concentration.top3_withdraw_pct >= 50.0)
             .map(|m| m.market_id.clone())
             .collect();
+        // Ignore ratios built on effectively-zero trailing means: a $3/day
+        // market jumping once prints a millions-× ratio that is noise, not
+        // signal. Findings apply a stricter USD materiality bar on top.
         let top_withdraw_velocity_ratio = markets
             .iter()
-            .filter_map(|m| m.withdrawal_velocity.as_ref().map(|v| v.ratio))
+            .filter_map(|m| m.withdrawal_velocity.as_ref())
+            .filter(|v| {
+                if v.unit.eq_ignore_ascii_case("usd") {
+                    v.trailing_mean >= 100.0
+                } else {
+                    v.trailing_mean >= 5.0
+                }
+            })
+            .map(|v| v.ratio)
             .fold(None::<f64>, |acc, r| Some(acc.map_or(r, |a| a.max(r))));
 
         let risk = RiskSummary {
