@@ -42,30 +42,63 @@ const COHORT_LABEL: Record<string, string> = {
 
 // ── sections ─────────────────────────────────────────────────────────────────
 
+/** Decision-language headlines: the statements an allocator acts on. */
+function Headlines({ report }: { report: ProtocolIntelReport }) {
+  const findings = report.findings ?? [];
+  if (findings.length === 0) return null;
+  const tone = (severity: string) =>
+    severity === "high"
+      ? "border-pl-danger/40 text-pl-danger"
+      : severity === "medium"
+        ? "border-pl-warning/40 text-pl-warning"
+        : "border-white/10 text-pl-muted";
+  return (
+    <section data-report-section className="grid gap-2">
+      {findings.map((f, i) => (
+        <div key={`${f.kind}-${f.subject ?? ""}-${i}`} className="card flex items-start gap-3 p-4">
+          <span
+            className={`mt-0.5 shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${tone(f.severity)}`}
+          >
+            {f.severity}
+          </span>
+          <div>
+            <div className="text-sm font-medium leading-snug">{f.headline}</div>
+            <div className="mt-0.5 text-xs text-pl-muted">{f.basis}</div>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 /** The reason a risk team opens the page: what is dangerous *right now*. */
 function RiskFlags({ report }: { report: ProtocolIntelReport }) {
   const { risk, liquidations } = report;
-  const flags: { label: string; detail: string }[] = [];
+  const flags: { key: string; label: string; detail: string }[] = [];
   if (risk.exit_pressure_markets.length > 0) {
     flags.push({
+      key: "exit-pressure",
       label: "Exit pressure",
       detail: `${risk.exit_pressure_markets.length} market(s) cooling with a top-3-concentrated exit`,
     });
   }
   if (risk.failed_liquidation_cluster) {
     flags.push({
+      key: "failed-liquidation-cluster",
       label: "Failed-liquidation cluster",
       detail: `${liquidations.failed_attempts} failed attempt(s) — collateral may not be clearing`,
     });
   }
   if ((risk.top_withdraw_velocity_ratio ?? 0) >= 3) {
     flags.push({
+      key: "withdrawal-velocity",
       label: "Withdrawal velocity",
       detail: `${risk.top_withdraw_velocity_ratio!.toFixed(1)}× the in-window norm in at least one market`,
     });
   }
-  for (const d of report.deviations ?? []) {
+  for (const [i, d] of (report.deviations ?? []).entries()) {
     flags.push({
+      key: `deviation-${d.kind}-${d.subject}-${i}`,
       label: `Baseline deviation · ${d.kind.replace(/_/g, " ")}`,
       detail: `${d.message}${d.z !== undefined ? ` (z = ${d.z.toFixed(1)})` : ""}`,
     });
@@ -93,7 +126,7 @@ function RiskFlags({ report }: { report: ProtocolIntelReport }) {
       </div>
       <ul className="mt-3 grid gap-2">
         {flags.map((f) => (
-          <li key={f.label} className="flex flex-wrap items-baseline gap-x-2 text-sm">
+          <li key={f.key} className="flex flex-wrap items-baseline gap-x-2 text-sm">
             <span className="font-semibold text-pl-danger">{f.label}:</span>
             <span className="text-pl-muted">{f.detail}</span>
           </li>
@@ -374,6 +407,7 @@ export function MorphoDashboard() {
         </header>
 
         <div className="grid gap-4">
+          <Headlines report={report} />
           <RiskFlags report={report} />
           <Markets markets={report.markets} />
           <div className="grid gap-4 lg:grid-cols-2">

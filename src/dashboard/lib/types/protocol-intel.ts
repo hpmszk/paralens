@@ -174,6 +174,23 @@ export type Deviation = {
   message: string;
 };
 
+export type Finding = {
+  kind:
+    | "flow_concentration"
+    | "exit_dependence"
+    | "failed_liquidations"
+    | "withdrawal_velocity"
+    | "exit_pressure"
+    | "deviation"
+    | string;
+  severity: "high" | "medium" | "info";
+  headline: string;
+  /** Market id or wallet the statement is about, when it has one. */
+  subject?: string;
+  /** The numbers this rests on, including the priced-coverage caveat. */
+  basis: string;
+};
+
 export type ProtocolIntelReport = {
   protocol: ProtocolMeta;
   observed_txs: number;
@@ -184,6 +201,8 @@ export type ProtocolIntelReport = {
   users: UsersSection;
   smart_money: SmartMoneyEntry[];
   deviations: Deviation[];
+  /** Decision-language headlines, severity-ranked (schema ≥ findings-v1). */
+  findings?: Finding[];
   usage: ProtocolUsage;
   data_quality: DataQuality;
   /** Set by the frontend proxy when serving the bundled sample. */
