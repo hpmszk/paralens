@@ -557,11 +557,28 @@ pub(crate) async fn classify_transaction<P: ChainProvider>(
     ctx: WalletRowContext,
     on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)>,
 ) -> ClassifyOutcome {
-    let balance_diff = fetch_balance_diff(provider, tx_hash).await;
+    // Prestate is a valuation guardrail, never a classification input, and today
+    // `evidence.balance_diff` is stored but never read by any output computation
+    // (the FOT/rebasing refusal is decided from the registry). Skipping it is
+    // therefore output-identical and removes the 15/s prestate rate-limit — the
+    // dominant per-tx cost once L0 is cached. Opt-in via `PARALENS_SKIP_PRESTATE`
+    // so the default stays conservative; flip it on in the bulk/cron path.
+    let balance_diff = if skip_prestate() {
+        None
+    } else {
+        fetch_balance_diff(provider, tx_hash).await
+    };
     paralens_wallet::classify::classify_transaction(
         provider, registry, rpc_url, tx_hash, chain_id, ctx, balance_diff, on_stage,
     )
     .await
+}
+
+/// Whether to skip the per-tx prestate fetch (see `classify_transaction`).
+fn skip_prestate() -> bool {
+    std::env::var("PARALENS_SKIP_PRESTATE")
+        .map(|v| matches!(v.trim(), "1" | "true" | "TRUE"))
+        .unwrap_or(false)
 }
 
 /// Classify every transaction headlessly, returning the raw product rows (no
