@@ -129,8 +129,13 @@ fn run() -> Result<()> {
         })
         .collect();
 
+    // Token symbols come from the registry itself (persisted by morpho_registry's
+    // one-time symbol() resolution pass), keeping this aggregator fully offline.
+    let symbol_of = |a: alloy_primitives::Address| -> Option<String> {
+        market_registry.as_ref().and_then(|r| r.symbol_of(a))
+    };
     let mut report = ProtocolIntelReport::build_v2(
-        &def, &txs, args.top, market_registry.as_ref(), &|_| None, &vault_labels,
+        &def, &txs, args.top, market_registry.as_ref(), &symbol_of, &vault_labels,
     );
 
     // Baseline mode: detect z-scored deviations vs the rolling store, then fold

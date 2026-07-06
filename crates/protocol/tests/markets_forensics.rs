@@ -96,6 +96,40 @@ fn market_rollup_flows_concentration_velocity() {
 }
 
 #[test]
+fn market_labels_resolve_via_registry_tokens() {
+    use paralens::morpho::{MarketParams, MarketRegistry};
+
+    let loan: alloy_primitives::Address = "0x00000000000000000000000000000000000000aa".parse().unwrap();
+    let coll: alloy_primitives::Address = "0x00000000000000000000000000000000000000bb".parse().unwrap();
+    let mut registry = MarketRegistry::new();
+    registry.markets.insert(
+        M1.parse().unwrap(),
+        MarketParams {
+            loan_token: loan,
+            collateral_token: coll,
+            oracle: alloy_primitives::Address::ZERO,
+            irm: alloy_primitives::Address::ZERO,
+            lltv: alloy_primitives::U256::from(860_000_000_000_000_000u64),
+        },
+    );
+    registry.tokens.insert(loan, "USDC".into());
+    registry.tokens.insert(coll, "wstETH".into());
+
+    let txs = feed();
+    let reg = load_embedded_ethereum_registry().unwrap();
+    let def = ProtocolDefinition::morpho(&reg);
+    // The morpho bin's wiring: symbols come from the registry's own token cache.
+    let symbol_of = |a: alloy_primitives::Address| registry.symbol_of(a);
+    let report =
+        ProtocolIntelReport::build_v2(&def, &txs, 10, Some(&registry), &symbol_of, &Default::default());
+
+    let m = &report.markets[0];
+    assert_eq!(m.label, "wstETH/USDC · 86%");
+    assert_eq!(m.label_confidence, "resolved");
+    assert_eq!(report.data_quality.unresolved_markets, 0);
+}
+
+#[test]
 fn liquidation_forensics_counts_batch_and_failed() {
     let txs = feed();
     let report = build(&txs);

@@ -51,6 +51,8 @@ const WITHDRAW_COLLATERAL: &str =
 const LIQUIDATE: &str = "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41";
 /// `CreateMarket(bytes32,(address,address,address,address,uint256))`.
 const CREATE_MARKET: &str = "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac";
+/// `CreateMarket` topic0, exposed for log-scan queries (registry generators).
+pub const CREATE_MARKET_TOPIC0: &str = CREATE_MARKET;
 
 fn topic(hex: &str) -> B256 {
     hex.parse().expect("valid topic0 constant")
@@ -293,6 +295,11 @@ pub enum LabelConfidence {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MarketRegistry {
     pub markets: BTreeMap<B256, MarketParams>,
+    /// Cached `token address → symbol` resolutions for loan/collateral tokens,
+    /// persisted so label rendering stays offline after one generator run. An
+    /// absent entry means unresolved — a symbol is never guessed.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub tokens: BTreeMap<Address, String>,
 }
 
 impl MarketRegistry {
@@ -344,6 +351,26 @@ impl MarketRegistry {
         self.markets.get(id)
     }
 
+    /// Cached symbol for a token address, if a generator resolved one.
+    #[must_use]
+    pub fn symbol_of(&self, address: Address) -> Option<String> {
+        self.tokens.get(&address).cloned()
+    }
+
+    /// Distinct loan/collateral token addresses that have no cached symbol yet
+    /// — the work list for a registry generator's `symbol()` resolution pass.
+    #[must_use]
+    pub fn unresolved_tokens(&self) -> Vec<Address> {
+        let mut set = std::collections::BTreeSet::new();
+        for p in self.markets.values() {
+            set.insert(p.loan_token);
+            set.insert(p.collateral_token);
+        }
+        set.into_iter()
+            .filter(|a| !self.tokens.contains_key(a))
+            .collect()
+    }
+
     /// Human label for a market: `"wstETH/USDC · 86%"` when params + symbols
     /// resolve, else the truncated raw id with `Unresolved` confidence.
     pub fn label(
@@ -377,6 +404,7 @@ impl MarketRegistry {
     /// Merge another registry (e.g. an on-chain dump) into this one.
     pub fn merge(&mut self, other: MarketRegistry) {
         self.markets.extend(other.markets);
+        self.tokens.extend(other.tokens);
     }
 }
 
@@ -637,11 +665,55 @@ mod tests {
             vec![addr_word(addr(1)), addr_word(addr(2)), addr_word(addr(3)), addr_word(addr(4)), word(860)],
         );
         reg.ingest_create_market(&l);
+        reg.tokens.insert(addr(1), "USDC".into());
         let dir = std::env::temp_dir().join("paralens-market-registry-test.json");
         reg.save_json(&dir).unwrap();
         let loaded = MarketRegistry::load_json(&dir).unwrap();
         assert_eq!(loaded.markets, reg.markets);
+        assert_eq!(loaded.tokens, reg.tokens);
+        assert_eq!(loaded.symbol_of(addr(1)).as_deref(), Some("USDC"));
         let _ = std::fs::remove_file(dir);
+
+        // Pre-tokens registries (no `tokens` key) still load.
+        let legacy = serde_json::json!({ "markets": {} });
+        let legacy: MarketRegistry = serde_json::from_value(legacy).unwrap();
+        assert!(legacy.tokens.is_empty());
+    }
+
+    #[test]
+    fn registry_labels_via_cached_tokens_and_lists_unresolved() {
+        let loan = addr(0xaa);
+        let coll = addr(0xbb);
+        let l = log(
+            CREATE_MARKET,
+            vec![MARKET],
+            vec![
+                addr_word(loan),
+                addr_word(coll),
+                addr_word(addr(3)),
+                addr_word(addr(4)),
+                {
+                    let mut w = [0u8; 32];
+                    w.copy_from_slice(&U256::from(860_000_000_000_000_000u64).to_be_bytes::<32>());
+                    w
+                },
+            ],
+        );
+        let mut reg = MarketRegistry::new();
+        reg.ingest_create_market(&l);
+        assert_eq!(reg.unresolved_tokens(), vec![loan.min(coll), loan.max(coll)]);
+
+        reg.tokens.insert(loan, "USDC".into());
+        assert_eq!(reg.unresolved_tokens(), vec![coll]);
+        // Half-resolved market still labels as unresolved — never guessed.
+        let symbols = |a: Address| reg.symbol_of(a);
+        assert_eq!(reg.label(&MARKET, &symbols).1, LabelConfidence::Unresolved);
+
+        reg.tokens.insert(coll, "wstETH".into());
+        let symbols = |a: Address| reg.symbol_of(a);
+        let (label, conf) = reg.label(&MARKET, &symbols);
+        assert_eq!(label, "wstETH/USDC · 86%");
+        assert_eq!(conf, LabelConfidence::Resolved);
     }
 
     #[test]
