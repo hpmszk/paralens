@@ -3,8 +3,8 @@
   "category": "lending",
   "chain": "ethereum",
   "flagged_actor": false,
-  "intent_kind": "Batch",
-  "notes": "Morpho Supply embedded in a Batch tx. Pins batch-leg surfacing: the Supply action + market id must be extractable even when the top-level intent is Batch.",
+  "intent_kind": "LendingDeposit",
+  "notes": "A single Morpho Supply (deposit + its same-actor funding LinearTransfer) that was previously mislabeled Batch. Correctly a LendingDeposit after the asset-less-event actor-binding fix: Morpho's Supply carries no asset field, so the deposit motif's actor now binds from onBehalf and the same-actor deposit rule stitches in the funding transfer. Genuine multi-action batch-leg surfacing belongs in a truly multi-action fixture.",
   "primary_motifs": [
     "LendingDeposit",
     "LinearTransfer"
