@@ -116,17 +116,21 @@ async fn liquidation_inside_batch_surfaces() {
 }
 
 #[tokio::test]
-async fn supply_inside_batch_surfaces() {
+async fn supply_surfaces_as_lending_deposit() {
     let a = analyze("morpho_batch_supply").await;
+    // A single Morpho Supply (deposit + its same-actor funding transfer) is a
+    // LendingDeposit, not a Batch: Morpho's asset-less Supply event now binds the
+    // deposit actor from onBehalf, so the same-actor deposit rule stitches in the
+    // funding transfer instead of degrading to a generic batch.
     assert_eq!(
         format!("{:?}", a.intent_composition.projected_intent.kind),
-        "Batch"
+        "LendingDeposit"
     );
     let supply = a
         .morpho_actions
         .iter()
         .find(|x| x.action == MorphoAction::Supply)
-        .expect("Supply action must surface from inside the batch");
+        .expect("Supply action must surface");
     assert!(supply.assets > U256::ZERO);
 }
 
