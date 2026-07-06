@@ -746,8 +746,13 @@ fn bind_single_asset_event_edges(
     schema: Option<&EventFieldSchema>,
     legacy_actor_topics: &[usize],
 ) -> Option<BoundSemanticEdges> {
+    // Resolve the actor independently of the asset: some lending events key by an
+    // opaque market id and carry NO asset address (e.g. Morpho Blue
+    // `Supply(id, caller, onBehalf, assets, shares)`), so the asset is `None` yet
+    // the actor (onBehalf) is always present. Requiring the asset here would leave
+    // the motif with `actor: None`, which breaks the L5 same-actor deposit rule and
+    // degrades a plain supply/borrow to `Batch`.
     let (asset, actor) = if let Some(schema) = schema {
-        let asset = schema_field_address(log, schema, SemanticField::Asset)?;
         let actor_fields = match flow {
             SingleAssetFlow::Input => [
                 SemanticField::User,
@@ -763,16 +768,22 @@ fn bind_single_asset_event_edges(
         let actor = actor_fields
             .into_iter()
             .find_map(|field| schema_field_address(log, schema, field))?;
+        let asset = schema_field_address(log, schema, SemanticField::Asset);
         (asset, actor)
     } else {
+        // No schema: fall back to positional topics. Here topic1 is assumed to be
+        // the asset, so both asset and actor are required (unchanged behavior).
         let asset = log.topics.get(1).map(topic_address)?;
         let actor = legacy_actor_topics
             .iter()
             .find_map(|topic| log.topics.get(*topic).map(topic_address))?;
-        (asset, actor)
+        (Some(asset), actor)
     };
 
-    let edge = match flow {
+    // Bind the specific asset edge only when the asset is known. When it isn't
+    // (asset-less event), the actor alone is enough — the mechanical token leg is
+    // captured by its own `LinearTransfer` motif and stitched in by the L5 rule.
+    let edge = asset.and_then(|asset| match flow {
         SingleAssetFlow::Input => unique_event_edge(
             tvfg,
             movements_by_id,
@@ -789,11 +800,12 @@ fn bind_single_asset_event_edges(
             Some(actor),
             log.log_index,
         ),
-    }?;
+    });
 
-    let (input_edges, output_edges) = match flow {
-        SingleAssetFlow::Input => (vec![edge], Vec::new()),
-        SingleAssetFlow::Output => (Vec::new(), vec![edge]),
+    let (input_edges, output_edges) = match (flow, edge) {
+        (SingleAssetFlow::Input, Some(edge)) => (vec![edge], Vec::new()),
+        (SingleAssetFlow::Output, Some(edge)) => (Vec::new(), vec![edge]),
+        (_, None) => (Vec::new(), Vec::new()),
     };
 
     Some(BoundSemanticEdges {
