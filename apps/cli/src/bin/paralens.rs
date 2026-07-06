@@ -152,8 +152,8 @@ async fn run() -> Result<()> {
     println!("motifs={}", l4_meaning.motifs.len());
     for m in &l4_meaning.motifs {
         println!(
-            "  motif id={} kind={:?} status={:?} scope_id={:?}",
-            m.id, m.kind, m.status, m.scope_id
+            "  motif id={} kind={:?} status={:?} scope_id={:?} actor={:?} counterparties={:?}",
+            m.id, m.kind, m.status, m.scope_id, m.actor, m.counterparties
         );
     }
     println!("edge_coverage_scopes={}", l4_meaning.edge_coverage.len());
