@@ -73,6 +73,10 @@ pub struct ProtocolIntelReport {
     /// Baseline-relative deviations (empty when no baseline store was supplied;
     /// filled via `crate::baseline::detect_and_update`).
     pub deviations: Vec<crate::baseline::Deviation>,
+    /// Decision-language headlines derived from the sections above (filled via
+    /// `crate::findings::build_findings` after deviations land, so baseline
+    /// breaks can feed the strip).
+    pub findings: Vec<crate::findings::Finding>,
     // ── context (demoted) ──
     pub usage: ProtocolUsage,
     pub data_quality: DataQuality,
@@ -201,6 +205,7 @@ impl ProtocolIntelReport {
             users,
             smart_money,
             deviations: Vec::new(),
+            findings: Vec::new(),
             usage,
             data_quality,
         }

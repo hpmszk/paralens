@@ -1,0 +1,268 @@
+//! Decision-language findings — the institutional headline layer.
+//!
+//! A finding is a pre-computed *statement a capital allocator acts on*
+//! ("92% of withdrawals in IMF/USDS come from one wallet"), derived purely
+//! from the already-built report sections. Rules are materiality-guarded so
+//! thin markets and near-zero baselines never produce absurd headlines, and
+//! every finding carries its `basis` — the numbers and the priced-data caveat
+//! it rests on. Nothing here computes new aggregates; it only speaks for them.
+
+use serde::Serialize;
+
+use crate::report::ProtocolIntelReport;
+
+/// Minimum USD-attributed withdraw flow before a market's concentration or
+/// velocity is worth a headline. Below this, one small wallet trivially owns
+/// the exit side and the statement would be noise.
+const MIN_WITHDRAW_USD: f64 = 1_000_000.0;
+/// Single-wallet exit dependence threshold (top-1 share of withdraw flow, %).
+const TOP1_EXIT_PCT: f64 = 60.0;
+/// Flow-concentration thresholds (top-10 share of priced flow, %).
+const TOP10_FLOW_MEDIUM_PCT: f64 = 50.0;
+const TOP10_FLOW_HIGH_PCT: f64 = 75.0;
+/// Velocity guards: the trailing mean must be real money and the spike must be
+/// a real day, or ratios explode on near-zero denominators.
+const MIN_VELOCITY_TRAILING_USD: f64 = 10_000.0;
+const MIN_VELOCITY_LAST_DAY_USD: f64 = 100_000.0;
+const MIN_VELOCITY_RATIO: f64 = 3.0;
+/// Cap on delivered findings — a headline strip, not a log.
+const MAX_FINDINGS: usize = 8;
+
+/// One institutional statement, severity-ranked.
+#[derive(Debug, Clone, Serialize)]
+pub struct Finding {
+    /// `flow_concentration` | `exit_dependence` | `failed_liquidations` |
+    /// `withdrawal_velocity` | `exit_pressure` | `deviation`.
+    pub kind: String,
+    /// "high" | "medium" | "info".
+    pub severity: String,
+    /// The statement itself, in allocator language.
+    pub headline: String,
+    /// The market id or wallet the statement is about, when it has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject: Option<String>,
+    /// The numbers this rests on, including the priced-coverage caveat.
+    pub basis: String,
+}
+
+fn usd(v: f64) -> String {
+    if v.abs() >= 1_000_000.0 {
+        format!("${:.1}M", v / 1_000_000.0)
+    } else if v.abs() >= 1_000.0 {
+        format!("${:.0}K", v / 1_000.0)
+    } else {
+        format!("${v:.0}")
+    }
+}
+
+fn severity_rank(s: &str) -> u8 {
+    match s {
+        "high" => 0,
+        "medium" => 1,
+        _ => 2,
+    }
+}
+
+/// USD-attributed withdraw-side flow for a market (Withdraw + WithdrawCollateral).
+fn withdraw_usd(m: &crate::markets::MarketRollup) -> f64 {
+    ["Withdraw", "WithdrawCollateral"]
+        .iter()
+        .filter_map(|a| m.actions.get(*a).and_then(|s| s.usd))
+        .sum()
+}
+
+/// Build the findings strip from a fully-built report (call after deviations
+/// are populated so baseline breaks can be folded in).
+#[must_use]
+pub fn build_findings(report: &ProtocolIntelReport) -> Vec<Finding> {
+    let priced_caveat = format!(
+        "{:.1}% of txs priced — statement covers priced flow only",
+        report.data_quality.priced_tx_pct
+    );
+    let mut findings = Vec::new();
+
+    // ── Flow concentration: how few wallets the protocol's flow runs through ──
+    let top10 = report.users.concentration_top10_pct;
+    if top10 >= TOP10_FLOW_MEDIUM_PCT {
+        findings.push(Finding {
+            kind: "flow_concentration".into(),
+            severity: if top10 >= TOP10_FLOW_HIGH_PCT { "high" } else { "medium" }.into(),
+            headline: format!(
+                "{top10:.0}% of priced flow moves through 10 wallets \
+                 (top wallet alone: {:.0}%)",
+                report.users.concentration_top1_pct
+            ),
+            subject: None,
+            basis: format!(
+                "{} users observed; top-25 hold {:.0}%. {priced_caveat}.",
+                report.users.unique, report.users.concentration_top25_pct
+            ),
+        });
+    }
+
+    // ── Single-wallet exit dependence: markets one wallet can drain ──
+    let mut dependent: Vec<&crate::markets::MarketRollup> = report
+        .markets
+        .iter()
+        .filter(|m| {
+            m.concentration.top1_withdraw_pct >= TOP1_EXIT_PCT
+                && withdraw_usd(m) >= MIN_WITHDRAW_USD
+        })
+        .collect();
+    dependent.sort_by(|a, b| {
+        withdraw_usd(b)
+            .partial_cmp(&withdraw_usd(a))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    for m in dependent.iter().take(3) {
+        findings.push(Finding {
+            kind: "exit_dependence".into(),
+            severity: "high".into(),
+            headline: format!(
+                "{}: {:.0}% of withdrawals come from a single wallet",
+                m.label, m.concentration.top1_withdraw_pct
+            ),
+            subject: Some(m.market_id.clone()),
+            basis: format!(
+                "{} attributed withdraw flow across {} withdrawing wallet(s); \
+                 market trend: {}. {priced_caveat}.",
+                usd(withdraw_usd(m)),
+                m.concentration.withdrawing_wallets,
+                m.trend
+            ),
+        });
+    }
+
+    // ── Failed liquidations: collateral that is not clearing ──
+    let l = &report.liquidations;
+    if l.failed_cluster {
+        let attempts = l.total + l.failed_attempts;
+        let rate = if attempts > 0 {
+            100.0 * l.failed_attempts as f64 / attempts as f64
+        } else {
+            0.0
+        };
+        findings.push(Finding {
+            kind: "failed_liquidations".into(),
+            severity: "high".into(),
+            headline: format!(
+                "{} failed liquidation attempt(s) against {} executed ({rate:.0}% \
+                 of attempts revert) — collateral may not be clearing",
+                l.failed_attempts, l.total
+            ),
+            subject: None,
+            basis: format!(
+                "Reverted liquidate() calls detected by selector; {} of {} executed \
+                 liquidation(s) were embedded in batch transactions.",
+                l.batch_embedded, l.total
+            ),
+        });
+    }
+
+    // ── Withdrawal velocity: real-money spikes only ──
+    let mut spikes: Vec<&crate::markets::MarketRollup> = report
+        .markets
+        .iter()
+        .filter(|m| {
+            m.withdrawal_velocity.as_ref().is_some_and(|v| {
+                v.unit.eq_ignore_ascii_case("usd")
+                    && v.ratio >= MIN_VELOCITY_RATIO
+                    && v.trailing_mean >= MIN_VELOCITY_TRAILING_USD
+                    && v.last_day >= MIN_VELOCITY_LAST_DAY_USD
+            })
+        })
+        .collect();
+    spikes.sort_by(|a, b| {
+        let (va, vb) = (
+            a.withdrawal_velocity.as_ref().map(|v| v.last_day).unwrap_or(0.0),
+            b.withdrawal_velocity.as_ref().map(|v| v.last_day).unwrap_or(0.0),
+        );
+        vb.partial_cmp(&va).unwrap_or(std::cmp::Ordering::Equal)
+    });
+    if let Some(m) = spikes.first() {
+        let v = m.withdrawal_velocity.as_ref().expect("filtered above");
+        findings.push(Finding {
+            kind: "withdrawal_velocity".into(),
+            severity: "medium".into(),
+            headline: format!(
+                "{}: withdrawals ran {:.1}× the in-window norm on the last active day \
+                 ({} vs {} trailing mean)",
+                m.label,
+                v.ratio,
+                usd(v.last_day),
+                usd(v.trailing_mean)
+            ),
+            subject: Some(m.market_id.clone()),
+            basis: format!(
+                "In-window comparison only; baseline-relative z-scores land in \
+                 deviations. {priced_caveat}."
+            ),
+        });
+    }
+
+    // ── Exit pressure: material markets only, one summary statement ──
+    let material_exit: Vec<&str> = report
+        .risk
+        .exit_pressure_markets
+        .iter()
+        .filter_map(|id| {
+            report
+                .markets
+                .iter()
+                .find(|m| &m.market_id == id)
+                .filter(|m| withdraw_usd(m) >= MIN_WITHDRAW_USD)
+                .map(|m| m.label.as_str())
+        })
+        .collect();
+    if !material_exit.is_empty() {
+        let shown = material_exit.iter().take(3).copied().collect::<Vec<_>>().join(", ");
+        findings.push(Finding {
+            kind: "exit_pressure".into(),
+            severity: "medium".into(),
+            headline: format!(
+                "{} market(s) with ≥$1M exit flow are cooling with a top-3-concentrated \
+                 exit — {shown}{}",
+                material_exit.len(),
+                if material_exit.len() > 3 { ", …" } else { "" }
+            ),
+            subject: None,
+            basis: format!(
+                "Exit pressure = cooling trend + top-3 withdrawers ≥50% of exit flow; \
+                 {} flagged market(s) below the $1M materiality bar are omitted here. \
+                 {priced_caveat}.",
+                report.risk.exit_pressure_markets.len() - material_exit.len()
+            ),
+        });
+    }
+
+    // ── Top baseline deviation, deduped against rule-covered kinds ──
+    if let Some(d) = report
+        .deviations
+        .iter()
+        .filter(|d| d.severity == "high" && d.kind != "failed_liquidations")
+        .max_by(|a, b| {
+            a.z.unwrap_or(0.0)
+                .partial_cmp(&b.z.unwrap_or(0.0))
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
+    {
+        findings.push(Finding {
+            kind: "deviation".into(),
+            severity: "high".into(),
+            headline: d.message.clone(),
+            subject: Some(d.subject.clone()),
+            basis: format!(
+                "Baseline-relative{}; observed {:.0}{}.",
+                d.z.map(|z| format!(" break at {z:.1}σ")).unwrap_or_default(),
+                d.observed,
+                d.baseline_mean
+                    .map(|m| format!(" vs {m:.0} rolling mean"))
+                    .unwrap_or_default()
+            ),
+        });
+    }
+
+    findings.sort_by_key(|f| severity_rank(&f.severity));
+    findings.truncate(MAX_FINDINGS);
+    findings
+}

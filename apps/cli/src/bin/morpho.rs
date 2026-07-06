@@ -160,6 +160,12 @@ fn run() -> Result<()> {
         }
     }
 
+    // Findings run after deviations so baseline breaks can feed the strip.
+    report.findings = paralens_protocol::build_findings(&report);
+    for f in &report.findings {
+        println!("  FINDING [{}] {}", f.severity.to_uppercase(), f.headline);
+    }
+
     // Human summary.
     let u = &report.usage;
     println!("\n■ Morpho Blue — protocol intelligence");

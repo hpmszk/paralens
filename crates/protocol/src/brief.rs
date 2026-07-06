@@ -48,6 +48,18 @@ pub fn render_brief(report: &ProtocolIntelReport, title: &str) -> String {
         ),
     );
 
+    // ── Findings: the decision-language headlines, above everything ──
+    if !report.findings.is_empty() {
+        push(&mut out, "## Findings".to_string());
+        for f in &report.findings {
+            push(
+                &mut out,
+                format!("- **[{}]** {}\n  - _{}_", f.severity.to_uppercase(), f.headline, f.basis),
+            );
+        }
+        push(&mut out, String::new());
+    }
+
     // ── Risk flags first: the reason the reader opens the brief ──
     push(&mut out, "## Risk flags".to_string());
     let r = &report.risk;
