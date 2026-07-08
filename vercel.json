@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/survay",
+      "destination": "/survay.html"
+    },
+    {
       "source": "/_mintlify/:path*",
       "destination": "https://paralens.mintlify.site/_mintlify/:path*"
     },
