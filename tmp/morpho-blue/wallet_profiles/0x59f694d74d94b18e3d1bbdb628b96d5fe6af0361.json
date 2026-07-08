@@ -1,0 +1,213 @@
+{
+  "wallet": "0x59f694d74d94b18e3d1bbdb628b96d5fe6af0361",
+  "cohort": "whale_supplier",
+  "cohort_evidence": [
+    "$14937607 supplied (priced single-action flow)"
+  ],
+  "archetype": {
+    "archetype": "Whale Depositor",
+    "confidence_pct": 55,
+    "evidence": [
+      "$14.9M priced supply-side flow in 25 tx(s)"
+    ]
+  },
+  "tx_count": 25,
+  "reverted_count": 0,
+  "first_block": 21929542,
+  "last_block": 22957123,
+  "first_date": "2025-02-26",
+  "last_date": "2025-07-20",
+  "active_days": 19,
+  "median_blocks_between_txs": 11794,
+  "one_tx_per_block_pct": 100.0,
+  "daily_activity": [
+    {
+      "date": "2025-02-26",
+      "tx_count": 1,
+      "flow_usd": 1000000.15774528
+    },
+    {
+      "date": "2025-02-27",
+      "tx_count": 1,
+      "flow_usd": 1000000.22802239
+    },
+    {
+      "date": "2025-03-21",
+      "tx_count": 1,
+      "flow_usd": 1436526.74991576
+    },
+    {
+      "date": "2025-03-24",
+      "tx_count": 2,
+      "flow_usd": 6438650.69634291
+    },
+    {
+      "date": "2025-03-27",
+      "tx_count": 1,
+      "flow_usd": 99999.90212418
+    },
+    {
+      "date": "2025-04-07",
+      "tx_count": 2,
+      "flow_usd": 2004370.37129875
+    },
+    {
+      "date": "2025-04-08",
+      "tx_count": 1,
+      "flow_usd": 2899999.91709275
+    },
+    {
+      "date": "2025-04-14",
+      "tx_count": 1,
+      "flow_usd": 1000000.07993064
+    },
+    {
+      "date": "2025-04-15",
+      "tx_count": 2,
+      "flow_usd": 1999999.9972506
+    },
+    {
+      "date": "2025-04-16",
+      "tx_count": 1,
+      "flow_usd": 1003977.89405922
+    },
+    {
+      "date": "2025-04-17",
+      "tx_count": 1,
+      "flow_usd": 1004105.83894376
+    },
+    {
+      "date": "2025-04-30",
+      "tx_count": 1,
+      "flow_usd": 1002524.61912281
+    },
+    {
+      "date": "2025-05-05",
+      "tx_count": 1,
+      "flow_usd": 1008066.10022758
+    },
+    {
+      "date": "2025-05-07",
+      "tx_count": 1,
+      "flow_usd": 1000000.06387966
+    },
+    {
+      "date": "2025-05-08",
+      "tx_count": 3,
+      "flow_usd": 1000000.26846722
+    },
+    {
+      "date": "2025-05-26",
+      "tx_count": 2,
+      "flow_usd": 1003811.82382868
+    },
+    {
+      "date": "2025-05-28",
+      "tx_count": 1,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-06-03",
+      "tx_count": 1,
+      "flow_usd": 504988.60372319
+    },
+    {
+      "date": "2025-07-20",
+      "tx_count": 1,
+      "flow_usd": 0.0
+    }
+  ],
+  "episodes": 3,
+  "top_episode_summary": "2 txs within 10 blocks (22565831–22565841), mostly LendingWithdraw",
+  "markets_touched": 3,
+  "market_rotation": [
+    {
+      "market_id": "0xa59b6c3c6d1df322195bfb48ddcdcca1a4c0890540e8ee75815765096c1e8971",
+      "label": "USD0USD0++/USDC · 96%",
+      "first_date": "2025-02-27",
+      "last_date": "2025-07-20",
+      "supplies": 4,
+      "withdraws": 4,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 2495619.3027215004
+    },
+    {
+      "market_id": "0x1eda1b67414336cab3914316cb58339ddaef9e43f939af1fed162a989c98bc20",
+      "label": "bUSD0/USDC · 96%",
+      "first_date": "2025-02-26",
+      "last_date": "2025-05-28",
+      "supplies": 7,
+      "withdraws": 8,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 1975095.0130698897
+    },
+    {
+      "market_id": "0x407d8c123443d362ffdfe73208068ef158a21d1a44a988c9acc23a51bade7905",
+      "label": "PT-sUSDE-29MAY2025/DAI · 92%",
+      "first_date": "2025-04-14",
+      "last_date": "2025-04-30",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -2524.539192170021
+    }
+  ],
+  "intent_mix": [
+    {
+      "key": "LendingWithdraw",
+      "count": 13,
+      "pct": 52.0
+    },
+    {
+      "key": "LendingDeposit",
+      "count": 12,
+      "pct": 48.0
+    }
+  ],
+  "top_sequences": [
+    [
+      "LendingWithdraw → LendingDeposit → LendingWithdraw",
+      9
+    ],
+    [
+      "LendingDeposit → LendingWithdraw → LendingDeposit",
+      6
+    ],
+    [
+      "LendingDeposit → LendingWithdraw → LendingWithdraw",
+      3
+    ],
+    [
+      "LendingWithdraw → LendingWithdraw → LendingDeposit",
+      3
+    ]
+  ],
+  "behavioral_tags": [
+    {
+      "key": "lending",
+      "count": 25,
+      "pct": 100.0
+    }
+  ],
+  "batch_pct": 0.0,
+  "on_behalf_distinct": 1,
+  "flow_usd": 25407023.311975382,
+  "net_usd": -4468189.776599221,
+  "top_counterparties": [
+    {
+      "key": "0x59f694d74d94b18e3d1bbdb628b96d5fe6af0361",
+      "count": 13,
+      "pct": 52.0
+    }
+  ],
+  "caveats": [
+    "38.6% of the feed's txs are priced — flow/net figures cover priced activity only",
+    "protocol-scoped view: this wallet's activity outside Morpho is not observed"
+  ]
+}
