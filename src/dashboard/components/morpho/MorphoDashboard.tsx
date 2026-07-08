@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
 import { AlertTriangle, Droplets, FlaskConical, ShieldCheck, Users2, Vault } from "lucide-react";
 import { Topbar } from "@/dashboard/components/shell/Topbar";
 import { useProtocolIntel } from "@/dashboard/lib/protocol-api";
@@ -225,7 +226,12 @@ function Liquidations({ report }: { report: ProtocolIntelReport }) {
         <ul className="mt-3 grid gap-1.5 text-sm">
           {l.by_liquidator.slice(0, 5).map((s) => (
             <li key={s.wallet} className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-mono text-xs">{short(s.wallet)}</span>
+              <Link
+                href={`/morpho/wallet/${encodeURIComponent(s.wallet)}`}
+                className="font-mono text-xs underline decoration-white/15 underline-offset-4 hover:text-pl-lime"
+              >
+                {short(s.wallet)}
+              </Link>
               <span className="text-pl-muted">
                 {s.liquidations} liq(s) · {s.markets.length} market(s) · revert {(s.revert_rate * 100).toFixed(0)}%
                 {s.seized_usd !== undefined ? ` · seized ${usd(s.seized_usd)}` : ""}
@@ -276,7 +282,12 @@ function UsersPanel({ report }: { report: ProtocolIntelReport }) {
       <ul className="mt-4 grid gap-2">
         {u.top_wallets.slice(0, 8).map((w) => (
           <li key={w.wallet} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className="font-mono text-xs">{short(w.wallet)}</span>
+            <Link
+              href={`/morpho/wallet/${encodeURIComponent(w.wallet)}`}
+              className="font-mono text-xs underline decoration-white/15 underline-offset-4 hover:text-pl-lime"
+            >
+              {short(w.wallet)}
+            </Link>
             <span className="rounded border border-white/10 px-1.5 py-0.5 text-[11px] text-pl-muted">
               {COHORT_LABEL[w.cohort] ?? w.cohort}
             </span>

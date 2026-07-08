@@ -174,6 +174,71 @@ export type Deviation = {
   message: string;
 };
 
+// ── Per-wallet behavioral profile (hand-mirrored from Rust `WalletProfile`
+// in crates/protocol/src/profile.rs; served by /protocol/morpho/wallet/:addr) ──
+
+export type DailyWalletActivity = { date: string; tx_count: number; flow_usd: number };
+
+export type MarketStint = {
+  market_id: string;
+  label: string;
+  first_date: string;
+  last_date: string;
+  supplies: number;
+  withdraws: number;
+  borrows: number;
+  repays: number;
+  liquidations: number;
+  net_usd?: number;
+};
+
+export type ArchetypeCall = {
+  archetype: string;
+  /** 0–90 — the protocol-scoped view is never certain. */
+  confidence_pct: number;
+  evidence: string[];
+};
+
+export type WalletReconcileSummary = {
+  status: "verified" | "drift" | string;
+  drifted_assets: number;
+  note: string;
+};
+
+export type WalletProfile = {
+  wallet: string;
+  cohort: Cohort;
+  cohort_evidence: string[];
+  archetype?: ArchetypeCall;
+  tx_count: number;
+  reverted_count: number;
+  first_block: number;
+  last_block: number;
+  first_date: string;
+  last_date: string;
+  active_days: number;
+  median_blocks_between_txs?: number;
+  one_tx_per_block_pct: number;
+  daily_activity: DailyWalletActivity[];
+  episodes: number;
+  top_episode_summary?: string;
+  markets_touched: number;
+  market_rotation: MarketStint[];
+  intent_mix: RankedCount[];
+  top_sequences: [string, number][];
+  behavioral_tags: RankedCount[];
+  batch_pct: number;
+  on_behalf_distinct: number;
+  flow_usd?: number;
+  net_usd?: number;
+  realized_pnl_usd?: number;
+  top_counterparties: RankedCount[];
+  reconcile?: WalletReconcileSummary;
+  caveats: string[];
+  /** Set by the frontend proxy when serving a degraded sample fallback. */
+  _sample?: boolean;
+};
+
 export type Finding = {
   kind:
     | "flow_concentration"
