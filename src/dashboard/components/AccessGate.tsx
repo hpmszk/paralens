@@ -73,10 +73,11 @@ function BetaGate({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: value }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Request failed");
 
       if (data.status === "approved") {
+        // Refresh cookie-backed status so AccessGate unlocks the dashboard.
         onComplete();
         return;
       }
@@ -88,7 +89,7 @@ function BetaGate({
 
       setMessage({
         kind: "ok",
-        text: "You're on the waitlist. Once we approve your email in the beta, click Continue again with the same address.",
+        text: "Waitlist requested. We'll email you when access is approved — then Continue with the same address.",
       });
     } catch (err) {
       setMessage({ kind: "err", text: (err as Error).message });
@@ -138,8 +139,8 @@ function BetaGate({
 
       {pending && !message && (
         <p className="mt-4 text-sm text-pl-muted">
-          Waiting for approval for <span className="text-white">{initialEmail}</span>.
-          Check back after your email is approved.
+          Waitlist requested for <span className="text-white">{initialEmail}</span>.
+          Access opens here once that email is approved.
         </p>
       )}
 
