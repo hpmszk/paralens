@@ -51464,460 +51464,686 @@
       }
     ],
     "by_market": [
-      [
-        "0xa75bb490ecfee90c86a9d22ebc2dde42fb83478b3f18722b9fc6f5f668cab124",
-        60
-      ],
-      [
-        "0x9c28c8fa039a8df548a7f27adf062d751b0f2e9b9131931810535543adb23291",
-        20
-      ],
-      [
-        "0xb48bb53f0f2690c71e8813f2dc7ed6fca9ac4b0ace3faa37b4a8e5ece38fa1a2",
-        15
-      ],
-      [
-        "0xec97655fab06b53bfad9d8c2358768aed5a1c97b204d3e51e2a7cb0cb786a264",
-        15
-      ],
-      [
-        "0xb7ad412532006bf876534ccae59900ddd9d1d1e394959065cb39b12b22f94ff5",
-        14
-      ],
-      [
-        "0xb317d11c2bc2c0c8e6ea3c6517731cf667c86f2c716624be50319a6d32a97e8d",
-        13
-      ],
-      [
-        "0x134c6d598a8314a53b15d5fa5005f8bb16ba97dee6350d4a317d09b7af4dab6f",
-        11
-      ],
-      [
-        "0x5f5bfaa51137098abc90b249c93b6051987877ada76135bb3dd7502b10d184a3",
-        11
-      ],
-      [
-        "0x7ad683900a4017394d76a43cd695a2756cfe96387cb0aa3f8cf3ef73135f85b3",
-        11
-      ],
-      [
-        "0xee8b6a54d60c18af9085cef5f90fb3de887f4ebe3f84e21c8222740c1de6d79e",
-        9
-      ],
-      [
-        "0x0f8ff4fa22195841e7fd1e0520f650a4d71247f75b9a1eb4ecabe111776a118c",
-        7
-      ],
-      [
-        "0x49b89ee666acc242de6a2f25ffdbb25dcc693a7f4746d8d4afeb51c440fa938a",
-        7
-      ],
-      [
-        "0x04b580ba9e6e886b67e47265cc8e314820123d5683563bb24097ad80513d6e4f",
-        6
-      ],
-      [
-        "0x544b0a093b130a3fb01b72a1279ab848575f049c73da3b5c9c718f9350a1519c",
-        6
-      ],
-      [
-        "0x83b7ad16905809ea36482f4fbf6cfee9c9f316d128de9a5da1952607d5e4df5e",
-        6
-      ],
-      [
-        "0x8411eeb07c8e32de0b3784b6b967346a45593bfd8baeb291cc209dc195c7b3ad",
-        6
-      ],
-      [
-        "0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49",
-        5
-      ],
-      [
-        "0x4005ba6eb7d2221fe58102bd320aa6d83c47b212771bc950ab71c5074d9ab0ec",
-        5
-      ],
-      [
-        "0x582fdc4176da0ab5c65e086603ab9ecd9188e889e16efef6e35854cf14e15065",
-        5
-      ],
-      [
-        "0x6d95bf5fad1b0427205ee2b595f80b52e22394173de0832efa79fde88abb8525",
-        5
-      ],
-      [
-        "0xb37c30f34bff11c81ee8400133965f450a5f7c5d81ba2cf5740076f49eabc95c",
-        5
-      ],
-      [
-        "0xc5971d799183725922d62a757c9549047a4b518f6523a2f284dc4abadce662ed",
-        5
-      ],
-      [
-        "0x346afa2b6d528222a2f9721ded6e7e2c40ac94877a598f5dae5013c651d2a462",
-        4
-      ],
-      [
-        "0x407d8c123443d362ffdfe73208068ef158a21d1a44a988c9acc23a51bade7905",
-        4
-      ],
-      [
-        "0x608929d6de2a10bacf1046ff157ae38df5b9f466fb89413211efb8f63c63833a",
-        4
-      ],
-      [
-        "0x64d65c9a2d91c36d56fbc42d69e979335320169b3df63bf92789e2c8883fcc64",
-        4
-      ],
-      [
-        "0x8ebcaf72c7cd75e8c621ec77ec343b3152c48908c4a6e217da82fe6af23c1928",
-        4
-      ],
-      [
-        "0x94226011a4286b72d32ed7259954726d3fb0ba8b5ab319ccd57dbf4e7bfb069c",
-        4
-      ],
-      [
-        "0x3462a9442ec1aa46fc38bf91472b593b8fb86bf18eac47ebf82493dc4bed5b1b",
-        3
-      ],
-      [
-        "0x42dcfb38bb98767afb6e38ccf90d59d0d3f0aa216beb3a234f12850323d17536",
-        3
-      ],
-      [
-        "0x514efda728a646dcafe4fdc9afe4ea214709e110ac1b2b78185ae00c1782cc82",
-        3
-      ],
-      [
-        "0x554a7c19653b5b58b9e7e8349ae89f50f36298e02b44fb196816fc018fea4031",
-        3
-      ],
-      [
-        "0x6c65bb7104ae6fc1dc2cdc97fcb7df2a4747363e76135b32d9170b2520bb65eb",
-        3
-      ],
-      [
-        "0x7a5d67805cb78fad2596899e0c83719ba89df353b931582eb7d3041fd5a06dc8",
-        3
-      ],
-      [
-        "0x8d18658cd2688b702222c11467133c1c2237bd058ba2467e47bc360067ebe038",
-        3
-      ],
-      [
-        "0x921afaedabc6597ac12ce8c0f1a8d562a2326c401ef1e3c77e861988890fc3ce",
-        3
-      ],
-      [
-        "0x9d582055d36f8d8b3b5924b9be6b8357fd766c635592a1ca8dac5f31c6acca04",
-        3
-      ],
-      [
-        "0xa0c6499787a7d046f91f2687558c021e2baae5a378885280a448183a926ef5f7",
-        3
-      ],
-      [
-        "0xbc552f0b14dd6f8e60b760a534ac1d8613d3539153b4d9675d697e048f2edc7e",
-        3
-      ],
-      [
-        "0xbec3a93801b559a8652552886481922e5676246b4e328788b2b53e13c21fd1c4",
-        3
-      ],
-      [
-        "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
-        3
-      ],
-      [
-        "0xee20d15327f55d188277667e3cea881f9df94a4c3b429b0261f7cf2a34f290f9",
-        3
-      ],
-      [
-        "0xf0edbb36183591ff28c56fdb283fdd6896cf1298990e5913208902adb87d2b75",
-        3
-      ],
-      [
-        "0xf9e56386e74f06af6099340525788eec624fd9c0fc0ad9a647702d3f75e3b6a9",
-        3
-      ],
-      [
-        "0x147390b94333d30c4bd51c8e79e8f90f6e827e3ea97ecbfe2dc52a1ea67aa008",
-        2
-      ],
-      [
-        "0x218330d3957ce196ec9829f8bfaf0d30d1dca34ce38cf1faa9a034f275692f86",
-        2
-      ],
-      [
-        "0x6920dba94e92cec814cb2be2d5817e6d959ca750c71bd6973402c8a2372ea21b",
-        2
-      ],
-      [
-        "0x698fe98247a40c5771537b5786b2f3f9d78eb487b4ce4d75533cd0e94d88a115",
-        2
-      ],
-      [
-        "0x6a6c8e41a6a7ccbea68e1e6a19ece1fdd863b2b6c9e0f71bbcd4dcbe8b1062e8",
-        2
-      ],
-      [
-        "0x74812bbebc266a8054473a62722aeab79ed54fd9f7f23ddb88dfe6af35ef6eb5",
-        2
-      ],
-      [
-        "0x7aae9136d142aa7ec2a3ad155fb42489ed7ed93a74c589eb1643916ae19f0833",
-        2
-      ],
-      [
-        "0x864c9b82eb066ae2c038ba763dfc0221001e62fc40925530056349633eb0a259",
-        2
-      ],
-      [
-        "0x908b037029b5c0671ba3b362eaf289c3199560d1d4632e6cb527cc7240fa006e",
-        2
-      ],
-      [
-        "0x97bb820669a19ba5fa6de964a466292edd67957849f9631eb8b830c382f58b7f",
-        2
-      ],
-      [
-        "0x97efa214630ff5ed8f2194e7f173344f3a2f93bf8f5c6653d0509312efc9fae1",
-        2
-      ],
-      [
-        "0xaa805b43e61bba8a44e225057b4f1749e2fdd8c3c77abb4ef868c8c19d668281",
-        2
-      ],
-      [
-        "0xab0dcab71e65c05b7f241ea79a33452c87e62db387129e4abe15e458d433e4d8",
-        2
-      ],
-      [
-        "0xacc49fbf58feb1ac971acce68f8adc177c43682d6a7087bbd4991a05cb7a2c67",
-        2
-      ],
-      [
-        "0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc",
-        2
-      ],
-      [
-        "0xb82cb1140daae367c1f39dd6b4ec6a3aaef997764c84634ad8a4114571c15ef3",
-        2
-      ],
-      [
-        "0xbd1ad3b968f5f0552dbd8cf1989a62881407c5cccf9e49fb3657c8731caf0c1f",
-        2
-      ],
-      [
-        "0xe7e9694b754c4d4f7e21faf7223f6fa71abaeb10296a4c43a54a7977149687d2",
-        2
-      ],
-      [
-        "0xeb3e4a68c675d88f5a4378eab966e717bdee6a0f38c5ca6da2560ac5d1534f60",
-        2
-      ],
-      [
-        "0xeec6c7e2ddb7578f2a7d86fc11cf9da005df34452ad9b9189c51266216f5d71b",
-        2
-      ],
-      [
-        "0x05702edf1c4709808b62fe65a7d082dccc9386f858ae460ef207ec8dd1debfa2",
-        1
-      ],
-      [
-        "0x0b352b7550acdb1f39fea4b8f9ef8ac2d7953613b92599610b8fbec8a98a51d1",
-        1
-      ],
-      [
-        "0x0bdde77fdaeaea9bd6e2a91021bf26c2b97a1c25d2070caaa10504698ab9159e",
-        1
-      ],
-      [
-        "0x0f9563442d64ab3bd3bcb27058db0b0d4046a4c46f0acd811dacae9551d2b129",
-        1
-      ],
-      [
-        "0x1260f0313a8fdf0fc1792aa8fc2545c30227e553a23b087e5abe9bd91caf39a9",
-        1
-      ],
-      [
-        "0x1cfdc0154ae6b9f1887a8250f2582d55606e1a2008e65108fb83dd50a928593e",
-        1
-      ],
-      [
-        "0x1d2292732e18f5fdd7c39b22cf7baa9b021fa36e67fdb1fa531a13acdd1a7bfb",
-        1
-      ],
-      [
-        "0x21e55c99123958ff5667f824948c97d0f64dfaa6e2848062e72bc68d200d35f9",
-        1
-      ],
-      [
-        "0x27852bb453d4fe6ec918dd27b7136bb233d210aab1758a59ed8daaeec24f7b3d",
-        1
-      ],
-      [
-        "0x2daab4eb520e7eab0a6d432d2edfb11775c9544a6b5e441c2e0f74abcd48f975",
-        1
-      ],
-      [
-        "0x2f94feaa932b09ef82b27f72661fbd770444ce350f9ebd6f1248c391bfd669b1",
-        1
-      ],
-      [
-        "0x3274643db77a064abd3bc851de77556a4ad2e2f502f4f0c80845fa8f909ecf0b",
-        1
-      ],
-      [
-        "0x3b08e9d4d0e45fda60f75c618341c39b3ceb82547d7cc72b0dc1a93f7eddb880",
-        1
-      ],
-      [
-        "0x3bdb58058b41bb700458ba3df317e254244ddec7fc35fec93d2d53475cc6ebdc",
-        1
-      ],
-      [
-        "0x41b12bac98fdc74ffeb513771b0bd341a14733f57072f7236cf3730af06d7fa2",
-        1
-      ],
-      [
-        "0x423cb007534ac88febb8ce39f544ab303e8b757f8415ed891fc76550f8f4c965",
-        1
-      ],
-      [
-        "0x457b54a03c6bba984470d5687ec6df7967c0168bdc0052315713bfd287cd576c",
-        1
-      ],
-      [
-        "0x46981f15ab56d2fdff819d9c2b9c33ed9ce8086e0cce70939175ac7e55377c7f",
-        1
-      ],
-      [
-        "0x5d09770b08517329e25b7dff8f32ad7098c8b6fd075660cdabec3e717ca8068f",
-        1
-      ],
-      [
-        "0x60154d71ec96b7aee2864326662cb731172f1ebd6ca0e64af9bc8659831ed0ff",
-        1
-      ],
-      [
-        "0x6149bbe79b7f9357a6f13308650ad76c7ba342569622bf170ddf86072a845743",
-        1
-      ],
-      [
-        "0x6d2fba32b8649d92432d036c16aa80779034b7469b63abc259b17678857f31c2",
-        1
-      ],
-      [
-        "0x6d388ff5d62b779fc3579c8449b5dd84a893df668a9a64d2aded1bee36887b57",
-        1
-      ],
-      [
-        "0x78f475027e780e2cf62a9dc347c4f7aa61d20a1e16534ffe1c52fe3e69bbf469",
-        1
-      ],
-      [
-        "0x8f46cd82c4c44a090c3d72bd7a84baf4e69ee50331d5deae514f86fe062b0748",
-        1
-      ],
-      [
-        "0x92e5fe774a581e52428b4f8d6a775f35619a2e0a184363ae123fae478056d1cd",
-        1
-      ],
-      [
-        "0x934b5427f2dbcddaddb59e04b8bbb41ef30fb7481eef95366ffa5da4290f1359",
-        1
-      ],
-      [
-        "0x972b343b611a3cf2559a04bf2c0b8e45d1c69a1c1d94dc852ca6e16a924b006b",
-        1
-      ],
-      [
-        "0x98f593f110c5ce358a3a0bedffd12207186060f194304b980f00440bb532d3f2",
-        1
-      ],
-      [
-        "0x9b966d26e14749cdf3be6fcf44ef404f1428b3c2f8c9e9a5172437e440597715",
-        1
-      ],
-      [
-        "0xa3819a7d2aee958ca0e7404137d012b51ea47d051db69d94656956eff8c80c23",
-        1
-      ],
-      [
-        "0xa39263bf7275f772863c464ef4e9e972aaa0f1a6a1bf2a47f92bf57a542d2458",
-        1
-      ],
-      [
-        "0xa921ef34e2fc7a27ccc50ae7e4b154e16c9799d3387076c421423ef52ac4df99",
-        1
-      ],
-      [
-        "0xa9d6a0caea685bb0099ba2d52a58fb7ed33a6447616c25df93bdb8330337a9c3",
-        1
-      ],
-      [
-        "0xae4571cdcad4191b9a59d1bb27a10a1b05c92c84fe423e4886d5781a30a9c8f1",
-        1
-      ],
-      [
-        "0xb79a07659c64f0d471663f0629bab0997206bebb31ecbd4c750e1dd7fa7bc09a",
-        1
-      ],
-      [
-        "0xb7a75cabc2e8eadd0bc661340a9e359d9828bed6d5cbbcd64188bca8c01e399e",
-        1
-      ],
-      [
-        "0xbd33e0ae076c82cfd0fa8d759ea83a296190f9f98d9f79b74a0eb4a294d8bf42",
-        1
-      ],
-      [
-        "0xbf02d6c6852fa0b8247d5514d0c91e6c1fbde9a168ac3fd2033028b5ee5ce6d0",
-        1
-      ],
-      [
-        "0xcc63ab57cdcd6dd24cd42db3ebe829fb1b56da89fcd17cea6202cf6b69d02393",
-        1
-      ],
-      [
-        "0xd2db5df9946c2090bbe2c52d8b8b80a95bffca8bd19a6151b1ae7687f888f6ab",
-        1
-      ],
-      [
-        "0xd9e34b1eed46d123ac1b69b224de1881dbc88798bc7b70f504920f62f58f28cc",
-        1
-      ],
-      [
-        "0xd9f7e73314bc8fa209afea85654ebf5441af3fb9409e3356f8dc582e9b6d0813",
-        1
-      ],
-      [
-        "0xdc5333039bcf15f1237133f74d5806675d83d9cf19cfd4cfdd9be674842651bf",
-        1
-      ],
-      [
-        "0xe61a903174169e4897669e9bc4419eb7582b36d1a3d3df633dccab88da6e2ccd",
-        1
-      ],
-      [
-        "0xea023e57814fb9a814a5a9ee9f3e7ece5b771dd8cc703e50b911e9cde064a12d",
-        1
-      ],
-      [
-        "0xed05fcc2893b78b3fa468d21b6e4d2925e7f2c64eb1f16279757c43f87502a99",
-        1
-      ],
-      [
-        "0xf57808b9489bcbe7e7c67fd5227b0a4267a384ebb80301a097e4fa1f3fcb3234",
-        1
-      ],
-      [
-        "0xfd8493f09eb6203615221378d89f53fcd92ff4f7d62cca87eece9a2fff59e86f",
-        1
-      ]
+      {
+        "market_id": "0xa75bb490ecfee90c86a9d22ebc2dde42fb83478b3f18722b9fc6f5f668cab124",
+        "liquidations": 60,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x9c28c8fa039a8df548a7f27adf062d751b0f2e9b9131931810535543adb23291",
+        "liquidations": 20,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xb48bb53f0f2690c71e8813f2dc7ed6fca9ac4b0ace3faa37b4a8e5ece38fa1a2",
+        "liquidations": 15,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xec97655fab06b53bfad9d8c2358768aed5a1c97b204d3e51e2a7cb0cb786a264",
+        "liquidations": 15,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xb7ad412532006bf876534ccae59900ddd9d1d1e394959065cb39b12b22f94ff5",
+        "liquidations": 14,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xb317d11c2bc2c0c8e6ea3c6517731cf667c86f2c716624be50319a6d32a97e8d",
+        "liquidations": 13,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x134c6d598a8314a53b15d5fa5005f8bb16ba97dee6350d4a317d09b7af4dab6f",
+        "liquidations": 11,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x5f5bfaa51137098abc90b249c93b6051987877ada76135bb3dd7502b10d184a3",
+        "liquidations": 11,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x7ad683900a4017394d76a43cd695a2756cfe96387cb0aa3f8cf3ef73135f85b3",
+        "liquidations": 11,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xee8b6a54d60c18af9085cef5f90fb3de887f4ebe3f84e21c8222740c1de6d79e",
+        "liquidations": 9,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x0f8ff4fa22195841e7fd1e0520f650a4d71247f75b9a1eb4ecabe111776a118c",
+        "liquidations": 7,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x49b89ee666acc242de6a2f25ffdbb25dcc693a7f4746d8d4afeb51c440fa938a",
+        "liquidations": 7,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x04b580ba9e6e886b67e47265cc8e314820123d5683563bb24097ad80513d6e4f",
+        "liquidations": 6,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x544b0a093b130a3fb01b72a1279ab848575f049c73da3b5c9c718f9350a1519c",
+        "liquidations": 6,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x83b7ad16905809ea36482f4fbf6cfee9c9f316d128de9a5da1952607d5e4df5e",
+        "liquidations": 6,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x8411eeb07c8e32de0b3784b6b967346a45593bfd8baeb291cc209dc195c7b3ad",
+        "liquidations": 6,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49",
+        "liquidations": 5,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x4005ba6eb7d2221fe58102bd320aa6d83c47b212771bc950ab71c5074d9ab0ec",
+        "liquidations": 5,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x582fdc4176da0ab5c65e086603ab9ecd9188e889e16efef6e35854cf14e15065",
+        "liquidations": 5,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x6d95bf5fad1b0427205ee2b595f80b52e22394173de0832efa79fde88abb8525",
+        "liquidations": 5,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xb37c30f34bff11c81ee8400133965f450a5f7c5d81ba2cf5740076f49eabc95c",
+        "liquidations": 5,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xc5971d799183725922d62a757c9549047a4b518f6523a2f284dc4abadce662ed",
+        "liquidations": 5,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x346afa2b6d528222a2f9721ded6e7e2c40ac94877a598f5dae5013c651d2a462",
+        "liquidations": 4,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x407d8c123443d362ffdfe73208068ef158a21d1a44a988c9acc23a51bade7905",
+        "liquidations": 4,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x608929d6de2a10bacf1046ff157ae38df5b9f466fb89413211efb8f63c63833a",
+        "liquidations": 4,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x64d65c9a2d91c36d56fbc42d69e979335320169b3df63bf92789e2c8883fcc64",
+        "liquidations": 4,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x8ebcaf72c7cd75e8c621ec77ec343b3152c48908c4a6e217da82fe6af23c1928",
+        "liquidations": 4,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x94226011a4286b72d32ed7259954726d3fb0ba8b5ab319ccd57dbf4e7bfb069c",
+        "liquidations": 4,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x3462a9442ec1aa46fc38bf91472b593b8fb86bf18eac47ebf82493dc4bed5b1b",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x42dcfb38bb98767afb6e38ccf90d59d0d3f0aa216beb3a234f12850323d17536",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x514efda728a646dcafe4fdc9afe4ea214709e110ac1b2b78185ae00c1782cc82",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x554a7c19653b5b58b9e7e8349ae89f50f36298e02b44fb196816fc018fea4031",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x6c65bb7104ae6fc1dc2cdc97fcb7df2a4747363e76135b32d9170b2520bb65eb",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x7a5d67805cb78fad2596899e0c83719ba89df353b931582eb7d3041fd5a06dc8",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x8d18658cd2688b702222c11467133c1c2237bd058ba2467e47bc360067ebe038",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x921afaedabc6597ac12ce8c0f1a8d562a2326c401ef1e3c77e861988890fc3ce",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x9d582055d36f8d8b3b5924b9be6b8357fd766c635592a1ca8dac5f31c6acca04",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xa0c6499787a7d046f91f2687558c021e2baae5a378885280a448183a926ef5f7",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xbc552f0b14dd6f8e60b760a534ac1d8613d3539153b4d9675d697e048f2edc7e",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xbec3a93801b559a8652552886481922e5676246b4e328788b2b53e13c21fd1c4",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xee20d15327f55d188277667e3cea881f9df94a4c3b429b0261f7cf2a34f290f9",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xf0edbb36183591ff28c56fdb283fdd6896cf1298990e5913208902adb87d2b75",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xf9e56386e74f06af6099340525788eec624fd9c0fc0ad9a647702d3f75e3b6a9",
+        "liquidations": 3,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x147390b94333d30c4bd51c8e79e8f90f6e827e3ea97ecbfe2dc52a1ea67aa008",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x218330d3957ce196ec9829f8bfaf0d30d1dca34ce38cf1faa9a034f275692f86",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x6920dba94e92cec814cb2be2d5817e6d959ca750c71bd6973402c8a2372ea21b",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x698fe98247a40c5771537b5786b2f3f9d78eb487b4ce4d75533cd0e94d88a115",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x6a6c8e41a6a7ccbea68e1e6a19ece1fdd863b2b6c9e0f71bbcd4dcbe8b1062e8",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x74812bbebc266a8054473a62722aeab79ed54fd9f7f23ddb88dfe6af35ef6eb5",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x7aae9136d142aa7ec2a3ad155fb42489ed7ed93a74c589eb1643916ae19f0833",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x864c9b82eb066ae2c038ba763dfc0221001e62fc40925530056349633eb0a259",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x908b037029b5c0671ba3b362eaf289c3199560d1d4632e6cb527cc7240fa006e",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x97bb820669a19ba5fa6de964a466292edd67957849f9631eb8b830c382f58b7f",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x97efa214630ff5ed8f2194e7f173344f3a2f93bf8f5c6653d0509312efc9fae1",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xaa805b43e61bba8a44e225057b4f1749e2fdd8c3c77abb4ef868c8c19d668281",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xab0dcab71e65c05b7f241ea79a33452c87e62db387129e4abe15e458d433e4d8",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xacc49fbf58feb1ac971acce68f8adc177c43682d6a7087bbd4991a05cb7a2c67",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xb82cb1140daae367c1f39dd6b4ec6a3aaef997764c84634ad8a4114571c15ef3",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xbd1ad3b968f5f0552dbd8cf1989a62881407c5cccf9e49fb3657c8731caf0c1f",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xe7e9694b754c4d4f7e21faf7223f6fa71abaeb10296a4c43a54a7977149687d2",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xeb3e4a68c675d88f5a4378eab966e717bdee6a0f38c5ca6da2560ac5d1534f60",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xeec6c7e2ddb7578f2a7d86fc11cf9da005df34452ad9b9189c51266216f5d71b",
+        "liquidations": 2,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x05702edf1c4709808b62fe65a7d082dccc9386f858ae460ef207ec8dd1debfa2",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x0b352b7550acdb1f39fea4b8f9ef8ac2d7953613b92599610b8fbec8a98a51d1",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x0bdde77fdaeaea9bd6e2a91021bf26c2b97a1c25d2070caaa10504698ab9159e",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x0f9563442d64ab3bd3bcb27058db0b0d4046a4c46f0acd811dacae9551d2b129",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x1260f0313a8fdf0fc1792aa8fc2545c30227e553a23b087e5abe9bd91caf39a9",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x1cfdc0154ae6b9f1887a8250f2582d55606e1a2008e65108fb83dd50a928593e",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x1d2292732e18f5fdd7c39b22cf7baa9b021fa36e67fdb1fa531a13acdd1a7bfb",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x21e55c99123958ff5667f824948c97d0f64dfaa6e2848062e72bc68d200d35f9",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x27852bb453d4fe6ec918dd27b7136bb233d210aab1758a59ed8daaeec24f7b3d",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x2daab4eb520e7eab0a6d432d2edfb11775c9544a6b5e441c2e0f74abcd48f975",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x2f94feaa932b09ef82b27f72661fbd770444ce350f9ebd6f1248c391bfd669b1",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x3274643db77a064abd3bc851de77556a4ad2e2f502f4f0c80845fa8f909ecf0b",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x3b08e9d4d0e45fda60f75c618341c39b3ceb82547d7cc72b0dc1a93f7eddb880",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x3bdb58058b41bb700458ba3df317e254244ddec7fc35fec93d2d53475cc6ebdc",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x41b12bac98fdc74ffeb513771b0bd341a14733f57072f7236cf3730af06d7fa2",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x423cb007534ac88febb8ce39f544ab303e8b757f8415ed891fc76550f8f4c965",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x457b54a03c6bba984470d5687ec6df7967c0168bdc0052315713bfd287cd576c",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x46981f15ab56d2fdff819d9c2b9c33ed9ce8086e0cce70939175ac7e55377c7f",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x5d09770b08517329e25b7dff8f32ad7098c8b6fd075660cdabec3e717ca8068f",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x60154d71ec96b7aee2864326662cb731172f1ebd6ca0e64af9bc8659831ed0ff",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x6149bbe79b7f9357a6f13308650ad76c7ba342569622bf170ddf86072a845743",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x6d2fba32b8649d92432d036c16aa80779034b7469b63abc259b17678857f31c2",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x6d388ff5d62b779fc3579c8449b5dd84a893df668a9a64d2aded1bee36887b57",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x78f475027e780e2cf62a9dc347c4f7aa61d20a1e16534ffe1c52fe3e69bbf469",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x8f46cd82c4c44a090c3d72bd7a84baf4e69ee50331d5deae514f86fe062b0748",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x92e5fe774a581e52428b4f8d6a775f35619a2e0a184363ae123fae478056d1cd",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x934b5427f2dbcddaddb59e04b8bbb41ef30fb7481eef95366ffa5da4290f1359",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x972b343b611a3cf2559a04bf2c0b8e45d1c69a1c1d94dc852ca6e16a924b006b",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x98f593f110c5ce358a3a0bedffd12207186060f194304b980f00440bb532d3f2",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0x9b966d26e14749cdf3be6fcf44ef404f1428b3c2f8c9e9a5172437e440597715",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xa3819a7d2aee958ca0e7404137d012b51ea47d051db69d94656956eff8c80c23",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xa39263bf7275f772863c464ef4e9e972aaa0f1a6a1bf2a47f92bf57a542d2458",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xa921ef34e2fc7a27ccc50ae7e4b154e16c9799d3387076c421423ef52ac4df99",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xa9d6a0caea685bb0099ba2d52a58fb7ed33a6447616c25df93bdb8330337a9c3",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xae4571cdcad4191b9a59d1bb27a10a1b05c92c84fe423e4886d5781a30a9c8f1",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xb79a07659c64f0d471663f0629bab0997206bebb31ecbd4c750e1dd7fa7bc09a",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xb7a75cabc2e8eadd0bc661340a9e359d9828bed6d5cbbcd64188bca8c01e399e",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xbd33e0ae076c82cfd0fa8d759ea83a296190f9f98d9f79b74a0eb4a294d8bf42",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xbf02d6c6852fa0b8247d5514d0c91e6c1fbde9a168ac3fd2033028b5ee5ce6d0",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xcc63ab57cdcd6dd24cd42db3ebe829fb1b56da89fcd17cea6202cf6b69d02393",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xd2db5df9946c2090bbe2c52d8b8b80a95bffca8bd19a6151b1ae7687f888f6ab",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xd9e34b1eed46d123ac1b69b224de1881dbc88798bc7b70f504920f62f58f28cc",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xd9f7e73314bc8fa209afea85654ebf5441af3fb9409e3356f8dc582e9b6d0813",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xdc5333039bcf15f1237133f74d5806675d83d9cf19cfd4cfdd9be674842651bf",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xe61a903174169e4897669e9bc4419eb7582b36d1a3d3df633dccab88da6e2ccd",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xea023e57814fb9a814a5a9ee9f3e7ece5b771dd8cc703e50b911e9cde064a12d",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xed05fcc2893b78b3fa468d21b6e4d2925e7f2c64eb1f16279757c43f87502a99",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xf57808b9489bcbe7e7c67fd5227b0a4267a384ebb80301a097e4fa1f3fcb3234",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      },
+      {
+        "market_id": "0xfd8493f09eb6203615221378d89f53fcd92ff4f7d62cca87eece9a2fff59e86f",
+        "liquidations": 1,
+        "failed_attempts": 0,
+        "failed_cluster": false
+      }
     ],
-    "failed_cluster": true
+    "failed_cluster": false
   },
   "risk": {
     "revert_rate": 0.03377568204782755,
@@ -52163,7 +52389,7 @@
       "0xeeabdcb98e9f7ec216d259a2c026bbb701971efae0b44eec79a86053f9b128b6",
       "0xf2014d7a1a24d137380177d0ce89c3292689e987e4044bc7692dab574903525b"
     ],
-    "failed_liquidation_cluster": true
+    "failed_liquidation_cluster": false
   },
   "users": {
     "unique": 5729,
@@ -52201,6 +52427,9 @@
           "0xb48bb53f0f2690c71e8813f2dc7ed6fca9ac4b0ace3faa37b4a8e5ece38fa1a2"
         ],
         "flow_usd": 914745940.6286498,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 21,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52233,6 +52462,9 @@
           "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33"
         ],
         "flow_usd": 617695342.7807866,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 1215,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52275,6 +52507,9 @@
           "0xeb3e4a68c675d88f5a4378eab966e717bdee6a0f38c5ca6da2560ac5d1534f60"
         ],
         "flow_usd": 303440436.22103155,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 55,
         "reconcile_status": "unverified",
         "top_action": "Withdraw"
       },
@@ -52394,6 +52629,9 @@
           "0xfa87949abc5866c303f172dccd59fbd57591dee9233b4cd90035906a689eff48"
         ],
         "flow_usd": 206857583.20462814,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 342,
         "reconcile_status": "unverified",
         "top_action": "Withdraw"
       },
@@ -52446,6 +52684,9 @@
           "0xeec6c7e2ddb7578f2a7d86fc11cf9da005df34452ad9b9189c51266216f5d71b"
         ],
         "flow_usd": 94200462.71269591,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 105,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52475,6 +52716,7 @@
           "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33"
         ],
         "flow_usd": 83533041.92668098,
+        "episodes": 9,
         "reconcile_status": "unverified",
         "top_action": "Withdraw"
       },
@@ -52503,6 +52745,9 @@
           "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33"
         ],
         "flow_usd": 70307065.15506041,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 27,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52535,6 +52780,9 @@
           "0xf8c5aa31ea6b2a068a9eddb46dd110cae57bf0f12be9583a3f9a818effecba89"
         ],
         "flow_usd": 50771692.05460612,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 29,
         "reconcile_status": "unverified",
         "top_action": "Withdraw"
       },
@@ -52555,6 +52803,9 @@
           "0xc581c5f70bd1afa283eed57d1418c6432cbff1d862f94eaf58fdd4e46afbb67f"
         ],
         "flow_usd": 48902647.029197104,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 60,
+        "episodes": 16,
         "reconcile_status": "unverified",
         "top_action": "Withdraw"
       },
@@ -52599,6 +52850,9 @@
           "0xf78b7d3a62437f78097745a5e3117a50c56a02ec5f072cba8d988a129c6d4fb6"
         ],
         "flow_usd": 48171686.00038757,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 60,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52621,6 +52875,9 @@
           "0xf78b7d3a62437f78097745a5e3117a50c56a02ec5f072cba8d988a129c6d4fb6"
         ],
         "flow_usd": 48136850.52451087,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 60,
+        "episodes": 7,
         "reconcile_status": "unverified",
         "top_action": "Withdraw"
       },
@@ -52638,6 +52895,9 @@
           "0xb48bb53f0f2690c71e8813f2dc7ed6fca9ac4b0ace3faa37b4a8e5ece38fa1a2"
         ],
         "flow_usd": 44810235.8041518,
+        "archetype": "Whale Depositor",
+        "archetype_confidence_pct": 55,
+        "episodes": 1,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52655,6 +52915,9 @@
           "0xf78b7d3a62437f78097745a5e3117a50c56a02ec5f072cba8d988a129c6d4fb6"
         ],
         "flow_usd": 44580465.351521105,
+        "archetype": "Whale Depositor",
+        "archetype_confidence_pct": 55,
+        "episodes": 9,
         "reconcile_status": "unverified",
         "top_action": "Withdraw"
       },
@@ -52675,6 +52938,9 @@
           "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33"
         ],
         "flow_usd": 40467057.812851064,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 60,
+        "episodes": 52,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52709,6 +52975,9 @@
           "0xf78b7d3a62437f78097745a5e3117a50c56a02ec5f072cba8d988a129c6d4fb6"
         ],
         "flow_usd": 40257176.666968934,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 24,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52730,6 +52999,9 @@
           "0xa59b6c3c6d1df322195bfb48ddcdcca1a4c0890540e8ee75815765096c1e8971"
         ],
         "flow_usd": 39704151.866745375,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 60,
+        "episodes": 12,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52753,6 +53025,9 @@
           "0xf78b7d3a62437f78097745a5e3117a50c56a02ec5f072cba8d988a129c6d4fb6"
         ],
         "flow_usd": 37051641.66002649,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 60,
+        "episodes": 14,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52773,6 +53048,9 @@
           "0xf78b7d3a62437f78097745a5e3117a50c56a02ec5f072cba8d988a129c6d4fb6"
         ],
         "flow_usd": 31805467.59193184,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 60,
+        "episodes": 0,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52798,6 +53076,9 @@
           "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33"
         ],
         "flow_usd": 28470499.26321087,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 19,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52877,6 +53158,9 @@
           "0xf9e56386e74f06af6099340525788eec624fd9c0fc0ad9a647702d3f75e3b6a9"
         ],
         "flow_usd": 28177601.21845372,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 149,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52893,6 +53177,9 @@
           "0x1eda1b67414336cab3914316cb58339ddaef9e43f939af1fed162a989c98bc20"
         ],
         "flow_usd": 27680447.99363135,
+        "archetype": "Whale Depositor",
+        "archetype_confidence_pct": 55,
+        "episodes": 2,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52915,6 +53202,9 @@
           "0xb37c30f34bff11c81ee8400133965f450a5f7c5d81ba2cf5740076f49eabc95c"
         ],
         "flow_usd": 27123387.814667646,
+        "archetype": "Liquidation Searcher",
+        "archetype_confidence_pct": 85,
+        "episodes": 4,
         "reconcile_status": "unverified",
         "top_action": "Liquidate"
       },
@@ -52942,6 +53232,9 @@
           "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33"
         ],
         "flow_usd": 26702896.328845702,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 16,
         "reconcile_status": "unverified",
         "top_action": "Supply"
       },
@@ -52960,6 +53253,9 @@
           "0xa59b6c3c6d1df322195bfb48ddcdcca1a4c0890540e8ee75815765096c1e8971"
         ],
         "flow_usd": 25407023.31197538,
+        "archetype": "Whale Depositor",
+        "archetype_confidence_pct": 55,
+        "episodes": 3,
         "reconcile_status": "unverified",
         "top_action": "Withdraw"
       },
@@ -52988,6 +53284,9 @@
           "0xf78b7d3a62437f78097745a5e3117a50c56a02ec5f072cba8d988a129c6d4fb6"
         ],
         "flow_usd": 24572547.72463406,
+        "archetype": "Curator / Allocator",
+        "archetype_confidence_pct": 80,
+        "episodes": 23,
         "reconcile_status": "unverified",
         "top_action": "Withdraw"
       }
@@ -53296,33 +53595,7 @@
       ]
     }
   ],
-  "deviations": [
-    {
-      "kind": "withdrawal_velocity",
-      "subject": "0xd570c19c0dc0fbe4ab7faf4a37c4150e1c141c8aada8ca3e1b4b6c1b712af93d",
-      "z": 8.823390601996273,
-      "observed": 306449.89078221,
-      "baseline_mean": 24419.404103188335,
-      "severity": "high",
-      "message": "stUSDS/USDC · 86%: withdraw flow 306450 is 8.8σ above its 24419 baseline"
-    },
-    {
-      "kind": "withdrawal_velocity",
-      "subject": "0x88a18b2f4d94e7ad27a381b15531c06abf05a7c99dd5d3c3679875fed6f7e742",
-      "z": 5.402522743323555,
-      "observed": 35166.22432219,
-      "baseline_mean": 2624.9076987342855,
-      "severity": "high",
-      "message": "sUSDe/USDtb · 92%: withdraw flow 35166 is 5.4σ above its 2625 baseline"
-    },
-    {
-      "kind": "failed_liquidations",
-      "subject": "protocol",
-      "observed": 87.0,
-      "severity": "high",
-      "message": "87 failed liquidation attempt(s) — collateral may not be clearing"
-    }
-  ],
+  "deviations": [],
   "findings": [
     {
       "kind": "exit_dependence",
@@ -53344,19 +53617,6 @@
       "headline": "PT-USDe-27MAR2025/DAI · 92%: 82% of withdrawals come from a single wallet",
       "subject": "0xab0dcab71e65c05b7f241ea79a33452c87e62db387129e4abe15e458d433e4d8",
       "basis": "$77.0M attributed withdraw flow across 10 withdrawing wallet(s); market trend: cooling. 38.6% of txs priced — statement covers priced flow only."
-    },
-    {
-      "kind": "failed_liquidations",
-      "severity": "high",
-      "headline": "87 failed liquidation attempt(s) against 408 executed (18% of attempts revert) — collateral may not be clearing",
-      "basis": "Reverted liquidate() calls detected by selector; 408 of 408 executed liquidation(s) were embedded in batch transactions."
-    },
-    {
-      "kind": "deviation",
-      "severity": "high",
-      "headline": "stUSDS/USDC · 86%: withdraw flow 306450 is 8.8σ above its 24419 baseline",
-      "subject": "0xd570c19c0dc0fbe4ab7faf4a37c4150e1c141c8aada8ca3e1b4b6c1b712af93d",
-      "basis": "Baseline-relative break at 8.8σ; observed 306450 vs 24419 rolling mean."
     },
     {
       "kind": "flow_concentration",
