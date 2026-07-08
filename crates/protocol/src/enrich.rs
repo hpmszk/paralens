@@ -46,6 +46,10 @@ pub struct EnrichedUser {
     /// Portfolio unrealized (sellable-marked) PnL text (deep upgrade only).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unrealized_usd: Option<String>,
+    /// Multi-tx episode count from the behavioral profile (when computed) —
+    /// the leaderboard's "has a full profile" signal.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub episodes: Option<usize>,
     /// "verified" | "drift" | "unverified" — never claimed without a check.
     pub reconcile_status: String,
     /// Number of assets that drifted at reconciliation (when it ran).
@@ -166,6 +170,7 @@ fn enrich_all(txs: &[ProtocolTx], def: &ProtocolDefinition) -> Vec<EnrichedUser>
                 archetype: None,
                 archetype_confidence_pct: None,
                 unrealized_usd: None,
+                episodes: None,
                 reconcile_status: "unverified".to_string(),
                 drifted_assets: None,
                 top_action,
@@ -194,6 +199,16 @@ impl EnrichedUser {
                 self.unrealized_usd = Some(p.unrealized_usd.text.clone());
             }
         }
+    }
+
+    /// Attach the trimmed behavioral-profile summary (the full profile ships
+    /// as its own per-wallet artifact; the leaderboard carries the headline).
+    pub fn apply_profile(&mut self, profile: &crate::profile::WalletProfile) {
+        if let Some(a) = &profile.archetype {
+            self.archetype = Some(a.archetype.clone());
+            self.archetype_confidence_pct = Some(a.confidence_pct);
+        }
+        self.episodes = Some(profile.episodes);
     }
 
     /// Deep upgrade: record the reconciliation verdict. Empty drift list =

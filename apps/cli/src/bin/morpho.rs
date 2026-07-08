@@ -25,6 +25,8 @@ struct Args {
     markets: bool,
     brief: Option<PathBuf>,
     baseline: Option<PathBuf>,
+    profiles: Option<PathBuf>,
+    reconcile_dir: Option<PathBuf>,
 }
 
 fn parse_args() -> Result<Args> {
@@ -34,6 +36,8 @@ fn parse_args() -> Result<Args> {
     let mut markets = false;
     let mut brief: Option<PathBuf> = None;
     let mut baseline: Option<PathBuf> = None;
+    let mut profiles: Option<PathBuf> = None;
+    let mut reconcile_dir: Option<PathBuf> = None;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -43,14 +47,20 @@ fn parse_args() -> Result<Args> {
             "--markets" => markets = true,
             "--baseline" => baseline = Some(PathBuf::from(it.next().context("--baseline needs a directory")?)),
             "--brief" => brief = Some(PathBuf::from(it.next().context("--brief needs an output path")?)),
+            "--profiles" => profiles = Some(PathBuf::from(it.next().context("--profiles needs a directory")?)),
+            "--reconcile-dir" => reconcile_dir = Some(PathBuf::from(it.next().context("--reconcile-dir needs a directory")?)),
             "--enrich-top" => top = it.next().context("--enrich-top needs a number")?.parse().context("invalid --enrich-top")?,
             "-h" | "--help" => {
                 eprintln!(
                     "morpho --from-report <dir|wallet_report.csv> [--markets] [--top N] [--enrich-top N] [--out protocol_intel.json]\n\
                      \n\
-                     --markets  print the per-market wedge view (flows, concentration,\n\
-                     \x20          liquidation forensics). Labels resolve when the report dir\n\
-                     \x20          holds a market_registry.json (CreateMarket scan / on-chain dump)."
+                     --markets        print the per-market wedge view (flows, concentration,\n\
+                     \x20                liquidation forensics). Labels resolve when the report dir\n\
+                     \x20                holds a market_registry.json (CreateMarket scan / on-chain dump).\n\
+                     --profiles <dir> write per-wallet behavioral profiles for the top-N\n\
+                     \x20                leaderboard wallets (drill-down artifacts).\n\
+                     --reconcile-dir <dir> read reconcile verdict JSONs (<address>.json) and\n\
+                     \x20                stamp verified/drift onto the leaderboard + profiles."
                 );
                 process::exit(0);
             }
@@ -64,6 +74,8 @@ fn parse_args() -> Result<Args> {
         markets,
         brief,
         baseline,
+        profiles,
+        reconcile_dir,
     })
 }
 
@@ -158,6 +170,80 @@ fn run() -> Result<()> {
         for d in &report.deviations {
             println!("  DEVIATION [{}] {}", d.severity.to_uppercase(), d.message);
         }
+    }
+
+    // Reconcile verdicts (produced by scripts/reconcile_top.sh → reconcile
+    // --out) stamp verified/drift onto the leaderboard. Verdicts are read as
+    // plain JSON so a missing or malformed file simply leaves "unverified".
+    if let Some(dir) = &args.reconcile_dir {
+        let mut stamped = 0usize;
+        for u in report.users.top_wallets.iter_mut() {
+            let path = dir.join(format!("{}.json", u.wallet));
+            let Ok(bytes) = std::fs::read(&path) else { continue };
+            let Ok(v) = serde_json::from_slice::<serde_json::Value>(&bytes) else { continue };
+            let (Some(checked), Some(drift_count)) = (v["checked"].as_u64(), v["drift_count"].as_u64())
+            else {
+                continue;
+            };
+            if checked == 0 {
+                continue;
+            }
+            u.reconcile_status =
+                if drift_count == 0 { "verified" } else { "drift" }.to_string();
+            u.drifted_assets = Some(drift_count as usize);
+            stamped += 1;
+        }
+        report.data_quality.reconciled_wallets = report
+            .users
+            .top_wallets
+            .iter()
+            .filter(|u| u.reconcile_status == "verified")
+            .count();
+        eprintln!("morpho: {stamped} reconcile verdict(s) applied from {}", dir.display());
+    }
+
+    // Per-wallet behavioral profiles for the leaderboard — the drill-down
+    // artifacts behind /protocol/morpho/wallet/{address}.
+    if let Some(dir) = &args.profiles {
+        let label_of = |id: &str| -> Option<String> {
+            let reg = market_registry.as_ref()?;
+            let parsed: alloy_primitives::B256 = id.parse().ok()?;
+            match reg.label(&parsed, &symbol_of) {
+                (label, paralens::morpho::LabelConfidence::Resolved) => Some(label),
+                _ => None,
+            }
+        };
+        let wallets: Vec<String> =
+            report.users.top_wallets.iter().map(|u| u.wallet.clone()).collect();
+        let mut profiles = paralens_protocol::build_wallet_profiles(
+            &txs,
+            &def,
+            &wallets,
+            &label_of,
+            report.usage.priced_tx_pct,
+        );
+        for p in &mut profiles {
+            let user = report.users.top_wallets.iter_mut().find(|u| u.wallet == p.wallet);
+            if let Some(u) = user {
+                // Verdicts stamped above flow into the profile artifact too.
+                if u.reconcile_status != "unverified" {
+                    p.reconcile = Some(paralens_protocol::ReconcileSummary {
+                        status: u.reconcile_status.clone(),
+                        drifted_assets: u.drifted_assets.unwrap_or(0),
+                        note: "replay covers the Morpho-scoped feed only; activity outside \
+                               the protocol is not observed"
+                            .to_string(),
+                    });
+                }
+                u.apply_profile(p);
+            }
+            write_atomic(
+                &dir.join(format!("{}.json", p.wallet)),
+                serde_json::to_string_pretty(p)?.as_bytes(),
+            )
+            .with_context(|| format!("write profile {}", p.wallet))?;
+        }
+        eprintln!("morpho: wrote {} wallet profile(s) to {}", profiles.len(), dir.display());
     }
 
     // Findings run after deviations so baseline breaks can feed the strip.

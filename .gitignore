@@ -1,6 +1,11 @@
 /target
 .paralens_data/
 .env
+# Heavy report-bundle artifacts: regenerable, and >100MB files block GitHub
+# pushes. The distilled intel (protocol_intel.json etc.) stays tracked.
+tmp/**/wallet_report.csv
+tmp/**/wallet_intel.json
+tmp/**/wallet_report.html
 *.log
 .DS_Store
 Purpose.txt

@@ -23,6 +23,7 @@ pub mod enrich;
 pub mod findings;
 pub mod liquidations;
 pub mod markets;
+pub mod profile;
 pub mod report;
 pub mod smart_money;
 pub mod usage;
@@ -37,6 +38,10 @@ pub use enrich::{build_enriched_users, build_users, EnrichedUser, UsersSection};
 pub use findings::{build_findings, Finding};
 pub use liquidations::{build_liquidations, LiquidationForensics, LiquidatorStat};
 pub use markets::{build_markets, MarketConcentration, MarketRollup, WithdrawalVelocity};
+pub use profile::{
+    build_wallet_profiles, ArchetypeCall, DailyWalletActivity, MarketStint, ReconcileSummary,
+    WalletProfile,
+};
 pub use report::{DataQuality, ProtocolIntelReport, ProtocolMeta, RiskSummary};
 pub use smart_money::{build_smart_money, SmartMoneyEntry};
 pub use usage::{build_usage, DailyActivity, ProtocolUsage, RankedCount};
