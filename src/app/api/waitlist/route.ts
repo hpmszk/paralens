@@ -4,6 +4,23 @@ import { BETA_EMAIL_COOKIE, betaEmailCookieOptions } from "@/lib/beta-session";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function waitlistErrorMessage(detail: string): string {
+  if (
+    detail.includes("Missing required environment variable") ||
+    detail.includes("NEXT_PUBLIC_SUPABASE_URL") ||
+    detail.includes("SUPABASE_SERVICE_ROLE_KEY")
+  ) {
+    return "Waitlist is not configured — set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server.";
+  }
+  if (
+    detail.includes("waitlist") &&
+    (detail.includes("schema cache") || detail.includes("does not exist"))
+  ) {
+    return "Waitlist table missing — run db/migrations/0001_waitlist.sql in Supabase.";
+  }
+  return "Could not join the waitlist. Please try again.";
+}
+
 /** Join the waitlist (or re-check an existing email). Sets a cookie when approved. */
 export async function POST(req: Request) {
   let body: { email?: string; name?: string; note?: string };
@@ -40,14 +57,9 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("waitlist join failed", err);
     const detail = err instanceof Error ? err.message : String(err);
-    const tableMissing =
-      detail.includes("waitlist") &&
-      (detail.includes("schema cache") || detail.includes("does not exist"));
     return NextResponse.json(
       {
-        error: tableMissing
-          ? "Waitlist table missing — run db/migrations/0001_waitlist.sql in Supabase."
-          : "Could not join the waitlist. Please try again.",
+        error: waitlistErrorMessage(detail),
         ...(process.env.NODE_ENV === "development" ? { detail } : {}),
       },
       { status: 500 },
