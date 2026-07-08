@@ -4,7 +4,10 @@ import { mintlifyRewrites } from "./mintlify-rewrites";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   async rewrites() {
-    return [...mintlifyRewrites];
+    return [
+      { source: "/survay", destination: "/survay.html" },
+      ...mintlifyRewrites,
+    ];
   },
 };
 
