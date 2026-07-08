@@ -31,6 +31,8 @@ COPY --from=builder /app/target/release/server /usr/local/bin/server
 # mounted volume when a live refresh pipeline lands.
 COPY --from=builder /app/db/protocol_intel.morpho.json /app/db/protocol_intel.morpho.json
 ENV PROTOCOL_INTEL_PATH=/app/db/protocol_intel.morpho.json
+COPY --from=builder /app/db/wallet_profiles.morpho /app/db/wallet_profiles.morpho
+ENV PROTOCOL_WALLET_PROFILES_DIR=/app/db/wallet_profiles.morpho
 
 # Railway injects $PORT; the server defaults to 8080 if unset.
 EXPOSE 8080

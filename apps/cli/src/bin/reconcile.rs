@@ -48,7 +48,6 @@ struct Args {
     truth_rpc: String,
     txs: Vec<String>,
     out: Option<PathBuf>,
-    max_txs: Option<usize>,
 }
 
 fn print_usage() {
@@ -174,7 +173,6 @@ fn parse_args() -> Result<Args> {
         truth_rpc,
         txs,
         out,
-        max_txs,
     })
 }
 

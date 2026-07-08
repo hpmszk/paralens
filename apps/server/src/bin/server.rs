@@ -76,6 +76,10 @@ struct AppState {
     /// Directory of precomputed `TxReport` JSONs (env `TX_REPORT_CACHE_DIR`).
     /// `/analyze` serves from here when possible and writes back on miss.
     tx_report_cache_dir: Option<Arc<String>>,
+    /// Directory of per-wallet behavioral profiles (`<address>.json`, written
+    /// by `morpho --profiles`; env `PROTOCOL_WALLET_PROFILES_DIR`). Profiles
+    /// are small and read per request — the file mtime IS the cache key.
+    wallet_profiles_dir: Option<Arc<String>>,
 }
 
 /// Sections a `ProtocolIntelReport` can be sliced into over the API.
@@ -192,6 +196,11 @@ async fn main() -> anyhow::Result<()> {
         .filter(|p| !p.trim().is_empty())
         .map(|p| Arc::new(p.trim().to_string()));
 
+    let wallet_profiles_dir = std::env::var("PROTOCOL_WALLET_PROFILES_DIR")
+        .ok()
+        .filter(|p| !p.trim().is_empty())
+        .map(|p| Arc::new(p.trim().to_string()));
+
     let provider = Arc::new(ChainnodesProvider::new(&quicknode_url, ChainId::Ethereum)?);
 
     let state = AppState {
@@ -202,6 +211,7 @@ async fn main() -> anyhow::Result<()> {
         protocol_intel_path,
         intel_cache: Arc::new(tokio::sync::RwLock::new(None)),
         tx_report_cache_dir,
+        wallet_profiles_dir,
     };
 
     // `/health` stays open for load-balancer probes; `/analyze` is gated by the
@@ -225,6 +235,13 @@ async fn main() -> anyhow::Result<()> {
         .route(
             "/protocol/morpho/:section",
             get(protocol_section).route_layer(middleware::from_fn_with_state(
+                state.clone(),
+                require_api_key,
+            )),
+        )
+        .route(
+            "/protocol/morpho/wallet/:address",
+            get(protocol_wallet).route_layer(middleware::from_fn_with_state(
                 state.clone(),
                 require_api_key,
             )),
@@ -438,6 +455,35 @@ async fn load_protocol_intel(state: &AppState) -> Result<Arc<IntelCache>, ApiErr
 async fn protocol_full(State(state): State<AppState>) -> Result<Response, ApiError> {
     let cache = load_protocol_intel(&state).await?;
     Ok(json_bytes_response(cache.full.clone()))
+}
+
+/// `GET /protocol/morpho/wallet/{address}` — one wallet's behavioral profile
+/// (written by `morpho --profiles`). Profiles are a few KB and refreshed by
+/// the aggregation cron, so they are read per request — no cache layer.
+async fn protocol_wallet(
+    State(state): State<AppState>,
+    axum::extract::Path(address): axum::extract::Path<String>,
+) -> Result<Response, ApiError> {
+    let dir = state.wallet_profiles_dir.as_deref().ok_or(ApiError {
+        status: StatusCode::NOT_FOUND,
+        message: "wallet profiles not configured (set PROTOCOL_WALLET_PROFILES_DIR)".to_string(),
+    })?;
+    let address = address.trim().to_ascii_lowercase();
+    // Strict address shape — this string becomes a file path component.
+    if address.len() != 42
+        || !address.starts_with("0x")
+        || !address[2..].bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        return Err(ApiError::bad_request(
+            "invalid address (want 0x + 40 hex chars)",
+        ));
+    }
+    let path = std::path::Path::new(dir).join(format!("{address}.json"));
+    let bytes = std::fs::read(&path).map_err(|_| ApiError {
+        status: StatusCode::NOT_FOUND,
+        message: format!("no profile for {address} — only leaderboard wallets carry profiles"),
+    })?;
+    Ok(json_bytes_response(Bytes::from(bytes)))
 }
 
 /// `GET /protocol/morpho/{section}` — one report section
