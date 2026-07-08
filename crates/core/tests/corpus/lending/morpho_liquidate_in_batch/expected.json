@@ -4,6 +4,7 @@
   "chain": "ethereum",
   "flagged_actor": false,
   "intent_kind": "Batch",
+  "morpho_liquidation_bad_debt_present": true,
   "notes": "Liquidation EMBEDDED IN A BATCH: top-level intent is Batch, but a Liquidate motif + Morpho Liquidate event (repaid/seized/badDebt) are inside. Pins the fix for 'liquidations show 0% when counted by top-level category' \u2014 the wedge signal for liquidation forensics.",
   "primary_motifs": [
     "Liquidate",
