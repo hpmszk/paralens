@@ -11,6 +11,13 @@ export function NavBar() {
 
       <div className="flex items-center gap-3">
         <a
+          href="/survay"
+          className="btn-ghost-outline"
+          aria-label="Open ParaLens decision survey"
+        >
+          Survey
+        </a>
+        <a
           href="/txn"
           className="btn-ghost-outline"
           aria-label="Open ParaLens transaction dashboard"
