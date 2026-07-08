@@ -31,7 +31,7 @@ use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::l2_ledger::tvfg::LaneId;
 use paralens_wallet::position_accounting::ReplayRecord;
 use paralens_wallet::reconciliation::{
-    fifo_policy, lane_asset_map, load_wallet_report_csv, merge_lane_assets, reconcile,
+    fifo_policy, lane_asset_map, merge_lane_assets, reconcile,
     replay_computed_balances, resolve_wallet_report_path, DriftReport, RegistryTokenClass,
     RpcBalanceTruth,
 };
@@ -47,6 +47,8 @@ struct Args {
     trace_rpc: Option<String>,
     truth_rpc: String,
     txs: Vec<String>,
+    out: Option<PathBuf>,
+    max_txs: Option<usize>,
 }
 
 fn print_usage() {
@@ -66,6 +68,11 @@ Options:
                         (default: max block in --from-report)
   --truth-rpc <url>     Archive JSON-RPC (default: ETH_RPC_URL from .env)
   --trace-rpc <url>     debug_trace host (default: TRACE_RPC_URL / QUICKNODE_RPC_URL)
+  --out <path>          Write the DriftReport JSON to a file (verdict artifact
+                        for `morpho --reconcile-dir`) instead of only stdout
+  --max-txs <n>         Skip (exit non-zero) when the wallet has more txs — a
+                        runtime guard; a partial replay would stamp a false
+                        verdict, so oversize wallets stay unverified
 
 Env (via .env): ETH_RPC_URL, TRACE_RPC_URL, QUICKNODE_RPC_URL, CHAINNODES_API_KEY
 
@@ -82,6 +89,8 @@ fn parse_args() -> Result<Args> {
     let mut trace_rpc = None;
     let mut truth_rpc = None;
     let mut from_report = None;
+    let mut out = None;
+    let mut max_txs = None;
     let mut txs = Vec::new();
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
@@ -100,6 +109,15 @@ fn parse_args() -> Result<Args> {
             }
             "--trace-rpc" => trace_rpc = Some(it.next().context("--trace-rpc needs a url")?),
             "--truth-rpc" => truth_rpc = Some(it.next().context("--truth-rpc needs a url")?),
+            "--out" => out = Some(PathBuf::from(it.next().context("--out needs a path")?)),
+            "--max-txs" => {
+                max_txs = Some(
+                    it.next()
+                        .context("--max-txs needs a number")?
+                        .parse()
+                        .context("invalid --max-txs")?,
+                )
+            }
             "-h" | "--help" => {
                 print_usage();
                 process::exit(0);
@@ -109,14 +127,20 @@ fn parse_args() -> Result<Args> {
         }
     }
 
+    let wallet: Address = wallet
+        .context("--wallet is required")?
+        .parse()
+        .context("invalid --wallet address")?;
+
     if let Some(report_path) = from_report {
         let csv_path = resolve_wallet_report_path(PathBuf::from(&report_path).as_path());
-        let (report_txs, report_block) = load_wallet_report_csv(&csv_path)?;
+        // A protocol-scoped report carries every user's txs — replay only the
+        // rows this wallet signed, or the accounting mixes strangers' flows.
+        let (report_txs, report_block) = load_wallet_report_csv_for_signer(&csv_path, wallet)?;
         eprintln!(
-            "reconcile: loaded {} tx(s) from {} (max block {})",
+            "reconcile: loaded {} tx(s) signed by {wallet:#x} from {} (max block {report_block})",
             report_txs.len(),
             csv_path.display(),
-            report_block
         );
         if txs.is_empty() {
             txs = report_txs;
@@ -125,11 +149,17 @@ fn parse_args() -> Result<Args> {
             block = Some(report_block);
         }
     }
-
-    let wallet = wallet
-        .context("--wallet is required")?
-        .parse()
-        .context("invalid --wallet address")?;
+    if let Some(cap) = max_txs {
+        if txs.len() > cap {
+            // A truncated replay would misstate balances and stamp a false
+            // verdict — skipping keeps the wallet honestly "unverified".
+            bail!(
+                "wallet has {} tx(s), above --max-txs {cap} — skipping rather than \
+                 replaying a partial history",
+                txs.len()
+            );
+        }
+    }
     let truth_rpc = truth_rpc
         .or_else(|| std::env::var("ETH_RPC_URL").ok())
         .context("--truth-rpc (archive node) is required; set ETH_RPC_URL in .env or pass --truth-rpc")?;
@@ -143,7 +173,53 @@ fn parse_args() -> Result<Args> {
         trace_rpc,
         truth_rpc,
         txs,
+        out,
+        max_txs,
     })
+}
+
+/// Read `(tx_hashes, max_block)` for one signer from a wallet report CSV.
+///
+/// Protocol-scoped reports (fetch_wallet pointed at a protocol contract) carry
+/// every user's transactions; the generic loader would replay all of them.
+/// Header-name indexed via the csv crate, so column position doesn't matter.
+fn load_wallet_report_csv_for_signer(
+    path: &std::path::Path,
+    signer: Address,
+) -> Result<(Vec<String>, u64)> {
+    let mut reader = csv::ReaderBuilder::new()
+        .flexible(true)
+        .from_path(path)
+        .with_context(|| format!("open wallet report {}", path.display()))?;
+    let headers = reader.headers().context("wallet report header")?;
+    let col = |name: &str| headers.iter().position(|h| h == name);
+    let (Some(block_i), Some(hash_i), Some(signer_i)) =
+        (col("block"), col("tx_hash"), col("signer"))
+    else {
+        bail!("wallet report is missing block/tx_hash/signer columns");
+    };
+
+    let want = format!("{signer:#x}").to_ascii_lowercase();
+    let mut hashes = Vec::new();
+    let mut max_block = 0u64;
+    for record in reader.records() {
+        let record = record?;
+        if record.get(signer_i).map(str::to_ascii_lowercase).as_deref() != Some(want.as_str()) {
+            continue;
+        }
+        let (Some(block), Some(hash)) = (record.get(block_i), record.get(hash_i)) else {
+            continue;
+        };
+        if !hash.starts_with("0x") || hash.len() != 66 {
+            continue;
+        }
+        max_block = max_block.max(block.parse().unwrap_or(0));
+        hashes.push(hash.to_string());
+    }
+    if hashes.is_empty() {
+        bail!("no txs signed by {want} in {}", path.display());
+    }
+    Ok((hashes, max_block))
 }
 
 fn registry() -> Result<RegistryResolverImpl> {
@@ -170,7 +246,12 @@ async fn run() -> Result<()> {
         None => trace_rpc_url_from_env()
             .context("trace RPC required (--trace-rpc or QUICKNODE_RPC_URL/TRACE_RPC_URL)")?,
     };
-    let provider = ChainnodesProvider::new(&trace_url, chain).context("provider init")?;
+    // Cache-backed provider: replays hit the local .paralens_data store first,
+    // so a wallet whose txs were already fetched/classified is CPU-bound.
+    let store = paralens::DataStore::from_env(chain, &trace_url, "", false, false)
+        .context("open paralens datastore")?;
+    let provider = ChainnodesProvider::new_with_store(&trace_url, chain, Some(store))
+        .context("provider init")?;
     let registry = registry()?;
 
     eprintln!(
@@ -257,6 +338,15 @@ async fn run() -> Result<()> {
             report.drift_count, report.checked, args.block, report.by_cause
         );
     }
-    println!("{}", serde_json::to_string_pretty(&report)?);
+    let json = serde_json::to_string_pretty(&report)?;
+    if let Some(path) = &args.out {
+        if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(path, json.as_bytes())
+            .with_context(|| format!("write {}", path.display()))?;
+        eprintln!("reconcile: wrote verdict {}", path.display());
+    }
+    println!("{json}");
     Ok(())
 }
