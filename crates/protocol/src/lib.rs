@@ -30,7 +30,9 @@ pub mod usage;
 pub mod vaults;
 
 pub use activity::{load_protocol_txs_from_csv, ProtocolTx, TxMorphoAction};
-pub use baseline::{detect_and_update, BaselineStore, Deviation, MIN_BASELINE_DAYS};
+pub use baseline::{
+    detect_and_update, detect_wallet_deviations, BaselineStore, Deviation, MIN_BASELINE_DAYS,
+};
 pub use brief::render_brief;
 pub use cohort::{classify_cohort, Cohort, CohortCall};
 pub use definition::{ProtocolDefinition, ProtocolId};

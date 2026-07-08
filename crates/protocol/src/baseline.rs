@@ -23,6 +23,12 @@ pub const Z_HIGH: f64 = 3.0;
 pub const Z_MEDIUM: f64 = 2.0;
 /// Flow at which a first-seen wallet counts as a new whale.
 pub const NEW_WHALE_USD: f64 = 1_000_000.0;
+/// Daily flow below which a wallet's own flow break is noise, not a signal.
+pub const WALLET_FLOW_FLOOR_USD: f64 = 50_000.0;
+/// Quiet days after which a tracked wallet counts as dormant.
+pub const DORMANT_DAYS: i64 = 14;
+/// Single-day flow at which a dormant wallet's return is worth an alert.
+pub const REACTIVATION_USD: f64 = 1_000_000.0;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MetricSeries {
@@ -44,6 +50,10 @@ pub struct BaselineStore {
     /// `vault:market` allocation pairs already observed (for rotation detection).
     #[serde(default)]
     pub vault_markets: BTreeSet<String>,
+    /// Last active date (`YYYY-MM-DD`) per tracked wallet — the dormancy clock
+    /// behind `dormant_reactivation`.
+    #[serde(default)]
+    pub wallet_last_seen: BTreeMap<String, String>,
 }
 
 impl BaselineStore {
@@ -264,6 +274,132 @@ pub fn detect_and_update(report: &ProtocolIntelReport, store: &mut BaselineStore
                 });
             }
             store.vault_markets.insert(pair);
+        }
+    }
+
+    out.sort_by(|a, b| a.severity.cmp(&b.severity).then(b.observed.total_cmp(&a.observed)));
+    out
+}
+
+/// Days since 1970-01-01 for a `YYYY-MM-DD` date (civil-from-days inverse,
+/// Howard Hinnant's algorithm). `None` for malformed dates — a dormancy claim
+/// is never made on an unparseable clock.
+fn day_number(date: &str) -> Option<i64> {
+    let mut parts = date.split('-');
+    let y: i64 = parts.next()?.parse().ok()?;
+    let m: i64 = parts.next()?.parse().ok()?;
+    let d: i64 = parts.next()?.parse().ok()?;
+    if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+        return None;
+    }
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some(era * 146_097 + doe - 719_468)
+}
+
+/// Detect wallet-level behavior deviations for the report's leaderboard
+/// wallets, then fold this window's per-wallet series into the store. Same
+/// honesty rules as [`detect_and_update`]: no z without [`MIN_BASELINE_DAYS`]
+/// of that wallet's own history, and dormancy needs a stored last-seen date.
+#[must_use]
+pub fn detect_wallet_deviations(
+    report: &ProtocolIntelReport,
+    txs: &[crate::activity::ProtocolTx],
+    store: &mut BaselineStore,
+) -> Vec<Deviation> {
+    let mut out = Vec::new();
+    let tracked: BTreeMap<&str, &crate::enrich::EnrichedUser> = report
+        .users
+        .top_wallets
+        .iter()
+        .map(|u| (u.wallet.as_str(), u))
+        .collect();
+
+    // One pass: per-wallet daily (flow, txs).
+    let mut daily: BTreeMap<&str, BTreeMap<&str, (f64, usize)>> = BTreeMap::new();
+    let mut today: Option<&str> = None;
+    for tx in txs {
+        if !tracked.contains_key(tx.signer.as_str()) || tx.date.is_empty() {
+            continue;
+        }
+        let d = daily
+            .entry(tx.signer.as_str())
+            .or_default()
+            .entry(tx.date.as_str())
+            .or_default();
+        d.0 += tx.net_usd.map(f64::abs).unwrap_or(0.0);
+        d.1 += 1;
+        if today.map_or(true, |t| tx.date.as_str() > t) {
+            today = Some(tx.date.as_str());
+        }
+    }
+    let Some(today) = today else { return out };
+
+    for (wallet, days) in &daily {
+        let user = tracked[wallet];
+        let flow_key = format!("wallet:{wallet}:flow");
+        let txs_key = format!("wallet:{wallet}:txs");
+        let last_active = days.keys().max().copied().unwrap_or_default();
+
+        // ── flow break: the wallet's own day vs its own history ──
+        if let Some((flow_today, _)) = days.get(today) {
+            if *flow_today >= WALLET_FLOW_FLOOR_USD {
+                if let Some((mean, sd, _)) = store.stats(&flow_key, today) {
+                    if sd > 0.0 {
+                        let z = (flow_today - mean) / sd;
+                        if let Some(severity) = z_severity(z) {
+                            out.push(Deviation {
+                                kind: "wallet_flow_break".into(),
+                                subject: (*wallet).to_string(),
+                                z: Some(z),
+                                observed: *flow_today,
+                                baseline_mean: Some(mean),
+                                severity: severity.into(),
+                                message: format!(
+                                    "{wallet} ({}) moved ${flow_today:.0} — {z:.1}σ above its own ${mean:.0}/day baseline",
+                                    user.cohort.as_str()
+                                ),
+                            });
+                        }
+                    }
+                }
+            }
+
+            // ── dormant reactivation: a known quiet wallet returns in size ──
+            if *flow_today >= REACTIVATION_USD && store.known_wallets.contains(*wallet) {
+                if let Some(last_seen) = store.wallet_last_seen.get(*wallet) {
+                    if let (Some(then), Some(now)) = (day_number(last_seen), day_number(today)) {
+                        let quiet = now - then;
+                        if quiet >= DORMANT_DAYS {
+                            out.push(Deviation {
+                                kind: "dormant_reactivation".into(),
+                                subject: (*wallet).to_string(),
+                                z: None,
+                                observed: *flow_today,
+                                baseline_mean: None,
+                                severity: "high".into(),
+                                message: format!(
+                                    "{wallet} ({}) resumed after {quiet} quiet day(s) with ${flow_today:.0} moved",
+                                    user.cohort.as_str()
+                                ),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── fold this window into the store ──
+        for (date, (flow, tx_count)) in days {
+            store.record(&flow_key, date, *flow);
+            store.record(&txs_key, date, *tx_count as f64);
+        }
+        let entry = store.wallet_last_seen.entry((*wallet).to_string()).or_default();
+        if last_active > entry.as_str() {
+            *entry = last_active.to_string();
         }
     }
 

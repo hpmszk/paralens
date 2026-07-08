@@ -161,6 +161,11 @@ fn run() -> Result<()> {
             paralens_protocol::BaselineStore::new()
         };
         report.deviations = paralens_protocol::detect_and_update(&report, &mut store);
+        // Wallet-level behavior breaks (flow vs the wallet's own baseline,
+        // dormant whales returning) ride the same store and honesty rules.
+        report
+            .deviations
+            .extend(paralens_protocol::detect_wallet_deviations(&report, &txs, &mut store));
         store.save_json(&path)?;
         eprintln!(
             "morpho: baseline updated ({}); {} deviation(s)",

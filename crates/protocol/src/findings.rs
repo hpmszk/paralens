@@ -235,11 +235,48 @@ pub fn build_findings(report: &ProtocolIntelReport) -> Vec<Finding> {
         });
     }
 
+    // ── Wallet behavior break: a tracked wallet acting out of character ──
+    // Dormant reactivations outrank flow breaks (rarer, more actionable).
+    if let Some(d) = report
+        .deviations
+        .iter()
+        .filter(|d| d.kind == "dormant_reactivation" || d.kind == "wallet_flow_break")
+        .max_by(|a, b| {
+            let rank = |d: &crate::baseline::Deviation| {
+                (
+                    (d.kind == "dormant_reactivation") as u8,
+                    (d.severity == "high") as u8,
+                    d.observed,
+                )
+            };
+            rank(a).partial_cmp(&rank(b)).unwrap_or(std::cmp::Ordering::Equal)
+        })
+    {
+        findings.push(Finding {
+            kind: "wallet_behavior".into(),
+            severity: d.severity.clone(),
+            headline: d.message.clone(),
+            subject: Some(d.subject.clone()),
+            basis: format!(
+                "{}. {priced_caveat}.",
+                d.z.map(|z| format!(
+                    "Break at {z:.1}σ vs this wallet's own rolling baseline"
+                ))
+                .unwrap_or_else(|| "Absolute rule: known wallet, ≥14 quiet days, ≥$1M day".into())
+            ),
+        });
+    }
+
     // ── Top baseline deviation, deduped against rule-covered kinds ──
     if let Some(d) = report
         .deviations
         .iter()
-        .filter(|d| d.severity == "high" && d.kind != "failed_liquidations")
+        .filter(|d| {
+            d.severity == "high"
+                && d.kind != "failed_liquidations"
+                && d.kind != "wallet_flow_break"
+                && d.kind != "dormant_reactivation"
+        })
         .max_by(|a, b| {
             a.z.unwrap_or(0.0)
                 .partial_cmp(&b.z.unwrap_or(0.0))
