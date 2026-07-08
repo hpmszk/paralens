@@ -46,10 +46,14 @@ cargo run --release --bin morpho_registry -- \
 # 3. Aggregate + publish atomically (server picks it up on next request).
 #    --markets/--baseline/--brief make the full wedge: labeled market rollups,
 #    baseline-relative deviations, decision-language findings, markdown brief.
+#    --profiles writes the per-wallet drill-down artifacts; --reconcile-dir
+#    stamps verdicts when scripts/reconcile_top.sh has produced them.
 cargo run --release --bin morpho -- \
   --from-report "$REPORT_DIR" --markets \
   --baseline "${BASELINE_DIR:-tmp/morpho-baseline}" \
   --brief "${BRIEF_PATH:-tmp/morpho-brief.md}" \
+  --profiles "${PROFILES_DIR:-$REPORT_DIR/wallet_profiles}" \
+  --reconcile-dir "${RECONCILE_DIR:-$REPORT_DIR/reconcile}" \
   --out "$PROTOCOL_INTEL_PATH"
 
 # 4. Warm the TxReport cache so every classified tx is a sub-second /analyze hit.
