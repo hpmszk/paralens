@@ -37,6 +37,7 @@ fn wtx(signer: &str, date: &str, usd: f64) -> ProtocolTx {
             counterparty: None,
         }],
         tx_selector: "0x5c2bea49".to_string(),
+        reverted_market_id: None,
         batch_legs: Vec::new(),
     }
 }
