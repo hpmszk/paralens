@@ -4,10 +4,15 @@
 use std::collections::BTreeMap;
 
 use paralens::morpho::MorphoAction;
-use paralens_protocol::{build_vaults, ProtocolTx, TxMorphoAction};
+use paralens::registry::load_embedded_ethereum_registry;
+use paralens_protocol::{
+    build_book_report, build_vaults, ProtocolDefinition, ProtocolIntelReport, ProtocolTx,
+    TxMorphoAction,
+};
 
 const VAULT: &str = "0xbeef01735c132ada46aa9aa4c54623caa92a64cb";
 const ALLOCATOR: &str = "0xa110ca708";
+const MORPHO: &str = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb";
 
 fn tx(action: MorphoAction, market: &str, on_behalf: &str, net_usd: Option<f64>) -> ProtocolTx {
     ProtocolTx {
@@ -24,7 +29,7 @@ fn tx(action: MorphoAction, market: &str, on_behalf: &str, net_usd: Option<f64>)
         tx_to: VAULT.to_string(),
         scoped_address: VAULT.to_string(),
         protocols: vec!["morpho_blue".to_string()],
-        contracts_called: Vec::new(),
+        contracts_called: vec![MORPHO.to_string()],
         tokens_in: Vec::new(),
         tokens_out: Vec::new(),
         behavioral_tags: Vec::new(),
@@ -35,6 +40,7 @@ fn tx(action: MorphoAction, market: &str, on_behalf: &str, net_usd: Option<f64>)
             counterparty: None,
         }],
         tx_selector: String::new(),
+        reverted_market_id: None,
         batch_legs: Vec::new(),
     }
 }
@@ -71,4 +77,49 @@ fn vault_rotation_signs_market_deltas() {
 fn no_labels_means_no_vault_attribution() {
     let txs = vec![tx(MorphoAction::Supply, "0xm", VAULT, Some(100.0))];
     assert!(build_vaults(&txs, &BTreeMap::new()).is_empty());
+}
+
+#[test]
+fn same_tx_vault_rotation_is_not_user_exit_pressure() {
+    let mut labels = BTreeMap::new();
+    labels.insert(VAULT.to_string(), "Steakhouse USDC (steakUSDC)".to_string());
+    let mut t = tx(MorphoAction::Withdraw, "0xmarket_a", VAULT, None);
+    t.morpho_actions.push(TxMorphoAction {
+        market_id: "0xmarket_b".to_string(),
+        action: MorphoAction::Supply,
+        on_behalf: Some(VAULT.to_string()),
+        counterparty: None,
+    });
+    let reg = load_embedded_ethereum_registry().unwrap();
+    let def = ProtocolDefinition::morpho(&reg);
+    let report = ProtocolIntelReport::build_v2(&def, &[t], 10, None, &|_| None, &labels);
+    let exited_market = report
+        .markets
+        .iter()
+        .find(|m| m.market_id == "0xmarket_a")
+        .expect("withdraw market present");
+    assert_eq!(exited_market.concentration.withdrawing_wallets, 0);
+    assert_eq!(exited_market.concentration.top1_withdraw_pct, 0.0);
+    assert_eq!(exited_market.rebalance_withdraw_usd, None);
+    assert!(report.risk.exit_pressure_markets.is_empty());
+}
+
+#[test]
+fn book_report_scopes_to_vault_markets() {
+    let mut labels = BTreeMap::new();
+    labels.insert(VAULT.to_string(), "Steakhouse USDC (steakUSDC)".to_string());
+    let txs = vec![
+        tx(MorphoAction::Withdraw, "0xmarket_a", VAULT, Some(2_000_000.0)),
+        tx(MorphoAction::Supply, "0xmarket_b", VAULT, Some(3_000_000.0)),
+        tx(MorphoAction::Withdraw, "0xmarket_c", "0xuser", Some(5_000_000.0)),
+    ];
+    let reg = load_embedded_ethereum_registry().unwrap();
+    let def = ProtocolDefinition::morpho(&reg);
+    let mut report = ProtocolIntelReport::build_v2(&def, &txs, 10, None, &|_| None, &labels);
+    report.findings = paralens_protocol::build_findings(&report);
+    let book = build_book_report(&report, &[VAULT.to_string()]);
+    assert!(book.markets_in_book.contains(&"0xmarket_a".to_string()));
+    assert!(book.markets_in_book.contains(&"0xmarket_b".to_string()));
+    assert!(!book.markets_in_book.contains(&"0xmarket_c".to_string()));
+    assert!(book.markets.iter().all(|m| m.market_id != "0xmarket_c"));
 }
