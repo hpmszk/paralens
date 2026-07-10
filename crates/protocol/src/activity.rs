@@ -54,6 +54,8 @@ pub struct ProtocolTx {
     /// Top-level 4-byte call selector (lowercase hex, e.g. "0xd8eabcb8") —
     /// the only signal for *reverted* actions, which emit no logs.
     pub tx_selector: String,
+    /// Market id decoded from reverted Morpho liquidate calldata, when present.
+    pub reverted_market_id: Option<String>,
     /// Market-attributed lending legs (JSON column), including legs inside a
     /// `Batch` transaction.
     pub batch_legs: Vec<paralens::morpho::LendingLeg>,
@@ -172,6 +174,10 @@ pub fn load_protocol_txs_from_csv(path: &Path) -> Result<Vec<ProtocolTx>> {
                 get("morpho_counterparties"),
             ),
             tx_selector: get("tx_selector").to_ascii_lowercase(),
+            reverted_market_id: {
+                let v = get("reverted_market_id").to_ascii_lowercase();
+                (!v.is_empty() && v != "-").then_some(v)
+            },
             batch_legs: serde_json::from_str(get("batch_legs")).unwrap_or_default(),
         });
     }
