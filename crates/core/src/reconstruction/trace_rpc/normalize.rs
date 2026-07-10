@@ -60,8 +60,14 @@ fn normalize_call_frame_inner(frame: RpcCallFrame, is_root: bool) -> NormalizedC
             _ => CallType::Call,
         }
     };
-    // Preserve full input for V4 PoolManager calls (currency resolution)
-    let input = if frame.to == Some(V4_POOL_MANAGER) && frame.input.len() >= 4 {
+    // Preserve full input only for protocols whose downstream decoders need
+    // static calldata fields (V4 pool keys; reverted Morpho liquidations).
+    let input = if frame.input.len() >= 4
+        && (frame.to == Some(V4_POOL_MANAGER)
+            || frame
+                .to
+                .is_some_and(|to| format!("{to:#x}") == crate::morpho::MORPHO_BLUE_ADDRESS))
+    {
         Some(frame.input.clone())
     } else {
         None
