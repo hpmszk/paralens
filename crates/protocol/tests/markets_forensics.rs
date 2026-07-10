@@ -7,7 +7,7 @@ use paralens_protocol::{load_protocol_txs_from_csv, ProtocolDefinition, Protocol
 const M1: &str = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const MORPHO: &str = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb";
 
-const HEADER: &str = "date,block,tx_hash,category,subcategory,signer,actor,net_usd,realized_pnl_usd,reverted,tx_to,wallet_address,protocols,contracts_called,token_in_syms,token_out_syms,behavioral_tags,morpho_market_ids,morpho_actions,morpho_on_behalf,morpho_counterparties,tx_selector,batch_legs";
+const HEADER: &str = "date,block,tx_hash,category,subcategory,signer,actor,net_usd,realized_pnl_usd,reverted,tx_to,wallet_address,protocols,contracts_called,token_in_syms,token_out_syms,behavioral_tags,morpho_market_ids,morpho_actions,morpho_on_behalf,morpho_counterparties,tx_selector,reverted_market_id,batch_legs";
 
 fn row(
     date: &str,
@@ -25,9 +25,10 @@ fn row(
     } else {
         (M1, action, signer, "-")
     };
+    let reverted_market_id = if reverted && selector == "0xd8eabcb8" { M1 } else { "" };
     // batch_legs may contain commas → always quoted.
     format!(
-        "{date},1,{hash},{category},{category},{signer},{signer},{net_usd},—,{reverted},{MORPHO},{MORPHO},morpho_blue,,USDC,,,{ids},{acts},{ob},{cp},{selector},\"{legs}\"",
+        "{date},1,{hash},{category},{category},{signer},{signer},{net_usd},—,{reverted},{MORPHO},{MORPHO},morpho_blue,,USDC,,,{ids},{acts},{ob},{cp},{selector},{reverted_market_id},\"{legs}\"",
     )
 }
 
@@ -143,7 +144,9 @@ fn liquidation_forensics_counts_batch_and_failed() {
     assert_eq!(bot.liquidations, 1);
     assert_eq!(bot.failed_attempts, 3);
     assert!((bot.revert_rate - 0.75).abs() < 0.01);
-    assert_eq!(l.by_market[0], (M1.to_string(), 1));
+    assert_eq!(l.by_market[0].market_id, M1);
+    assert_eq!(l.by_market[0].liquidations, 1);
+    assert_eq!(l.by_market[0].failed_attempts, 3);
 }
 
 #[test]
@@ -194,7 +197,7 @@ fn report_v2_serializes_with_wedge_sections() {
 fn pre_schema_feed_gets_honest_caveat() {
     // A feed with NO morpho columns → empty markets + an explicit caveat.
     let csv = format!(
-        "{HEADER}\n2026-06-01,1,0xa,Borrow,Borrow,0xw1,0xw1,$100,—,false,{MORPHO},{MORPHO},morpho_blue,,,,,,,,,,"
+        "{HEADER}\n2026-06-01,1,0xa,Borrow,Borrow,0xw1,0xw1,$100,—,false,{MORPHO},{MORPHO},morpho_blue,,,,,,,,,,,"
     );
     let path = std::env::temp_dir().join("paralens-pre-schema-test.csv");
     std::fs::write(&path, csv).unwrap();
