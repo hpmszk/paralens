@@ -1039,6 +1039,26 @@ async fn main() -> anyhow::Result<()> {
             to_classify.len(),
             report_dir.display()
         ));
+        // Bracket the replay with a wallet_runs row so a run that dies
+        // mid-flight is visible as `running` with no completed_at.
+        let run_id = match &persistence {
+            Some(persistence) => {
+                let from_block = to_classify.iter().map(|t| t.block_number).min().unwrap_or(0);
+                let to_block_excl = to_classify.iter().map(|t| t.block_number).max().map(|b| b + 1);
+                Some(
+                    persistence
+                        .begin_wallet_run(
+                            &cli.address,
+                            chain_id.as_u64(),
+                            from_block,
+                            to_block_excl,
+                            None,
+                        )
+                        .await?,
+                )
+            }
+            None => None,
+        };
         let classified_cache_path = cli
             .classified_cache
             .then(|| report_dir.join(CLASSIFIED_CACHE_FILE));
@@ -1084,6 +1104,12 @@ async fn main() -> anyhow::Result<()> {
                 "portfolio pnl: realized={} unrealized={} ({} disposals)",
                 pnl.realized_usd.text, pnl.unrealized_usd.text, pnl.realized_disposals
             ));
+            if let Some(persistence) = &persistence {
+                let written = persistence
+                    .persist_realization_events(chain_id.as_u64(), &pnl.realized_events)
+                    .await?;
+                progress(format!("persisted {written} realization events"));
+            }
         }
 
         progress_phase("block dates");
@@ -1128,6 +1154,9 @@ async fn main() -> anyhow::Result<()> {
             rows.len(),
             paralens_wallet::presentation::report::review_queue(&rows).len(),
         );
+        if let (Some(persistence), Some(run_id)) = (&persistence, run_id) {
+            persistence.complete_wallet_run(run_id, "completed").await?;
+        }
         return Ok(());
     }
 

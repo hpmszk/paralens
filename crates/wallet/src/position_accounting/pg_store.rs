@@ -7,9 +7,14 @@
 use sqlx::{PgPool, Row};
 
 use paralens::l2_ledger::tvfg::LaneId;
+use crate::position_accounting::event::RealizationEvent;
 use crate::position_accounting::replay::ReplayCursor;
 use crate::position_accounting::state::{AccountingSubject, InventoryAccount, PositionAccount};
 use crate::position_accounting::storage::{PositionStore, StoreError};
+
+/// Durable checkpoints retained per (policy, chain, subject). Reorgs only ever
+/// rewind a few blocks, so older snapshots are pruned to bound storage.
+const CHECKPOINT_RETENTION: i64 = 64;
 
 #[derive(Debug, Clone)]
 pub struct PgPositionStore {
@@ -154,27 +159,192 @@ impl PositionStore for PgPositionStore {
         Ok(())
     }
 
-    fn rewind_to_block(&mut self, _block_number: u64) -> Result<Option<ReplayCursor>, StoreError> {
-        // This conservative v1 rewind resets the subject's durable replay state.
-        // Workers can then replay canonical outcomes from the restored cursor.
+    fn record_realization_events(
+        &mut self,
+        events: &[RealizationEvent],
+    ) -> Result<(), StoreError> {
+        let Some(hash) = events.first().map(|event| event.disposal_report_hash.clone()) else {
+            return Ok(());
+        };
+        // Re-applying a report replaces its events instead of duplicating.
+        self.run(
+            sqlx::query(
+                "DELETE FROM realization_events WHERE chain_id = $1 AND disposal_report_hash = $2",
+            )
+            .bind(self.subject.chain_id as i64)
+            .bind(&hash)
+            .execute(&self.pool),
+        )?;
+        for event in events {
+            let value = serde_json::to_value(event)
+                .map_err(|err| StoreError::Backend(format!("encode realization event: {err}")))?;
+            self.run(
+                sqlx::query(
+                    r#"
+                    INSERT INTO realization_events (
+                        chain_id, subject_address, disposal_report_hash, asset, block_number, event
+                    )
+                    VALUES ($1, $2, $3, $4, $5, $6)
+                    "#,
+                )
+                .bind(self.subject.chain_id as i64)
+                .bind(format!("{:#x}", event.subject))
+                .bind(&event.disposal_report_hash)
+                .bind(format!("{:#x}", event.asset))
+                .bind(event.disposal_block as i64)
+                .bind(value)
+                .execute(&self.pool),
+            )?;
+        }
+        Ok(())
+    }
+
+    fn checkpoint(&mut self, block_number: u64) {
+        let Ok(accounts) = self.inventory_accounts(&self.subject.clone()) else {
+            return;
+        };
+        let Ok(cursor) = self.replay_cursor() else {
+            return;
+        };
+        let (Ok(accounts_json), Ok(cursor_json)) = (
+            serde_json::to_value(&accounts),
+            serde_json::to_value(&cursor),
+        ) else {
+            return;
+        };
         let subject = format!("{:#x}", self.subject.address);
+        let _ = self.run(
+            sqlx::query(
+                r#"
+                INSERT INTO position_checkpoints (
+                    policy_id, chain_id, subject_address, block_number, cursor, accounts
+                )
+                VALUES ($1, $2, $3, $4, $5, $6)
+                ON CONFLICT (policy_id, chain_id, subject_address, block_number) DO UPDATE SET
+                    cursor = EXCLUDED.cursor,
+                    accounts = EXCLUDED.accounts,
+                    created_at = now()
+                "#,
+            )
+            .bind(&self.policy_id)
+            .bind(self.subject.chain_id as i64)
+            .bind(&subject)
+            .bind(block_number as i64)
+            .bind(cursor_json)
+            .bind(accounts_json)
+            .execute(&self.pool),
+        );
+        // Prune snapshots beyond the retention window.
+        let _ = self.run(
+            sqlx::query(
+                r#"
+                DELETE FROM position_checkpoints
+                WHERE policy_id = $1 AND chain_id = $2 AND subject_address = $3
+                  AND block_number NOT IN (
+                    SELECT block_number FROM position_checkpoints
+                    WHERE policy_id = $1 AND chain_id = $2 AND subject_address = $3
+                    ORDER BY block_number DESC
+                    LIMIT $4
+                  )
+                "#,
+            )
+            .bind(&self.policy_id)
+            .bind(self.subject.chain_id as i64)
+            .bind(&subject)
+            .bind(CHECKPOINT_RETENTION)
+            .execute(&self.pool),
+        );
+    }
+
+    fn rewind_to_block(&mut self, block_number: u64) -> Result<Option<ReplayCursor>, StoreError> {
+        let subject = format!("{:#x}", self.subject.address);
+        let chain_id = self.subject.chain_id as i64;
+
+        let snapshot = self.run(
+            sqlx::query(
+                r#"
+                SELECT block_number, cursor, accounts FROM position_checkpoints
+                WHERE policy_id = $1 AND chain_id = $2 AND subject_address = $3
+                  AND block_number <= $4
+                ORDER BY block_number DESC
+                LIMIT 1
+                "#,
+            )
+            .bind(&self.policy_id)
+            .bind(chain_id)
+            .bind(&subject)
+            .bind(block_number as i64)
+            .fetch_optional(&self.pool),
+        )?;
+
+        // Everything after the rewind point is dropped in either branch.
+        self.run(
+            sqlx::query(
+                "DELETE FROM realization_events WHERE chain_id = $1 AND subject_address = $2 AND block_number > $3",
+            )
+            .bind(chain_id)
+            .bind(&subject)
+            .bind(block_number as i64)
+            .execute(&self.pool),
+        )?;
+        self.run(
+            sqlx::query(
+                r#"
+                DELETE FROM position_checkpoints
+                WHERE policy_id = $1 AND chain_id = $2 AND subject_address = $3 AND block_number > $4
+                "#,
+            )
+            .bind(&self.policy_id)
+            .bind(chain_id)
+            .bind(&subject)
+            .bind(block_number as i64)
+            .execute(&self.pool),
+        )?;
         self.run(
             sqlx::query(
                 "DELETE FROM inventory_accounts WHERE chain_id = $1 AND subject_address = $2",
             )
-            .bind(self.subject.chain_id as i64)
+            .bind(chain_id)
             .bind(&subject)
             .execute(&self.pool),
         )?;
-        self.run(
-            sqlx::query(
-                "DELETE FROM replay_cursor WHERE policy_id = $1 AND chain_id = $2 AND subject_address = $3",
-            )
-            .bind(&self.policy_id)
-            .bind(self.subject.chain_id as i64)
-            .bind(subject)
-            .execute(&self.pool),
-        )?;
-        Ok(None)
+
+        let Some(row) = snapshot else {
+            // No checkpoint that old: reset to empty, like the in-memory store.
+            self.run(
+                sqlx::query(
+                    "DELETE FROM replay_cursor WHERE policy_id = $1 AND chain_id = $2 AND subject_address = $3",
+                )
+                .bind(&self.policy_id)
+                .bind(chain_id)
+                .bind(&subject)
+                .execute(&self.pool),
+            )?;
+            return Ok(None);
+        };
+
+        let accounts: Vec<InventoryAccount> = serde_json::from_value(row.get("accounts"))
+            .map_err(|err| StoreError::Backend(format!("decode checkpoint accounts: {err}")))?;
+        let cursor: Option<ReplayCursor> = serde_json::from_value(row.get("cursor"))
+            .map_err(|err| StoreError::Backend(format!("decode checkpoint cursor: {err}")))?;
+
+        for account in accounts {
+            self.upsert_inventory_account(account)?;
+        }
+        match &cursor {
+            Some(cursor) => self.put_replay_cursor(cursor.clone())?,
+            None => {
+                self.run(
+                    sqlx::query(
+                        "DELETE FROM replay_cursor WHERE policy_id = $1 AND chain_id = $2 AND subject_address = $3",
+                    )
+                    .bind(&self.policy_id)
+                    .bind(chain_id)
+                    .bind(&subject)
+                    .execute(&self.pool),
+                )?;
+            }
+        }
+        Ok(cursor)
     }
 }

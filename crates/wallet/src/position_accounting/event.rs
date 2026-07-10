@@ -26,6 +26,11 @@ pub enum AccountingEventKind {
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RealizationEvent {
     pub disposal_report_hash: String,
+    /// Block the disposal landed in, so durable stores can rewind events past a
+    /// reorg point with a plain block filter. `0` on records persisted before
+    /// this field existed.
+    #[serde(default)]
+    pub disposal_block: u64,
     /// Holder whose lots were disposed, so realized PnL can be scoped to one
     /// wallet when an outcome touches several subjects.
     pub subject: Address,

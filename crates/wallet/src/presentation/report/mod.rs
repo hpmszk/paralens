@@ -936,6 +936,7 @@ mod tests {
             }),
             unrealized_usd: DisplayMoney::unavailable("no open inventory"),
             realized_disposals: 1,
+            realized_events: Vec::new(),
             note: "test note".into(),
         };
         let html = render_html(&meta, &rows, Some(&pnl));

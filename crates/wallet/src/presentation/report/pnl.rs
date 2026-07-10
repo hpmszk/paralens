@@ -12,6 +12,7 @@ use alloy_primitives::Address;
 
 use paralens::l2_ledger::tvfg::LaneId;
 use paralens::l6_economic::policy::PinnedPrice;
+use crate::position_accounting::event::RealizationEvent;
 use crate::position_accounting::policy::{AccountingPolicy, LotSelectionMethod, MarkPolicy};
 use crate::position_accounting::replay::{ReplayEngine, ReplayRecord};
 use crate::position_accounting::valuation::ValuationSnapshot;
@@ -29,6 +30,10 @@ pub struct PortfolioPnl {
     pub unrealized_usd: DisplayMoney,
     /// Number of the wallet's disposals that produced a valued realized figure.
     pub realized_disposals: usize,
+    /// The wallet's realization events, in replay order — the durable evidence
+    /// behind `realized_usd`. Events with `cost_basis: None` are pre-window
+    /// lots (no basis in window), kept honest rather than zero-filled.
+    pub realized_events: Vec<RealizationEvent>,
     /// Honest caveat about the bounded window / cost-basis method.
     pub note: String,
 }
@@ -78,6 +83,12 @@ pub fn compute_portfolio_pnl(
         .iter()
         .filter(|event| event.subject == wallet && event.realized_pnl.is_some())
         .count();
+    let realized_events: Vec<RealizationEvent> = engine
+        .realized_events()
+        .iter()
+        .filter(|event| event.subject == wallet)
+        .cloned()
+        .collect();
 
     let snapshot = ValuationSnapshot {
         snapshot_id: "wallet-latest-prices".into(),
@@ -97,6 +108,7 @@ pub fn compute_portfolio_pnl(
             .map(DisplayMoney::amount)
             .unwrap_or_else(|| DisplayMoney::unavailable("no priced open inventory")),
         realized_disposals,
+        realized_events,
         note: "FIFO cost basis over the analyzed transactions only — lots acquired \
                before this window carry no basis, so realized PnL on them reads as \
                full proceeds. Unrealized PnL marks open lots to the latest on-chain price."

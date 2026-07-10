@@ -9,6 +9,7 @@ use anyhow::Context;
 use serde_json::Value;
 use sqlx::{PgPool, Row};
 
+use crate::position_accounting::event::RealizationEvent;
 use crate::position_accounting::replay::ReplayRecord;
 
 #[derive(Clone)]
@@ -76,6 +77,102 @@ impl Persistence {
         .execute(&self.pool)
         .await
         .context("persist tx_outcomes")?;
+        Ok(())
+    }
+
+    /// Persist the realization events of one replay. Idempotent per disposal
+    /// report: rows for a (subject, report) pair are replaced, not duplicated,
+    /// so re-running a wallet fetch over the same window converges. Returns the
+    /// number of rows written.
+    pub async fn persist_realization_events(
+        &self,
+        chain_id: u64,
+        events: &[RealizationEvent],
+    ) -> anyhow::Result<u64> {
+        if events.is_empty() {
+            return Ok(0);
+        }
+        let mut tx = self.pool.begin().await.context("begin transaction")?;
+        let subjects: Vec<String> = events
+            .iter()
+            .map(|event| format!("{:#x}", event.subject))
+            .collect();
+        let hashes: Vec<String> = events
+            .iter()
+            .map(|event| event.disposal_report_hash.clone())
+            .collect();
+        sqlx::query(
+            r#"
+            DELETE FROM realization_events
+            WHERE chain_id = $1 AND subject_address = ANY($2) AND disposal_report_hash = ANY($3)
+            "#,
+        )
+        .bind(chain_id as i64)
+        .bind(&subjects)
+        .bind(&hashes)
+        .execute(&mut *tx)
+        .await
+        .context("clear prior realization events")?;
+        for event in events {
+            let value = serde_json::to_value(event).context("serialize realization event")?;
+            sqlx::query(
+                r#"
+                INSERT INTO realization_events (
+                    chain_id, subject_address, disposal_report_hash, asset, block_number, event
+                )
+                VALUES ($1, $2, $3, $4, $5, $6)
+                "#,
+            )
+            .bind(chain_id as i64)
+            .bind(format!("{:#x}", event.subject))
+            .bind(&event.disposal_report_hash)
+            .bind(format!("{:#x}", event.asset))
+            .bind(event.disposal_block as i64)
+            .bind(value)
+            .execute(&mut *tx)
+            .await
+            .context("persist realization event")?;
+        }
+        tx.commit().await.context("commit realization events")?;
+        Ok(events.len() as u64)
+    }
+
+    /// Open a `wallet_runs` row bracketing a replay. Returns the run id to pass
+    /// to [`Self::complete_wallet_run`]; a row left in `running` marks a run
+    /// that died mid-flight.
+    pub async fn begin_wallet_run(
+        &self,
+        wallet: &str,
+        chain_id: u64,
+        from_block: u64,
+        to_block_excl: Option<u64>,
+        query_id: Option<&str>,
+    ) -> anyhow::Result<i64> {
+        let row = sqlx::query(
+            r#"
+            INSERT INTO wallet_runs (wallet_address, chain_id, from_block, to_block_excl, query_id, status)
+            VALUES ($1, $2, $3, $4, $5, 'running')
+            RETURNING id
+            "#,
+        )
+        .bind(wallet)
+        .bind(chain_id as i64)
+        .bind(from_block as i64)
+        .bind(to_block_excl.map(|block| block as i64))
+        .bind(query_id)
+        .fetch_one(&self.pool)
+        .await
+        .context("begin wallet run")?;
+        Ok(row.get("id"))
+    }
+
+    pub async fn complete_wallet_run(&self, run_id: i64, status: &str) -> anyhow::Result<()> {
+        sqlx::query("UPDATE wallet_runs SET status = $2, completed_at = now() WHERE id = $1")
+            .bind(run_id)
+            .bind(status)
+            .execute(&self.pool)
+            .await
+            .context("complete wallet run")?;
         Ok(())
     }
 

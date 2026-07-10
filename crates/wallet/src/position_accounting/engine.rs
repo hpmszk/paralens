@@ -116,6 +116,7 @@ type AccountKey = (AccountingSubject, LaneId);
 struct StoreState {
     cursor: Option<ReplayCursor>,
     accounts: BTreeMap<AccountKey, InventoryAccount>,
+    realization_events: Vec<RealizationEvent>,
 }
 
 /// Deterministic in-memory [`PositionStore`] that keeps a checkpoint after each
@@ -140,6 +141,14 @@ impl InMemoryPositionStore {
             .get(&(subject.clone(), asset))
             .map(|account| account.balance)
             .unwrap_or(U256::ZERO)
+    }
+
+    /// Realization events recorded through the store, in applied order. Unlike
+    /// [`LotReplayEngine::realized_events`] these participate in checkpoints,
+    /// so a reorg rewind drops the events of rewound blocks too.
+    #[must_use]
+    pub fn realization_events(&self) -> &[RealizationEvent] {
+        &self.state.realization_events
     }
 }
 
@@ -187,6 +196,20 @@ impl PositionStore for InMemoryPositionStore {
         self.state
             .accounts
             .insert((account.subject.clone(), account.asset), account);
+        Ok(())
+    }
+
+    fn record_realization_events(
+        &mut self,
+        events: &[RealizationEvent],
+    ) -> Result<(), StoreError> {
+        if let Some(hash) = events.first().map(|event| &event.disposal_report_hash) {
+            // Re-applying a report replaces its events instead of duplicating.
+            self.state
+                .realization_events
+                .retain(|event| &event.disposal_report_hash != hash);
+        }
+        self.state.realization_events.extend_from_slice(events);
         Ok(())
     }
 
@@ -319,6 +342,7 @@ impl ReplayEngine for LotReplayEngine {
     ) -> Result<ReplayCursor, ReplayError> {
         let map_store = |error: StoreError| ReplayError::Store(format!("{error:?}"));
 
+        let mut report_events: Vec<RealizationEvent> = Vec::new();
         for priced in &record.outcome.priced_deltas {
             let delta = &priced.inventory_delta;
             if delta.quantity.is_zero() {
@@ -358,12 +382,20 @@ impl ReplayEngine for LotReplayEngine {
                     priced.quote_value.as_ref(),
                     policy.lot_selection,
                     &record.report_hash,
+                    record.block_number,
                 );
                 account.balance = account.balance.saturating_sub(delta.quantity);
-                self.realized.push(event);
+                report_events.push(event);
             }
 
             store.upsert_inventory_account(account).map_err(map_store)?;
+        }
+
+        if !report_events.is_empty() {
+            store
+                .record_realization_events(&report_events)
+                .map_err(map_store)?;
+            self.realized.extend(report_events);
         }
 
         let cursor = ReplayCursor {
@@ -387,6 +419,7 @@ fn dispose(
     proceeds_value: Option<&FixedPointAmount>,
     selection: LotSelectionMethod,
     report_hash: &str,
+    block_number: u64,
 ) -> RealizationEvent {
     if matches!(selection, LotSelectionMethod::WeightedAverageCost) {
         collapse_to_pool(account);
@@ -402,6 +435,7 @@ fn dispose(
     };
     RealizationEvent {
         disposal_report_hash: report_hash.to_owned(),
+        disposal_block: block_number,
         subject: account.subject.address,
         asset: account.asset,
         quantity,
@@ -1085,6 +1119,52 @@ mod tests {
             .rollback_to_common_ancestor(&mut store, &plan)
             .unwrap();
         assert_eq!(store.balance_of(&subject, token), U256::from(10u8));
+    }
+
+    #[test]
+    fn realization_events_are_recorded_in_store_and_rewound_with_checkpoints() {
+        let actor = Address::repeat_byte(0x11);
+        let token = lane(0xaa);
+        let mut store = InMemoryPositionStore::new();
+        let mut engine = LotReplayEngine::new();
+        let pol = policy(LotSelectionMethod::Fifo);
+
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(1, vec![priced(actor, token, 10, 10)]),
+            )
+            .unwrap();
+        store.checkpoint(1);
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(2, vec![priced(actor, token, -10, -25)]),
+            )
+            .unwrap();
+        store.checkpoint(2);
+
+        // The disposal's event is durable in the store, stamped with its block,
+        // and matches what the engine accumulated.
+        assert_eq!(store.realization_events().len(), 1);
+        assert_eq!(store.realization_events(), engine.realized_events());
+        assert_eq!(store.realization_events()[0].disposal_block, 2);
+
+        // Re-applying the same report replaces its events instead of duplicating.
+        engine
+            .apply_report(
+                &mut store,
+                &pol,
+                &record(2, vec![priced(actor, token, -10, -25)]),
+            )
+            .unwrap();
+        assert_eq!(store.realization_events().len(), 1);
+
+        // Rewinding past the disposal drops its event with the block state.
+        store.rewind_to_block(1).unwrap();
+        assert!(store.realization_events().is_empty());
     }
 
     #[test]

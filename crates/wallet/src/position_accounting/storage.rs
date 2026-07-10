@@ -1,5 +1,6 @@
 //! Storage boundary for stateful accounting.
 
+use crate::position_accounting::event::RealizationEvent;
 use crate::position_accounting::replay::ReplayCursor;
 use crate::position_accounting::state::{AccountingSubject, InventoryAccount, PositionAccount};
 
@@ -37,6 +38,18 @@ pub trait PositionStore {
 
     /// Insert or replace an inventory account (keyed by subject + asset).
     fn upsert_inventory_account(&mut self, account: InventoryAccount) -> Result<(), StoreError>;
+
+    /// Record the realization events emitted while applying one report, so
+    /// realized-PnL history survives the run. All events in a call share the
+    /// same `disposal_report_hash`; recording the same report twice must
+    /// replace, not duplicate. Stores without durable history may leave this
+    /// a no-op.
+    fn record_realization_events(
+        &mut self,
+        _events: &[RealizationEvent],
+    ) -> Result<(), StoreError> {
+        Ok(())
+    }
 
     /// Snapshot current state as a reorg checkpoint for `block_number`. Stores
     /// without reorg support may leave this a no-op.
