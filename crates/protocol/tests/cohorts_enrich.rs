@@ -49,6 +49,7 @@ fn tx(
         behavioral_tags: Vec::new(),
         morpho_actions: actions,
         tx_selector: selector.to_string(),
+        reverted_market_id: None,
         batch_legs: Vec::new(),
     }
 }
