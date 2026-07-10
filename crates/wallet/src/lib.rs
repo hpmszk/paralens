@@ -7,6 +7,7 @@
 //! on-chain truth, durable persistence of outcomes/replay state, and the wallet
 //! report/intel projections.
 pub mod classify;
+pub mod discovery;
 pub mod persistence;
 pub mod position_accounting;
 pub mod presentation;

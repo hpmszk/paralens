@@ -51,10 +51,14 @@ use paralens_wallet::presentation::report::{
 use paralens::reconstruction::ingestion::{ChainId, ChainProvider, HyperSyncProvider};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
 use paralens::registry::RegistryResolverImpl;
-use paralens::wallet_query::{
-    hypersync_chunk_stats, take_recent, unique_wallet_transaction_count, wallet_index_query,
-    wallet_transactions_from_response, WalletTxRef,
+use paralens::discovery::{
+    apply_discovery_policy, discovered_from_chunk, merge_counts, DiscoveryCounts, PolicyOutcome,
 };
+use paralens::wallet_query::{
+    hypersync_chunk_stats, take_recent, unique_wallet_transaction_count, wallet_activity_query,
+    wallet_index_query, wallet_transactions_from_response, WalletTxRef,
+};
+use paralens_wallet::discovery::{build_completeness_report, RpcDiscoveryTruth};
 
 const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const DEFAULT_LIMIT: usize = 74225;
@@ -146,6 +150,15 @@ struct Cli {
     /// (and rewrite it after the run) so incremental cron runs only pay for new
     /// transactions. Off by default: after an engine fix you want a full re-run.
     classified_cache: bool,
+    /// Deep discovery (default ON): union of direct from/to, indexed-log
+    /// participant, and trace participant, with the registry/dust keep-policy.
+    /// `--no-deep-discovery` restores the classic from/to index.
+    deep_discovery: bool,
+    /// Continue past a failed sent-tx completeness check instead of aborting.
+    allow_incomplete: bool,
+    /// Stop after the wallet-index phase and print the discovered tx hashes
+    /// (one per line, oldest last) — the A/B instrument for discovery changes.
+    discover_only: bool,
 }
 
 fn print_usage() {
@@ -179,6 +192,16 @@ Options:
                          in the report dir so only new transactions are classified
                          (cache is versioned; a version bump forces a full re-run).
                          Leave off when validating engine changes.
+  --no-deep-discovery    Classic from/to index only. By default discovery also
+                         captures txs where the wallet is an indexed log
+                         participant (Transfer.to, Morpho onBehalf, …) or a
+                         trace participant (internal ETH), filtered to
+                         registry-known emitters / non-zero value, and emits a
+                         completeness report (nonce-checked sent txs).
+  --allow-incomplete     Continue when the sent-tx nonce check fails instead of
+                         aborting the run.
+  --discover-only        Stop after the wallet-index phase and print discovered
+                         tx hashes to stdout (A/B instrument; no classification).
 
 Wallet list uses a lightweight HyperSync stream (newest-first) with per-chunk progress.
 Classification uses a live Ratatui TUI (newest first): a copy all, c copy hash, p pause, s save & stop, q quit.
@@ -206,6 +229,9 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
     let mut verbose = false;
     let mut report_dir: Option<PathBuf> = None;
     let mut classified_cache = false;
+    let mut deep_discovery = true;
+    let mut allow_incomplete = false;
+    let mut discover_only = false;
     let mut positionals: Vec<String> = Vec::new();
 
     let mut i = 0usize;
@@ -225,6 +251,18 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
             }
             "--classified-cache" => {
                 classified_cache = true;
+                i += 1;
+            }
+            "--no-deep-discovery" => {
+                deep_discovery = false;
+                i += 1;
+            }
+            "--allow-incomplete" => {
+                allow_incomplete = true;
+                i += 1;
+            }
+            "--discover-only" => {
+                discover_only = true;
                 i += 1;
             }
             "--verbose" | "-v" => {
@@ -324,6 +362,9 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
         verbose,
         report_dir,
         classified_cache,
+        deep_discovery,
+        allow_incomplete,
+        discover_only,
     }))
 }
 
@@ -541,6 +582,255 @@ async fn fetch_wallet_transactions(
 
 fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
     paralens::registry::load_embedded_ethereum_registry()
+}
+
+/// Every address the embedded registry knows (protocol contracts + assets),
+/// lowercased — the keep-set for log-participant discovery.
+fn registry_known_addresses(registry: &RegistryResolverImpl) -> std::collections::BTreeSet<String> {
+    let snapshot = registry.snapshot();
+    let mut set: std::collections::BTreeSet<String> = snapshot
+        .contracts
+        .iter()
+        .map(|c| format!("{:#x}", c.address))
+        .collect();
+    for relation in &snapshot.asset_relations {
+        set.insert(relation.asset.trim().to_ascii_lowercase());
+        for underlying in &relation.underlying {
+            set.insert(underlying.trim().to_ascii_lowercase());
+        }
+        if let Some(controller) = relation.controller {
+            set.insert(format!("{controller:#x}"));
+        }
+    }
+    set
+}
+
+/// Result of a deep-discovery run: the kept tx index, per-path totals, and the
+/// window facts the completeness report needs.
+struct ActivityDiscovery {
+    kept: Vec<WalletTxRef>,
+    counts: DiscoveryCounts,
+    /// Nonces of the discovered sent txs — fuels the completeness report's
+    /// EIP-7702 slot accounting.
+    sent_nonces: Vec<u64>,
+    truncated: bool,
+    /// Exclusive end of the scanned window — the archive height + 1 for tip
+    /// runs, so the nonce check pins to a block both providers can serve.
+    end_block_excl: u64,
+}
+
+/// Deep wallet-activity discovery (tx ∪ log-participant ∪ trace-participant).
+/// The keep-policy runs at read time, so a registry update re-scores cached
+/// chunks without a refetch.
+async fn fetch_wallet_activity(
+    store: Arc<DataStore>,
+    address: &str,
+    from_block: u64,
+    to_block_excl: Option<u64>,
+    limit: usize,
+    registry_addresses: &std::collections::BTreeSet<String>,
+) -> anyhow::Result<ActivityDiscovery> {
+    let reverse = true;
+    let query_id =
+        store.hypersync_wallet_activity_query_id(address, from_block, to_block_excl, reverse);
+
+    // Cached path: re-run the keep-policy over stored chunks.
+    if let Some(result) = load_wallet_activity_from_store(
+        store.as_ref(),
+        &query_id,
+        address,
+        limit,
+        to_block_excl,
+        registry_addresses,
+    )
+    .await?
+    {
+        return Ok(result);
+    }
+
+    let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
+        anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
+    })?;
+    let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    let client = Client::builder().url(&url).api_token(api_token).build()?;
+    let query = wallet_activity_query(vec![address.to_string()], from_block, to_block_excl)?;
+    let stream_config = StreamConfig {
+        reverse: true,
+        ..StreamConfig::default()
+    };
+    progress(format!(
+        "HyperSync endpoint={url} address={address} from_block={from_block} to_block_excl={} limit={limit} mode=stream-reverse deep-discovery",
+        to_block_excl
+            .map(|block| block.to_string())
+            .unwrap_or_else(|| "tip".to_string())
+    ));
+    let mut receiver = client
+        .stream(query, stream_config)
+        .await
+        .context("hypersync stream")?;
+
+    let started = Instant::now();
+    let mut kept: Vec<WalletTxRef> = Vec::new();
+    let mut counts = DiscoveryCounts::default();
+    let mut sent_nonces: Vec<u64> = Vec::new();
+    let mut archive_height: u64 = 0;
+    let mut chunk_idx = 0u64;
+    let mut truncated = false;
+
+    while let Some(chunk) = receiver.recv().await {
+        let chunk = chunk.context("hypersync stream chunk")?;
+        chunk_idx += 1;
+        archive_height = archive_height.max(chunk.archive_height.unwrap_or(0));
+
+        let stored = StoredHyperSyncChunk::from(&chunk);
+        store
+            .store_hypersync_chunk(&query_id, chunk_idx, &stored)
+            .await
+            .context("store hypersync chunk")?;
+
+        let discovered = discovered_from_chunk(&stored, address);
+        let outcome = apply_discovery_policy(&discovered, registry_addresses);
+        kept.extend(outcome.kept);
+        sent_nonces.extend(outcome.sent_nonces);
+        merge_counts(&mut counts, outcome.counts);
+        let unique_total = unique_wallet_transaction_count(&kept);
+
+        progress(format!(
+            "HyperSync chunk #{chunk_idx} next_block={} kept={unique_total} (direct={} trace={} log={} filtered={}) elapsed={}ms",
+            chunk.next_block,
+            counts.direct,
+            counts.trace_only,
+            counts.log_only,
+            counts.filtered(),
+            started.elapsed().as_millis()
+        ));
+
+        if unique_total >= limit {
+            progress(format!(
+                "HyperSync early stop: reached wallet limit ({limit} unique txs) — no completeness claim"
+            ));
+            truncated = true;
+            break;
+        }
+    }
+
+    let transactions = dedupe_wallet_transactions(kept);
+    let max_block = transactions.first().map(|t| t.block_number).unwrap_or(0);
+    let end_block_excl =
+        to_block_excl.unwrap_or_else(|| archive_height.max(max_block).saturating_add(1));
+    progress(format!(
+        "deep discovery finished chunks={chunk_idx} kept={} sent={} filtered_unknown_emitter={} filtered_no_value={} elapsed={}ms",
+        transactions.len(),
+        counts.sent,
+        counts.filtered_unknown_emitter,
+        counts.filtered_no_value,
+        started.elapsed().as_millis()
+    ));
+
+    let manifest = HyperSyncWalletManifest {
+        schema_version: SCHEMA_VERSION,
+        kind: "wallet_activity".to_string(),
+        address: address.to_string(),
+        from_block,
+        to_block_excl,
+        reverse,
+        endpoint_id: store.hypersync_endpoint_id().to_string(),
+        chunk_count: chunk_idx,
+        completed: !truncated,
+        limit,
+    };
+    store
+        .store_hypersync_wallet_manifest(&query_id, &manifest)
+        .await
+        .context("store hypersync manifest")?;
+
+    Ok(ActivityDiscovery {
+        kept: transactions,
+        counts,
+        sent_nonces,
+        truncated,
+        end_block_excl,
+    })
+}
+
+/// Rebuild a deep-discovery result from cached chunks, re-applying the
+/// keep-policy. Returns `None` on a cache miss or an incomplete manifest.
+async fn load_wallet_activity_from_store(
+    store: &DataStore,
+    query_id: &str,
+    address: &str,
+    limit: usize,
+    to_block_excl: Option<u64>,
+    registry_addresses: &std::collections::BTreeSet<String>,
+) -> anyhow::Result<Option<ActivityDiscovery>> {
+    if store.refresh_hypersync() {
+        return Ok(None);
+    }
+    let manifest = store
+        .load_hypersync_wallet_manifest(query_id)
+        .await
+        .context("load hypersync manifest")?;
+    let Some(manifest) = manifest else {
+        return Ok(None);
+    };
+    if manifest.kind != "wallet_activity" {
+        return Ok(None);
+    }
+
+    let mut indices = store
+        .list_hypersync_chunk_indices(query_id)
+        .await
+        .context("list hypersync chunks")?;
+    // A refresh re-fetch restarts chunk numbering; residue from a previous,
+    // differently-chunked run would double-count txs. The manifest names the
+    // latest run's chunk count — read exactly that set.
+    if manifest.chunk_count > 0 {
+        indices.retain(|idx| *idx <= manifest.chunk_count);
+    }
+    if indices.is_empty() {
+        return Ok(None);
+    }
+    progress(format!(
+        "HyperSync datastore hit ({} chunks) query_id={query_id} (deep discovery, policy re-applied)",
+        indices.len()
+    ));
+
+    let mut kept: Vec<WalletTxRef> = Vec::new();
+    let mut counts = DiscoveryCounts::default();
+    let mut sent_nonces: Vec<u64> = Vec::new();
+    let mut archive_height: u64 = 0;
+    for idx in indices {
+        let Some(chunk) = store
+            .load_hypersync_chunk(query_id, idx)
+            .await
+            .context("load hypersync chunk")?
+        else {
+            continue;
+        };
+        archive_height = archive_height.max(chunk.archive_height.unwrap_or(0));
+        let discovered = discovered_from_chunk(&chunk, address);
+        let PolicyOutcome {
+            kept: chunk_kept,
+            counts: chunk_counts,
+            sent_nonces: chunk_nonces,
+        } = apply_discovery_policy(&discovered, registry_addresses);
+        kept.extend(chunk_kept);
+        sent_nonces.extend(chunk_nonces);
+        merge_counts(&mut counts, chunk_counts);
+    }
+    let transactions = dedupe_wallet_transactions(kept);
+    let max_block = transactions.first().map(|t| t.block_number).unwrap_or(0);
+    let end_block_excl =
+        to_block_excl.unwrap_or_else(|| archive_height.max(max_block).saturating_add(1));
+    let truncated =
+        !manifest.completed || unique_wallet_transaction_count(&transactions) >= limit;
+    Ok(Some(ActivityDiscovery {
+        kept: transactions,
+        counts,
+        sent_nonces,
+        truncated,
+        end_block_excl,
+    }))
 }
 
 pub(crate) use paralens_wallet::classify::ClassifyOutcome;
@@ -967,20 +1257,100 @@ async fn main() -> anyhow::Result<()> {
         store.root().display()
     ));
 
+    // The registry is needed before discovery: the deep keep-policy scores
+    // log-participant hits by registry-known emitters.
+    let registry = load_default_registry()?;
+
     progress_phase("wallet index (HyperSync)");
-    let transactions = fetch_wallet_transactions(
-        store.clone(),
-        &cli.address,
-        cli.from_block,
-        cli.to_block_excl,
-        cli.limit,
-    )
-    .await?;
+    let transactions = if cli.deep_discovery {
+        let known = registry_known_addresses(&registry);
+        let discovery = fetch_wallet_activity(
+            store.clone(),
+            &cli.address,
+            cli.from_block,
+            cli.to_block_excl,
+            cli.limit,
+            &known,
+        )
+        .await?;
+
+        // Completeness report: the sent-tx count has an exact independent
+        // oracle (the account nonce). A mismatch means discovery dropped a
+        // signed transaction — abort unless explicitly overridden.
+        match cli.address.parse::<Address>() {
+            Ok(wallet) => {
+                let truth = RpcDiscoveryTruth::new(valuation_rpc_url.clone());
+                let report = build_completeness_report(
+                    &truth,
+                    wallet,
+                    cli.from_block,
+                    discovery.end_block_excl,
+                    discovery.counts,
+                    &discovery.sent_nonces,
+                    discovery.truncated,
+                )
+                .await
+                .context("build discovery completeness report")?;
+                progress(format!(
+                    "discovery completeness: sent {}/{} expected, verdict={}, kept={} (direct={} trace={} log={}), filtered={} (unknown_emitter={} no_value={})",
+                    report.discovered_sent,
+                    report.expected_sent,
+                    match (report.sent_complete, report.missing_nonce_slots.len()) {
+                        (Some(true), 0) => "complete".to_string(),
+                        (Some(true), n) => format!("complete ({n} EIP-7702 delegation slot(s))"),
+                        (Some(false), _) => "INCOMPLETE".to_string(),
+                        (None, _) => "no-claim (truncated)".to_string(),
+                    },
+                    report.counts.kept(),
+                    report.counts.direct,
+                    report.counts.trace_only,
+                    report.counts.log_only,
+                    report.counts.filtered(),
+                    report.counts.filtered_unknown_emitter,
+                    report.counts.filtered_no_value,
+                ));
+                if let Some(dir) = &cli.report_dir {
+                    std::fs::create_dir_all(dir)
+                        .with_context(|| format!("create {}", dir.display()))?;
+                    let path = dir.join("discovery_report.json");
+                    std::fs::write(&path, serde_json::to_vec_pretty(&report)?)
+                        .with_context(|| format!("write {}", path.display()))?;
+                    progress(format!("discovery report written: {}", path.display()));
+                }
+                if report.sent_complete == Some(false) && !cli.allow_incomplete {
+                    anyhow::bail!(
+                        "discovery incomplete: {} — rerun with --refresh, or pass --allow-incomplete to proceed anyway",
+                        report.note
+                    );
+                }
+            }
+            Err(_) => progress(
+                "discovery completeness skipped: address did not parse as a wallet address",
+            ),
+        }
+        discovery.kept
+    } else {
+        fetch_wallet_transactions(
+            store.clone(),
+            &cli.address,
+            cli.from_block,
+            cli.to_block_excl,
+            cli.limit,
+        )
+        .await?
+    };
     progress(format!(
         "wallet index ready: {} txs persisted under {}",
         transactions.len(),
         store.root().display()
     ));
+
+    if cli.discover_only {
+        for tx in &transactions {
+            println!("{}", tx.hash);
+        }
+        return Ok(());
+    }
 
     let to_classify = take_recent(transactions, cli.limit);
     progress(format!(
@@ -1019,8 +1389,6 @@ async fn main() -> anyhow::Result<()> {
             )),
         }
     }
-    progress("loading semantic registry");
-    let registry = load_default_registry()?;
     progress(format!(
         "registry loaded snapshot={} contracts={} events={} selectors={}",
         registry.snapshot().id,

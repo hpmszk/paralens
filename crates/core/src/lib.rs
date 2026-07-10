@@ -4,6 +4,7 @@
 
 pub mod analysis;
 pub mod datastore;
+pub mod discovery;
 pub mod economic_valuation;
 pub mod enrichment;
 pub mod l1_evidence;

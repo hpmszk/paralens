@@ -38,6 +38,82 @@ pub fn wallet_index_query(
     Ok(query)
 }
 
+/// Left-pad a `0x…` 20-byte address into its 32-byte log-topic form.
+pub fn address_topic(address: &str) -> String {
+    let hex = address.trim_start_matches("0x").to_ascii_lowercase();
+    format!("0x{hex:0>64}")
+}
+
+/// Deep wallet-activity discovery: every transaction the wallet *participated
+/// in*, not just the ones it signed or was called on. Three capture paths,
+/// OR'd by HyperSync's union semantics with `JoinAll`:
+///
+/// * `tx.from/to ∈ {wallet}` — the classic index (signer + direct recipient);
+/// * `log.topic1..3 = pad(wallet)` — the wallet as an *indexed event
+///   participant*: ERC-20 `Transfer.to`, Morpho `onBehalf`/`receiver`/
+///   `borrower`, `Approval.owner` via permit relayers — exactly the flows a
+///   from/to index misses when a router or bundler signed the tx;
+/// * `trace.from/to ∈ {wallet}` — internal native-ETH transfers and
+///   smart-wallet calls with no log trail.
+///
+/// Selected fields stay minimal: enough to build the tx index and to let the
+/// discovery policy attribute each hit to its capture path (log emitter +
+/// topics for the registry/dust filter, trace value for the native filter).
+pub fn wallet_activity_query(
+    addresses: Vec<String>,
+    from_block: u64,
+    to_block_excl: Option<u64>,
+) -> anyhow::Result<Query> {
+    let from_filter = TransactionFilter::all().and_from(addresses.clone())?;
+    let to_filter = TransactionFilter::all().and_to(addresses.clone())?;
+    let topics: Vec<String> = addresses.iter().map(|a| address_topic(a)).collect();
+    let log_filter = LogFilter::all()
+        .and_topic1(topics.clone())?
+        .or(LogFilter::all().and_topic2(topics.clone())?)
+        .or(LogFilter::all().and_topic3(topics)?);
+    let trace_filter = TraceFilter::all()
+        .and_from(addresses.clone())?
+        .or(TraceFilter::all().and_to(addresses)?);
+    let mut query = Query::new()
+        .from_block(from_block)
+        .where_transactions(from_filter.or(to_filter))
+        .where_logs(log_filter)
+        .where_traces(trace_filter)
+        .join_mode(JoinMode::JoinAll)
+        .select_transaction_fields([
+            TransactionField::Hash,
+            TransactionField::BlockNumber,
+            TransactionField::TransactionIndex,
+            TransactionField::From,
+            TransactionField::To,
+            // Sent-tx nonces let the completeness check account for every
+            // nonce slot — EIP-7702 authorizations consume the authority's
+            // nonce without a sent transaction, and slot accounting is how
+            // that is told apart from a dropped transaction.
+            TransactionField::Nonce,
+        ])
+        .select_log_fields([
+            LogField::TransactionHash,
+            LogField::Address,
+            LogField::Topic0,
+            LogField::Topic1,
+            LogField::Topic2,
+            LogField::Topic3,
+            LogField::Data,
+        ])
+        .select_trace_fields([
+            TraceField::TransactionHash,
+            TraceField::From,
+            TraceField::To,
+            TraceField::Value,
+            TraceField::Type,
+        ]);
+    if let Some(to) = to_block_excl {
+        query = query.to_block_excl(to);
+    }
+    Ok(query)
+}
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct HyperSyncChunkStats {
     pub blocks: usize,

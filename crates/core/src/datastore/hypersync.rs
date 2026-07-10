@@ -97,6 +97,26 @@ impl DataStore {
         )
     }
 
+    /// Query id for the deep-activity discovery stream (tx ∪ log-participant ∪
+    /// trace-participant). Distinct from the index-only id so the two chunk
+    /// shapes can never be misread as one another.
+    pub fn hypersync_wallet_activity_query_id(
+        &self,
+        address: &str,
+        from_block: u64,
+        to_block_excl: Option<u64>,
+        reverse: bool,
+    ) -> String {
+        key::hypersync_wallet_kind_query_id(
+            &self.hypersync_endpoint_id,
+            "wallet_activity",
+            address,
+            from_block,
+            to_block_excl,
+            reverse,
+        )
+    }
+
     pub fn hypersync_wallet_query_prefix(&self, query_id: &str) -> String {
         format!("hypersync/{}/wallet_index/{query_id}", self.chain_segment)
     }
