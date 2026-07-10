@@ -139,6 +139,9 @@ pub struct WalletClassifyRowV4 {
     /// Top-level 4-byte call selector (hex), e.g. `0xd8eabcb8`. Lets the
     /// protocol layer catch *reverted* actions, which emit no logs.
     pub tx_selector: String,
+    /// Market id decoded from reverted Morpho liquidate calldata, when present.
+    #[serde(default)]
+    pub reverted_market_id: String,
     /// JSON-encoded lending legs (motif kind + market id + raw amount per leg) —
     /// makes actions inside `Batch` transactions countable downstream.
     pub batch_legs: String,
@@ -325,6 +328,7 @@ impl WalletClassifyRowV4 {
             morpho_on_behalf: String::new(),
             morpho_counterparties: String::new(),
             tx_selector: String::new(),
+            reverted_market_id: String::new(),
             batch_legs: String::new(),
         }
     }
@@ -519,6 +523,12 @@ pub fn wallet_classify_row_v4(
             .behavioral
             .top_level_selector
             .map(|s| format!("0x{}", hex::encode(s)))
+            .unwrap_or_default(),
+        reverted_market_id: analysis
+            .reconstruction
+            .reverted_morpho_liquidation
+            .as_ref()
+            .map(|l| format!("{:#x}", l.market_id))
             .unwrap_or_default(),
         batch_legs: legs_json,
     }
