@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use std::process;
 
 use anyhow::{bail, Context, Result};
+use serde::Serialize;
 
 use paralens::registry::load_embedded_ethereum_registry;
 use paralens_protocol::{load_protocol_txs_from_csv, ProtocolDefinition, ProtocolIntelReport};
@@ -27,6 +28,37 @@ struct Args {
     baseline: Option<PathBuf>,
     profiles: Option<PathBuf>,
     reconcile_dir: Option<PathBuf>,
+    books: Vec<String>,
+    replay: bool,
+}
+
+#[derive(Debug, Serialize)]
+struct ReplayFinding {
+    date: String,
+    severity: String,
+    kind: String,
+    subject: Option<String>,
+    headline: String,
+    basis: String,
+}
+
+#[derive(Debug, Serialize)]
+struct ReplayDeviation {
+    date: String,
+    severity: String,
+    kind: String,
+    subject: String,
+    observed: f64,
+    baseline_mean: Option<f64>,
+    z: Option<f64>,
+    message: String,
+}
+
+#[derive(Debug, Serialize)]
+struct ReplayTimeline {
+    dates_evaluated: usize,
+    findings: Vec<ReplayFinding>,
+    deviations: Vec<ReplayDeviation>,
 }
 
 fn parse_args() -> Result<Args> {
@@ -38,6 +70,8 @@ fn parse_args() -> Result<Args> {
     let mut baseline: Option<PathBuf> = None;
     let mut profiles: Option<PathBuf> = None;
     let mut reconcile_dir: Option<PathBuf> = None;
+    let mut books = Vec::new();
+    let mut replay = false;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -49,6 +83,8 @@ fn parse_args() -> Result<Args> {
             "--brief" => brief = Some(PathBuf::from(it.next().context("--brief needs an output path")?)),
             "--profiles" => profiles = Some(PathBuf::from(it.next().context("--profiles needs a directory")?)),
             "--reconcile-dir" => reconcile_dir = Some(PathBuf::from(it.next().context("--reconcile-dir needs a directory")?)),
+            "--book" => books.push(it.next().context("--book needs a vault address")?.to_ascii_lowercase()),
+            "--replay" => replay = true,
             "--enrich-top" => top = it.next().context("--enrich-top needs a number")?.parse().context("invalid --enrich-top")?,
             "-h" | "--help" => {
                 eprintln!(
@@ -60,7 +96,9 @@ fn parse_args() -> Result<Args> {
                      --profiles <dir> write per-wallet behavioral profiles for the top-N\n\
                      \x20                leaderboard wallets (drill-down artifacts).\n\
                      --reconcile-dir <dir> read reconcile verdict JSONs (<address>.json) and\n\
-                     \x20                stamp verified/drift onto the leaderboard + profiles."
+                     \x20                stamp verified/drift onto the leaderboard + profiles.\n\
+                     --book <vault>     write a vault-scoped book_<vault>.json alert view.\n\
+                     --replay           write alert_timeline.json and alert_timeline.md."
                 );
                 process::exit(0);
             }
@@ -76,6 +114,8 @@ fn parse_args() -> Result<Args> {
         baseline,
         profiles,
         reconcile_dir,
+        books,
+        replay,
     })
 }
 
@@ -257,6 +297,99 @@ fn run() -> Result<()> {
         println!("  FINDING [{}] {}", f.severity.to_uppercase(), f.headline);
     }
 
+    let report_out_dir = || -> PathBuf {
+        if args.report.is_dir() {
+            args.report.clone()
+        } else {
+            args.report.parent().unwrap_or_else(|| Path::new(".")).to_path_buf()
+        }
+    };
+
+    if args.replay {
+        let mut dates: Vec<String> = txs.iter().filter(|t| !t.date.is_empty()).map(|t| t.date.clone()).collect();
+        dates.sort();
+        dates.dedup();
+        let mut store = paralens_protocol::BaselineStore::new();
+        let mut timeline = ReplayTimeline {
+            dates_evaluated: 0,
+            findings: Vec::new(),
+            deviations: Vec::new(),
+        };
+        for date in &dates {
+            let window: Vec<_> = txs
+                .iter()
+                .filter(|tx| tx.date.as_str() <= date.as_str())
+                .cloned()
+                .collect();
+            let mut day_report = ProtocolIntelReport::build_v2(
+                &def,
+                &window,
+                args.top,
+                market_registry.as_ref(),
+                &symbol_of,
+                &vault_labels,
+            );
+            day_report.deviations = paralens_protocol::detect_and_update(&day_report, &mut store);
+            day_report
+                .deviations
+                .extend(paralens_protocol::detect_wallet_deviations(&day_report, &window, &mut store));
+            day_report.findings = paralens_protocol::build_findings(&day_report);
+            timeline.dates_evaluated += 1;
+            timeline.findings.extend(day_report.findings.into_iter().map(|f| ReplayFinding {
+                date: date.clone(),
+                severity: f.severity,
+                kind: f.kind,
+                subject: f.subject,
+                headline: f.headline,
+                basis: f.basis,
+            }));
+            timeline.deviations.extend(day_report.deviations.into_iter().map(|d| ReplayDeviation {
+                date: date.clone(),
+                severity: d.severity,
+                kind: d.kind,
+                subject: d.subject,
+                observed: d.observed,
+                baseline_mean: d.baseline_mean,
+                z: d.z,
+                message: d.message,
+            }));
+        }
+        let out_dir = report_out_dir();
+        let json_path = out_dir.join("alert_timeline.json");
+        write_atomic(&json_path, serde_json::to_string_pretty(&timeline)?.as_bytes())
+            .with_context(|| format!("write {}", json_path.display()))?;
+        let md_path = out_dir.join("alert_timeline.md");
+        write_atomic(&md_path, render_timeline_markdown(&timeline).as_bytes())
+            .with_context(|| format!("write {}", md_path.display()))?;
+        println!(
+            "  REPLAY: {} day(s), {} finding(s), {} deviation(s) -> {}",
+            timeline.dates_evaluated,
+            timeline.findings.len(),
+            timeline.deviations.len(),
+            json_path.display()
+        );
+    }
+
+    if !args.books.is_empty() {
+        let book = paralens_protocol::build_book_report(&report, &args.books);
+        let out_dir = report_out_dir();
+        let name = if args.books.len() == 1 {
+            format!("book_{}.json", args.books[0])
+        } else {
+            "book_multi.json".to_string()
+        };
+        let path = out_dir.join(name);
+        write_atomic(&path, serde_json::to_string_pretty(&book)?.as_bytes())
+            .with_context(|| format!("write {}", path.display()))?;
+        println!(
+            "  BOOK: {} vault(s), {} market(s), {} finding(s) -> {}",
+            book.vaults.len(),
+            book.market_count,
+            book.findings.len(),
+            path.display()
+        );
+    }
+
     // Human summary.
     let u = &report.usage;
     println!("\n■ Morpho Blue — protocol intelligence");
@@ -386,4 +519,81 @@ fn write_atomic(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
     let tmp = std::path::PathBuf::from(tmp);
     std::fs::write(&tmp, bytes)?;
     std::fs::rename(&tmp, path)
+}
+
+fn render_timeline_markdown(timeline: &ReplayTimeline) -> String {
+    let mut out = String::new();
+    out.push_str("# Morpho Alert Replay\n\n");
+    out.push_str(&format!(
+        "Evaluated {} day(s). Findings: {}. Deviations: {}.\n\n",
+        timeline.dates_evaluated,
+        timeline.findings.len(),
+        timeline.deviations.len()
+    ));
+    if timeline.findings.is_empty() && timeline.deviations.is_empty() {
+        out.push_str("No alerts fired in the replay window.\n");
+        return out;
+    }
+    for f in &timeline.findings {
+        out.push_str(&format!(
+            "- {} [{}] {}: {}",
+            f.date,
+            f.severity.to_uppercase(),
+            f.kind,
+            f.headline
+        ));
+        if let Some(subject) = &f.subject {
+            out.push_str(&format!(" ({subject})"));
+        }
+        out.push('\n');
+    }
+    for d in &timeline.deviations {
+        out.push_str(&format!(
+            "- {} [{}] {}: {}",
+            d.date,
+            d.severity.to_uppercase(),
+            d.kind,
+            d.message
+        ));
+        if let Some(z) = d.z {
+            out.push_str(&format!(" ({z:.1} sigma)"));
+        }
+        out.push('\n');
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn replay_markdown_renders_synthetic_alert_timeline() {
+        let timeline = ReplayTimeline {
+            dates_evaluated: 2,
+            findings: vec![ReplayFinding {
+                date: "2026-06-02".to_string(),
+                severity: "high".to_string(),
+                kind: "failed_liquidations".to_string(),
+                subject: Some("0xmarket".to_string()),
+                headline: "0xmarket: 3 failed liquidation attempt(s)".to_string(),
+                basis: "synthetic basis".to_string(),
+            }],
+            deviations: vec![ReplayDeviation {
+                date: "2026-06-02".to_string(),
+                severity: "high".to_string(),
+                kind: "bad_debt_realized".to_string(),
+                subject: "0xmarket".to_string(),
+                observed: 1_000.0,
+                baseline_mean: Some(0.0),
+                z: Some(4.2),
+                message: "$1000 bad debt realized".to_string(),
+            }],
+        };
+        let md = render_timeline_markdown(&timeline);
+        assert!(md.contains("Evaluated 2 day(s)"));
+        assert!(md.contains("failed_liquidations"));
+        assert!(md.contains("bad_debt_realized"));
+        assert!(md.contains("4.2 sigma"));
+    }
 }
