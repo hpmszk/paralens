@@ -208,6 +208,7 @@ mod tests {
             morpho_on_behalf: String::new(),
             morpho_counterparties: String::new(),
             tx_selector: String::new(),
+            reverted_market_id: String::new(),
             batch_legs: String::new(),
         }
     }
