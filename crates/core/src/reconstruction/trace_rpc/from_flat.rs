@@ -138,8 +138,13 @@ fn build_node(
     };
     let sighash =
         (f.input.len() >= 4).then(|| f.input[..4].try_into().expect("slice is exactly 4 bytes"));
-    // Mirror `normalize_call_frame`: full input preserved only for V4 PoolManager.
-    let input = (f.to == Some(V4_POOL_MANAGER) && f.input.len() >= 4).then(|| f.input.clone());
+    // Mirror `normalize_call_frame`: full input preserved only for protocol
+    // decoders that need static calldata fields.
+    let input = (f.input.len() >= 4
+        && (f.to == Some(V4_POOL_MANAGER)
+            || f.to
+                .is_some_and(|to| format!("{to:#x}") == crate::morpho::MORPHO_BLUE_ADDRESS)))
+    .then(|| f.input.clone());
 
     let calls = children_of
         .get(&f.trace_address)
