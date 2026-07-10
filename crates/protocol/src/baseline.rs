@@ -209,7 +209,53 @@ pub fn detect_and_update(report: &ProtocolIntelReport, store: &mut BaselineStore
         }
     }
 
-    // ── failed liquidations (absolute rule; z when history allows) ──
+    // ── failed liquidations and bad debt (market-specific first) ──
+    if let Some(today) = &today {
+        for m in &report.liquidations.by_market {
+            let failed = m.failed_attempts as f64;
+            let failed_key = format!("market:{}:failed_liqs", m.market_id);
+            let failed_stats = store.stats(&failed_key, today);
+            if failed >= 3.0 {
+                let z = failed_stats.and_then(|(mean, sd, _)| (sd > 0.0).then(|| (failed - mean) / sd));
+                out.push(Deviation {
+                    kind: "failed_liquidations".into(),
+                    subject: m.market_id.clone(),
+                    z,
+                    observed: failed,
+                    baseline_mean: failed_stats.map(|(mean, _, _)| mean),
+                    severity: "high".into(),
+                    message: format!(
+                        "{} failed liquidation attempt(s) in market {} — collateral may not be clearing",
+                        failed as usize,
+                        &m.market_id[..10.min(m.market_id.len())]
+                    ),
+                });
+            }
+            store.record(&failed_key, today, failed);
+
+            let bad_debt = m.bad_debt_usd.unwrap_or(0.0);
+            let debt_key = format!("market:{}:bad_debt", m.market_id);
+            let debt_stats = store.stats(&debt_key, today);
+            if bad_debt > 0.0 {
+                let z = debt_stats.and_then(|(mean, sd, _)| (sd > 0.0).then(|| (bad_debt - mean) / sd));
+                out.push(Deviation {
+                    kind: "bad_debt_realized".into(),
+                    subject: m.market_id.clone(),
+                    z,
+                    observed: bad_debt,
+                    baseline_mean: debt_stats.map(|(mean, _, _)| mean),
+                    severity: "high".into(),
+                    message: format!(
+                        "${bad_debt:.0} bad debt realized in market {}",
+                        &m.market_id[..10.min(m.market_id.len())]
+                    ),
+                });
+            }
+            store.record(&debt_key, today, bad_debt);
+        }
+    }
+
+    // ── protocol-level failed liquidations (compatibility summary) ──
     let failed = report.liquidations.failed_attempts as f64;
     if let Some(today) = &today {
         let key = "protocol:failed_liqs";
