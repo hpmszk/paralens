@@ -71,6 +71,15 @@ fn withdraw_usd(m: &crate::markets::MarketRollup) -> f64 {
         .sum()
 }
 
+fn market_label(report: &ProtocolIntelReport, id: &str) -> String {
+    report
+        .markets
+        .iter()
+        .find(|m| m.market_id == id)
+        .map(|m| m.label.clone())
+        .unwrap_or_else(|| id.to_string())
+}
+
 /// Build the findings strip from a fully-built report (call after deviations
 /// are populated so baseline breaks can be folded in).
 #[must_use]
@@ -80,6 +89,37 @@ pub fn build_findings(report: &ProtocolIntelReport) -> Vec<Finding> {
         report.data_quality.priced_tx_pct
     );
     let mut findings = Vec::new();
+
+    // ── Bad debt: realized supplier loss, not just flow risk ──
+    if let Some(m) = report
+        .liquidations
+        .by_market
+        .iter()
+        .filter(|m| m.bad_debt_usd.unwrap_or(0.0) > 0.0)
+        .max_by(|a, b| {
+            a.bad_debt_usd
+                .unwrap_or(0.0)
+                .total_cmp(&b.bad_debt_usd.unwrap_or(0.0))
+        })
+    {
+        let bad_debt = m.bad_debt_usd.unwrap_or(0.0);
+        findings.push(Finding {
+            kind: "bad_debt_realized".into(),
+            severity: "high".into(),
+            headline: format!(
+                "{}: {} bad debt realized and socialized to suppliers",
+                market_label(report, &m.market_id),
+                usd(bad_debt)
+            ),
+            subject: Some(m.market_id.clone()),
+            basis: format!(
+                "{} executed liquidation(s), {} failed attempt(s), {} seized collateral observed. {priced_caveat}.",
+                m.liquidations,
+                m.failed_attempts,
+                m.seized_usd.map(usd).unwrap_or_else(|| "unpriced".into())
+            ),
+        });
+    }
 
     // ── Flow concentration: how few wallets the protocol's flow runs through ──
     let top10 = report.users.concentration_top10_pct;
@@ -135,10 +175,10 @@ pub fn build_findings(report: &ProtocolIntelReport) -> Vec<Finding> {
 
     // ── Failed liquidations: collateral that is not clearing ──
     let l = &report.liquidations;
-    if l.failed_cluster {
-        let attempts = l.total + l.failed_attempts;
+    if let Some(m) = l.by_market.iter().find(|m| m.failed_cluster) {
+        let attempts = m.liquidations + m.failed_attempts;
         let rate = if attempts > 0 {
-            100.0 * l.failed_attempts as f64 / attempts as f64
+            100.0 * m.failed_attempts as f64 / attempts as f64
         } else {
             0.0
         };
@@ -146,13 +186,15 @@ pub fn build_findings(report: &ProtocolIntelReport) -> Vec<Finding> {
             kind: "failed_liquidations".into(),
             severity: "high".into(),
             headline: format!(
-                "{} failed liquidation attempt(s) against {} executed ({rate:.0}% \
+                "{}: {} failed liquidation attempt(s) against {} executed ({rate:.0}% \
                  of attempts revert) — collateral may not be clearing",
-                l.failed_attempts, l.total
+                market_label(report, &m.market_id),
+                m.failed_attempts,
+                m.liquidations
             ),
-            subject: None,
+            subject: Some(m.market_id.clone()),
             basis: format!(
-                "Reverted liquidate() calls detected by selector; {} of {} executed \
+                "Reverted liquidate() calls decoded to this market; {} of {} protocol-level executed \
                  liquidation(s) were embedded in batch transactions.",
                 l.batch_embedded, l.total
             ),
