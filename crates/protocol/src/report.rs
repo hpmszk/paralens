@@ -108,7 +108,9 @@ impl ProtocolIntelReport {
         };
 
         let usage = build_usage(&scoped);
-        let markets = build_markets(&scoped, &label_of);
+        let known_vaults: std::collections::BTreeSet<String> =
+            vault_labels.keys().cloned().collect();
+        let markets = build_markets(&scoped, &label_of, &known_vaults);
         let liquidations = build_liquidations(&scoped);
         let smart_money = build_smart_money(&scoped, def, top_wallets);
         let users = build_users(&scoped, def, top_wallets);
