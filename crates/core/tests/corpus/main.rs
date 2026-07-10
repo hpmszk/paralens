@@ -41,6 +41,10 @@ struct Expected {
     flagged_actor: Option<bool>,
     /// When set, require `actor != signer` (true) or `actor == signer` (false).
     actor_ne_signer: Option<bool>,
+    /// When set, require a reverted Morpho liquidate() call to decode from calldata.
+    reverted_morpho_liquidation: Option<bool>,
+    /// When set, require at least one Morpho liquidation leg to carry bad debt.
+    morpho_liquidation_bad_debt_present: Option<bool>,
     /// Known-gap fixture: still run + assert invariants, but record (don't fail)
     /// classification mismatches so the gap is tracked, not lost.
     #[serde(default)]
@@ -195,6 +199,31 @@ fn check_expectations(a: &TransactionAnalysis, spec: &Expected) -> Vec<String> {
         let ne = intent.actor.map(|act| act != signer).unwrap_or(false);
         if ne != want_ne {
             errs.push(format!("actor_ne_signer: expected {want_ne}, got {ne}"));
+        }
+    }
+
+    if let Some(want) = spec.reverted_morpho_liquidation {
+        let got = a.reconstruction.reverted_morpho_liquidation.is_some();
+        if got != want {
+            errs.push(format!(
+                "reverted_morpho_liquidation: expected {want}, got {got}"
+            ));
+        }
+    }
+
+    if let Some(want) = spec.morpho_liquidation_bad_debt_present {
+        let legs = paralens::morpho::lending_legs(
+            &a.l4.motifs,
+            &a.morpho_actions,
+            a.price_snapshot.as_ref(),
+            a.evidence.tx.chain_id,
+            None,
+        );
+        let got = legs.iter().any(|leg| leg.bad_debt.is_some());
+        if got != want {
+            errs.push(format!(
+                "morpho_liquidation_bad_debt_present: expected {want}, got {got}"
+            ));
         }
     }
 
