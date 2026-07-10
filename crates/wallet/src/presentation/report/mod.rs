@@ -301,6 +301,7 @@ const CSV_HEADER: &[&str] = &[
     "morpho_on_behalf",
     "morpho_counterparties",
     "tx_selector",
+    "reverted_market_id",
     "batch_legs",
 ];
 
@@ -414,6 +415,7 @@ fn v4_csv_fields(row: &WalletClassifyRowV4) -> Vec<String> {
         row.morpho_on_behalf.clone(),
         row.morpho_counterparties.clone(),
         row.tx_selector.clone(),
+        row.reverted_market_id.clone(),
         row.batch_legs.clone(),
     ]
 }
@@ -797,6 +799,7 @@ mod tests {
             morpho_on_behalf: String::new(),
             morpho_counterparties: String::new(),
             tx_selector: String::new(),
+            reverted_market_id: String::new(),
             batch_legs: String::new(),
         }
     }
@@ -847,8 +850,9 @@ mod tests {
         assert!(CSV_HEADER.contains(&"morpho_market_ids"));
         assert!(CSV_HEADER.contains(&"morpho_actions"));
         assert!(CSV_HEADER.contains(&"tx_selector"));
+        assert!(CSV_HEADER.contains(&"reverted_market_id"));
         assert!(CSV_HEADER.contains(&"batch_legs"));
-        assert_eq!(CSV_HEADER.len(), 91);
+        assert_eq!(CSV_HEADER.len(), 92);
     }
 
     #[test]
