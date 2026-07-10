@@ -52,6 +52,7 @@ fn tx(
             }]
         },
         tx_selector: if reverted { "0xd8eabcb8" } else { "0x5c2bea49" }.to_string(),
+        reverted_market_id: reverted.then(|| market.to_string()),
         batch_legs: Vec::new(),
     }
 }
