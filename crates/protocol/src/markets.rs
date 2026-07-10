@@ -76,6 +76,10 @@ pub struct MarketRollup {
     /// inflow − outflow, over USD-attributed actions only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub net_flow_usd: Option<f64>,
+    /// Vault-attributed withdraw-side flow offset by same-tx vault supplies.
+    /// This is allocator rotation, not user exit pressure.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rebalance_withdraw_usd: Option<f64>,
     /// Share (0–100) of this market's actions that carried a USD value.
     pub usd_attributed_pct: f64,
     pub concentration: MarketConcentration,
@@ -95,6 +99,7 @@ pub(crate) struct Occurrence<'a> {
     pub(crate) market_id: &'a str,
     pub(crate) action: MorphoAction,
     pub(crate) signer: &'a str,
+    pub(crate) on_behalf: Option<&'a str>,
     pub(crate) date: &'a str,
     pub(crate) usd: Option<f64>,
 }
@@ -129,6 +134,7 @@ pub(crate) fn occurrences(tx: &ProtocolTx) -> Vec<Occurrence<'_>> {
                 market_id: &a.market_id,
                 action: a.action,
                 signer: &tx.signer,
+                on_behalf: a.on_behalf.as_deref(),
                 date: &tx.date,
                 usd: leg_usd.or(single_action_usd).map(f64::abs),
             }
@@ -143,6 +149,7 @@ pub(crate) fn occurrences(tx: &ProtocolTx) -> Vec<Occurrence<'_>> {
 pub fn build_markets(
     txs: &[ProtocolTx],
     label_of: &dyn Fn(&str) -> Option<String>,
+    known_vaults: &BTreeSet<String>,
 ) -> Vec<MarketRollup> {
     struct Acc<'a> {
         actions: BTreeMap<String, MarketActionStat>,
@@ -154,6 +161,8 @@ pub fn build_markets(
         any_usd: bool,
         withdraw_by_wallet: BTreeMap<&'a str, f64>,
         withdraw_by_date: BTreeMap<&'a str, f64>,
+        rebalance_withdraw: f64,
+        any_rebalance_usd: bool,
         mover_weight: BTreeMap<&'a str, f64>,
     }
     let mut by_market: BTreeMap<&str, Acc> = BTreeMap::new();
@@ -162,7 +171,23 @@ pub fn build_markets(
         if tx.reverted {
             continue; // a reverted action moved nothing; forensics counts it separately
         }
-        for occ in occurrences(tx) {
+        let occs = occurrences(tx);
+        let rebalancing_vaults: BTreeSet<&str> = occs
+            .iter()
+            .filter_map(|occ| {
+                let owner = occ.on_behalf?;
+                let has_supply = occs.iter().any(|other| {
+                    other.on_behalf == Some(owner)
+                        && matches!(
+                            other.action,
+                            MorphoAction::Supply | MorphoAction::SupplyCollateral
+                        )
+                });
+                (known_vaults.contains(owner) && is_withdrawish(occ.action) && has_supply)
+                    .then_some(owner)
+            })
+            .collect();
+        for occ in occs {
             let acc = by_market.entry(occ.market_id).or_insert_with(|| Acc {
                 actions: BTreeMap::new(),
                 users: BTreeSet::new(),
@@ -173,6 +198,8 @@ pub fn build_markets(
                 any_usd: false,
                 withdraw_by_wallet: BTreeMap::new(),
                 withdraw_by_date: BTreeMap::new(),
+                rebalance_withdraw: 0.0,
+                any_rebalance_usd: false,
                 mover_weight: BTreeMap::new(),
             });
             acc.total += 1;
@@ -194,9 +221,19 @@ pub fn build_markets(
             }
             *acc.mover_weight.entry(occ.signer).or_default() += weight;
             if is_withdrawish(occ.action) {
-                *acc.withdraw_by_wallet.entry(occ.signer).or_default() += weight;
-                if !occ.date.is_empty() {
-                    *acc.withdraw_by_date.entry(occ.date).or_default() += weight;
+                if occ
+                    .on_behalf
+                    .is_some_and(|owner| rebalancing_vaults.contains(owner))
+                {
+                    acc.rebalance_withdraw += weight;
+                    if occ.usd.is_some() {
+                        acc.any_rebalance_usd = true;
+                    }
+                } else {
+                    *acc.withdraw_by_wallet.entry(occ.signer).or_default() += weight;
+                    if !occ.date.is_empty() {
+                        *acc.withdraw_by_date.entry(occ.date).or_default() += weight;
+                    }
                 }
             }
         }
@@ -246,6 +283,7 @@ pub fn build_markets(
             };
 
             let net_flow_usd = acc.any_usd.then(|| acc.inflow - acc.outflow);
+            let rebalance_withdraw_usd = acc.any_rebalance_usd.then_some(acc.rebalance_withdraw);
             let trend = match net_flow_usd {
                 Some(n) if n > 0.0 && acc.outflow > 0.0 => "growing",
                 Some(n) if n < 0.0 => "cooling",
@@ -274,6 +312,7 @@ pub fn build_markets(
                 unique_users: acc.users.len(),
                 actions: acc.actions,
                 net_flow_usd,
+                rebalance_withdraw_usd,
                 usd_attributed_pct: if acc.total == 0 {
                     0.0
                 } else {
