@@ -7,6 +7,12 @@
       "runtimeArgs": ["--prefix", "/Users/hpms/paralens/frontend", "run", "dev"],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "survey",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4173", "--directory", "tmp/paralens-survey"],
+      "port": 4173
     }
   ]
 }
