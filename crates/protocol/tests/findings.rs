@@ -44,6 +44,7 @@ fn tx(
             counterparty: None,
         }],
         tx_selector: "0x5c2bea49".to_string(),
+        reverted_market_id: None,
         batch_legs: Vec::new(),
     }
 }
@@ -106,6 +107,7 @@ fn failed_liquidation_cluster_becomes_a_rate_statement() {
         let mut t = tx("0xbot", "2026-06-03", "Reverted", MorphoAction::Liquidate, M1, None);
         t.reverted = true;
         t.tx_selector = "0xd8eabcb8".to_string();
+        t.reverted_market_id = Some(M1.to_string());
         t.morpho_actions.clear(); // reverted calls emit no logs
         t.tx_hash = format!("0xfail{i}");
         txs.push(t);
