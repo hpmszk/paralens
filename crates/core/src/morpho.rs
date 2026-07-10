@@ -31,11 +31,15 @@ use crate::economic_valuation::amount_quote_value;
 use crate::l2_ledger::asset_lane_id;
 use crate::l4_meaning::motif::{Motif, MotifKind};
 use crate::l6_economic::policy::{FixedPointAmount, PriceSnapshot};
+use crate::reconstruction::movements::hash::keccak256 as keccak_hash;
 use crate::reconstruction::attribution::types::AttributedLog;
+use crate::reconstruction::trace_rpc::normalize::NormalizedCallFrame;
 use crate::reconstruction::AssetId;
 
 /// The Morpho Blue singleton on Ethereum mainnet.
 pub const MORPHO_BLUE_ADDRESS: &str = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb";
+/// Morpho Blue `liquidate(MarketParams,address,uint256,uint256,bytes)`.
+pub const LIQUIDATE_SELECTOR: [u8; 4] = [0xd8, 0xea, 0xbc, 0xb8];
 
 // topic0 constants — keccak256 of the canonical IMorpho event signatures.
 // Identical to the values in registry/ethereum_v1.yaml; duplicated as typed
@@ -142,6 +146,15 @@ pub struct MorphoActionRef {
     /// suppliers, so a nonzero value here is a first-class risk signal.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bad_debt_assets: Option<U256>,
+}
+
+/// A reverted Morpho Blue liquidate call decoded from calldata. Reverted calls
+/// emit no logs, so this is the only way the protocol layer can attach failed
+/// clearing attempts to a specific market.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RevertedLiquidationCall {
+    pub market_id: B256,
+    pub borrower: Address,
 }
 
 fn topic_addr(log: &AttributedLog, index: usize) -> Option<Address> {
@@ -256,6 +269,45 @@ pub fn extract_morpho_actions(logs: &[AttributedLog]) -> Vec<MorphoActionRef> {
     let mut actions: Vec<MorphoActionRef> = logs.iter().filter_map(decode_morpho_log).collect();
     actions.sort_by_key(|a| a.log_index);
     actions
+}
+
+/// Decode the first reverted Morpho Blue liquidation call in a normalized call
+/// tree. The transaction-level caller may be a router, so the scanner accepts
+/// any frame whose callee is the singleton and selector is `liquidate`.
+#[must_use]
+pub fn decode_reverted_liquidation_call(root: &NormalizedCallFrame) -> Option<RevertedLiquidationCall> {
+    fn scan(frame: &NormalizedCallFrame) -> Option<RevertedLiquidationCall> {
+        let is_morpho = frame
+            .to
+            .is_some_and(|to| format!("{to:#x}") == MORPHO_BLUE_ADDRESS);
+        if is_morpho && frame.sighash == Some(LIQUIDATE_SELECTOR) {
+            if let Some(input) = frame.input.as_deref() {
+                if let Some(decoded) = decode_liquidate_input(input) {
+                    return Some(decoded);
+                }
+            }
+        }
+        frame.calls.iter().find_map(scan)
+    }
+
+    scan(root)
+}
+
+fn decode_liquidate_input(input: &[u8]) -> Option<RevertedLiquidationCall> {
+    if input.len() < 4 + 8 * 32 || input.get(..4)? != LIQUIDATE_SELECTOR {
+        return None;
+    }
+    let args = &input[4..];
+    // MarketParams is a static tuple, encoded inline as five ABI words:
+    // loanToken, collateralToken, oracle, irm, lltv. The market id is
+    // keccak256(abi.encode(MarketParams)).
+    let params = args.get(..5 * 32)?;
+    let borrower_word = args.get(5 * 32..6 * 32)?;
+    let borrower = Address::from_slice(&borrower_word[12..32]);
+    Some(RevertedLiquidationCall {
+        market_id: B256::from(keccak_hash(params)),
+        borrower,
+    })
 }
 
 // ── Market registry: market_id → params + label ─────────────────────────────
@@ -432,6 +484,12 @@ pub struct LendingLeg {
     /// Seized collateral USD for liquidation legs, when priceable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seized_usd: Option<FixedPointAmount>,
+    /// Bad debt realized by the market on liquidation, in loan-token units.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bad_debt: Option<U256>,
+    /// Bad debt valued in USD when the market's loan token is resolvable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bad_debt_usd: Option<FixedPointAmount>,
 }
 
 fn lending_motif(kind: MotifKind) -> bool {
@@ -486,6 +544,8 @@ pub fn lending_legs(
             assets: action.map(|a| a.assets),
             usd: None,
             seized_usd: None,
+            bad_debt: action.and_then(|a| a.bad_debt_assets),
+            bad_debt_usd: None,
         };
         if let (Some(a), Some(reg)) = (action, markets) {
             if let Some(params) = reg.params(&a.market_id) {
@@ -497,6 +557,9 @@ pub fn lending_legs(
                 leg.usd = value(primary_token, a.assets);
                 if let Some(seized) = a.seized_assets {
                     leg.seized_usd = value(params.collateral_token, seized);
+                }
+                if let Some(bad_debt) = a.bad_debt_assets {
+                    leg.bad_debt_usd = value(params.loan_token, bad_debt);
                 }
             }
         }
@@ -529,6 +592,10 @@ mod tests {
         let mut w = [0u8; 32];
         w[12..].copy_from_slice(a.as_slice());
         w
+    }
+
+    fn u256_word(v: U256) -> [u8; 32] {
+        v.to_be_bytes::<32>()
     }
 
     fn log(topic0: &str, topics_rest: Vec<B256>, data: Vec<[u8; 32]>) -> AttributedLog {
@@ -609,6 +676,36 @@ mod tests {
             vec![word(1)],
         );
         assert!(decode_morpho_log(&l2).is_none());
+    }
+
+    #[test]
+    fn decodes_reverted_liquidate_calldata_to_market() {
+        let loan = addr(0xaa);
+        let coll = addr(0xbb);
+        let oracle = addr(0xcc);
+        let irm = addr(0xdd);
+        let lltv = U256::from(860_000_000_000_000_000u64);
+        let borrower = addr(0xee);
+        let mut input = Vec::from(LIQUIDATE_SELECTOR);
+        input.extend_from_slice(&addr_word(loan));
+        input.extend_from_slice(&addr_word(coll));
+        input.extend_from_slice(&addr_word(oracle));
+        input.extend_from_slice(&addr_word(irm));
+        input.extend_from_slice(&u256_word(lltv));
+        input.extend_from_slice(&addr_word(borrower));
+        input.extend_from_slice(&word(10)); // seizedAssets
+        input.extend_from_slice(&word(9)); // repaidShares
+        input.extend_from_slice(&word(9 * 32)); // bytes offset
+
+        let decoded = decode_liquidate_input(&input).expect("liquidate calldata decodes");
+        let mut params = Vec::new();
+        params.extend_from_slice(&addr_word(loan));
+        params.extend_from_slice(&addr_word(coll));
+        params.extend_from_slice(&addr_word(oracle));
+        params.extend_from_slice(&addr_word(irm));
+        params.extend_from_slice(&u256_word(lltv));
+        assert_eq!(decoded.market_id, B256::from(keccak_hash(&params)));
+        assert_eq!(decoded.borrower, borrower);
     }
 
     #[test]
@@ -764,6 +861,7 @@ mod tests {
         assert_eq!(legs[0].action, Some(MorphoAction::Liquidate));
         assert_eq!(legs[0].market_id, Some(MARKET));
         assert_eq!(legs[0].assets, Some(U256::from(900u64)));
+        assert_eq!(legs[0].bad_debt, Some(U256::ZERO));
         // No market registry supplied → USD honestly absent, never guessed.
         assert_eq!(legs[0].usd, None);
     }
