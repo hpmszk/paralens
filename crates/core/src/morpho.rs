@@ -460,6 +460,142 @@ impl MarketRegistry {
     }
 }
 
+// ── Vault registry: MetaMorpho vaults discovered from factory events ────────
+
+/// MetaMorpho factory addresses on Ethereum mainnet. Every MetaMorpho vault is
+/// announced by exactly one `CreateMetaMorpho` log on one of these, so a
+/// factory log scan gives full vault coverage — the hand-curated registry
+/// entries are a display-name overlay on top, never the coverage source.
+pub const METAMORPHO_FACTORY_ADDRESSES: [&str; 2] = [
+    // v1.0 ("Old MetaMorpho Factory")
+    "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101",
+    // v1.1
+    "0x1897a8997241c1cd4bd0698647e4eb7213535c24",
+];
+
+#[must_use]
+pub fn metamorpho_factories() -> [Address; 2] {
+    METAMORPHO_FACTORY_ADDRESSES.map(|a| a.parse().expect("valid factory address"))
+}
+
+/// `CreateMetaMorpho` topic0, derived from the canonical signature so the
+/// constant can never drift from the decoder below.
+#[must_use]
+pub fn create_metamorpho_topic0() -> B256 {
+    B256::from(keccak_hash(
+        b"CreateMetaMorpho(address,address,address,uint256,address,string,string,bytes32)",
+    ))
+}
+
+/// One discovered MetaMorpho vault, as announced by its factory.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VaultInfo {
+    /// The vault's underlying ERC-4626 asset.
+    pub asset: Address,
+    /// On-chain vault name from the factory event; absent means the event's
+    /// string failed to decode — never guessed.
+    pub name: Option<String>,
+    pub symbol: Option<String>,
+    /// The factory that announced the vault (distinguishes v1.0 from v1.1).
+    pub factory: Address,
+}
+
+/// The `vault address → VaultInfo` index, built from `CreateMetaMorpho` factory
+/// logs. Persisted as `vault_registry.json` next to `market_registry.json`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct VaultRegistry {
+    pub vaults: BTreeMap<Address, VaultInfo>,
+}
+
+impl VaultRegistry {
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Decode a `CreateMetaMorpho` log (`topic1` = vault, `topic3` = asset;
+    /// data = [initialOwner, initialTimelock, name, symbol, salt]) and index
+    /// it. Returns `true` if the log was a CreateMetaMorpho from a known
+    /// factory.
+    pub fn ingest_create_metamorpho(&mut self, log: &AttributedLog) -> bool {
+        if log.topics.first() != Some(&create_metamorpho_topic0())
+            || !metamorpho_factories().contains(&log.address)
+        {
+            return false;
+        }
+        let (Some(vault), Some(asset)) = (topic_addr(log, 1), topic_addr(log, 3)) else {
+            return false;
+        };
+        self.vaults.insert(
+            vault,
+            VaultInfo {
+                asset,
+                name: data_dynamic_string(log, 2),
+                symbol: data_dynamic_string(log, 3),
+                factory: log.address,
+            },
+        );
+        true
+    }
+
+    /// Scan a batch of logs for `CreateMetaMorpho` events.
+    pub fn ingest_logs(&mut self, logs: &[AttributedLog]) {
+        for log in logs {
+            self.ingest_create_metamorpho(log);
+        }
+    }
+
+    #[must_use]
+    pub fn info(&self, vault: &Address) -> Option<&VaultInfo> {
+        self.vaults.get(vault)
+    }
+
+    /// Display label: `"Steakhouse USDC (steakUSDC)"`, degrading to whichever
+    /// of name/symbol decoded. `None` when neither did — callers fall back to
+    /// the address, never a guess.
+    #[must_use]
+    pub fn label(&self, vault: &Address) -> Option<String> {
+        let info = self.vaults.get(vault)?;
+        match (&info.name, &info.symbol) {
+            (Some(name), Some(symbol)) => Some(format!("{name} ({symbol})")),
+            (Some(name), None) => Some(name.clone()),
+            (None, Some(symbol)) => Some(symbol.clone()),
+            (None, None) => None,
+        }
+    }
+
+    pub fn load_json(path: &Path) -> anyhow::Result<Self> {
+        let bytes = std::fs::read(path)?;
+        Ok(serde_json::from_slice(&bytes)?)
+    }
+
+    pub fn save_json(&self, path: &Path) -> anyhow::Result<()> {
+        std::fs::write(path, serde_json::to_vec_pretty(self)?)?;
+        Ok(())
+    }
+
+    /// Merge another registry into this one (idempotent generator reruns).
+    pub fn merge(&mut self, other: VaultRegistry) {
+        self.vaults.extend(other.vaults);
+    }
+}
+
+/// Decode an ABI dynamic string from log data, given the index of the word
+/// holding its offset. Rejects empty/oversized/non-UTF-8 so a bad decode never
+/// becomes a display name.
+fn data_dynamic_string(log: &AttributedLog, offset_word_index: usize) -> Option<String> {
+    let offset = usize::try_from(data_word(log, offset_word_index)?).ok()?;
+    let len_word = log.data.get(offset..offset + 32)?;
+    let len = usize::try_from(u64::from_be_bytes(len_word[24..32].try_into().ok()?)).ok()?;
+    let bytes = log.data.get(offset + 32..offset + 32 + len)?;
+    let text = String::from_utf8(bytes.to_vec()).ok()?;
+    let text = text.trim();
+    if text.is_empty() || text.len() > 100 {
+        return None;
+    }
+    Some(text.to_string())
+}
+
 // ── Lending legs: L4 motifs joined to Morpho actions ────────────────────────
 
 /// One lending action inside a transaction, market-attributed and (when the
@@ -706,6 +842,83 @@ mod tests {
         params.extend_from_slice(&u256_word(lltv));
         assert_eq!(decoded.market_id, B256::from(keccak_hash(&params)));
         assert_eq!(decoded.borrower, borrower);
+    }
+
+    /// ABI-encode a dynamic string tail: length word + padded bytes.
+    fn string_tail(s: &str) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut len_word = [0u8; 32];
+        len_word[24..].copy_from_slice(&(s.len() as u64).to_be_bytes());
+        out.extend_from_slice(&len_word);
+        let mut data = s.as_bytes().to_vec();
+        data.resize(s.len().div_ceil(32) * 32, 0);
+        out.extend_from_slice(&data);
+        out
+    }
+
+    fn create_metamorpho_log(factory: Address, vault: Address, asset: Address) -> AttributedLog {
+        // data: [initialOwner, initialTimelock, name_offset, symbol_offset, salt, tails…]
+        let name_tail = string_tail("Steakhouse USDC");
+        let name_offset = 5 * 32;
+        let symbol_offset = name_offset + name_tail.len();
+        let mut data = Vec::new();
+        data.extend_from_slice(&addr_word(addr(0x01)));
+        data.extend_from_slice(&word(86_400));
+        data.extend_from_slice(&word(name_offset as u64));
+        data.extend_from_slice(&word(symbol_offset as u64));
+        data.extend_from_slice(&[0x5au8; 32]);
+        data.extend_from_slice(&name_tail);
+        data.extend_from_slice(&string_tail("steakUSDC"));
+        AttributedLog {
+            log_index: 3,
+            frame_index: 0,
+            address: factory,
+            topics: vec![
+                create_metamorpho_topic0(),
+                addr_topic(vault),
+                addr_topic(addr(0xca)),
+                addr_topic(asset),
+            ],
+            data,
+        }
+    }
+
+    #[test]
+    fn vault_registry_ingests_create_metamorpho_and_labels() {
+        let factory = metamorpho_factories()[1];
+        let vault = addr(0x77);
+        let asset = addr(0x88);
+        let l = create_metamorpho_log(factory, vault, asset);
+
+        let mut reg = VaultRegistry::new();
+        assert!(reg.ingest_create_metamorpho(&l));
+        let info = reg.info(&vault).expect("vault indexed");
+        assert_eq!(info.asset, asset);
+        assert_eq!(info.factory, factory);
+        assert_eq!(info.name.as_deref(), Some("Steakhouse USDC"));
+        assert_eq!(info.symbol.as_deref(), Some("steakUSDC"));
+        assert_eq!(reg.label(&vault).as_deref(), Some("Steakhouse USDC (steakUSDC)"));
+
+        // Same topic0 from a non-factory emitter must not index.
+        let mut foreign = create_metamorpho_log(factory, addr(0x99), asset);
+        foreign.address = addr(0x66);
+        assert!(!reg.ingest_create_metamorpho(&foreign));
+        assert!(reg.info(&addr(0x99)).is_none());
+    }
+
+    #[test]
+    fn vault_registry_round_trips_json() {
+        let factory = metamorpho_factories()[0];
+        let mut reg = VaultRegistry::new();
+        reg.ingest_create_metamorpho(&create_metamorpho_log(factory, addr(0x77), addr(0x88)));
+
+        let dir = std::env::temp_dir().join(format!("vault_registry_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("vault_registry.json");
+        reg.save_json(&path).unwrap();
+        let loaded = VaultRegistry::load_json(&path).unwrap();
+        assert_eq!(loaded.vaults, reg.vaults);
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

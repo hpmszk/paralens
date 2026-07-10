@@ -1,0 +1,2686 @@
+{
+  "vaults": {
+    "0x00b2681ec02650b16a2e4f6d34ea7d8866ed8ea4": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "cakeUSDC",
+      "symbol": "ckUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x00b6f2c15e4439749f192d10c70f65354848cf4b": {
+      "asset": "0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+      "name": "9S Mont Kosciusko USR",
+      "symbol": "9SUSR",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x018f8f5f52aaff23ff838ae4637afe22713fb428": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Hadjime USDC Prime",
+      "symbol": "USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x01ff97514d77bf3d1f989b382ec33c02f74038be": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Flagship USDC",
+      "symbol": "flagshipUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0404fd1a77756eb029f06b5cdea88b2b2ddc2fee": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Elixir USDC",
+      "symbol": "elixirUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0551de0ff64e0ef199ca5714700f1c648e9fca88": {
+      "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "name": "Philidor wstETH",
+      "symbol": "phiwstETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0562ae950276b24f3eae0d0a518dadb7ad2f8d66": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "USDC TEST",
+      "symbol": "UT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x059fc6723b9bf77dbf4283c8d7c90ea8af44ef10": {
+      "asset": "0x18084fba666a33d37592fa2633fd49a74dd93a88",
+      "name": "SwissBorg Morpho tBTC",
+      "symbol": "sbMorphotBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x05bbabbbae447129a03d3b36c7d6e62fecd2cee5": {
+      "asset": "0xbeef01735c132ada46aa9aa4c54623caa92a64cb",
+      "name": "DreyAnd USDC",
+      "symbol": "mvUSDC-DREY",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x05e13de0ce29a9df350ef54fe37a8729af06ecc3": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Falcon USDT Prime",
+      "symbol": "fUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x061fd7757bc028551fe001b8844d0b312838f08d": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "DRF USDT Vault",
+      "symbol": "drfUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x08995ec16f3fad0c357b3da68eee09a88932dec0": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Steakhouse USDC Lite",
+      "symbol": "steakUSDClite",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x08a7cc3c379fe36380d3f3e4edea3fd9b07e36d4": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Easy USDT",
+      "symbol": "ezUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x093223c1ffe8e796d0643c01f8fba62a3abf6c00": {
+      "asset": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "name": "Sentora PYUSD",
+      "symbol": "senPYUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0963232eb842baf53e8e517691f81745c1f228a0": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Yearn USDT",
+      "symbol": "ymv-USDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x097ffedb80d4b2ca6105a07a4d90eb739c45a666": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Steakhouse USDT Lite",
+      "symbol": "steakUSDTlite",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x09c4c7b1d2e9aa7506db8b76f1dbbd61c08c114b": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Everstone",
+      "symbol": "EVST",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0b2d98bbf3e38df1d1b7be7343732e32e8b1f818": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Cap Labs Ecosystem USDC",
+      "symbol": "capUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0b5281e1fa7fc7c1f0890f311d5f04d55c0fd63c": {
+      "asset": "0xce22b5fb17ccbc0c5d87dc2e0df47dd71e3adc0a",
+      "name": "USDU Staked",
+      "symbol": "ssUSDU",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0b6c8ef0de1be5ed1b59e6e7a67fb9442fb9e49c": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Duplicated Key",
+      "symbol": "Hakutora USDC.bak",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0bb2751a90fff62e844b1521637ded28f3f5046a": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Mount Everest ETH Core",
+      "symbol": "9SETHCore",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0c1b9c8559a9706ffd5324b3aaf33d0f7b7177e4": {
+      "asset": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "name": "Exclusive Sentora PYUSD",
+      "symbol": "ethenasenPYUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0c36327e93f749a7eec04603410df776150f47de": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "ABRC",
+      "symbol": "abrc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0c6aec603d48ebf1cecc7b247a2c3da08b398dc1": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "EURC Yield",
+      "symbol": "kpkEURC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x0f359fd18bda75e9c49bc027e7da59a4b01bf32a": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Relend USDC",
+      "symbol": "reUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x101b77d83c40207fa3a616e8b3aaeed166dad03e": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Falcon USDC Prime",
+      "symbol": "fUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x103085e1aa4e8d7a41045b5cbe472ef5301c93b4": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Stackup USDC",
+      "symbol": "suUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x109edc846c98bb468a79afdb4688a519416f1dc4": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "WrytLabs EURC",
+      "symbol": "wvEURC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x10becd2559671b36e9d43c8ce6c0b86e16c59420": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "\"Parity Core USDC\"",
+      "symbol": "\"pcUSDC\"",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x125d41a6e5dbf455cd9df8f80bcc6fd172d52cc6": {
+      "asset": "0x0000206329b97db379d5e1bf586bbdb969c63274",
+      "name": "Gauntlet USDA Core",
+      "symbol": "gtUSDAcore",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x1265a81d42d513df40d0031f8f2e1346954d665a": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "MEV Capital Elixir USDC",
+      "symbol": "MC.eUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x132e6c9c33a62d7727cd359b1f51e5b566e485eb": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Resolv USDC",
+      "symbol": "resolvUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x13aa4f80ad5f06ce4f1a3a3ca58c37059f0ee4c5": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Stake DAO USDC v1",
+      "symbol": "sdUSDCv1",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x1518652736c4efd9dfa46d68ae83b69c8af802f0": {
+      "asset": "0x91d14789071e5e195ffc9f745348736677de3292",
+      "name": "Api3 dCOMP USDC",
+      "symbol": "Api3-dCOMP-USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x186514400e52270cef3d80e1c6f8d10a75d47344": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Flagship USDC",
+      "symbol": "bbUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x1941ada601b91ea7538e73442a1a632e8f9ffb70": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Pangolins USDC",
+      "symbol": "pUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x19b3cd7032b8c062e8d44eacad661a0970dd8c55": {
+      "asset": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "name": "Sentora PYUSD",
+      "symbol": "senPYUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x19f91632ba0367cd7b1fc8816071cb31519e5d8a": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "testMorphoVault",
+      "symbol": "testMM",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x19fa187f0a5e653c9c1b98ba380e3b3399b114f7": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "jt v2",
+      "symbol": "JTT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x1b4cd53a1a8e5f50ab6320ef34e5fb4d3df7b6f6": {
+      "asset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+      "name": "Gauntlet AUSD Core",
+      "symbol": "gtAUSDc",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x1c530d6de70c05a81bf1670157b9d928e9699089": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "MEV Capital WBTC",
+      "symbol": "MCwBTC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x1e2aaadcf528b9cc08f43d4fd7db488ce89f5741": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "9S Mont-Denali USDC Core",
+      "symbol": "9SUSDC11Core",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x1e6ffa4e9f63d10b8820a3ab52566af881dab53c": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Gauntlet WETH Ecosystem",
+      "symbol": "gtWETHe",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x20b8020cc34f7105be5605300fcca00728f0a5d1": {
+      "asset": "0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5",
+      "name": "MEV Capital USD0",
+      "symbol": "MC.USD0",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x214b47c50057efaa7adc1b1c2608c3751cd77d78": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Apostro Resolv USDC",
+      "symbol": "aprUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x225c119ffaf1caddcfcdb493283edf4b816bf773": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "MEV Capital Usual Boosted USDT",
+      "symbol": "USUALUSDT",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x234e5ae16edf321ab5c2ddebb0ccdf05aacb233b": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "testWETHvault",
+      "symbol": "testWETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2371e134e3455e0593363cbf89d3b6cf53740618": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Gauntlet WETH Prime",
+      "symbol": "gtWETH",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x23b1baae491471def5be350e63282fa687874924": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Sense USDT",
+      "symbol": "sen-USDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x23d4d3a21741f13c3da4b7922baf678208a18dec": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Reserve Muer",
+      "symbol": "MUER",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x252c546687e45463dc3061e7fb710f1673a975ec": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "1337 ETH",
+      "symbol": "1337ETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x25d385fcab771e36a826bbfb47e2ddaa2f19d449": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "Simple USDS",
+      "symbol": "SIMPLE",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x28d24d4380b26a1ef305ad8d8db258159e472f33": {
+      "asset": "0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e",
+      "name": "USUAL Vault",
+      "symbol": "USUAL_MV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x29b5d891f1e9390074271be40670157081e614a3": {
+      "asset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+      "name": "PINOUILLEGDX",
+      "symbol": "PGDX",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x29f2cbc1e6f3250e008f91b3ffa5ffa7c460a0fc": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "inf-farm-mf-one",
+      "symbol": "inf-usdcmfone",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2a79e2c69ff4d3a50bf335153e4c09fa360f3386": {
+      "asset": "0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5",
+      "name": "Morpho USD0",
+      "symbol": "mUSD0",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x2bb005127069a0f0325fb7370967e8a2b64fb77e": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "Yearn WBTC",
+      "symbol": "ymv-WBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2c25f6c25770ffec5959d34b94bf898865e5d6b1": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Flagship USDT",
+      "symbol": "bbUSDT",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x2c3cc1c02856894345797cf6ee76ae76ac0f4031": {
+      "asset": "0x7c1156e515aa1a2e851674120074968c905aaf37",
+      "name": "M11C Level lvlUSD",
+      "symbol": "M11C lvlUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2c75c49c2807eeb8bbfbe1ad49ea543abbee63d8": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Syntatic Staked USD Stratagies",
+      "symbol": "SyStUSD Stratagies",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2c793f5cb25b35a99648783c01e6cccc200d2096": {
+      "asset": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "name": "Exclusive Sentora PYUSD",
+      "symbol": "senPYUSDethena",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2ccb3717b04df3603b1471738d4d500fa8e57b85": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Ellen Capital - USDC Aggressive",
+      "symbol": "Ellen01",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2d8283b177d2e6ad92e09bdf13e10d1c2ce327d0": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "APPX",
+      "symbol": "appx",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x2d9926e6a6b84476ed5718972159f3e4b33dbccd": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "S Vault me",
+      "symbol": "SVMEe",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2e52efab5be3c4aacdb832386f5a670fe1c60555": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Flagship USDC",
+      "symbol": "bbETH",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x2e87d6bfa3f2a932e0c70a32607c0b839404984d": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "Pocky High Yield USDS",
+      "symbol": "PUSDSHY",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2ed10624315b74a78f11fabedaa1a228c198aefb": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "Gauntlet EURC Core",
+      "symbol": "gteurcc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x2f1abb81ed86be95bcf8178ba62c8e72d6834775": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "Pendle WBTC",
+      "symbol": "pWBTC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x2f21c6499fa53a680120e654a27640fc8aa40bed": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "OpenEden USDC Vault",
+      "symbol": "USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x30881baa943777f92dc934d53d3bfdf33382cab3": {
+      "asset": "0x7b43e3875440b44613dc3bc08e7763e6da63c8f8",
+      "name": "Steakhouse USDR",
+      "symbol": "steakUSDR",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x30a4fb0c64313613c3633807971482edf3182618": {
+      "asset": "0x000000096cb3d4007fc2b79b935c4540c5c2d745",
+      "name": "JUSD vault test",
+      "symbol": "JUSD Vault test",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x310533d92d93c0dd7608d9a7b13017da88a4828c": {
+      "asset": "0x0492560fa7cfd6a85e50d8be3f77318994f8f429",
+      "name": "fwUSDC Vault",
+      "symbol": "fwmUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x311d1f9f998dcb5ad794a2584d5deb603b970d9b": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Cozy USDC",
+      "symbol": "cozyUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x31a5684983eee865d943a696aac155363ba024f9": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Vault Bridge WETH",
+      "symbol": "vbgtWETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3365184e87d2bd75961780454a5810bec956f0dd": {
+      "asset": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+      "name": "Gauntlet Olympus sUSDS Vault",
+      "symbol": "OHMsUSDS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x341193ed21711472e71aeca4a942123452bd0dda": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Re7 USDC Core",
+      "symbol": "Re7USDCc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x34ece536d2ae03192b06c0a67030d1faf4c0ba43": {
+      "asset": "0x5f7827fdeb7c20b443265fc2f40845b715385ff2",
+      "name": "EURCV Prime",
+      "symbol": "sgfEURCV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x35dd24fa0cad1cae633616436cecedc99a19ae9f": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Test USDT",
+      "symbol": "testUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x36716540fcab3ee593651ea4a00a48c85d6fd74c": {
+      "asset": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "name": "Sentora PYUSD",
+      "symbol": "senPYUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x38248d715336d4cad20d3e12e8dc34da596f9d6c": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "RIMU USDC",
+      "symbol": "RIMUusdc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x38989bba00bdf8181f4082995b3deae96163ac5d": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Flagship ETH",
+      "symbol": "bbETH",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x38a4e979425d93dcc20af37be22966d1bff9ecd0": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "Node Ag EURC",
+      "symbol": "naEURC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x38bc32f98c6d5c2bb8c743a4aa364b4f529fd1ac": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Secretweapon USDC",
+      "symbol": "sweapUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x39ae00999470c00e1f10603eda39f0f1b1e979e7": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Bachata USDC",
+      "symbol": "bachata_USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3a02f089f212daef4e54ec2616fff71952a74b15": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Zharta Baseline Vault",
+      "symbol": "USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3af9477cdb6e291150dc9e19724b9097c102c188": {
+      "asset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+      "name": "TelosC AUSD Equities & Commodities",
+      "symbol": "eqAUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3bc4697f484f48f219b3f1fdd2ad39cb3e986923": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Pocky's High Yield USDC",
+      "symbol": "PHYUSDCETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3c124fb80e6eedd88d108c2f04013ae5cd571abc": {
+      "asset": "0xfa2b947eec368f42195f24f36d2af29f7c24cec2",
+      "name": "Falcon USDf Core",
+      "symbol": "fUSDf",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3c754561cd0b4df9513b7b6bc200963620c7b77e": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Lamplight High Yield",
+      "symbol": "LampHY",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3d46c7bf79feddeec7d0c2939c0be35e4ffa2970": {
+      "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "name": null,
+      "symbol": null,
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3dc15a363f5dcf3b9db90a5c0e2a5cdf8f1cd77e": {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "name": "Y-DAI",
+      "symbol": "ymvOG-DAI",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3dfe70b05657949a5db340754ad664810ac63b21": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "OETH Vault",
+      "symbol": "OETH-MV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3e379e09f4a9a4617b5ae6c45288f01a3d278c7f": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "TestPrimeUSDC",
+      "symbol": "TPUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x3f604074f3f12ff70c29e6bcc9232c707dc4d970": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Blue Chip USDC Vault (Prime)",
+      "symbol": "PRIME",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x3fa495ecb30e4910bac2a31818fd68d0dbb042a4": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "SageFlow USDC Prime",
+      "symbol": "sfUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x40dd8f13395a1dd5c8ab5b6a7ecdb4f782838e45": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Spectra Ecosystem",
+      "symbol": "SPCSUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x420690b889d474771539521b3d8c2ae276ba3880": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "IMF WETH",
+      "symbol": "IMF-WETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x425651ea3ab6240a317794579ed62fcf7e7e817e": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Cypher Capital USDC",
+      "symbol": "Cypher",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x42d425fb918acbbd73b10b851979e8fc469b3e9a": {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "name": "Hakutora DAI",
+      "symbol": "hDAI",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4339c355728327852fcd4c142fe87c06371e795c": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "natural intelligence",
+      "symbol": "TEESTEEETT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x43fd147d5319b8cf39a6e57143684efca9cf3613": {
+      "asset": "0x18084fba666a33d37592fa2633fd49a74dd93a88",
+      "name": "Re7 tBTC",
+      "symbol": "Re7tBTC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x440aee600e9661fa76fb47ef74c4b8f711f52924": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "StrategyR",
+      "symbol": "strUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4427cee946c626a60084000c2abacca9342fd8bd": {
+      "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "name": "ee",
+      "symbol": "ee",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x443df5eee3196e9b2dd77cabd3ea76c3dee8f9b2": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "Gauntlet WBTC Core",
+      "symbol": "gtWBTCc",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x4529437099ad37ba6fc87d6e11d233f7fc8fc0f1": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "EURCTestingVault",
+      "symbol": "EURCTesting",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x45c1875f1c48622b3d9740af2d7dc62bc9a72422": {
+      "asset": "0x2103e845c5e135493bb6c2a4f0b8651956ea8682",
+      "name": "Relend Gold",
+      "symbol": "reGOLD",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x466e855072d87284314200dedb9bfda7145859bc": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "usdc staging",
+      "symbol": "gtstgusdc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x47fe8ab9ee47dd65c24df52324181790b9f47efc": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Nova WETH Vault",
+      "symbol": "nWETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x480be0c8e7f480a94d5b7cd0e9a21e8eddf4a91b": {
+      "asset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+      "name": "AUSDt",
+      "symbol": "AUSDt",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4881ef0bf6d2365d3dd6499ccd7532bcdbce0658": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Gauntlet LRT Core",
+      "symbol": "gtLRTcore",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x48889608059f5c83041fe701580ff4dddf737e4d": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Adpend ETH",
+      "symbol": "adpETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x48ee006b5ca63863bb550f63c78ce36862c42074": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Best Return USDC",
+      "symbol": "BestUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4ca0e178c94f039d7f202e09d8d1a655ed3fb6b6": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "LeadBlock USDC RWA",
+      "symbol": "USDC RWA",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x4d135cc7623d07b0ccf8931c1fab5d67a40b0f46": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "3Jane Vault USDC",
+      "symbol": "3JUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4d52545235a3df246a8928c583e47ae7eec4acfe": {
+      "asset": "0xfa2b947eec368f42195f24f36d2af29f7c24cec2",
+      "name": "Re7 Falcon USDf",
+      "symbol": "Re7USDf",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4edfab296f8eb15ac0907cf9ecb7079b1679da57": {
+      "asset": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "name": "Apostro Ethena USDe",
+      "symbol": "aprUSDe",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4f2ba48faf0ba42c4e4b7871d3861418c83ae568": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "sovabase USDC",
+      "symbol": "sova USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4f2f15fbed585e09f17bda9ec873e614a569e636": {
+      "asset": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "name": "Sentora PYUSD",
+      "symbol": "senPYUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4f460bb11cf958606c69a963b4a17f9daeeea8b6": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "f(x) Protocol Morpho USDC",
+      "symbol": "fxUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x4fbb60166199d36dd2fb09005154f0938b6d717b": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Anzen Boosted USDC",
+      "symbol": "AnzenUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x4fddd263891e6edc5a56ed306b64feab2a4af74d": {
+      "asset": "0x8a6fe57c08c84e0f4ee97aae68a62e820a37d259",
+      "name": "fwDAI Vault",
+      "symbol": "fwmDAI",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4ff0de50900e3d999ab2c6f957918773992aa35a": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "LaCroixVaults",
+      "symbol": "LCUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x4ff4186188f8406917293a9e01a1ca16d3cf9e59": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "SwissBorg Morpho USDC",
+      "symbol": "sbMorphoUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x500331c9ff24d9d11aee6b07734aa72343ea74a5": {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "name": "Gauntlet DAI Core",
+      "symbol": "gtDAIcore",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x5085dd6fad07c12e38fae01bc2a4938d2c08b1bc": {
+      "asset": "0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+      "name": "Apostro USR",
+      "symbol": "aprUSR",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x51056b3f809f4cfe17e1a8715b82f5dbbca5a5a1": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "MaxEarn USDC",
+      "symbol": "meUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x515d0e660e02c2c149a025d47f352ee6cb236b93": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "Spark USDS Vault",
+      "symbol": "sparkUSDS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x52317a47585a6acdfbd7a29b494c3e2baae96abc": {
+      "asset": "0xdd468a1ddc392dcdbef6db6e34e89aa338f9f186",
+      "name": "Alpha MUSD Core",
+      "symbol": "alphaMUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x5285047b35b357157f3948925ac604fcca4850a8": {
+      "asset": "0x5422374b27757da72d5265cc745ea906e0446634",
+      "name": "Sberex USDCV",
+      "symbol": "sbxUSDCV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x52acfdf7cee53d6bf23ae20d78e3175564c55ef4": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "test",
+      "symbol": "dusdc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x53675a75a0d6e5c13dbfb0d691ea679357ca5dda": {
+      "asset": "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+      "name": "Gauntlet MKR Blended",
+      "symbol": "gtUSDCmkr",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x5440ea551935782fe87fe7bdbe9c4a101755179b": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "USDC Vault",
+      "symbol": "yUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x5541693d0090f2c9b386d2144b7138933265f209": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Etherealm USDT",
+      "symbol": "erUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x55555815a5595991c3a0ff119b59aef6c8b55555": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Adpend",
+      "symbol": "ADP",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x5593bf07cb1ada24462ef23240c530441bbad3e8": {
+      "asset": "0x5422374b27757da72d5265cc745ea906e0446634",
+      "name": "USDCV Prime",
+      "symbol": "sgfUSDCV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x56a76b428244a50513ec81e225a293d128fd581d": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Spark Blue Chip USDC Vault",
+      "symbol": "sparkUSDCbc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x59307d26fac64ff9aefa9371e00299521aa2263b": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Absolute Best WETH",
+      "symbol": "abweth",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x5994caac1cc0ebe4d31e73df46155c26d24b15df": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Sakura USDC",
+      "symbol": "sakuraUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x59c878ebe28d5ef2ce230eed29422cc7a2bf9953": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "ArbCap Metamorpho USDT",
+      "symbol": "arbcapmmUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x59d9571a54593a5ec47d6a20837d96745ecf5c37": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Spectra USDC",
+      "symbol": "specUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x5a545ab9d7d08aa8625bf78cb8eb1080b0393cf8": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Edge Capital WETH",
+      "symbol": "edgeWETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x5b56f90340dbaa6a8693dadb141d620f0e154fe6": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Avantgarde USDC Core",
+      "symbol": "AVGUSDCCORE",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x5b8b9fa8e4145ee06025f642cadb1b47e5f39f04": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Morpho OUSD Vault",
+      "symbol": "mOUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x5dc3bd5a89e033e8ae54b6e5ae967c98edb5b4c4": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "M11C USDC",
+      "symbol": "M11C USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x60d715515d4411f7f43e4206dc5d4a3677f0ec78": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Re7 USDC",
+      "symbol": "Re7USDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x6188c18cb1c9ef246adf4454cc184a84a4fc5465": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Vertex USDC Investment Grade",
+      "symbol": "vertexUSDCig",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x62067831c193810f3b044cc42249632b5d08bc6b": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Kabu",
+      "symbol": "KabuUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x62578b2c9676e951c476d77406f8914e5446b661": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Hybrid Tandem Propulsion USDC",
+      "symbol": "HTP_USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x62efa7cacc11caa959a8f956ec4f683302397e5c": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "YieldNest RWA",
+      "symbol": "ynUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x62fe596d59fb077c2df736df212e0affb522dc78": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Clearstar USDC Core",
+      "symbol": "CSUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x633cec920306495ee526cad96464087df5204889": {
+      "asset": "0xb6a9c3375b3a57da78f7c467bd7b91cb8665a61e",
+      "name": "ACRDX USDC Vault V1",
+      "symbol": "acrdxUSDC-V1",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x64964e162aa18d32f91ea5b24a09529f811aeb8e": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Re7 USDC Prime",
+      "symbol": "Re7USDCp",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x64a4fb7ab60fc4a7e52960df0f1dcae06675aae9": {
+      "asset": "0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e",
+      "name": "Gnomé Capital USUAL Vault",
+      "symbol": "gnoméUSUAL",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6619f92861c760ad11ba0d56e8ed63a33ecce22b": {
+      "asset": "0xb58e61c3098d85632df34eecfb899a1ed80921cb",
+      "name": "Alpha zCHF Safe Vault",
+      "symbol": "asZCHF",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x66320aff501d091d0929e7208977a0a94b823b43": {
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "name": "Hyperithm cbBTC Degen",
+      "symbol": "hypercbBTCd",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6701957aaa39e9352a42729cc65436a4c945cb90": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "AlphaPing PT Frontier",
+      "symbol": "AlphaPingPtFrontierUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x67315dd969b8cd3a3520c245837bf71f54579c75": {
+      "asset": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e",
+      "name": "LlamaRisk crvUSD Vault",
+      "symbol": "llama-crvUSD",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x6772f9df45df72e44c701998337292e8aafc1c62": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "XAUE Gold-backed USDT Vault",
+      "symbol": "xaueUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x67e23a4bc1195d66326d07609c3f20ed9a0b87e4": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Lumetra Opportunistic USDC",
+      "symbol": "lumenUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6859b34a9379122d25a9fa46f0882d434fee36c3": {
+      "asset": "0xab5eb14c09d416f0ac63661e57edb7aecdb9befa",
+      "name": "Metronome msUSD Vault",
+      "symbol": "gtmsUSDc",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x68aea7b82df6ccdf76235d46445ed83f85f845a3": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "OEV-boosted USDC",
+      "symbol": "oevUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x68cae900d68bc148244663fcc15d896271020b81": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "SageFlow ETH",
+      "symbol": "sfETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x69a61a331d56a6fe6ea1226de89744982ffca4c4": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Pocky's High Yield WETH",
+      "symbol": "PYHYWETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6aca9d74215e9512d9608aff3e87dac0d9ce6218": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Hakutora WETH",
+      "symbol": "hWETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6bcd56d505843a96a3e026942033486a6c0baaf2": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "ABCOE",
+      "symbol": "ABCOE",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6c26793c7f1e2785c09b460676e797b716f0bc8e": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Keyrock USDC",
+      "symbol": "kUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6d4e530b8431a52ffda4516ba4aadc0951897f8c": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Steakhouse USDC RWA",
+      "symbol": "steakUSDCrwa",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6d4ff9d68101341bd9d4a510a90e2ff8bf7de950": {
+      "asset": "0x00c83aecc790e8a4453e5dd3b0b4b3680501a7a7",
+      "name": "JT",
+      "symbol": "Skale",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6d6d386c4855d9b604d7e14c70526407f6272394": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Hyperithm ETH",
+      "symbol": "hyperETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6d84e690150bf1b0f99e6cf02c7a1fe352489713": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Private Kitchen USDC Vault",
+      "symbol": "PK_USCD_VAULT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6ddc39fda3ea91824bb66841b95ab7aed3a5b883": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Node Ag USDT",
+      "symbol": "naUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6ea03c62a5d63aefa4b9289c727cb5341aa615a4": {
+      "asset": "0xa2cd3d43c775978a96bdbf12d733d5a1ed94fb18",
+      "name": "Onyx XCN Vault",
+      "symbol": "vXCN",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x6fd59570172411fc810258fef8a12ce1b7ef60d7": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Mprinter USDC Yield Vault",
+      "symbol": "mUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x701907283a57ff77e255c3f1aad790466b8ce4ef": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "IndexCoop hyETH",
+      "symbol": "mhyETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x711a68a82dd80cb0435b281af76b0b80804efab9": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "August USDC",
+      "symbol": "augustUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7193794ec82f527efb618ac50c078d348ecba4b6": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Etherealm USDC",
+      "symbol": "erUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x719b4b1f4c512f9a519f13d106efa0b66bbacad5": {
+      "asset": "0xef87f4608e601e8564800265aee1c1ffadf73283",
+      "name": "fwUSDT Vault",
+      "symbol": "fwmUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x71cb2f8038b2c5d65ddc740b2f3268890cd2a89c": {
+      "asset": "0x8292bb45bf1ee4d140127049757c2e0ff06317ed",
+      "name": "Sentora RLUSD",
+      "symbol": "senRLUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7204b7dbf9412567835633b6f00c3edc3a8d6330": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Coinshift USDC",
+      "symbol": "csUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7286193fe6077bfd9bd69715c832eb48c55df01f": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Optimex USDC Vault",
+      "symbol": "Optimex USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x739d8a60ed4b14e4cb6dcaeaf79d2ec0ca092237": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "SingularV ETH",
+      "symbol": "svETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x73e65dbd630f90604062f6e02fab9138e713edd9": {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "name": "Spark DAI Vault",
+      "symbol": "spDAI",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x73ea4fff78a427d8b9bd77216af4c42e78e2f5b8": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "GTEST 1.0",
+      "symbol": "GTEST",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x749794e985af5a9a384b9cee6d88dab4ce1576a1": {
+      "asset": "0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5",
+      "name": "MEV Capital USD0",
+      "symbol": "MC_USD0",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7526e974d8a8469d29ee606630215245287a07bf": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Caramila Capital USDC",
+      "symbol": "ccmUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x75741a12b36d181f44f389e0c6b1e0210311e3ff": {
+      "asset": "0x5f7827fdeb7c20b443265fc2f40845b715385ff2",
+      "name": "Steakhouse EURCV",
+      "symbol": "steakEURCV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x757eaff4d8fac610c60029522c433c47ae63199d": {
+      "asset": "0x8238884ec9668ef77b90c6dff4d1a9f4f4823bfe",
+      "name": "OEM test vault",
+      "symbol": "OEM",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x761f0e9a916fb3cd9b2bdbe9ade07d6fe730c84b": {
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "name": "Sense cbBTC Liquid",
+      "symbol": "sen-cbBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x76dedaf4ec78777716bdeba484037c9d5fbf5d11": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Alpha USDT Core",
+      "symbol": "aUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7777773e9c2635b0c78a189bb81d7540cd777777": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Adpend ETH",
+      "symbol": "adpETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x777791c4d6dc2ce140d00d2828a7c93503c67777": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Hyperithm USDC",
+      "symbol": "hyperUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7802b8c35bfcb5b9a44a8dcc135b8fda0fed70f3": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "StableMax Vault",
+      "symbol": "MUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x78077f8ba6a9bb0909878de65195ccac4294ca21": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "kpk USDC Yield",
+      "symbol": "kpk_USDC_Yield_Morpo",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x786977528b0265c5c5bc9544ac56c863c03e34d1": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "Longtail Strategy USDS",
+      "symbol": "LTSTRAT-USDS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x78b18e07dc43017fceaabad0751d6464c0f56b25": {
+      "asset": "0x64351fc9810adad17a690e4e1717df5e7e085160",
+      "name": "Metronome msETH Vault",
+      "symbol": "gtmsETHc",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x78fc2c2ed1a4cdb5402365934ae5648adad094d0": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Re7 WETH",
+      "symbol": "Re7WETH",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x794705195807451207df19a387a1fda12914140e": {
+      "asset": "0xdd468a1ddc392dcdbef6db6e34e89aa338f9f186",
+      "name": "Sense MUSD",
+      "symbol": "sen-MUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7993a99d5227f764a710c0de5317332cc28c6636": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Kedao USDT Vault",
+      "symbol": "KdUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x79970dbe7bd03958fa442bdd041a51a68946ce2c": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "CPT48 USDS Selection",
+      "symbol": "CPT48",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x79fd640000f8563a866322483524a4b48f1ed702": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": null,
+      "symbol": null,
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7b755795b59c183f246805313e97976814e33ce9": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Nova Curated USDC",
+      "symbol": "novaUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7c3f446cbc012aebeb21e9fe66e69ae312f87cc1": {
+      "asset": "0x5f7827fdeb7c20b443265fc2f40845b715385ff2",
+      "name": "CoinVertible EURCV",
+      "symbol": "mevEURCV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x7f172587b13f85992e8d36c1d8723dfd1bdd931e": {
+      "asset": "0x6900057428c99fb373397d657beb40d92d8ac97f",
+      "name": "MAHA.xyz ZAI Vault",
+      "symbol": "MZAI",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x7f838c4c70b841a4979af44053c8965f4694f9e5": {
+      "asset": "0xbeef01735c132ada46aa9aa4c54623caa92a64cb",
+      "name": "\"><img src=x onerror=alert()>",
+      "symbol": "\"><img src=x onerror=alert()>",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x80b82a65d5e081272b00065d545eb09adf68b989": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Test",
+      "symbol": "Test",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x812b2c6ab3f4471c0e43d4bb61098a9211017427": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "Vault Bridge WBTC",
+      "symbol": "vbgtWBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x81ae586de7876a4c06163bee0598ad2471e67322": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Julian Capital Yield USDC",
+      "symbol": "JULIANUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x833adaef212c5cd3f78906b44bbfb18258f238f0": {
+      "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "name": "Smokehouse WSTETH",
+      "symbol": "bbqWSTETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x83b779e6ec421a676a9a20743679914680a928f9": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Hyperithm Bastion USDT",
+      "symbol": "hyperBastionUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x874e7fb1abb4c27a7bbeeefa39e888b63181939c": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "AlphaPing USDC Prime",
+      "symbol": "AlphaPingPrime",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x87cb57d154ed695c4652ed755d49d7c99708b943": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "alpha8USDC",
+      "symbol": "alpha8USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x888883f0eddf69ca4bfd00af93714ff97f188888": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Hyperithm USDT",
+      "symbol": "hyperUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x889dd190bb6b0662db3fe0aac29eedca3d2ba22a": {
+      "asset": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+      "name": "MEV Elixir sUSDS",
+      "symbol": "MC_sUSDS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x89610f2125a54547a7fb2a1b7926be734a632255": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Nova WETH Vault",
+      "symbol": "nWETH",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x8986cbe8b98c342888aa2787c2979b6e32a40149": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Alpha USDC",
+      "symbol": "aUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x89d80f5e9bc88d8021b352064ae73f0eaf79ebd8": {
+      "asset": "0x0000206329b97db379d5e1bf586bbdb969c63274",
+      "name": "Re7 USDA",
+      "symbol": "Re7USDA",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x8a0d114b72a5ba5abf37283ef98708945db4423e": {
+      "asset": "0x69000405f9dce69bd4cbf4f2865b79144a69bfe0",
+      "name": "ZAI Stablecoin Vault",
+      "symbol": "ZAI-MM-VAULT",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x8b3b3a5657f1b5169712c9e06437fe80645637c7": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "kpk USDC Yield",
+      "symbol": "kpk_USDC_Yield_Morpho",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x8b96ed36dd3393fb4a8bfe36b91b40aa5a4f7235": {
+      "asset": "0xe7c3d8c9a439fede00d2600032d5db0be71c3c29",
+      "name": "PAO JPYC",
+      "symbol": "pJPYC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x8be3f517a3382ec57a730c41b739717b214b375d": {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "name": "Scented DAI",
+      "symbol": "smellDAI",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x8c69f21b1b4822bfde1f0700d70e6ec97a27b8a5": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Dapp-Learning-Vault",
+      "symbol": "DLV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x8cb3649114051ca5119141a34c200d65dc0faa73": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Gauntlet USDT Prime",
+      "symbol": "gtUSDT",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x8e3c0a68f8065dc666065f16cf902596a60d540e": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "MEV Capital WBTC",
+      "symbol": "MCwBTC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x8eb67a509616cd6a7c1b3c8c21d48ff57df3d458": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Gauntlet USDC Core",
+      "symbol": "gtUSDCcore",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x8f40e713a1cfeff2a052e0c610c8118be3f75b12": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Clearstar Institutional USDC",
+      "symbol": "CSINSTUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x8fa31ca7c72e5e3939ef64d55bbe4d526dfc76c9": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Arb Capital USDT Blue",
+      "symbol": "blueUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x8fe7b529b89e06d6c17bbce7b096df4fe34455aa": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Kinto USDC",
+      "symbol": "kinto-usdc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x90880852b607065152360ab718b8a7a6ba979281": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "dForce WETH",
+      "symbol": "dForce WETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x9178ebe0691593184c1d785a864b62a326cc3509": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "kpk USDC Yield",
+      "symbol": "kpk_USDC_Yield_Morpho",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x91af035b1c43bef2cb3d6e2a4cebd800852f03c3": {
+      "asset": "0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e",
+      "name": "USUAL Vault",
+      "symbol": "USUAL_RIMU",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x92da51be45a9a4002e0f85c5443d95602fcbbf7f": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "USDC Dojo",
+      "symbol": "USDC DOJO",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x94643e86aa5e38ddac6c7791c1297f4e40cd96c1": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "1337 USDC",
+      "symbol": "1337USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x959de0785a58a587a77fcfc079f09a131a27187b": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "liquid.EURC",
+      "symbol": "lEUR",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x95eef579155cd2c5510f312c8fa39208c3be01a8": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Re7 USDT",
+      "symbol": "Re7USDT",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x9646ebd6346c8c3a9f3d408f71c312eb0cbe8507": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Pendlend USDT",
+      "symbol": "penUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x965ec3552427b8258bd0a0c7baa234618fc98d01": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Edge UltraYield USDT",
+      "symbol": "edgeUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x973f758aa6c15bafa8bbeffd4b9449f5b5885edd": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "notional-usdc",
+      "symbol": "n-usdc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x974c8fbf4fd795f66b85b73ebc988a51f1a040a9": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Hakutora USDC",
+      "symbol": "hUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x9861937124611b0b674b18c640e73480f10a5213": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Saturn Vault",
+      "symbol": "STRN",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x987fe7691bd513b03ea90392cae37675ce0293fb": {
+      "asset": "0xb0ffa8000886e57f86dd5264b9582b2ad87b2b91",
+      "name": "My Cool W Vault",
+      "symbol": "MyCool-W",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x98bf4be2415e405ac902ac5dcb197f68aacbbb65": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Wrapped ETH",
+      "symbol": "WETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x98cf0b67da0f16e1f8f1a1d23ad8dc64c0c70e0b": {
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "name": "MEV Capital cbBTC",
+      "symbol": "MCcbBTC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x998d6b176ed2a57660ceb76d8421cdf00c752a8c": {
+      "asset": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+      "name": "Elixir sUSDS Vault",
+      "symbol": "exsUSDS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x9a36c86678cada1ad9646b99976206fc0410d9e1": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "Hadjime EURC Prime",
+      "symbol": "EURC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x9a8bc3b04b7f3d87cfc09ba407dced575f2d61d8": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "MEV Capital wETH",
+      "symbol": "MCwETH",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0x9b5e92fd227876b4c07a8c02367e2cb23c639dfa": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Clearstar High Yield USDC",
+      "symbol": "CSHYUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x9b7cca326004967f9d2b7cf5f2328d82cf65b302": {
+      "asset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+      "name": "August AUSD",
+      "symbol": "augustAUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x9caf2ec3c6e9d9af0447bda6f24eac60745e9a2a": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "USDT Yield Testing",
+      "symbol": "USDTesting",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x9d4b8bbe39e42f371be3dbc86ea6e6b34f123b11": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "TEST USDC CS",
+      "symbol": "TESTCSUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x9efc6415af8f07d0d757c9f7c75251e33170ff0f": {
+      "asset": "0x5f7827fdeb7c20b443265fc2f40845b715385ff2",
+      "name": "EURCV Prime",
+      "symbol": "sgEURCV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0x9f5576ccbdf64e84f6e8c546deb65e706966e26d": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Etherealm ETH",
+      "symbol": "erETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa00a5b20f487d0113784f85fba88db66a408f1e0": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "August USDC",
+      "symbol": "agUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa02f5e93f783baf150aa1f8b341ae90fe0a772f7": {
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "name": "Re7 cbBTC",
+      "symbol": "Re7cbBTC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xa0804346780b4c2e3be118ac957d1db82f9d7484": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Smokehouse USDT",
+      "symbol": "bbqUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa1b60d96e5c50da627095b9381dc5a46af1a9a42": {
+      "asset": "0xc83e27f270cce0a3a3a29521173a83f402c1768b",
+      "name": "Steakhouse USDQ",
+      "symbol": "steakUSDQ",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa1ff9c28ebc160c1dcde4b9aa9551f617880c6fb": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Re Ecosystem USDC",
+      "symbol": "REUSDCVAULT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa2284171d67575934f7cb8fd9446b0a4996eadb1": {
+      "asset": "0x5422374b27757da72d5265cc745ea906e0446634",
+      "name": "USDCV Prime",
+      "symbol": "sgUSDCV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa281f2ded799e63f2dba12164824dd1ea8d39b24": {
+      "asset": "0x09896fed3a813e6c3512e455972cecd8d703055a",
+      "name": "BT-IB01-Vault",
+      "symbol": "BTIB01V",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa3fc33543beee52bc60babc80af3d29789637b6d": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Clearstar Reactor ETH",
+      "symbol": "CSWETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa4790aa534bf8d26efb8df6cb446caeece782f73": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Kedao USDC Vault",
+      "symbol": "KdUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa5aa40f27daede9748822ef836170f202e196b5a": {
+      "asset": "0x437cc33344a0b27a429f795ff6b469c72698b291",
+      "name": "Steakhouse M",
+      "symbol": "steakM",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa71d08a159258553a5ac190d60fa919425ff02ea": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Hakutora USDT",
+      "symbol": "hUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa726ecc858652a6917a8ee5ca7e1d2963191a43f": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "Philidor EURc Prime",
+      "symbol": "phiEURc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xa79a5fb6f619da3ed71087fb5cd33b16a5b666b5": {
+      "asset": "0x085780639cc2cacd35e474e71f4d000e2405d8f6",
+      "name": "Nova fxUSD Vault",
+      "symbol": "nfxUSD",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xa8875aaebc4f830524e35d57f9772ffacbdd6c45": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Midas USDC",
+      "symbol": "midasUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xae86261c403e8da7b71dcd3343ed9f1c8a972d63": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Ellen Capital - USDC Safe",
+      "symbol": "ellenUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb0f05e4de970a1aaf77f8c2f823953a367504ba9": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Falcon USDC Core",
+      "symbol": "fUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb12376f591622975e85422d0ab5616da273df97a": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Inverse Finance TWG USDC",
+      "symbol": "INV TWG USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb1a757a68d4a04a6b5a0f06d0cb4fd739048f614": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Apostro WETH",
+      "symbol": "apWETH",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xb1a90da78f33a54fc7b4bedad5880221d263456a": {
+      "asset": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "name": "Sentora PYUSD",
+      "symbol": "senPYUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb2376cc88ea47c80ffc3de60dae8f2f48bc872a3": {
+      "asset": "0xcacd6fd266af91b8aed52accc382b4e165586e29",
+      "name": "Stake DAO frxUSD v1",
+      "symbol": "sdFRXUSDv1",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb24704424191943dc5bb9afe7c4eed0fc4b1fa72": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Lightec Labs NanoStrategy for zkBTC",
+      "symbol": "LLNS-zkBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb2d9f816e615cdab2d0bd201dccb650cdfc44134": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "testvault",
+      "symbol": "TESTUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb352fd86b73d72bc16817aa101dfb1c03c95bd24": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Black Wing Core",
+      "symbol": "BWC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb3f4d94a209045ef35661e657db9adac584141f1": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "OEV-boosted USDC",
+      "symbol": "Api3OevBoostedUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb4c1029e29f09093be7bfa61c5d1d2d0adde9abb": {
+      "asset": "0x5003121c11daf46d7ce8c1ebc1c51cbc3a8002a9",
+      "name": "0x5003121c11daf46d7ce8c1ebc1c51cbc3a8002a9",
+      "symbol": "0x5003121c11daf46d7ce8c1ebc1c51cbc3a8002a9",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb5a4d705bb345d8c5753878aafc6969547afc061": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Hackarrot USDC prime",
+      "symbol": "HckUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb5e4576c2faa16b0cc59d1a2f3366164844ef9e0": {
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "name": "TAC cbBTC",
+      "symbol": "tacCBBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb632d9b2cf8d022339c21d4486aba3184fbfc287": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Zircuit Finance USDT on Etheruem",
+      "symbol": "zf-meUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb78fc16378a2955f11dd380511fd13c43cbac9ba": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Brrrstr USDC v1",
+      "symbol": "brrrUSDCv1",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb7fc92b6ddc6612623812106e5b7532d3a48420b": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Parity Core ETH",
+      "symbol": "pcETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb83ddaac0de644e5778dea84d3c3480a0f6c8baa": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "Test USDS V1 Vault",
+      "symbol": "TUSDSV1V",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb88bce156594f066278434f2bb94e129a3211c1f": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Axtior USDC Lighter LP",
+      "symbol": "axLLP",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb8c7f2a4b3bf76cc04bd55ebc259b33a67b3b36d": {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "name": "Spark DAI Vault",
+      "symbol": "spDAI",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xb8c9ae462626ec6162645f3e7e3441e7918c89f0": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Bandit USDC",
+      "symbol": "BUSDCV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb90291c9627cf5a6b0ae203e8f93ec83f54b3c38": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Curate Myself",
+      "symbol": "CM",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xb9c9158ab81f90996cad891ffbadfbaad733c8c6": {
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "name": "Relend cbBTC",
+      "symbol": "recbBTC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xba04de02ed8cecc3befb8575a95d56d901c9c602": {
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "name": "Hakutora cbBTC",
+      "symbol": "hcbBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbbc901782e2409751ac7bb7c6a778080570600e0": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "Baguette USDS Yield",
+      "symbol": "BUS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbbfaf69e3b932f38541a130cd5f3cb0e7100fa0d": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "Sberex EURC",
+      "symbol": "sbxEURC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbc0b65e3c2f78320c2d72b1a2d6ef85cdd9e702f": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "Pocky's High Yield EURC",
+      "symbol": "PYHYEURC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbd4073e6e929f197a9d18e22a68c276e8b400375": {
+      "asset": "0x69000dfd5025e82f48eb28325a2b88a241182ced",
+      "name": "ZAI Vault (MAHA.xyz)",
+      "symbol": "ZAIMorpho",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbdbf0494af9826ba25bcb810e23c36bc6d8378fa": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Dream Charity Vault",
+      "symbol": "dreamUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbdd4859050468fbc11dec07113a6e633608a1372": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "SingularV USDT",
+      "symbol": "svUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbe40491f3261fd42724f1aeb465796eb11c06ddf": {
+      "asset": "0x853d955acef822db058eb8505911ed77f175b99e",
+      "name": "Re7 FRAX",
+      "symbol": "Re7FRAX",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef0075e03a5ce0d84d4accf3481363e0584f5c": {
+      "asset": "0x437cc33344a0b27a429f795ff6b469c72698b291",
+      "name": "Steakhouse M",
+      "symbol": "steakM",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef01735c132ada46aa9aa4c54623caa92a64cb": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Steakhouse USDC",
+      "symbol": "steakUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef02e5e13584ab96848af90261f0c8ee04722a": {
+      "asset": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "name": "Steakhouse PYUSD",
+      "symbol": "steakPYUSD",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef033b4520267c5acfcb45414117b633fcb3dd": {
+      "asset": "0x57f5e098cad7a3d1eed53991d4d66c45c9af7812",
+      "name": "Steakhouse USDM",
+      "symbol": "steakUSDM",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef047a543e45807105e51a8bbefcc5950fcfba": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Steakhouse USDT",
+      "symbol": "steakUSDT",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef050ecd6a16c4e7bffbb52ebba7846c4b8cd4": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Steakhouse ETH",
+      "symbol": "steakETH",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef06e7027eb8a1f0ab6cef743542ea31b8492b": {
+      "asset": "0x3231cb76718cdef2155fc47b5286d82e6eda273f",
+      "name": "Steakhouse EURe",
+      "symbol": "steakEURe",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef07e929f84466a591de130e4154667214f491": {
+      "asset": "0x5f7827fdeb7c20b443265fc2f40845b715385ff2",
+      "name": "Steakhouse EURCV",
+      "symbol": "steakEURCV",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef087c8430c0f9dcba39ba866eb7c22200599b": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "Steakhouse EURC",
+      "symbol": "steakEURC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef094333aedd535c130958c204e84f681fd9fa": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "Steakhouse WBTC",
+      "symbol": "steakWBTC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef0c18715acddc14a3123a608f491319f1c28c": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Safe x Smokehouse USDT",
+      "symbol": "safe-bbqUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef11a6ca3c67bbea90e5601bedbe78832dd789": {
+      "asset": "0x5422374b27757da72d5265cc745ea906e0446634",
+      "name": "Steakhouse USDCV",
+      "symbol": "steakUSDCV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef11c63d7173bdcc2037e7220ee9bd0ccda862": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Steakhouse Level USDC",
+      "symbol": "steakUSDClevel",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef11ecb698f4b5378685c05a210bdf71093521": {
+      "asset": "0x09d4214c03d01f49544c0448dbe3a27f768f2b34",
+      "name": "Steakhouse RUSD",
+      "symbol": "steakRUSD",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef1898443d2eb9c9c471e073f46a3928db21de": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Steakhouse High Yield Term USDC",
+      "symbol": "bbqUSDCterm",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef1f5bd88285e5b239b6aacb991d38cca23ac9": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Steakhouse infiniFi USDC",
+      "symbol": "steakUSDCinfinifi",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef2b5fd3d94469b7782aebe6364e6e6fb1b709": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Grove x Steakhouse USDC High Yield",
+      "symbol": "grove-bbqUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef346d7099865208ff331e4f648f4154ddaa05": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Steakhouse Reservoir USDC",
+      "symbol": "bbqUSDCreservoir",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef36a5c1372f8d7d211527fce9f83fe02d8a73": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Smokehouse ETH",
+      "symbol": "bbqETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef390d2e65d6e43a67875106d4a48f700f2832": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Safe x Smokehouse USDC",
+      "symbol": "safe-bbqUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef47b9f76c9672b967a7b88d0afff245be13ad": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Safe x Steakhouse USDT",
+      "symbol": "safe-steakUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef6806363b51a90ffd1a632a8de32873b63a9e": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Steakhouse USDC RWA",
+      "symbol": "steakUSDCrwa",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef7959ae71d4e45e1863dae0b94c35244af816": {
+      "asset": "0x45804880de22913dafe09f4980848ece6ecbaf78",
+      "name": "Steakhouse PAXG",
+      "symbol": "steakPAXG",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef796ae50ba5423857cac27dd36369cfc8241b": {
+      "asset": "0x45804880de22913dafe09f4980848ece6ecbaf78",
+      "name": "Steakhouse PAXG",
+      "symbol": "steakPAXG",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeef8833f9ff8e9d950df3cefb78da88931c0450": {
+      "asset": "0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+      "name": "Steakhouse Resolv USR",
+      "symbol": "bbqUSRresolv",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef8df2ce4bab5420123f9bf80dea4c65673257": {
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "name": "Smokehouse cbBTC",
+      "symbol": "bbqCBBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeef96b330ef1fe7ebe41ece0bd4a41a94bc03dc": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Cronos USDC",
+      "symbol": "cronosUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeefa1abfebe621df50ceaef9f54fdb73648c92c": {
+      "asset": "0x0000206329b97db379d5e1bf586bbdb969c63274",
+      "name": "Steakhouse USDA",
+      "symbol": "steakUSDA",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeefa260c2ce39122367ceab0b4f94e6068cacb6": {
+      "asset": "0x1a7e4e63778b4f12a199c062f3efdd288afcbce8",
+      "name": "Steakhouse EURA",
+      "symbol": "steakEURA",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeefb45b6f9acb175e70acf16dc20d6120044c70": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Safe x Steakhouse ETH",
+      "symbol": "safe-steakETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeefb9f61cc44895d8aec381373555a64191a9c4": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Vault Bridge USDC",
+      "symbol": "vbshUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeefbedc6ff26a7c4234434e2944dbdb6d4fbf37": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "Steakhouse Prime EURC",
+      "symbol": "steakEURC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeefc011e94f43b8b7b455ebab290c7ab4e216f1": {
+      "asset": "0x7751e2f4b8ae93ef6b79d86419d42fe3295a4559",
+      "name": "Coinshift USDL",
+      "symbol": "csUSDL",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeefc01767ed5086f35decb6c00e6c12bc7476c1": {
+      "asset": "0x7751e2f4b8ae93ef6b79d86419d42fe3295a4559",
+      "name": "Coinshift USDL",
+      "symbol": "csUSDL",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeefc1cdafc5b4a649b54d07afc6bf0f75c6f4e2": {
+      "asset": "0xc139190f447e929f090edeb554d95abb8b18ac1c",
+      "name": "Steakhouse Ethena USDtb",
+      "symbol": "steakUSDTBethena",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeefce6c76c7d7a8066562fe9ff0e343a52dd92f": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Safe x Steakhouse USDC",
+      "symbol": "safe-steakUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeefd1c0c6c1f7c94dc6b989dba2e983a47a26a8": {
+      "asset": "0x7751e2f4b8ae93ef6b79d86419d42fe3295a4559",
+      "name": "Steakhouse USDL",
+      "symbol": "steakUSDL",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeefda19bc6114633fc17e6d074a6a2b472c756f": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "Steakhouse USDS",
+      "symbol": "steakUSDS",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeefddbd3bef4726bcf9627a9ba3b901d4958745": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Steakhouse Ethena USDT",
+      "symbol": "steakUSDTethena",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeeff2b772fa2f443cbd1dd6d33b0c4bebf4aeb7": {
+      "asset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+      "name": "Steakhouse High Yield AUSD",
+      "symbol": "bbqAUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeeff900ec6fab1465252d2fbe731db8d1ad5fd9": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "Safe x Smokehouse WBTC",
+      "symbol": "safe-bbqWBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeefff209270748ddd194831b3fa287a5386f5bc": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Smokehouse USDC",
+      "symbol": "bbqUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeefff68cc520d68f82641eff84330c631e2490e": {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "name": "Smokehouse DAI",
+      "symbol": "bbqDAI",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xbeefff79ffa3ee2d1bfcc32de9cfd8129528d0e4": {
+      "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "name": "Safe x Smokehouse wstETH",
+      "symbol": "safe-bbqWSTETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbeeffff0629438ad198c47f80d66fa4be5c0caf6": {
+      "asset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+      "name": "Grove x Steakhouse High Yield AUSD",
+      "symbol": "grove-bbqAUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xbf34de704c23e3ad125c3f5e1510dadcd27b298d": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Clearstar USDT Reactor",
+      "symbol": "CSUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc004b0c1eaea96d3ea0a08c2f0efaa0df93b6450": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Syntropia USDC",
+      "symbol": "synUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc02aabef00f0571e27bb66cc37c7057e1a850cc2": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Morph WETH",
+      "symbol": "MWETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc080f56504e0278828a403269db945f6c6d6e014": {
+      "asset": "0xa0d69e286b938e21cbf7e51d71f6a4c8918f482f",
+      "name": "Gauntlet eUSD Core",
+      "symbol": "gteUSDc",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xc0a14627d6a23f70c809777ced873238581c1032": {
+      "asset": "0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5",
+      "name": "MEV Capital USD0",
+      "symbol": "MC.USD0",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xc1d3e596984982bfbaefc85387107c26c319e465": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "testUSDCVault2",
+      "symbol": "XXtestUSDc",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xc1d460067923c6f0d171a6e08e579f9ceae3d797": {
+      "asset": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "name": "Kedao PYUSD Vault",
+      "symbol": "KdPYUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc2007a9c48eecb36868cf9d1da5d8566e90bf042": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "dForce USDT",
+      "symbol": "dForce USDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc21db71648b18c5b9e038d88393c9b254cf8eac8": {
+      "asset": "0x3231cb76718cdef2155fc47b5286d82e6eda273f",
+      "name": "EUR Real Yield",
+      "symbol": "ERY",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xc3be62ebd4dbb46901f241d5144cde38a7f8a954": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "wth",
+      "symbol": "Wth",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc50abc20468b1b5597321d57002a6d4ed0ad0209": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "BlackRock of tomorrow🤡",
+      "symbol": "brrrUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc54b4e08c1dcc199fdd35c6b5ab589ffd3428a8d": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Vault Bridge USDT",
+      "symbol": "vbgtUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc554929a61d862f2741077f8aafa147479c0b308": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "IndexCoop hyETH",
+      "symbol": "hyETH",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xc582f04d8a82795aa2ff9c8bb4c1c889fe7b754e": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": null,
+      "symbol": null,
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc59928341d08fef900c6fa847fa9d775d27e482f": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "SageFlow USDC Core",
+      "symbol": "sfUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc5c44cb3ff1450b5325f212e02ffdfe5c92cf2cf": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Notional WETH",
+      "symbol": "n-WETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc5e96d92c156c5328aa7952fd21d10349b91b434": {
+      "asset": "0x7c1156e515aa1a2e851674120074968c905aaf37",
+      "name": "test-lvlusd",
+      "symbol": "testlvl",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc71ef24cbe7fc859bd0c1f34eae087acc7aae633": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "PAO USDC",
+      "symbol": "pUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc82b74bc114d7e2d4047ccf14f7a6109b654ab91": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "Hakutora WBTC",
+      "symbol": "hWBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc88effd6e74d55c78290892809955463468e982a": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "kpk ETH Yield",
+      "symbol": "kpk_ETH_Yield_Morpho",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xc8d921298d59187e8a46e0072d2e9b3b2f9190b3": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Arb Capital CANA/USDT MetaVault",
+      "symbol": "ARB-CANAUSDT-V1",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xca7c196f00e04a5e1c71b91476d0d58f82499734": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Tanken USDC",
+      "symbol": "tkUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xcb7e96e1d4dfe35ac674af5fa121bcd9b0aab1b1": {
+      "asset": "0x7c1156e515aa1a2e851674120074968c905aaf37",
+      "name": "Jigsaw LVL Flywheel test",
+      "symbol": "JUSD LVLUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xcb82e29930835a937429d4bcad0a6fa6636755d7": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Adpend",
+      "symbol": "ADP",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xcbd3f67d660b5485cc872dfa31cdbe5c03101e89": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Super USDC Vault",
+      "symbol": "SUV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xccabb9099bf5973d43288f217cf158348e3b9bb5": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Pangolins USDC",
+      "symbol": "pUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xcdaea3dde6ce5969aa1414a82a3a681ced51ce72": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Hyperithm Bastion USDC",
+      "symbol": "hyperBastionUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xce22b5fb17ccbc0c5d87dc2e0df47dd71e3adc0a": {
+      "asset": "0xdde3ec717f220fc6a29d6a4be73f91da5b718e55",
+      "name": "USDU Core",
+      "symbol": "sUSDU",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xceaa95811fa0651c04a0f0b4d454c5f1a8556a5f": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "M2 Ultra USDC",
+      "symbol": "M2USD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd05ca07a28573437a148f9d589aa5a4c7fd63e6e": {
+      "asset": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+      "name": null,
+      "symbol": null,
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd138bbe603e5cfb872cf636ef929f62dc9b137a5": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Cap USDC",
+      "symbol": "CapUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd1ae35a2d9249bf72eb9319dce2b7658be106a83": {
+      "asset": "0x88563b651abf39d5e24d8210bcab62014a504108",
+      "name": "MHILBTC",
+      "symbol": "MHILBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd3468749951ed99566c528cccf56db3d23bddf43": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "SingularV USDC",
+      "symbol": "svUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd41830d88dfd08678b0b886e0122193d54b02acc": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "MEV Capital PTs USDC",
+      "symbol": "MC_PTs",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd4cd451d6f99ab9269fbfd0ca7e2c9d1ebebe87a": {
+      "asset": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "name": "Ceres USDe Vault",
+      "symbol": "ceresUSDe",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd4e95092a8f108728c49f32a30f30556896563b5": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "USDT Yield",
+      "symbol": "kpkUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd50b9bbf136d1bd5cd5ac6ed9b3f26c458a6d4a6": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Alpha USDC Vault",
+      "symbol": "aUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd50da5f859811a91fd1876c9461fd39c23c747ad": {
+      "asset": "0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+      "name": "MEV Capital Resolv USR",
+      "symbol": "MC-USR",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd564f765f9ad3e7d2d6ca782100795a885e8e7c8": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "kpk ETH",
+      "symbol": "kpk_WETH_Morpho",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd5ac156319f2491d4ad1ec4aa5ed0ed48c0fa173": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "9Summits USDC Core",
+      "symbol": "9SUSDCcore",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd63070114470f685b75b74d60eec7c1113d33a3d": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Usual Boosted USDC",
+      "symbol": "USUALUSDC+",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xd663fbf4f1ab3b555a2e6a1485306a4b0f89518d": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Relend USDT",
+      "symbol": "reUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd6816a95fe4a1dc5df7ae62f257e83c11d617788": {
+      "asset": "0x9f56094c450763769ba0ea9fe2876070c0fd5f77",
+      "name": "StableMax USDT Vault",
+      "symbol": "MaxUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd73270593e2542e5a43b8c7fbe4f2d5c9c4a443c": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Pangolins USDT",
+      "symbol": "pUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xd8feae012ffa83e6649c509f848dc4ba0e4f3dfb": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Frontier USDC",
+      "symbol": "frontierUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xda1f00d47054a1807f6bf2403ce48a14d894a18b": {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "name": "RiskDAO DAI Core",
+      "symbol": "rdcDAI",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xda4063ec62c3f3c1d2bdbf7dbfb2b2c906f8e8b2": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "MEV Capital USDT",
+      "symbol": "MC_USDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xda4d1a3187eba9ecaa137867bd4541f78d51638e": {
+      "asset": "0xdd468a1ddc392dcdbef6db6e34e89aa338f9f186",
+      "name": "Alpha MUSD Core",
+      "symbol": "aMUSD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdabd12c08d568731af203288eb46faf6c726ab07": {
+      "asset": "0x18084fba666a33d37592fa2633fd49a74dd93a88",
+      "name": "Sense tBTC Liquid",
+      "symbol": "sen-tBTC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdad4e51d64c3b65a9d27ad9f3185b09449712065": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "kpk USDT Prime",
+      "symbol": "kpk_USDT_Prime",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdb93466fa32b9f898881c225bab921c1035c6d26": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "EURC-ARX",
+      "symbol": "EURX",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdbb316375b4dc992b2c8827d120c09dfb1d3455d": {
+      "asset": "0xd9d920aa40f578ab794426f5c90f6c731d159def",
+      "name": "SolvBTC Babylon Vault",
+      "symbol": "msolvbtcbbn",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdc2dd5189f70fe2832d9caf7b17d27aa3d79dbe1": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Yearn Degen USDC",
+      "symbol": "yDG-USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdc94785959b73f7a168452b3654e44fec6a750e4": {
+      "asset": "0x8236a87084f8b84306f72007f36f2618a5634494",
+      "name": "Gauntlet LBTC Core",
+      "symbol": "gtLBTCc",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xdcd35020c5bb97016358578131f012baa9f53cf3": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "dForce USDC",
+      "symbol": "dForce USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdd0f28e19c1780eb6396170735d45153d261490d": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Gauntlet USDC Prime",
+      "symbol": "gtUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xdd5b53a4c95e81f5c26c31640901ae935711025b": {
+      "asset": "0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+      "name": null,
+      "symbol": null,
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xde0a65391f73aa130b7543af2ce547fd00ec372a": {
+      "asset": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "name": "SageFlow DAI",
+      "symbol": "sfDAI",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdef169b328eae0d27ea9d74053faa0b733f3bbb6": {
+      "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "name": "IMF wstETH",
+      "symbol": "IMF-wstETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdef1fce2df6270fdf7e1214343bebbab8583d43d": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "IMF USDS",
+      "symbol": "IMF-USDS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xdfbfc1a08eed81a3da75c5079fa19eff476a8b6f": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Cap USDC",
+      "symbol": "Cap USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe01813b0a12b14cc13bd5e9f0e8a2aa7543617a1": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "High yield USDC",
+      "symbol": "hyUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe0c98605f279e4d7946d25b75869c69802823763": {
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "name": "Re7 WBTC",
+      "symbol": "Re7WBTC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xe108fbc04852b5df72f9e44d7c29f47e7a993add": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "kpk-USDC-vault",
+      "symbol": "kpkUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe11dbbce9d0bfbe919a8427c3ae5e04e9572cf68": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": null,
+      "symbol": null,
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe12b879ce6cd2b37de0ae888f86a7b57ff26a212": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Yieldoor Vault",
+      "symbol": "yiUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe272bdd255d0256ddd04da9ac4bada04d9f16399": {
+      "asset": "0x4c1746a800d224393fe2470c70a35717ed4ea5f1",
+      "name": "V1 Owner Test - SS",
+      "symbol": "OTSS1",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe2a8c78cbc766b1d472e0bc52d5c1e512bca2c1c": {
+      "asset": "0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+      "name": "Private Kitchen USR vault",
+      "symbol": "PKUSRV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe41a0583334f0dc4e023acd0bfef3667f6fe0597": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "Spark USDS Vault",
+      "symbol": "sparkUSDS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe6f0ce5394b3d15b4ab1216d84f544b8f38e4d69": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Api3 dCOMP USDC",
+      "symbol": "Api3-dCOMP-USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe87ed29896b91421ff43f69257abf78300e40c7a": {
+      "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "name": "Re7 wstETH",
+      "symbol": "Re7wstETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xe89371eaaac6d46d4c3ed23453241987916224fc": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Y-WETH",
+      "symbol": "ymvOG-WETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xeb4388bb10cb60388ea8b6927f39945203c1fed3": {
+      "asset": "0x0d438f3b5175bebc262bf23753c1e53d03432bde",
+      "name": "wNXM-stNXM Vault",
+      "symbol": "ib-wNXM",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xebb1ce9c7c18f0ab128e711b4f5c3c20feb1f158": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "MVL USDC",
+      "symbol": "mvlUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xebfa750279defa89b8d99bdd145a016f6292757b": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Gauntlet MKR Blended",
+      "symbol": "gtUSDCmkr",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xec3b2cc4c6a8fc9a13620a91622483b56e2e6fd9": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "PufEthWeth Market 86 lltv",
+      "symbol": "pufethweth86lltv",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xedc72b49542e4362c677b8369bc23882ed635a75": {
+      "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "name": "Nucleon USDS",
+      "symbol": "NUSDS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xef0ade42a4885604aff94033f8f8c474baec5c4e": {
+      "asset": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+      "name": "better-EURC",
+      "symbol": "bEURC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xef0b6b77e014a9eb897b56466ea53175e14b9f34": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "YLV USDC",
+      "symbol": "YLV-USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xef8c049df1e798fec8645709867966410a711941": {
+      "asset": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+      "name": "PEPE",
+      "symbol": "PEPE/USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf03f45afb809412649bfb879105517e39e28d406": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Sberex USDC",
+      "symbol": "sbxUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf1cfaa17d21b399f122b8615fac12f95766ebed3": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Parity High Yield USDC",
+      "symbol": "pcHYUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf1fd0d68b39fe514fd3dd3ae3bcc5fe4fe2da0e6": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "SageFlow USDT",
+      "symbol": "sfUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf1fd8ac6346ec7bc4116ba7adc81102b2bc4c52d": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "MEV Capital USDC Prime",
+      "symbol": "MC_USDCP",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf2315eb6b19019b7c0aed91d562e2f6fae26db36": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "LMFAO<b>LOL</b>",
+      "symbol": "LMFAO<b>LOL</b>",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf29ce940178c8794802fb48a6c1b2edddac96431": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Lulo USDC",
+      "symbol": "Lulo",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf2e50b4b4254db03683d2773bc784c546f0a25d9": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Zircuit Finance USDC on Etheruem",
+      "symbol": "zf-meUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf2efebe45180c8c04edfdbff3d88e58c9d61a03e": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Apostro USDC",
+      "symbol": "apUSDC",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xf4670d639898ebeb0c8d401e1df423e37b922a93": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Sovereign Treasury Yield Vault",
+      "symbol": "styvUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf587f2e8aff7d76618d3b6b4626621860fbd54e3": {
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "name": "Gauntlet cbBTC Core",
+      "symbol": "gtcbBTCc",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xf62f6060cb3833daeb61b6ad960d6d531a0867d2": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Alpha WETH (installer)",
+      "symbol": "aiWETH",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf685241626b66b8aacab5a6b1925b1acdb095871": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Hackarrot USDT prime",
+      "symbol": "HckUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf79f51f8f473ed34f6b2b13ee74c3208286d53eb": {
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "name": "Avantgarde WETH Core",
+      "symbol": "AVGWETHCORE",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf8899e64bb269cd333a486a70ea883dd0e2fd451": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "MorphoVault",
+      "symbol": "MV",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf8db59ad207b34db4e028fa03cbcef5f75214e38": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "StableMax Vault",
+      "symbol": "MUSDT",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf94fc6a60f1fad0fb9652df0e261be7d9064c370": {
+      "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "name": "Gauntlet USDT Prime",
+      "symbol": "gUSDT",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xf9a61c85bfe6cbc586c8704ad7cdea7695e81aed": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "TestPrimeUSDC",
+      "symbol": "TPUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf9b85b19f6885511165505299648e6d052e8d4c8": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "AlphaPing USDC Core",
+      "symbol": "AlphaPingCore",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xf9bddd4a9b3a45f980e11fdde96e16364ddbec49": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Yearn OG USDC",
+      "symbol": "ymvOG-USDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xfa7ed49eb24a6117d8a3168eee69d26b45c40c63": {
+      "asset": "0xb58e61c3098d85632df34eecfb899a1ed80921cb",
+      "name": "ALPHA ZCHF Vault",
+      "symbol": "aZCHF",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xfb219e20e7ad26345fd3474eba6c9250482971cf": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Philidor USDC Prime",
+      "symbol": "phiUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xfbc84dbfaa2196853fdb6cae52ef8f56dd76770a": {
+      "asset": "0x6440f144b7e50d6a8439336510312d2f54beb01d",
+      "name": "BOLD Reactor",
+      "symbol": "BOLDCS",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xfbdee8670b273e12b019210426e70091464b02ab": {
+      "asset": "0x437cc33344a0b27a429f795ff6b469c72698b291",
+      "name": "MEV Capital M^0 Vault",
+      "symbol": "MC.wM",
+      "factory": "0xa9c3d3a366466fa809d1ae982fb2c46e5fc41101"
+    },
+    "0xfd1241c4fc37680de370ddc20ebf7bc5e561e1c1": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Dune USDC",
+      "symbol": "duneUSDC",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xfde11264001397547e8457735bddbcb62a73f33d": {
+      "asset": "0xf7168c8abb0ff80116413a8d95396bbdc318a3ff",
+      "name": "KEKEL",
+      "symbol": "KEKEL",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xfde988570c0440fc49ffef4b0355be53c879885b": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "DBD Labs",
+      "symbol": "DBD",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    },
+    "0xfeac08ffa38d95ec5ed7c46c933c8891a44c5f26": {
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "name": "Spark Blue Chip USDC Vault",
+      "symbol": "sparkUSDCbc",
+      "factory": "0x1897a8997241c1cd4bd0698647e4eb7213535c24"
+    }
+  }
+}

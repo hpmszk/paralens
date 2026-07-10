@@ -28,7 +28,10 @@ use hypersync_client::net_types::{log::LogField, query::Query, LogFilter};
 use hypersync_client::{Client, StreamConfig};
 
 use paralens::datastore::{data_dir_from_env, DataStore, HyperSyncWalletManifest};
-use paralens::morpho::{MarketRegistry, CREATE_MARKET_TOPIC0, MORPHO_BLUE_ADDRESS};
+use paralens::morpho::{
+    create_metamorpho_topic0, MarketRegistry, VaultRegistry, CREATE_MARKET_TOPIC0,
+    METAMORPHO_FACTORY_ADDRESSES, MORPHO_BLUE_ADDRESS,
+};
 use paralens::reconstruction::attribution::types::AttributedLog;
 use paralens::reconstruction::ingestion::ChainId;
 
@@ -134,6 +137,36 @@ async fn run() -> Result<()> {
         registry.tokens.len(),
         unresolved
     );
+
+    // Vault discovery: CreateMetaMorpho factory logs → vault_registry.json
+    // (sibling of the market registry). Offline chunks are scoped to the
+    // singleton and never carry factory logs, so this pass is live-only.
+    if args.offline {
+        eprintln!(
+            "morpho_registry: skipping vault scan (--offline; cached chunks hold singleton logs only)"
+        );
+        return Ok(());
+    }
+    let vaults_out = args
+        .out
+        .parent()
+        .map(|dir| dir.join("vault_registry.json"))
+        .unwrap_or_else(|| PathBuf::from("vault_registry.json"));
+    let mut vaults = if vaults_out.exists() {
+        VaultRegistry::load_json(&vaults_out)
+            .with_context(|| format!("load existing {}", vaults_out.display()))?
+    } else {
+        VaultRegistry::new()
+    };
+    let before = vaults.vaults.len();
+    scan_vaults_hypersync(&mut vaults, args.from_block).await?;
+    vaults.save_json(&vaults_out)?;
+    eprintln!(
+        "morpho_registry: wrote {} — {} vault(s) indexed ({} new)",
+        vaults_out.display(),
+        vaults.vaults.len(),
+        vaults.vaults.len() - before
+    );
     Ok(())
 }
 
@@ -181,6 +214,54 @@ async fn scan_hypersync(registry: &mut MarketRegistry, from_block: u64) -> Resul
         }
     }
     eprintln!("morpho_registry: scan complete ({logs_seen} CreateMarket log(s) seen)");
+    Ok(())
+}
+
+// ── CreateMetaMorpho scan: live HyperSync log-only query on the factories ───
+
+async fn scan_vaults_hypersync(registry: &mut VaultRegistry, from_block: u64) -> Result<()> {
+    let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
+        anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
+    })?;
+    let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_HYPERSYNC_URL.to_string());
+    let client = Client::builder().url(&url).api_token(api_token).build()?;
+
+    let topic0 = format!("{:#x}", create_metamorpho_topic0());
+    let query = Query::new()
+        .from_block(from_block)
+        .where_logs(
+            LogFilter::all()
+                .and_address(METAMORPHO_FACTORY_ADDRESSES)?
+                .and_topic0([topic0.as_str()])?,
+        )
+        .select_log_fields([
+            LogField::Address,
+            LogField::Topic0,
+            LogField::Topic1,
+            LogField::Topic2,
+            LogField::Topic3,
+            LogField::Data,
+            LogField::LogIndex,
+        ]);
+
+    eprintln!(
+        "morpho_registry: HyperSync CreateMetaMorpho scan endpoint={url} from_block={from_block}"
+    );
+    let mut receiver = client
+        .stream(query, StreamConfig::default())
+        .await
+        .context("hypersync stream")?;
+    let mut logs_seen = 0usize;
+    while let Some(chunk) = receiver.recv().await {
+        let chunk = chunk.context("hypersync stream chunk")?;
+        for log in chunk.data.logs.iter().flatten() {
+            logs_seen += 1;
+            if let Some(l) = to_attributed(log) {
+                registry.ingest_create_metamorpho(&l);
+            }
+        }
+    }
+    eprintln!("morpho_registry: vault scan complete ({logs_seen} CreateMetaMorpho log(s) seen)");
     Ok(())
 }
 

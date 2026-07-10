@@ -1575,6 +1575,13 @@
       "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
       "lltv": "0xbef55718ad60000"
     },
+    "0x245859412ff82dabcea25ddab15fe5ee5650e20b1af05f65ea1bd8db96416522": {
+      "loan_token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "collateral_token": "0x8bdf6a2dfda084bd242cd285cf75e80de3eb00ba",
+      "oracle": "0x51aaa61b6de864f9a41d968ce6b067322536d95a",
+      "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+      "lltv": "0xbef55718ad60000"
+    },
     "0x24852d8d7464402ddcd717415e009d42bf7427d6a8893487f83c75ee0f4a0ea6": {
       "loan_token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "collateral_token": "0x91d14789071e5e195ffc9f745348736677de3292",
@@ -2645,6 +2652,13 @@
       "oracle": "0x150db979573a2344dfc2ee0d635194d0a71cea19",
       "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
       "lltv": "0xbef55718ad60000"
+    },
+    "0x3c4a46caa1a56d375228b3bac4c744ff858e387c78e59c54ccfb32e251d00320": {
+      "loan_token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "collateral_token": "0xd166337499e176bbc38a1fbd113ab144e5bd2df7",
+      "oracle": "0x5228f1c53475ec7a7be9099b5bc549268016461d",
+      "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+      "lltv": "0xcb2bba6f17b8000"
     },
     "0x3c5a244b778095e1e1b2e44b7c2ecc9bf4fda9cd85cc22740e09205a7a4bf510": {
       "loan_token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
@@ -6475,6 +6489,13 @@
       "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
       "lltv": "0xbef55718ad60000"
     },
+    "0x9607eaddd7bb0d0e529c5b6496e664d521c5bc82bb15e5d8236943c4a25b3724": {
+      "loan_token": "0x64351fc9810adad17a690e4e1717df5e7e085160",
+      "collateral_token": "0x1e0cfbfa5bd27bec4e26b7fe6f4b55e83c2b4a2c",
+      "oracle": "0x72ab97e1e0a0616acdc6f868937236f210c87639",
+      "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+      "lltv": "0xcb2bba6f17b8000"
+    },
     "0x96102cf47f704982c942272f780af6ebb326e8053d2d0a313486ac966011b37a": {
       "loan_token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "collateral_token": "0x5c351e5da659ac83969045d6e0642ea0895a5a58",
@@ -6747,6 +6768,13 @@
       "oracle": "0xc194d02d57d9702a684ce0040aadce2f5854d15a",
       "irm": "0x0000000000000000000000000000000000000000",
       "lltv": "0xaaf96eb9d0d0000"
+    },
+    "0x9a8dab6de1059e6dc66c34b358764b70effb289e514e237f3161ffb09eaaf24f": {
+      "loan_token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "collateral_token": "0xdc169abe56461a2e0c034da431ac2a3ebf596094",
+      "oracle": "0xda5901ef31ecafa6561b2e56b4997fadd3db4646",
+      "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+      "lltv": "0xcb2bba6f17b8000"
     },
     "0x9a9a96b822945c73eb7395edca049ba942adc597878854e4502148fa6c2480c8": {
       "loan_token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
@@ -8939,6 +8967,13 @@
       "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
       "lltv": "0xbef55718ad60000"
     },
+    "0xcac5902b997725b46ff9cc1eecc7607d566f591d88904daf6b4491f060495308": {
+      "loan_token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "collateral_token": "0xdab276f6e19ccc54ca5aaa2645a94087ca776a3f",
+      "oracle": "0x17cd3e35b513b8174334593d203fea3c44723dbc",
+      "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+      "lltv": "0xbef55718ad60000"
+    },
     "0xcacd4c39af872ddecd48b650557ff5bcc7d3338194c0f5b2038e0d4dec5dc022": {
       "loan_token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
       "collateral_token": "0xfae103dc9cf190ed75350761e95403b7b8afa6c0",
@@ -9988,6 +10023,13 @@
       "oracle": "0x80fa2a9f31bb0bf0cbdbfb65dc414c13f8320c85",
       "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
       "lltv": "0xd1d507e40be8000"
+    },
+    "0xe252ca144df0f99c2d122bd01b4b77a07feddaea3f460b60aaba769cecc50017": {
+      "loan_token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "collateral_token": "0xdab276f6e19ccc54ca5aaa2645a94087ca776a3f",
+      "oracle": "0x9476c5569dc2e91e6b64ba80e295205934bb5fac",
+      "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+      "lltv": "0xbef55718ad60000"
     },
     "0xe256ade8f3adad7ac2ff44de16e82ea39ad1303c71555204e14d9633aff21ebe": {
       "loan_token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",

@@ -165,21 +165,46 @@ fn run() -> Result<()> {
         eprintln!("morpho: market_registry.json loaded (labels enabled)");
     }
 
-    // Vault labels from the registry ("Steakhouse USDC (steakUSDC)"), keyed by
-    // lowercase address; the leading source_note sentence is the display name.
-    let vault_labels: std::collections::BTreeMap<String, String> = registry
-        .contracts_by_protocol(1, "metamorpho")
-        .into_iter()
-        .map(|e| {
-            let name = e
-                .source_note
-                .as_deref()
-                .and_then(|n| n.split(". ").next())
-                .unwrap_or_default()
-                .to_string();
-            (format!("{:#x}", e.address), if name.is_empty() { format!("{:#x}", e.address) } else { name })
+    // Vault coverage comes from the discovered factory registry
+    // (vault_registry.json, built by morpho_registry's CreateMetaMorpho scan);
+    // the hand-curated YAML entries are a display-name overlay on top, so a
+    // pinned name wins but never limits which vaults are tracked.
+    let mut vault_labels: std::collections::BTreeMap<String, String> = args
+        .report
+        .is_dir()
+        .then(|| args.report.join("vault_registry.json"))
+        .filter(|p| p.exists())
+        .and_then(|p| paralens::morpho::VaultRegistry::load_json(&p).ok())
+        .map(|vaults| {
+            vaults
+                .vaults
+                .keys()
+                .map(|address| {
+                    let key = format!("{address:#x}");
+                    (key.clone(), vaults.label(address).unwrap_or(key))
+                })
+                .collect()
         })
-        .collect();
+        .unwrap_or_default();
+    if !vault_labels.is_empty() {
+        eprintln!(
+            "morpho: vault_registry.json loaded ({} vault(s) discovered)",
+            vault_labels.len()
+        );
+    }
+    // Curated names ("Steakhouse USDC (steakUSDC)") from the YAML registry,
+    // keyed by lowercase address; the leading source_note sentence is the name.
+    for e in registry.contracts_by_protocol(1, "metamorpho") {
+        let name = e
+            .source_note
+            .as_deref()
+            .and_then(|n| n.split(". ").next())
+            .unwrap_or_default()
+            .to_string();
+        let key = format!("{:#x}", e.address);
+        let label = if name.is_empty() { key.clone() } else { name };
+        vault_labels.insert(key, label);
+    }
 
     // Token symbols come from the registry itself (persisted by morpho_registry's
     // one-time symbol() resolution pass), keeping this aggregator fully offline.
