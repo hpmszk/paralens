@@ -31,6 +31,19 @@ pub struct LiquidatorStat {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct LiquidationMarketStat {
+    pub market_id: String,
+    pub liquidations: usize,
+    pub failed_attempts: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seized_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bad_debt_usd: Option<f64>,
+    /// ≥3 failed attempts in this market during the window.
+    pub failed_cluster: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct LiquidationForensics {
     pub total: usize,
     /// Liquidations whose top-level tx intent was `Batch` — invisible to
@@ -40,10 +53,12 @@ pub struct LiquidationForensics {
     pub failed_attempts: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seized_usd_total: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bad_debt_usd_total: Option<f64>,
     pub by_liquidator: Vec<LiquidatorStat>,
-    /// market id → liquidation count, most first.
-    pub by_market: Vec<(String, usize)>,
-    /// ≥3 failed attempts in the window — collateral may not be clearing.
+    /// Market-level liquidation and failed-clearing facts, most material first.
+    pub by_market: Vec<LiquidationMarketStat>,
+    /// Any market has ≥3 failed attempts in the window.
     pub failed_cluster: bool,
 }
 
@@ -55,6 +70,19 @@ struct Acc {
     failed: usize,
 }
 
+#[derive(Default)]
+struct MarketAcc {
+    liqs: usize,
+    failed: usize,
+    seized: Option<f64>,
+    bad_debt: Option<f64>,
+}
+
+fn fixed_to_f64(fp: &paralens::l6_economic::policy::FixedPointAmount) -> f64 {
+    let scale = 10f64.powi(fp.scale as i32);
+    fp.value.to_string().parse::<f64>().unwrap_or(0.0) / scale
+}
+
 /// Build the forensics view from the protocol feed.
 #[must_use]
 pub fn build_liquidations(txs: &[ProtocolTx]) -> LiquidationForensics {
@@ -62,8 +90,9 @@ pub fn build_liquidations(txs: &[ProtocolTx]) -> LiquidationForensics {
     let mut batch_embedded = 0usize;
     let mut failed_attempts = 0usize;
     let mut seized_total: Option<f64> = None;
+    let mut bad_debt_total: Option<f64> = None;
     let mut by_wallet: BTreeMap<&str, Acc> = BTreeMap::new();
-    let mut by_market: BTreeMap<String, usize> = BTreeMap::new();
+    let mut by_market: BTreeMap<String, MarketAcc> = BTreeMap::new();
 
     for tx in txs {
         if tx.reverted {
@@ -71,6 +100,9 @@ pub fn build_liquidations(txs: &[ProtocolTx]) -> LiquidationForensics {
             if tx.tx_selector == LIQUIDATE_SELECTOR {
                 failed_attempts += 1;
                 by_wallet.entry(&tx.signer).or_default().failed += 1;
+                if let Some(market_id) = &tx.reverted_market_id {
+                    by_market.entry(market_id.clone()).or_default().failed += 1;
+                }
             }
             continue;
         }
@@ -83,7 +115,7 @@ pub fn build_liquidations(txs: &[ProtocolTx]) -> LiquidationForensics {
             if is_batch {
                 batch_embedded += 1;
             }
-            *by_market.entry(action.market_id.clone()).or_default() += 1;
+            by_market.entry(action.market_id.clone()).or_default().liqs += 1;
             let acc = by_wallet.entry(&tx.signer).or_default();
             acc.liqs += 1;
             acc.markets.insert(action.market_id.clone());
@@ -105,6 +137,30 @@ pub fn build_liquidations(txs: &[ProtocolTx]) -> LiquidationForensics {
             if let Some(v) = seized {
                 *acc.seized.get_or_insert(0.0) += v;
                 *seized_total.get_or_insert(0.0) += v;
+                *by_market
+                    .entry(action.market_id.clone())
+                    .or_default()
+                    .seized
+                    .get_or_insert(0.0) += v;
+            }
+            let bad_debt = tx
+                .batch_legs
+                .iter()
+                .find(|l| {
+                    l.action == Some(MorphoAction::Liquidate)
+                        && l.market_id
+                            .map(|m| format!("{m:#x}") == action.market_id)
+                            .unwrap_or(false)
+                })
+                .and_then(|l| l.bad_debt_usd.as_ref())
+                .map(fixed_to_f64);
+            if let Some(v) = bad_debt {
+                *bad_debt_total.get_or_insert(0.0) += v;
+                *by_market
+                    .entry(action.market_id.clone())
+                    .or_default()
+                    .bad_debt
+                    .get_or_insert(0.0) += v;
             }
         }
     }
@@ -127,16 +183,34 @@ pub fn build_liquidations(txs: &[ProtocolTx]) -> LiquidationForensics {
         .collect();
     by_liquidator.sort_by(|a, b| b.liquidations.cmp(&a.liquidations));
 
-    let mut by_market: Vec<(String, usize)> = by_market.into_iter().collect();
-    by_market.sort_by(|a, b| b.1.cmp(&a.1));
+    let mut by_market: Vec<LiquidationMarketStat> = by_market
+        .into_iter()
+        .map(|(market_id, a)| LiquidationMarketStat {
+            market_id,
+            liquidations: a.liqs,
+            failed_attempts: a.failed,
+            seized_usd: a.seized,
+            bad_debt_usd: a.bad_debt,
+            failed_cluster: a.failed >= 3,
+        })
+        .collect();
+    by_market.sort_by(|a, b| {
+        b.bad_debt_usd
+            .unwrap_or(0.0)
+            .total_cmp(&a.bad_debt_usd.unwrap_or(0.0))
+            .then(b.failed_attempts.cmp(&a.failed_attempts))
+            .then(b.liquidations.cmp(&a.liquidations))
+    });
+    let failed_cluster = by_market.iter().any(|m| m.failed_cluster);
 
     LiquidationForensics {
         total,
         batch_embedded,
         failed_attempts,
         seized_usd_total: seized_total,
+        bad_debt_usd_total: bad_debt_total,
         by_liquidator,
         by_market,
-        failed_cluster: failed_attempts >= 3,
+        failed_cluster,
     }
 }
