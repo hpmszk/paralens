@@ -25,6 +25,9 @@ const TOP10_FLOW_HIGH_PCT: f64 = 75.0;
 const MIN_VELOCITY_TRAILING_USD: f64 = 10_000.0;
 const MIN_VELOCITY_LAST_DAY_USD: f64 = 100_000.0;
 const MIN_VELOCITY_RATIO: f64 = 3.0;
+/// Unique users below which a top-10 concentration share is arithmetic, not a
+/// finding — with 12 users, "10 wallets own most of the flow" is a tautology.
+const MIN_USERS_FOR_CONCENTRATION: usize = 50;
 /// Cap on delivered findings — a headline strip, not a log.
 const MAX_FINDINGS: usize = 8;
 
@@ -95,7 +98,7 @@ pub fn build_findings(report: &ProtocolIntelReport) -> Vec<Finding> {
         .liquidations
         .by_market
         .iter()
-        .filter(|m| m.bad_debt_usd.unwrap_or(0.0) > 0.0)
+        .filter(|m| m.bad_debt_usd.unwrap_or(0.0) >= crate::baseline::BAD_DEBT_MIN_USD)
         .max_by(|a, b| {
             a.bad_debt_usd
                 .unwrap_or(0.0)
@@ -123,7 +126,7 @@ pub fn build_findings(report: &ProtocolIntelReport) -> Vec<Finding> {
 
     // ── Flow concentration: how few wallets the protocol's flow runs through ──
     let top10 = report.users.concentration_top10_pct;
-    if top10 >= TOP10_FLOW_MEDIUM_PCT {
+    if top10 >= TOP10_FLOW_MEDIUM_PCT && report.users.unique >= MIN_USERS_FOR_CONCENTRATION {
         findings.push(Finding {
             kind: "flow_concentration".into(),
             severity: if top10 >= TOP10_FLOW_HIGH_PCT { "high" } else { "medium" }.into(),

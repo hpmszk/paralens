@@ -32,7 +32,8 @@ pub mod vaults;
 
 pub use activity::{load_protocol_txs_from_csv, ProtocolTx, TxMorphoAction};
 pub use baseline::{
-    detect_and_update, detect_wallet_deviations, BaselineStore, Deviation, MIN_BASELINE_DAYS,
+    detect_and_update, detect_wallet_deviations, BaselineStore, Deviation, BAD_DEBT_MIN_USD,
+    MARKET_FLOW_FLOOR_USD, MIN_BASELINE_DAYS, ROTATION_MIN_USD,
 };
 pub use book::{build_book_report, BookReport};
 pub use brief::render_brief;

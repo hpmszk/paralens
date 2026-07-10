@@ -29,6 +29,16 @@ pub const WALLET_FLOW_FLOOR_USD: f64 = 50_000.0;
 pub const DORMANT_DAYS: i64 = 14;
 /// Single-day flow at which a dormant wallet's return is worth an alert.
 pub const REACTIVATION_USD: f64 = 1_000_000.0;
+/// Daily market withdraw flow below which a z-break is noise — a $5/day market
+/// spiking to $50 is a huge σ and an irrelevant fact.
+pub const MARKET_FLOW_FLOOR_USD: f64 = 50_000.0;
+/// Priced allocation delta below which a curator's first-entry into a market
+/// is not alerted (the pair is still learned). Materiality first: rotation
+/// alerts on trivially small flows are a credibility-killer.
+pub const ROTATION_MIN_USD: f64 = 100_000.0;
+/// Realized bad debt below which no alert fires (still recorded in the
+/// series). Dust bad debt is a market mechanic, not a supplier-loss headline.
+pub const BAD_DEBT_MIN_USD: f64 = 1_000.0;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MetricSeries {
@@ -156,7 +166,7 @@ pub fn detect_and_update(report: &ProtocolIntelReport, store: &mut BaselineStore
         if let Some(today) = &today {
             if let Some(observed) = m.daily_withdraw.get(today) {
                 if let Some((mean, sd, _)) = store.stats(&flow_key, today) {
-                    if sd > 0.0 {
+                    if sd > 0.0 && *observed >= MARKET_FLOW_FLOOR_USD {
                         let z = (observed - mean) / sd;
                         if let Some(severity) = z_severity(z) {
                             out.push(Deviation {
@@ -236,7 +246,7 @@ pub fn detect_and_update(report: &ProtocolIntelReport, store: &mut BaselineStore
             let bad_debt = m.bad_debt_usd.unwrap_or(0.0);
             let debt_key = format!("market:{}:bad_debt", m.market_id);
             let debt_stats = store.stats(&debt_key, today);
-            if bad_debt > 0.0 {
+            if bad_debt >= BAD_DEBT_MIN_USD {
                 let z = debt_stats.and_then(|(mean, sd, _)| (sd > 0.0).then(|| (bad_debt - mean) / sd));
                 out.push(Deviation {
                     kind: "bad_debt_realized".into(),
@@ -300,10 +310,15 @@ pub fn detect_and_update(report: &ProtocolIntelReport, store: &mut BaselineStore
     }
 
     // ── curator rotation into a market the vault never held before ──
+    // Materiality-gated on the *priced* delta: an unpriced or trivially small
+    // first-entry is learned (the pair lands in the store) but never alerted.
     for v in &report.vaults {
         for c in &v.allocation_changes {
             let pair = format!("{}:{}", v.vault, c.market_id);
-            if c.supplies > 0 && !store.vault_markets.contains(&pair) && !store.vault_markets.is_empty()
+            if c.supplies > 0
+                && c.delta_usd.is_some_and(|usd| usd.abs() >= ROTATION_MIN_USD)
+                && !store.vault_markets.contains(&pair)
+                && !store.vault_markets.is_empty()
             {
                 out.push(Deviation {
                     kind: "curator_rotation".into(),

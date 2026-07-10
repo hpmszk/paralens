@@ -85,10 +85,28 @@ fn exit_dependence_fires_only_above_materiality() {
     assert!(f.basis.contains("priced"), "basis carries the priced caveat: {}", f.basis);
 }
 
+/// The whale feed plus enough small distinct wallets that "top-10 share" is a
+/// statement about concentration, not an artifact of a tiny user base.
+fn broad_whale_feed() -> Vec<ProtocolTx> {
+    let mut txs = whale_exit_feed();
+    for i in 0..60 {
+        txs.push(tx(
+            &format!("0xsmall{i:02}"),
+            "2026-06-01",
+            "Lending deposit",
+            MorphoAction::Supply,
+            M1,
+            Some(100.0),
+        ));
+    }
+    txs
+}
+
 #[test]
 fn flow_concentration_speaks_when_top10_holds_half() {
-    // One whale = 100% of priced flow → concentration statement must fire high.
-    let r = report(&whale_exit_feed());
+    // One whale dominates priced flow across a real user base → fires high.
+    let r = report(&broad_whale_feed());
+    assert!(r.users.unique >= 50, "precondition: real user base");
     let findings = build_findings(&r);
     let f = findings
         .iter()
@@ -96,6 +114,40 @@ fn flow_concentration_speaks_when_top10_holds_half() {
         .expect("concentration finding");
     assert_eq!(f.severity, "high");
     assert!(f.headline.contains("10 wallets"));
+}
+
+#[test]
+fn concentration_needs_a_real_user_base() {
+    // Five wallets total: top-10 share is arithmetic, not a finding.
+    let r = report(&whale_exit_feed());
+    assert!(r.users.unique < 50, "precondition: tiny user base");
+    let findings = build_findings(&r);
+    assert!(
+        !findings.iter().any(|f| f.kind == "flow_concentration"),
+        "concentration must not headline a tiny user base: {findings:?}"
+    );
+}
+
+#[test]
+fn dust_bad_debt_does_not_headline() {
+    let mut r = report(&whale_exit_feed());
+    r.liquidations.by_market = vec![paralens_protocol::LiquidationMarketStat {
+        market_id: M1.to_string(),
+        liquidations: 1,
+        failed_attempts: 0,
+        seized_usd: None,
+        bad_debt_usd: Some(3.0),
+        failed_cluster: false,
+    }];
+    let findings = build_findings(&r);
+    assert!(
+        !findings.iter().any(|f| f.kind == "bad_debt_realized"),
+        "dust bad debt must not headline: {findings:?}"
+    );
+    // Material bad debt does.
+    r.liquidations.by_market[0].bad_debt_usd = Some(5_000.0);
+    let findings = build_findings(&r);
+    assert!(findings.iter().any(|f| f.kind == "bad_debt_realized"));
 }
 
 #[test]
@@ -146,18 +198,15 @@ fn velocity_needs_a_material_trailing_mean() {
 
 #[test]
 fn quiet_feed_produces_no_noise() {
-    // Two wallets, modest balanced flow, no cluster, no concentration extremes
-    // beyond the unavoidable two-wallet top-10 — findings stay honest.
+    // Two wallets, modest balanced flow, no cluster — and a two-wallet "top-10
+    // concentration" is structural arithmetic, gated by the min-user bar.
     let txs = vec![
         tx("0xw1", "2026-06-01", "Lending deposit", MorphoAction::Supply, M1, Some(1_000.0)),
         tx("0xw2", "2026-06-02", "Lending deposit", MorphoAction::Supply, M1, Some(1_200.0)),
     ];
     let r = report(&txs);
     let findings = build_findings(&r);
-    assert!(
-        findings.iter().all(|f| f.kind == "flow_concentration"),
-        "only the structural two-wallet concentration may speak: {findings:?}"
-    );
+    assert!(findings.is_empty(), "a quiet feed must stay silent: {findings:?}");
 }
 
 #[test]
