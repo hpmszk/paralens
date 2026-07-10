@@ -16,6 +16,7 @@
 
 pub mod activity;
 pub mod baseline;
+pub mod book;
 pub mod brief;
 pub mod cohort;
 pub mod definition;
@@ -33,12 +34,15 @@ pub use activity::{load_protocol_txs_from_csv, ProtocolTx, TxMorphoAction};
 pub use baseline::{
     detect_and_update, detect_wallet_deviations, BaselineStore, Deviation, MIN_BASELINE_DAYS,
 };
+pub use book::{build_book_report, BookReport};
 pub use brief::render_brief;
 pub use cohort::{classify_cohort, Cohort, CohortCall};
 pub use definition::{ProtocolDefinition, ProtocolId};
 pub use enrich::{build_enriched_users, build_users, EnrichedUser, UsersSection};
 pub use findings::{build_findings, Finding};
-pub use liquidations::{build_liquidations, LiquidationForensics, LiquidatorStat};
+pub use liquidations::{
+    build_liquidations, LiquidationForensics, LiquidationMarketStat, LiquidatorStat,
+};
 pub use markets::{build_markets, MarketConcentration, MarketRollup, WithdrawalVelocity};
 pub use profile::{
     build_wallet_profiles, ArchetypeCall, DailyWalletActivity, MarketStint, ReconcileSummary,
