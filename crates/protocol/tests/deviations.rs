@@ -37,6 +37,7 @@ fn withdraw_tx(signer: &str, date: &str, usd: f64) -> ProtocolTx {
             counterparty: None,
         }],
         tx_selector: "0x5c2bea49".to_string(),
+        reverted_market_id: None,
         batch_legs: Vec::new(),
     }
 }
@@ -131,6 +132,7 @@ fn failed_liq_rule_is_absolute_and_recorded() {
         t.net_usd = None;
         t.morpho_actions.clear();
         t.tx_selector = "0xd8eabcb8".to_string();
+        t.reverted_market_id = Some(M1.to_string());
         txs.push(t);
     }
     let r = report(&txs);
