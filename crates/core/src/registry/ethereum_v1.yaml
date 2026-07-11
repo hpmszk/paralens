@@ -695,6 +695,22 @@ contracts:
     source_url: "https://app.morpho.org/"
     source_note: "Usual Boosted USDC (USUALUSDC+). Chain-verified: MORPHO() == Blue singleton; asset()/name() read live (2026-07-02)."
 
+  # ── Base mainnet (chain_id 8453) ─────────────────────────────────────────
+  # Morpho Blue is a deterministic (CREATE2) deployment: the same singleton
+  # address as Ethereum. Its event topic0s are chain-agnostic and already live
+  # in the shared `events:` block, so this one contract entry is what lets Base
+  # Morpho flows resolve at High confidence (EventTopicAndEmitterRole) and be
+  # materialized by `contracts_by_protocol(8453, "morpho_blue")`.
+  - address: "0xBBBBBBBBBB9cC5e90e3b3Af64bdAF62C37EEFFCb"
+    chain_id: 8453
+    protocol: "morpho_blue"
+    role: "LendingPool"
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://basescan.org/address/0xBBBBBBBBBB9cC5e90e3b3Af64bdAF62C37EEFFCb"
+    source_note: "Morpho Blue singleton on Base (same CREATE2 address as mainnet); all supply/withdraw/borrow/repay/liquidate flows route through it."
+
 events:
     # Token standards
   - topic0: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -1848,6 +1864,58 @@ asset_relations:
     source: "Authoritative"
     confidence: "High"
     source_url: "https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+  # ── Base mainnet (chain_id 8453) asset anchors ───────────────────────────
+  - asset: "0x4200000000000000000000000000000000000006"
+    chain_id: 8453
+    relation: "NativeWrapper"
+    protocol: "weth"
+    controller: "0x4200000000000000000000000000000000000006"
+    underlying: ["0x4200000000000000000000000000000000000006"]
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://basescan.org/address/0x4200000000000000000000000000000000000006"
+    source_note: "Base canonical WETH."
+  - asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    chain_id: 8453
+    relation: "KnownStableUsd"
+    protocol: "circle"
+    underlying: ["usd"]
+    valid_from_block: 0
+    source: "Authoritative"
+    confidence: "High"
+    source_url: "https://developers.circle.com/stablecoins/docs/usdc-on-main-networks"
+    source_note: "Native USDC on Base."
+  - asset: "0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA"
+    chain_id: 8453
+    relation: "KnownStableUsd"
+    protocol: "circle"
+    underlying: ["usd"]
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://basescan.org/address/0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA"
+    source_note: "USDbC (bridged USDC) on Base."
+  - asset: "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2"
+    chain_id: 8453
+    relation: "KnownStableUsd"
+    protocol: "tether"
+    underlying: ["usd"]
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://basescan.org/address/0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2"
+    source_note: "USDT on Base."
+  - asset: "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"
+    chain_id: 8453
+    relation: "KnownStableUsd"
+    protocol: "maker"
+    underlying: ["usd"]
+    valid_from_block: 0
+    source: "Curated"
+    confidence: "High"
+    source_url: "https://basescan.org/address/0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"
+    source_note: "DAI on Base."
   - asset: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
     chain_id: 1
     relation: "KnownStableUsd"
