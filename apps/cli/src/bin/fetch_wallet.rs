@@ -60,8 +60,25 @@ use paralens::wallet_query::{
 };
 use paralens_wallet::discovery::{build_completeness_report, RpcDiscoveryTruth};
 
-const DEFAULT_URL: &str = "https://eth-traces.hypersync.xyz";
 const DEFAULT_LIMIT: usize = 74225;
+
+/// Resolve the HyperSync endpoint: explicit `HYPERSYNC_URL` wins, otherwise the
+/// chain's default endpoint. Keeps every HyperSync consumer chain-consistent.
+fn hypersync_url_for(chain_id: ChainId) -> String {
+    std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| chain_id.default_hypersync_url().to_string())
+}
+
+/// Human-readable chain label for the report metadata.
+fn chain_display(chain_id: ChainId) -> String {
+    match chain_id {
+        ChainId::Ethereum => "Ethereum Mainnet".to_string(),
+        ChainId::Base => "Base Mainnet".to_string(),
+        ChainId::Arbitrum => "Arbitrum One".to_string(),
+        ChainId::Optimism => "OP Mainnet".to_string(),
+        ChainId::Polygon => "Polygon PoS".to_string(),
+        ChainId::Other(id) => format!("chain {id}"),
+    }
+}
 
 /// QuickNode free-tier allows 15 req/s. We keep it only for `prestateTracer`
 /// balance diffs (HyperSync serves everything else), so cap prestate calls to
@@ -137,6 +154,7 @@ pub(crate) fn verbose_stage(stage: &'static str) {
 
 struct Cli {
     address: String,
+    chain: ChainId,
     from_block: u64,
     to_block_excl: Option<u64>,
     limit: usize,
@@ -176,6 +194,7 @@ Note: pass the address without a leading `--` (not `--0x...`).
 
 Options:
   --address <addr>       Wallet address (alternative to positional)
+  --chain <name|id>      Chain to analyze: ethereum (default), base, 8453, …
   --from-block <n>       Inclusive start (default: 0)
   --to-block-excl <n>    Exclusive end (default: chain tip)
   --limit <n>            Max transactions to classify (default: {DEFAULT_LIMIT})
@@ -232,6 +251,10 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
     let mut deep_discovery = true;
     let mut allow_incomplete = false;
     let mut discover_only = false;
+    let mut chain = ChainId::Ethereum;
+    // Protocol-scoped fetch is resolved after parsing so it can honor `--chain`
+    // regardless of flag order.
+    let mut protocol: Option<String> = None;
     let mut positionals: Vec<String> = Vec::new();
 
     let mut i = 0usize;
@@ -304,27 +327,25 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
                 positionals.push(normalize_address(v));
                 i += 2;
             }
+            "--chain" => {
+                let v = args
+                    .get(i + 1)
+                    .ok_or_else(|| anyhow::anyhow!("--chain requires a value, e.g. base"))?;
+                chain = ChainId::parse(v)
+                    .ok_or_else(|| anyhow::anyhow!("unsupported chain {v:?}"))?;
+                i += 2;
+            }
             // Protocol-scoped fetch: resolve the registry protocol id to its
             // contract set and fetch activity on it. v1 supports single-contract
             // protocols (Morpho Blue = one singleton); the log-union capture for
             // bundler-routed traffic (`protocol_activity_query`) is wired next to
-            // its live HyperSync verification.
+            // its live HyperSync verification. Resolved after the loop so it can
+            // honor `--chain` no matter the flag order.
             "--protocol" => {
                 let v = args
                     .get(i + 1)
                     .ok_or_else(|| anyhow::anyhow!("--protocol requires a registry id, e.g. morpho_blue"))?;
-                let registry = paralens::registry::load_embedded_ethereum_registry()?;
-                let contracts = registry.contracts_by_protocol(1, v);
-                anyhow::ensure!(
-                    !contracts.is_empty(),
-                    "protocol {v:?} has no registered contracts"
-                );
-                anyhow::ensure!(
-                    contracts.len() == 1,
-                    "protocol {v:?} has {} contracts; multi-contract protocol fetch lands with the vault expansion",
-                    contracts.len()
-                );
-                positionals.push(normalize_address(&format!("{:#x}", contracts[0].address)));
+                protocol = Some(v.clone());
                 i += 2;
             }
             a if a.starts_with('-') => {
@@ -344,6 +365,23 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
         }
     }
 
+    // Resolve a protocol-scoped fetch now that `--chain` is known.
+    if let Some(protocol_id) = &protocol {
+        let registry = paralens::registry::load_embedded_registry()?;
+        let contracts = registry.contracts_by_protocol(chain.as_u64(), protocol_id);
+        anyhow::ensure!(
+            !contracts.is_empty(),
+            "protocol {protocol_id:?} has no registered contracts on chain {}",
+            chain.as_u64()
+        );
+        anyhow::ensure!(
+            contracts.len() == 1,
+            "protocol {protocol_id:?} has {} contracts; multi-contract protocol fetch lands with the vault expansion",
+            contracts.len()
+        );
+        positionals.push(normalize_address(&format!("{:#x}", contracts[0].address)));
+    }
+
     let address = positionals
         .first()
         .ok_or_else(|| anyhow::anyhow!("missing <address> (try --help)"))?;
@@ -353,6 +391,7 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
 
     Ok(Some(Cli {
         address: normalize_address(address),
+        chain,
         from_block,
         to_block_excl,
         limit,
@@ -466,6 +505,7 @@ async fn load_wallet_index_from_store(
 async fn fetch_wallet_transactions(
     store: Arc<DataStore>,
     address: &str,
+    chain_id: ChainId,
     from_block: u64,
     to_block_excl: Option<u64>,
     limit: usize,
@@ -479,7 +519,7 @@ async fn fetch_wallet_transactions(
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
     })?;
-    let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    let url = hypersync_url_for(chain_id);
     let client = Client::builder().url(&url).api_token(api_token).build()?;
     let query = wallet_index_query(vec![address.to_string()], from_block, to_block_excl)?;
     let stream_config = StreamConfig {
@@ -581,7 +621,9 @@ async fn fetch_wallet_transactions(
 }
 
 fn load_default_registry() -> anyhow::Result<RegistryResolverImpl> {
-    paralens::registry::load_embedded_ethereum_registry()
+    // Multi-chain embedded registry; the resolver filters by chain_id at lookup
+    // time, so one snapshot serves Ethereum, Base, and every other chain in it.
+    paralens::registry::load_embedded_registry()
 }
 
 /// Every address the embedded registry knows (protocol contracts + assets),
@@ -625,6 +667,7 @@ struct ActivityDiscovery {
 async fn fetch_wallet_activity(
     store: Arc<DataStore>,
     address: &str,
+    chain_id: ChainId,
     from_block: u64,
     to_block_excl: Option<u64>,
     limit: usize,
@@ -651,7 +694,7 @@ async fn fetch_wallet_activity(
     let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
         anyhow::anyhow!("ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens")
     })?;
-    let url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    let url = hypersync_url_for(chain_id);
     let client = Client::builder().url(&url).api_token(api_token).build()?;
     let query = wallet_activity_query(vec![address.to_string()], from_block, to_block_excl)?;
     let stream_config = StreamConfig {
@@ -1235,8 +1278,8 @@ async fn main() -> anyhow::Result<()> {
         cli.verbose
     ));
 
-    let chain_id = ChainId::Ethereum;
-    let hypersync_url = std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    let chain_id = cli.chain;
+    let hypersync_url = hypersync_url_for(chain_id);
     let chainnodes_url = trace_rpc_url_from_env().ok_or_else(|| {
         anyhow::anyhow!(
             "trace RPC URL required (TRACE_RPC_URL, QUICKNODE_RPC_URL, or CHAINNODES_API_KEY)"
@@ -1267,6 +1310,7 @@ async fn main() -> anyhow::Result<()> {
         let discovery = fetch_wallet_activity(
             store.clone(),
             &cli.address,
+            chain_id,
             cli.from_block,
             cli.to_block_excl,
             cli.limit,
@@ -1333,6 +1377,7 @@ async fn main() -> anyhow::Result<()> {
         fetch_wallet_transactions(
             store.clone(),
             &cli.address,
+            chain_id,
             cli.from_block,
             cli.to_block_excl,
             cli.limit,
@@ -1491,7 +1536,7 @@ async fn main() -> anyhow::Result<()> {
             .unwrap_or_default();
         let meta = ReportMeta {
             wallet: cli.address.clone(),
-            chain: "Ethereum Mainnet".to_string(),
+            chain: chain_display(chain_id),
             generated,
         };
         let paths =
