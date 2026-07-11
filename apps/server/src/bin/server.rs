@@ -48,17 +48,21 @@ use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
 use paralens::reconstruction::{ChainId, ChainProvider, ChainnodesProvider};
 use paralens::registry::{load_registry_from_slice, RegistryResolverImpl};
 
-/// Registry snapshot embedded at compile time so the deployed binary needs no
-/// source tree on disk (mirrors `paralens.rs::load_default_registry`).
-const ETHEREUM_REGISTRY_YAML: &str = paralens::registry::EMBEDDED_ETHEREUM_V1_YAML;
+/// Multi-chain registry snapshot embedded at compile time so the deployed
+/// binary needs no source tree on disk (mirrors `paralens.rs`).
+const EMBEDDED_REGISTRY_YAML: &str = paralens::registry::EMBEDDED_REGISTRY_YAML;
 
 #[derive(Clone)]
 struct AppState {
     registry: Arc<RegistryResolverImpl>,
+    /// The chain this process is configured to serve (env `PARALENS_CHAIN`,
+    /// default Ethereum). The provider below is bound to it, so `/analyze`
+    /// requests must target the same chain.
+    chain_id: ChainId,
     /// One provider for the process. Its internal trace cache and HTTP
     /// connection pool are shared across requests, so repeat analyses of the
-    /// same tx skip the expensive `debug_traceTransaction` round-trip.
-    /// Ethereum-only today (mirrors `parse_chain`).
+    /// same tx skip the expensive `debug_traceTransaction` round-trip. Bound to
+    /// `chain_id` at startup.
     provider: Arc<ChainnodesProvider>,
     valuation_rpc_url: Arc<String>,
     /// Shared secret required in the `x-api-key` header to reach `/analyze`.
@@ -105,14 +109,11 @@ struct IntelCache {
 
 #[derive(Debug, Deserialize)]
 struct AnalyzeRequest {
-    /// Chain name or id. Only Ethereum mainnet is supported today.
-    #[serde(default = "default_chain")]
-    chain: String,
+    /// Chain name or id. Optional; defaults to the chain this server is
+    /// configured for (`PARALENS_CHAIN`). When present, it must match it.
+    #[serde(default)]
+    chain: Option<String>,
     tx_hash: String,
-}
-
-fn default_chain() -> String {
-    "ethereum".to_string()
 }
 
 #[derive(Debug, Serialize)]
@@ -166,11 +167,16 @@ async fn main() -> anyhow::Result<()> {
     })?;
     let valuation_rpc_url = std::env::var("ETH_RPC_URL").unwrap_or_else(|_| quicknode_url.clone());
 
-    let snapshot = load_registry_from_slice(
-        ETHEREUM_REGISTRY_YAML.as_bytes(),
-        "embedded ethereum_v1.yaml",
-    )?;
+    let snapshot =
+        load_registry_from_slice(EMBEDDED_REGISTRY_YAML.as_bytes(), "embedded registry yaml")?;
     let registry = Arc::new(RegistryResolverImpl::new(snapshot));
+
+    // Chain this server serves; the provider below binds to it. Defaults to
+    // Ethereum so existing deployments are unchanged.
+    let chain_id = std::env::var("PARALENS_CHAIN")
+        .ok()
+        .and_then(|value| ChainId::parse(&value))
+        .unwrap_or(ChainId::Ethereum);
 
     // Shared secret guarding `/analyze`. The Next.js proxy (which performs the
     // per-user waitlist check) holds this key and forwards it as `x-api-key`;
@@ -201,10 +207,11 @@ async fn main() -> anyhow::Result<()> {
         .filter(|p| !p.trim().is_empty())
         .map(|p| Arc::new(p.trim().to_string()));
 
-    let provider = Arc::new(ChainnodesProvider::new(&quicknode_url, ChainId::Ethereum)?);
+    let provider = Arc::new(ChainnodesProvider::new(&quicknode_url, chain_id)?);
 
     let state = AppState {
         registry,
+        chain_id,
         provider,
         valuation_rpc_url: Arc::new(valuation_rpc_url),
         api_key,
@@ -254,7 +261,10 @@ async fn main() -> anyhow::Result<()> {
         .and_then(|p| p.parse().ok())
         .unwrap_or(8080);
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
-    eprintln!("paralens transaction API listening on http://{addr}");
+    eprintln!(
+        "paralens transaction API listening on http://{addr} (chain: {})",
+        chain_id.slug()
+    );
 
     let listener = tokio::net::TcpListener::bind(addr).await?;
     axum::serve(listener, app).await?;
@@ -311,7 +321,10 @@ async fn analyze(
     State(state): State<AppState>,
     Json(req): Json<AnalyzeRequest>,
 ) -> Result<Response, ApiError> {
-    let chain_id = parse_chain(&req.chain)?;
+    let chain_id = match &req.chain {
+        Some(value) => parse_chain(value, state.chain_id)?,
+        None => state.chain_id,
+    };
     let tx_hash = req
         .tx_hash
         .trim()
@@ -391,15 +404,22 @@ fn json_bytes_response(bytes: Bytes) -> Response {
     ([(header::CONTENT_TYPE, "application/json")], bytes).into_response()
 }
 
-/// Parse the request `chain` field. Only Ethereum mainnet is supported today;
-/// anything else is a client error rather than a silent default.
-fn parse_chain(value: &str) -> Result<ChainId, ApiError> {
-    match value.trim().to_ascii_lowercase().as_str() {
-        "ethereum" | "mainnet" | "eth" | "1" => Ok(ChainId::Ethereum),
-        other => Err(ApiError::bad_request(format!(
-            "unsupported chain `{other}` (only `ethereum` is supported)"
-        ))),
+/// Parse the request `chain` field and validate it against the chain this
+/// server is bound to. The process serves exactly one chain (its provider is
+/// bound at startup), so a request for a different chain is a client error
+/// rather than a silent default.
+fn parse_chain(value: &str, server_chain: ChainId) -> Result<ChainId, ApiError> {
+    let requested = ChainId::parse(value).ok_or_else(|| {
+        ApiError::bad_request(format!("unsupported chain `{value}`"))
+    })?;
+    if requested != server_chain {
+        return Err(ApiError::bad_request(format!(
+            "this server is configured for `{}`; requested `{}`",
+            server_chain.slug(),
+            requested.slug()
+        )));
     }
+    Ok(requested)
 }
 
 /// Serve the precomputed protocol report from RAM, reloading from disk only
