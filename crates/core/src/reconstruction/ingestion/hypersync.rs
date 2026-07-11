@@ -36,8 +36,6 @@ use crate::reconstruction::trace_rpc::{
 };
 use crate::wallet_query::{transaction_by_hash_query, wallet_enrichment_query};
 
-const DEFAULT_HYPERSYNC_URL: &str = "https://eth-traces.hypersync.xyz";
-
 /// Built L0 inputs for one transaction, ready to serve without further I/O.
 struct TxEnrichment {
     raw: RawTransaction,
@@ -62,8 +60,8 @@ impl HyperSyncProvider {
         chain_id: ChainId,
         store: Option<Arc<DataStore>>,
     ) -> Result<Self, ReconstructionError> {
-        let url =
-            std::env::var("HYPERSYNC_URL").unwrap_or_else(|_| DEFAULT_HYPERSYNC_URL.to_string());
+        let url = std::env::var("HYPERSYNC_URL")
+            .unwrap_or_else(|_| chain_id.default_hypersync_url().to_string());
         let api_token = std::env::var("ENVIO_API_TOKEN").map_err(|_| {
             ReconstructionError::Provider(
                 "ENVIO_API_TOKEN not set. Get one at https://envio.dev/app/api-tokens".to_string(),
