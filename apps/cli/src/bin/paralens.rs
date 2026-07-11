@@ -194,14 +194,7 @@ fn variant_name<T: std::fmt::Debug>(value: &T) -> String {
 }
 
 fn chain_slug(chain_id: ChainId) -> String {
-    match chain_id {
-        ChainId::Ethereum => "ethereum".to_string(),
-        ChainId::Base => "base".to_string(),
-        ChainId::Arbitrum => "arbitrum".to_string(),
-        ChainId::Optimism => "optimism".to_string(),
-        ChainId::Polygon => "polygon".to_string(),
-        ChainId::Other(id) => id.to_string(),
-    }
+    chain_id.slug()
 }
 
 /// Mint a hermetic corpus fixture from a (cached or live) run: writes the L0
@@ -673,25 +666,13 @@ fn parse_output_mode(value: &str) -> Result<OutputMode> {
     }
 }
 
-fn load_default_registry(chain_id: ChainId) -> Result<RegistryResolverImpl> {
-    if chain_id.as_u64() != 1 {
-        return Ok(empty_registry_resolver());
-    }
-    paralens::registry::load_embedded_ethereum_registry()
+fn load_default_registry(_chain_id: ChainId) -> Result<RegistryResolverImpl> {
+    // The embedded registry is multi-chain; the resolver filters by chain_id at
+    // lookup time, so one snapshot serves Ethereum, Base, and every other chain
+    // present in it.
+    paralens::registry::load_embedded_registry()
 }
 
 fn parse_chain_id(value: &str) -> Result<ChainId> {
-    let normalized = value.trim().to_ascii_lowercase();
-    Ok(match normalized.as_str() {
-        "ethereum" | "mainnet" | "eth" | "1" => ChainId::Ethereum,
-        "base" | "8453" => ChainId::Base,
-        "arbitrum" | "arb" | "42161" => ChainId::Arbitrum,
-        "optimism" | "op" | "10" => ChainId::Optimism,
-        "polygon" | "matic" | "137" => ChainId::Polygon,
-        other => ChainId::Other(
-            other
-                .parse()
-                .with_context(|| format!("unsupported chain id `{value}`"))?,
-        ),
-    })
+    ChainId::parse(value).with_context(|| format!("unsupported chain id `{value}`"))
 }
