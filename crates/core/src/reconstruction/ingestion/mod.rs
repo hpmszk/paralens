@@ -35,6 +35,65 @@ impl ChainId {
             Self::Other(id) => id,
         }
     }
+
+    /// Map a numeric EVM chain id onto the enum.
+    #[must_use]
+    pub fn from_u64(id: u64) -> Self {
+        match id {
+            1 => Self::Ethereum,
+            8453 => Self::Base,
+            42161 => Self::Arbitrum,
+            10 => Self::Optimism,
+            137 => Self::Polygon,
+            other => Self::Other(other),
+        }
+    }
+
+    /// Stable lowercase slug used for fixture `chain` strings and cache-path
+    /// segmentation. Numeric for chains without a named variant.
+    #[must_use]
+    pub fn slug(self) -> String {
+        match self {
+            Self::Ethereum => "ethereum".to_string(),
+            Self::Base => "base".to_string(),
+            Self::Arbitrum => "arbitrum".to_string(),
+            Self::Optimism => "optimism".to_string(),
+            Self::Polygon => "polygon".to_string(),
+            Self::Other(id) => id.to_string(),
+        }
+    }
+
+    /// Parse a chain from a name (`ethereum`, `base`, …) or a numeric id
+    /// (`1`, `8453`, …). The single source of truth for `--chain` parsing so
+    /// every binary and the corpus agree on the accepted spellings.
+    #[must_use]
+    pub fn parse(value: &str) -> Option<Self> {
+        let normalized = value.trim().to_ascii_lowercase();
+        Some(match normalized.as_str() {
+            "ethereum" | "mainnet" | "eth" => Self::Ethereum,
+            "base" => Self::Base,
+            "arbitrum" | "arb" => Self::Arbitrum,
+            "optimism" | "op" => Self::Optimism,
+            "polygon" | "matic" => Self::Polygon,
+            other => Self::from_u64(other.parse().ok()?),
+        })
+    }
+
+    /// Default Envio HyperSync endpoint for the chain. Overridable via
+    /// `HYPERSYNC_URL`; the wallet engine streams tx/logs/traces from here.
+    #[must_use]
+    pub fn default_hypersync_url(self) -> &'static str {
+        match self {
+            Self::Ethereum => "https://eth-traces.hypersync.xyz",
+            Self::Base => "https://base-traces.hypersync.xyz",
+            Self::Arbitrum => "https://arbitrum.hypersync.xyz",
+            Self::Optimism => "https://optimism.hypersync.xyz",
+            Self::Polygon => "https://polygon.hypersync.xyz",
+            // No sensible default for an unnamed chain; fall back to Ethereum
+            // so callers that never set HYPERSYNC_URL still get a valid URL.
+            Self::Other(_) => "https://eth-traces.hypersync.xyz",
+        }
+    }
 }
 
 #[async_trait]
