@@ -121,6 +121,78 @@ impl DataStore {
         format!("hypersync/{}/wallet_index/{query_id}", self.chain_segment)
     }
 
+    /// Query id for a chain-scoped (address-free, whole-block) enrichment stream.
+    pub fn hypersync_chain_query_id(
+        &self,
+        kind: &str,
+        from_block: u64,
+        to_block_excl: Option<u64>,
+    ) -> String {
+        key::hypersync_chain_query_id(
+            &self.hypersync_endpoint_id,
+            kind,
+            from_block,
+            to_block_excl,
+        )
+    }
+
+    /// Storage prefix for chain-scoped chunks — a sibling of `wallet_index`, so
+    /// whole-chain L0 is physically separated from wallet-scoped L0.
+    pub fn hypersync_chain_query_prefix(&self, query_id: &str) -> String {
+        format!("hypersync/{}/chain_index/{query_id}", self.chain_segment)
+    }
+
+    pub async fn load_hypersync_chain_manifest(
+        &self,
+        query_id: &str,
+    ) -> std::io::Result<Option<HyperSyncWalletManifest>> {
+        read_json_blob(
+            self,
+            &format!("{}/manifest.json", self.hypersync_chain_query_prefix(query_id)),
+        )
+        .await
+    }
+
+    pub async fn store_hypersync_chain_manifest(
+        &self,
+        query_id: &str,
+        manifest: &HyperSyncWalletManifest,
+    ) -> std::io::Result<()> {
+        write_json_blob(
+            self,
+            &format!("{}/manifest.json", self.hypersync_chain_query_prefix(query_id)),
+            manifest,
+        )
+        .await
+    }
+
+    pub async fn load_hypersync_chain_chunk(
+        &self,
+        query_id: &str,
+        chunk_index: u64,
+    ) -> std::io::Result<Option<StoredHyperSyncChunk>> {
+        self.load_chunk_at(&self.hypersync_chain_query_prefix(query_id), chunk_index)
+            .await
+    }
+
+    pub async fn store_hypersync_chain_chunk(
+        &self,
+        query_id: &str,
+        chunk_index: u64,
+        chunk: &StoredHyperSyncChunk,
+    ) -> std::io::Result<()> {
+        self.store_chunk_at(&self.hypersync_chain_query_prefix(query_id), chunk_index, chunk)
+            .await
+    }
+
+    pub async fn list_hypersync_chain_chunk_indices(
+        &self,
+        query_id: &str,
+    ) -> std::io::Result<Vec<u64>> {
+        self.list_chunk_indices_at(&self.hypersync_chain_query_prefix(query_id))
+            .await
+    }
+
     pub async fn load_hypersync_wallet_result(
         &self,
         query_id: &str,
@@ -189,7 +261,18 @@ impl DataStore {
         query_id: &str,
         chunk_index: u64,
     ) -> std::io::Result<Option<StoredHyperSyncChunk>> {
-        let prefix = self.hypersync_chunk_prefix(query_id, chunk_index);
+        self.load_chunk_at(&self.hypersync_wallet_query_prefix(query_id), chunk_index)
+            .await
+    }
+
+    /// Prefix-based chunk load shared by wallet and chain scopes. `query_prefix`
+    /// is the full storage prefix (`hypersync/{chain}/{wallet_index|chain_index}/{id}`).
+    async fn load_chunk_at(
+        &self,
+        query_prefix: &str,
+        chunk_index: u64,
+    ) -> std::io::Result<Option<StoredHyperSyncChunk>> {
+        let prefix = format!("{query_prefix}/chunks/{chunk_index:08}");
         let Some(meta): Option<StoredHyperSyncChunkMeta> =
             read_json_blob(self, &format!("{prefix}/meta.json")).await?
         else {
@@ -230,7 +313,17 @@ impl DataStore {
         chunk_index: u64,
         chunk: &StoredHyperSyncChunk,
     ) -> std::io::Result<()> {
-        let prefix = self.hypersync_chunk_prefix(query_id, chunk_index);
+        self.store_chunk_at(&self.hypersync_wallet_query_prefix(query_id), chunk_index, chunk)
+            .await
+    }
+
+    async fn store_chunk_at(
+        &self,
+        query_prefix: &str,
+        chunk_index: u64,
+        chunk: &StoredHyperSyncChunk,
+    ) -> std::io::Result<()> {
+        let prefix = format!("{query_prefix}/chunks/{chunk_index:08}");
         let parquet = encode_chunk(chunk)?;
         write_json_blob(
             self,
@@ -256,7 +349,12 @@ impl DataStore {
     }
 
     pub async fn list_hypersync_chunk_indices(&self, query_id: &str) -> std::io::Result<Vec<u64>> {
-        let prefix = format!("{}/chunks", self.hypersync_wallet_query_prefix(query_id));
+        self.list_chunk_indices_at(&self.hypersync_wallet_query_prefix(query_id))
+            .await
+    }
+
+    async fn list_chunk_indices_at(&self, query_prefix: &str) -> std::io::Result<Vec<u64>> {
+        let prefix = format!("{query_prefix}/chunks");
         let keys = self.blob().list(&prefix).await?;
         let mut indices = Vec::new();
         for key in keys {
@@ -270,13 +368,6 @@ impl DataStore {
         indices.sort_unstable();
         indices.dedup();
         Ok(indices)
-    }
-
-    fn hypersync_chunk_prefix(&self, query_id: &str, chunk_index: u64) -> String {
-        format!(
-            "{}/chunks/{chunk_index:08}",
-            self.hypersync_wallet_query_prefix(query_id)
-        )
     }
 }
 
