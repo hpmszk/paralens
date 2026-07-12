@@ -43,5 +43,9 @@ name = "reconciliation"
 path = "tests/reconciliation/main.rs"
 
 [[test]]
+name = "wallet_corpus"
+path = "tests/wallet_corpus/main.rs"
+
+[[test]]
 name = "pg_position_store"
 path = "tests/pg_position_store.rs"
