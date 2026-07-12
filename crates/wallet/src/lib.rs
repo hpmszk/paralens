@@ -12,3 +12,6 @@ pub mod persistence;
 pub mod position_accounting;
 pub mod presentation;
 pub mod reconciliation;
+pub mod sink;
+pub mod smart_money;
+pub mod wallet_engine;
