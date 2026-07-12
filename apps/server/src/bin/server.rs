@@ -353,7 +353,7 @@ async fn analyze(
             registry: &state.registry,
             classifier_version: 1,
             price_rpc_url: Some(state.valuation_rpc_url.as_str()),
-            balance_diff,
+            price_snapshot: None,            balance_diff,
             on_stage: None,
         },
     )
