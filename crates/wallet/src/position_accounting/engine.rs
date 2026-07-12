@@ -655,6 +655,28 @@ pub fn unrealized_pnl_for_subject(
     total
 }
 
+/// Total **sellable** unrealized PnL for a subject across every inventory account
+/// it holds in `store`, marked against `snapshot` with the per-price liquidity
+/// haircut applied to the mark (never to cost). This is the figure the
+/// smart-money / leaderboard layer must rank on — raw [`unrealized_pnl_for_subject`]
+/// would let phantom value from thin or manipulated pools inflate a wallet's
+/// standing. Returns `None` if the subject holds no priced open inventory.
+#[must_use]
+pub fn unrealized_pnl_for_subject_sellable(
+    store: &dyn PositionStore,
+    subject: &AccountingSubject,
+    snapshot: &ValuationSnapshot,
+) -> Option<FixedPointAmount> {
+    let accounts = store.inventory_accounts(subject).ok()?;
+    let mut total: Option<FixedPointAmount> = None;
+    for account in &accounts {
+        if let Some(value) = unrealized_pnl_for_account_sellable(account, snapshot) {
+            total = sum_amount(total, value);
+        }
+    }
+    total
+}
+
 /// Unrealized PnL for an account, packaged as an [`UnrealizedPnl`] keyed by the
 /// account's asset lane.
 #[must_use]
