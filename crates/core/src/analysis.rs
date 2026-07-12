@@ -33,6 +33,12 @@ pub struct AnalyzeOptions<'a> {
     pub registry: &'a RegistryResolverImpl,
     pub classifier_version: u32,
     pub price_rpc_url: Option<&'a str>,
+    /// Pre-built USD price snapshot, injected to skip per-tx RPC pricing. When
+    /// `Some`, L6 uses it directly and `price_rpc_url` is ignored — this is how a
+    /// batch caller (e.g. `chain_worker`) prices a whole block window in one shot
+    /// and reuses the snapshot across every transaction instead of firing
+    /// pool/feed `eth_call`s per tx.
+    pub price_snapshot: Option<PriceSnapshot>,
     /// Pre-fetched balance diff from `prestateTracer`.
     /// When `Some`, attached to Evidence for ground-truth validation.
     pub balance_diff: Option<BalanceDiff>,
@@ -339,20 +345,26 @@ pub async fn analyze_transaction<P: ChainProvider>(
     let intents = vec![intent_composition.projected_intent.clone()];
 
     options.stage("L6 USD pricing");
-    let (price_snapshot, price_warning) = match options.price_rpc_url {
-        Some(rpc_url) => match build_usd_price_snapshot(
-            rpc_url,
-            chain_id,
-            reconstruction.block_number,
-            &evidence,
-            options.registry,
-        )
-        .await
-        {
-            Ok(snapshot) => (Some(snapshot), None),
-            Err(error) => (None, Some(error.to_string())),
-        },
-        None => (None, None),
+    let (price_snapshot, price_warning) = if let Some(injected) = options.price_snapshot.clone() {
+        // Batch-injected snapshot: no per-tx RPC. The caller priced the window
+        // once; every tx reuses it.
+        (Some(injected), None)
+    } else {
+        match options.price_rpc_url {
+            Some(rpc_url) => match build_usd_price_snapshot(
+                rpc_url,
+                chain_id,
+                reconstruction.block_number,
+                &evidence,
+                options.registry,
+            )
+            .await
+            {
+                Ok(snapshot) => (Some(snapshot), None),
+                Err(error) => (None, Some(error.to_string())),
+            },
+            None => (None, None),
+        }
     };
 
     let economic_policy = price_snapshot
