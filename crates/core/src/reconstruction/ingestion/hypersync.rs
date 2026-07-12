@@ -34,7 +34,9 @@ use crate::reconstruction::trace_rpc::{
     build_call_tree, synthesize_raw_traces, trace_provider_id_for_url, trace_rpc_url_from_env,
     FlatTrace, GethTraceClient, NormalizedCallFrame, ProviderId,
 };
-use crate::wallet_query::{transaction_by_hash_query, wallet_enrichment_query};
+use crate::wallet_query::{
+    chain_enrichment_query, transaction_by_hash_query, wallet_enrichment_query,
+};
 
 /// Built L0 inputs for one transaction, ready to serve without further I/O.
 struct TxEnrichment {
@@ -189,6 +191,187 @@ impl HyperSyncProvider {
             .store_hypersync_wallet_manifest(&query_id, &manifest)
             .await;
         Ok(tx_count)
+    }
+
+    /// Chain-scoped analogue of [`Self::prefetch`]: streams the **whole-block**
+    /// enrichment (every tx + its logs + traces + block) for a block range in one
+    /// `JoinAll` HyperSync stream with no address filter, persisting chunks under
+    /// the chain-scoped storage prefix and loading the per-tx index into memory.
+    ///
+    /// This is the production L0 seam for chain-wide classification. Milestone 1
+    /// ingests a single block slice (~100 blocks ≈ 1.5–2.5k txs), which fits in
+    /// the in-memory cache comfortably; a later fleet phase adds windowed replay
+    /// over the persisted chunks (`load_hypersync_chain_chunk`) rather than eager
+    /// ingest of every chunk for whole-mainnet ranges.
+    ///
+    /// Returns the number of transactions indexed.
+    pub async fn chain_prefetch(
+        &self,
+        store: &DataStore,
+        from_block: u64,
+        to_block_excl: Option<u64>,
+    ) -> Result<usize, ReconstructionError> {
+        let query_id =
+            store.hypersync_chain_query_id("chain_enrichment", from_block, to_block_excl);
+
+        // Offline path: replay cached enrichment chunks when the stream completed before.
+        if let Ok(Some(manifest)) = store.load_hypersync_chain_manifest(&query_id).await {
+            if manifest.completed {
+                if let Ok(indices) = store.list_hypersync_chain_chunk_indices(&query_id).await {
+                    let mut count = 0usize;
+                    for idx in indices {
+                        if let Ok(Some(chunk)) =
+                            store.load_hypersync_chain_chunk(&query_id, idx).await
+                        {
+                            self.ingest_chunk(&chunk).await;
+                            count += chunk.transactions.iter().map(Vec::len).sum::<usize>();
+                        }
+                    }
+                    return Ok(count);
+                }
+            }
+        }
+
+        let client = self.client.as_ref().ok_or_else(|| {
+            ReconstructionError::Provider(
+                "HyperSync client unavailable for chain_prefetch".to_string(),
+            )
+        })?;
+        let query = chain_enrichment_query(from_block, to_block_excl);
+        let mut receiver = client
+            .stream(query, StreamConfig::default())
+            .await
+            .map_err(|err| ReconstructionError::Provider(format!("hypersync stream: {err}")))?;
+
+        let mut chunk_idx = 0u64;
+        let mut tx_count = 0usize;
+        while let Some(chunk) = receiver.recv().await {
+            let chunk = chunk
+                .map_err(|err| ReconstructionError::Provider(format!("stream chunk: {err}")))?;
+            chunk_idx += 1;
+            let stored = StoredHyperSyncChunk::from(&chunk);
+            let _ = store
+                .store_hypersync_chain_chunk(&query_id, chunk_idx, &stored)
+                .await;
+            tx_count += stored.transactions.iter().map(Vec::len).sum::<usize>();
+            self.ingest_chunk(&stored).await;
+        }
+
+        let manifest = HyperSyncWalletManifest {
+            schema_version: SCHEMA_VERSION,
+            kind: "chain_enrichment".to_string(),
+            address: String::new(),
+            from_block,
+            to_block_excl,
+            reverse: false,
+            endpoint_id: store.hypersync_endpoint_id().to_string(),
+            chunk_count: chunk_idx,
+            completed: true,
+            limit: 0,
+        };
+        let _ = store
+            .store_hypersync_chain_manifest(&query_id, &manifest)
+            .await;
+        Ok(tx_count)
+    }
+
+    /// Ordered `(block, tx_index, hash)` refs for a chain-prefetched range, read
+    /// back from the persisted chunks — the classify loop's work list. Sorted by
+    /// `(block_number, tx_index)` so classification proceeds in canonical order.
+    pub async fn chain_tx_index(
+        &self,
+        store: &DataStore,
+        from_block: u64,
+        to_block_excl: Option<u64>,
+    ) -> Vec<crate::datastore::WalletTxRef> {
+        let query_id =
+            store.hypersync_chain_query_id("chain_enrichment", from_block, to_block_excl);
+        let mut refs: Vec<crate::datastore::WalletTxRef> = Vec::new();
+        if let Ok(indices) = store.list_hypersync_chain_chunk_indices(&query_id).await {
+            for idx in indices {
+                if let Ok(Some(chunk)) = store.load_hypersync_chain_chunk(&query_id, idx).await {
+                    refs.extend(crate::datastore::wallet_txs_from_stored_chunk(&chunk));
+                }
+            }
+        }
+        refs.sort_by_key(|r| (r.block_number, r.tx_index));
+        refs.dedup_by(|a, b| a.hash == b.hash);
+        refs
+    }
+
+    /// Distinct ERC-20 token addresses that *moved* in a chain-prefetched range,
+    /// read from the cached chunks' `Transfer` logs — **zero RPC**. An ERC-20
+    /// `Transfer(address,address,uint256)` has topic0 = the transfer signature
+    /// and exactly three topics (from, to indexed; value in data); ERC-721 uses
+    /// four (tokenId indexed) and is excluded. This is the asset set a batch
+    /// pricer feeds to `build_price_snapshot_for_assets` so the whole window is
+    /// priced once instead of per transaction.
+    pub async fn chain_erc20_assets(
+        &self,
+        store: &DataStore,
+        from_block: u64,
+        to_block_excl: Option<u64>,
+    ) -> Vec<Address> {
+        // keccak256("Transfer(address,address,uint256)")
+        const TRANSFER_TOPIC0: [u8; 32] = [
+            0xdd, 0xf2, 0x52, 0xad, 0x1b, 0xe2, 0xc8, 0x9b, 0x69, 0xc2, 0xb0, 0x68, 0xfc, 0x37,
+            0x8d, 0xaa, 0x95, 0x2b, 0xa7, 0xf1, 0x63, 0xc4, 0xa1, 0x16, 0x28, 0xf5, 0x5a, 0x4d,
+            0xf5, 0x23, 0xb3, 0xef,
+        ];
+        let query_id =
+            store.hypersync_chain_query_id("chain_enrichment", from_block, to_block_excl);
+        let mut tokens: std::collections::BTreeSet<Address> = std::collections::BTreeSet::new();
+        if let Ok(indices) = store.list_hypersync_chain_chunk_indices(&query_id).await {
+            for idx in indices {
+                if let Ok(Some(chunk)) = store.load_hypersync_chain_chunk(&query_id, idx).await {
+                    for batch in &chunk.logs {
+                        for log in batch {
+                            let topics: Vec<&_> = log.topics.iter().flatten().collect();
+                            if topics.len() == 3
+                                && topics[0].as_ref() == TRANSFER_TOPIC0
+                                && log.address.is_some()
+                            {
+                                if let Some(a) = log.address.as_ref() {
+                                    tokens.insert(hs_addr(a));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        tokens.into_iter().collect()
+    }
+
+    /// Block-number → unix-timestamp map for a chain-prefetched range, read back
+    /// from the persisted chunks — **zero RPC**. Chain enrichment selects the
+    /// block timestamp, so the worker can stamp facts and dates without the
+    /// per-block `eth_getBlockByNumber` round-trips the wallet path uses.
+    pub async fn chain_block_timestamps(
+        &self,
+        store: &DataStore,
+        from_block: u64,
+        to_block_excl: Option<u64>,
+    ) -> std::collections::BTreeMap<u64, u64> {
+        let query_id =
+            store.hypersync_chain_query_id("chain_enrichment", from_block, to_block_excl);
+        let mut map = std::collections::BTreeMap::new();
+        if let Ok(indices) = store.list_hypersync_chain_chunk_indices(&query_id).await {
+            for idx in indices {
+                if let Ok(Some(chunk)) = store.load_hypersync_chain_chunk(&query_id, idx).await {
+                    for batch in &chunk.blocks {
+                        for block in batch {
+                            if let (Some(number), Some(ts)) =
+                                (block.number, block.timestamp.as_ref())
+                            {
+                                map.insert(number, q_to_u256(ts).saturating_to::<u64>());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        map
     }
 
     async fn get_or_fetch(&self, tx_hash: B256) -> Result<Arc<TxEnrichment>, ReconstructionError> {
@@ -503,5 +686,77 @@ fn q_to_u256(q: &Quantity) -> U256 {
         U256::from_be_slice(&bytes[bytes.len() - 32..])
     } else {
         U256::from_be_slice(bytes)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::datastore::StoredHyperSyncChunk;
+    use hypersync_client::format::{Address as FmtAddress, Hash as FmtHash};
+
+    fn addr(byte: u8) -> FmtAddress {
+        [byte; 20].into()
+    }
+    fn hsh(byte: u8) -> FmtHash {
+        [byte; 32].into()
+    }
+
+    /// A whole-block chunk (the shape `chain_enrichment_query` streams): two plain
+    /// value transfers in block 100, each with a block carrying a timestamp.
+    fn chain_chunk() -> StoredHyperSyncChunk {
+        let block = Block {
+            number: Some(100),
+            timestamp: Some(vec![0x65u8].into()),
+            ..Default::default()
+        };
+        let tx1 = Transaction {
+            hash: Some(hsh(1)),
+            from: Some(addr(0xaa)),
+            to: Some(addr(0xbb)),
+            value: Some(vec![7u8].into()),
+            block_number: Some(100u64.into()),
+            transaction_index: Some(0u64.into()),
+            ..Default::default()
+        };
+        let tx2 = Transaction {
+            hash: Some(hsh(2)),
+            from: Some(addr(0xcc)),
+            to: Some(addr(0xdd)),
+            value: Some(vec![9u8].into()),
+            block_number: Some(100u64.into()),
+            transaction_index: Some(1u64.into()),
+            ..Default::default()
+        };
+        StoredHyperSyncChunk {
+            schema_version: SCHEMA_VERSION,
+            archive_height: None,
+            next_block: 101,
+            total_execution_time: 0,
+            blocks: vec![vec![block]],
+            transactions: vec![vec![tx1, tx2]],
+            logs: vec![Vec::new()],
+            traces: vec![Vec::new()],
+        }
+    }
+
+    #[tokio::test]
+    async fn ingested_chain_chunk_serves_every_tx() {
+        // Guards the chain ingest path `chain_prefetch` reuses: a whole-block
+        // chunk ingested in memory serves each tx's L0 back for classification.
+        let provider = HyperSyncProvider::in_memory(ChainId::Ethereum);
+        provider.ingest_chunk(&chain_chunk()).await;
+
+        let raw1 = provider.fetch_transaction(B256::from_slice(hsh(1).as_ref())).await.unwrap();
+        assert_eq!(raw1.from, Address::from([0xaa; 20]));
+        assert_eq!(raw1.to, Some(Address::from([0xbb; 20])));
+        assert_eq!(raw1.value, U256::from(7));
+
+        // Every tx in the chunk is served (no participant filter dropped one).
+        let raw2 = provider.fetch_transaction(B256::from_slice(hsh(2).as_ref())).await.unwrap();
+        assert_eq!(raw2.from, Address::from([0xcc; 20]));
+        // And its trace (synthetic root for a plain transfer) is available.
+        let trace2 = provider.fetch_trace(B256::from_slice(hsh(2).as_ref())).await.unwrap();
+        assert_eq!(trace2.from, Address::from([0xcc; 20]));
     }
 }
