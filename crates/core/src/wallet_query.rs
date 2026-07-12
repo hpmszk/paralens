@@ -219,6 +219,61 @@ pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
         .select_trace_fields(full_trace_fields()))
 }
 
+/// Chain-wide tx index: hash + block metadata for **every** transaction in a
+/// block range, with no address or contract filter. The fast cursor-advancement
+/// query for chain-scoped ingestion — mirrors [`wallet_index_query`] minus the
+/// participant filter.
+pub fn chain_tx_index_query(from_block: u64, to_block_excl: Option<u64>) -> Query {
+    let mut query = Query::new()
+        .from_block(from_block)
+        // Explicit match-all seed: HyperSync returns rows for a table only when a
+        // filter selects them, so a whole-chain query uses `all()` (as
+        // `traces_for_block_range_query` does), not an omitted filter.
+        .where_transactions(TransactionFilter::all())
+        .select_transaction_fields([
+            TransactionField::Hash,
+            TransactionField::BlockNumber,
+            TransactionField::TransactionIndex,
+        ]);
+    if let Some(to) = to_block_excl {
+        query = query.to_block_excl(to);
+    }
+    query
+}
+
+/// Chain-wide bulk enrichment: the full block/tx/log/trace `JoinAll` payload for
+/// **every** transaction in a block range. This is [`wallet_enrichment_query`]
+/// with the address filter removed — the production L0 path for chain-scoped
+/// ingestion. Every downstream consumer (`build_enrichments`/`build_one`) is
+/// already address-agnostic, so the only difference from the wallet path is the
+/// absence of `.where_transactions(...)`, which makes HyperSync return whole
+/// blocks rather than a participant subset.
+pub fn chain_enrichment_query(from_block: u64, to_block_excl: Option<u64>) -> Query {
+    let mut query = Query::new()
+        .from_block(from_block)
+        // Match every transaction in the range; `JoinAll` then pulls that tx's
+        // logs, traces, and block. `all()` is the whole-chain seed — an omitted
+        // filter returns no rows (HyperSync only emits filter-selected rows).
+        .where_transactions(TransactionFilter::all())
+        .join_mode(JoinMode::JoinAll)
+        .select_block_fields([
+            BlockField::Number,
+            BlockField::Timestamp,
+            BlockField::Hash,
+            BlockField::BaseFeePerGas,
+            BlockField::Miner,
+            BlockField::GasUsed,
+            BlockField::GasLimit,
+        ])
+        .select_transaction_fields(full_transaction_fields())
+        .select_log_fields(full_log_fields())
+        .select_trace_fields(full_trace_fields());
+    if let Some(to) = to_block_excl {
+        query = query.to_block_excl(to);
+    }
+    query
+}
+
 pub fn traces_for_block_range_query(from_block: u64, to_block_excl: u64) -> Query {
     Query::new()
         .from_block(from_block)
