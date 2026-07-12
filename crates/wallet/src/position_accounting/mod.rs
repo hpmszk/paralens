@@ -20,7 +20,8 @@ pub mod valuation;
 pub use engine::{
     replay_all, sellable_market_value_for_account, unrealized_pnl_event,
     unrealized_pnl_for_account, unrealized_pnl_for_account_sellable, unrealized_pnl_for_subject,
-    CheckpointReorgHandler, InMemoryPositionStore, LotReplayEngine, VecReportSource,
+    unrealized_pnl_for_subject_sellable, CheckpointReorgHandler, InMemoryPositionStore,
+    LotReplayEngine, VecReportSource,
 };
 pub use haircut::{apply_bps, price_haircut_bps, sellability_bps};
 pub use event::{AccountingEvent, AccountingEventKind, RealizationEvent};
