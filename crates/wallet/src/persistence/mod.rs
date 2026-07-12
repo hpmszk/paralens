@@ -56,15 +56,17 @@ impl Persistence {
         sqlx::query(
             r#"
             INSERT INTO tx_outcomes (
-                chain_id, tx_hash, block_number, block_hash, tx_index, wallet_address, outcome
+                chain_id, tx_hash, block_number, block_hash, tx_index, wallet_address, outcome,
+                classifier_version
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             ON CONFLICT (chain_id, tx_hash) DO UPDATE SET
                 block_number = EXCLUDED.block_number,
                 block_hash = EXCLUDED.block_hash,
                 tx_index = EXCLUDED.tx_index,
                 wallet_address = EXCLUDED.wallet_address,
-                outcome = EXCLUDED.outcome
+                outcome = EXCLUDED.outcome,
+                classifier_version = EXCLUDED.classifier_version
             "#,
         )
         .bind(record.chain_id as i64)
@@ -74,6 +76,7 @@ impl Persistence {
         .bind(record.tx_index as i32)
         .bind(wallet.map(|address| format!("{address:#x}")))
         .bind(outcome)
+        .bind(crate::classify::CLASSIFIER_VERSION as i32)
         .execute(&self.pool)
         .await
         .context("persist tx_outcomes")?;
@@ -173,6 +176,68 @@ impl Persistence {
             .execute(&self.pool)
             .await
             .context("complete wallet run")?;
+        Ok(())
+    }
+
+    /// Upsert a materialized wallet profile from a completed [`WalletAnalysis`].
+    /// One row per `(chain_id, address)`; a fresher run overwrites, carrying the
+    /// full serialized analysis in `profile_json` and the flat ranking columns.
+    pub async fn upsert_wallet_profile(
+        &self,
+        chain_id: u64,
+        analysis: &crate::wallet_engine::WalletAnalysis,
+    ) -> anyhow::Result<()> {
+        let profile_json =
+            serde_json::to_value(analysis).context("serialize wallet analysis")?;
+        let features: Vec<f64> = analysis.features.to_vec();
+        let mut tags: Vec<String> = Vec::new();
+        if analysis.classification.smart_money_promoted {
+            tags.push("smart-money".to_string());
+        }
+        for p in analysis.intel.protocols.top_protocols.iter().take(3) {
+            tags.push(p.label.clone());
+        }
+        sqlx::query(
+            r#"
+            INSERT INTO wallets (
+                chain_id, address, primary_kind, confidence, tags, tx_count,
+                realized_pnl_usd, unrealized_sellable_usd, total_pnl_usd,
+                first_block, last_block, feature_vector, engine_version, profile_json
+            )
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+            ON CONFLICT (chain_id, address) DO UPDATE SET
+                primary_kind = EXCLUDED.primary_kind,
+                confidence = EXCLUDED.confidence,
+                tags = EXCLUDED.tags,
+                tx_count = EXCLUDED.tx_count,
+                realized_pnl_usd = EXCLUDED.realized_pnl_usd,
+                unrealized_sellable_usd = EXCLUDED.unrealized_sellable_usd,
+                total_pnl_usd = EXCLUDED.total_pnl_usd,
+                first_block = EXCLUDED.first_block,
+                last_block = EXCLUDED.last_block,
+                feature_vector = EXCLUDED.feature_vector,
+                engine_version = EXCLUDED.engine_version,
+                profile_json = EXCLUDED.profile_json,
+                updated_at = now()
+            "#,
+        )
+        .bind(chain_id as i64)
+        .bind(&analysis.wallet)
+        .bind(analysis.classification.primary_kind.as_str())
+        .bind(analysis.classification.confidence_pct as i32)
+        .bind(&tags)
+        .bind(analysis.intel.observation.tx_count as i32)
+        .bind(analysis.economics.realized_usd)
+        .bind(analysis.economics.unrealized_sellable_usd)
+        .bind(analysis.economics.total_pnl_usd)
+        .bind(analysis.intel.observation.block_start as i64)
+        .bind(analysis.intel.observation.block_end as i64)
+        .bind(&features)
+        .bind(analysis.engine_version as i32)
+        .bind(profile_json)
+        .execute(&self.pool)
+        .await
+        .context("persist wallet profile")?;
         Ok(())
     }
 
