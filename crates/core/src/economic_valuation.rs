@@ -461,6 +461,45 @@ pub async fn build_usd_price_snapshot(
     evidence: &Evidence,
     registry: &dyn RegistryResolver,
 ) -> Result<PriceSnapshot, ValuationSnapshotError> {
+    let assets = unique_assets(evidence);
+    let mut snapshot =
+        build_price_snapshot_for_assets(rpc_url, chain_id, block_number, &assets, registry).await?;
+
+    // Second pass: price any remaining tokens from the swaps they took part in.
+    // This is the unique on-chain lever — the engine already knows the legs. It
+    // is evidence-specific, so it only runs on the per-tx path, not the batch one.
+    let config = PricingConfig::for_chain(chain_id)
+        .ok_or(ValuationSnapshotError::UnsupportedChain(chain_id))?;
+    let rpc = RpcClient::new(rpc_url);
+    apply_transaction_implied_prices(
+        &rpc,
+        &config,
+        chain_id,
+        block_number,
+        evidence,
+        &mut snapshot.prices,
+        &mut snapshot.failures,
+    )
+    .await?;
+    snapshot.snapshot_id = snapshot_id(block_number, &snapshot.prices);
+    Ok(snapshot)
+}
+
+/// Price an explicit **set of assets** at one block into a pinned snapshot — the
+/// batch primitive. A chain-scale caller collects every asset in a block window
+/// (e.g. from HyperSync transfer logs) and prices them all in a single bounded
+/// burst of RPC, then injects the snapshot into every transaction's L6 via
+/// [`crate::analysis::AnalyzeOptions::price_snapshot`] — turning O(txs × assets)
+/// pool/feed `eth_call`s into O(distinct assets). No transaction-implied second
+/// pass here (that needs per-tx evidence); assets that only price via swap legs
+/// simply stay unpriced in the batch snapshot.
+pub async fn build_price_snapshot_for_assets(
+    rpc_url: &str,
+    chain_id: u64,
+    block_number: u64,
+    assets: &[AssetId],
+    registry: &dyn RegistryResolver,
+) -> Result<PriceSnapshot, ValuationSnapshotError> {
     // Per-chain pricing config. An unsupported chain degrades gracefully: the
     // caller maps the error to a `None` snapshot, L6 runs under TokenDeltaOnly,
     // and the transaction still classifies (just without USD) instead of failing.
@@ -479,8 +518,8 @@ pub async fn build_usd_price_snapshot(
     let mut prices = BTreeMap::new();
     let mut failures: BTreeMap<LaneId, String> = BTreeMap::new();
 
-    for asset in unique_assets(evidence) {
-        let lane = asset_lane_id(chain_id, &asset);
+    for asset in assets {
+        let lane = asset_lane_id(chain_id, asset);
         if prices.contains_key(&lane) {
             continue;
         }
@@ -491,7 +530,7 @@ pub async fn build_usd_price_snapshot(
             chain_id,
             block_number,
             block_timestamp,
-            &asset,
+            asset,
             eth_usd,
             0,
         )
@@ -508,19 +547,6 @@ pub async fn build_usd_price_snapshot(
             }
         }
     }
-
-    // Second pass: price any remaining tokens from the swaps they took part in.
-    // This is the unique on-chain lever — the engine already knows the legs.
-    apply_transaction_implied_prices(
-        &rpc,
-        &config,
-        chain_id,
-        block_number,
-        evidence,
-        &mut prices,
-        &mut failures,
-    )
-    .await?;
 
     let snapshot_id = snapshot_id(block_number, &prices);
     Ok(PriceSnapshot {
