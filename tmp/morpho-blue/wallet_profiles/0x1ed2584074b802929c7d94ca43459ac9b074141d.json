@@ -1,0 +1,1345 @@
+{
+  "wallet": "0x1ed2584074b802929c7d94ca43459ac9b074141d",
+  "cohort": "curator_allocator",
+  "cohort_evidence": [
+    "rebalances across 16 markets in 3517 txs",
+    "supplies and withdraws in the window"
+  ],
+  "archetype": {
+    "archetype": "Curator / Allocator",
+    "confidence_pct": 80,
+    "evidence": [
+      "rebalances across 16 markets in 3517 txs",
+      "very broad market coverage",
+      "$618M priced flow"
+    ]
+  },
+  "tx_count": 3517,
+  "reverted_count": 1,
+  "first_block": 21918232,
+  "last_block": 23982107,
+  "first_date": "2025-02-24",
+  "last_date": "2025-12-10",
+  "active_days": 212,
+  "median_blocks_between_txs": 1,
+  "one_tx_per_block_pct": 6.758241758241758,
+  "daily_activity": [
+    {
+      "date": "2025-02-24",
+      "tx_count": 1,
+      "flow_usd": 939121.17197725
+    },
+    {
+      "date": "2025-02-25",
+      "tx_count": 22,
+      "flow_usd": 9753808.191089433
+    },
+    {
+      "date": "2025-02-26",
+      "tx_count": 4,
+      "flow_usd": 562185.84096497
+    },
+    {
+      "date": "2025-02-28",
+      "tx_count": 2,
+      "flow_usd": 801301.69494987
+    },
+    {
+      "date": "2025-03-01",
+      "tx_count": 1,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-03-02",
+      "tx_count": 1,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-03-07",
+      "tx_count": 1,
+      "flow_usd": 140992.00843083
+    },
+    {
+      "date": "2025-03-13",
+      "tx_count": 145,
+      "flow_usd": 20209105.895737056
+    },
+    {
+      "date": "2025-03-14",
+      "tx_count": 75,
+      "flow_usd": 24702946.46925681
+    },
+    {
+      "date": "2025-03-16",
+      "tx_count": 2,
+      "flow_usd": 199999.97315877
+    },
+    {
+      "date": "2025-03-17",
+      "tx_count": 97,
+      "flow_usd": 28006510.213014062
+    },
+    {
+      "date": "2025-03-18",
+      "tx_count": 56,
+      "flow_usd": 19070159.54409626
+    },
+    {
+      "date": "2025-03-19",
+      "tx_count": 15,
+      "flow_usd": 4911388.98045161
+    },
+    {
+      "date": "2025-03-20",
+      "tx_count": 14,
+      "flow_usd": 5125405.13984914
+    },
+    {
+      "date": "2025-03-21",
+      "tx_count": 74,
+      "flow_usd": 23723649.103882972
+    },
+    {
+      "date": "2025-03-22",
+      "tx_count": 22,
+      "flow_usd": 5610365.37757112
+    },
+    {
+      "date": "2025-03-23",
+      "tx_count": 40,
+      "flow_usd": 13509576.745882373
+    },
+    {
+      "date": "2025-03-24",
+      "tx_count": 24,
+      "flow_usd": 9124785.58947246
+    },
+    {
+      "date": "2025-03-25",
+      "tx_count": 74,
+      "flow_usd": 25712588.63026134
+    },
+    {
+      "date": "2025-03-26",
+      "tx_count": 74,
+      "flow_usd": 29503287.29363703
+    },
+    {
+      "date": "2025-03-27",
+      "tx_count": 25,
+      "flow_usd": 6781660.083728351
+    },
+    {
+      "date": "2025-03-28",
+      "tx_count": 152,
+      "flow_usd": 37943600.53564758
+    },
+    {
+      "date": "2025-03-29",
+      "tx_count": 60,
+      "flow_usd": 13441982.21386606
+    },
+    {
+      "date": "2025-03-30",
+      "tx_count": 12,
+      "flow_usd": 3391401.497952881
+    },
+    {
+      "date": "2025-03-31",
+      "tx_count": 48,
+      "flow_usd": 12874008.992559861
+    },
+    {
+      "date": "2025-04-01",
+      "tx_count": 26,
+      "flow_usd": 7159999.4822581215
+    },
+    {
+      "date": "2025-04-02",
+      "tx_count": 44,
+      "flow_usd": 11071924.09223107
+    },
+    {
+      "date": "2025-04-03",
+      "tx_count": 47,
+      "flow_usd": 13668529.353552133
+    },
+    {
+      "date": "2025-04-04",
+      "tx_count": 56,
+      "flow_usd": 18801214.72094057
+    },
+    {
+      "date": "2025-04-05",
+      "tx_count": 46,
+      "flow_usd": 15264395.462787036
+    },
+    {
+      "date": "2025-04-06",
+      "tx_count": 76,
+      "flow_usd": 30477121.298608646
+    },
+    {
+      "date": "2025-04-07",
+      "tx_count": 35,
+      "flow_usd": 11381426.727957642
+    },
+    {
+      "date": "2025-04-10",
+      "tx_count": 26,
+      "flow_usd": 8599233.54521764
+    },
+    {
+      "date": "2025-04-11",
+      "tx_count": 76,
+      "flow_usd": 18432501.759138666
+    },
+    {
+      "date": "2025-04-12",
+      "tx_count": 32,
+      "flow_usd": 13557632.980323609
+    },
+    {
+      "date": "2025-04-14",
+      "tx_count": 20,
+      "flow_usd": 4663258.83147951
+    },
+    {
+      "date": "2025-04-15",
+      "tx_count": 16,
+      "flow_usd": 4123488.05527547
+    },
+    {
+      "date": "2025-04-16",
+      "tx_count": 12,
+      "flow_usd": 2069999.8898534202
+    },
+    {
+      "date": "2025-04-17",
+      "tx_count": 6,
+      "flow_usd": 1441984.0872906102
+    },
+    {
+      "date": "2025-04-18",
+      "tx_count": 16,
+      "flow_usd": 4844871.098295391
+    },
+    {
+      "date": "2025-04-19",
+      "tx_count": 16,
+      "flow_usd": 3961986.50264585
+    },
+    {
+      "date": "2025-04-20",
+      "tx_count": 6,
+      "flow_usd": 1433884.21232325
+    },
+    {
+      "date": "2025-04-21",
+      "tx_count": 42,
+      "flow_usd": 3018031.4233878204
+    },
+    {
+      "date": "2025-04-22",
+      "tx_count": 6,
+      "flow_usd": 956499.6358340799
+    },
+    {
+      "date": "2025-04-23",
+      "tx_count": 10,
+      "flow_usd": 2639999.6552906604
+    },
+    {
+      "date": "2025-04-24",
+      "tx_count": 28,
+      "flow_usd": 6016739.43229323
+    },
+    {
+      "date": "2025-04-25",
+      "tx_count": 40,
+      "flow_usd": 11668444.39020987
+    },
+    {
+      "date": "2025-04-26",
+      "tx_count": 4,
+      "flow_usd": 713621.80460749
+    },
+    {
+      "date": "2025-04-27",
+      "tx_count": 26,
+      "flow_usd": 3459999.85102787
+    },
+    {
+      "date": "2025-04-29",
+      "tx_count": 34,
+      "flow_usd": 3294999.81643206
+    },
+    {
+      "date": "2025-04-30",
+      "tx_count": 12,
+      "flow_usd": 1599999.90423255
+    },
+    {
+      "date": "2025-05-01",
+      "tx_count": 14,
+      "flow_usd": 2728488.36968207
+    },
+    {
+      "date": "2025-05-02",
+      "tx_count": 6,
+      "flow_usd": 809999.94256159
+    },
+    {
+      "date": "2025-05-03",
+      "tx_count": 2,
+      "flow_usd": 958864.67386055
+    },
+    {
+      "date": "2025-05-05",
+      "tx_count": 1,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-05-07",
+      "tx_count": 2,
+      "flow_usd": 367242.83894588
+    },
+    {
+      "date": "2025-05-08",
+      "tx_count": 6,
+      "flow_usd": 235000.22105155
+    },
+    {
+      "date": "2025-05-09",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-05-12",
+      "tx_count": 14,
+      "flow_usd": 3881498.6685210504
+    },
+    {
+      "date": "2025-05-13",
+      "tx_count": 12,
+      "flow_usd": 2969999.09226682
+    },
+    {
+      "date": "2025-05-14",
+      "tx_count": 28,
+      "flow_usd": 2690705.4851058
+    },
+    {
+      "date": "2025-05-17",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-05-18",
+      "tx_count": 8,
+      "flow_usd": 489999.92021937
+    },
+    {
+      "date": "2025-05-19",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-05-20",
+      "tx_count": 10,
+      "flow_usd": 489999.46413377003
+    },
+    {
+      "date": "2025-05-21",
+      "tx_count": 6,
+      "flow_usd": 319999.32965991
+    },
+    {
+      "date": "2025-05-22",
+      "tx_count": 14,
+      "flow_usd": 2946865.51481774
+    },
+    {
+      "date": "2025-05-23",
+      "tx_count": 99,
+      "flow_usd": 19567390.692589693
+    },
+    {
+      "date": "2025-05-24",
+      "tx_count": 10,
+      "flow_usd": 1449999.6981574001
+    },
+    {
+      "date": "2025-05-25",
+      "tx_count": 30,
+      "flow_usd": 4554999.79650907
+    },
+    {
+      "date": "2025-05-26",
+      "tx_count": 10,
+      "flow_usd": 1119999.988905
+    },
+    {
+      "date": "2025-05-28",
+      "tx_count": 24,
+      "flow_usd": 3410957.81733821
+    },
+    {
+      "date": "2025-05-29",
+      "tx_count": 6,
+      "flow_usd": 234999.16294675
+    },
+    {
+      "date": "2025-05-30",
+      "tx_count": 4,
+      "flow_usd": 789999.7904804901
+    },
+    {
+      "date": "2025-05-31",
+      "tx_count": 22,
+      "flow_usd": 1222398.93297673
+    },
+    {
+      "date": "2025-06-01",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-06-04",
+      "tx_count": 2,
+      "flow_usd": 309999.14085937
+    },
+    {
+      "date": "2025-06-05",
+      "tx_count": 4,
+      "flow_usd": 930000.20549153
+    },
+    {
+      "date": "2025-06-06",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-06-07",
+      "tx_count": 6,
+      "flow_usd": 319999.69039728004
+    },
+    {
+      "date": "2025-06-08",
+      "tx_count": 6,
+      "flow_usd": 1175000.0495653201
+    },
+    {
+      "date": "2025-06-09",
+      "tx_count": 8,
+      "flow_usd": 469999.96649071004
+    },
+    {
+      "date": "2025-06-12",
+      "tx_count": 8,
+      "flow_usd": 629999.57667235
+    },
+    {
+      "date": "2025-06-13",
+      "tx_count": 6,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-06-16",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-06-17",
+      "tx_count": 14,
+      "flow_usd": 574999.5237966999
+    },
+    {
+      "date": "2025-06-18",
+      "tx_count": 34,
+      "flow_usd": 2379999.1194695104
+    },
+    {
+      "date": "2025-06-19",
+      "tx_count": 18,
+      "flow_usd": 1279999.9221512298
+    },
+    {
+      "date": "2025-06-20",
+      "tx_count": 12,
+      "flow_usd": 1538764.4553483801
+    },
+    {
+      "date": "2025-06-21",
+      "tx_count": 4,
+      "flow_usd": 373866.20448844
+    },
+    {
+      "date": "2025-06-22",
+      "tx_count": 14,
+      "flow_usd": 1162869.6596299699
+    },
+    {
+      "date": "2025-06-23",
+      "tx_count": 18,
+      "flow_usd": 1259999.8132314603
+    },
+    {
+      "date": "2025-06-24",
+      "tx_count": 24,
+      "flow_usd": 1024999.3602747701
+    },
+    {
+      "date": "2025-06-25",
+      "tx_count": 8,
+      "flow_usd": 1357343.34434389
+    },
+    {
+      "date": "2025-06-26",
+      "tx_count": 34,
+      "flow_usd": 1709146.6092554498
+    },
+    {
+      "date": "2025-06-27",
+      "tx_count": 12,
+      "flow_usd": 159999.79065181
+    },
+    {
+      "date": "2025-06-28",
+      "tx_count": 4,
+      "flow_usd": 405000.06670141
+    },
+    {
+      "date": "2025-06-30",
+      "tx_count": 10,
+      "flow_usd": 929439.32170368
+    },
+    {
+      "date": "2025-07-01",
+      "tx_count": 14,
+      "flow_usd": 919552.9776293
+    },
+    {
+      "date": "2025-07-02",
+      "tx_count": 8,
+      "flow_usd": 319999.57312564
+    },
+    {
+      "date": "2025-07-10",
+      "tx_count": 4,
+      "flow_usd": 234999.59314469
+    },
+    {
+      "date": "2025-07-12",
+      "tx_count": 14,
+      "flow_usd": 750626.58394157
+    },
+    {
+      "date": "2025-07-13",
+      "tx_count": 3,
+      "flow_usd": 621154.46126542
+    },
+    {
+      "date": "2025-07-14",
+      "tx_count": 2,
+      "flow_usd": 319999.95542153995
+    },
+    {
+      "date": "2025-07-15",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-07-16",
+      "tx_count": 2,
+      "flow_usd": 753618.53926661
+    },
+    {
+      "date": "2025-07-17",
+      "tx_count": 2,
+      "flow_usd": 753755.4013901199
+    },
+    {
+      "date": "2025-07-19",
+      "tx_count": 10,
+      "flow_usd": 875000.11546666
+    },
+    {
+      "date": "2025-07-20",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-07-21",
+      "tx_count": 2,
+      "flow_usd": 619999.69472017
+    },
+    {
+      "date": "2025-07-22",
+      "tx_count": 8,
+      "flow_usd": 555000.66159537
+    },
+    {
+      "date": "2025-07-23",
+      "tx_count": 10,
+      "flow_usd": 1549232.84033257
+    },
+    {
+      "date": "2025-07-24",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-07-25",
+      "tx_count": 16,
+      "flow_usd": 799999.76459476
+    },
+    {
+      "date": "2025-07-26",
+      "tx_count": 22,
+      "flow_usd": 1280000.4978340701
+    },
+    {
+      "date": "2025-07-27",
+      "tx_count": 6,
+      "flow_usd": 415000.13750265003
+    },
+    {
+      "date": "2025-07-28",
+      "tx_count": 17,
+      "flow_usd": 444999.75918853004
+    },
+    {
+      "date": "2025-07-29",
+      "tx_count": 8,
+      "flow_usd": 574999.94259445
+    },
+    {
+      "date": "2025-07-30",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-07-31",
+      "tx_count": 2,
+      "flow_usd": 159999.05322106
+    },
+    {
+      "date": "2025-08-01",
+      "tx_count": 12,
+      "flow_usd": 969998.96435453
+    },
+    {
+      "date": "2025-08-02",
+      "tx_count": 2,
+      "flow_usd": 159999.88598044
+    },
+    {
+      "date": "2025-08-04",
+      "tx_count": 8,
+      "flow_usd": 714999.79869665
+    },
+    {
+      "date": "2025-08-05",
+      "tx_count": 26,
+      "flow_usd": 1796053.0288454
+    },
+    {
+      "date": "2025-08-06",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-08-07",
+      "tx_count": 8,
+      "flow_usd": 159999.81178913
+    },
+    {
+      "date": "2025-08-09",
+      "tx_count": 2,
+      "flow_usd": 169999.97772993997
+    },
+    {
+      "date": "2025-08-10",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-08-12",
+      "tx_count": 4,
+      "flow_usd": 319999.65689661
+    },
+    {
+      "date": "2025-08-14",
+      "tx_count": 16,
+      "flow_usd": 480001.17133489996
+    },
+    {
+      "date": "2025-08-15",
+      "tx_count": 8,
+      "flow_usd": 329999.71110524
+    },
+    {
+      "date": "2025-08-21",
+      "tx_count": 54,
+      "flow_usd": 4493052.27102063
+    },
+    {
+      "date": "2025-08-22",
+      "tx_count": 2,
+      "flow_usd": 85000.08350351
+    },
+    {
+      "date": "2025-09-04",
+      "tx_count": 4,
+      "flow_usd": 255000.02815914
+    },
+    {
+      "date": "2025-09-05",
+      "tx_count": 18,
+      "flow_usd": 659999.6396636199
+    },
+    {
+      "date": "2025-09-06",
+      "tx_count": 8,
+      "flow_usd": 694780.39327302
+    },
+    {
+      "date": "2025-09-07",
+      "tx_count": 4,
+      "flow_usd": 244999.80178916
+    },
+    {
+      "date": "2025-09-08",
+      "tx_count": 14,
+      "flow_usd": 685007.1884365301
+    },
+    {
+      "date": "2025-09-09",
+      "tx_count": 6,
+      "flow_usd": 339999.91858441
+    },
+    {
+      "date": "2025-09-13",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-14",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-15",
+      "tx_count": 6,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-16",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-17",
+      "tx_count": 12,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-18",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-20",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-21",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-22",
+      "tx_count": 6,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-23",
+      "tx_count": 6,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-24",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-25",
+      "tx_count": 24,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-26",
+      "tx_count": 38,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-27",
+      "tx_count": 16,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-28",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-29",
+      "tx_count": 8,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-09-30",
+      "tx_count": 8,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-02",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-03",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-05",
+      "tx_count": 19,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-06",
+      "tx_count": 18,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-07",
+      "tx_count": 12,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-08",
+      "tx_count": 10,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-09",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-10",
+      "tx_count": 6,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-11",
+      "tx_count": 28,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-12",
+      "tx_count": 16,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-13",
+      "tx_count": 14,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-14",
+      "tx_count": 14,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-15",
+      "tx_count": 6,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-16",
+      "tx_count": 8,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-17",
+      "tx_count": 6,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-18",
+      "tx_count": 8,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-19",
+      "tx_count": 8,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-20",
+      "tx_count": 10,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-21",
+      "tx_count": 16,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-22",
+      "tx_count": 6,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-23",
+      "tx_count": 10,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-24",
+      "tx_count": 12,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-25",
+      "tx_count": 14,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-26",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-27",
+      "tx_count": 10,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-28",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-29",
+      "tx_count": 14,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-10-30",
+      "tx_count": 22,
+      "flow_usd": 1214999.8054745202
+    },
+    {
+      "date": "2025-10-31",
+      "tx_count": 2,
+      "flow_usd": 169999.98193174
+    },
+    {
+      "date": "2025-11-03",
+      "tx_count": 6,
+      "flow_usd": 330000.85553940997
+    },
+    {
+      "date": "2025-11-04",
+      "tx_count": 64,
+      "flow_usd": 2642389.59215272
+    },
+    {
+      "date": "2025-11-05",
+      "tx_count": 8,
+      "flow_usd": 744306.4567033501
+    },
+    {
+      "date": "2025-11-06",
+      "tx_count": 4,
+      "flow_usd": 208292.17845536
+    },
+    {
+      "date": "2025-11-07",
+      "tx_count": 34,
+      "flow_usd": 5702700.73340189
+    },
+    {
+      "date": "2025-11-09",
+      "tx_count": 22,
+      "flow_usd": 510000.10424289
+    },
+    {
+      "date": "2025-11-11",
+      "tx_count": 12,
+      "flow_usd": 1019999.93312859
+    },
+    {
+      "date": "2025-11-12",
+      "tx_count": 12,
+      "flow_usd": 1319999.91605574
+    },
+    {
+      "date": "2025-11-13",
+      "tx_count": 16,
+      "flow_usd": 1129999.86017737
+    },
+    {
+      "date": "2025-11-14",
+      "tx_count": 10,
+      "flow_usd": 618595.73937433
+    },
+    {
+      "date": "2025-11-15",
+      "tx_count": 12,
+      "flow_usd": 255000.02178317
+    },
+    {
+      "date": "2025-11-16",
+      "tx_count": 8,
+      "flow_usd": 679999.9484682701
+    },
+    {
+      "date": "2025-11-17",
+      "tx_count": 8,
+      "flow_usd": 509999.91749948997
+    },
+    {
+      "date": "2025-11-21",
+      "tx_count": 20,
+      "flow_usd": 725001.05164867
+    },
+    {
+      "date": "2025-11-22",
+      "tx_count": 10,
+      "flow_usd": 679999.95221855
+    },
+    {
+      "date": "2025-11-23",
+      "tx_count": 6,
+      "flow_usd": 244999.98533403
+    },
+    {
+      "date": "2025-11-24",
+      "tx_count": 4,
+      "flow_usd": 754489.67053862
+    },
+    {
+      "date": "2025-11-25",
+      "tx_count": 4,
+      "flow_usd": 339999.94339844
+    },
+    {
+      "date": "2025-11-26",
+      "tx_count": 4,
+      "flow_usd": 489999.97969991993
+    },
+    {
+      "date": "2025-11-27",
+      "tx_count": 16,
+      "flow_usd": 1114767.10734772
+    },
+    {
+      "date": "2025-11-28",
+      "tx_count": 6,
+      "flow_usd": 470000.1316373
+    },
+    {
+      "date": "2025-11-29",
+      "tx_count": 4,
+      "flow_usd": 85000.03164474
+    },
+    {
+      "date": "2025-11-30",
+      "tx_count": 4,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-12-01",
+      "tx_count": 2,
+      "flow_usd": 169999.9835805
+    },
+    {
+      "date": "2025-12-02",
+      "tx_count": 6,
+      "flow_usd": 659999.97419561
+    },
+    {
+      "date": "2025-12-03",
+      "tx_count": 6,
+      "flow_usd": 424999.99441445
+    },
+    {
+      "date": "2025-12-10",
+      "tx_count": 1,
+      "flow_usd": 380514.62515563
+    }
+  ],
+  "episodes": 1215,
+  "top_episode_summary": "66 txs within 83 blocks (22040074–22040157), mostly LendingDeposit",
+  "markets_touched": 16,
+  "market_rotation": [
+    {
+      "market_id": "0xa3819a7d2aee958ca0e7404137d012b51ea47d051db69d94656956eff8c80c23",
+      "label": "PT-syrupUSDC-28AUG2025/USDC · 86%",
+      "first_date": "2025-06-06",
+      "last_date": "2025-07-20",
+      "supplies": 155,
+      "withdraws": 154,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 1578451.2725698503
+    },
+    {
+      "market_id": "0xbed987dd46049adb1ff34de8ef761a9da3b08890fa7fff629ea9b66d049de823",
+      "label": "sUSDf/USDC · 92%",
+      "first_date": "2025-08-05",
+      "last_date": "2025-09-30",
+      "supplies": 161,
+      "withdraws": 161,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 923165.9084510002
+    },
+    {
+      "market_id": "0xa921ef34e2fc7a27ccc50ae7e4b154e16c9799d3387076c421423ef52ac4df99",
+      "label": "WBTC/USDT · 86%",
+      "first_date": "2025-02-28",
+      "last_date": "2025-03-02",
+      "supplies": 2,
+      "withdraws": 2,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 801301.69494987
+    },
+    {
+      "market_id": "0x8a71a66ac828c2b6d4f8accce5859aba0822b502f3833bec4aff09479affffdb",
+      "label": "PT-cUSDO-20NOV2025/USDC · 92%",
+      "first_date": "2025-11-05",
+      "last_date": "2025-11-09",
+      "supplies": 30,
+      "withdraws": 29,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 712171.47275471
+    },
+    {
+      "market_id": "0xa59b6c3c6d1df322195bfb48ddcdcca1a4c0890540e8ee75815765096c1e8971",
+      "label": "USD0USD0++/USDC · 96%",
+      "first_date": "2025-02-25",
+      "last_date": "2025-05-28",
+      "supplies": 590,
+      "withdraws": 585,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 677190.8836864103
+    },
+    {
+      "market_id": "0x6d2fba32b8649d92432d036c16aa80779034b7469b63abc259b17678857f31c2",
+      "label": "wstETH/USDC · 86%",
+      "first_date": "2025-11-05",
+      "last_date": "2025-11-05",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 306827.36615358
+    },
+    {
+      "market_id": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+      "label": "RLP/USDC · 86%",
+      "first_date": "2025-07-20",
+      "last_date": "2025-12-10",
+      "supplies": 87,
+      "withdraws": 88,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 198829.8528789599
+    },
+    {
+      "market_id": "0x3bdb58058b41bb700458ba3df317e254244ddec7fc35fec93d2d53475cc6ebdc",
+      "label": "PT-syrupUSDC-28AUG2025/USDC · 92%",
+      "first_date": "2025-05-28",
+      "last_date": "2025-06-06",
+      "supplies": 24,
+      "withdraws": 24,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 136000.27009860007
+    },
+    {
+      "market_id": "0x3f246a31d3583a4c0ab8d83ea46907b188b8b463edb1c45af62b6265335084ee",
+      "label": "PENDLE-LPT-WRAPPED/USDC · 86%",
+      "first_date": "2025-10-29",
+      "last_date": "2025-11-05",
+      "supplies": 55,
+      "withdraws": 56,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 89444.63836034991
+    },
+    {
+      "market_id": "0xb3e1073bd0f794b671d967d6cc9fb4d2c228093ddcbcacfd98c4f95169cf9299",
+      "label": "ctStableUSDT/USDC · 86%",
+      "first_date": "2025-11-09",
+      "last_date": "2025-11-24",
+      "supplies": 60,
+      "withdraws": 60,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 61487.213650210004
+    },
+    {
+      "market_id": "0x147977320f168afc651b7e5a1849cc1b1e64e329e1bf0212fa49dcb2856074a4",
+      "label": "PT-USD0++-27MAR2025/USDC · 92%",
+      "first_date": "2025-02-24",
+      "last_date": "2025-03-20",
+      "supplies": 207,
+      "withdraws": 202,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -1651.1755902397563
+    },
+    {
+      "market_id": "0x1eda1b67414336cab3914316cb58339ddaef9e43f939af1fed162a989c98bc20",
+      "label": "bUSD0/USDC · 96%",
+      "first_date": "2025-02-25",
+      "last_date": "2025-05-07",
+      "supplies": 253,
+      "withdraws": 254,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 1267.6962195002125
+    },
+    {
+      "market_id": "0x21e55c99123958ff5667f824948c97d0f64dfaa6e2848062e72bc68d200d35f9",
+      "label": "PT-eUSDE-29MAY2025/USDC · 92%",
+      "first_date": "2025-03-27",
+      "last_date": "2025-03-27",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -30.974263519980013
+    },
+    {
+      "market_id": "0x85c7f4374f3a403b36d54cc284983b2b02bbd8581ee0f3c36494447b87d9fcab",
+      "label": "sUSDe/USDC · 92%",
+      "first_date": "2025-02-25",
+      "last_date": "2025-02-25",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -13.073799919977318
+    },
+    {
+      "market_id": "0x8d177cc2597296e8ff4816be51fe2482add89de82bdfaba3118c7948a6b2bc02",
+      "label": "PT-sUSDE-29MAY2025/USDC · 92%",
+      "first_date": "2025-03-27",
+      "last_date": "2025-03-27",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -2.1233114100177772
+    },
+    {
+      "market_id": "0x95c28d447950ca6c8bbfd25fc05b80b1fd7a1cdd17a3610b4b3f1ffc8dc2e2ed",
+      "label": "mHYPER/USDC · 86%",
+      "first_date": "2025-09-30",
+      "last_date": "2025-10-29",
+      "supplies": 135,
+      "withdraws": 134,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0
+    }
+  ],
+  "intent_mix": [
+    {
+      "key": "LendingDeposit",
+      "count": 1763,
+      "pct": 50.12794995735001
+    },
+    {
+      "key": "LendingWithdraw",
+      "count": 1753,
+      "pct": 49.84361671879443
+    },
+    {
+      "key": "TransactionReverted",
+      "count": 1,
+      "pct": 0.028433323855558714
+    }
+  ],
+  "top_sequences": [
+    [
+      "LendingDeposit → LendingWithdraw → LendingDeposit",
+      1692
+    ],
+    [
+      "LendingWithdraw → LendingDeposit → LendingWithdraw",
+      1683
+    ],
+    [
+      "LendingDeposit → LendingDeposit → LendingWithdraw",
+      39
+    ],
+    [
+      "LendingWithdraw → LendingDeposit → LendingDeposit",
+      39
+    ],
+    [
+      "LendingDeposit → LendingWithdraw → LendingWithdraw",
+      30
+    ]
+  ],
+  "behavioral_tags": [
+    {
+      "key": "lending",
+      "count": 3516,
+      "pct": 99.97156667614445
+    }
+  ],
+  "batch_pct": 0.0,
+  "on_behalf_distinct": 1,
+  "flow_usd": 617695342.7807868,
+  "net_usd": -5484440.922807946,
+  "top_counterparties": [
+    {
+      "key": "0x1ed2584074b802929c7d94ca43459ac9b074141d",
+      "count": 1753,
+      "pct": 49.84361671879443
+    }
+  ],
+  "caveats": [
+    "38.6% of the feed's txs are priced — flow/net figures cover priced activity only",
+    "protocol-scoped view: this wallet's activity outside Morpho is not observed"
+  ]
+}

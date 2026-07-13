@@ -1,0 +1,302 @@
+Transaction - 0x08aefaafb659a540bca620022a0f2084940049a177b2f10420cc0f3a40d1d080
+
+Etherscan Overview
+
+Transaction Action
+Supply
+9,641.59
+DAI
+($9,638.97)
+by
+0x0e2852b0...F02804cFE
+to
+Morpho
+Transaction Hash:
+0x08aefaafb659a540bca620022a0f2084940049a177b2f10420cc0f3a40d1d080 
+Status:
+Success
+Block:
+19556128
+5915076 Block Confirmations
+Timestamp:
+|Confirmed within 24 secs
+Sponsored:
+From:
+0x0e2852b070fbF866acecb93DeC04b91F02804cFE 
+Interacted With (To):
+0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb (Morpho: Morpho) 
+ERC-20 Tokens Transferred:
+All Transfers
+Net Transfers
+From
+0x0e2852b070fbf866acecb93dec04b91f02804cfe
+To
+Morpho: Morpho
+For
+9,641.59
+$9,638.98
+
+Dai Stableco... (DAI)
+Value:
+0 ETH
+($0.00)
+Transaction Fee:
+0.002490706977329139 ETH
+$4.44
+Gas Price:
+23.353370063 Gwei (0.000000023353370063 ETH)
+
+Internal Transactions 
+
+The contract call From 0x0e2852b070fbf866acecb93dec04b91f02804cfe To 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb produced 2 Internal Transactions
+
+ ADVANCED MODE:
+
+ 	Type Trace Address	Method 	From	 	To	Value	Gas Limit
+call	
+Borrow Rate
+Morpho: Morpho
+Morpho: Adaptive Curve Irm
+0 ETH	97,537
+call	
+Transfer From
+Morpho: Morpho
+Sky: Dai Stablecoin
+0 ETH	42,462
+A
+
+Logs
+
+Transaction Receipt Event Logs
+336
+Address
+0x870ac11d48b15db9a138cf899d20f13f79ba00bc
+(Morpho: Adaptive Curve Irm)   
+Name
+BorrowRateUpdate (index_topic_1 bytes32 id, uint256 avgBorrowRate, uint256 rateAtTarget)View Source
+
+Topics
+0 0x7120161a7b3d31251e01294ab351ef15a41b91659a36032e4641bb89b121e321
+1: id
+8E6AEB10C401DE3279AC79B4B2EA15FC94B7D9CFC098D6C2A1FF7B2B26D9D02C
+Data
+
+
+avgBorrowRate (uint256) :
+16084437700
+rateAtTarget (uint256) :
+4573519675
+337
+Address
+0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb
+(Morpho: Morpho)   
+Name
+AccrueInterest (index_topic_1 bytes32 id, uint256 prevBorrowRate, uint256 interest, uint256 feeShares)View Source
+
+Topics
+0 0x9d9bd501d0657d7dfe415f779a620a62b78bc508ddc0891fbbd8b7ac0f8fce87
+1: id
+8E6AEB10C401DE3279AC79B4B2EA15FC94B7D9CFC098D6C2A1FF7B2B26D9D02C
+Data
+
+
+prevBorrowRate (uint256) :
+16084437700
+interest (uint256) :
+83690330713834125876079
+feeShares (uint256) :
+0
+338
+Address
+0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb
+(Morpho: Morpho)   
+Name
+Supply (index_topic_1 bytes32 id, index_topic_2 address caller, index_topic_3 address onBehalf, uint256 assets, uint256 shares)View Source
+
+Topics
+0 0xedf8870433c83823eb071d3df1caa8d008f12f6440918c20d75a3602cda30fe0
+1: id
+8E6AEB10C401DE3279AC79B4B2EA15FC94B7D9CFC098D6C2A1FF7B2B26D9D02C
+2: caller
+0x0e2852b070fbF866acecb93DeC04b91F02804cFE
+3: onBehalf
+0x0e2852b070fbF866acecb93DeC04b91F02804cFE
+Data
+
+
+assets (uint256) :
+9641590000000000000000
+shares (uint256) :
+9548039850744018034399079202
+339
+Address
+0x6b175474e89094c44da98b954eedeac495271d0f
+(Sky: Dai Stablecoin)   
+Name
+Transfer (index_topic_1 address src, index_topic_2 address dst, uint256 wad)View Source
+
+Topics
+0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+1: src
+0x0e2852b070fbF866acecb93DeC04b91F02804cFE
+2: dst
+0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb
+Data
+
+
+wad (uint256) :
+9641590000000000000000
+
+
+Paralens Output
+
+cargo run --bin paralens -- 0x08aefaafb659a540bca620022a0f2084940049a177b2f10420cc0f3a40d1d080
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running `target/debug/paralens 0x08aefaafb659a540bca620022a0f2084940049a177b2f10420cc0f3a40d1d080`
+… fetching prestate balance diff (debug_traceTransaction, may take 1–2 min on cold cache)
+… analyzing transaction (trace + L0–L6 pipeline)
+… L0 fetch transaction, trace, reconstruct
+… L1 build evidence
+… L2 build TVFG
+… L3 structure + primitives
+… L4 meaning + motifs
+… L5 intent composition
+… L6 USD pricing
+… L6 economic outcome
+=== Reconstruction (L0) ===
+tx=0x08aefaafb659a540bca620022a0f2084940049a177b2f10420cc0f3a40d1d080
+block_number=19556128
+outcome=Success { gas_used: 106653 }
+gas=GasAccounting { gas_used: 106653, base_fee: Some(23352370063), priority_fee_per_gas: 1000000, proposer_reward: 106653000000, burned_base_fee: 2490600324329139 }
+
+=== L1 Evidence ===
+economic_movements=1
+non_economic_movements=0
+execution_frames=3
+attributed_logs=4
+non_value_events=3
+
+=== L2 TVFG ===
+tvfg_edges=1
+tvfg_nodes=4
+
+=== L3 Structure ===
+scopes=2
+primitives=1
+  - LinearFlow scope_id=1
+
+=== L4 Meaning ===
+motifs=2
+  motif id=1 kind=LendingDeposit status=Proven scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Batch status=Proven confidence=High actor=Some(0x0e2852b070fbf866acecb93dec04b91f02804cfe) primary=[0, 1] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0x0e2852b070fbF866acecb93DeC04b91F02804cFE
+classification_scope=single_transaction
+actor_usd_before_gas=$-9641.59000000
+tx_gas_usd=$9.06677697
+actor_usd_after_gas=$-9650.65677697
+valuation=full_usd_snapshot priced_deltas=1/1
+
+Actor inventory deltas:
+  -9641.59 DAI  usd=$-9641.59000000 [High via known-stablecoin-usd-peg]
+
+Position effects:
+  Unknown Unknown
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+=== Behavioral Signals ===
+flagged_actor=none
+flagged_counterparty=none
+top_level_selector=0xa99aad89
+contracts_created=0 []
+distinct_venues_touched=2
+received_only=false
+
+
+ANOTHER TXN SAMPLE
+
+cargo run --bin paralens -- 0x063d0ebd4e21ca1241320ad26e40e0db72f6eae7124ecfa476b5ec46c7c673c7
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running `target/debug/paralens 0x063d0ebd4e21ca1241320ad26e40e0db72f6eae7124ecfa476b5ec46c7c673c7`
+… fetching prestate balance diff (debug_traceTransaction, may take 1–2 min on cold cache)
+… analyzing transaction (trace + L0–L6 pipeline)
+… L0 fetch transaction, trace, reconstruct
+… L1 build evidence
+… L2 build TVFG
+… L3 structure + primitives
+… L4 meaning + motifs
+… L5 intent composition
+… L6 USD pricing
+… L6 economic outcome
+=== Reconstruction (L0) ===
+tx=0x063d0ebd4e21ca1241320ad26e40e0db72f6eae7124ecfa476b5ec46c7c673c7
+block_number=23455758
+outcome=Success { gas_used: 90786 }
+gas=GasAccounting { gas_used: 90786, base_fee: Some(288198906), priority_fee_per_gas: 20000000, proposer_reward: 1815720000000, burned_base_fee: 26164425880116 }
+
+=== L1 Evidence ===
+economic_movements=1
+non_economic_movements=0
+execution_frames=3
+attributed_logs=2
+non_value_events=1
+
+=== L2 TVFG ===
+tvfg_edges=1
+tvfg_nodes=4
+
+=== L3 Structure ===
+scopes=2
+primitives=1
+  - LinearFlow scope_id=1
+
+=== L4 Meaning ===
+motifs=2
+  motif id=1 kind=LendingDeposit status=Proven scope_id=0
+  motif id=0 kind=LinearTransfer status=StructurallyClosed scope_id=1
+edge_coverage_scopes=1
+l4_quality structural_motifs_without_registry=1 unsupported={}
+
+=== L5 Intent Composition ===
+intents=1
+  intent id=0 kind=Batch status=Proven confidence=High actor=Some(0xc5fc435fc07bf9c1859cff3aad73ab31cacfd2f8) primary=[0, 1] secondary=[]
+
+=== L6 Economic Outcome ===
+actor=0xc5fc435fc07bF9C1859CFF3AaD73AB31CAcfd2f8
+classification_scope=single_transaction
+actor_usd_before_gas=unavailable_missing_prices (0/1 tokens priced)
+tx_gas_usd=$0.11175611
+actor_usd_after_gas=unavailable_missing_prices (0/1 tokens priced)
+valuation=partial_usd_snapshot priced_deltas=0/1
+
+Actor inventory deltas:
+  -11822222222222222221 ERC20(0xFa2B94...24CeC2)  usd=unpriced [unpriced: no_liquid_pool: no Uniswap pool cleared the liquidity floor]
+
+Position effects:
+  Unknown Unknown
+
+Unpriced assets:
+  ERC20(0xFa2B94...24CeC2)
+
+Accounting claims:
+  realized_pnl=unsupported_requires_multi_transaction_state
+  unrealized_pnl=unsupported_requires_multi_transaction_state
+
+=== Behavioral Signals ===
+flagged_actor=none
+flagged_counterparty=none
+top_level_selector=0xa99aad89
+contracts_created=0 []
+distinct_venues_touched=1
+received_only=false
+

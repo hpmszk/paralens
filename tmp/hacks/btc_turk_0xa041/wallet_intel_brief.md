@@ -6,16 +6,13 @@
 
 ## Primary hypothesis (engine-derived)
 
-**MEV Searcher / automated arbitrage** — confidence **50%** NOTE ON HUMAN : This wallet is flagged as BTC turk hacker 1
+**MEV Searcher / automated arbitrage** — confidence **50%**
 
 Supporting evidence:
 - 74.8% of active blocks have exactly one tx (bot cadence)
 - structural arb motifs (cyclic/closed flow) present
 - 15 distinct protocols touched (cross-venue activity)
 - 27 burst clusters (≥3 txs / 50 blocks)
-
-Contradicting / ambiguous evidence:
-- low arbitrage / aggregated-swap intent rate
 
 ## Cross-transaction KPIs
 
@@ -30,8 +27,8 @@ Contradicting / ambiguous evidence:
 - Cyclic arbitrage txs: 1.2%
 - Cross-pool convergence: 0.0%
 - Closed value flow: 4.2%
-- Arbitrage-class intents: 0.0%
-- Aggregated swap intents: 18.6%
+- Arbitrage-class intents: 7.2%
+- Aggregated swap intents: 11.4%
 
 ## Protocol affinity (top)
 
@@ -60,10 +57,10 @@ Inventory carry between consecutive txs:
 ## Recurring intent sequences (3-tx)
 
 - `SimpleTransfer → SimpleTransfer → SimpleTransfer` × 95 (e.g. 0xf8d6ac345df9f5034e459e8eaa3fdac9fc3f4eae6eba26ba48dee69c90aa4cda)
-- `AggregatedSwap → ApprovalOnly → SimpleTransfer` × 54 (e.g. 0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec)
-- `SimpleTransfer → AggregatedSwap → ApprovalOnly` × 54 (e.g. 0xd9f3f905a6ecd68f202da05b1cdc62af934064e02387f0229948aefd8fbebb67)
-- `ApprovalOnly → SimpleTransfer → AggregatedSwap` × 46 (e.g. 0x5b63d3e898848f58b46bb39658cf058183f278734f85f89d8b79ab314f9925a1)
-- `ApprovalOnly → SimpleTransfer → SimpleTransfer` × 20 (e.g. 0x87d3f4f156ca237353b6cc86c80351b3c197be561be1e6f448b1909476c0d33b)
+- `SimpleTransfer → AggregatedSwap → ApprovalOnly` × 30 (e.g. 0xd9f3f905a6ecd68f202da05b1cdc62af934064e02387f0229948aefd8fbebb67)
+- `ApprovalOnly → SimpleTransfer → AggregatedSwap` × 28 (e.g. 0x5b63d3e898848f58b46bb39658cf058183f278734f85f89d8b79ab314f9925a1)
+- `AggregatedSwap → ApprovalOnly → SimpleTransfer` × 27 (e.g. 0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2)
+- `Arbitrage → ApprovalOnly → SimpleTransfer` × 27 (e.g. 0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec)
 
 ## Activity episodes (cross-tx clusters)
 

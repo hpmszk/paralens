@@ -1,91 +1,19 @@
-[package]
-name = "paralens"
-version = "0.1.0"
-edition = "2021"
-
-[lib]
-name = "paralens"
-path = "src/lib.rs"
-
-[dependencies]
-anyhow = "1.0"
-async-trait = "0.1"
-log = "0.4"
-hex = "0.4"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-serde_yaml = "0.9"
-tokio = { version = "1", features = ["full"] }
-thiserror = "1.0"
-tiny-keccak = { version = "2", features = ["keccak"] }
-ahash = "0.8"
-alloy-primitives = { version = "0.8", features = ["serde"] }
-dotenvy = "0.15.7"
-phf = { version = "0.11", features = ["macros"] }
-tracing = "0.1"
-smallvec = "1.13"
-blake3 = "1.5"
-hypersync-client = "1.1.4"
-comfy-table = { version = "7.2.2", features = ["custom_styling"] }
-ratatui = "0.30.0"
-crossterm = "0.29.0"
-arboard = "3.6.1"
-axum = "0.7"
-tower-http = { version = "0.6", features = ["cors", "trace"] }
-object_store = { version = "0.14.0", features = ["aws"] }
-sqlx = { version = "0.9.0", features = ["runtime-tokio", "tls-rustls", "postgres", "json", "migrate"] }
-parquet = "59.0.0"
-arrow = "59.0.0"
-futures = "0.3.32"
-bytes = "1.12.0"
-tokio-tungstenite = { version = "0.26", features = ["native-tls"] }
-
-[features]
-default = []
-
-[dev-dependencies]
-proptest = "1.5"
-rand = "0.8"
-trybuild = "1"
-bincode = "1.3"
-
-[[test]]
-name = "enrichment"
-path = "tests/enrichment/main.rs"
-
-[[test]]
-name = "reconstruction"
-path = "tests/reconstruction/main.rs"
-
-[[test]]
-name = "compile_fail"
-path = "tests/compile_fail.rs"
-
-[[test]]
-name = "l2_tvfg"
-path = "tests/l2_tvfg/main.rs"
-
-[[test]]
-name = "l3_scope"
-path = "tests/l3_scope/main.rs"
-
-[[test]]
-name = "l3_primitives"
-path = "tests/l3_primitives/main.rs"
-
-[[test]]
-name = "registry"
-path = "tests/registry/main.rs"
-
-[[test]]
-name = "l4_motif"
-path = "tests/l4_motif/main.rs"
-
-[[test]]
-name = "golden"
-path = "tests/golden/main.rs"
-
-[[test]]
-name = "corpus"
-path = "tests/corpus/main.rs"
+# ParaLens — modular monorepo (Cargo workspace).
+#
+# Dependencies point downward only:  protocol → wallet → core.
+#   crates/core      paralens-core      transaction engine (L0→L6, registry, pricing)
+#   crates/wallet    paralens-wallet    wallet intelligence (position accounting, reconciliation, reports)
+#   crates/protocol  paralens-protocol  protocol intelligence (Morpho) — the product
+#   apps/cli         paralens-cli       binaries: paralens, fetch_wallet, reconcile, morpho
+#   apps/server      paralens-server    HTTP API
+#
+# Extraction is incremental and always-green; see docs/04_ARCHITECTURE_AND_ROADMAP.md.
+[workspace]
+members = [
+    "crates/core",
+    "crates/wallet",
+    "crates/protocol",
+    "apps/cli",
+    "apps/server",
+]
+resolver = "2"

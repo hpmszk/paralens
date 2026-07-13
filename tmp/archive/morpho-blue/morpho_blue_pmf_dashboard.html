@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParaLens × Morpho Blue — PMF Validation</title>
+<style>
+  :root{
+    --bg:#0D0D0D; --panel:#141414; --panel-2:#171717; --line:#242424; --line-2:#2e2e2e;
+    --ink:#EDEDED; --mute:#8A8A8A; --faint:#5c5c5c;
+    --purple:#A78BFA; --purple-dim:#6d5bb0;
+    --lime:#C4F542; --lime-dim:#8faa3a;
+    --coral:#FF6B6B; --coral-dim:#b25151;
+    --amber:#F5B942;
+    --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono","Menlo",Consolas,monospace;
+    --sans:"Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+       font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  a{color:var(--purple);text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .mono{font-family:var(--mono)}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ---- top bar ---- */
+  header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0f0f0f,#0b0b0b);
+         position:sticky;top:0;z-index:50}
+  .cmd{display:flex;align-items:center;gap:10px;padding:14px 0 12px;font-family:var(--mono);font-size:13px;color:var(--mute)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--coral);box-shadow:14px 0 0 var(--amber),28px 0 0 var(--lime);margin-right:20px;flex:none}
+  .prompt{color:var(--lime)}
+  .cmd .path{color:var(--purple)}
+  .caret{width:8px;height:15px;background:var(--lime);display:inline-block;animation:blink 1.1s steps(1) infinite;vertical-align:-2px}
+  @keyframes blink{50%{opacity:0}}
+  .title-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:14px}
+  h1{font-size:19px;font-weight:600;margin:0;letter-spacing:-.2px}
+  h1 .x{color:var(--faint);font-weight:400;margin:0 8px}
+  .scope{font-family:var(--mono);font-size:12px;color:var(--mute)}
+  .scope b{color:var(--lime);font-weight:600}
+
+  /* ---- tabs ---- */
+  nav{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  .tab{appearance:none;background:none;border:none;color:var(--mute);font-family:var(--mono);
+       font-size:12.5px;letter-spacing:.3px;padding:12px 15px;cursor:pointer;white-space:nowrap;
+       border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+  .tab .idx{color:var(--faint);margin-right:7px}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--purple)}
+  .tab[aria-selected="true"] .idx{color:var(--purple)}
+  .tab:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+
+  main{padding:30px 0 90px}
+  .panel[hidden]{display:none}
+  section.block{margin-bottom:34px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+           color:var(--faint);margin:0 0 12px;display:flex;align-items:center;gap:9px}
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--purple-dim)}
+  h2{font-size:16px;font-weight:600;margin:0 0 4px}
+  .lede{color:var(--mute);max-width:66ch;margin:0 0 18px}
+
+  /* ---- kpi cards ---- */
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 16px;position:relative;overflow:hidden}
+  .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--purple-dim)}
+  .kpi.lime::after{background:var(--lime-dim)} .kpi.coral::after{background:var(--coral-dim)}
+  .kpi .k{font-family:var(--mono);font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
+  .kpi .v{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.5px;margin-top:6px}
+  .kpi .v.p{color:var(--purple)} .kpi .v.l{color:var(--lime)} .kpi .v.c{color:var(--coral)}
+  .kpi .sub{font-size:12px;color:var(--faint);margin-top:5px;font-family:var(--mono)}
+
+  /* ---- caveat chip ---- */
+  .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;
+        letter-spacing:.3px;color:var(--amber);background:rgba(245,185,66,.09);
+        border:1px solid rgba(245,185,66,.28);border-radius:20px;padding:2px 9px;margin-top:8px}
+  .chip::before{content:"⚠";font-size:10px}
+  .chip.ok{color:var(--lime);background:rgba(196,245,66,.08);border-color:rgba(196,245,66,.26)}
+  .chip.ok::before{content:"✓"}
+
+  /* ---- panels / tables ---- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .card h3{font-size:13px;margin:0 0 14px;font-family:var(--mono);letter-spacing:.4px;color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;
+     color:var(--faint);font-weight:500;padding:0 10px 9px;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid #1c1c1c}
+  tr:last-child td{border-bottom:none}
+  td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .tag{font-family:var(--mono);font-size:11px;color:var(--purple);background:rgba(167,139,250,.1);padding:1px 7px;border-radius:5px}
+  .addr{font-family:var(--mono);font-size:12px;color:var(--mute)}
+
+  /* ---- bar rows ---- */
+  .bars{display:flex;flex-direction:column;gap:9px}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 78px;align-items:center;gap:12px;font-size:13px}
+  .bar-row .lab{color:var(--mute);font-family:var(--mono);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .track{height:9px;background:#1b1b1b;border-radius:5px;overflow:hidden}
+  .fill{height:100%;border-radius:5px;background:var(--purple)}
+  .fill.l{background:var(--lime)} .fill.c{background:var(--coral)} .fill.a{background:var(--amber)}
+  .bar-row .val{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:12.5px}
+
+  /* ---- daily column chart ---- */
+  .cols{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+  .col .stack{width:100%;max-width:46px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--purple),var(--purple-dim));position:relative}
+  .col .cval{font-family:var(--mono);font-size:11px;color:var(--mute)}
+  .col .cday{font-family:var(--mono);font-size:10px;color:var(--faint)}
+
+  /* ---- narrative / notes ---- */
+  .note{background:var(--panel-2);border:1px solid var(--line);border-left:2px solid var(--amber);
+        border-radius:8px;padding:13px 16px;font-size:13.5px;color:var(--mute);margin-top:12px}
+  .note b{color:var(--ink);font-weight:600}
+  .note.p{border-left-color:var(--purple-dim)} .note.l{border-left-color:var(--lime-dim)} .note.c{border-left-color:var(--coral-dim)}
+  ul.tight{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:13.5px}
+  ul.tight li{margin:6px 0}
+  ul.tight li b{color:var(--ink)}
+
+  /* ---- verdict ---- */
+  .verdict{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+  .vcard{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--panel)}
+  .vcard h3{margin:0 0 10px;font-size:13px;font-family:var(--mono);letter-spacing:.4px}
+  .vcard.yes{border-top:2px solid var(--lime)} .vcard.no{border-top:2px solid var(--coral)}
+  .vcard.yes h3{color:var(--lime)} .vcard.no h3{color:var(--coral)}
+  .score{display:flex;align-items:baseline;gap:14px;margin:4px 0 18px;flex-wrap:wrap}
+  .score .big{font-family:var(--mono);font-size:44px;font-weight:600;color:var(--purple);letter-spacing:-1px}
+  .score .lbl{font-family:var(--mono);font-size:13px;color:var(--mute);max-width:44ch}
+
+  footer{border-top:1px solid var(--line);padding:20px 0;color:var(--faint);font-family:var(--mono);font-size:11.5px}
+  .callo{font-family:var(--mono);font-size:12px;color:var(--purple)}
+
+  @media (max-width:820px){
+    .g4{grid-template-columns:repeat(2,1fr)} .g3,.verdict{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:110px 1fr 62px}
+    .title-row{flex-direction:column;align-items:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){.caret{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="cmd"><span class="dot"></span>
+      <span class="prompt">paralens@intel</span><span style="color:var(--faint)">:</span><span class="path">~/protocols/morpho_blue</span><span style="color:var(--faint)">$</span>
+      <span>scan --contract 0xbbbb…ffcb --window 6.5d --txs 1000</span><span class="caret"></span>
+    </div>
+    <div class="title-row">
+      <h1>ParaLens<span class="x">×</span>Morpho Blue<span class="x">/</span><span class="mono" style="font-size:14px;color:var(--purple)">PMF validation</span></h1>
+      <div class="scope">sample&nbsp;<b>1,000 tx</b>&nbsp;·&nbsp;<b>6.5 days</b>&nbsp;·&nbsp;2026-06-26 → 07-02&nbsp;·&nbsp;block 25,398,829 → 25,445,596</div>
+    </div>
+    <nav role="tablist" aria-label="Dashboard sections">
+      <button class="tab" role="tab" aria-selected="true"  aria-controls="p0" id="t0"><span class="idx">01</span>OVERVIEW</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p1" id="t1"><span class="idx">02</span>USAGE &amp; FLOW</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2"><span class="idx">03</span>USER BEHAVIOR</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p3" id="t3"><span class="idx">04</span>RISK SIGNALS</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p4" id="t4"><span class="idx">05</span>ENGINE HONESTY</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p5" id="t5"><span class="idx">06</span>PMF VERDICT</button>
+    </nav>
+  </div>
+</header>
+
+<main><div class="wrap">
+
+<!-- ============ 01 OVERVIEW ============ -->
+<div class="panel" id="p0" role="tabpanel" aria-labelledby="t0">
+  <section class="block">
+    <p class="eyebrow">what this is</p>
+    <h2>Protocol-level transaction intelligence, from one contract scan</h2>
+    <p class="lede">ParaLens classified every transaction touching the Morpho Blue pool over a 6.5-day window — intent, actor, token flow, and risk — with zero manual labeling. This is a <b style="color:var(--ink)">directional read on a thin slice</b>, not a protocol census. Every headline number below carries its own caveat.</p>
+
+    <div class="grid g4">
+      <div class="kpi"><div class="k">Transactions</div><div class="v p">1,000</div><div class="sub">100% classified · Proven/High</div></div>
+      <div class="kpi lime"><div class="k">Unique users</div><div class="v l">247</div><div class="sub">signers = actors (EOA-direct)</div></div>
+      <div class="kpi"><div class="k">Net flow (local)</div><div class="v">$29.4M</div><div class="sub">transaction-local, not profit</div></div>
+      <div class="kpi coral"><div class="k">Flagged</div><div class="v c">18.4%</div><div class="sub">144 unpriced + 40 reverted</div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">$29.4M is the sum of per-tx directional flow — it double-counts round-trips and is not TVL or revenue</span></div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">the pitch in one screen</p>
+    <div class="grid g3">
+      <div class="card"><h3 style="color:var(--purple)">USAGE / FLOW</h3>
+        <p style="color:var(--mute);font-size:13.5px;margin:0">Withdraw-dominant week: <b style="color:var(--ink)">47%</b> lending withdrawals, <b style="color:var(--ink)">30%</b> batched multi-action. Daily throughput swings 59 → 218 tx/day. USDC is <b style="color:var(--ink)">37%</b> of all inflows.</p></div>
+      <div class="card"><h3 style="color:var(--lime)">USER BEHAVIOR</h3>
+        <p style="color:var(--mute);font-size:13.5px;margin:0"><b style="color:var(--ink)">Heavy long tail</b>: 126 of 247 users appear once. But value is concentrated — the top wallet drives <b style="color:var(--ink)">27%</b> of net flow, top 10 drive <b style="color:var(--ink)">72%</b>.</p></div>
+      <div class="card"><h3 style="color:var(--coral)">RISK SIGNALS</h3>
+        <p style="color:var(--mute);font-size:13.5px;margin:0">No MEV/exploit motifs (expected for lending). Real risk here is <b style="color:var(--ink)">withdrawal concentration</b> + a <b style="color:var(--ink)">4.0%</b> revert rate on a whale-heavy pool.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="note p"><b>Read this dashboard skeptically — that's the point.</b> A solo builder can generate this from a single contract address in one pass. The question these six tabs try to answer honestly is not "is the data pretty" but <b>"does ParaLens surface something Morpho's existing analytics (Morpho's own dashboards, Dune, DefiLlama) don't already show — reliably enough to pay for?"</b> Tab 06 gives a blunt verdict.</div>
+  </section>
+</div>
+
+<!-- ============ 02 USAGE & FLOW ============ -->
+<div class="panel" id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+  <section class="block">
+    <p class="eyebrow">throughput</p>
+    <h2>Daily activity &amp; net flow</h2>
+    <p class="lede">Transaction count by day. The pool ran hot into month-end (218 tx on 07-01) with a mid-window dip on 06-28. Seven data points — read the shape, not the trend.</p>
+    <div class="card">
+      <div class="cols" id="dailyCols"></div>
+      <div class="note" style="margin-top:16px">Net flow per day ranges <b>$1.8M → $6.7M</b>. Because net flow is direction-signed and transaction-local, a big day can mean heavy withdrawals <i>or</i> heavy deposits — it is a volume proxy, not a directional balance.</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="grid g2">
+      <div class="card"><h3>Intent mix — 6 classes</h3>
+        <div class="bars" id="intentBars"></div>
+        <span class="chip ok">100% of txs resolved to a named intent — no "unknown" bucket</span>
+      </div>
+      <div class="card"><h3>Token inflows</h3>
+        <div class="bars" id="tokenBars"></div>
+        <span class="chip">only 428/1000 txs carry a named blue-chip/stable token — the rest are batched or unpriced ERC-20s shown as hex</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">flow by intent</p>
+    <div class="card"><h3>Where the value sits</h3>
+      <table>
+        <thead><tr><th>Intent</th><th>Share of tx</th><th class="r">Net flow (local)</th><th>Reading</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag">Lending withdraw</span></td><td class="num">47.2%</td><td class="r">+$34.5M</td><td style="color:var(--mute);font-size:12.5px">dominant activity — capital leaving positions</td></tr>
+          <tr><td><span class="tag">Batch / multi-action</span></td><td class="num">30.0%</td><td class="r" style="color:var(--coral)">−$7.0M</td><td style="color:var(--mute);font-size:12.5px">multi-leg — net sign is an accounting artifact, not loss</td></tr>
+          <tr><td><span class="tag">Borrow</span></td><td class="num">6.0%</td><td class="r">+$1.9M</td><td style="color:var(--mute);font-size:12.5px">new leverage taken on</td></tr>
+          <tr><td><span class="tag">Repay</span></td><td class="num">2.6%</td><td class="r">−$8.8K</td><td style="color:var(--mute);font-size:12.5px">position unwinds</td></tr>
+          <tr><td><span class="tag">No value movement</span></td><td class="num">10.2%</td><td class="r">$0</td><td style="color:var(--mute);font-size:12.5px">approvals / config — real signal for ops monitoring</td></tr>
+          <tr><td><span class="tag">Reverted</span></td><td class="num">4.0%</td><td class="r">$0</td><td style="color:var(--mute);font-size:12.5px">failed txs — see Risk tab</td></tr>
+        </tbody>
+      </table>
+      <div class="note c" style="margin-top:14px"><b>Don't sum this column.</b> Withdraw +$34.5M and Batch −$7.0M are not "profit" or "loss" — they're direction-signed movement inside each transaction. The honest usage takeaway is the <b>tx-share</b> column: this is a withdrawal-heavy lending week.</div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 03 USER BEHAVIOR ============ -->
+<div class="panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+  <section class="block">
+    <p class="eyebrow">the population</p>
+    <h2>247 users, two very different populations</h2>
+    <p class="lede">Roughly half the users touch the pool once and leave; a handful drive most of the value. This split — long-tail retail vs. a whale core — is the single most actionable behavioral read in the sample.</p>
+    <div class="grid g4">
+      <div class="kpi lime"><div class="k">Unique users</div><div class="v l">247</div><div class="sub">100% EOA-direct signers</div></div>
+      <div class="kpi"><div class="k">One-and-done</div><div class="v">126</div><div class="sub">51% appear a single time</div></div>
+      <div class="kpi"><div class="k">Busiest wallet</div><div class="v p">64 tx</div><div class="sub">0x5010…b056</div></div>
+      <div class="kpi coral"><div class="k">Top-10 tx share</div><div class="v c">32.4%</div><div class="sub">324 of 1,000 txs</div></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="grid g2">
+      <div class="card"><h3>Value concentration — net flow by wallet</h3>
+        <div class="bars" id="concBars"></div>
+        <div class="note c" style="margin-top:14px">One wallet (<span class="addr">0xb4fb…59c1</span>) accounts for <b>$8.03M / 27.3%</b> of all net flow across just 10 txs. <b>Top 25 wallets = 91%</b>. This is a whale-anchored pool.</div>
+      </div>
+      <div class="card"><h3>Top wallets by net flow</h3>
+        <table>
+          <thead><tr><th>Wallet</th><th class="r">Tx</th><th class="r">Net flow</th></tr></thead>
+          <tbody>
+            <tr><td class="addr">0xb4fb…59c1</td><td class="r">10</td><td class="r" style="color:var(--lime)">$8.03M</td></tr>
+            <tr><td class="addr">0xa65e…a68c</td><td class="r">6</td><td class="r">$2.72M</td></tr>
+            <tr><td class="addr">0x21c9…a796</td><td class="r">8</td><td class="r">$2.67M</td></tr>
+            <tr><td class="addr">0xd758…5fda</td><td class="r">4</td><td class="r">$1.98M</td></tr>
+            <tr><td class="addr">0x9f0d…f952</td><td class="r">40</td><td class="r">$1.45M</td></tr>
+            <tr><td class="addr">0x0daf…47e0</td><td class="r">1</td><td class="r">$1.24M</td></tr>
+            <tr><td class="addr">0xc948…46df</td><td class="r">5</td><td class="r">$0.96M</td></tr>
+          </tbody>
+        </table>
+        <span class="chip">tagged "smart money" purely by net flow — no PnL, no off-chain identity</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">what they do, in order</p>
+    <div class="card"><h3>Most common 3-tx intent sequences</h3>
+      <div class="bars" id="seqBars"></div>
+      <div class="note l" style="margin-top:14px"><b>Behavioral signal worth having:</b> the dominant motif is repeated withdrawals (<span class="mono">Withdraw → Withdraw → Withdraw</span>, 147×), consistent with position wind-downs and vault rebalancing rather than active trading. Sequences are <b>proximity-based per wallet, not proven causal chains</b> — treat as pattern hints.</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="note"><b>571 activity episodes</b> were reconstructed (bursts of a wallet's txs grouped by block proximity). Useful for "what was this wallet doing this hour" narratives — but episodes are a heuristic grouping, not on-chain-linked sessions.</div>
+  </section>
+</div>
+
+<!-- ============ 04 RISK SIGNALS ============ -->
+<div class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+  <section class="block">
+    <p class="eyebrow">what fired</p>
+    <h2>Risk surface for a lending pool</h2>
+    <p class="lede">The engine's MEV/exploit motif detectors all read zero here — which is the <i>correct</i> answer for a Morpho Blue lending pool, and worth stating plainly rather than manufacturing alarm. The genuine risk in this sample is structural: value concentration and failed transactions.</p>
+    <div class="grid g4">
+      <div class="kpi coral"><div class="k">Reverted tx</div><div class="v c">4.0%</div><div class="sub">40 of 1,000 failed</div></div>
+      <div class="kpi amber" style="--x:0"><div class="k">Unpriced tx</div><div class="v" style="color:var(--amber)">14.4%</div><div class="sub">144 lack USD pricing</div></div>
+      <div class="kpi coral"><div class="k">Value in top wallet</div><div class="v c">27.3%</div><div class="sub">single-wallet exposure</div></div>
+      <div class="kpi"><div class="k">Actor ≠ signer</div><div class="v l">0.0%</div><div class="sub">no proxy/relayer masking</div></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="grid g2">
+      <div class="card"><h3>MEV / exploit motif detectors</h3>
+        <div class="bars" id="mevBars"></div>
+        <div class="note l" style="margin-top:14px"><b>All zero — and that's honest.</b> Flash loans, cyclic arbitrage, cross-pool convergence and closed-value loops are the motifs this engine is built to catch. On a lending pool they legitimately shouldn't fire. The value of showing them is <b>a clean baseline</b>: if one lights up next week, it's real.</div>
+      </div>
+      <div class="card"><h3>Concentration risk ledger</h3>
+        <table>
+          <thead><tr><th>Cohort</th><th class="r">Net flow share</th><th class="r">$</th></tr></thead>
+          <tbody>
+            <tr><td>Top 1 wallet</td><td class="r" style="color:var(--coral)">27.3%</td><td class="r">$8.0M</td></tr>
+            <tr><td>Top 5 wallets</td><td class="r" style="color:var(--coral)">57.3%</td><td class="r">$16.9M</td></tr>
+            <tr><td>Top 10 wallets</td><td class="r" style="color:var(--amber)">72.2%</td><td class="r">$21.2M</td></tr>
+            <tr><td>Top 25 wallets</td><td class="r">91.1%</td><td class="r">$26.8M</td></tr>
+            <tr><td>Remaining 222</td><td class="r" style="color:var(--mute)">8.9%</td><td class="r">$2.6M</td></tr>
+          </tbody>
+        </table>
+        <span class="chip">for a treasury/ops team, "who can move the pool" is the risk question this answers</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="note c"><b>The revert rate deserves a second look.</b> 4.0% of transactions to the pool reverted — on a whale-concentrated pool, clustered reverts from a large wallet can signal failed liquidation attempts, slippage limits, or a stuck integration. This sample can flag the rate; it can't yet tell you <b>which wallet</b> or <b>why</b> without deeper per-tx trace analysis. That gap is a roadmap item, not a shipped feature.</div>
+  </section>
+</div>
+
+<!-- ============ 05 ENGINE HONESTY ============ -->
+<div class="panel" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+  <section class="block">
+    <p class="eyebrow">where the engine is wrong or thin</p>
+    <h2>The limitations tab — read before you trust the rest</h2>
+    <p class="lede">A demo that hides its failure modes isn't a validation, it's a pitch deck. Here is exactly where this sample is weak, stated as plainly as the wins.</p>
+  </section>
+
+  <section class="block">
+    <div class="card" style="border-left:2px solid var(--coral)">
+      <h3 style="color:var(--coral)">① The archetype classifier misfires on a protocol contract</h3>
+      <p style="color:var(--mute);font-size:13.5px;margin:0 0 10px">Pointed at Morpho Blue's <b style="color:var(--ink)">pool contract</b>, the wallet-archetype model — built to profile <i>EOAs</i> — confidently returns:</p>
+      <div class="bars" id="archBars"></div>
+      <div class="note c" style="margin-top:14px">"Retail trader 45% / MEV searcher 35%" is <b>meaningless for a lending pool contract</b>. The 35% MEV score is driven by generic heuristics (one-tx-per-block cadence, burst clusters) that describe any busy contract. <b>Lesson:</b> protocol-scoped analysis and wallet-scoped profiling are different products; reusing the wallet model here produces confident nonsense. This must be gated before shipping protocol intel.</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="grid g2">
+      <div class="card" style="border-left:2px solid var(--amber)"><h3 style="color:var(--amber)">② "Realized PnL $10.3M" is a window artifact</h3>
+        <p style="color:var(--mute);font-size:13.5px;margin:0">FIFO cost basis is computed <b style="color:var(--ink)">only over the 1,000 analyzed txs</b>. Lots acquired before the window carry no basis, so their disposals read as <b style="color:var(--ink)">100% proceeds</b>. The figure is inflated and should not be surfaced as profit. Per-row realized PnL is null across all 1,000 rows.</p>
+      </div>
+      <div class="card" style="border-left:2px solid var(--amber)"><h3 style="color:var(--amber)">③ Registry coverage is thin</h3>
+        <p style="color:var(--mute);font-size:13.5px;margin:0">Median contract-registry coverage per tx is <b style="color:var(--ink)">14.3%</b> (mean 17%, min 4%). <b style="color:var(--ink)">Every one of the 1,000 txs</b> touched at least one unknown contract. Intent classification still resolved, but token labeling falls back to hex addresses — hence the long ERC-20 tail in Usage.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="card" style="border-left:2px solid var(--purple-dim)"><h3 style="color:var(--purple)">④ Scope &amp; method caveats (carried from the engine)</h3>
+      <ul class="tight">
+        <li><b>Sample size.</b> 1,000 txs over 6.5 days is a directional slice, not the protocol. Trends here are shapes, not forecasts.</li>
+        <li><b>Net USD is transaction-local.</b> It quotes movement inside each tx, double-counts round-trips, and is never wallet-level or protocol-level profit.</li>
+        <li><b>Episodes &amp; sequences are proximity heuristics.</b> They group by block distance, not proven causal linkage.</li>
+        <li><b>Pricing gaps.</b> 14.4% of txs are unpriced; USD aggregates silently exclude them.</li>
+      </ul>
+      <span class="chip ok" style="margin-top:14px">these caveats are emitted by the engine itself in <span class="mono">data_quality.analysis_caveats</span> — not bolted on after the fact</span>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 06 PMF VERDICT ============ -->
+<div class="panel" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+  <section class="block">
+    <p class="eyebrow">would morpho pay for this</p>
+    <h2>Honest verdict</h2>
+    <div class="score">
+      <div class="big">Maybe →<br>not yet</div>
+      <div class="lbl">Real signal exists, but the sample doesn't yet clear the bar of "shows Morpho something their own analytics + Dune don't." Two fixes would move this from <span style="color:var(--amber)">interesting</span> to <span style="color:var(--lime)">buyable</span>.</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="verdict">
+      <div class="vcard yes"><h3>What genuinely lands</h3>
+        <ul class="tight">
+          <li><b>Zero-config protocol read.</b> Intent, actor, token flow, and a clean MEV/exploit baseline from one contract address, no manual labeling — that's a real time-saver.</li>
+          <li><b>Concentration lens.</b> "Top 10 wallets = 72% of flow, one = 27%" is a treasury-risk sentence Morpho's team would actually use.</li>
+          <li><b>Behavioral sequences.</b> Withdraw-chain motifs and 571 episodes are the kind of narrative Dune dashboards don't give for free.</li>
+          <li><b>Self-disclosed caveats.</b> The engine emits its own limitations — rare, and trust-building for a risk buyer.</li>
+        </ul>
+      </div>
+      <div class="vcard no"><h3>What blocks a "yes" today</h3>
+        <ul class="tight">
+          <li><b>The archetype misfire</b> (Tab 05) would embarrass you in a live demo. Gate protocol-scoped runs away from the wallet model first.</li>
+          <li><b>Overlap with existing tools.</b> Usage/flow largely duplicates Morpho's dashboards + DefiLlama. Differentiation lives in <i>behavior + risk</i>, so lead with those.</li>
+          <li><b>Sample too thin to price.</b> 6.5 days can't show a liquidation event, a depeg, or a rate shock — the moments a risk product earns its fee.</li>
+          <li><b>No causal risk explanation.</b> It flags a 4% revert rate but can't yet say which whale or why.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">if you take this to Morpho, do these two things first</p>
+    <div class="grid g2">
+      <div class="card"><h3 style="color:var(--purple)">1 · Pick the wedge: risk, not usage</h3>
+        <p style="color:var(--mute);font-size:13.5px;margin:0">Reposition from "usage + behavior + risk" to <b style="color:var(--ink)">"withdrawal-concentration &amp; revert monitoring for curators."</b> Usage is commoditized; whale-exposure and failed-tx forensics on Morpho's specific markets are not. Sell the sentence they can't get elsewhere.</p>
+      </div>
+      <div class="card"><h3 style="color:var(--lime)">2 · Extend the window to an event</h3>
+        <p style="color:var(--mute);font-size:13.5px;margin:0">Re-run over <b style="color:var(--ink)">30–90 days spanning a real stress moment</b> (a large withdrawal cascade or rate spike). A risk product proves itself on the day something breaks — a calm 6.5-day slice can't close a risk-team budget.</p>
+      </div>
+    </div>
+    <div class="note p" style="margin-top:14px"><b>Bottom line for a solo builder:</b> the engine works and the honesty is a differentiator. But this specific artifact validates <b>capability</b>, not yet <b>willingness to pay</b>. Fix the archetype gate, narrow to the risk wedge, and bring a stress-window sample — then the Morpho conversation is about price, not proof.</div>
+  </section>
+</div>
+
+</div></main>
+
+<footer><div class="wrap">
+  ParaLens PMF validation · Morpho Blue · generated from protocol_intel.json + wallet_report.csv (1,000 tx / 6.5d) ·
+  <span class="callo">figures are directional on a thin sample — see Tab 05</span>
+</div></footer>
+
+<script>
+// ---------- data ----------
+const daily=[["06-26",142],["06-27",123],["06-28",59],["06-29",167],["06-30",177],["07-01",218],["07-02",114]];
+const intents=[["Lending withdraw",47.2,"p"],["Batch / multi-action",30.0,"p"],["No value movement",10.2,"a"],["Borrow",6.0,"l"],["Reverted",4.0,"c"],["Repay",2.6,"l"]];
+const tokens=[["USDC",37.2,"l"],["USDT",2.8,"l"],["WETH",2.4,"p"],["0x0000…012a",1.9,"p"],["0x98A8…4665",1.9,"p"],["0x74dB…e119",0.9,"p"],["DAI",0.4,"l"]];
+const conc=[["Top 1 wallet",27.3,"c"],["Top 5",57.3,"c"],["Top 10",72.2,"a"],["Top 25",91.1,"p"],["All 247",100,"p"]];
+const seqs=[["Withdraw → Withdraw → Withdraw",147],["Withdraw → Batch → Withdraw",66],["Withdraw → Withdraw → Batch",54],["Batch → Withdraw → Withdraw",49],["Batch → Batch → Batch",47],["Batch → Withdraw → Batch",44]];
+const mev=[["Flash loan",0,"c"],["Cyclic arbitrage",0,"c"],["Cross-pool convergence",0,"c"],["Closed value flow",0,"c"],["Arbitrage intent",0,"c"],["Liquidation intent",0,"c"]];
+const arch=[["Retail / discretionary",45,"a"],["MEV searcher (misfire)",35,"c"],["Treasury / ops",15,"p"],["Exploit / funds move",0,"p"]];
+
+// ---------- renderers ----------
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+function bars(id,rows,{max=100,suffix="%",fmt=v=>v.toFixed(1)}={}){
+  const host=document.getElementById(id);if(!host)return;
+  const m=Math.max(max,...rows.map(r=>r[1]))||1;
+  rows.forEach(([lab,val,cls])=>{
+    const row=el("div","bar-row");
+    row.appendChild(el("span","lab",lab));
+    const track=el("div","track");const fill=el("div","fill"+(cls?" "+cls:""));
+    fill.style.width=Math.max(val/m*100,val>0?2:0)+"%";track.appendChild(fill);row.appendChild(track);
+    row.appendChild(el("span","val",fmt(val)+suffix));
+    host.appendChild(row);
+  });
+}
+// daily columns
+(function(){const host=document.getElementById("dailyCols");if(!host)return;
+  const m=Math.max(...daily.map(d=>d[1]));
+  daily.forEach(([d,v])=>{
+    const c=el("div","col");c.appendChild(el("div","cval",v));
+    const s=el("div","stack");s.style.height=(v/m*100)+"%";c.appendChild(s);
+    c.appendChild(el("div","cday",d));host.appendChild(c);
+  });
+})();
+bars("intentBars",intents);
+bars("tokenBars",tokens);
+bars("concBars",conc);
+bars("seqBars",seqs,{max:147,suffix:"",fmt:v=>v+"×"});
+bars("mevBars",mev,{max:100,suffix:"%",fmt:v=>v.toFixed(1)});
+bars("archBars",arch,{max:100,suffix:"%",fmt:v=>v+""});
+
+// ---------- tabs ----------
+const tabs=[...document.querySelectorAll('.tab')];
+const panels=[...document.querySelectorAll('.panel')];
+function select(i){
+  tabs.forEach((t,j)=>t.setAttribute('aria-selected',j===i));
+  panels.forEach((p,j)=>p.hidden=j!==i);
+  tabs[i].focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'auto'});
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>select(i));
+  t.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){e.preventDefault();select((i+1)%tabs.length);}
+    if(e.key==='ArrowLeft'){e.preventDefault();select((i-1+tabs.length)%tabs.length);}
+  });
+});
+</script>
+</body>
+</html>

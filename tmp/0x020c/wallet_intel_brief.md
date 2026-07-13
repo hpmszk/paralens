@@ -15,7 +15,7 @@ Supporting evidence:
 
 ## Cross-transaction KPIs
 
-- Classified: 100.0% | Flagged: 34.0%
+- Classified: 100.0% | Flagged: 33.6%
 - Actor ≠ signer: 3.8% | Exactly 1 tx/block: 97.6%
 - Median blocks between txs: 43.0
 - Unique protocols: 17 | Unique tokens: 113 | Unique actors: 60
@@ -27,7 +27,7 @@ Supporting evidence:
 - Cross-pool convergence: 0.0%
 - Closed value flow: 14.9%
 - Arbitrage-class intents: 0.1%
-- Aggregated swap intents: 10.8%
+- Aggregated swap intents: 10.6%
 
 ## Protocol affinity (top)
 

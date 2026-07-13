@@ -13,18 +13,18 @@
     "span_days": 2655.371678240741
   },
   "kpis": {
-    "classified_pct": 97.63663220088627,
-    "flagged_pct": 23.78138847858198,
-    "unique_intents": 20,
-    "unique_protocols": 21,
-    "unique_tokens_touched": 44,
-    "unique_actors": 67,
+    "classified_pct": 93.79615952732644,
+    "flagged_pct": 27.91728212703102,
+    "unique_intents": 18,
+    "unique_protocols": 17,
+    "unique_tokens_touched": 42,
+    "unique_actors": 70,
     "unique_signers": 56,
-    "actor_ne_signer_pct": 4.874446085672083,
+    "actor_ne_signer_pct": 7.0901033973412115,
     "one_tx_per_block_pct": 95.61128526645768,
     "median_blocks_between_txs": 42.0,
     "total_gas_usd": 2171.8239367600004,
-    "total_net_usd": -317820.1368661901
+    "total_net_usd": -318244.19828715
   },
   "archetype_hypotheses": [
     {
@@ -43,7 +43,7 @@
       "supporting_evidence": [
         "95.6% of active blocks have exactly one tx (bot cadence)",
         "structural arb motifs (cyclic/closed flow) present",
-        "20 distinct protocols touched (cross-venue activity)",
+        "17 distinct protocols touched (cross-venue activity)",
         "86 burst clusters (≥3 txs / 50 blocks)"
       ],
       "contradicting_evidence": [
@@ -55,7 +55,7 @@
       "confidence_pct": 35,
       "supporting_evidence": [
         "8 distinct routers used",
-        "21 protocols (multi-venue routing)"
+        "17 protocols (multi-venue routing)"
       ],
       "contradicting_evidence": []
     },
@@ -86,7 +86,7 @@
       {
         "date": "2020-01-04",
         "tx_count": 2,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -163,7 +163,7 @@
       {
         "date": "2020-10-16",
         "tx_count": 6,
-        "top_intent": "ApprovalOnly",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -310,14 +310,14 @@
       {
         "date": "2021-04-02",
         "tx_count": 4,
-        "top_intent": "NonEconomic",
+        "top_intent": "SimpleTransfer",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
       {
         "date": "2021-05-02",
         "tx_count": 1,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -396,7 +396,7 @@
         "tx_count": 2,
         "top_intent": "NonEconomic",
         "flash_loan_txs": 0,
-        "arb_tagged_txs": 0
+        "arb_tagged_txs": 1
       },
       {
         "date": "2021-09-27",
@@ -408,7 +408,7 @@
       {
         "date": "2021-10-07",
         "tx_count": 2,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "TreasurySweep",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -478,7 +478,7 @@
       {
         "date": "2022-07-08",
         "tx_count": 1,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -527,7 +527,7 @@
       {
         "date": "2022-08-29",
         "tx_count": 3,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -543,7 +543,7 @@
         "tx_count": 13,
         "top_intent": "ApprovalOnly",
         "flash_loan_txs": 0,
-        "arb_tagged_txs": 0
+        "arb_tagged_txs": 1
       },
       {
         "date": "2022-09-02",
@@ -681,7 +681,7 @@
       {
         "date": "2022-12-18",
         "tx_count": 2,
-        "top_intent": "LiquidityProvision",
+        "top_intent": "Arbitrage",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 1
       },
@@ -788,7 +788,7 @@
         "tx_count": 5,
         "top_intent": "LiquidityProvision",
         "flash_loan_txs": 0,
-        "arb_tagged_txs": 0
+        "arb_tagged_txs": 1
       },
       {
         "date": "2023-07-23",
@@ -807,14 +807,14 @@
       {
         "date": "2023-09-05",
         "tx_count": 1,
-        "top_intent": "NftPurchase",
+        "top_intent": "Batch",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
       {
         "date": "2023-11-12",
         "tx_count": 5,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "ApprovalOnly",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 1
       },
@@ -856,7 +856,7 @@
       {
         "date": "2024-02-06",
         "tx_count": 2,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -961,7 +961,7 @@
       {
         "date": "2024-07-09",
         "tx_count": 2,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -982,7 +982,7 @@
       {
         "date": "2024-08-13",
         "tx_count": 2,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -1003,7 +1003,7 @@
       {
         "date": "2024-10-25",
         "tx_count": 3,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -1059,21 +1059,21 @@
       {
         "date": "2025-06-04",
         "tx_count": 3,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
       {
         "date": "2026-03-26",
         "tx_count": 5,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
       {
         "date": "2026-05-08",
         "tx_count": 1,
-        "top_intent": "LendingWithdraw",
+        "top_intent": "UnknownComplexFlow",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -1189,7 +1189,7 @@
         "end_block": 10818664,
         "tx_count": 3,
         "span_blocks": 41,
-        "dominant_intent": "NftPurchase"
+        "dominant_intent": "ApprovalAndAction"
       },
       {
         "start_block": 10820869,
@@ -1371,7 +1371,7 @@
         "end_block": 15448856,
         "tx_count": 3,
         "span_blocks": 11,
-        "dominant_intent": "NftPurchase"
+        "dominant_intent": "ApprovalOnly"
       },
       {
         "start_block": 15998512,
@@ -1476,7 +1476,7 @@
         "end_block": 19151565,
         "tx_count": 4,
         "span_blocks": 9,
-        "dominant_intent": "Swap"
+        "dominant_intent": "TreasurySweep"
       },
       {
         "start_block": 19159457,
@@ -1490,14 +1490,14 @@
         "end_block": 19800728,
         "tx_count": 3,
         "span_blocks": 39,
-        "dominant_intent": "SimpleTransfer"
+        "dominant_intent": "UnknownComplexFlow"
       },
       {
         "start_block": 19893789,
         "end_block": 19893808,
         "tx_count": 3,
         "span_blocks": 19,
-        "dominant_intent": "SimpleTransfer"
+        "dominant_intent": "UnknownComplexFlow"
       },
       {
         "start_block": 21003267,
@@ -1518,7 +1518,7 @@
         "end_block": 22632648,
         "tx_count": 3,
         "span_blocks": 17,
-        "dominant_intent": "SimpleTransfer"
+        "dominant_intent": "UnknownComplexFlow"
       },
       {
         "start_block": 24739154,
@@ -1532,7 +1532,7 @@
         "end_block": 25276651,
         "tx_count": 5,
         "span_blocks": 37,
-        "dominant_intent": "SimpleTransfer"
+        "dominant_intent": "UnknownComplexFlow"
       },
       {
         "start_block": 25302965,
@@ -1824,29 +1824,9 @@
         "pct": 1.6248153618906942
       },
       {
-        "label": "goldfinch",
-        "count": 11,
-        "pct": 1.6248153618906942
-      },
-      {
-        "label": "aave_v2",
-        "count": 9,
-        "pct": 1.329394387001477
-      },
-      {
         "label": "permit2",
         "count": 6,
         "pct": 0.8862629246676514
-      },
-      {
-        "label": "ens",
-        "count": 4,
-        "pct": 0.5908419497784343
-      },
-      {
-        "label": "relay",
-        "count": 4,
-        "pct": 0.5908419497784343
       },
       {
         "label": "across",
@@ -1877,6 +1857,11 @@
         "label": "uniswap_v4",
         "count": 2,
         "pct": 0.29542097488921715
+      },
+      {
+        "label": "seaport",
+        "count": 1,
+        "pct": 0.14771048744460857
       }
     ],
     "top_routers": [
@@ -1948,22 +1933,12 @@
         "pct": 1.7725258493353029
       },
       {
-        "label": "0x8481a6ebaf5c7dabc3f7e09e44a89531fd31f822:goldfinch:LendingPool",
-        "count": 11,
-        "pct": 1.6248153618906942
-      },
-      {
         "label": "0xdef1c0ded9bec7f1a1670819833240f027b25eff:0x:Aggregator",
         "count": 11,
         "pct": 1.6248153618906942
       },
       {
         "label": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d:uniswap_v2:Router",
-        "count": 9,
-        "pct": 1.329394387001477
-      },
-      {
-        "label": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9:aave_v2:LendingPool",
         "count": 9,
         "pct": 1.329394387001477
       },
@@ -1976,16 +1951,6 @@
         "label": "0x000000000022d473030f116ddee9f6b43ac78ba3:permit2:Router",
         "count": 6,
         "pct": 0.8862629246676514
-      },
-      {
-        "label": "0x283af0b28c62c092c9727f1ee09c02ca627eb7f5:ens:Marketplace",
-        "count": 4,
-        "pct": 0.5908419497784343
-      },
-      {
-        "label": "0x4cd00e387622c35bddb9b4c962c136462338bc31:relay:Bridge",
-        "count": 4,
-        "pct": 0.5908419497784343
       },
       {
         "label": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45:uniswap_v3:Router",
@@ -2019,6 +1984,16 @@
       },
       {
         "label": "0x00000000000000adc04c56bf30ac9d3c0aaf14dc:seaport:Marketplace",
+        "count": 1,
+        "pct": 0.14771048744460857
+      },
+      {
+        "label": "0xd01607c3c5ecaba394d8be377a08590149325722:aave_v3:Gateway",
+        "count": 1,
+        "pct": 0.14771048744460857
+      },
+      {
+        "label": "0xdd3f50f8a6cafbe9b31a427582963f465e745af8:rocket_pool:LendingPool",
         "count": 1,
         "pct": 0.14771048744460857
       }
@@ -2055,11 +2030,6 @@
         "co_occurrence_count": 10
       },
       {
-        "a": "aave_v2",
-        "b": "uniswap_v2",
-        "co_occurrence_count": 9
-      },
-      {
         "a": "1inch",
         "b": "safe",
         "co_occurrence_count": 8
@@ -2080,11 +2050,6 @@
         "co_occurrence_count": 5
       },
       {
-        "a": "aave_v2",
-        "b": "aave_v3",
-        "co_occurrence_count": 5
-      },
-      {
         "a": "aave_v3",
         "b": "uniswap_v2",
         "co_occurrence_count": 5
@@ -2098,6 +2063,16 @@
         "a": "rocket_pool",
         "b": "weth",
         "co_occurrence_count": 5
+      },
+      {
+        "a": "0x",
+        "b": "safe",
+        "co_occurrence_count": 4
+      },
+      {
+        "a": "permit2",
+        "b": "uniswap_v3",
+        "co_occurrence_count": 4
       }
     ]
   },
@@ -2105,13 +2080,13 @@
     "top_tokens_in": [
       {
         "label": "ETH",
-        "count": 45,
-        "pct": 6.646971935007386
+        "count": 43,
+        "pct": 6.3515509601181686
       },
       {
         "label": "USDC",
-        "count": 28,
-        "pct": 4.13589364844904
+        "count": 19,
+        "pct": 2.806499261447563
       },
       {
         "label": "WETH",
@@ -2207,13 +2182,13 @@
     "top_tokens_out": [
       {
         "label": "ETH",
-        "count": 290,
-        "pct": 42.836041358936484
+        "count": 292,
+        "pct": 43.1314623338257
       },
       {
         "label": "USDC",
-        "count": 58,
-        "pct": 8.567208271787297
+        "count": 67,
+        "pct": 9.896602658788774
       },
       {
         "label": "DAI",
@@ -2224,11 +2199,6 @@
         "label": "ERC20(0xd7c49C...D4Cf3B)",
         "count": 9,
         "pct": 1.329394387001477
-      },
-      {
-        "label": "WETH",
-        "count": 6,
-        "pct": 0.8862629246676514
       },
       {
         "label": "ERC20(0x2260FA...c2C599)",
@@ -2302,6 +2272,11 @@
       },
       {
         "label": "USDT",
+        "count": 2,
+        "pct": 0.29542097488921715
+      },
+      {
+        "label": "WETH",
         "count": 2,
         "pct": 0.29542097488921715
       }
@@ -2309,13 +2284,13 @@
     "settlement_candidates": [
       {
         "label": "ETH",
-        "count": 290,
-        "pct": 42.836041358936484
+        "count": 292,
+        "pct": 43.1314623338257
       },
       {
         "label": "USDC",
-        "count": 58,
-        "pct": 8.567208271787297
+        "count": 67,
+        "pct": 9.896602658788774
       },
       {
         "label": "DAI",
@@ -2326,11 +2301,6 @@
         "label": "ERC20(0xd7c49C...D4Cf3B)",
         "count": 9,
         "pct": 1.329394387001477
-      },
-      {
-        "label": "WETH",
-        "count": 6,
-        "pct": 0.8862629246676514
       },
       {
         "label": "ERC20(0x2260FA...c2C599)",
@@ -2404,6 +2374,11 @@
       },
       {
         "label": "USDT",
+        "count": 2,
+        "pct": 0.29542097488921715
+      },
+      {
+        "label": "WETH",
         "count": 2,
         "pct": 0.29542097488921715
       }
@@ -2426,8 +2401,8 @@
       },
       {
         "label": "WETH",
-        "count": 19,
-        "pct": 2.806499261447563
+        "count": 15,
+        "pct": 2.2156573116691285
       },
       {
         "label": "ERC20(0xd7c49C...D4Cf3B)",
@@ -2520,25 +2495,25 @@
     "median_economic_movements": 1.0,
     "median_call_depth": 0.0,
     "reverted_tx_pct": 0.8862629246676514,
-    "unpriced_tx_pct": 4.283604135893649
+    "unpriced_tx_pct": 3.9881831610044314
   },
   "mev_signals": {
     "flash_loan_tx_pct": 0.0,
     "cyclic_arbitrage_tx_pct": 0.5908419497784343,
     "cross_pool_convergence_tx_pct": 0.0,
     "closed_value_flow_tx_pct": 9.896602658788774,
-    "arbitrage_intent_pct": 0.14771048744460857,
+    "arbitrage_intent_pct": 0.7385524372230428,
     "aggregated_swap_pct": 2.511078286558346,
     "liquidation_intent_pct": 0.0
   },
   "intent_sequences": [
     {
       "sequence": "SimpleTransfer → SimpleTransfer → SimpleTransfer",
-      "count": 130,
+      "count": 124,
       "example_tx_hashes": [
-        "0x16c6a3185a0bd67a9e2ea8f62b118ba59e12338db0a5196c0d94bf2e2e400bde",
         "0x86bd12499b81b007293f61e006ce5c2d71ec30a34267352c50cc74875af1ef9d",
-        "0xfccb148e4f72c06253aa9221231bb0d133ba9d942879b8c1306e0da4cfb28015"
+        "0xfccb148e4f72c06253aa9221231bb0d133ba9d942879b8c1306e0da4cfb28015",
+        "0x57fa6bf79c901708a8baf67a77c7099a64015fc45d19ef8237a3032215aaa4a3"
       ]
     },
     {
@@ -2551,17 +2526,8 @@
       ]
     },
     {
-      "sequence": "NonEconomic → SimpleTransfer → SimpleTransfer",
-      "count": 17,
-      "example_tx_hashes": [
-        "0x9e6c87089f3c6f1698a53d265d0db3179bfcb2638b0286a8e070a8051bf4149a",
-        "0x7fdac30e9b806d0572b62a66e8e8fc3921d2e74d364f2db47f2d09490d0c7b13",
-        "0xd81e4329a9545517ecffd5a606e8ab4fd1b97cf3380759fb469c0bf71e8c5c30"
-      ]
-    },
-    {
       "sequence": "SimpleTransfer → SimpleTransfer → NonEconomic",
-      "count": 16,
+      "count": 17,
       "example_tx_hashes": [
         "0x93f8013b7cb3fbf42614d802a4d34f2c33640d2045b4529cda5eaddf4fbe1b25",
         "0x40bb1bf5e5695a997e5b1c9cab154531264196b5b51d5f43c16c3727acf102c9",
@@ -2569,21 +2535,12 @@
       ]
     },
     {
-      "sequence": "ApprovalOnly → SimpleTransfer → SimpleTransfer",
-      "count": 14,
+      "sequence": "NonEconomic → SimpleTransfer → SimpleTransfer",
+      "count": 15,
       "example_tx_hashes": [
-        "0xa2c0b5f2ec420d7dda0ac1458d79394492dae479624287ed351eb29a5c71ef2f",
-        "0xb79ca645fc9059abb70f8a38abe7e2e0e7c6d4d6ce4bc9df49f8c671817ff9d3",
-        "0x23268cff78def59db68d846ae9cc2693f126095e231efa4f18a62c42297d3898"
-      ]
-    },
-    {
-      "sequence": "NonEconomic → NonEconomic → SimpleTransfer",
-      "count": 14,
-      "example_tx_hashes": [
-        "0x917328591dcb6a0a865ee90ff162d5fd119a2df0b4474924b5b2ddd81f341b7c",
-        "0x12688186acc77a825259c03625fc861762908224fe71c3566e33b4097d7420e6",
-        "0x11e104e66b8e61fab992859a863d87b07bd4654b00f06b877bed2b4189b03dd1"
+        "0x9e6c87089f3c6f1698a53d265d0db3179bfcb2638b0286a8e070a8051bf4149a",
+        "0x7fdac30e9b806d0572b62a66e8e8fc3921d2e74d364f2db47f2d09490d0c7b13",
+        "0xd81e4329a9545517ecffd5a606e8ab4fd1b97cf3380759fb469c0bf71e8c5c30"
       ]
     },
     {
@@ -2605,6 +2562,24 @@
       ]
     },
     {
+      "sequence": "NonEconomic → NonEconomic → SimpleTransfer",
+      "count": 12,
+      "example_tx_hashes": [
+        "0x917328591dcb6a0a865ee90ff162d5fd119a2df0b4474924b5b2ddd81f341b7c",
+        "0x12688186acc77a825259c03625fc861762908224fe71c3566e33b4097d7420e6",
+        "0x11e104e66b8e61fab992859a863d87b07bd4654b00f06b877bed2b4189b03dd1"
+      ]
+    },
+    {
+      "sequence": "ApprovalOnly → SimpleTransfer → SimpleTransfer",
+      "count": 11,
+      "example_tx_hashes": [
+        "0xa2c0b5f2ec420d7dda0ac1458d79394492dae479624287ed351eb29a5c71ef2f",
+        "0xb79ca645fc9059abb70f8a38abe7e2e0e7c6d4d6ce4bc9df49f8c671817ff9d3",
+        "0x23268cff78def59db68d846ae9cc2693f126095e231efa4f18a62c42297d3898"
+      ]
+    },
+    {
       "sequence": "SimpleTransfer → ApprovalOnly → SimpleTransfer",
       "count": 10,
       "example_tx_hashes": [
@@ -2614,17 +2589,8 @@
       ]
     },
     {
-      "sequence": "SimpleTransfer → SimpleTransfer → ApprovalOnly",
-      "count": 10,
-      "example_tx_hashes": [
-        "0x6ba01afcbac8749c7e9dd9fb6ee030700dc6eb69d945364014b4995340235f56",
-        "0xeef36fd8355fe064031ab28dc8393918ce296dd9b626c9ae75d328154e38081c",
-        "0xba872d2e5807974b3e825e4aa0231c83ec4cfe956a093b73609c56d5c4f04433"
-      ]
-    },
-    {
       "sequence": "SimpleTransfer → NativeWrapOnly → SimpleTransfer",
-      "count": 9,
+      "count": 8,
       "example_tx_hashes": [
         "0x951279d560cd6ae72534746d013129d56f97aa90c33a4c44c391728e4c4ec57f",
         "0xe189dd52e99b24f77f7f3d8ff54fdc4501d9be80cc35cc5a3149370e09894ff7",
@@ -2632,12 +2598,30 @@
       ]
     },
     {
-      "sequence": "NonEconomic → SimpleTransfer → NonEconomic",
+      "sequence": "SimpleTransfer → SimpleTransfer → ApprovalOnly",
+      "count": 8,
+      "example_tx_hashes": [
+        "0x6ba01afcbac8749c7e9dd9fb6ee030700dc6eb69d945364014b4995340235f56",
+        "0xeef36fd8355fe064031ab28dc8393918ce296dd9b626c9ae75d328154e38081c",
+        "0xba872d2e5807974b3e825e4aa0231c83ec4cfe956a093b73609c56d5c4f04433"
+      ]
+    },
+    {
+      "sequence": "UnknownComplexFlow → SimpleTransfer → SimpleTransfer",
+      "count": 8,
+      "example_tx_hashes": [
+        "0x1e82926a4a0847cadd875112445006025d1bfd5cbc9b606b4a526deec18d68bd",
+        "0xfd0bcf9c9aa236b5d99711aad0c13e131865b493ba6e07e8da9bd4b6cc4634d9",
+        "0x9fa32cf170b6fbd0e9d58ab101a3049f3fa73a88bb4c13a2a1c5c0dec46407c9"
+      ]
+    },
+    {
+      "sequence": "NonEconomic → UnknownComplexFlow → SimpleTransfer",
       "count": 7,
       "example_tx_hashes": [
-        "0xe81854ccb07d2331ecbab0e0779f5230faa904246d3893b76e8db58f934081b8",
-        "0xc8f3034fa0e3012b705cc1bdd1c6d02120fa59f3f3b8350bc5e5cfd4a53301eb",
-        "0x763650cd24bbab93351e533979543d3b0ae1f4feca7d1bc4ea3c31ba2a9181be"
+        "0xc0eafc25dc1f5838c7057d4ab45730d2c2591061309e0ca62aabba6f55687f7c",
+        "0x8534d16a80a8ac22019129fbe9c9c2d6f2dc558366496d5ad48c515a0ac238db",
+        "0xcc4cbcf45eac9ab008bee904f1bc723698b8af0b486abcee08903201523339e9"
       ]
     },
     {
@@ -2650,27 +2634,18 @@
       ]
     },
     {
-      "sequence": "ApprovalOnly → ApprovalOnly → SimpleTransfer",
-      "count": 6,
+      "sequence": "SimpleTransfer → SimpleTransfer → UnknownComplexFlow",
+      "count": 7,
       "example_tx_hashes": [
-        "0x32a06522a24a7543461d8a2e059a01809fce3f7d800d46901998c38999d7c738",
-        "0x2a75d3937e54dbe8aac7f867ff71119ebc72dd6bca0ed814e425d19489dd90a1",
-        "0xb44ce44a1806a41852dce104b90b1aea0f2767728e4f7ef3933228c6e2437253"
-      ]
-    },
-    {
-      "sequence": "NativeWrapOnly → SimpleTransfer → SimpleTransfer",
-      "count": 6,
-      "example_tx_hashes": [
-        "0x0588aea7d41189a838ab87d24004e122a4778fb470686c6297bdbda313072333",
-        "0x05a7b6b8ed8136da5fea080c2a6ca10ed436ffac9e65d9679cca0cddd8d31e83",
-        "0xe5aca3fb8804dc08db26d4414253bf6d8fd701b453f603c361430cce1d03f8d5"
+        "0xfd92cc7ce6c5a379090a331f5658dc2fc370edb2dd5597cc80ba2ef34f576cd6",
+        "0x24fa9999109036efad798548a12e2776978101a6d1d0d7211afc8a04476fe376",
+        "0x035e234541f58cce7c017b273f7f59fea63130016f892862c8ee62a33108c8a4"
       ]
     }
   ],
   "token_continuity": {
     "consecutive_pairs": 676,
-    "inventory_carry_pct": 3.106508875739645,
+    "inventory_carry_pct": 2.9585798816568047,
     "top_carry_tokens": [
       {
         "label": "ETH",
@@ -2679,8 +2654,8 @@
       },
       {
         "label": "USDC",
-        "count": 3,
-        "pct": 0.4437869822485207
+        "count": 2,
+        "pct": 0.2958579881656805
       }
     ]
   },
@@ -2711,7 +2686,7 @@
       "end_block": 9211002,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -2723,7 +2698,7 @@
       "tx_hashes": [
         "0x43fe1b92d762687a986f9514bc5425312a1ed5c4e81fb417d969f7571efad2f0"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 3,
@@ -2731,7 +2706,7 @@
       "end_block": 9211337,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -2743,7 +2718,7 @@
       "tx_hashes": [
         "0x1b582218ab7fa603d189dd5e89ef5af952642030d60db05c0d4c59a5bf9b27e2"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 4,
@@ -3112,23 +3087,21 @@
       "end_block": 10805488,
       "tx_count": 1,
       "intents": [
-        "Unwrap ETH"
+        "Treasury sweep"
       ],
       "protocols": [
         "weth"
       ],
-      "tokens_in": [
-        "ETH"
-      ],
+      "tokens_in": [],
       "tokens_out": [
-        "WETH"
+        "ETH"
       ],
       "flash_loan": false,
       "cyclic_arbitrage": false,
       "tx_hashes": [
         "0xdbb86791a886d39cf2177da46ab91b73c7883106a13d9005f836a2c6e30317cc"
       ],
-      "summary": "Unwrap ETH ×1 via weth"
+      "summary": "Treasury sweep ×1 via weth"
     },
     {
       "episode_id": 21,
@@ -3437,7 +3410,7 @@
       "end_block": 10818664,
       "tx_count": 2,
       "intents": [
-        "NFT purchase"
+        "Approval + action"
       ],
       "protocols": [],
       "tokens_in": [
@@ -3453,7 +3426,7 @@
         "0xb3d5c624309d219515df6b24bb7bc881e8a850fd023c142cc9ab964dc0de3eda",
         "0x90bcad2a113d1e31813c119270de7b4935c9de18ca44aa60fa135b52869cda09"
       ],
-      "summary": "NFT purchase ×2 via ?"
+      "summary": "Approval + action ×2 via ?"
     },
     {
       "episode_id": 37,
@@ -4466,23 +4439,21 @@
       "end_block": 11064430,
       "tx_count": 1,
       "intents": [
-        "Unwrap ETH"
+        "Treasury sweep"
       ],
       "protocols": [
         "weth"
       ],
-      "tokens_in": [
-        "ETH"
-      ],
+      "tokens_in": [],
       "tokens_out": [
-        "WETH"
+        "ETH"
       ],
       "flash_loan": false,
       "cyclic_arbitrage": false,
       "tx_hashes": [
         "0x4f7fd669833e7f0c729c9364bce3b9aef98840185c5c65f76852881ff3594633"
       ],
-      "summary": "Unwrap ETH ×1 via weth"
+      "summary": "Treasury sweep ×1 via weth"
     },
     {
       "episode_id": 84,
@@ -4490,7 +4461,7 @@
       "end_block": 11064482,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -4502,7 +4473,7 @@
       "tx_hashes": [
         "0xd681177d60449dbd8806bb19ddfb72dc878d492f82ef8a3675581a574dd69314"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 85,
@@ -4733,7 +4704,7 @@
       "end_block": 11177753,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -4745,7 +4716,7 @@
       "tx_hashes": [
         "0x47f2eed6efec991ca15ac1c32af53781031e51700233105626d8e28b042d9b36"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 97,
@@ -4915,7 +4886,7 @@
       "tx_count": 4,
       "intents": [
         "No value movement",
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -5404,7 +5375,7 @@
       "end_block": 12157168,
       "tx_count": 1,
       "intents": [
-        "NFT purchase"
+        "Transfer"
       ],
       "protocols": [],
       "tokens_in": [
@@ -5416,7 +5387,7 @@
       "tx_hashes": [
         "0xc63aa4ee4756341e9c1aae44c897c255ed9e1697f849a19ef1e602eff97e254c"
       ],
-      "summary": "NFT purchase ×1 via ?"
+      "summary": "Transfer ×1 via ?"
     },
     {
       "episode_id": 128,
@@ -5443,7 +5414,7 @@
       "end_block": 12357849,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -5455,7 +5426,7 @@
       "tx_hashes": [
         "0x9853e68d64c8a37a11b9baf98c3758aebe869e1e4e21ad928fc26bb5c319f36e"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 130,
@@ -5747,9 +5718,7 @@
       "intents": [
         "No value movement"
       ],
-      "protocols": [
-        "ens"
-      ],
+      "protocols": [],
       "tokens_in": [],
       "tokens_out": [],
       "flash_loan": false,
@@ -5757,7 +5726,7 @@
       "tx_hashes": [
         "0x35d630ae55bcb40ddf2e6438b9345a1593fc53d79770649bd6814f4476eb79fe"
       ],
-      "summary": "No value movement ×1 via ens"
+      "summary": "No value movement ×1 via ?"
     },
     {
       "episode_id": 144,
@@ -5765,23 +5734,19 @@
       "end_block": 13220430,
       "tx_count": 1,
       "intents": [
-        "NFT purchase"
+        "Arbitrage"
       ],
-      "protocols": [
-        "ens"
-      ],
+      "protocols": [],
       "tokens_in": [
-        "NFT(0x57f188...47eA85 #57172362473026918369165152293220363679062905619604343802394954755987614272554)"
-      ],
-      "tokens_out": [
         "ETH"
       ],
+      "tokens_out": [],
       "flash_loan": false,
       "cyclic_arbitrage": false,
       "tx_hashes": [
         "0x9c516671f8c16b5e5c9d07b4c9fe4ac9f69c321926f66ea8d73dd59eadc84e01"
       ],
-      "summary": "NFT purchase ×1 via ens"
+      "summary": "Arbitrage ×1 via ?"
     },
     {
       "episode_id": 145,
@@ -5846,17 +5811,15 @@
       "tx_count": 2,
       "intents": [
         "Transfer",
-        "Unwrap ETH"
+        "Treasury sweep"
       ],
       "protocols": [
         "weth"
       ],
-      "tokens_in": [
-        "ETH"
-      ],
+      "tokens_in": [],
       "tokens_out": [
         "ERC20(0x95aD61...64C4cE)",
-        "WETH"
+        "ETH"
       ],
       "flash_loan": false,
       "cyclic_arbitrage": false,
@@ -5864,7 +5827,7 @@
         "0x937f05ab76de4ba2126896a98b182e9fabc5bb5755b8de2cdc2a04f7dd5feeb8",
         "0xfd35591cd334ae9cecaaf9efb4c88829e5126e2573de8eb83da0b826e9afcd90"
       ],
-      "summary": "Unwrap ETH ×2 via weth"
+      "summary": "Treasury sweep ×2 via weth"
     },
     {
       "episode_id": 149,
@@ -6175,7 +6138,7 @@
       "end_block": 15099150,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -6187,7 +6150,7 @@
       "tx_hashes": [
         "0xbc5070c08a296dbe531ca5cf9f3c7d7ab8d52bd0d09de7f4bd1a34607a356880"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 164,
@@ -6489,7 +6452,7 @@
       "end_block": 15431075,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -6501,7 +6464,7 @@
       "tx_hashes": [
         "0x42f170145b9f070f164c28a60e8fd551c220cfe558d5c767ddb46d72b7f64b64"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 177,
@@ -6642,9 +6605,7 @@
       "intents": [
         "No value movement"
       ],
-      "protocols": [
-        "ens"
-      ],
+      "protocols": [],
       "tokens_in": [],
       "tokens_out": [],
       "flash_loan": false,
@@ -6652,7 +6613,7 @@
       "tx_hashes": [
         "0x0f9302cfb3b19a638220f7df04045c48b4f19b1cf64fda63fbc1ec561c3f5214"
       ],
-      "summary": "No value movement ×1 via ens"
+      "summary": "No value movement ×1 via ?"
     },
     {
       "episode_id": 184,
@@ -6660,23 +6621,19 @@
       "end_block": 15447341,
       "tx_count": 1,
       "intents": [
-        "NFT purchase"
+        "Arbitrage"
       ],
-      "protocols": [
-        "ens"
-      ],
+      "protocols": [],
       "tokens_in": [
-        "NFT(0x57f188...47eA85 #15643120709606686469908176325659226388766542112361064541584559379346503045328)"
-      ],
-      "tokens_out": [
         "ETH"
       ],
+      "tokens_out": [],
       "flash_loan": false,
       "cyclic_arbitrage": false,
       "tx_hashes": [
         "0xecb5be92e203c9c15c482c060f6da77130a87d43c955442956238429520c6834"
       ],
-      "summary": "NFT purchase ×1 via ens"
+      "summary": "Arbitrage ×1 via ?"
     },
     {
       "episode_id": 185,
@@ -6745,8 +6702,8 @@
       "end_block": 15448856,
       "tx_count": 3,
       "intents": [
+        "Approval + action",
         "Approval only",
-        "NFT purchase",
         "Swap (via aggregator)"
       ],
       "protocols": [
@@ -6918,7 +6875,6 @@
         "LP add"
       ],
       "protocols": [
-        "aave_v2",
         "uniswap_v2"
       ],
       "tokens_in": [
@@ -7229,11 +7185,9 @@
       "end_block": 15968793,
       "tx_count": 1,
       "intents": [
-        "NFT purchase"
+        "Approval + action"
       ],
-      "protocols": [
-        "goldfinch"
-      ],
+      "protocols": [],
       "tokens_in": [
         "ERC20(0x6a445E...F700BF)"
       ],
@@ -7243,7 +7197,7 @@
       "tx_hashes": [
         "0x9d6ce3b3462436d97a1e657d348e63955d98d26a18de5332d25b93d36edb2a99"
       ],
-      "summary": "NFT purchase ×1 via goldfinch"
+      "summary": "Approval + action ×1 via ?"
     },
     {
       "episode_id": 211,
@@ -7256,7 +7210,6 @@
         "No value movement"
       ],
       "protocols": [
-        "aave_v2",
         "uniswap_v2"
       ],
       "tokens_in": [
@@ -7365,7 +7318,6 @@
         "Swap (via aggregator)"
       ],
       "protocols": [
-        "aave_v2",
         "uniswap_v2",
         "weth",
         "safe"
@@ -7507,10 +7459,9 @@
       "tx_count": 2,
       "intents": [
         "Approval only",
-        "LP add"
+        "Arbitrage"
       ],
       "protocols": [
-        "aave_v2",
         "aave_v3",
         "uniswap_v2",
         "uniswap_v3"
@@ -7527,7 +7478,7 @@
         "0xcf0b9c0de4740751edf4692ccc67e6950018153aac8a991e5036de0aedb5e513",
         "0xebe382d3114d2a3e04c186367d4ee9c88968903e086c45467c2b3aa2ed8befb9"
       ],
-      "summary": "LP add ×2 via uniswap_v3"
+      "summary": "Arbitrage ×2 via uniswap_v3"
     },
     {
       "episode_id": 223,
@@ -8025,10 +7976,9 @@
       "tx_count": 3,
       "intents": [
         "LP add",
-        "Repay"
+        "Arbitrage"
       ],
       "protocols": [
-        "aave_v2",
         "aave_v3",
         "uniswap_v2",
         "weth"
@@ -8108,7 +8058,7 @@
       "tx_count": 4,
       "intents": [
         "Approval only",
-        "NFT purchase",
+        "Batch transfer",
         "Unwrap ETH"
       ],
       "protocols": [
@@ -8184,7 +8134,7 @@
       "end_block": 18069972,
       "tx_count": 1,
       "intents": [
-        "NFT purchase"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport"
@@ -8198,7 +8148,7 @@
       "tx_hashes": [
         "0xf49d15ff651e5413dc07fd6a158e5c7d5ca5ece895ad657232657a3e34cce9c7"
       ],
-      "summary": "NFT purchase ×1 via seaport"
+      "summary": "Batch / multi-action ×1 via seaport"
     },
     {
       "episode_id": 252,
@@ -8255,7 +8205,7 @@
       "tx_count": 2,
       "intents": [
         "Approval only",
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [
         "across"
@@ -8270,7 +8220,7 @@
         "0x5cb251b1cd30c6eb759c1d5d36e1d3a87ac041076d4fa1f53db2190cd533ef7b",
         "0xeffb87ea7febf651915020de1648768a4e5a00a79c1bc7a7ea1b1e7f7451a45b"
       ],
-      "summary": "Transfer ×2 via across"
+      "summary": "Unclassified ×2 via across"
     },
     {
       "episode_id": 255,
@@ -8486,13 +8436,11 @@
       "end_block": 19095878,
       "tx_count": 3,
       "intents": [
+        "Approval + action",
         "Approval only",
-        "NFT purchase",
         "Transfer"
       ],
-      "protocols": [
-        "goldfinch"
-      ],
+      "protocols": [],
       "tokens_in": [
         "NFT(0xc84D4a...2bd523 #923)"
       ],
@@ -8506,7 +8454,7 @@
         "0x6510cc1e892be1c6cf0c9dc4644ae015a9832fc26c9148d8b6f7c73215cbf535",
         "0x4f699e1777a50764179a98d742429b0220981e6ccc2a04e2c3d109ad5a904ef8"
       ],
-      "summary": "Transfer ×3 via goldfinch"
+      "summary": "Transfer ×3 via ?"
     },
     {
       "episode_id": 265,
@@ -8517,7 +8465,7 @@
         "Approval only",
         "Swap",
         "Transfer",
-        "Unwrap ETH"
+        "Treasury sweep"
       ],
       "protocols": [
         "rocket_pool",
@@ -8530,9 +8478,8 @@
         "ETH"
       ],
       "tokens_out": [
-        "ERC20(0xae7873...Fc6393)",
         "ETH",
-        "WETH"
+        "ERC20(0xae7873...Fc6393)"
       ],
       "flash_loan": false,
       "cyclic_arbitrage": false,
@@ -8542,7 +8489,7 @@
         "0x81ae0cc66054e1e3cf8c5809d642b202c3737d6e017f92896ff594fbd617d0ce",
         "0x72e1176402f8ae43b56770e4927e22a7f81aabdf8e811ec2ef285415670f9079"
       ],
-      "summary": "Unwrap ETH ×4 via weth"
+      "summary": "Treasury sweep ×4 via weth"
     },
     {
       "episode_id": 266,
@@ -8646,7 +8593,7 @@
       "end_block": 19159507,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -8658,7 +8605,7 @@
       "tx_hashes": [
         "0x57ac1ce118b1df25209867a702c1db484e2ad71c2e494c32759465a883e67e37"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 271,
@@ -8686,7 +8633,7 @@
       "end_block": 19167037,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -8698,7 +8645,7 @@
       "tx_hashes": [
         "0x534537556563407415929db0012ad149a449b0d87e0e282ab5ceb84e125eb957"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 273,
@@ -8769,7 +8716,6 @@
         "LP add"
       ],
       "protocols": [
-        "aave_v2",
         "aave_v3",
         "uniswap_v2"
       ],
@@ -8854,21 +8800,19 @@
       "end_block": 19800689,
       "tx_count": 1,
       "intents": [
-        "Lending withdraw"
+        "Unclassified"
       ],
-      "protocols": [
-        "goldfinch"
-      ],
-      "tokens_in": [
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
         "USDC"
       ],
-      "tokens_out": [],
       "flash_loan": false,
       "cyclic_arbitrage": false,
       "tx_hashes": [
         "0x2bc131ad14254f7eefabb1dfd7f6d47121c111b22f7483c07c705fd4090fe473"
       ],
-      "summary": "Lending withdraw ×1 via goldfinch"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 281,
@@ -8969,17 +8913,15 @@
       "end_block": 19893793,
       "tx_count": 2,
       "intents": [
-        "Lending withdraw",
-        "Swap (via aggregator)"
+        "Swap (via aggregator)",
+        "Unclassified"
       ],
       "protocols": [
-        "goldfinch",
         "safe",
         "weth"
       ],
       "tokens_in": [
-        "ETH",
-        "USDC"
+        "ETH"
       ],
       "tokens_out": [
         "USDC"
@@ -8990,7 +8932,7 @@
         "0x22418795d123ed28290dc580d01740f868d651d2f5550ce9021131d059240537",
         "0x034eb0f923c9de981fb31b5699a088c2d8c79412cc48fc3c08fe9fab72313e18"
       ],
-      "summary": "Swap (via aggregator) ×2 via weth"
+      "summary": "Unclassified ×2 via weth"
     },
     {
       "episode_id": 286,
@@ -9038,7 +8980,7 @@
       "end_block": 19893899,
       "tx_count": 1,
       "intents": [
-        "Bridge"
+        "Batch / multi-action"
       ],
       "protocols": [
         "across",
@@ -9054,7 +8996,7 @@
       "tx_hashes": [
         "0x50977919c746d253d4aa846db818d0e36ad2e4de236993cf9e728d4f33e443d3"
       ],
-      "summary": "Bridge ×1 via weth"
+      "summary": "Batch / multi-action ×1 via weth"
     },
     {
       "episode_id": 289,
@@ -9245,21 +9187,19 @@
       "end_block": 20271208,
       "tx_count": 1,
       "intents": [
-        "Lending withdraw"
+        "Unclassified"
       ],
-      "protocols": [
-        "goldfinch"
-      ],
-      "tokens_in": [
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
         "USDC"
       ],
-      "tokens_out": [],
       "flash_loan": false,
       "cyclic_arbitrage": false,
       "tx_hashes": [
         "0xd5881fcab6962f1a06c09f6c73f903401d06691abf5f82b8bea320a1b617c1cc"
       ],
-      "summary": "Lending withdraw ×1 via goldfinch"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 299,
@@ -9347,7 +9287,7 @@
       "end_block": 20519899,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -9359,7 +9299,7 @@
       "tx_hashes": [
         "0x0f909546c433cda7b763a03a737b3da732bf979eed397acea926eef9f06e2adb"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 304,
@@ -9464,17 +9404,15 @@
       "end_block": 21039562,
       "tx_count": 2,
       "intents": [
-        "Lending withdraw",
-        "Swap (via aggregator)"
+        "Swap (via aggregator)",
+        "Unclassified"
       ],
       "protocols": [
-        "goldfinch",
         "safe",
         "weth"
       ],
       "tokens_in": [
-        "ETH",
-        "USDC"
+        "ETH"
       ],
       "tokens_out": [
         "USDC"
@@ -9485,7 +9423,7 @@
         "0x2214a368b9ea35195451ec8ee406b8fe736eefa5ed0aa96892abcb38ba6e6a27",
         "0x1e3f8b13ec6a8c8f9cacca99f0a346a7e06ec7e58be6aa50a656686b0ca14096"
       ],
-      "summary": "Swap (via aggregator) ×2 via weth"
+      "summary": "Unclassified ×2 via weth"
     },
     {
       "episode_id": 309,
@@ -9513,21 +9451,19 @@
       "end_block": 21095066,
       "tx_count": 1,
       "intents": [
-        "Lending withdraw"
+        "Unclassified"
       ],
-      "protocols": [
-        "goldfinch"
-      ],
-      "tokens_in": [
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
         "USDC"
       ],
-      "tokens_out": [],
       "flash_loan": false,
       "cyclic_arbitrage": false,
       "tx_hashes": [
         "0x0e0162ad98bb52d08fe0047b2cb2c687253c793d8735fcaa6337baefcd49fb99"
       ],
-      "summary": "Lending withdraw ×1 via goldfinch"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 311,
@@ -9846,22 +9782,20 @@
       "end_block": 22632648,
       "tx_count": 3,
       "intents": [
-        "Lending withdraw",
         "Swap (via aggregator)",
-        "Transfer"
+        "Transfer",
+        "Unclassified"
       ],
       "protocols": [
-        "goldfinch",
         "safe",
         "weth"
       ],
       "tokens_in": [
-        "ETH",
-        "USDC"
+        "ETH"
       ],
       "tokens_out": [
-        "ETH",
-        "USDC"
+        "USDC",
+        "ETH"
       ],
       "flash_loan": false,
       "cyclic_arbitrage": false,
@@ -9870,7 +9804,7 @@
         "0x4ab57f3489efffbb5f944901122c21fb35a180baa4e600ca41a669c5c5e19998",
         "0xc36ddb74c11c243d3eefbdc03fc61fea7774a252c235c98a153c0c14f3193aa6"
       ],
-      "summary": "Transfer ×3 via weth"
+      "summary": "Unclassified ×3 via weth"
     },
     {
       "episode_id": 326,
@@ -9879,19 +9813,17 @@
       "tx_count": 4,
       "intents": [
         "Transfer",
-        "Lending withdraw",
+        "Unclassified",
         "Unwrap ETH"
       ],
       "protocols": [
-        "goldfinch",
         "permit2",
         "uniswap_universal_router",
         "uniswap_v3",
         "weth"
       ],
       "tokens_in": [
-        "ETH",
-        "USDC"
+        "ETH"
       ],
       "tokens_out": [
         "ETH",
@@ -9913,7 +9845,7 @@
       "end_block": 24739252,
       "tx_count": 1,
       "intents": [
-        "Transfer"
+        "Unclassified"
       ],
       "protocols": [],
       "tokens_in": [],
@@ -9925,7 +9857,7 @@
       "tx_hashes": [
         "0x98b068d2d3f7c20dcd41dff2c1cfaf07d3fdf4b1f5e100472e1bef3971104871"
       ],
-      "summary": "Transfer ×1 via ?"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 328,
@@ -9933,21 +9865,19 @@
       "end_block": 25050956,
       "tx_count": 1,
       "intents": [
-        "Lending withdraw"
+        "Unclassified"
       ],
-      "protocols": [
-        "goldfinch"
-      ],
-      "tokens_in": [
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
         "USDC"
       ],
-      "tokens_out": [],
       "flash_loan": false,
       "cyclic_arbitrage": false,
       "tx_hashes": [
         "0x45402b3dc8ae5c0a133ba6cf72e3e4982fc673e1fbd3b5d7208d22fd1751a041"
       ],
-      "summary": "Lending withdraw ×1 via goldfinch"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 329,
@@ -9995,10 +9925,9 @@
       "end_block": 25276285,
       "tx_count": 1,
       "intents": [
-        "Bridge"
+        "Unclassified"
       ],
       "protocols": [
-        "relay",
         "safe"
       ],
       "tokens_in": [],
@@ -10010,7 +9939,7 @@
       "tx_hashes": [
         "0x818fb2bab58a9263bce30ab93fe22396918ded8c3be932b44033b1a9d89cd3f9"
       ],
-      "summary": "Bridge ×1 via safe"
+      "summary": "Unclassified ×1 via safe"
     },
     {
       "episode_id": 332,
@@ -10018,9 +9947,10 @@
       "end_block": 25276620,
       "tx_count": 4,
       "intents": [
-        "Transfer",
         "Approval only",
-        "Swap (via aggregator)"
+        "Swap (via aggregator)",
+        "Transfer",
+        "Unclassified"
       ],
       "protocols": [
         "permit2",
@@ -10043,7 +9973,7 @@
         "0x140c6a31ec63537c0ddf2b12d1ee8100fa73748a8536278cd98001da6f416042",
         "0x3709570897af91d569ff7895473183ccf417e5b650ff3b490d75c33af326495f"
       ],
-      "summary": "Transfer ×4 via weth"
+      "summary": "Unclassified ×4 via weth"
     },
     {
       "episode_id": 333,
@@ -10051,10 +9981,9 @@
       "end_block": 25276651,
       "tx_count": 1,
       "intents": [
-        "Bridge"
+        "Unclassified"
       ],
       "protocols": [
-        "relay",
         "safe"
       ],
       "tokens_in": [],
@@ -10066,7 +9995,7 @@
       "tx_hashes": [
         "0x15406085414cf5162c50e466fdf33cee9dea488ca3841bfadb86ecadbb72ef01"
       ],
-      "summary": "Bridge ×1 via safe"
+      "summary": "Unclassified ×1 via safe"
     },
     {
       "episode_id": 334,
@@ -10134,21 +10063,19 @@
       "end_block": 25291264,
       "tx_count": 1,
       "intents": [
-        "Lending withdraw"
+        "Unclassified"
       ],
-      "protocols": [
-        "goldfinch"
-      ],
-      "tokens_in": [
+      "protocols": [],
+      "tokens_in": [],
+      "tokens_out": [
         "USDC"
       ],
-      "tokens_out": [],
       "flash_loan": false,
       "cyclic_arbitrage": false,
       "tx_hashes": [
         "0xab9f139567ef810c11157ec57eb68681431ca211a6ccb0f3c433146900cd4dcf"
       ],
-      "summary": "Lending withdraw ×1 via goldfinch"
+      "summary": "Unclassified ×1 via ?"
     },
     {
       "episode_id": 338,
@@ -10156,11 +10083,9 @@
       "end_block": 25291288,
       "tx_count": 1,
       "intents": [
-        "Bridge"
+        "Approval + action"
       ],
-      "protocols": [
-        "relay"
-      ],
+      "protocols": [],
       "tokens_in": [],
       "tokens_out": [
         "ERC20(0xacA92E...2435DA)"
@@ -10170,7 +10095,7 @@
       "tx_hashes": [
         "0x4d097857f98658332aa872e0c03b278bb9caf5ebf433147d3920357ab2ca31e2"
       ],
-      "summary": "Bridge ×1 via relay"
+      "summary": "Approval + action ×1 via ?"
     },
     {
       "episode_id": 339,
@@ -10513,10 +10438,9 @@
       "end_block": 25303668,
       "tx_count": 1,
       "intents": [
-        "Bridge"
+        "Unclassified"
       ],
       "protocols": [
-        "relay",
         "safe"
       ],
       "tokens_in": [],
@@ -10528,7 +10452,7 @@
       "tx_hashes": [
         "0xe337b1fad05b048561c9b99607ad637b143b969c55c465ec61efa06f988bdd25"
       ],
-      "summary": "Bridge ×1 via safe"
+      "summary": "Unclassified ×1 via safe"
     },
     {
       "episode_id": 357,
@@ -11024,7 +10948,7 @@
       "end_block": 25324120,
       "tx_count": 2,
       "intents": [
-        "Bridge",
+        "Approval + action",
         "Swap"
       ],
       "protocols": [
@@ -12464,7 +12388,7 @@
   },
   "data_quality": {
     "rows_missing_date": 0,
-    "rows_missing_v4_fields": 110,
+    "rows_missing_v4_fields": 112,
     "analysis_caveats": [
       "Per-tx `net_usd` / `received_usd` are transaction-local quotes, not wallet-level profit.",
       "Portfolio PnL uses FIFO over the analyzed window only; pre-window acquisitions have no cost basis.",

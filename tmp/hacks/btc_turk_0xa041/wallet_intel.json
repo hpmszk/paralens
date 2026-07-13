@@ -15,7 +15,7 @@
   "kpis": {
     "classified_pct": 100.0,
     "flagged_pct": 26.48514851485149,
-    "unique_intents": 9,
+    "unique_intents": 10,
     "unique_protocols": 15,
     "unique_tokens_touched": 79,
     "unique_actors": 10,
@@ -36,9 +36,7 @@
         "15 distinct protocols touched (cross-venue activity)",
         "27 burst clusters (≥3 txs / 50 blocks)"
       ],
-      "contradicting_evidence": [
-        "low arbitrage / aggregated-swap intent rate"
-      ]
+      "contradicting_evidence": []
     },
     {
       "archetype": "Aggregator-routed swapper / routing bot",
@@ -80,7 +78,7 @@
         "tx_count": 395,
         "top_intent": "SimpleTransfer",
         "flash_loan_txs": 0,
-        "arb_tagged_txs": 5
+        "arb_tagged_txs": 34
       },
       {
         "date": "2025-08-15",
@@ -890,8 +888,8 @@
     "cyclic_arbitrage_tx_pct": 1.2376237623762376,
     "cross_pool_convergence_tx_pct": 0.0,
     "closed_value_flow_tx_pct": 4.207920792079208,
-    "arbitrage_intent_pct": 0.0,
-    "aggregated_swap_pct": 18.564356435643564,
+    "arbitrage_intent_pct": 7.1782178217821775,
+    "aggregated_swap_pct": 11.386138613861387,
     "liquidation_intent_pct": 0.0
   },
   "intent_sequences": [
@@ -905,30 +903,48 @@
       ]
     },
     {
-      "sequence": "AggregatedSwap → ApprovalOnly → SimpleTransfer",
-      "count": 54,
-      "example_tx_hashes": [
-        "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec",
-        "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e",
-        "0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2"
-      ]
-    },
-    {
       "sequence": "SimpleTransfer → AggregatedSwap → ApprovalOnly",
-      "count": 54,
+      "count": 30,
       "example_tx_hashes": [
         "0xd9f3f905a6ecd68f202da05b1cdc62af934064e02387f0229948aefd8fbebb67",
-        "0x396c190a7f75bc52611b73151889a1e903c69f5c9f360bf866e1491ab3cba02a",
-        "0x0d3fa0828a59d8bc6882310c29ea46cdafd3ebd0ee7f636611102857b4da189c"
+        "0x0d3fa0828a59d8bc6882310c29ea46cdafd3ebd0ee7f636611102857b4da189c",
+        "0x21a7f1e42d2e9b0d4e50e6fa6d37d9766343f4b1187033295140266e15cc5b6d"
       ]
     },
     {
       "sequence": "ApprovalOnly → SimpleTransfer → AggregatedSwap",
-      "count": 46,
+      "count": 28,
       "example_tx_hashes": [
         "0x5b63d3e898848f58b46bb39658cf058183f278734f85f89d8b79ab314f9925a1",
-        "0x0e3abf6e81886c7afd18171820d1ff89788e69603f6c83ff36fceeddf1a2e548",
-        "0x1d93b2bef721e207a962016d54279aab65b81c94797feb46c472960ff62c0beb"
+        "0x1d93b2bef721e207a962016d54279aab65b81c94797feb46c472960ff62c0beb",
+        "0x3ab337652208554bf377d37a3bb501d11438f97890433645e5a03ced3141c4af"
+      ]
+    },
+    {
+      "sequence": "AggregatedSwap → ApprovalOnly → SimpleTransfer",
+      "count": 27,
+      "example_tx_hashes": [
+        "0x10c62b1a715699bd8674f36fbd4d49861e53577d697fb60ea61467593a7575e2",
+        "0x2e03b23e9f97a43649cab2900744754654a838c32c0ceb9266c5a792fce31aa0",
+        "0x44c32106b494973fb84934efe67592af8937f371c1a23197d34a4c38236159c8"
+      ]
+    },
+    {
+      "sequence": "Arbitrage → ApprovalOnly → SimpleTransfer",
+      "count": 27,
+      "example_tx_hashes": [
+        "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec",
+        "0x140d52e78d6692caefceafd928aa15ac85dcecc064fc4f97bba6dadeac0cb16e",
+        "0xca44231937b15aaad005fd8787aa16557e16461aabe7b6265a86c24a1282bd9d"
+      ]
+    },
+    {
+      "sequence": "SimpleTransfer → Arbitrage → ApprovalOnly",
+      "count": 24,
+      "example_tx_hashes": [
+        "0x396c190a7f75bc52611b73151889a1e903c69f5c9f360bf866e1491ab3cba02a",
+        "0x4bc6b2b445512ee875f5d1998969df5a9bc93485c6cd37b13dfaf5f91a73f517",
+        "0x9956feb7ba0c4ed3daec6c93705f1e3335d23b402cf0280cf6fed8d709d1ae7f"
       ]
     },
     {
@@ -941,21 +957,21 @@
       ]
     },
     {
+      "sequence": "ApprovalOnly → SimpleTransfer → Arbitrage",
+      "count": 18,
+      "example_tx_hashes": [
+        "0x0e3abf6e81886c7afd18171820d1ff89788e69603f6c83ff36fceeddf1a2e548",
+        "0xdaff47345afff104dc81f64dad7afa33ffc37b7d13c3c129a2bfd10bba95a717",
+        "0xb335859188386924b465b874cbe7ae3dd8a350b2cef2d711748341b8fa5fec2f"
+      ]
+    },
+    {
       "sequence": "SimpleTransfer → ApprovalOnly → SimpleTransfer",
       "count": 14,
       "example_tx_hashes": [
         "0xd3948eddeedd1f66c2ce5434c8512e71a6c324c2682b9d96e61ab460d734af25",
         "0xb08fd3456016b83bb2229663717ad9f62073d3ab4b14b217338e7f6b6d0ffbfe",
         "0x49ea80fbef63f6a4b39d5228acc3333679d7cf588a9e80a10af93d27ae81f97b"
-      ]
-    },
-    {
-      "sequence": "SimpleTransfer → SimpleTransfer → AggregatedSwap",
-      "count": 13,
-      "example_tx_hashes": [
-        "0xb8ada2da0ccb2aa2d12de603ec241ca0e361a3c39625dfe8fc842c51f92a0c4e",
-        "0x670685da64fc41222b177eb1cc4bd68539e3e7ae6026d4bc74ab19cbdf6be773",
-        "0x14e21ff123af5dc645fb4c3f68f1ee00e7db3f917fe12615862755b9e8e2baea"
       ]
     },
     {
@@ -968,21 +984,21 @@
       ]
     },
     {
-      "sequence": "AggregatedSwap → ApprovalOnly → AggregatedSwap",
-      "count": 8,
+      "sequence": "SimpleTransfer → SimpleTransfer → AggregatedSwap",
+      "count": 7,
       "example_tx_hashes": [
-        "0xd165e54cf383160b95b51dbeda4fc02e2a8e5c0982641898dd52282fec577338",
-        "0x85ffe14bbdc0493f686049227734874074f9c4fbb30da8306412c4758ec092b2",
-        "0x0244f5deef2f6ddd9ea0417a07ecd3a3694189bdceca94bbab2396ea72df3afc"
+        "0xb8ada2da0ccb2aa2d12de603ec241ca0e361a3c39625dfe8fc842c51f92a0c4e",
+        "0x14e21ff123af5dc645fb4c3f68f1ee00e7db3f917fe12615862755b9e8e2baea",
+        "0x6d407f34458f933f210298c92f4fc8ba780c7bb195a90f5f61261e604a5bfcf8"
       ]
     },
     {
-      "sequence": "ApprovalOnly → AggregatedSwap → ApprovalOnly",
-      "count": 8,
+      "sequence": "SimpleTransfer → SimpleTransfer → Arbitrage",
+      "count": 6,
       "example_tx_hashes": [
-        "0x5b026a7f601aea6aac00aee6f3de244434414144400ce417be231390fe89a33c",
-        "0xd0422c87b4d584629414c5d70e7d5947f30977c9c7ce565201314b5611288ebc",
-        "0x9660009b42055bb59fb048393db460148c73e102232e962ddbe7915560818caf"
+        "0x670685da64fc41222b177eb1cc4bd68539e3e7ae6026d4bc74ab19cbdf6be773",
+        "0x0137bf01e78f328715b2fd9e5a03ea8dfb1200f2ed4a80164c79ce9096e180bf",
+        "0xa7f3755db8ac035abea01a938c39796b029fb3838ac63ed75d41f7b163259246"
       ]
     },
     {
@@ -995,39 +1011,21 @@
       ]
     },
     {
+      "sequence": "ApprovalOnly → Arbitrage → ApprovalOnly",
+      "count": 5,
+      "example_tx_hashes": [
+        "0x5b026a7f601aea6aac00aee6f3de244434414144400ce417be231390fe89a33c",
+        "0xd0422c87b4d584629414c5d70e7d5947f30977c9c7ce565201314b5611288ebc",
+        "0x9660009b42055bb59fb048393db460148c73e102232e962ddbe7915560818caf"
+      ]
+    },
+    {
       "sequence": "ApprovalOnly → SimpleTransfer → ApprovalOnly",
       "count": 5,
       "example_tx_hashes": [
         "0x32be77e5484a88d4c286b7ac46fe960eeb63ef0949c2fadc77db84fec75ec9c3",
         "0x4f3546080477860d73b07d27a3a776c592c48b6ad9b45e34259a8513a36a30a5",
         "0xd0ac9bf0407a87fbc94ea9793067cd68ef711ed5fc0eebfe2e45527698a55bf2"
-      ]
-    },
-    {
-      "sequence": "SimpleTransfer → AggregatedSwap → SimpleTransfer",
-      "count": 5,
-      "example_tx_hashes": [
-        "0x645d18000d77656eb3569c85cef0db7d9db55ab97da6b959e816ca24074efb35",
-        "0x2c416c191d3e153a2fdb9810d14376cd44438e06688d232eccbcf6d2b72ff525",
-        "0xc024692f3168a1e7bed556dda32b651c57af4da389491c65b737051aad8ad239"
-      ]
-    },
-    {
-      "sequence": "SimpleTransfer → ApprovalOnly → ApprovalOnly",
-      "count": 4,
-      "example_tx_hashes": [
-        "0x9a0918cc042d525cdfea4fc299db1c9637ac168a01a11baff7e43b658a2651fa",
-        "0x869238931da9e12be8d11cd9458c82272f0ec6a91ff0d49109e4a9c1ae5d7bc9",
-        "0x93892fd8854a5c98c429265d988ce61c9c0a356e05d72a8d13d951ae121caa4f"
-      ]
-    },
-    {
-      "sequence": "AggregatedSwap → SimpleTransfer → SimpleTransfer",
-      "count": 3,
-      "example_tx_hashes": [
-        "0xaf8d484be9d8fcf939c816eac5db87e30adc30ba404613c416f83add2d9188c9",
-        "0x99e0e83606a02aeb249909f24d8c3c4b1e9ff93466ffa64ab1546a3c0d9ae419",
-        "0x9dc47b6cf78511380caa5c47fe4ee28f1c54ffeff39181ba9b71bba41ea0145d"
       ]
     }
   ],
@@ -1341,6 +1339,7 @@
       "tx_count": 7,
       "intents": [
         "Approval only",
+        "Arbitrage",
         "Swap (via aggregator)",
         "Transfer"
       ],
@@ -1371,7 +1370,7 @@
         "0xa85ef9e9f7c3157bb73240a66096ef7eb2279d07ab8815a5ed3934b9cd6a58ec",
         "0x8f41e98b42da5f5931f66a312a5417b3fe47cafb1d16be6ec14474ed6669b5ce"
       ],
-      "summary": "Swap (via aggregator) ×7 via weth"
+      "summary": "Approval only ×7 via weth"
     },
     {
       "episode_id": 14,
@@ -1402,8 +1401,8 @@
         "Transfer",
         "Approval only",
         "Swap (via aggregator)",
-        "Swap",
-        "LP add"
+        "Arbitrage",
+        "Swap"
       ],
       "protocols": [
         "weth",

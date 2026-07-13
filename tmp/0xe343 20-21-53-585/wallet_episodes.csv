@@ -1,0 +1,450 @@
+episode_id,start_block,end_block,tx_count,intents,protocols,tokens_in,tokens_out,flash_loan,cyclic_arbitrage,tx_hashes,summary
+1,7343031,7343031,1,Transfer,,,ETH,false,false,0x16c6a3185a0bd67a9e2ea8f62b118ba59e12338db0a5196c0d94bf2e2e400bde,Transfer ×1 via ?
+2,9211002,9211002,1,Transfer,,,ETH,false,false,0x43fe1b92d762687a986f9514bc5425312a1ed5c4e81fb417d969f7571efad2f0,Transfer ×1 via ?
+3,9211337,9211337,1,Transfer,,,ETH,false,false,0x1b582218ab7fa603d189dd5e89ef5af952642030d60db05c0d4c59a5bf9b27e2,Transfer ×1 via ?
+4,10804469,10804469,1,Unclassified,,ETH,,false,false,0xa616df352ae49a3fa9b7c9878486d9136b3861ca0b45782760d1e3fb468ec7dd,Unclassified ×1 via ?
+5,10804489,10804497,3,Approval only|No value movement|Transfer,,,ETH,false,false,0xccd5b2d6f4e27528013b040c4c003840aebaaea5500e36cde59054372ffab65a|0x0120b44030075f8e5242de07f48b938bdcd1139557b53218ca907e8bedd64a24|0x81f7afa1508dfb7947f7d4da6d143939d9262cf908c5cd3da938a3610c373efb,Transfer ×3 via ?
+6,10804522,10804526,2,Approval only|Wrap ETH,weth,WETH,ETH,false,false,0xc8033a74bc68b5447abd19159a18e270ea8e9f0f8749feab493ab8012683072d|0xdb2c425f940ed410ca11038669c6c342752c8283ea074096e96d9d6c1e9a04ec,Wrap ETH ×2 via weth
+7,10804595,10804595,1,Transfer,,,ETH,false,false,0xe8f143e5467046c610236ae8c2004d41a5ea5ee4360b8fa9310d70d782ef1c7b,Transfer ×1 via ?
+8,10804616,10804618,3,No value movement|Unclassified,,ETH,ETH,false,false,0x8661af4fb465de9d615089af6597e197206689c29e079568cc3e5833f1045ce6|0x917328591dcb6a0a865ee90ff162d5fd119a2df0b4474924b5b2ddd81f341b7c|0x9e6c87089f3c6f1698a53d265d0db3179bfcb2638b0286a8e070a8051bf4149a,No value movement ×3 via ?
+9,10804637,10804644,2,Transfer,,,ETH,false,false,0x86bd12499b81b007293f61e006ce5c2d71ec30a34267352c50cc74875af1ef9d|0x93f8013b7cb3fbf42614d802a4d34f2c33640d2045b4529cda5eaddf4fbe1b25,Transfer ×2 via ?
+10,10804662,10804662,1,Transfer,,,ETH,false,false,0xb14c094cfde96f827ae1297f36178fe379668c3701020cc4f2e5879111eea901,Transfer ×1 via ?
+11,10804730,10804730,1,No value movement,,,,false,false,0xc0eafc25dc1f5838c7057d4ab45730d2c2591061309e0ca62aabba6f55687f7c,No value movement ×1 via ?
+12,10804803,10804817,4,Transfer|Unclassified,,ETH,ETH,false,false,0x0fd22cbf60f831d1b57c6e83913ca07a4b4198b1e4dc68241f944cb5733339e4|0xe92d153c2adc4df10a4b66f1fadced79eaa348915a44d49862373b9d94725bd2|0xde4e31c5c3980eff8b49f46acc3e7aaa9760f4a22deba779494efcec42e13213|0x30e217e66415a619b42c41f9c8b7f3f9b0ae5929f5afd8697be708dd56bbd0ea,Unclassified ×4 via ?
+13,10804832,10804832,1,Unclassified,,ETH,,false,false,0x7ce90bfdc3d971215d55e1728354f58ffa618720c158ed96de813491d4b922af,Unclassified ×1 via ?
+14,10804847,10804847,1,No value movement,,,ETH,false,false,0xd0595fdee87cc0dfe11a8f7e2b5c0c59894842eb039b1a4ef524b68272e77ac3,No value movement ×1 via ?
+15,10804885,10804886,2,Transfer|Unclassified,,ETH,ETH,false,false,0xa5643ff12b032dc1dfc0fcce3564c33ffd34b137037ad596993bd69ece47f795|0x1e82926a4a0847cadd875112445006025d1bfd5cbc9b606b4a526deec18d68bd,Unclassified ×2 via ?
+16,10804917,10804917,1,Transfer,,,ETH,false,false,0x40bb1bf5e5695a997e5b1c9cab154531264196b5b51d5f43c16c3727acf102c9,Transfer ×1 via ?
+17,10805135,10805135,4,Transfer|No value movement|Unclassified,,ETH,ETH,false,false,0x6cd72c72de2645121cde1b90899c38d606729dafb5e27853713927ead1c47408|0x8534d16a80a8ac22019129fbe9c9c2d6f2dc558366496d5ad48c515a0ac238db|0xfd0bcf9c9aa236b5d99711aad0c13e131865b493ba6e07e8da9bd4b6cc4634d9|0xf54deb1c652ffb947121ce07dc9cb1fb86a40cfced1b2cf374a609fd9e34a1a7,Transfer ×4 via ?
+18,10805158,10805159,5,Unclassified|Approval only|No value movement|Transfer,,ETH,ETH,false,false,0xc349072394797598dc25db2c8b13131983d0f8cb8a4b53c00d69caa01b11bacd|0x97d83616d2249adcaeb09c930eef90ef836d076a75526bacaf9c0c48f7da744a|0x199a4aacde9846d614c136e0aa8b6b13c1b9e5c5b138d13ab24e2a7e86ae9214|0xcb7bbe165783e179d04562747643143d7745e709c844423e0f42c1413324ff6f|0x9fa32cf170b6fbd0e9d58ab101a3049f3fa73a88bb4c13a2a1c5c0dec46407c9,Unclassified ×5 via ?
+19,10805172,10805177,2,Transfer,,,ETH,false,false,0x5e85f695de867d0690db9e9d44fb2be1161f693946fdc180a8bc5bfb46277083|0x7cfdcba5ec2472c79c170c39b0c34a90a566776ee0d388f3d78900450b351f53,Transfer ×2 via ?
+20,10805488,10805488,1,Unwrap ETH,weth,ETH,WETH,false,false,0xdbb86791a886d39cf2177da46ab91b73c7883106a13d9005f836a2c6e30317cc,Unwrap ETH ×1 via weth
+21,10805507,10805507,1,No value movement,,,ETH,false,false,0x6e26ed930a39f30efe5cde4bc75123ae15a085bae9b705eb0d15e46f47116c88,No value movement ×1 via ?
+22,10805546,10805546,1,No value movement,,,ETH,false,false,0x70f661f9de9abe708c53bdeee0bc672e46e010eb838f31360dce0383baa89bbf,No value movement ×1 via ?
+23,10808388,10808388,1,No value movement,,,ETH,false,false,0xcc4cbcf45eac9ab008bee904f1bc723698b8af0b486abcee08903201523339e9,No value movement ×1 via ?
+24,10808430,10808430,1,Unclassified,,ETH,,false,false,0x231086cdb014d8353cd9b6b47c8adb2c8a6170042e8f2e8739cc3022559c7b47,Unclassified ×1 via ?
+25,10808538,10808538,1,Transfer,,,ETH,false,false,0xe8da65aebebf95f92179418eabbfb77fff41e1043ac5822e40939e358691046c,Transfer ×1 via ?
+26,10808652,10808652,1,No value movement,,,,false,false,0x12688186acc77a825259c03625fc861762908224fe71c3566e33b4097d7420e6,No value movement ×1 via ?
+27,10808675,10808675,1,No value movement,,,,false,false,0x7fdac30e9b806d0572b62a66e8e8fc3921d2e74d364f2db47f2d09490d0c7b13,No value movement ×1 via ?
+28,10808792,10808792,1,Transfer,,,ETH,false,false,0x0a536fe229a1c8caa8d8bce2710947bf7930f6c378e3b892e1991614a85c821f,Transfer ×1 via ?
+29,10808812,10808812,1,Transfer,,,ETH,false,false,0x6f248ee75b96dcc93963f0eea7af01d4c8946d8ce9396b7f313143fd07aee885,Transfer ×1 via ?
+30,10808854,10808854,1,No value movement,,,,false,false,0x11e104e66b8e61fab992859a863d87b07bd4654b00f06b877bed2b4189b03dd1,No value movement ×1 via ?
+31,10808867,10808867,1,No value movement,,,,false,false,0xe81854ccb07d2331ecbab0e0779f5230faa904246d3893b76e8db58f934081b8,No value movement ×1 via ?
+32,10809567,10809567,1,Transfer,,,ETH,false,false,0x02b7620441be52b73a27b10e6a417b6e4bfbc9941c3a444e4cf109f2f74b3056,Transfer ×1 via ?
+33,10809996,10809996,2,No value movement,,,,false,false,0x3295fd62246ceec5363617f5fd250eaa044ae7994118ecd153617ecc9a378d0f|0xb2624082682df3f6c232614d56e764fa6e5d303bb4837664a3c725d3baa3b955,No value movement ×2 via ?
+34,10817535,10817546,3,Approval only|Batch transfer|Swap,weth,ERC20(0xBa7f8b...7A5Eaf)|ERC20(0xE41d24...99F498),ERC20(0xE41d24...99F498)|ETH,false,false,0x86af636afb423c891f954971792bde82402890b2b2e11fa143235a9f46844b99|0x91a059ec4df956c0850b72f2a07dc2f7f5524a2f2b230ed8991f5fe778bd9127|0x04f6ad721a83da83a6ed7043fc04145818903277137ce0f15d624abe63bcccf4,Swap ×3 via weth
+35,10818623,10818623,1,Transfer,,,ETH,false,false,0x3dbc41df7a0dbb6b6f3e3ce6480310b2a6901c9e177440b22c86e36787ac291b,Transfer ×1 via ?
+36,10818664,10818664,2,NFT purchase,,NFT(0x962A71...36A700 #59)|NFT(0x962A71...36A700 #63),ETH,false,false,0xb3d5c624309d219515df6b24bb7bc881e8a850fd023c142cc9ab964dc0de3eda|0x90bcad2a113d1e31813c119270de7b4935c9de18ca44aa60fa135b52869cda09,NFT purchase ×2 via ?
+37,10820869,10820869,1,Transfer,,,ETH,false,false,0x9c2c01489da479fc3290246628c340a5efc5060145e1116a7d69d9484f1de2ea,Transfer ×1 via ?
+38,10820887,10820896,2,Approval only,,,,false,false,0x10e631b6ce37020a84a2d78187c169636c79e240f9dcfcc7044a19c662b31d19|0x4d403749ede4853696ef58cd6f6d09d7a8d78e63ddc725307d823c042a770844,Approval only ×2 via ?
+39,10821041,10821041,1,Approval only,,,,false,false,0xeecbd0553fa5109ba3fd5e57dafcd3783fdcaf9f4237fc924db13be6663518fe,Approval only ×1 via ?
+40,10821903,10821903,1,Approval only,,,,false,false,0x8ea5dadec4181fe31eab5e823e7e812ef04bcea7906fd08683e071b55fca8fcb,Approval only ×1 via ?
+41,10822951,10822951,1,No value movement,,,,false,false,0xd81e4329a9545517ecffd5a606e8ab4fd1b97cf3380759fb469c0bf71e8c5c30,No value movement ×1 via ?
+42,10824596,10824596,1,Transfer,,,DAI,false,false,0xb1d96843b665d770cc3360e5fcef5f369cabaf0edafc001107a8d8743e5bc58c,Transfer ×1 via ?
+43,10824705,10824715,2,No value movement|Transfer,,,ETH,false,false,0xf15f0cb7671085d30dee78fbcd15aad1a4b2fcaf33ea0d08c13891f8ce885cec|0x30d27b8f0e2200d92b5dfe706ad821c7990835b56efb6a3a535ae772e5855f1a,Transfer ×2 via ?
+44,10824776,10824776,1,Approval + action,maker|weth,DAI,ETH,false,false,0xe84a0e540ec0f4f163cc01ad8ec0b3f6521c3ea78fe99c02e4a5b705e73698b8,Approval + action ×1 via weth
+45,10824791,10824791,1,Transfer,,,DAI,false,false,0x8f8d0fac2c75bae234e4bc656aad71f259083ccab8318123cf2e33b4c94d33c4,Transfer ×1 via ?
+46,10830815,10830815,1,Batch transfer,weth,ERC20(0xBa7f8b...7A5Eaf),ERC20(0xE41d24...99F498),false,false,0x939dbafb6a538e4960203538140d4d30d1c1f6832d40e510096c861b34d6f905,Batch transfer ×1 via weth
+47,10844132,10844132,1,Transfer,,,ERC20(0xdd974D...6BD200),false,false,0x50a771e2ee5a19557bffafb32029ee1c4bff045284ddbe97033124aa75edde34,Transfer ×1 via ?
+48,10844273,10844282,2,Approval only|Transfer,,,ETH,false,false,0x5f1d2ea45dbc10fdf526abd5198c9aa6c7062f0bea1e812a6cbdc8f972740e68|0xc119affafa7b4e4138befb9a64be7cd30467841d360fe03b8d66fb1b612c4c91,Transfer ×2 via ?
+49,10844296,10844302,2,Approval + action|Unwrap ETH,maker|weth,ETH,DAI,false,false,0x74a88104dbe3b5d99d135390a03ecca42c933cff9b23866b86f0944cacdd1e4b|0x7422bad0c4ea0e1564019c65235cca6d3040cbaffbb777d6851ba921b612e7a2,Unwrap ETH ×2 via maker
+50,10844358,10844370,5,Approval only|No value movement,weth,,,false,false,0x98f883af29d6d1bb1e18ed5e3a4208b4cb6337e19557cf71bc224346c573e7ad|0x69f6372ca26e0b29c6f7817b5a9087431f4ca7d3c677fe84bb258465b22c473f|0x96634d61bb65f2ce636ff72304f6fac9a69582333d2186c9fce33a60898a10de|0x7e0f2c6ce1d5ded74cda734a7b73ae0b1bf7cdf385737bb89afc951a5fcc7ce0|0x60543f2671150c86fdefe475586c0d47e2617083332ff33405c2d49759175b91,Approval only ×5 via weth
+51,10844386,10844386,1,Batch transfer,uniswap_v2|weth,DAI,ETH,false,false,0xf2ccbb49194f49d0ff9c276daab06c5d62e18450f437801200bbdc3ace8b454b,Batch transfer ×1 via weth
+52,10844422,10844422,1,Transfer,,,ETH,false,false,0x687dc0b407d6d6f515d1b8bd41721ada56d407eed8671011e48f5b3a6d842043,Transfer ×1 via ?
+53,10847332,10847332,1,Approval only,,,,false,false,0xa2c0b5f2ec420d7dda0ac1458d79394492dae479624287ed351eb29a5c71ef2f,Approval only ×1 via ?
+54,10847385,10847385,1,Transfer,,,DAI,false,false,0x8031c2131bc7ffb4b8f6973ecbc5f4d3972bf5a3ab36448e285b9b4cc23d5eec,Transfer ×1 via ?
+55,10847660,10847660,1,Transfer,,,ETH,false,false,0x951279d560cd6ae72534746d013129d56f97aa90c33a4c44c391728e4c4ec57f,Transfer ×1 via ?
+56,10847681,10847689,2,Transfer|Wrap ETH,maker|weth,DAI,ETH,false,false,0x0588aea7d41189a838ab87d24004e122a4778fb470686c6297bdbda313072333|0xfccb148e4f72c06253aa9221231bb0d133ba9d942879b8c1306e0da4cfb28015,Wrap ETH ×2 via maker
+57,10847706,10847706,1,Transfer,,,DAI,false,false,0x6d6bc5f3bcf661123cffa33bef43d16b692f23d302f4eb1e2f21b11b30ed2be7,Transfer ×1 via ?
+58,10847957,10847972,3,Transfer|Wrap ETH,maker|weth,DAI,ETH,false,false,0xe189dd52e99b24f77f7f3d8ff54fdc4501d9be80cc35cc5a3149370e09894ff7|0x05a7b6b8ed8136da5fea080c2a6ca10ed436ffac9e65d9679cca0cddd8d31e83|0x57fa6bf79c901708a8baf67a77c7099a64015fc45d19ef8237a3032215aaa4a3,Transfer ×3 via maker
+59,10847996,10847996,1,Transfer,,,DAI,false,false,0x5851fa1be6231d8022abd856d95e67490413acfed2c4bb53265e4fa0fc09dc8d,Transfer ×1 via ?
+60,10848047,10848071,4,Transfer|Wrap ETH,maker|weth,DAI,ETH|DAI,false,false,0x5fc1891343342095755ca1ed4fc6485ee0a8ba3ce6caeab6bb5cac693122fa3c|0xe5aca3fb8804dc08db26d4414253bf6d8fd701b453f603c361430cce1d03f8d5|0xa000d0ba1cb07bc6b60bbf8a3600cce4b15f1af30700fa019d6664b6c4191f8e|0x715bca187ba1a4f291eadb09e763090a95259b9fb0ed7defcfcbb5d07a21fe16,Transfer ×4 via maker
+61,10848122,10848140,3,Transfer|Wrap ETH,maker|weth,DAI,ETH,false,false,0xdfa2ee3d1f9cba139b2b9ca3c94dd8f7cd466e5492aaf8312a022ca5d863ee0a|0xf8e616aa49416dac84c65a37e00cafc791594d0bf80ba645c2ccc0e2062e10b6|0x45f3a1bc709a8ff21e6fc500545a69c0037164a4b12dc86153014ab708af3f02,Transfer ×3 via maker
+62,10848159,10848159,1,Transfer,,,DAI,false,false,0xa2f5c569a070f49e1c43b407427de184373cbe00373e97c304791571189150d3,Transfer ×1 via ?
+63,10848206,10848208,2,No value movement|Transfer,,,ETH,false,false,0x6fdfded5a7572aaab3d4bbb172af7dac75887cb84dfd17d0a755060c7689feac|0x7396dfa20176be88e46e3cf094555d0fb7524ec6405b65ed226bcafd676c2e32,Transfer ×2 via ?
+64,10848252,10848252,1,Wrap ETH,maker|weth,,ETH,false,false,0x341b62e0da0e09c836218c0a4dfc34cbbdebb08ada2d664b36c1343bbd54bffc,Wrap ETH ×1 via weth
+65,10848344,10848350,2,Transfer,maker,DAI,DAI,false,false,0x9b152c3122b1f5381a880aed242eefa44d9202221f58c78d24fa08718a3f17e8|0x53ca5c073ba0b632550caa04aa2ecd55c4650c631873105a35626aa92370c0b6,Transfer ×2 via maker
+66,10848408,10848417,2,Transfer|Wrap ETH,maker|weth,,ETH,false,false,0x112f8d1acc4c68c9fa338b8c1bb2c41b672a3c5f15d5b4587ca4a1a70d442a36|0x697fbaf4371038bf7113eb5f060de3d9238738118bdccfe7a28d8b9cf89fcaa2,Wrap ETH ×2 via weth
+67,10848441,10848447,2,Transfer,maker,DAI,DAI,false,false,0x7cfe30077b520e6d3fdd59e38726aeb70e23b234f96d6066d37045aeca097bca|0xdaf642d5f4ea2ae3da576554d818d9921c2641e3f8d10704fa146b96d9be358e,Transfer ×2 via maker
+68,10848563,10848563,1,Transfer,,,DAI,false,false,0x1adcee08dacb12dec32db54032309aff0f297a630753cbc50372b86d8faf2d01,Transfer ×1 via ?
+69,10848611,10848617,2,Transfer|Wrap ETH,maker|weth,,ETH,false,false,0x10df05d569fd32ce5f3c2bb7492acf748875c57be709da4bf48f35fb5c4d9d3e|0x4a342d20cf55c1b3631830d387098a8a00e35da892f11837f798a4ca6fa78e06,Wrap ETH ×2 via weth
+70,10848712,10848712,1,Approval only,,,,false,false,0x32a06522a24a7543461d8a2e059a01809fce3f7d800d46901998c38999d7c738,Approval only ×1 via ?
+71,10849244,10849256,2,Approval only|Transfer,,,DAI,false,false,0xb79ca645fc9059abb70f8a38abe7e2e0e7c6d4d6ce4bc9df49f8c671817ff9d3|0xeaa536de68f48a5f13877e9b831ccd8af0eaa95c35e7cabc65b75b64ff7368d8,Transfer ×2 via ?
+72,10849375,10849375,1,Transfer,,,ETH,false,false,0xf3b5759ddf9a5d4317c7bbd3a98ed1461c88c424763fca795bb999fab6b79b21,Transfer ×1 via ?
+73,10850253,10850253,1,Arbitrage,maker|uniswap_v2|weth,ETH,,false,false,0x5fc73490fc9c808c86c2bd73580bb0f62d9b399210a21b34f3fdc4d02a406521,Arbitrage ×1 via weth
+74,10850273,10850273,1,Transfer,,,ETH,false,false,0xa8715f7eb8028325c796f734cb88f30a1db182acdaa803b00cba15ac8e6b6d84,Transfer ×1 via ?
+75,10850529,10850529,1,Transfer,,,ETH,false,false,0x26a0e29d2970d63a5f569d2dc985486d25375a59775b50b529a4fa4e1582c37a,Transfer ×1 via ?
+76,10850552,10850552,1,Transfer,,,ETH,false,false,0x6bd17f56cb0a1c0c93199f12f24e753e2790f17c10dc08d250637580fc21dcac,Transfer ×1 via ?
+77,10850581,10850581,1,Transfer,,,DAI,false,false,0xfb8fcaa2c4043b553887b12f701161a77f89cb6678c15c6cdca962a2ac39d148,Transfer ×1 via ?
+78,10850678,10850678,1,No value movement,,,,false,false,0x6442172a252b9e63b8d487a0191f6c9a89d3ec523af4872245475b021f859284,No value movement ×1 via ?
+79,11047310,11047319,2,Transfer|Unclassified,weth,WETH,ETH,false,false,0xa7679fde336187f865fe527d74fb3996aff70fae106a6a7bad44e6b6e4d00124|0x5c34886e427d470edb737862cacc0240003056058046757ef7888eba0e266cac,Unclassified ×2 via weth
+80,11055148,11055152,2,No value movement|Unclassified,,ETH,,false,false,0xb7e0fe30ff50c4e20b12f6ab3b1ebd139458b795afc8a5964f484b60fc992dfe|0x67a4eced655a01fd802741ac6d521ea985b027ea3507539a3ec378da0a702835,Unclassified ×2 via ?
+81,11064253,11064253,1,Approval only,,,,false,false,0x1dbb28252a9377fbc6624e7d9e88f5c0e60c6e3a337cff7739b52374508db1e9,Approval only ×1 via ?
+82,11064276,11064276,1,Approval only,,,,false,false,0x6737dad1cd08c30c9932295aa356f94e61eec8d270deb21383f6bea7dea95b4f,Approval only ×1 via ?
+83,11064430,11064430,1,Unwrap ETH,weth,ETH,WETH,false,false,0x4f7fd669833e7f0c729c9364bce3b9aef98840185c5c65f76852881ff3594633,Unwrap ETH ×1 via weth
+84,11064482,11064482,1,Transfer,,,ETH,false,false,0xd681177d60449dbd8806bb19ddfb72dc878d492f82ef8a3675581a574dd69314,Transfer ×1 via ?
+85,11064529,11064529,1,Unclassified,,ETH,,false,false,0x783c9a1d2ff676213deb4cf11e4c0d14e75051340511831a8b0b28223b188184,Unclassified ×1 via ?
+86,11064565,11064565,1,No value movement,,,ETH,false,false,0xc0265b757590255d8563a4ffe0f435ddcde4f462575dab9b37253f90331833b2,No value movement ×1 via ?
+87,11070723,11070723,1,No value movement,,,,false,false,0x0401dc2cdc7c162e3d842a888c8b83455b34de00f9a6e762295afbff242071b9,No value movement ×1 via ?
+88,11076512,11076512,1,Transfer,,,ETH,false,false,0xd17324c9109a35d50832f91e25229e38970a71e9ac2416024a9e314dd2ee7d30,Transfer ×1 via ?
+89,11076538,11076538,1,Unclassified,,ETH,,false,false,0x213ad1aa602d6e86a43d546a435604525a1d7eaaa65de04a2921d88409f3267f,Unclassified ×1 via ?
+90,11076631,11076631,1,No value movement,,,ETH,false,false,0x3b8462cebd9ded1eb6ebf55837b83c5824b20df28d440fa1375ca13278c83492,No value movement ×1 via ?
+91,11076649,11076653,3,Unclassified|No value movement,,ETH,,false,false,0x580e171ca2521fb4a38890139254a0685d5d272981184e6bea79a972b0606bea|0x5a7e8f79383b9204f87e26fe5711be74239d9607ce9e27adf7aecee79ca23fe7|0xc2dc380936c695cb11d0a0ed998694d620fc8b1770682951fc182663f7d789ea,Unclassified ×3 via ?
+92,11076696,11076696,1,Transfer,,,ETH,false,false,0xf8dd5cc2e3fd492db02c7c93811f188e53a6c4c6e71d12555a926426499b0e16,Transfer ×1 via ?
+93,11096683,11096683,1,Approval only,,,,false,false,0xd1cf639dba5537b42e65e30c266800076ba46a8fe832e590af1fd051e32ae56f,Approval only ×1 via ?
+94,11174473,11174473,1,No value movement,,,,false,false,0x59e852868463f5a336c803aa92a9e404c66fb4e1816b1e816fe71c95f5aeb5e5,No value movement ×1 via ?
+95,11175220,11175220,2,No value movement|Wrap ETH,weth,WETH,ETH,false,false,0x8197b72a133a3c620cf58235bc47a8096e830be44e86846ae680dc84bea483a7|0x3165b9c86bb6bfb173b9ed891ab5d46017c3aa20990a497326be41162789894d,Wrap ETH ×2 via weth
+96,11177753,11177753,1,Transfer,,,ETH,false,false,0x47f2eed6efec991ca15ac1c32af53781031e51700233105626d8e28b042d9b36,Transfer ×1 via ?
+97,11208009,11208014,2,Transfer,,,DAI|ETH,false,false,0xfcd131b7bf8ecb7f5d402e66935e26c63a36ee4979335b32fb925cd85a694462|0x005c07ef07df47b9230d7b9def419224f8d487a787dbaaa2b2b3bb8e8af2c312,Transfer ×2 via ?
+98,11208031,11208031,1,Transfer,weth,,WETH,false,false,0x2ba334fbf4ddd927241f442a1013a2fd5264f3eb7584a8f827a90fdadaf1240c,Transfer ×1 via weth
+99,11208115,11208123,2,Lending withdraw|Transfer,compound_v3,ERC20(0xE41d24...99F498),ETH,false,false,0xf3c317a71f003667f6b4e261054f9b8531bd592dc6b5f029b330880d13f36e4a|0x5a1202da8db316966005d9e26f1768851a2fbc158bb28a0e8b81b337af7f3d92,Transfer ×2 via compound_v3
+100,11212929,11212950,3,Lending withdraw|No value movement|Transfer,compound_v3,ERC20(0xE41d24...99F498),ERC20(0xE41d24...99F498),false,false,0x641c8fa82360fe0bf2f36b90601b63aeed54b8768cc003c8f0fe4476366b5a19|0xe37873f96f60cad6f42cf29c5eecfe63c0f9353095ce83477c3b62b406b04463|0xdb76ec27e57fbb91ef860dffa72a316ce25c126e0ea4a5e8ce0d0767b6eb089a,Transfer ×3 via compound_v3
+101,11285839,11285839,1,Transfer,,,ETH,false,false,0xf239fa61061d44a017f98fae98a68217c85a3f2390243ffa99c801fb69feb088,Transfer ×1 via ?
+102,11285878,11285889,2,No value movement|Transfer,,,ETH,false,false,0xc8f3034fa0e3012b705cc1bdd1c6d02120fa59f3f3b8350bc5e5cfd4a53301eb|0xbf559b9b85dbded1d84b1e553e47b96fca4db4f42337661c9696666af0cba103,Transfer ×2 via ?
+103,11309288,11309293,4,No value movement,,,,false,false,0x74c8529cec7e97e4e51446cb0647a1ce57787e21762de0125d141596ea9efdd2|0x8e54894bcca94af7ae9f628850195b8818da667c8a0dd4c812d9177312d744bf|0x321610ac3981fc057805f1cbba6efdb71667c4d34aa733fd0367e33f6054c684|0xb2d3749c29f2324163d20d787cbff58236749e7ab9a093158d1e88885271bbbe,No value movement ×4 via ?
+104,11311562,11311562,4,No value movement|Transfer,,,ETH,false,false,0x763650cd24bbab93351e533979543d3b0ae1f4feca7d1bc4ea3c31ba2a9181be|0xadabffc8029d477e6a65061554da358ae4d553d88914f60d2fb23e6fc3e2dada|0xf13a4edace56ed02c4615872dc9106dfe86f3840f93f61a1611817fee137e1ef|0x60a4b046445ce260f343cb1e565c750c27d408c91aae2176fab5debde4016a5c,No value movement ×4 via ?
+105,11351148,11351155,2,No value movement,,,,false,false,0x8d55c4e5530f1f2126e4c9b9aca59ed37b4c29f58d4f2c37c20b527546968463|0x5fb18e8ecfb1f42c5529a881c3030c137a271c683e9cd26ebf23783301263182,No value movement ×2 via ?
+106,11396407,11396407,1,Transfer,,,ETH,false,false,0x66b8379a61df340cf9d90fa6e6c5b227fad493534dfcc27f1d0e2f6ddb7ff18c,Transfer ×1 via ?
+107,11396440,11396450,2,Batch / multi-action|Transfer,weth,USDC,ETH|USDC,false,false,0xb049533816039f10d9212c8b35c4c28b413d5d7e33ca5622d9de246e57463a1a|0xb4d94fbc8930106bc4bc8bb707844346dbebaf7a96dcf24ef5183541684e1d5c,Transfer ×2 via weth
+108,11396562,11396562,1,Transfer,,,ETH,false,false,0x213bdc2979f7efb6e533aacd7127eb38dc8c8c290c52aa941b394a30df82cf1b,Transfer ×1 via ?
+109,11396576,11396586,2,Swap (via aggregator)|Transfer,uniswap_v2|weth,USDC,ETH|USDC,false,false,0xd7c10d24b897e8b46a641a481d694c4e326d4a8d5b2a075dc1270bb8bfaac386|0xec7b902c5e35a8a77bd55c15f2661a48e5cc252ecd06acef3815c80c88bfbe35,Transfer ×2 via weth
+110,11406448,11406448,1,Approval only,,,,false,false,0x0b100afcc2fc05ce436219c6175db0d38da58282a55ebc004927a66d4f8a123b,Approval only ×1 via ?
+111,11429401,11429401,1,Reverted,uniswap_v2,,,false,false,0x358df7292a5188b021ea7ad0674edd905ee6c4a72341778832895b0d0acf2866,Reverted ×1 via uniswap_v2
+112,11432791,11432791,1,Transfer,,,ETH,false,false,0x5f42a8adb2d345fd0564972dd62df79e525718966565e4624ec75bf1a2ac1a22,Transfer ×1 via ?
+113,11432808,11432808,1,Swap,uniswap_v2|weth,ETH,ERC20(0x458048...cbAf78),false,false,0x0a9a401e802f6ed60b1353516a30cca7ad5b9e4ce3c64b6a9f8f1ba62ca60557,Swap ×1 via weth
+114,11432828,11432836,2,Batch transfer|No value movement,uniswap_v2|weth,USDC,ETH,false,false,0x71c7f483791460864a09e8469c8b76b1106b79e3d699666ffc10e67e11e94210|0xf3b04b5b1e635c1182742b26a93ac96f12fc1b659a5f1abacea6aa3ec4c9047a,No value movement ×2 via weth
+115,11432982,11432982,1,Transfer,,,USDC,false,false,0x6ed3a7949c115097920e572ec5b23bca337c13b49e306cdcf2386681f3e4349a,Transfer ×1 via ?
+116,11448020,11448020,1,No value movement,,,,false,false,0x7d3aea4ad56d0147172d367998bfa13778f3fc492c312b3bfff5f82ff4735042,No value movement ×1 via ?
+117,11460584,11460602,3,Approval only|Swap|Transfer,uniswap_v2,USDC,DAI|USDC,false,false,0x1f84551273918999dc4561a953af56ec6732da7dbb4f130a4ad9f7cfe14c73ce|0x590f7b0800ec4bd45b3886fcce2a3b325618e05fc5a7f556e3c9788e09c2c111|0x30cd29827ef42c4c295daed1fa106c774984e8243513ebbfddab944fc7186038,Transfer ×3 via uniswap_v2
+118,11800626,11800626,1,Transfer,,,ETH,false,false,0xf3df8e0e014a3254f9037183601885b4255cec45c1847716852907da95f97887,Transfer ×1 via ?
+119,11800648,11800648,1,Batch transfer,uniswap_v2|weth,ERC20(0x2260FA...c2C599),ETH,false,false,0x7b13adef45aebfc66a5d783f139f3b5759023e05b3b7c14ae8ffa49c96ea6ead,Batch transfer ×1 via weth
+120,12018551,12018551,1,No value movement,,,,false,false,0x5b57db0f650193461a8cdec404319fe1aff4279c7fa077361af27ec5329b5568,No value movement ×1 via ?
+121,12072896,12072896,1,Approval only,,,,false,false,0xe2b416e439190e0443a746c28711513a31aeb4a46ef010ad61c31eff79d60a3f,Approval only ×1 via ?
+122,12078947,12078947,1,Approval only,,,,false,false,0xab52566f406261306caf1be99544781b0ba8d29194c30ad6361d37f64941892d,Approval only ×1 via ?
+123,12079305,12079305,1,Approval only,,,,false,false,0x941810531ef2374ec86181e18bc205c0f7ad00492b790c716507bc1c04ebff13,Approval only ×1 via ?
+124,12097280,12097280,1,No value movement,,,,false,false,0x7b6091d055f9ec33dce199bbd707159312b0bbc08a6fac1e2fa633d1c8450155,No value movement ×1 via ?
+125,12127961,12127961,1,Transfer,,,ETH,false,false,0x32b2db68ebcc14823670fd3762a6fbf7b7024c6bb12a484872b2109d4d5ecbc1,Transfer ×1 via ?
+126,12157154,12157154,1,Transfer,,,ETH,false,false,0xb35da606f41d1a29e83a412896a6276f80fe38787e6c61000280fc5e142ab9b2,Transfer ×1 via ?
+127,12157168,12157168,1,NFT purchase,,NFT(0x60F801...aa5eE5 #707403),,false,false,0xc63aa4ee4756341e9c1aae44c897c255ed9e1697f849a19ef1e602eff97e254c,NFT purchase ×1 via ?
+128,12157318,12157318,2,No value movement,,,,false,false,0x7d468be3f32d3af80ee2bd68347fe986e407dceba31c822b2a1af362685a070a|0xd6b2ea2aaddd1884fe49c1e2697b015da18a8d6007518196005421ceb3b655ac,No value movement ×2 via ?
+129,12357849,12357849,1,Transfer,,,ERC20(0x458048...cbAf78),false,false,0x9853e68d64c8a37a11b9baf98c3758aebe869e1e4e21ad928fc26bb5c319f36e,Transfer ×1 via ?
+130,12357934,12357934,1,Transfer,,,USDC,false,false,0xdf67491efb155cc79c8f6b3bd0eee46e3eb1a0e10d723cca1957998199e4b5d7,Transfer ×1 via ?
+131,12358162,12358162,1,Batch transfer,uniswap_v2|weth,ERC20(0xB62132...815206),ETH,false,false,0xe9c4bc68f179d97d9f6b5842adbeca096be218c467681f6f9ba44346daa8b2fd,Batch transfer ×1 via weth
+132,12371755,12371755,1,Transfer,,,ERC20(0xB62132...815206),false,false,0x22239ed62a1ba0d86f5511673839192b57746416f4e70226e5c19eae71a11429,Transfer ×1 via ?
+133,12400847,12400847,1,No value movement,,,,false,false,0xa2e056e49fa4e04711e4e14811433c46965f0c6d439ef488e0fc87b344ff1a59,No value movement ×1 via ?
+134,12455781,12455781,1,Transfer,,,DAI,false,false,0x43f4fbe7c02e27d44f572cdc3a3accf157a51e34960d393444bbb708d13b78d7,Transfer ×1 via ?
+135,12517570,12517570,1,Transfer,,,ETH,false,false,0x433a177270fe3bfee0706e2be458c4c038d2b5d66a4dfc3ecd01f0a95d9871eb,Transfer ×1 via ?
+136,12548364,12548364,1,Batch transfer,lido,ERC20(0xd7c49C...D4Cf3B),ETH,false,false,0x597a25c0c8c539f5d72c7ad3f55a531a434d4c4f0bf461e9dbf3cad762613be4,Batch transfer ×1 via lido
+137,12564435,12564435,1,Batch transfer,uniswap_v3|weth,ERC20(0x95aD61...64C4cE),ETH,false,false,0xf49602548e988c1e50e9f5c62ca95805222139f616f15d971359b2a517a7ea1a,Batch transfer ×1 via weth
+138,12841034,12841040,3,Approval only|Swap,uniswap_v3|weth,ETH,ERC20(0x2260FA...c2C599),false,false,0x89ec308a08789aa7000bc5ff27a14bd15dc07e3c457076f5311c70ea85491395|0x5a622850a37ba8f2b0d39d96577c1561bcacb34b15398c1916f0b9e784d84d8c|0xe55185099d36db2dffb064b58c2af9123257f07b7fa48719e72ffc61f8364c23,Approval only ×3 via weth
+139,12841053,12841053,1,Transfer,,,ETH,false,false,0xedab43d2b630e5e31953bab01c91b6547910658079d7abf2961b684e7129b8ab,Transfer ×1 via ?
+140,12978429,12978429,1,Approval only,,,,false,false,0xc8cb3aee1207f5d76a909bc0d603567c30aced35c7efa509915ded6470fdfb2f,Approval only ×1 via ?
+141,13211653,13211653,1,Transfer,,,ETH,false,false,0x67a44df026a20f585600d168c6d36299be2122baaf56ecbfb47de9146226e26c,Transfer ×1 via ?
+142,13211671,13211671,1,Batch transfer,lido,ERC20(0xd7c49C...D4Cf3B),ETH,false,false,0xfc8b5f104837b378fdf40d1991003534b12d2a323c9564948687ae6bb0c195bd,Batch transfer ×1 via lido
+143,13220085,13220085,1,No value movement,ens,,,false,false,0x35d630ae55bcb40ddf2e6438b9345a1593fc53d79770649bd6814f4476eb79fe,No value movement ×1 via ens
+144,13220430,13220430,1,NFT purchase,ens,NFT(0x57f188...47eA85 #57172362473026918369165152293220363679062905619604343802394954755987614272554),ETH,false,false,0x9c516671f8c16b5e5c9d07b4c9fe4ac9f69c321926f66ea8d73dd59eadc84e01,NFT purchase ×1 via ens
+145,13307619,13307619,1,Transfer,,,ETH,false,false,0x11c27c0eec98e681b4d66c124bdccea9ff25e0d2e23f7dacc81576dc8f1dd49e,Transfer ×1 via ?
+146,13307643,13307643,1,No value movement,,,,false,false,0x3e528b75744eb86d8e60d0d3c0b31fdd5f7c8ef9c40d8d8337db6995241db1f6,No value movement ×1 via ?
+147,13307848,13307848,1,No value movement,,,,false,false,0xbb957ddc04123217009762f8f8af3edb3a9aa876329cf465f5ea67e1212209ae,No value movement ×1 via ?
+148,13371661,13371672,2,Transfer|Unwrap ETH,weth,ETH,ERC20(0x95aD61...64C4cE)|WETH,false,false,0x937f05ab76de4ba2126896a98b182e9fabc5bb5755b8de2cdc2a04f7dd5feeb8|0xfd35591cd334ae9cecaaf9efb4c88829e5126e2573de8eb83da0b826e9afcd90,Unwrap ETH ×2 via weth
+149,13652459,13652459,1,Transfer,,,ETH,false,false,0x800540d737a3edde8e3287dd6ba7b9b594bce9b84abf4a59666545a5a34a4d5d,Transfer ×1 via ?
+150,13652561,13652567,2,Approval only|Wrap ETH,weth,WETH,ETH,false,false,0xa5bf10cdf1e1d170f51f9748955720496ca928a614c582b6a70ad46643abb4fd|0xad4fb2568dd7b79c5003447ca1eaac1570d4e2b1eeb3c6fc4ef544cfabe7e910,Wrap ETH ×2 via weth
+151,13652629,13652629,1,Batch transfer,,,ERC20(0xd7c49C...D4Cf3B),false,false,0xfabbe9c1d9cdd7822702e89fa01a0b394fe21d3d050d1903e811b13afaa0d81a,Batch transfer ×1 via ?
+152,13652682,13652682,1,Approval only,,,,false,false,0xafeb8f32b51aec6d2884439c162313cf3b86f091d3fda599aef2a2ea0e920009,Approval only ×1 via ?
+153,14153009,14153020,2,Transfer|Wrap ETH,weth,WETH,ETH,false,false,0x47b6256bd9f391c53b292a91ba254393c2f13d2a4c4f6b9b94def2e91cad785d|0xd26ef1fa3a025c549f077b3c93a23f440d2badbf5ec4eb560beebab195511c17,Wrap ETH ×2 via weth
+154,14320614,14320620,2,Transfer|Wrap ETH,weth,WETH,ETH,false,false,0x4170c52e78b7a5c62680e30bde83fd6478dd4d120434548d25311053bfa7eaba|0x8e54ee06a6697cc449cc7896f3cfd54d84bce0422cf8dcc26f5412d6435d3e6f,Wrap ETH ×2 via weth
+155,14545393,14545393,1,Transfer,,,ETH,false,false,0xfe806bf561609c24b987018f96214f61ad8a5d7caee8b91fc0c9eafa8e1f3435,Transfer ×1 via ?
+156,14545410,14545410,1,Wrap ETH,weth,WETH,ETH,false,false,0x1b102e873add151bb516913e46c325376cab924568e6633f8dd6563431e9f9df,Wrap ETH ×1 via weth
+157,14552705,14552705,1,Transfer,,,ETH,false,false,0x90de74fac3edbec80d7bf3b674c540b66155aa17b112ce8e0c2757d4ca73e62a,Transfer ×1 via ?
+158,14552719,14552719,1,Wrap ETH,weth,WETH,ETH,false,false,0x808e904baa24822df12c18b73522ca1cd2b123e6b7885d7dd3d05fee700fbcfd,Wrap ETH ×1 via weth
+159,14699706,14699706,1,No value movement,,,,false,false,0xe053314e8405252aae747e33372385dec866f005b6cdfccf1fa0f90f7a7b0fe5,No value movement ×1 via ?
+160,14742845,14742845,1,Transfer,,,ETH,false,false,0x3e4da97d35336c41910eb6622ddb4d8d84ae1419584fa4ea15f1d53ca4216887,Transfer ×1 via ?
+161,14758274,14758274,1,Transfer,,,ETH,false,false,0x84fa474671914f7a0c1b02a16cd626a99c0a5369bb076b8a7f2e7761c8ce7495,Transfer ×1 via ?
+162,14780500,14780500,1,Reverted,uniswap_v3|weth,,,false,false,0xae46b31b3b6b27e9da11c70193e0e992b37278b38faa7d69605bfa5c8750217d,Reverted ×1 via weth
+163,15099150,15099150,1,Transfer,,,ERC20(0x458048...cbAf78),false,false,0xbc5070c08a296dbe531ca5cf9f3c7d7ab8d52bd0d09de7f4bd1a34607a356880,Transfer ×1 via ?
+164,15151112,15151112,1,Wrap ETH,weth,WETH,ETH,false,false,0x9d2b7d3ad7edc4fd46009793886b6770cb457bb6511fee0b5a2d5a34113f0ebc,Wrap ETH ×1 via weth
+165,15371155,15371155,1,Transfer,,,ETH,false,false,0x100ad6426cb21a4e820e605ff061e08df2e99cc3b2e4e9f7188dee57b87cb350,Transfer ×1 via ?
+166,15371179,15371193,3,Approval only|Swap (via aggregator)|Transfer,uniswap_v3|weth,USDC,ETH|USDC,false,false,0xdb328a8915cb45e673bb4a02b7d03afca4e72d98eb4afa8d221d1efedb802faa|0x23268cff78def59db68d846ae9cc2693f126095e231efa4f18a62c42297d3898|0x6ba01afcbac8749c7e9dd9fb6ee030700dc6eb69d945364014b4995340235f56,Transfer ×3 via weth
+167,15384023,15384025,2,Approval only|Transfer,,,ETH,false,false,0xe05ac58b739b35f9e6ddb2d545dfaf0e1be9a70856a335b45504ec7515a53a2e|0xc6fd8d74ebf9a4dcbbec58f70e699a6af7f82af52d5e45af8c73be635a4ae5f2,Transfer ×2 via ?
+168,15384041,15384041,2,Approval only|Swap (via aggregator),bancor|uniswap_v2|weth,ETH,ERC20(0x0d438F...432bDE),false,false,0x925ab9f9c0cf5f1ca594ae1f286dc0db29d02a39470227291aa7424abe7b1d52|0xd84c4a65938e7b0bf59b9ccfb8ad3eadd77939b065bd7c49ed5246e5b4df1e19,Swap (via aggregator) ×2 via weth
+169,15384130,15384133,2,Approval + action,0x|weth,ERC20(0x00c83a...01a7A7)|ERC20(0x7Fc665...2DDaE9),ETH,false,false,0xed51a9a7fb61aed6fd6c100075d483dcd482f7e54d149a5e649d78d52ac4342c|0x1bd1822a9222ffc2d0c476c041c1bf7483a97d306634173fd8ae90486122f5db,Approval + action ×2 via weth
+170,15384386,15384386,1,Swap (via aggregator),0x|weth,ETH,ERC20(0x0d438F...432bDE),false,false,0xd2afa4e05d88ee965a4a7bde2cb58e671cc4e5cea3f3a6585d38c64c8fb09d2f,Swap (via aggregator) ×1 via weth
+171,15384662,15384662,1,Approval only,0x|uniswap_v3|weth,DAI,ERC20(0x0d438F...432bDE),false,true,0x29b3b5c7b7c2f2921ddb6f7576c4b4aa25a7dd9405e10643b74f8f469f826c58,Approval only ×1 via weth
+172,15394034,15394034,1,No value movement,,,,false,false,0xcbb53215e78e9613117da1c061c463bcd521e7ae2abacca7efac4c00a286f0b9,No value movement ×1 via ?
+173,15400263,15400263,2,Approval only|Swap (via aggregator),uniswap_v2|weth,ERC20(0x0d438F...432bDE),DAI,false,false,0x3b3b686971b761e151e0f969b3bd42bb4cc7735a855a46985d1b9666d13932be|0xe94f6378b3e30f96355dfd81a406db0294c9a9c00e04889e820b5359d803b725,Swap (via aggregator) ×2 via weth
+174,15430797,15430797,1,Approval + action,0x|weth,ERC20(0x7D1AfA...CfeBB0),ETH,false,false,0xef3fa9212590207783864065b8b07791a794951b5e127433a4f55cb1b477b63c,Approval + action ×1 via weth
+175,15430812,15430818,2,Approval only|Transfer,,,ERC20(0x7D1AfA...CfeBB0),false,false,0x0b7d7392eee65df9f2182ae64c1609d7c71123102d97e4dd54d7ebbf5b71c29e|0x2609e1c0dbec862ccadf5da5df3a7bb19fd7bfd92bb99ecf3fa2ef5954531ac0,Transfer ×2 via ?
+176,15431075,15431075,1,Transfer,,,ETH,false,false,0x42f170145b9f070f164c28a60e8fd551c220cfe558d5c767ddb46d72b7f64b64,Transfer ×1 via ?
+177,15431182,15431182,1,Batch / multi-action,0x|uniswap_v2|weth,ERC20(0x0cEC1A...E6844e),ETH,false,false,0x903a781adffa37aa0578392022389124442625f60d59c0f13da326310324ab36,Batch / multi-action ×1 via weth
+178,15434591,15434591,1,No value movement,,,,false,false,0x172fd1b536cebf5492ceeae5cd7eca6e8885e5175e9c0a9784982251872f3edd,No value movement ×1 via ?
+179,15437683,15437683,2,Approval only|Swap,uniswap_v2|weth,ETH,ERC20(0x0cEC1A...E6844e),false,false,0x3148592b2ddcf97a2e8e2e249ece617e9f10a708253cdb39ebbba0e99e972280|0xc376c1d6a34d33748b070bafe7edccfbcbda9a9cd85ed32320eda4b7bed78437,Swap ×2 via weth
+180,15437721,15437721,1,Transfer,,,ETH,false,false,0xc64bb1241f6e4baf65250db5d9f9a953a884fde51077061eb668bc9031416b80,Transfer ×1 via ?
+181,15444040,15444040,1,Approval only,,,,false,false,0x2a75d3937e54dbe8aac7f867ff71119ebc72dd6bca0ed814e425d19489dd90a1,Approval only ×1 via ?
+182,15444492,15444496,2,Approval only|Transfer,,,ERC20(0x2260FA...c2C599),false,false,0xbc81825b6eecb2be1aa4ecc994c02198ac64f8b4d001c614ec9bb37e5ca7b44c|0xbec1e8a811b143d0016cdddfb67daa6acbe6dce0cc66d76de47db85a1f6cc5f7,Transfer ×2 via ?
+183,15447316,15447316,1,No value movement,ens,,,false,false,0x0f9302cfb3b19a638220f7df04045c48b4f19b1cf64fda63fbc1ec561c3f5214,No value movement ×1 via ens
+184,15447341,15447341,1,NFT purchase,ens,NFT(0x57f188...47eA85 #15643120709606686469908176325659226388766542112361064541584559379346503045328),ETH,false,false,0xecb5be92e203c9c15c482c060f6da77130a87d43c955442956238429520c6834,NFT purchase ×1 via ens
+185,15448507,15448507,3,Reverted|Approval only,,,,false,false,0x90c36b9a92dd99292aa136ac18d77ddbb130bd485495cef34f79338ef4bdb8b7|0xb614871b0406e888aa9bfc282003271e9b78fb251a147b478295de2c8f8bf377|0xee887c08dcaca8db8e11d2d78469da505c2202c8584e0dcd9bdfa5d8bc33dabc,Reverted ×3 via ?
+186,15448708,15448708,1,Transfer,,,ERC20(0x7Fc665...2DDaE9),false,false,0x4ffb15855bd7a4e4e23666d37e1ccc850ad9225067936deb4fece1d6e1e0e1d9,Transfer ×1 via ?
+187,15448789,15448789,1,Transfer,,,ETH,false,false,0x6b1246dcf9781e32428b7f1373b4637f0786c58b470d2c819539ad548f784ae4,Transfer ×1 via ?
+188,15448845,15448856,3,Approval only|NFT purchase|Swap (via aggregator),weth,ETH|NFT(0x576866...Bd01df #840),USDC,false,false,0xc003b119500c35d87a6fb453f34d5b8c4f097fe0815f7e826b22f93163c9e08c|0x001f390b97e9072887fb4b56370347b878ece7113a47fa4df1f9f73cf8a409c7|0x1668af85c783299c4d0ef96012269d4b48dc8c208d8f66cffdddd1e46810a75e,Swap (via aggregator) ×3 via weth
+189,15459567,15459567,1,Transfer,,,ETH,false,false,0xeef36fd8355fe064031ab28dc8393918ce296dd9b626c9ae75d328154e38081c,Transfer ×1 via ?
+190,15459627,15459627,1,Transfer,,,ETH,false,false,0x5b29e41998caf1fb0f4b15ec644f5f057037d0e7209c5aa42187e8ef245060e3,Transfer ×1 via ?
+191,15509346,15509348,2,Approval + action|Approval only,,ERC20(0xc944E9...da44a7),,false,false,0xf4a8c09afabdb85cf26c52ded092aebe2e7de3b45984634a628ef767ba28d1f1|0xeafdceb8cfa406bc35d46f1fced60794660c1cc45f2002d044f9466a1cfe5096,Approval only ×2 via ?
+192,15550619,15550619,1,Transfer,,,ETH,false,false,0xba872d2e5807974b3e825e4aa0231c83ec4cfe956a093b73609c56d5c4f04433,Transfer ×1 via ?
+193,15550638,15550638,1,Transfer,,,ETH,false,false,0x542f87656843ead64866fe5791429af4a389710e11d1165576ea0b2dbc33dc60,Transfer ×1 via ?
+194,15556284,15556284,1,Approval only,,,,false,false,0x8e93d84d5de8a8756a87df4916631fea25b56ff8a83235b188c229d2315ac7cc,Approval only ×1 via ?
+195,15556453,15556453,1,Transfer,,,ERC20(0x2260FA...c2C599),false,false,0x38d4d10e8c5e531ac7e7a439dc93b0487d693e7de40909368ca49b557ff61caf,Transfer ×1 via ?
+196,15578992,15578996,2,Approval only|LP add,uniswap_v2,ERC20(0x05Ec93...D39CF1),ERC20(0x0D8775...2887EF),false,false,0x730f0c372eb2b057918a2c854fcb96ed6ad716ad335d6513367a1a2c6feaae04|0x37644d579a56e616e04e0d55c641781c5a72398285d311d0425fb0fc21de1733,LP add ×2 via uniswap_v2
+197,15605050,15605050,1,Transfer,,,ETH,false,false,0x2e278bb748177b59097d8231979c32e50103727fdc360691f7955369cfdf18f7,Transfer ×1 via ?
+198,15606977,15606977,1,Transfer,,,ETH,false,false,0x6c883d36f61f1d249547e14c41486d893480e6fafea57c789f1f3612dc045bf3,Transfer ×1 via ?
+199,15656339,15656344,2,Approval + action|Transfer,bancor,ERC20(0xc944E9...da44a7),ETH,false,false,0x06debc09957635b42ec7b76d1509c2290a4e0a76999858619cf6a20414c09ea8|0x57b72610c13e84a9a5bcf48a6f4790232d963c3da2595b31063137c519268ddf,Transfer ×2 via bancor
+200,15656616,15656623,2,Approval + action|Batch / multi-action,rocket_pool,ERC20(0xae7873...Fc6393)|ERC20(0xc944E9...da44a7),ETH,false,false,0x96ecdad7df0200e7cf5cd11db241ab3cd187f53d8ae7eb9dc49fd1434ffacd82|0x17b3140807cf2d0ea1c3b480e8ecb3890f47c20f44f3fb89e64feebdac2d457f,Batch / multi-action ×2 via rocket_pool
+201,15822171,15822171,1,Transfer,,,ETH,false,false,0xa83a78d4ec82761e9a984bb4c6ef11d108ebcc5718fbedca5a07532e24f9cef5,Transfer ×1 via ?
+202,15850846,15850846,1,Transfer,,,ETH,false,false,0xbd40f07bdaa4300b9a832ccfe0cd439a34d86d075524bd2c702dfb25b7a48f41,Transfer ×1 via ?
+203,15908313,15908313,1,Approval only,,,,false,false,0xed4db00e360871e7de13f1d132642beadc51fc9f0e49f764823a65847a0efd3a,Approval only ×1 via ?
+204,15908400,15908400,1,Approval + action,,USDC,,false,false,0xc16c3f9fb4f972b66ad7eb5c1093c907c0c26a7c0fd63c88049bf95ec6d5ad61,Approval + action ×1 via ?
+205,15925471,15925471,1,Batch transfer,rocket_pool|uniswap_v3|weth,ERC20(0xae7873...Fc6393),ETH,false,false,0x35d2d501d009f55ae6b691cef4c587740fc543e5551aad5fde9892c8c9a3bfa6,Batch transfer ×1 via weth
+206,15962633,15962633,1,Transfer,,,ETH,false,false,0xa319ea6876557172834e5a0f36dd4ef7b21cce20e23cd8ed20299f482813e6e7,Transfer ×1 via ?
+207,15962662,15962662,1,Batch transfer,rocket_pool|uniswap_v3|weth,ERC20(0xae7873...Fc6393),ETH,false,false,0x6bfdfab8bc547fe233b5346534d8e92780dc11178d0195f517b842ef924250f5,Batch transfer ×1 via weth
+208,15968558,15968558,1,Transfer,,,ETH,false,false,0x5bda46942208626e81ab0db238b31720511c5a1bcfb2542909dda2a7171b3274,Transfer ×1 via ?
+209,15968772,15968772,1,Swap (via aggregator),safe|weth,USDC,ETH,false,false,0xb46c17bdfa8447a34f66c0a5c280d85f0e47ddb76d90fc792398247780be4f90,Swap (via aggregator) ×1 via weth
+210,15968793,15968793,1,NFT purchase,goldfinch,ERC20(0x6a445E...F700BF),,false,false,0x9d6ce3b3462436d97a1e657d348e63955d98d26a18de5332d25b93d36edb2a99,NFT purchase ×1 via goldfinch
+211,15998512,15998523,3,Approval only|LP add|No value movement,uniswap_v2,ERC20(0x9ff58f...311656),ERC20(0x2260FA...c2C599),false,false,0x1d227b1687f8b8ba3e3d1d50a7dadf1a412494e900ede3a07ddf939c1f7a3344|0x8410b7a65828126c1d74b866a5804ee0d28ac3dab205b5650d8f325e2a3a5169|0xfc24398435fb1f0f14aba9112191148efb7647b2fdca32b33b98b5f1213e4419,No value movement ×3 via uniswap_v2
+212,15999055,15999055,1,Transfer,,,ETH,false,false,0x0ba4f38ace921060cee4edfdae03d6cea8fbc2ec1f6f2d8da2a79fbbf58e6a27,Transfer ×1 via ?
+213,15999074,15999074,1,Transfer,,,ETH,false,false,0x8f4cf63df1f2c5b06a141cabd8f2031503381b4a8e126b53b99f688c3025036c,Transfer ×1 via ?
+214,16055437,16055439,2,Approval only|Transfer,,,ERC20(0xd7c49C...D4Cf3B),false,false,0xcc2ee8c43e0214ad76a60dd9660ac129b5536d7d51c18e0833bf9985a2a64dcf|0xc700509071d0df2bf1418e97bd48063ddb8ee6928477a007a91d97d780f4e494,Transfer ×2 via ?
+215,16055589,16055589,1,No value movement,,,,false,false,0x0708b6be3c4ad84e84fd095c4d037f1293947bec0812874402b821a14704f855,No value movement ×1 via ?
+216,16055613,16055630,4,LP add|Approval only|Swap (via aggregator),uniswap_v2|weth|safe,ERC20(0xBcca60...96263C)|ERC20(0xF63B34...E33eCf)|ETH|USDC,ETH|USDC,false,false,0xcff0e725405d0b5decc2c0f2fda40ca97791927642e3c5622ef29ca2000e809a|0x5ff210e9812b380e3177649a40271591553aacb81819cca1e22e79c2b4ca77e8|0x972e22c8e14b82e71003788a2ff3ee960cfd7ad6be62edda32facd8573efe198|0x36190aee1b53647e61d52e4fa49d278db3793c1a369fb0a86bd9cd4f2d84c9a9,LP add ×4 via weth
+217,16061719,16061719,1,No value movement,,,,false,false,0xfe7b85fdab670f5b402095d0f42c637818869603f4497ec0c58e83c7c3f6c832,No value movement ×1 via ?
+218,16079505,16079512,3,Approval only|Batch transfer|Transfer,,,ERC20(0xd7c49C...D4Cf3B),false,false,0xce428235b612e4d6abc3d8ea247f6fdba7ae01cd410f775a9b3e08f8d6dead91|0xcb83ecb0ad2ed200d330a010a509d723888a49938807630a0f279ff5312d44ab|0x7320e478c3824c5206ff0b3130e8b2b6a16293013c62f90663839eebcad5db19,Transfer ×3 via ?
+219,16079529,16079529,1,No value movement,,,,false,false,0x603b01ed4169819aaea042981b38d1f6691af0fd48182390fe7105573e63e319,No value movement ×1 via ?
+220,16141351,16141356,2,Approval + action|Approval only,rocket_pool|uniswap_v3|weth,USDC,ERC20(0xae7873...Fc6393),false,false,0xac92e25cffb7c70e4779176ed6b1b641aea21594d6b352dfa773083697f51ec2|0x50b31bba9966e820fe3d80626a0c1169c5ddac9435e75aeac6613116495d2f0d,Approval only ×2 via rocket_pool
+221,16156379,16156383,2,Approval only|Transfer,,,USDC,false,false,0x5f3a8748b49395760ca4790b7bb7391ba18d0489feebc07c3474dcc03a0ebcaa|0xdb710faa5a5da03a3677d081bb28c2de3d62bfae154c07231490fe4558c999fc,Transfer ×2 via ?
+222,16212546,16212548,2,Approval only|Arbitrage,aave_v3|uniswap_v2|uniswap_v3,ERC20(0xBcca60...96263C),ERC20(0x9ff58f...311656),false,true,0xcf0b9c0de4740751edf4692ccc67e6950018153aac8a991e5036de0aedb5e513|0xebe382d3114d2a3e04c186367d4ee9c88968903e086c45467c2b3aa2ed8befb9,Arbitrage ×2 via uniswap_v3
+223,16356886,16356886,1,Approval only,,,,false,false,0x44bcd84f2c37dcaef2bca7b9df08ef3ad036fa65223fe9af203c602443b7ec46,Approval only ×1 via ?
+224,16401947,16401949,2,Approval only,,,,false,false,0x439d93667328d1e1ddcd9ad9b1736c18006b5dfc44220b7b814368c1f5b1db7b|0x7241d3de0a83dab30bc39a134244405fb0f7a0b85155a8e5ec4165e10de4c733,Approval only ×2 via ?
+225,16448482,16448482,1,Approval only,,,,false,false,0x30d81327a3e2c07a696c144ad19831e8a5036d70a63cfd508e394cf886ed2166,Approval only ×1 via ?
+226,16491296,16491296,1,No value movement,,,,false,false,0xb1c8c10a34938e4d85f467b028690a3e79a83479d16e5a62d3454ba7410cb983,No value movement ×1 via ?
+227,16491313,16491313,1,Transfer,,,ETH,false,false,0xec1b3a02044ab7c170be8a6a78667181085a41ecafc35ccd94b4050a4ee5697f,Transfer ×1 via ?
+228,16541767,16541767,1,Approval only,,,,false,false,0x38bf406fe8797119c3f48d00da4e2474e106145a4519e74691299cb259b21c92,Approval only ×1 via ?
+229,16541998,16541998,1,Transfer,,,USDC,false,false,0xf76c07491ef5bb699f39d0aad0edae9b877a479608aeaa0f21c070a02064d1d1,Transfer ×1 via ?
+230,16581015,16581020,2,No value movement|Transfer,,,ETH,false,false,0x1c622276f707912b7f0a0ab187d4dddcca7d282652078672d1de0d062004dec7|0x3a183e1125af734e927be315beadf2f2b9e6a08200a6b440d850fa4f4dbd18cb,Transfer ×2 via ?
+231,16581034,16581034,1,No value movement,,,,false,false,0xd1cdcbf895fbdd6d588464a2bc5032ee177ee48907087c103f039a7fbb26019d,No value movement ×1 via ?
+232,16616287,16616291,3,Approval only|No value movement|Swap,1inch|uniswap_v2|weth,USDC,ERC20(0x0cEC1A...E6844e)|ERC20(0x0f2D71...FD9F29),false,true,0x2d6e76f2f33a2b8637478118e54c12b896cfe35c59948ac1469c01b3a9454f59|0x405c9a33b5cf10f22cdb8c5a69e57b4dd14fb0293b67549864a31dff9ee7d586|0xc78e4b6ac8a112926ac86f2429a4caff64aff1fae0f6f5c0156f2acecce2b695,Swap ×3 via uniswap_v2
+233,16687264,16687267,2,Approval only,,,,false,false,0xb44ce44a1806a41852dce104b90b1aea0f2767728e4f7ef3933228c6e2437253|0xd937ecb3803f27c6372b19cbfda5e852b127e362e0360d2801e7324d51770974,Approval only ×2 via ?
+234,16688667,16688667,1,Transfer,,,USDC,false,false,0xe8a29205abe5e88365a6ff547014f7f02af6ebcb4cd59f783195bdba724bb9ba,Transfer ×1 via ?
+235,16703220,16703220,1,Transfer,,,ETH,false,false,0x6521fd5558b8db1ab5bc696815bdb7782901fd7086a453351837bb2f4838256b,Transfer ×1 via ?
+236,16703271,16703276,3,Approval only|Swap|Transfer,1inch|safe|uniswap_v3|weth,ETH,ERC20(0x00c83a...01a7A7)|ETH,false,false,0xed0dc632dbe152122db946ead65976b1e14e1c48c3b2c391b014afc3b892b043|0xf925c534fecc672cf98bec3340ae97b79b9383f613599c83ab30fcd0b3890cff|0x04df6fda6c3e4fdbeddcb9d034a3574849db1d86c9c24564eb13075b837ee0d3,Transfer ×3 via weth
+237,16703335,16703346,2,Swap|Transfer,0x|safe|weth,USDC,ETH,false,false,0x9c690085d7eba7c9b414f5db37a19025f8e2442877b7390ce6dc31255d6f1067|0x010d238cdb73faf8f350f2a7e6c4fa3ae3be99240086a6e9cf261c46fb1ce68f,Transfer ×2 via weth
+238,16707471,16707471,1,Transfer,,,ETH,false,false,0x68bee4da217bf2729efb34d01154c35fd713fa3ed520c12f6bbf672436150d65,Transfer ×1 via ?
+239,16708109,16708114,2,Swap (via aggregator)|Transfer,0x|safe|weth,ETH,ETH|USDC,false,false,0xa0bd875af8ff71b2e53b0d6036362fbfc663ae8a7600a367979268ecdac23c40|0x0463f4924481472c4e390a88d69226f09de80b43ebc24c3b715ce95a4e763b75,Transfer ×2 via weth
+240,16724101,16724106,2,Approval only|Transfer,,,USDC,false,false,0x061aa6d17d0e94e0a785110cdfd4c136df0e5d4895f361b01188403b97abf56a|0x64615b6984491ee761b37fcec060f3d5f707346944131453593b4251895ef29e,Transfer ×2 via ?
+241,16791370,16791386,6,Transfer|Approval only|Swap,0x,USDC,ERC20(0xc944E9...da44a7)|USDC,false,false,0x48768fe223ff3331506abf42e52c7054bee17317a15dd4d74aaa53d4d6d5a451|0x3911dea6b616d92e167c4d4718b24f48830b139f34f53ef7161bf2270728a289|0x3851a6ebfaa3488682d48c0aa8d5f19ab5d7481b8daadaa0205ab44b8878cc93|0x2228f48b46dcaafaff8c65c979923023f66b4e043c477b7fbc7f3d15f128f634|0xec3d4664bd6f15b449da61b4fc46a34d0091ad1d8070fd07f5bd2968f21bdf25|0x31cf98f3d315e85bad8dd5a4b453868aa54a4fbd74bf71777ebc58b2a7abb745,Transfer ×6 via 0x
+242,16812742,16812744,2,Approval only|Transfer,,,ERC20(0x514910...F986CA),false,false,0xfd560f76d338f02c0f6aade1b47902e47c71763eba682d46fde45c5af67c42b9|0x04bc52f6d67a1f4ffe9345ed2ce21918a9eb0c8fedf7731664d12d7939a2df7a,Transfer ×2 via ?
+243,17634665,17634677,3,Transfer|Approval only,,,ERC20(0xd7c49C...D4Cf3B),false,false,0x3928b3f1fc32645f82231e7e8019102730ff66de0135505d799e5ab20e16d220|0xdefe7187a8a9d473047c60f27da44a4432f26c97a57bbe0fdb78948094fcaff1|0xe47eff76e29e305a9e3c9793f5388bbbe663f730e2816060eff8a32cbd8357a1,Transfer ×3 via ?
+244,17745780,17745780,1,Transfer,,,ETH,false,false,0x525ee8b09d82b8fe8b2ec29f25a7fd739ea8ddf318dfb21a83c2342d5bd5d0fd,Transfer ×1 via ?
+245,17745800,17745812,3,LP add|Arbitrage,aave_v3|uniswap_v2|weth,ERC20(0x0D8775...2887EF)|USDC,ERC20(0xBcca60...96263C)|ERC20(0x05Ec93...D39CF1)|ERC20(0xF63B34...E33eCf),false,false,0x786b0a23caf8e09e930d1cdf0b83b4c67a4738c3cddcfc279cf87faba1976633|0x237d03505cebe6346feb36ed93882ea8fea4b61cced5bf2942b9312c4a6adf7d|0xad9de6db05ba5c48864505de0e8e4e906c79a97581e7c22aed184baa8c7e74bd,LP add ×3 via uniswap_v2
+246,17745835,17745835,1,Swap,1inch|weth,WETH,USDC,false,false,0x16d34a7548c2be36cd0004a4ba374af76282ce5c8bed97f1c1678c35702a1ee0,Swap ×1 via weth
+247,17752665,17752676,4,Reverted|Approval only|Batch transfer,,,ERC20(0xd7c49C...D4Cf3B),false,false,0x95730bb51c01760b32a4d9736c30694fa721125ed00a4b3b1ea72533917cb8e7|0xbc709a54e500a3b2d558abf9561efb54fc6cbac6f39b276b9cf61e6980631e99|0x03040d791cd7016972f206ef24036dba858d72a563a36241e05c44f7c5913510|0x7e9e363fcb29392786b6b9d04b4958ea67a864a36175ada37a88ee9809a49557,Reverted ×4 via ?
+248,17752693,17752706,4,Approval only|NFT purchase|Unwrap ETH,permit2|uniswap_v2|weth,ETH|NFT(0xcafea5...48e97f #73),ERC20(0x9393fd...A6E7F3)|ERC20(0xd7c49C...D4Cf3B),false,false,0x33573d01f1fc361639f8a95dede8037bf625e1accf50a2448bafa48bd213d133|0x0d885f343c61966af01552fe7eb3ed022657bfe5fea4519542f146ab656865ff|0x893a82c7808afa59b0eb7d27772adc06264b10b56b12c25b11bbc46799d2890b|0xd9bae67f84de911be1230328f01acb954327ff9dfbfede0b0b32e8355612aee4,Approval only ×4 via weth
+249,17937750,17937750,1,Wrap ETH,weth,WETH,ETH,false,false,0xc96474a572378d4d320df38753db5522afecc10412f22e6b012615ed9b578fae,Wrap ETH ×1 via weth
+250,17937774,17937774,1,Approval only,weth,,,false,false,0x139368a17ff94ccfb41d0c15c06247f3864538317aee8ed5496e471859e9fda2,Approval only ×1 via weth
+251,18069972,18069972,1,NFT purchase,seaport,,ETH,false,false,0xf49d15ff651e5413dc07fd6a158e5c7d5ca5ece895ad657232657a3e34cce9c7,NFT purchase ×1 via seaport
+252,18558869,18558869,1,Approval only,,,,false,false,0xc01ee8714bd64ced9da02fee8b9c591c3712d6124466edba59f5c47a68f3a288,Approval only ×1 via ?
+253,18558902,18558903,2,No value movement|Transfer,permit2|uniswap_v2|uniswap_v3|weth,USDC,ERC20(0x458048...cbAf78)|ETH,false,true,0xa8bb42fa265b1a188dbe61deb80a194021c53bbad470c14b7a9d792b8f528de0|0xcda0f505a4ae9ada9d2712069a59f084a8e2a497774bd776c874ddc2689fe420,Transfer ×2 via weth
+254,18559240,18559242,2,Approval only|Transfer,across,,USDC,false,false,0x5cb251b1cd30c6eb759c1d5d36e1d3a87ac041076d4fa1f53db2190cd533ef7b|0xeffb87ea7febf651915020de1648768a4e5a00a79c1bc7a7ea1b1e7f7451a45b,Transfer ×2 via across
+255,18603436,18603436,1,Transfer,,ERC20(0xd7c49C...D4Cf3B),,false,false,0x7813300c4c6221317be550888b77c8996956958c933a7bdcbd2e76203a240568,Transfer ×1 via ?
+256,18603484,18603484,1,Approval only,,,,false,false,0x73b665dc26e8eba09b07aacf9d257c0468677464667a329e0212b4ec14cf6508,Approval only ×1 via ?
+257,18608747,18608755,2,Batch transfer|Wrap ETH,weth,ERC20(0x0d438F...432bDE)|WETH,ERC20(0xd7c49C...D4Cf3B)|ETH,false,false,0xd81fc7df3b06a3a113d7f9d10537026ba2ec9f7681043d393e7621c8203a124b|0x0f82b5a92149b741cf3c7b19dacf08cb8619b66bc4205cdf6b1ffce52d3402d3,Wrap ETH ×2 via weth
+258,18608806,18608806,1,Approval + action,rocket_pool|uniswap_v3|weth,ERC20(0xae7873...Fc6393),ETH,false,false,0x890db895d018fc41fdfdf75cc116b59bd408077f989831b550215db91aa01c2f,Approval + action ×1 via weth
+259,18608875,18608884,3,Approval only,rocket_pool,,,false,false,0x772f36ceb9920397afb360a7307a2fbd311b473ee26a2a69e00fadca71adfabe|0x60c953d44e4839640d437d146740418db2ca764b196f7065b4f1deb21b067b62|0x1d4ed50ed7a3166ee22997d14887f7753cb7de7e3485bfb1b8297c6f5ed19ae7,Approval only ×3 via rocket_pool
+260,18608901,18608901,1,Transfer,rocket_pool,,ERC20(0xae7873...Fc6393),false,false,0xb8ed8d1d5006ad8b0a2cda3215cd94489de36f35cebf83a7927f58ff227b975a,Transfer ×1 via rocket_pool
+261,18609237,18609237,1,Approval only,weth,,,false,false,0x83fc9e8fe50e8071bd44911610fd6cfc715f2e9929fb584b47b60e08a1330f30,Approval only ×1 via weth
+262,18708392,18708392,2,Approval only|Swap,1inch|uniswap_v3,USDC,ERC20(0xdab396...008D2b),false,false,0x4a6a654bd762080be083785fe2342236b70ae8a1cd186342ae36c5116a861898|0x459f951ebc9c6abe14f37acdd5f537ade3fb2a4b3d2e164da5237674e8825a0d,Swap ×2 via uniswap_v3
+263,18708444,18708470,5,Approval only|Transfer,,,USDC,false,false,0x61bf9bf62a3d0a9b58181af95752d8abfbb9d16131b64e6f9228d2505a4c5ad1|0xcb78dd5e5172e43afc7d391a9a6d49f24a935c6c0abaf13ebeb9658a9ef00de2|0xdf8d29b8e72f97e2184e10891fe195574f2a1c3d831c7831048b6cc70a9dccf6|0xbe8d47546bb5cc277de5ec7b99a0383974fe8ba5c7755a4c91783e5d8d4dc090|0x117bcd8b1c131141381b32c7e26136ee6a5b9521a2a35ddf77ee0147d661e38a,Approval only ×5 via ?
+264,19095870,19095878,3,Approval only|NFT purchase|Transfer,goldfinch,NFT(0xc84D4a...2bd523 #923),ERC20(0x6a445E...F700BF),false,false,0xba224bb9bbc9bbc3ddb4f0c550307dac1da513e3ee4a07cace55870481034f8b|0x6510cc1e892be1c6cf0c9dc4644ae015a9832fc26c9148d8b6f7c73215cbf535|0x4f699e1777a50764179a98d742429b0220981e6ccc2a04e2c3d109ad5a904ef8,Transfer ×3 via goldfinch
+265,19151556,19151565,4,Approval only|Swap|Transfer|Unwrap ETH,rocket_pool|weth|1inch|safe|uniswap_v3,ETH,ERC20(0xae7873...Fc6393)|ETH|WETH,false,false,0xf580173898db82b4c0d7df887da8f4853466146e282515326398d8685c2f9f5e|0x310f28cfabc947722b8ec437bdba0a0d673c70a5a9b643ef387f54a56e49aae9|0x81ae0cc66054e1e3cf8c5809d642b202c3737d6e017f92896ff594fbd617d0ce|0x72e1176402f8ae43b56770e4927e22a7f81aabdf8e811ec2ef285415670f9079,Unwrap ETH ×4 via weth
+266,19152958,19152958,1,Transfer,,,ETH,false,false,0xc410070dddb1f5b42443d8b8931b7dffa0d384097c5563cd7e8195ebb38f9bdf,Transfer ×1 via ?
+267,19159457,19159457,1,Transfer,,,ERC20(0xdab396...008D2b),false,false,0x1283334d5482a93c0ec5b6a5564a0b0f71e619c1ba7acfe348cdda47fefad2e0,Transfer ×1 via ?
+268,19159471,19159471,2,Approval only|Swap,1inch|safe|uniswap_v2|weth,ETH,ERC20(0x0D8775...2887EF),false,false,0xdc8952874617af475dea1170a107310b9933e6ef718db48ebca8ddecbce80fa4|0x131bc348a135bb3cb11320d1a196e883f32b67b671abb39bae71f74a0ffde286,Swap ×2 via weth
+269,19159492,19159492,1,Swap,1inch|safe|uniswap_v3|weth,ETH,ERC20(0xdab396...008D2b),false,false,0xff862bd0941924db78c8fe5c6474daae7045bd3c4ed2acaadeb21b5dbbe4db41,Swap ×1 via weth
+270,19159507,19159507,1,Transfer,,,ETH,false,false,0x57ac1ce118b1df25209867a702c1db484e2ad71c2e494c32759465a883e67e37,Transfer ×1 via ?
+271,19167020,19167020,1,Transfer,,,ETH,false,false,0x30562b5105ce8aa41427c6bad1e3115363a19d7344f0744a3decf5f87fb06d3f,Transfer ×1 via ?
+272,19167037,19167037,1,Transfer,,,ETH,false,false,0x534537556563407415929db0012ad149a449b0d87e0e282ab5ceb84e125eb957,Transfer ×1 via ?
+273,19323195,19323195,1,Transfer,,,ETH,false,false,0xd8a6f7672b160242c480f4896d144d5b7c0a61dd7dc66117b4d381c8c5b97f5f,Transfer ×1 via ?
+274,19323242,19323242,1,Transfer,,,ETH,false,false,0x0798b1b73e232abe89dd06cb576d2f71f9f35cfe3cd5081b2b034efbebcb0fe4,Transfer ×1 via ?
+275,19508347,19508347,1,Transfer,,,ETH,false,false,0x5a92f3068a437e11fef0c932b1de13363104aa2ccc993afaf05ceb476268c3b6,Transfer ×1 via ?
+276,19513997,19513997,1,LP add,aave_v3|uniswap_v2,ERC20(0x2260FA...c2C599),ERC20(0x9ff58f...311656),false,false,0xb058b4ef4c07e53d3a43441e6c32582a06ca8e6331d179a13d08e3137e1ceefd,LP add ×1 via uniswap_v2
+277,19514127,19514139,2,Approval only|Transfer,,,ETH,false,false,0xa99a152ccede75e144c7ec5edd11d6319617adfac2318aa99cca4c33b5238d6d|0xbc692c95b6c76b6a21738eb44e16b3c1dab772b8f965e3021b290419f9ffd7e0,Transfer ×2 via ?
+278,19642900,19642900,1,Transfer,,,ETH,false,false,0xfd92cc7ce6c5a379090a331f5658dc2fc370edb2dd5597cc80ba2ef34f576cd6,Transfer ×1 via ?
+279,19800443,19800443,1,Transfer,,,ETH,false,false,0xcb617ab093fab1cfdc51d3278b1bc7dd8890718ed3fbbd3c5cd60f4eb2afea36,Transfer ×1 via ?
+280,19800689,19800689,1,Lending withdraw,goldfinch,USDC,,false,false,0x2bc131ad14254f7eefabb1dfd7f6d47121c111b22f7483c07c705fd4090fe473,Lending withdraw ×1 via goldfinch
+281,19800703,19800703,1,Swap (via aggregator),0x|safe|weth,ETH,USDC,false,false,0x170dd8a5017e4c6639ec4c7184b9eca4396831052a96f29f11ebcb49f74b2483,Swap (via aggregator) ×1 via weth
+282,19800728,19800728,1,Transfer,,,ETH,false,false,0x81ce58408fd37fa31cf8914f2957df0a3418a45c4dcad32ef4c67312744e2701,Transfer ×1 via ?
+283,19835544,19835544,1,Batch / multi-action,1inch|safe|uniswap_v2|weth,ERC20(0x7D1AfA...CfeBB0),ETH,false,false,0x2584b55f1b0fb768b69469ffaa5dd383bc61417b94a8dc83370666948b24db29,Batch / multi-action ×1 via weth
+284,19851088,19851088,1,Transfer,,,ERC20(0x7D1AfA...CfeBB0),false,false,0x55a6d10610eeb9753b47f049bbc363b271d1281ef2ff272f65b35195464913cf,Transfer ×1 via ?
+285,19893789,19893793,2,Lending withdraw|Swap (via aggregator),goldfinch|safe|weth,ETH|USDC,USDC,false,false,0x22418795d123ed28290dc580d01740f868d651d2f5550ce9021131d059240537|0x034eb0f923c9de981fb31b5699a088c2d8c79412cc48fc3c08fe9fab72313e18,Swap (via aggregator) ×2 via weth
+286,19893808,19893808,1,Transfer,,,ETH,false,false,0xedf7ef2777515109e71690c6e5ce74f9cf1e7ab7031386256c2e43099462acc4,Transfer ×1 via ?
+287,19893881,19893881,1,Transfer,,,ETH,false,false,0xf603c1f1bcb9372bb1ce2221bb9815b29c20e76850e9dca3fa3bbcfa53e23f1b,Transfer ×1 via ?
+288,19893899,19893899,1,Bridge,across|safe|weth,,ETH,false,false,0x50977919c746d253d4aa846db818d0e36ad2e4de236993cf9e728d4f33e443d3,Bridge ×1 via weth
+289,19901379,19901379,1,Approval + action,1inch|safe|uniswap_v2|weth,,ETH,false,false,0x7f17d3bcf6635f43a72b9996e434d0a7bccce0b545e40b2f6a6593d474eede11,Approval + action ×1 via weth
+290,19901498,19901498,1,Transfer,,,ETH,false,false,0xc60f0233104167b31198e8ecc0865af0cfc2fd8814068f62d80c71caa293918f,Transfer ×1 via ?
+291,19915327,19915327,1,Approval only,,,,false,false,0xcfb509e68a0b0153c847098958acfbcf2a3386b6668526b32833134573960628,Approval only ×1 via ?
+292,19915427,19915427,1,Transfer,,,ETH,false,false,0xcde20988d33962ed1deb1ebd5ea1dd4da72d2816b678b3eb610f506f7465004f,Transfer ×1 via ?
+293,19970479,19970479,1,Transfer,,,ERC20(0x7D1AfA...CfeBB0),false,false,0x27e58fc8517b62c5e02755b5a508199fc1383d7409f87a3a60745089a73d3d02,Transfer ×1 via ?
+294,19986711,19986711,1,Transfer,,,ETH,false,false,0x0b28e0d86239c52b9125ed1bd7609422f476c0e7d0c5af3f57747593139c82e6,Transfer ×1 via ?
+295,20035672,20035672,1,Transfer,,,ETH,false,false,0xbf90ec81d067624ca974fa84f1eb9305263f1838dd9f7a6ad386766e6ad0e28b,Transfer ×1 via ?
+296,20149144,20149144,1,Transfer,,,ETH,false,false,0x24fa9999109036efad798548a12e2776978101a6d1d0d7211afc8a04476fe376,Transfer ×1 via ?
+297,20254845,20254845,1,Transfer,,,ETH,false,false,0x0b36b4fe7dea7673d5a910b93492effedaca33966fe4fa79fd7384f9e3b1d7f3,Transfer ×1 via ?
+298,20271208,20271208,1,Lending withdraw,goldfinch,USDC,,false,false,0xd5881fcab6962f1a06c09f6c73f903401d06691abf5f82b8bea320a1b617c1cc,Lending withdraw ×1 via goldfinch
+299,20271274,20271274,1,Transfer,,,ETH,false,false,0xf2dd8deac5822f026170c2745689e7855a375fa355dfd3d6bd0f2e11cd148ba8,Transfer ×1 via ?
+300,20280617,20280617,1,Transfer,,,ETH,false,false,0xd85e7810585edfc1c3ab06c0f81378c1f110b0d9a6cea0f913c6ec7c5262ba60,Transfer ×1 via ?
+301,20338033,20338033,1,Transfer,,,ETH,false,false,0x035e234541f58cce7c017b273f7f59fea63130016f892862c8ee62a33108c8a4,Transfer ×1 via ?
+302,20519883,20519883,1,Transfer,,,ETH,false,false,0x6569db05e4bcd37236cfc32f09dff80734db5bee3b8d45cc1b9a9594d99dcde9,Transfer ×1 via ?
+303,20519899,20519899,1,Transfer,,,ETH,false,false,0x0f909546c433cda7b763a03a737b3da732bf979eed397acea926eef9f06e2adb,Transfer ×1 via ?
+304,20715033,20715037,2,Approval only|Swap,permit2|uniswap_v3|weth,USDC,ERC20(0x7D1AfA...CfeBB0),false,false,0x2e8d749ca7eae640f746a6f2f63318e8071f0b66d37e61a0d675fdf4fc6ec526|0xf84d98aeee765db12a4f081b3c43e0fbb007e93abd7ad6153726ebb643f23f84,Swap ×2 via weth
+305,20716219,20716219,1,Lending deposit,aave_v3,ERC20(0xcdd75F...FaD1BF),,false,false,0x9e159cac569b310ceb46bfa30bbddd915a6cac10c8c0fbb26aaa99a1869f13d3,Lending deposit ×1 via aave_v3
+306,21003267,21003267,2,Approval only|Swap (via aggregator),safe|weth,ETH,ERC20(0x455e53...FFC3F6),false,false,0x2599569015ea65584be5a69cdcff2263a23c143e9e288d4e5b9f9b08d453e6a0|0xc236746690aa3b42d77df6796e3ab3e9509f95a8bee54d7c09be0fbdca40e2ed,Swap (via aggregator) ×2 via weth
+307,21003287,21003287,1,Transfer,,,ETH,false,false,0xe2534d7832beadc84923741efcaa1443557f10fa9cdb5e2a6afa477260971e8e,Transfer ×1 via ?
+308,21039557,21039562,2,Lending withdraw|Swap (via aggregator),goldfinch|safe|weth,ETH|USDC,USDC,false,false,0x2214a368b9ea35195451ec8ee406b8fe736eefa5ed0aa96892abcb38ba6e6a27|0x1e3f8b13ec6a8c8f9cacca99f0a346a7e06ec7e58be6aa50a656686b0ca14096,Swap (via aggregator) ×2 via weth
+309,21039627,21039627,1,Transfer,,,ETH,false,false,0xd108a975c2dbc40662e59e14aebc293cb08c875e1cb8cf4e467557e6efc4a74c,Transfer ×1 via ?
+310,21095066,21095066,1,Lending withdraw,goldfinch,USDC,,false,false,0x0e0162ad98bb52d08fe0047b2cb2c687253c793d8735fcaa6337baefcd49fb99,Lending withdraw ×1 via goldfinch
+311,21095093,21095105,3,Transfer|Lending withdraw,aave_v3,,ERC20(0x0cEC1A...E6844e)|ERC20(0xcdd75F...FaD1BF)|USDC,false,false,0xfe5189674d2d41dede466c3322d547fe58131e0b1b102236ddd7e3408a0e3ce6|0x0a638d2d478605b9bae54de852aadc906e8eae346c7f2933fc8b056674e9488c|0x5c7d7db6359e02b85f00795ccdb134516fd3fe22e55902463fb5ef00338666b1,Transfer ×3 via aave_v3
+312,21096404,21096413,2,Transfer,,,ETH,false,false,0xd37e16493616e43498ddece2629d6deb486901a83a25f2499daadf3341a73924|0x9c3ef6994e2f10dc15e5907f9b7aa5fe9097261b3c811d1e86e4abad041c0a3b,Transfer ×2 via ?
+313,21100518,21100518,1,Transfer,,,ETH,false,false,0x6e8bc7c34092eab776620c499e4fe4ab75bce42d199de2a1fa912b90874bf9f8,Transfer ×1 via ?
+314,21152270,21152270,1,Swap,1inch|safe|uniswap_v2|weth,ETH,ERC20(0x0cEC1A...E6844e),false,false,0x9035ce2cf170d86c2cdc5ee4e64009702cedf9f30f12e52a187887d686e64a0f,Swap ×1 via weth
+315,21152304,21152304,1,Transfer,,,ETH,false,false,0xe6b58b5db0b36bd6441dd742233a2d177f581241095de2866de05513662ee349,Transfer ×1 via ?
+316,22355116,22355116,1,Transfer,,,USDC,false,false,0x3d78ab3150e7a95bc0e897be9cce71e353dd3ff4aba766b7fb0fca337ba68ca5,Transfer ×1 via ?
+317,22355154,22355154,1,Transfer,,,USDC,false,false,0xcea7228d2d3adb9cd6efe686fb9c899f077f602a40708d6244f0bd66a0668e18,Transfer ×1 via ?
+318,22363587,22363587,1,Swap (via aggregator),0x|safe|weth,ETH,USDC,false,false,0x64ec0c286d281e143aa7718b30ffb9b28eee7b62b1afae872a2dc48976652197,Swap (via aggregator) ×1 via weth
+319,22363600,22363600,1,Transfer,,,ETH,false,false,0x531cac1551fbde40b5a94a504f14557802157ca8aa6eac05ab0b4b4c5ac0ecec,Transfer ×1 via ?
+320,22366108,22366108,1,Transfer,,,ETH,false,false,0x7d1e21082ff7e89d8851069c539755354ba08b09c2ffe9311a3f4afc242d9a6a,Transfer ×1 via ?
+321,22367974,22367974,1,Transfer,,,ETH,false,false,0x488230938dde4d596c51e24f4308c919c813e2f67591869b681f1d95f34ba94a,Transfer ×1 via ?
+322,22368303,22368315,2,Swap|Transfer,1inch|safe|uniswap_v3|weth,ETH,ETH|USDC,false,false,0xc18e6d148a4250f7cd59cd9c71fdf8c0b286ffa52b87f49da295e66cd2f7992e|0x116564bde2ab0c63414cd62518871339a4ea6338e3f6d662abe9fff58a73f5f3,Transfer ×2 via weth
+323,22369366,22369366,1,Transfer,,,ETH,false,false,0x3e1a6820a0827d121d684db15fa533f47d484b71cb6b7779d793d70263238951,Transfer ×1 via ?
+324,22468827,22468827,1,Transfer,,,ETH,false,false,0x74b1157e6d79609d271548a2277e759a59c5b0d6c66f74b61c7c7090a74f3e32,Transfer ×1 via ?
+325,22632631,22632648,3,Lending withdraw|Swap (via aggregator)|Transfer,goldfinch|safe|weth,ETH|USDC,ETH|USDC,false,false,0xf79424303b65ca69107ac64d84ea00cffd8737df5c91e29a282f78eebf710fbf|0x4ab57f3489efffbb5f944901122c21fb35a180baa4e600ca41a669c5c5e19998|0xc36ddb74c11c243d3eefbdc03fc61fea7774a252c235c98a153c0c14f3193aa6,Transfer ×3 via weth
+326,24739154,24739163,4,Transfer|Lending withdraw|Unwrap ETH,goldfinch|permit2|uniswap_universal_router|uniswap_v3|weth,ETH|USDC,ETH|USDC,false,false,0x47fdb7aa2c06096539af1a505ee8340bf76543ac2f1d2998f57b348417998859|0x248e976e25ffd186c9895a337322a52271c29a54b383aa8402418e25ea8d103a|0xeb89db6d60098d79f218da09a7af4c56344e0cd8e73c4be9815800a9c161c88d|0xe53fc01d2b3cccf20a1282fcf29819ed94d26848d69f8893d121e1ee8f7f8040,Transfer ×4 via weth
+327,24739252,24739252,1,Transfer,,,ETH,false,false,0x98b068d2d3f7c20dcd41dff2c1cfaf07d3fdf4b1f5e100472e1bef3971104871,Transfer ×1 via ?
+328,25050956,25050956,1,Lending withdraw,goldfinch,USDC,,false,false,0x45402b3dc8ae5c0a133ba6cf72e3e4982fc673e1fbd3b5d7208d22fd1751a041,Lending withdraw ×1 via goldfinch
+329,25067695,25067695,1,Transfer,,,ETH,false,false,0x153b3491c8d0fcd545231bd93f5e07b044355d2b2eeffca2998acd27b45c34ed,Transfer ×1 via ?
+330,25276254,25276254,1,Transfer,,,ETH,false,false,0x1b75242ffc9d9976376b31681c4553f68365cb1343bf1068e73a4a7952872e85,Transfer ×1 via ?
+331,25276285,25276285,1,Bridge,relay|safe,,ETH,false,false,0x818fb2bab58a9263bce30ab93fe22396918ded8c3be932b44033b1a9d89cd3f9,Bridge ×1 via safe
+332,25276614,25276620,4,Transfer|Approval only|Swap (via aggregator),permit2|uniswap_universal_router|uniswap_v4|weth,ETH,ETH|ERC20(0xacA92E...2435DA),false,false,0x0795946b67737c733842c32413558563b99d09086939dc60a762c10d1444bc55|0x1aaa0b24a7b63bf171e298a265a69ed8e2df93406787702cff3f42eb8bc2399f|0x140c6a31ec63537c0ddf2b12d1ee8100fa73748a8536278cd98001da6f416042|0x3709570897af91d569ff7895473183ccf417e5b650ff3b490d75c33af326495f,Transfer ×4 via weth
+333,25276651,25276651,1,Bridge,relay|safe,,ETH,false,false,0x15406085414cf5162c50e466fdf33cee9dea488ca3841bfadb86ecadbb72ef01,Bridge ×1 via safe
+334,25282278,25282278,1,Transfer,,,USDC,false,false,0xc973e9d0e4f0cb290c0c065cd35f11271203596008aaff2d3b7fcc6006164494,Transfer ×1 via ?
+335,25282338,25282338,1,Transfer,,,USDC,false,false,0x1abc7b215d4bfaca3298097f139d2e41c2ae17a28f9b2dc6c8619fdb7d9b9bff,Transfer ×1 via ?
+336,25282832,25282832,1,Transfer,,,USDC,false,false,0xfc01c1e868407def463ce025cdf806080116f55a50031b33bd3a734bdcea7e86,Transfer ×1 via ?
+337,25291264,25291264,1,Lending withdraw,goldfinch,USDC,,false,false,0xab9f139567ef810c11157ec57eb68681431ca211a6ccb0f3c433146900cd4dcf,Lending withdraw ×1 via goldfinch
+338,25291288,25291288,1,Bridge,relay,,ERC20(0xacA92E...2435DA),false,false,0x4d097857f98658332aa872e0c03b278bb9caf5ebf433147d3920357ab2ca31e2,Bridge ×1 via relay
+339,25295724,25295724,1,Transfer,,,USDC,false,false,0xe2916b62ddebbafd64284305f0da8b218c676e04c7ee1c5e2f274d8dc3696fb5,Transfer ×1 via ?
+340,25295792,25295792,1,Transfer,,,USDC,false,false,0xb9994ca094653179b353388c1e3f584d74cc3da91703f6b0d242ca38752ed5e0,Transfer ×1 via ?
+341,25295987,25295987,1,Transfer,,,ETH,false,false,0x77f5cd279645293c5f1ed75d62657849df090ad6add542c75b2316e11ef7e3ec,Transfer ×1 via ?
+342,25296100,25296100,1,Approval + action,,,USDC,false,false,0x81a1f8dbcdc54b25874d66b4b88df2e21056b9d89c86b5afd8c375a3e98f8292,Approval + action ×1 via ?
+343,25296362,25296362,1,Transfer,,,ETH,false,false,0xc003429b109d8b18365d56194572b2fb0cd357f7b94c784269b67c0926be4d12,Transfer ×1 via ?
+344,25296406,25296406,1,Transfer,,,ETH,false,false,0x4ff8bc864a6b55859898d66c0830ee6f5a6687fbf0afce958aa401248e18444e,Transfer ×1 via ?
+345,25299067,25299067,1,Transfer,,,ETH,false,false,0x2d1e113a4f16278fa1372868c0662f172af98e6a7ba15a26fdf179c565ea5d42,Transfer ×1 via ?
+346,25302461,25302461,1,Transfer,,,ETH,false,false,0x9e7d5b3410dc24075081da9b3d17391f0ecae0097660642185d1bc02cad3d612,Transfer ×1 via ?
+347,25302546,25302546,1,Transfer,,,ETH,false,false,0xb6ec04c469e4aca5aa1147c25e5e3ea6f663d6e5be97438b685eefc26b966396,Transfer ×1 via ?
+348,25302592,25302592,1,Transfer,,,ETH,false,false,0x3a64a4b2566a0df88eb25d8aa5cb8b7a0e41cdb9df299437357dd7a7d9bca9f4,Transfer ×1 via ?
+349,25302661,25302666,2,Transfer,,,ETH,false,false,0xd70960e3feadb3de37c20a1312e474cf6a035adc5c0f5ce81ed8e68eca1a94f0|0x9b338b4916fbe6ed545fd2a3dad3cdc41f6f5b5a007652cc0fe5960ccc3e12bf,Transfer ×2 via ?
+350,25302801,25302801,1,Transfer,,,ETH,false,false,0x05ef69b4a8edf8bbc8e48fbd9aeb7512bf840bf20e2062ba235ce183233d17bc,Transfer ×1 via ?
+351,25302838,25302838,1,Transfer,,,ETH,false,false,0x8becc9cb16e06cafa8b20e6545da637d28178ead8bd026bafb20ddbf98189a22,Transfer ×1 via ?
+352,25302965,25302965,1,No value movement,,,,false,false,0x06926fbb3b28573029dc82b8ad8dd164491933266ba24076fc2a6ceb432fc6ab,No value movement ×1 via ?
+353,25302979,25302979,1,No value movement,,,,false,false,0x4dc1e5049424cb699633121d0dde5f3a43096a4d1c9947375b24c44b2c2dec0b,No value movement ×1 via ?
+354,25302998,25302998,1,Transfer,,,ETH,false,false,0x9043e56c6fffcfbec150ca49ef880d3ebff6090dd49d6f9a941632cf24013def,Transfer ×1 via ?
+355,25303198,25303198,1,No value movement,,,,false,false,0x8e205b2f536cf1be97ad60316411eb8e978dbeb93a66a49261f190ef4378a720,No value movement ×1 via ?
+356,25303668,25303668,1,Bridge,relay|safe,,ETH,false,false,0xe337b1fad05b048561c9b99607ad637b143b969c55c465ec61efa06f988bdd25,Bridge ×1 via safe
+357,25303807,25303816,2,No value movement|Transfer,,,ETH,false,false,0x37274ffd4f879320974fd4b0fcfc7c0d11487461372e19d85bad1636573f4c9d|0x744c93dda2f148e09d1ca58a30f0b3fdf2dc79b0e868ddd9e2bdff440fcd26f2,Transfer ×2 via ?
+358,25303830,25303830,1,Transfer,,,ETH,false,false,0x247899e9f946a1ab5ce842a80c26ffcd764ae66b2f3ebc7091975141d2c3f270,Transfer ×1 via ?
+359,25303866,25303866,1,Transfer,,,ETH,false,false,0xd98f0cf72a3546ec9bd974a7bf62f35a63e5b37ee3e26f011b9b4de8e88f0421,Transfer ×1 via ?
+360,25304081,25304081,1,Transfer,,,ETH,false,false,0xb798b17608078db0b65a605e4dc77199b1977a8615888334ebf2358062178836,Transfer ×1 via ?
+361,25304463,25304463,1,Transfer,,,ETH,false,false,0xcfe3e520435d78cd67918f0d77223614e083f04a7de2fd3d931c40ad876095c8,Transfer ×1 via ?
+362,25311196,25311196,1,Transfer,,,USDC,false,false,0x0e76e7851b8d417d1b9712d43692793f5a8db2f47dee7998198bbf962c2189f5,Transfer ×1 via ?
+363,25311250,25311250,1,Transfer,,,USDC,false,false,0xaab56a7115323c0194e7d765812d3e723a304b372f351d264abcdf840939b9e1,Transfer ×1 via ?
+364,25311663,25311663,1,Transfer,,,USDC,false,false,0xc501a162c016c0bda6b66176ef0700dd051b88d1d6e0f8515a68e3b526e020c7,Transfer ×1 via ?
+365,25313123,25313123,1,Transfer,,,USDC,false,false,0xb3756d6dd5eae57fac32e221f6655db22b9312bd277c92a3263a0b040e8f2e65,Transfer ×1 via ?
+366,25313207,25313207,1,Transfer,,,USDC,false,false,0xf0915c64e8e897df71d8528be223d533245a00de497e1aa3e22aa74f78795b20,Transfer ×1 via ?
+367,25318858,25318858,1,Transfer,,,USDC,false,false,0x0c41ce61c97e8813815496f8a90aea4b9230d81ff9cff8b8b63f4b8a8e287e58,Transfer ×1 via ?
+368,25318946,25318946,1,Transfer,,,USDC,false,false,0x7b95179e57b4455e48d873823ca6cac8f671ada09c8ac6df5f22a992631de311,Transfer ×1 via ?
+369,25319006,25319006,1,Transfer,,,USDC,false,false,0x94ead8ddd5401dc9ab720ba2fd84ebf305b7bdcdc041dca7a6c119f0c103ed7a,Transfer ×1 via ?
+370,25319143,25319143,1,Transfer,,,USDC,false,false,0xf5fa682d4073b15dab062aaf0c747d3dc7e4b9842ba1b6a68c7438e37ae411f4,Transfer ×1 via ?
+371,25319360,25319360,1,Transfer,,,USDC,false,false,0xfd87f3ae41039d9a845fa9e7eadf1d4f92061b489641661c494a13f609cf9d66,Transfer ×1 via ?
+372,25319450,25319450,1,Transfer,,,USDC,false,false,0xbb03bef7f98e45db96c8a557a9ee2841ad44a459985a52aaf72c9bcd547ff23f,Transfer ×1 via ?
+373,25319530,25319530,1,Transfer,,,USDC,false,false,0xe472b593f5c084e3fbf62148ae99d860894ee4d10b252569c0c6cbf820cf67d4,Transfer ×1 via ?
+374,25319614,25319614,1,Transfer,,,USDC,false,false,0x2dd125e7f50afb94db0f1a6cfb1ac18ba9cb4b97f46f389e5b8557a268e103ad,Transfer ×1 via ?
+375,25323516,25323516,1,Transfer,,,USDC,false,false,0xf4c8fd332c3bcd7251a3642bad241073b78d37e0b0be1d6a8b0fb4a8b88c05f6,Transfer ×1 via ?
+376,25323544,25323544,1,Transfer,,,USDC,false,false,0x718d19b4fb8a8d6fd1ebd3bc6b7e7ef80592a3cadbd991985a95d844eba1c0ce,Transfer ×1 via ?
+377,25323586,25323586,1,Transfer,,,USDC,false,false,0x7675ed207f067d3e78e12be67bc3c891fb53a7b7c679b8dca2cb8f4d0e816511,Transfer ×1 via ?
+378,25323613,25323613,1,Transfer,,,USDC,false,false,0x4919f839e54b5a7b94e0bf25ff05cc68ca441a2ca67ee69fb5aef12d587e8fb3,Transfer ×1 via ?
+379,25323778,25323788,2,Transfer,,USDC,USDC,false,false,0xa5304fc2cd89e73c285b7b9f1aa2964607adfe8d3be0770612f23b4fb595759e|0x77b02b5e2e30eb66a37c74e6dd689fc7f1bc21ab2e189e85bad3c997a0d22b49,Transfer ×2 via ?
+380,25324081,25324093,2,Transfer,,USDC,USDC,false,false,0x8c95f7676dd7147658c13c8bf06db9d6168aff0b149860c83926a5867c6ba93a|0xb9b8946f3ae7eed72145b79f8e74398d408ec021c7bd4073c23de0e15eeed633,Transfer ×2 via ?
+381,25324116,25324120,2,Bridge|Swap,across|safe|weth,ETH,USDC,false,false,0x33f817cd06660ab8c060721e56586720db2d49aba616143760de0faf4569dac8|0xb3d296a5e1873c8eb4838462e4b768f9adc1e06c8508b62f4d4bb57f8535f1c3,Swap ×2 via weth
+382,25324172,25324172,1,Transfer,,,USDC,false,false,0x6c6f0bcdff09a7616df4ab45f99850dc787491e8e3726fcee04faa98ad807c34,Transfer ×1 via ?
+383,25324627,25324627,1,Transfer,,,USDC,false,false,0x58f04a97fc5ab35b6dcd950d46c0efcc88d0e6fe2f8a8274b7d0c9721db19a31,Transfer ×1 via ?
+384,25324935,25324935,1,Transfer,,,USDC,false,false,0xfb46d226043681838d292f9c652d6bca5285ae327f0762c35a921475fdffe4ac,Transfer ×1 via ?
+385,25325025,25325025,1,Transfer,,,ETH,false,false,0xe8dc353f5cffdd2b2715fc6d497cc1891fa8cee6a07b24fb812756c53f561bc1,Transfer ×1 via ?
+386,25325075,25325075,1,Transfer,,,ETH,false,false,0x34b1a5a32c5bec2e9339ef7109c276f191f1c959bf54bedbec7f47fc4c349adb,Transfer ×1 via ?
+387,25325770,25325772,2,No value movement,,,,false,false,0xd42c7564556fafb56141a914f9276cbc6638bf8aef85a2bef5491b3e33f9eeef|0xa7c817e87c188f0450d2fef89594a5e2788cf8a3acf8bfef6c9958ef10a26c06,No value movement ×2 via ?
+388,25325796,25325796,1,No value movement,,,,false,false,0xe973f52e997ee1bc5140739c771ca00d057a78bea00fb3f317a92a32ce5a39a5,No value movement ×1 via ?
+389,25325809,25325809,1,Transfer,,,ETH,false,false,0x575cb2ab1c26df0a89a1f58d9a7c4120873e9287680be3af2aed437cccaa5bdc,Transfer ×1 via ?
+390,25326016,25326016,1,Transfer,,,ETH,false,false,0xec780e1199c3834ed5a5dbcd331450f331d5acf44db119f65995636cc0dcda7d,Transfer ×1 via ?
+391,25326628,25326628,1,Transfer,,,ETH,false,false,0x091bd9d512ef17e3bea05eeb5f061dc7e34a3ccc7af4989b5c4e61c44020108d,Transfer ×1 via ?
+392,25326697,25326708,3,Transfer,,,ETH,false,false,0x927a734acc4eff23fedfb429912cfd65b3e28fddeff51c2618ee1cdd6421acda|0x2dd84f6102b0da28bd2f467775c8e26a56acdcd7f2b0e2863c7b85d298a6eedd|0xacf0dc73f6b8eb3c186e3039a38fadb4f99c83bf269e1b19ffabcc665d9e2e85,Transfer ×3 via ?
+393,25326768,25326768,1,Transfer,,,ETH,false,false,0xb846e15805eb78983313f6884efbbde31fa6e66575a6f419a6b4016d1840635d,Transfer ×1 via ?
+394,25326781,25326781,1,Transfer,,,ETH,false,false,0x40d6b2fdf57ac9965aa3ded7c5cb230a9362d77e6fb546e0ae40baa442a292df,Transfer ×1 via ?
+395,25326800,25326804,2,Transfer,,,ETH,false,false,0xc316fd66d9f243dcd6eb205855037724e2d749f7a6b44df2db250e85f4b3b226|0xd2d12c147fd4f067ad7fbc93349b94146dbf24cfc2b4e32f579bbd3ac254be81,Transfer ×2 via ?
+396,25326819,25326819,1,Transfer,,,ETH,false,false,0xc09e9d5d8a4e52223fb321c14c134527dac0732b34cb6b4b88bd75160c5bbf04,Transfer ×1 via ?
+397,25326893,25326896,2,No value movement,,,,false,false,0x9302c64a46845ff84a8174c5020a26dd57843e8fbc0455c08150e28dc696ed13|0xa6fe673647bb382a61e96b1a58221a33703b35d6a979bc1ba9bf05cff2fe4779,No value movement ×2 via ?
+398,25326912,25326932,4,No value movement|Transfer,,,ETH,false,false,0x70cfb83f7148bf4db61179f5ee5a5c9b46dac7f795a3c3e647e38e047ba57c4b|0x30cfbf71e402615af1a8f5e325c3d034f75ce13cedf2c0208a067470965fd311|0x1fcfeba2ffb71280f9b6d8fa625ee4276421ceb74d84ab5505bf1c7f0b66cddb|0x11b5bc12a7c8220b7e9b0b40f25eef2eba730a675348da69db9f93a04f2b5e2c,No value movement ×4 via ?
+399,25326950,25326956,3,No value movement,,,,false,false,0x784fd1e7148ee2358a95768d2742f68ca868dcf1957b21160f9679a793a5b2f0|0xbff6befa859895b8eb551d1369c0551fe5d6730b664900de00035f374893f449|0xc257da57376376d1c373e3d1e9a0e9ae00186c584d5c12dfefd013bf322e2b74,No value movement ×3 via ?
+400,25326969,25326969,1,No value movement,,,,false,false,0x32d883ac11489e31d6cbdd4c8feab640320ff3649f7d256e461c854e98352d5b,No value movement ×1 via ?
+401,25327274,25327287,6,Transfer|No value movement,,,ETH,false,false,0x6988672f73206e631c4282e2a0c39e7b345be05640142e4ee7599601cbda1521|0x384ec565f62b117439b57b99ba05514c32d8e744327cd953cc08dcb4484afa12|0xb433b8069dc868c87223ac48bfd8a51c98b8562aed24be38a58fa43fedea19fa|0x5abe67a52a2a2e6f4692be905ec615c96c0ae26547d14a1e5cb08d2c8cc51b4e|0xf0d45814cf5fe1a73ab81114c3e6a827086f4e5b8f689df574ded6b7f4f8a229|0x6cb0db5e9944fde80f5f97cd92ebe2dfb108d0399614f004f8d862243c68a38a,Transfer ×6 via ?
+402,25327307,25327308,2,Transfer,,,ETH,false,false,0xf4a9d94b9fd9373a656bddc81f2fa6c88d2e495c2f8d762332c4ff02365ac810|0xba63569c94bb500772d3b1f77c7d0440bbfb71692a8e2233f2c69e290a4c104f,Transfer ×2 via ?
+403,25327412,25327445,7,Transfer|No value movement,,,ETH,false,false,0x15f8e38c5c7316cbed861e0e55c7e68bbd3655b10a1eaa0a00908a432066557d|0x6753da923ea115816817d4909208641866b1be97c708ce3d2659d773aedbe880|0x514ffd6baaaba0b5bbe25ad4fe650b62e7512ca3455b70fb327fe348018c2084|0x3b00096cb81afed30aacd4094e00a87b45517715c4a164996d917227db757400|0xe2471f482189c01b8c9d092c15d11b19af79e47afc44ace1897e98aa93d1e382|0xc066931dd7fd08491c90a617fd727f290d9445d08d65b463e65d4ff8d7eda627|0xf85710f8bdfd7ebcbdfd9f6856b2f4ebb3cc603baba40ba5ca0cedaffcd9a801,Transfer ×7 via ?
+404,25331602,25331604,2,Transfer,,,ETH,false,false,0x49b4aa7c225b99444799260f68508ab1e6fa65de661064b7109ccd79584ccf80|0xa57ec8cc73877000752865574ac7eba3451d112d6d94a617315533b4ddcc5495,Transfer ×2 via ?
+405,25331629,25331629,1,Transfer,,,ETH,false,false,0xb919ba369383a12a343f5746e796dbe0c1b04ac6964aace738d9aea9bf21ff10,Transfer ×1 via ?
+406,25331839,25331841,2,Transfer,,,ETH,false,false,0x8452be5cb96348658df52ccd6c492d2017bafd4ad280b55ee2bdd9719aac2b7e|0x4bb2ea7179db657efff0da4f2a200ac255fa5d7e293e23a949f6b0e815700d30,Transfer ×2 via ?
+407,25331862,25331862,1,Transfer,,,ETH,false,false,0x1f10c9c4af8a533f86a6b1e333eb6b8ab40a8ef56b721fc2cc0c07833e2e2093,Transfer ×1 via ?
+408,25331877,25331901,3,Transfer,,,ETH,false,false,0x41520e2a133d484c6ba56ff2465f5979968878e10ca084e14c288cdfce69dd87|0x5a192e771863bbeb0093959e8e4e4d1a3f10e99963c69c34f8f66074789f4b91|0xe7681bbc622a46b0bfa5f880dfc9f05ccd7b77efa7a060a09f32bbdb0feceae9,Transfer ×3 via ?
+409,25331916,25331940,4,Transfer,,,ETH,false,false,0x6bcfd9e1d6b17e2dae6d61be9a3e3d67e2b0716d78b5340bd59b94f70644fcc1|0x5016b421b44ce7c3da37f3f7a44d6014738837bdb15e158e55cb31ffc189add7|0x30c2e312e1a7e4c0c9ef7f97b7daa47b030d80822232cd299c8216492649df0d|0xb466b348d0fc4625c3838754b9c677303c2466525b4b2787e47a53dd9dc3f766,Transfer ×4 via ?
+410,25331954,25331954,1,Transfer,,,ETH,false,false,0x959c81535336dbe859d3b27b06e7604615a94c0092242045c53c601f884db807,Transfer ×1 via ?
+411,25332001,25332015,3,Transfer,,,ETH,false,false,0xdaceb335b632be40242ee5d0a15db16a464712f0674e468ef56731b1eff597ba|0x484ca2d0a0e42f44fc95816cbfcbe14d34265b0afa495b2679f8dfb0b862c4fd|0x556da04328559d71ba9992fa1425238ad5719e85dc899ebba9cc02f2f966fbb2,Transfer ×3 via ?
+412,25332031,25332031,1,Transfer,,,ETH,false,false,0x14a969d21c8d1acbc6100d1b9ff74505f1dafbf9989e5d6ddf245cb9793536ee,Transfer ×1 via ?
+413,25332047,25332047,1,Transfer,,,ETH,false,false,0xe0148860f995f2f107bcf700e863363acb2ae2fce6f3c0a7a28969e03fb6a915,Transfer ×1 via ?
+414,25332083,25332099,3,Transfer,,,ETH,false,false,0x4cbb101141a55cdd17bbd91a71f8753d4638c8336e3d31ad6e434d2a1d144b66|0xe473e45dec03792960c0bdbc10421c741c86dbfd7d1e9e079be292b531825bd5|0xbb15a0435d3bda945a7cf5371980f5a44720767a7d17e893a25f99deefacf4bc,Transfer ×3 via ?
+415,25332113,25332113,1,Transfer,,,ETH,false,false,0x2adbf5ecbef87b69533136b97f175d33999ce01b80da872904d276bed8a4eb1f,Transfer ×1 via ?
+416,25332155,25332155,1,Transfer,,,ETH,false,false,0x950fe9822f94dc855372aae5487fb71b8d3e6346fc9bcc2ae51f7b928e65d5d6,Transfer ×1 via ?
+417,25332168,25332176,3,Transfer,,,ETH,false,false,0xfff7536f02678ded554736f5791ff62ad920050ebfb3c9761d429ff4f71db45a|0xf6f53d4aa50e14c9a7deafe912980f391964c69f9a34eda8beee76b0cb087c1f|0xd174bce390e171cba7455668d621747004fa37dc570259b58f01b035f8f1c1a4,Transfer ×3 via ?
+418,25332251,25332261,3,Transfer,,,ETH,false,false,0x123fbe3a7d1df7b398ae5fb1c1a175631c01b632e7115b5a27b834e29f244abf|0x2adf6577fdf7906b5570b1b4e500c732ffdffe2c4b5c948af1c2839c3a464d8b|0x5c2fd2d11adbbf0eef123a1077ddbb3cf5621fa18c253fc2df78bdbe0ec079d7,Transfer ×3 via ?
+419,25332520,25332523,2,No value movement,,,,false,false,0x611359cd6f0a8e3e29cb92b9a2a6a814788711a09425ba8a208fa610fafb5e7e|0xd9f0e52a683e138eb9c08cb273626f6be474e8a68a5ffdbda1388883b0091274,No value movement ×2 via ?
+420,25332536,25332536,1,No value movement,,,,false,false,0xa5ce1a7913bf11932844f4debb885f13f895b6afaadb5856dea16dd1339f6b3e,No value movement ×1 via ?
+421,25332580,25332583,2,No value movement,,,,false,false,0xbd7c7a66a03710e3e18976c744c9cf6dcdeb56ffb145f264189d76fff3884d2a|0x1fa9f2ba4a8967ac1af6298444eeff648876082437f8442f21443f90a9fabf1a,No value movement ×2 via ?
+422,25332596,25332596,1,No value movement,,,,false,false,0x4eddc4d5abc9960f2a284c1d0464b44615c100d28e9c323528121cd26f62ef6a,No value movement ×1 via ?
+423,25332625,25332629,2,No value movement,,,,false,false,0xe38d3cea776d07fba67c1a4717f182c7f9928e37bb06a65d3675438d89af41db|0x7e617ed52025f8599d213ed80f8eec2425ced0390538c4e54b515a7446af0647,No value movement ×2 via ?
+424,25332642,25332642,1,No value movement,,,,false,false,0xc6d057787b3b79a6744982acd7664cbe171c5bbdbd2300dcb6f19017f75e88ac,No value movement ×1 via ?
+425,25332700,25332713,3,No value movement,,,,false,false,0xccf132e81885d288033893dc462c640bd1d373a8ad1df98677732b56a7f3e800|0xc07c2ad89aec199cd9c2e786e8321ff83b6d426f321d46955b022fb879b5b40c|0x709f60ab71c529726f7a81132996c77a4aaa6e91ad66f4b1bf1e9eea94f5e71e,No value movement ×3 via ?
+426,25332790,25332793,2,No value movement,,,,false,false,0x8a3d38111595a30db1694c69f1ad211db69d5e42d85081e543d886364695a724|0x4dd9b3985cf4eb7e42032a24fa1f6aab2696ca4433a70acc166ade71e122cea2,No value movement ×2 via ?
+427,25332813,25332813,1,No value movement,,,,false,false,0xfa2a140994e1a30c036da4cbb204741c0d59dabdbb1e87ecc5a63020646b71fa,No value movement ×1 via ?
+428,25332851,25332853,2,No value movement,,,,false,false,0x9157f0279e8f5306ccad6792058853c9c9575d3feb0f367f3acd1e8b46a50101|0xcf257083f90ed5482f22e4a1aa52808f56c218d4edc6a3af3096ca347a4863f2,No value movement ×2 via ?
+429,25332868,25332868,1,No value movement,,,,false,false,0x2409e2d6e4c14558b77d328769fcb340049982b4793f7c95acb9ab49e5b24b02,No value movement ×1 via ?
+430,25333018,25333020,2,No value movement,,,,false,false,0xeff97540a5f3c3ca18211940c19e462593106c4a90733511f73ed8a5b6d5d06f|0x3bb7d7ce4884d934b482b428caaf495ce75429b6694fdb901a58768c0e19b807,No value movement ×2 via ?
+431,25333033,25333033,1,No value movement,,,,false,false,0xe45eff2eac68701dac1aff23c0c55a20d21a632653bbab2cad035f356dfd555d,No value movement ×1 via ?
+432,25333163,25333177,3,Transfer,,,ETH,false,false,0xf4ec4d94d73163a8a90be73e0e13cbcabbabd8e13a20d9a9f88632b5566674bd|0xb818a1c46a8c6b13d4e2c958b1ae7c5d0e48e8a9b0aef89b3132b390d5c9c827|0x804e099bdb7f637577d548ea72b96715134137b1cafae48cdb952efa28024fb6,Transfer ×3 via ?
+433,25333205,25333235,4,Transfer,,,ETH,false,false,0xa898ff8179865d0931a1c27192739a23ff7bbb4c8b4ff0eb75aa28f1b5157bd4|0x626606e0896f44954872cd5b4fac87c158aa4fece7fb7233762cc351e0040a09|0xe6c972bd8c8537e071374571e23e3609af41336b59caa94abdb92b59fdb08256|0xa5fb1da628eb72e1f85feb692eb40251a23d6cca4496dd99ce2150c01aea33ce,Transfer ×4 via ?
+434,25333289,25333289,1,Transfer,,,ETH,false,false,0xeae79fc9e56a00e55847f481dd556035545d769973d35e40b23fcf63ef9e8040,Transfer ×1 via ?
+435,25333357,25333357,1,Transfer,,,ETH,false,false,0xf0847dfd2b3217bea49c8af02b774f27869c55207f10d93787a386b8ae11e3bb,Transfer ×1 via ?
+436,25333375,25333375,1,Transfer,,,ETH,false,false,0x3d7ad9fc4fc63f91382837889d7d5b7e4b5a8121820a848fe7a4b8646416958d,Transfer ×1 via ?
+437,25333525,25333527,2,Transfer,,,ETH,false,false,0x111c82668bd8b499d1493711eb3719d05c0030696004029e74a29f31dfbd195f|0xae7d8a0b4f38284c45b3f48efa456278809f2ee76f34d728ce366a85cc8b95e8,Transfer ×2 via ?
+438,25333569,25333569,1,Transfer,,,ETH,false,false,0x7b892371f6736e2b5f12c4714bd954d2990e4b3fdc1c3da130791bc5a1d11b7f,Transfer ×1 via ?
+439,25333661,25333662,2,No value movement,,,,false,false,0x5af09b96ef3bf445104285b78d6fd310ca69002d1b99e6dcdd7e025dd2b7c6f2|0xc7d6bb081ef2fbaf1fe333634f24ddb5fa5339883759fccf4d6e6736481d245b,No value movement ×2 via ?
+440,25333690,25333695,3,No value movement,,,,false,false,0xef5b2fb68539e5cb098ddac0b263078533464c9e886946f47faedf7d76005876|0x7a0ed21f73e41d2158bd5ad1759fd8d7dc29e7787eef7fa214d2fd585404784f|0x96e8893a3f3ce7248dde8807870be473370f8733d9e997e11f43e6e5759be69f,No value movement ×3 via ?
+441,25333854,25333854,1,No value movement,,,,false,false,0xcfed54a291c63dbd54f21a2f19d2c2745df0f76bd43906ea90c4adcad5332b92,No value movement ×1 via ?
+442,25333887,25333887,1,No value movement,,,,false,false,0x57b7f9b5017e628b742af009830f83a3dcd6f491721bec2dc816fc29d5b3188e,No value movement ×1 via ?
+443,25334196,25334198,2,Transfer,,,ETH,false,false,0x8fa022969270047384e2605e4ef67510ded7fab463fece1895481d4f35ac2ec6|0x10c18b8256c84958dac62720b245587f7ca9ace6f7532425fc5a50673591ae17,Transfer ×2 via ?
+444,25334230,25334230,1,Transfer,,,ETH,false,false,0xe8987650762f8a26d1e9d75fea812aa5df4b46dc5e7de78f1c491d1694fe101c,Transfer ×1 via ?
+445,25334248,25334266,3,Transfer,,,ETH,false,false,0x61b7ed75e94200380929e574cd2449db0ef895321c7b5c5ebb59db54e149bf0c|0x2339ed8c40b6bae0bdd5f4b0b03158b4d0bf562ff2810715c65534e871be092c|0x0bb7de8bffa4ec4c4d4e955e5a7073340187f92c6c701730f1057566bef1e936,Transfer ×3 via ?
+446,25334299,25334299,1,Transfer,,,ETH,false,false,0xc8bd83909054a830f79c85d23c8ad5cdc8b7db6904a283af9543015176d1c73d,Transfer ×1 via ?
+447,25334421,25334421,1,Batch / multi-action,aave_v3|weth,ERC20(0x4d5F47...C514E8),ETH,false,false,0x8d359fc43073152ddd612e986d2b3269898f2e635986e99db036fa421b6de23d,Batch / multi-action ×1 via weth
+448,25334473,25334478,2,Approval only|Borrow,aave_v3,ERC20(0x6df1C1...2f45A8)|USDT,,false,false,0x933afdf3a021b62fb5c6c9e6c2b4f25dec64eb05bbc177378d03f981ea60c26c|0x11a462f6a9dc752a1aa9307f43237a19627c6218aea92bc22c20f405cbd55cb8,Borrow ×2 via aave_v3
+449,25334491,25334520,6,Lending deposit|Approval only|Borrow|Swap|Swap (via aggregator),aave_v3|weth|permit2|uniswap_universal_router|uniswap_v3,ERC20(0x2260FA...c2C599)|ERC20(0x4d5F47...C514E8)|ERC20(0x5Ee5bf...eC6DE8)|ERC20(0x6df1C1...2f45A8)|USDT,USDT|ERC20(0x2260FA...c2C599)|WETH,false,false,0x1c8381a5ec6307faa05c9b7d3303f7799ab66f37dcee85a373b9a6854dc48144|0x6507b9cac125466723098f87f44ebf9568a9cb5e7e736110d6a60333d824e64e|0xd6c133997f8e0c26cb24ea3250fa720e1840f81006ed23ba1b8def47bb1d19bb|0x28ee497adacbedc74c2c477b343c00ae3eb39c25c228fec418ad43099e62ee65|0x644e43e857ce7f6fcf4f9b3be4da4070033a252c832f88fb0a9283c46eb6b7ff|0x6c41452803971e4abc8747251735fd5ddb2f519bf1c87f35d0cbbefe3706abaa,Lending deposit ×6 via weth

@@ -14,8 +14,8 @@
   },
   "kpis": {
     "classified_pct": 100.0,
-    "flagged_pct": 34.0,
-    "unique_intents": 18,
+    "flagged_pct": 33.6,
+    "unique_intents": 17,
     "unique_protocols": 17,
     "unique_tokens_touched": 113,
     "unique_actors": 60,
@@ -553,7 +553,7 @@
       {
         "date": "2025-03-08",
         "tx_count": 1,
-        "top_intent": "NftPurchase",
+        "top_intent": "Batch",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -1302,7 +1302,7 @@
       {
         "date": "2026-01-06",
         "tx_count": 5,
-        "top_intent": "NftSale",
+        "top_intent": "Batch",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -1316,7 +1316,7 @@
       {
         "date": "2026-01-18",
         "tx_count": 5,
-        "top_intent": "NftSale",
+        "top_intent": "Batch",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -1540,7 +1540,7 @@
       {
         "date": "2026-04-29",
         "tx_count": 5,
-        "top_intent": "NftSale",
+        "top_intent": "Batch",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -1617,7 +1617,7 @@
       {
         "date": "2026-05-23",
         "tx_count": 9,
-        "top_intent": "NftSale",
+        "top_intent": "Batch",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -1652,21 +1652,21 @@
       {
         "date": "2026-06-01",
         "tx_count": 11,
-        "top_intent": "NftSale",
+        "top_intent": "NativeUnwrapOnly",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
       {
         "date": "2026-06-02",
         "tx_count": 10,
-        "top_intent": "NftSale",
+        "top_intent": "Batch",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
       {
         "date": "2026-06-03",
         "tx_count": 15,
-        "top_intent": "SimpleTransfer",
+        "top_intent": "Batch",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 0
       },
@@ -1680,7 +1680,7 @@
       {
         "date": "2026-06-05",
         "tx_count": 17,
-        "top_intent": "NftSale",
+        "top_intent": "Batch",
         "flash_loan_txs": 0,
         "arb_tagged_txs": 2
       },
@@ -2146,7 +2146,7 @@
         "end_block": 24174812,
         "tx_count": 5,
         "span_blocks": 43,
-        "dominant_intent": "NftSale"
+        "dominant_intent": "Batch"
       },
       {
         "start_block": 24263204,
@@ -2216,7 +2216,7 @@
         "end_block": 24985402,
         "tx_count": 3,
         "span_blocks": 12,
-        "dominant_intent": "NftSale"
+        "dominant_intent": "NftPurchase"
       },
       {
         "start_block": 25032857,
@@ -2244,14 +2244,14 @@
         "end_block": 25157955,
         "tx_count": 3,
         "span_blocks": 17,
-        "dominant_intent": "SimpleTransfer"
+        "dominant_intent": "Batch"
       },
       {
         "start_block": 25159478,
         "end_block": 25159520,
         "tx_count": 5,
         "span_blocks": 42,
-        "dominant_intent": "NftSale"
+        "dominant_intent": "Batch"
       },
       {
         "start_block": 25203139,
@@ -2265,21 +2265,21 @@
         "end_block": 25224782,
         "tx_count": 5,
         "span_blocks": 20,
-        "dominant_intent": "NftSale"
+        "dominant_intent": "NativeUnwrapOnly"
       },
       {
         "start_block": 25230826,
         "end_block": 25230853,
         "tx_count": 7,
         "span_blocks": 27,
-        "dominant_intent": "NftSale"
+        "dominant_intent": "Batch"
       },
       {
         "start_block": 25230913,
         "end_block": 25230946,
         "tx_count": 3,
         "span_blocks": 33,
-        "dominant_intent": "Swap"
+        "dominant_intent": "SimpleTransfer"
       },
       {
         "start_block": 25238106,
@@ -2293,7 +2293,7 @@
         "end_block": 25239464,
         "tx_count": 5,
         "span_blocks": 16,
-        "dominant_intent": "Swap"
+        "dominant_intent": "Batch"
       },
       {
         "start_block": 25239709,
@@ -2321,7 +2321,7 @@
         "end_block": 25249421,
         "tx_count": 5,
         "span_blocks": 20,
-        "dominant_intent": "SimpleTransfer"
+        "dominant_intent": "Batch"
       },
       {
         "start_block": 25252540,
@@ -3147,7 +3147,7 @@
     "cross_pool_convergence_tx_pct": 0.0,
     "closed_value_flow_tx_pct": 14.899999999999999,
     "arbitrage_intent_pct": 0.1,
-    "aggregated_swap_pct": 10.8,
+    "aggregated_swap_pct": 10.6,
     "liquidation_intent_pct": 0.0
   },
   "intent_sequences": [
@@ -3207,7 +3207,7 @@
     },
     {
       "sequence": "AggregatedSwap → ApprovalOnly → SimpleTransfer",
-      "count": 23,
+      "count": 21,
       "example_tx_hashes": [
         "0xdcee128ab40855f6bc3a6091bb7c3e76beef7c21b2cafc37fa5255907ef07dd8",
         "0x6018ade86936a3ed748f804ccbfde3bc8281b8d864d28ad6e570dd7ce9a50526",
@@ -3260,6 +3260,15 @@
       ]
     },
     {
+      "sequence": "ApprovalOnly → SimpleTransfer → Batch",
+      "count": 11,
+      "example_tx_hashes": [
+        "0x300316fee81065f567aab090a60fb754a53c6769af94a116409cd07db3c69c54",
+        "0x00e89eb714f0a5855776e2da8352d505ace522ebff61e77e5a5c66b4752702b3",
+        "0x486cb9e430e02072f71d288ee0b3667a6b5f8c5199c0a746c760d7ff06893775"
+      ]
+    },
+    {
       "sequence": "SimpleTransfer → SimpleTransfer → ApprovalOnly",
       "count": 11,
       "example_tx_hashes": [
@@ -3275,15 +3284,6 @@
         "0xfd1483f5079e4bf5223cc6b0cfb3ac0ea0beb218316ec690af1300924ede8534",
         "0x5db882a288e91b5e216ac0ed3c11b9754993cf4593b5b5a0305a103976f89d48",
         "0xa3bba60964efb4bdf3bd8bd9d891a237bfa48ceb4252eaf08174f66330ba9d98"
-      ]
-    },
-    {
-      "sequence": "NativeUnwrapOnly → AggregatedSwap → ApprovalOnly",
-      "count": 10,
-      "example_tx_hashes": [
-        "0x875eaf27e61631bdfe3a3b0401c70d5ec81be77f14700132a604ea85b52ec278",
-        "0x393891e8b74c20a9c4d973dc4d939c14268230cd5620be07770d8378b390e92a",
-        "0xb503de38786e34a6892cd2525b6bdd2012d9c0be30ebeaf73e2fff53af19b18f"
       ]
     }
   ],
@@ -4137,7 +4137,7 @@
       "end_block": 21301964,
       "tx_count": 1,
       "intents": [
-        "NFT purchase"
+        "Batch / multi-action"
       ],
       "protocols": [
         "safe",
@@ -4154,7 +4154,7 @@
       "tx_hashes": [
         "0xbfba0c39e9bbc2bc95c8465b77ac199abcbe21ff42195ff29931907c7dba3880"
       ],
-      "summary": "NFT purchase ×1 via seaport"
+      "summary": "Batch / multi-action ×1 via seaport"
     },
     {
       "episode_id": 38,
@@ -8419,7 +8419,7 @@
       "end_block": 22003641,
       "tx_count": 1,
       "intents": [
-        "NFT purchase"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport"
@@ -8435,7 +8435,7 @@
       "tx_hashes": [
         "0xb52b2f0dec3b686ced063ab7b88f7572fdf24f1b06d9656b6abd529042b378b7"
       ],
-      "summary": "NFT purchase ×1 via seaport"
+      "summary": "Batch / multi-action ×1 via seaport"
     },
     {
       "episode_id": 250,
@@ -13302,9 +13302,8 @@
       "end_block": 24174785,
       "tx_count": 4,
       "intents": [
-        "NFT sale",
-        "Approval only",
-        "NFT purchase"
+        "Batch / multi-action",
+        "Approval only"
       ],
       "protocols": [
         "weth",
@@ -13327,7 +13326,7 @@
         "0x32c05d6f50437b95daaad66ca601037712b8b50dcca5e0415cba7e65065e0dea",
         "0x3a864132b4d3907cf1fdadcb90cc706b0d22fab0cde4d33f01635b300acee460"
       ],
-      "summary": "NFT sale ×4 via weth"
+      "summary": "Batch / multi-action ×4 via weth"
     },
     {
       "episode_id": 468,
@@ -13384,7 +13383,7 @@
       "end_block": 24263127,
       "tx_count": 2,
       "intents": [
-        "NFT sale"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport",
@@ -13403,7 +13402,7 @@
         "0x59ca40d174f22c9d4f815e62fa17d99be6d58a011ee0c7b7dde4db12b55d8b24",
         "0xccbb98771a5193a794dd9e0bb467f0aa808c5293b9cae529295bc8c0d41ce6f7"
       ],
-      "summary": "NFT sale ×2 via weth"
+      "summary": "Batch / multi-action ×2 via weth"
     },
     {
       "episode_id": 471,
@@ -14829,7 +14828,7 @@
       "end_block": 24985348,
       "tx_count": 2,
       "intents": [
-        "NFT sale"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport",
@@ -14848,7 +14847,7 @@
         "0x1c94bb7ebf964d6ba2e315d7adcf3d9e2a3c42695e081d0f79b17e5883daa177",
         "0x7f3978a82fec739814a60576cdb8c9af2ea798671d7d48d1274d937f9ad12692"
       ],
-      "summary": "NFT sale ×2 via weth"
+      "summary": "Batch / multi-action ×2 via weth"
     },
     {
       "episode_id": 535,
@@ -14857,8 +14856,8 @@
       "tx_count": 3,
       "intents": [
         "Approval only",
-        "NFT purchase",
-        "NFT sale"
+        "Batch / multi-action",
+        "NFT purchase"
       ],
       "protocols": [
         "weth",
@@ -14880,7 +14879,7 @@
         "0x47ff561159ab23253848867bf45e4511ceecc0d035289f159d6dd0271394ed26",
         "0x25929bd1cd386cf263f6de6505def0a49f67f76d68169c68f3a8b768d156c2fb"
       ],
-      "summary": "NFT sale ×3 via weth"
+      "summary": "NFT purchase ×3 via weth"
     },
     {
       "episode_id": 536,
@@ -15416,7 +15415,6 @@
       "tx_count": 3,
       "intents": [
         "Batch / multi-action",
-        "NFT sale",
         "Transfer"
       ],
       "protocols": [
@@ -15442,7 +15440,7 @@
         "0x8b954fd69389ccd92989d5a8ebf87096421b341ad575f49490bedc9f178fdbc3",
         "0x93ec61a8d629b3d7b0a05f20054c6fecfeba72a975aa954a9cbde42819250685"
       ],
-      "summary": "Transfer ×3 via weth"
+      "summary": "Batch / multi-action ×3 via weth"
     },
     {
       "episode_id": 561,
@@ -15450,7 +15448,7 @@
       "end_block": 25159478,
       "tx_count": 1,
       "intents": [
-        "NFT sale"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport",
@@ -15467,7 +15465,7 @@
       "tx_hashes": [
         "0xd4eca61fb21f1e0ede5c68b6b7aad2c8f5e2ec5d7211395d7a79b20520d0b66f"
       ],
-      "summary": "NFT sale ×1 via weth"
+      "summary": "Batch / multi-action ×1 via weth"
     },
     {
       "episode_id": 562,
@@ -15475,7 +15473,7 @@
       "end_block": 25159520,
       "tx_count": 4,
       "intents": [
-        "NFT sale",
+        "Batch / multi-action",
         "Transfer",
         "Unwrap ETH"
       ],
@@ -15501,7 +15499,7 @@
         "0x005cf2cb488f2af9747ec2ca16b93650f30ebfa74ce4104e1cb73ad7aaec7ffa",
         "0xe234193b34c5f5cd78adbb6378d3ba4a87ad39c193a7b735faa4d8afc287dfca"
       ],
-      "summary": "NFT sale ×4 via weth"
+      "summary": "Batch / multi-action ×4 via weth"
     },
     {
       "episode_id": 563,
@@ -15529,7 +15527,7 @@
       "end_block": 25166301,
       "tx_count": 1,
       "intents": [
-        "NFT sale"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport",
@@ -15546,7 +15544,7 @@
       "tx_hashes": [
         "0x0915865c63a1351a86261bb16141bd48afa95309f8a55148fb7d9e127d637c95"
       ],
-      "summary": "NFT sale ×1 via weth"
+      "summary": "Batch / multi-action ×1 via weth"
     },
     {
       "episode_id": 565,
@@ -15554,7 +15552,7 @@
       "end_block": 25166358,
       "tx_count": 3,
       "intents": [
-        "NFT sale",
+        "Batch / multi-action",
         "Transfer",
         "Unwrap ETH"
       ],
@@ -15646,7 +15644,7 @@
       "end_block": 25180685,
       "tx_count": 1,
       "intents": [
-        "NFT sale"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport",
@@ -15663,7 +15661,7 @@
       "tx_hashes": [
         "0xc7b3789050b42625d5b358c605ccd0d4db4b30309a8b5c0dbe59489110b2174a"
       ],
-      "summary": "NFT sale ×1 via weth"
+      "summary": "Batch / multi-action ×1 via weth"
     },
     {
       "episode_id": 570,
@@ -15790,7 +15788,7 @@
       "end_block": 25218896,
       "tx_count": 1,
       "intents": [
-        "NFT sale"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport",
@@ -15807,7 +15805,7 @@
       "tx_hashes": [
         "0xeb84c2f91315cff31eae4fae1b0c57578621ff086cf72e7bf79d9bb6ad027dc3"
       ],
-      "summary": "NFT sale ×1 via weth"
+      "summary": "Batch / multi-action ×1 via weth"
     },
     {
       "episode_id": 576,
@@ -15908,8 +15906,8 @@
       "tx_count": 5,
       "intents": [
         "Approval only",
+        "Batch / multi-action",
         "Limit order placed",
-        "NFT sale",
         "Swap (via aggregator)",
         "Unwrap ETH"
       ],
@@ -15945,7 +15943,7 @@
       "end_block": 25230853,
       "tx_count": 7,
       "intents": [
-        "NFT sale",
+        "Batch / multi-action",
         "Approval only",
         "Swap (via aggregator)",
         "Transfer",
@@ -15980,7 +15978,7 @@
         "0x00e89eb714f0a5855776e2da8352d505ace522ebff61e77e5a5c66b4752702b3",
         "0x386cdb80cf6d6f9daa14058b1adfdc48068d8c271aabb4750391fbbb33644a04"
       ],
-      "summary": "NFT sale ×7 via weth"
+      "summary": "Batch / multi-action ×7 via weth"
     },
     {
       "episode_id": 582,
@@ -15989,7 +15987,7 @@
       "tx_count": 2,
       "intents": [
         "Approval only",
-        "Swap"
+        "Batch / multi-action"
       ],
       "protocols": [
         "uniswap_v3",
@@ -16007,7 +16005,7 @@
         "0xe0bebff542edac625c4ee9a1b0d16e1ab50542097cd5ed45b106d98cbec29053",
         "0x486cb9e430e02072f71d288ee0b3667a6b5f8c5199c0a746c760d7ff06893775"
       ],
-      "summary": "Swap ×2 via weth"
+      "summary": "Batch / multi-action ×2 via weth"
     },
     {
       "episode_id": 583,
@@ -16035,7 +16033,7 @@
       "end_block": 25238116,
       "tx_count": 3,
       "intents": [
-        "NFT sale",
+        "Batch / multi-action",
         "Swap (via aggregator)",
         "Unwrap ETH"
       ],
@@ -16092,9 +16090,8 @@
       "end_block": 25239464,
       "tx_count": 5,
       "intents": [
+        "Batch / multi-action",
         "Approval only",
-        "NFT sale",
-        "Swap",
         "Transfer",
         "Unwrap ETH"
       ],
@@ -16123,7 +16120,7 @@
         "0x8b7973dbb8db1e471fe48fb8277529f32a07faef9abfc17aa60a6093c866cbad",
         "0x537e2cc3ed69246184e201928e5cd9a741797f0a24146a8f0950711aae9cbe01"
       ],
-      "summary": "Unwrap ETH ×5 via weth"
+      "summary": "Batch / multi-action ×5 via weth"
     },
     {
       "episode_id": 587,
@@ -16132,7 +16129,7 @@
       "tx_count": 5,
       "intents": [
         "Approval only",
-        "NFT sale",
+        "Batch / multi-action",
         "Swap (via aggregator)",
         "Transfer",
         "Unwrap ETH"
@@ -16170,7 +16167,7 @@
       "end_block": 25240572,
       "tx_count": 1,
       "intents": [
-        "NFT sale"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport",
@@ -16187,7 +16184,7 @@
       "tx_hashes": [
         "0x1bd3c53cadab2382e8ebc3209eb9337ecdeeefd939b0a14fd8a292343c2e2c69"
       ],
-      "summary": "NFT sale ×1 via weth"
+      "summary": "Batch / multi-action ×1 via weth"
     },
     {
       "episode_id": 589,
@@ -16259,9 +16256,8 @@
       "end_block": 25249421,
       "tx_count": 5,
       "intents": [
+        "Batch / multi-action",
         "Approval only",
-        "NFT sale",
-        "Swap (via aggregator)",
         "Transfer",
         "Unwrap ETH"
       ],
@@ -16290,7 +16286,7 @@
         "0xe0f367757a030e2aee39da241b99a148e176c29466c979c0284206e0954a0670",
         "0x3b249d1a259c0a99cb11da688ed7e6cc27c7f5508dc461f4280074c290084fe7"
       ],
-      "summary": "Unwrap ETH ×5 via weth"
+      "summary": "Batch / multi-action ×5 via weth"
     },
     {
       "episode_id": 592,
@@ -16298,7 +16294,7 @@
       "end_block": 25252085,
       "tx_count": 1,
       "intents": [
-        "NFT sale"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport",
@@ -16315,7 +16311,7 @@
       "tx_hashes": [
         "0xf870c7d6bb741b51efa33c20b5eb785f2fe9fe64f4170b6d07f3b85384321e2e"
       ],
-      "summary": "NFT sale ×1 via weth"
+      "summary": "Batch / multi-action ×1 via weth"
     },
     {
       "episode_id": 593,
@@ -16324,7 +16320,7 @@
       "tx_count": 3,
       "intents": [
         "Arbitrage",
-        "NFT sale",
+        "Batch / multi-action",
         "Unwrap ETH"
       ],
       "protocols": [
@@ -16380,7 +16376,7 @@
       "end_block": 25253010,
       "tx_count": 1,
       "intents": [
-        "NFT sale"
+        "Batch / multi-action"
       ],
       "protocols": [
         "seaport",
@@ -16397,7 +16393,7 @@
       "tx_hashes": [
         "0xbd97fbf6c3656988dd46fba96c896bdb75fa0abcc7ec55ca44217bb6b18a5d15"
       ],
-      "summary": "NFT sale ×1 via weth"
+      "summary": "Batch / multi-action ×1 via weth"
     },
     {
       "episode_id": 596,
@@ -16903,7 +16899,7 @@
       "tx_count": 5,
       "intents": [
         "Approval only",
-        "NFT sale",
+        "Batch / multi-action",
         "Swap (via aggregator)",
         "Transfer",
         "Unwrap ETH"
@@ -16942,7 +16938,7 @@
       "tx_count": 5,
       "intents": [
         "Approval only",
-        "NFT sale",
+        "Batch / multi-action",
         "Swap (via aggregator)",
         "Transfer",
         "Unwrap ETH"
@@ -17011,7 +17007,7 @@
       "tx_count": 3,
       "intents": [
         "Approval only",
-        "Swap (via aggregator)",
+        "Batch / multi-action",
         "Transfer"
       ],
       "protocols": [
@@ -17087,7 +17083,7 @@
       "end_block": 25380880,
       "tx_count": 3,
       "intents": [
-        "NFT sale",
+        "Batch / multi-action",
         "Swap (via aggregator)",
         "Unwrap ETH"
       ],

@@ -1,0 +1,13 @@
+{
+  "actor_ne_signer": false,
+  "category": "lending",
+  "chain": "ethereum",
+  "flagged_actor": false,
+  "intent_kind": "Borrow",
+  "notes": "Morpho Blue Borrow: user borrows 4000 USDC (market 0x3a85e619\u2026). Pins Borrow intent + Borrow motif and the MorphoActionRef decode (caller/onBehalf/receiver = user, assets = 4e9).",
+  "primary_motifs": [
+    "Borrow",
+    "LinearTransfer"
+  ],
+  "tx_hash": "0x4780e52302e99461b0ad8fd5c7f4a2ea282d93cc8ff7690857cde1bc78e85871"
+}

@@ -1,7 +1,11 @@
 /target
 .paralens_data/
-/scripts
 .env
+# Heavy report-bundle artifacts: regenerable, and >100MB files block GitHub
+# pushes. The distilled intel (protocol_intel.json etc.) stays tracked.
+tmp/**/wallet_report.csv
+tmp/**/wallet_intel.json
+tmp/**/wallet_report.html
 *.log
 .DS_Store
 Purpose.txt
@@ -11,7 +15,7 @@ Purpose.txt
 
 #/target
 labels.csv
-config/eth_labels/
+config/
 *.ndjson
 *.venv/
 *.venv-report/
@@ -20,3 +24,4 @@ config/eth_labels/
 *.pyc
 *.py
 examples/
+/.cursor/

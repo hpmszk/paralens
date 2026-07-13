@@ -1,0 +1,672 @@
+{
+  "wallet": "0xa2212c49ccd199d9e30c25e688a53fabac20b662",
+  "cohort": "curator_allocator",
+  "cohort_evidence": [
+    "rebalances across 28 markets in 206 txs",
+    "supplies and withdraws in the window"
+  ],
+  "archetype": {
+    "archetype": "Curator / Allocator",
+    "confidence_pct": 80,
+    "evidence": [
+      "rebalances across 28 markets in 206 txs",
+      "very broad market coverage",
+      "$48M priced flow"
+    ]
+  },
+  "tx_count": 206,
+  "reverted_count": 0,
+  "first_block": 21635549,
+  "last_block": 23180883,
+  "first_date": "2025-01-16",
+  "last_date": "2025-08-20",
+  "active_days": 50,
+  "median_blocks_between_txs": 213,
+  "one_tx_per_block_pct": 99.01960784313725,
+  "daily_activity": [
+    {
+      "date": "2025-01-16",
+      "tx_count": 12,
+      "flow_usd": 2860202.3659944097
+    },
+    {
+      "date": "2025-01-17",
+      "tx_count": 3,
+      "flow_usd": 594235.94572214
+    },
+    {
+      "date": "2025-01-18",
+      "tx_count": 2,
+      "flow_usd": 501699.65682221
+    },
+    {
+      "date": "2025-01-19",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-01-20",
+      "tx_count": 2,
+      "flow_usd": 526212.52611797
+    },
+    {
+      "date": "2025-01-21",
+      "tx_count": 4,
+      "flow_usd": 624134.11941886
+    },
+    {
+      "date": "2025-01-23",
+      "tx_count": 3,
+      "flow_usd": 731929.5343299
+    },
+    {
+      "date": "2025-01-25",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-01-26",
+      "tx_count": 2,
+      "flow_usd": 129998.85279346
+    },
+    {
+      "date": "2025-01-30",
+      "tx_count": 2,
+      "flow_usd": 120000.01679035
+    },
+    {
+      "date": "2025-01-31",
+      "tx_count": 2,
+      "flow_usd": 120044.88720135001
+    },
+    {
+      "date": "2025-02-01",
+      "tx_count": 17,
+      "flow_usd": 2376826.70993138
+    },
+    {
+      "date": "2025-02-02",
+      "tx_count": 6,
+      "flow_usd": 1433400.0823306302
+    },
+    {
+      "date": "2025-02-03",
+      "tx_count": 10,
+      "flow_usd": 4870721.63500157
+    },
+    {
+      "date": "2025-02-04",
+      "tx_count": 11,
+      "flow_usd": 3598817.74882757
+    },
+    {
+      "date": "2025-02-05",
+      "tx_count": 14,
+      "flow_usd": 4490906.21927827
+    },
+    {
+      "date": "2025-02-06",
+      "tx_count": 10,
+      "flow_usd": 3767461.11784479
+    },
+    {
+      "date": "2025-02-08",
+      "tx_count": 4,
+      "flow_usd": 1331540.81878433
+    },
+    {
+      "date": "2025-02-09",
+      "tx_count": 1,
+      "flow_usd": 292384.84470478
+    },
+    {
+      "date": "2025-02-10",
+      "tx_count": 3,
+      "flow_usd": 672398.02708469
+    },
+    {
+      "date": "2025-02-11",
+      "tx_count": 2,
+      "flow_usd": 1212180.02517403
+    },
+    {
+      "date": "2025-02-12",
+      "tx_count": 1,
+      "flow_usd": 51898.05128843
+    },
+    {
+      "date": "2025-02-13",
+      "tx_count": 2,
+      "flow_usd": 91855.3156536
+    },
+    {
+      "date": "2025-02-15",
+      "tx_count": 4,
+      "flow_usd": 1228021.1569304299
+    },
+    {
+      "date": "2025-02-17",
+      "tx_count": 1,
+      "flow_usd": 628270.28611227
+    },
+    {
+      "date": "2025-02-18",
+      "tx_count": 1,
+      "flow_usd": 523330.48404953
+    },
+    {
+      "date": "2025-02-19",
+      "tx_count": 1,
+      "flow_usd": 570350.24291424
+    },
+    {
+      "date": "2025-02-20",
+      "tx_count": 2,
+      "flow_usd": 814014.0076877701
+    },
+    {
+      "date": "2025-02-21",
+      "tx_count": 2,
+      "flow_usd": 330837.18134770996
+    },
+    {
+      "date": "2025-02-22",
+      "tx_count": 9,
+      "flow_usd": 3252412.60175342
+    },
+    {
+      "date": "2025-02-23",
+      "tx_count": 5,
+      "flow_usd": 977453.22748629
+    },
+    {
+      "date": "2025-02-24",
+      "tx_count": 4,
+      "flow_usd": 1062330.35225202
+    },
+    {
+      "date": "2025-02-25",
+      "tx_count": 3,
+      "flow_usd": 466184.67203196
+    },
+    {
+      "date": "2025-02-26",
+      "tx_count": 5,
+      "flow_usd": 1339002.75231847
+    },
+    {
+      "date": "2025-02-27",
+      "tx_count": 2,
+      "flow_usd": 401892.20508339
+    },
+    {
+      "date": "2025-05-16",
+      "tx_count": 1,
+      "flow_usd": 810168.3861966
+    },
+    {
+      "date": "2025-05-19",
+      "tx_count": 1,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-05-20",
+      "tx_count": 1,
+      "flow_usd": 399999.00172957
+    },
+    {
+      "date": "2025-05-21",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-06-11",
+      "tx_count": 1,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-06-17",
+      "tx_count": 1,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-08-02",
+      "tx_count": 5,
+      "flow_usd": 469453.27605458
+    },
+    {
+      "date": "2025-08-04",
+      "tx_count": 7,
+      "flow_usd": 918455.0332779699
+    },
+    {
+      "date": "2025-08-05",
+      "tx_count": 2,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-08-14",
+      "tx_count": 3,
+      "flow_usd": 633517.19131409
+    },
+    {
+      "date": "2025-08-15",
+      "tx_count": 7,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-08-16",
+      "tx_count": 11,
+      "flow_usd": 2413789.53777815
+    },
+    {
+      "date": "2025-08-18",
+      "tx_count": 4,
+      "flow_usd": 333333.25070332
+    },
+    {
+      "date": "2025-08-19",
+      "tx_count": 1,
+      "flow_usd": 0.0
+    },
+    {
+      "date": "2025-08-20",
+      "tx_count": 3,
+      "flow_usd": 200022.6522711
+    }
+  ],
+  "episodes": 60,
+  "top_episode_summary": "4 txs within 11 blocks (21787849–21787860), mostly LendingDeposit",
+  "markets_touched": 28,
+  "market_rotation": [
+    {
+      "market_id": "0xbed987dd46049adb1ff34de8ef761a9da3b08890fa7fff629ea9b66d049de823",
+      "label": "sUSDf/USDC · 92%",
+      "first_date": "2025-08-02",
+      "last_date": "2025-08-18",
+      "supplies": 6,
+      "withdraws": 6,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 602775.0861704401
+    },
+    {
+      "market_id": "0x134c6d598a8314a53b15d5fa5005f8bb16ba97dee6350d4a317d09b7af4dab6f",
+      "label": "PENDLE-LPT-WRAPPED/USDT · 92%",
+      "first_date": "2025-08-16",
+      "last_date": "2025-08-16",
+      "supplies": 1,
+      "withdraws": 2,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 413221.97560325
+    },
+    {
+      "market_id": "0xeb3e4a68c675d88f5a4378eab966e717bdee6a0f38c5ca6da2560ac5d1534f60",
+      "label": "PT-slvlUSD-29MAY2025/USDC · 92%",
+      "first_date": "2025-05-16",
+      "last_date": "2025-05-21",
+      "supplies": 1,
+      "withdraws": 2,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 410169.38446703006
+    },
+    {
+      "market_id": "0x92e5fe774a581e52428b4f8d6a775f35619a2e0a184363ae123fae478056d1cd",
+      "label": "bUSD0/USDC · 86%",
+      "first_date": "2025-01-16",
+      "last_date": "2025-01-16",
+      "supplies": 1,
+      "withdraws": 2,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 399986.88347263006
+    },
+    {
+      "market_id": "0xb0a9ac81a8c6a5274aa1a8337aed35a2cb2cd4feb5c6d3b39d41f234fbf2955b",
+      "label": "PT-USDe-25SEP2025/USDT · 92%",
+      "first_date": "2025-08-16",
+      "last_date": "2025-08-16",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 333333.18242059
+    },
+    {
+      "market_id": "0xb48bb53f0f2690c71e8813f2dc7ed6fca9ac4b0ace3faa37b4a8e5ece38fa1a2",
+      "label": "bUSD0/USDC · 86%",
+      "first_date": "2025-01-16",
+      "last_date": "2025-01-18",
+      "supplies": 2,
+      "withdraws": 2,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -300843.66240836005
+    },
+    {
+      "market_id": "0xa458018cf1a6e77ebbcc40ba5776ac7990e523b7cc5d0c1e740a4bbc13190d8f",
+      "label": "PT-USDS-14AUG2025/DAI · 96%",
+      "first_date": "2025-08-14",
+      "last_date": "2025-08-15",
+      "supplies": 2,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 300183.84582788
+    },
+    {
+      "market_id": "0x6d2fba32b8649d92432d036c16aa80779034b7469b63abc259b17678857f31c2",
+      "label": "wstETH/USDC · 86%",
+      "first_date": "2025-08-15",
+      "last_date": "2025-08-16",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -300062.08185057
+    },
+    {
+      "market_id": "0xd9e34b1eed46d123ac1b69b224de1881dbc88798bc7b70f504920f62f58f28cc",
+      "label": "wstUSR/USDC · 92%",
+      "first_date": "2025-01-16",
+      "last_date": "2025-01-25",
+      "supplies": 3,
+      "withdraws": 3,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -289809.72779564
+    },
+    {
+      "market_id": "0x03157b7411956c938c497a28d3d2efdc2761a6f659a0397b29285766f7b9bc0c",
+      "label": "tacUSD/USDC · 92%",
+      "first_date": "2025-06-11",
+      "last_date": "2025-08-02",
+      "supplies": 2,
+      "withdraws": 2,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -200002.14225575
+    },
+    {
+      "market_id": "0xf78b7d3a62437f78097745a5e3117a50c56a02ec5f072cba8d988a129c6d4fb6",
+      "label": "beraSTONE/WETH · 92%",
+      "first_date": "2025-02-01",
+      "last_date": "2025-02-26",
+      "supplies": 13,
+      "withdraws": 15,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 133023.70804598992
+    },
+    {
+      "market_id": "0x1eda1b67414336cab3914316cb58339ddaef9e43f939af1fed162a989c98bc20",
+      "label": "bUSD0/USDC · 96%",
+      "first_date": "2025-01-16",
+      "last_date": "2025-02-08",
+      "supplies": 17,
+      "withdraws": 11,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 125612.41033579991
+    },
+    {
+      "market_id": "0xa59b6c3c6d1df322195bfb48ddcdcca1a4c0890540e8ee75815765096c1e8971",
+      "label": "USD0USD0++/USDC · 96%",
+      "first_date": "2025-01-17",
+      "last_date": "2025-08-20",
+      "supplies": 17,
+      "withdraws": 15,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -112731.65458312994
+    },
+    {
+      "market_id": "0xbd1ad3b968f5f0552dbd8cf1989a62881407c5cccf9e49fb3657c8731caf0c1f",
+      "label": "deUSD/USDC · 86%",
+      "first_date": "2025-01-21",
+      "last_date": "2025-02-01",
+      "supplies": 2,
+      "withdraws": 2,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 49969.41990994001
+    },
+    {
+      "market_id": "0x2287407f0f42ad5ad224f70e4d9da37f02770f79959df703d6cfee8afc548e0d",
+      "label": "STONE/WETH · 94%",
+      "first_date": "2025-02-04",
+      "last_date": "2025-02-26",
+      "supplies": 9,
+      "withdraws": 7,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": 8539.317774559953
+    },
+    {
+      "market_id": "0x147977320f168afc651b7e5a1849cc1b1e64e329e1bf0212fa49dcb2856074a4",
+      "label": "PT-USD0++-27MAR2025/USDC · 92%",
+      "first_date": "2025-02-01",
+      "last_date": "2025-02-27",
+      "supplies": 6,
+      "withdraws": 7,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -211.70540344997426
+    },
+    {
+      "market_id": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+      "label": "RLP/USDC · 86%",
+      "first_date": "2025-01-30",
+      "last_date": "2025-05-21",
+      "supplies": 5,
+      "withdraws": 4,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -200.84237615996972
+    },
+    {
+      "market_id": "0x27852bb453d4fe6ec918dd27b7136bb233d210aab1758a59ed8daaeec24f7b3d",
+      "label": "PT-sUSDE-27FEB2025/USDC · 92%",
+      "first_date": "2025-01-21",
+      "last_date": "2025-01-23",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -183.17256756999996
+    },
+    {
+      "market_id": "0x346afa2b6d528222a2f9721ded6e7e2c40ac94877a598f5dae5013c651d2a462",
+      "label": "PT-sUSDE-27MAR2025/USDC · 92%",
+      "first_date": "2025-02-03",
+      "last_date": "2025-02-06",
+      "supplies": 4,
+      "withdraws": 3,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -129.8171256299829
+    },
+    {
+      "market_id": "0xbf4d7952ceeb29d52678172c348b8ef112d6e32413c547cbf56bbf6addcfa13e",
+      "label": "PT-wstUSR-1740182579/USDC · 92%",
+      "first_date": "2025-02-03",
+      "last_date": "2025-02-05",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -83.35317909001606
+    },
+    {
+      "market_id": "0xcc63ab57cdcd6dd24cd42db3ebe829fb1b56da89fcd17cea6202cf6b69d02393",
+      "label": "PT-wstUSR-27MAR2025/USDC · 92%",
+      "first_date": "2025-02-05",
+      "last_date": "2025-02-06",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -78.07715969003038
+    },
+    {
+      "market_id": "0x1a9ccaca2dba9469cd9cba3d077466761b05f465c412d2bf2c71614c4963dd84",
+      "label": "USCC/USDC · 92%",
+      "first_date": "2025-02-15",
+      "last_date": "2025-02-15",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -40.31505906995153
+    },
+    {
+      "market_id": "0x8e6aeb10c401de3279ac79b4b2ea15fc94b7d9cfc098d6c2a1ff7b2b26d9d02c",
+      "label": "USDe/DAI · 92%",
+      "first_date": "2025-02-12",
+      "last_date": "2025-02-13",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -8.26410981000663
+    },
+    {
+      "market_id": "0x97bb820669a19ba5fa6de964a466292edd67957849f9631eb8b830c382f58b7f",
+      "label": "MKR/USDC · 77%",
+      "first_date": "2025-02-01",
+      "last_date": "2025-02-01",
+      "supplies": 1,
+      "withdraws": 2,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -3.537545150000369
+    },
+    {
+      "market_id": "0x85c7f4374f3a403b36d54cc284983b2b02bbd8581ee0f3c36494447b87d9fcab",
+      "label": "sUSDe/USDC · 92%",
+      "first_date": "2025-02-01",
+      "last_date": "2025-02-01",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0,
+      "net_usd": -0.9641431400013971
+    },
+    {
+      "market_id": "0x43e925e52d7873fa8acac90dd5f246087d55b3a34c344b71884a6352491ff459",
+      "label": "fxSAVE/USDC · 86%",
+      "first_date": "2025-08-14",
+      "last_date": "2025-08-20",
+      "supplies": 4,
+      "withdraws": 4,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0
+    },
+    {
+      "market_id": "0x60154d71ec96b7aee2864326662cb731172f1ebd6ca0e64af9bc8659831ed0ff",
+      "label": "yUSD/USDC · 92%",
+      "first_date": "2025-08-04",
+      "last_date": "2025-08-05",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0
+    },
+    {
+      "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
+      "label": "mF-ONE/USDC · 92%",
+      "first_date": "2025-08-18",
+      "last_date": "2025-08-18",
+      "supplies": 1,
+      "withdraws": 1,
+      "borrows": 0,
+      "repays": 0,
+      "liquidations": 0
+    }
+  ],
+  "intent_mix": [
+    {
+      "key": "LendingDeposit",
+      "count": 106,
+      "pct": 51.45631067961165
+    },
+    {
+      "key": "LendingWithdraw",
+      "count": 100,
+      "pct": 48.54368932038835
+    }
+  ],
+  "top_sequences": [
+    [
+      "LendingDeposit → LendingWithdraw → LendingDeposit",
+      60
+    ],
+    [
+      "LendingWithdraw → LendingDeposit → LendingWithdraw",
+      54
+    ],
+    [
+      "LendingDeposit → LendingDeposit → LendingWithdraw",
+      24
+    ],
+    [
+      "LendingWithdraw → LendingDeposit → LendingDeposit",
+      23
+    ],
+    [
+      "LendingDeposit → LendingWithdraw → LendingWithdraw",
+      17
+    ]
+  ],
+  "behavioral_tags": [
+    {
+      "key": "lending",
+      "count": 206,
+      "pct": 100.0
+    }
+  ],
+  "batch_pct": 0.0,
+  "on_behalf_distinct": 1,
+  "flow_usd": 48171686.00038762,
+  "net_usd": -1572425.8964659001,
+  "top_counterparties": [
+    {
+      "key": "0xa2212c49ccd199d9e30c25e688a53fabac20b662",
+      "count": 100,
+      "pct": 48.54368932038835
+    }
+  ],
+  "caveats": [
+    "38.6% of the feed's txs are priced — flow/net figures cover priced activity only",
+    "protocol-scoped view: this wallet's activity outside Morpho is not observed"
+  ]
+}

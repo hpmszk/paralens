@@ -1,0 +1,13 @@
+{
+  "actor_ne_signer": false,
+  "category": "lending",
+  "chain": "ethereum",
+  "flagged_actor": false,
+  "intent_kind": "Repay",
+  "notes": "Morpho Blue Repay: borrower repays loan token. Pins Repay intent and the Repay event decode.",
+  "primary_motifs": [
+    "Repay",
+    "LinearTransfer"
+  ],
+  "tx_hash": "0x0ac1d1a6f6bf45f66e52a44765a1e6c1020c2b04c4f05d63b644679676f4bded"
+}
