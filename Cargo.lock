@@ -3654,14 +3654,12 @@ dependencies = [
  "hex",
  "hypersync-client",
  "paralens-core",
- "paralens-protocol",
  "paralens-wallet",
  "ratatui",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
  "serde_yaml",
- "sqlx",
  "tokio",
  "tracing",
 ]
@@ -3708,19 +3706,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "paralens-protocol"
-version = "0.1.0"
-dependencies = [
- "alloy-primitives 0.8.26",
- "anyhow",
- "csv",
- "paralens-core",
- "paralens-wallet",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "paralens-server"
 version = "0.1.0"
 dependencies = [
@@ -3742,33 +3727,17 @@ dependencies = [
 name = "paralens-wallet"
 version = "0.1.0"
 dependencies = [
- "ahash",
  "alloy-primitives 0.8.26",
  "anyhow",
- "arrow 59.0.0",
  "async-trait",
- "bincode",
- "blake3",
- "bytes",
- "comfy-table",
  "csv",
- "futures",
  "hex",
  "log",
- "object_store",
  "paralens-core",
- "parquet 59.0.0",
- "proptest",
- "rand 0.8.5",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
- "serde_yaml",
- "smallvec",
- "sqlx",
- "thiserror 1.0.69",
  "tokio",
- "tracing",
 ]
 
 [[package]]
