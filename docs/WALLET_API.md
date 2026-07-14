@@ -1,5 +1,13 @@
 # ParaLens Wallet Engine — Architecture & Feature Specification
 
+> **⚠ Status (2026-07): partially superseded.** The wallet layer is an analytics
+> aggregation over the transaction engine, not a parallel L7–L10 engine. Position
+> accounting, portfolio FIFO PnL, sellability haircuts, reconciliation, and
+> Postgres persistence described below were **removed**; see
+> [`06_CLEANUP_AND_PNL_PLAN.md`](06_CLEANUP_AND_PNL_PLAN.md). The shipped wallet
+> output is the `fetch_wallet --report` bundle (CSV + intel JSON + brief +
+> analytics HTML + episodes + AI prompt).
+
 **Status:** Planning document
 
 **Audience:** Engineering, product, analyst stakeholders
