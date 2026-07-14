@@ -1,5 +1,13 @@
 # 02 — Wallet Intelligence
 
+> **⚠ Status (2026-07): partially superseded.** The wallet layer is now an
+> **analytics/aggregation** layer over the transaction engine (archetypes, MEV
+> signals, episodes, intent sequences, per-tx KPIs). Position accounting,
+> portfolio FIFO PnL, sellability haircuts, reconciliation, and durable
+> persistence described below were **removed**; see
+> [`06_CLEANUP_AND_PNL_PLAN.md`](06_CLEANUP_AND_PNL_PLAN.md). Treat those sections
+> as historical.
+
 > **Who is this address, and are they any good?**
 > The wallet layer fetches every transaction an address touched, classifies each
 > one with the transaction engine, and rolls the results up into scored
