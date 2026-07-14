@@ -1,26 +1,25 @@
 # ParaLens — Engineering Guide (read this first)
 
-ParaLens is on-chain intelligence delivered as a **transaction → wallet →
-protocol** stack. At the base is an Ethereum **transaction intelligence engine**
-that reconstructs a transaction from its trace and classifies *what actually
-happened* (swap, MEV bundle, lending, liquidation, bridge, …) with attribution
-and economics. On top of it, the **wallet** layer computes cross-transaction PnL
-and behavioral profiles, and the **protocol** layer aggregates all activity
-touching a protocol's contracts into usage/flow intelligence and a smart-money
-leaderboard. **Morpho is the first modeled protocol.**
+ParaLens is on-chain intelligence delivered as a **transaction → wallet** stack.
+At the base is an Ethereum **transaction intelligence engine** that reconstructs a
+transaction from its trace and classifies *what actually happened* (swap, MEV
+bundle, lending, liquidation, bridge, …) with attribution and per-transaction
+economics. On top of it, the **wallet** layer aggregates a single address's
+activity into behavioral intelligence — archetypes, MEV signals, episodes, intent
+sequences, and per-transaction KPIs. It is an aggregation layer over the engine,
+not a parallel engine, and it does **not** compute portfolio PnL.
 
 ## Workspace layout (modular monorepo)
 
 A Cargo workspace with a **virtual root** (no root package). Dependencies point
-downward only: **protocol → wallet → core**; the app crates sit on top. The
-boundary is enforced by the crate graph.
+downward only: **wallet → core**; the app crates sit on top. The boundary is
+enforced by the crate graph.
 
 | Crate | Path | Package / lib | Role |
 |-------|------|---------------|------|
 | core | `crates/core/` | `paralens-core` / `paralens` | transaction engine L0–L6 + registry + enrichment + pricing + datastore + tx-level presentation (`tx_report`, `economic`, `labels`). Keeps `wallet_query` (HyperSync query builders the L0 provider needs) and `profile`. |
-| wallet | `crates/wallet/` | `paralens-wallet` | wallet layer: `position_accounting` (FIFO PnL + haircuts), `reconciliation`, `persistence`, wallet `presentation` (`report`, `intel_row`, `registry_candidates`) |
-| protocol | `crates/protocol/` | `paralens-protocol` | protocol layer: `ProtocolDefinition`, usage/flow aggregation, smart-money ranking. Consumes a classified-activity CSV feed (no wallet dep). |
-| cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet`, `reconcile`, `morpho` |
+| wallet | `crates/wallet/` | `paralens-wallet` | wallet analytics: `classify` (per-tx projection), `discovery` (completeness oracle), wallet `presentation` (`report` + `intel` aggregation, `intel_row`, `registry_candidates`) |
+| cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet` |
 | server | `apps/server/` | `paralens-server` | HTTP API (`server` bin) |
 
 The core lib is named `paralens` (not `paralens_core`) so every downstream crate
@@ -41,7 +40,7 @@ A single async entry point drives everything:
 | L3 Structure | `crates/core/src/l3_structure/` | scopes + structural primitives + attribution |
 | L4 Meaning | `crates/core/src/l4_meaning/` | `Motif`s (`MotifKind` in `motif.rs`) |
 | L5 Composition | `crates/core/src/l5_composition/` | `IntentKind` (in `intent.rs`) |
-| L6 Economic | `crates/core/src/l6_economic/` | USD valuation, PnL, costs |
+| L6 Economic | `crates/core/src/l6_economic/` | tx-local economics: priced deltas, atomic closed-cycle realized PnL, gas/fee costs. General multi-tx PnL is deliberately refused here. |
 
 **The only RPC seam is L0**: the `ChainProvider` trait
 ([`ingestion/mod.rs`](crates/core/src/reconstruction/ingestion/mod.rs)) with just
@@ -127,22 +126,16 @@ cargo test -p paralens-core --test corpus -- --nocapture   # the corpus (offline
 cargo run --bin paralens -- <tx_hash>               # analyze one tx (diagnostic dump)
 cargo run --bin paralens -- --dump-fixture <dir> <tx_hash>  # mint a fixture
 cargo run --bin fetch_wallet -- --report <dir> <address>    # wallet bundle
-
-# Protocol intelligence (Morpho). Step 1 is a protocol-scoped fetch: point
-# fetch_wallet at the protocol's contract so every tx touching it is classified.
-cargo run --bin fetch_wallet -- --report tmp/morpho-blue 0xBBBBBBBBBB9cC5e90e3b3Af64bdAF62C37EEFFCb
-cargo run --bin morpho -- --from-report tmp/morpho-blue --out protocol_intel.json
 ```
 
 ## Storage
 
 Wallet bulk L0 cache is schema v2: HyperSync chunks are stored as Parquet blobs
 through `DataStore` (`PARALENS_STORAGE_BACKEND=local|s3|r2|supabase`). Local dev
-defaults to `.paralens_data/`; production should use object storage for raw L0
-and Postgres (`DATABASE_URL`) for `TransactionEconomicOutcome`, replay cursors,
-open inventory lots, and realization events. This is a clean break from the old
-JSON chunk cache: do not try to preserve v1 `.paralens_data` files; re-fetch them
-or delete the directory when debugging storage behavior.
+defaults to `.paralens_data/`; production should use object storage for raw L0.
+This is a clean break from the old JSON chunk cache: do not try to preserve v1
+`.paralens_data` files; re-fetch them or delete the directory when debugging
+storage behavior.
 
 ## Wallet dashboards
 
@@ -164,9 +157,9 @@ the delivered dashboard is a single self-contained file (no sibling/CDN refs).
 - Core engine tests are organized **by layer** under `crates/core/tests/`
   (`l2_tvfg`, `l3_scope`, `l4_motif`, `l5_composition`, …), each a `[[test]]`
   target with a `common.rs` of builders. Wallet-layer tests live under
-  `crates/wallet/tests/` (`reconciliation`, `pg_position_store`). Add
-  layer-isolated unit tests to the owning crate; add whole-transaction tests to
-  the corpus. Do **not** reorganize the tree by protocol.
+  `crates/wallet/tests/` (`wallet_corpus` — hermetic aggregation invariants over
+  `build_wallet_intel`). Add layer-isolated unit tests to the owning crate; add
+  whole-transaction tests to the corpus.
 - Global invariants and the per-layer test spec live in
   [`crates/core/tests/docs/L3_TESTING.md`](crates/core/tests/docs/L3_TESTING.md).
   `invariants.rs` currently enforces G1, G6, G10, G4, G5, G8; extend it as the
