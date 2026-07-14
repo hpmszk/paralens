@@ -37,17 +37,11 @@ use paralens::datastore::{
     StoredHyperSyncChunk, DEFAULT_DATA_DIR, SCHEMA_VERSION,
 };
 use paralens::economic_valuation::fetch_block_timestamps;
-use paralens::l2_ledger::tvfg::LaneId;
-use paralens::l6_economic::policy::PinnedPrice;
-use paralens_wallet::persistence::Persistence;
-use paralens_wallet::position_accounting::ReplayRecord;
 use paralens_wallet::presentation::intel_row::{WalletClassifyRowV4, WalletRowContext};
 use paralens_wallet::presentation::registry_candidates::{
     write_registry_candidates, RegistryCandidateAccumulator,
 };
-use paralens_wallet::presentation::report::{
-    compute_portfolio_pnl, merge_latest_prices, unix_to_ymd, write_report, ReportMeta,
-};
+use paralens_wallet::presentation::report::{unix_to_ymd, write_report, ReportMeta};
 use paralens::reconstruction::ingestion::{ChainId, ChainProvider, HyperSyncProvider};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
 use paralens::registry::RegistryResolverImpl;
@@ -948,8 +942,6 @@ struct ClassifiedCacheHeader {
 struct ClassifiedCacheEntry {
     tx_hash: String,
     row: WalletClassifyRowV4,
-    record: Option<ReplayRecord>,
-    prices: BTreeMap<LaneId, PinnedPrice>,
 }
 
 /// Borrowing twin of [`ClassifiedCacheEntry`] so the merge loop can serialize
@@ -958,8 +950,6 @@ struct ClassifiedCacheEntry {
 struct ClassifiedCacheEntryRef<'a> {
     tx_hash: &'a str,
     row: &'a WalletClassifyRowV4,
-    record: &'a Option<ReplayRecord>,
-    prices: &'a BTreeMap<LaneId, PinnedPrice>,
 }
 
 /// Load the cache keyed by lowercase tx hash. Any problem (missing file, stale
@@ -1042,9 +1032,6 @@ async fn classify_rows_headless<P: ChainProvider>(
     classified_cache_path: Option<&std::path::Path>,
 ) -> anyhow::Result<HeadlessClassification> {
     let mut rows = Vec::with_capacity(to_classify.len());
-    let mut records: Vec<ReplayRecord> = Vec::with_capacity(to_classify.len());
-    let mut latest_prices: std::collections::BTreeMap<LaneId, PinnedPrice> =
-        std::collections::BTreeMap::new();
     let total = to_classify.len();
 
     let cache = classified_cache_path
@@ -1091,8 +1078,6 @@ async fn classify_rows_headless<P: ChainProvider>(
                 let outcome = ClassifyOutcome {
                     row,
                     unclassified: false,
-                    record: cached.record.clone(),
-                    prices: cached.prices.clone(),
                 };
                 return anyhow::Ok((index, tx, outcome, 0u128));
             }
@@ -1148,20 +1133,12 @@ async fn classify_rows_headless<P: ChainProvider>(
                 let entry = ClassifiedCacheEntryRef {
                     tx_hash: &tx.hash,
                     row: &outcome.row,
-                    record: &outcome.record,
-                    prices: &outcome.prices,
                 };
                 if let Err(e) = writer.append(&entry) {
                     eprintln!("warn: classified cache write failed ({e}); disabling cache");
                     cache_writer = None;
                 }
             }
-        }
-        merge_latest_prices(&mut latest_prices, &outcome.prices);
-        if let Some(mut record) = outcome.record {
-            // Assign a monotonic order index so same-block txs replay in run order.
-            record.tx_index = index as u32;
-            records.push(record);
         }
         rows.push(outcome.row);
     }
@@ -1174,11 +1151,7 @@ async fn classify_rows_headless<P: ChainProvider>(
     }
 
     progress(format!("classification finished ({total}/{total})"));
-    Ok(HeadlessClassification {
-        rows,
-        records,
-        latest_prices,
-    })
+    Ok(HeadlessClassification { rows })
 }
 
 /// Resolve block timestamps for the rows and fill `block_timestamp` + `date`.
@@ -1441,45 +1414,16 @@ async fn main() -> anyhow::Result<()> {
         registry.snapshot().events.len(),
         registry.snapshot().selectors.len()
     ));
-    let persistence = Persistence::from_env().await?;
-    if persistence.is_some() {
-        progress("Postgres persistence enabled (DATABASE_URL)");
-    }
-
     if let Some(report_dir) = &cli.report_dir {
         progress_phase(format!(
             "report mode ({} txs → {})",
             to_classify.len(),
             report_dir.display()
         ));
-        // Bracket the replay with a wallet_runs row so a run that dies
-        // mid-flight is visible as `running` with no completed_at.
-        let run_id = match &persistence {
-            Some(persistence) => {
-                let from_block = to_classify.iter().map(|t| t.block_number).min().unwrap_or(0);
-                let to_block_excl = to_classify.iter().map(|t| t.block_number).max().map(|b| b + 1);
-                Some(
-                    persistence
-                        .begin_wallet_run(
-                            &cli.address,
-                            chain_id.as_u64(),
-                            from_block,
-                            to_block_excl,
-                            None,
-                        )
-                        .await?,
-                )
-            }
-            None => None,
-        };
         let classified_cache_path = cli
             .classified_cache
             .then(|| report_dir.join(CLASSIFIED_CACHE_FILE));
-        let HeadlessClassification {
-            mut rows,
-            records,
-            latest_prices,
-        } = classify_rows_headless(
+        let HeadlessClassification { mut rows } = classify_rows_headless(
             &to_classify,
             &cli.address,
             &provider,
@@ -1490,40 +1434,6 @@ async fn main() -> anyhow::Result<()> {
             classified_cache_path.as_deref(),
         )
         .await?;
-
-        // Multi-transaction PnL: replay the wallet's outcomes through the
-        // accounting engine and mark open lots to the latest on-chain prices.
-        let wallet_address = cli.address.parse::<Address>().ok();
-        if let (Some(persistence), Some(wallet)) = (&persistence, wallet_address) {
-            for record in &records {
-                persistence
-                    .persist_replay_record(Some(wallet), record)
-                    .await?;
-            }
-            progress(format!("persisted {} tx outcomes", records.len()));
-        }
-
-        let pnl = match wallet_address {
-            Some(wallet) => Some(compute_portfolio_pnl(
-                wallet,
-                chain_id.as_u64(),
-                records,
-                latest_prices,
-            )),
-            None => None,
-        };
-        if let Some(pnl) = &pnl {
-            progress(format!(
-                "portfolio pnl: realized={} unrealized={} ({} disposals)",
-                pnl.realized_usd.text, pnl.unrealized_usd.text, pnl.realized_disposals
-            ));
-            if let Some(persistence) = &persistence {
-                let written = persistence
-                    .persist_realization_events(chain_id.as_u64(), &pnl.realized_events)
-                    .await?;
-                progress(format!("persisted {written} realization events"));
-            }
-        }
 
         progress_phase("block dates");
         progress("resolving block timestamps via RPC");
@@ -1539,8 +1449,7 @@ async fn main() -> anyhow::Result<()> {
             chain: chain_display(chain_id),
             generated,
         };
-        let paths =
-            write_report(report_dir, &meta, &rows, pnl.as_ref()).context("write wallet report")?;
+        let paths = write_report(report_dir, &meta, &rows).context("write wallet report")?;
 
         let mut registry_acc = RegistryCandidateAccumulator::new(&cli.address);
         for row in &rows {
@@ -1567,9 +1476,6 @@ async fn main() -> anyhow::Result<()> {
             rows.len(),
             paralens_wallet::presentation::report::review_queue(&rows).len(),
         );
-        if let (Some(persistence), Some(run_id)) = (&persistence, run_id) {
-            persistence.complete_wallet_run(run_id, "completed").await?;
-        }
         return Ok(());
     }
 
