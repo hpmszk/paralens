@@ -1,5 +1,11 @@
 # 00 — ParaLens Overview: Vision, Product & Architecture
 
+> **⚠ Status (2026-07): partially superseded.** ParaLens is now a two-layer
+> product — **transaction engine → wallet analytics**. The protocol/Morpho layer,
+> portfolio-level FIFO PnL, and the smart-money leaderboard described below were
+> **removed**; see [`06_CLEANUP_AND_PNL_PLAN.md`](06_CLEANUP_AND_PNL_PLAN.md).
+> Treat sections on those topics as historical.
+
 ## 1. The thesis
 
 Every DeFi protocol team is flying with instruments from 2021. They watch **TVL**
