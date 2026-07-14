@@ -1,5 +1,12 @@
 # 04 — Architecture, Gap Analysis & Roadmap
 
+> **⚠ Status (2026-07): partially superseded.** The workspace is now two crates —
+> `core` + `wallet` — plus `apps/cli` (`paralens`, `fetch_wallet`) and
+> `apps/server` (`/analyze`). The `protocol` crate, `morpho`/`morpho_registry`/
+> `reconcile`/`chain_worker` bins, and portfolio-PnL/smart-money surfaces were
+> **removed**; see [`06_CLEANUP_AND_PNL_PLAN.md`](06_CLEANUP_AND_PNL_PLAN.md).
+> Treat protocol/smart-money sections below as historical.
+
 > The bridge between the vision and the code. This document states the target
 > monorepo, the **honest gap** between the plan in [`0-Final.md`](0-Final.md) and
 > what actually exists in the tree today, the cleanup, and the sequenced,
