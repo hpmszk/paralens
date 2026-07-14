@@ -1,26 +1,22 @@
-//! Headless classification — the library heart of the wallet/protocol pipelines.
+//! Headless classification — the library heart of the wallet pipeline.
 //!
-//! One transaction in, one classified product row out (`WalletClassifyRowV4` +
-//! the `ReplayRecord` needed for multi-tx PnL + the pinned prices observed).
-//! No TUI, no printing: callers (the `fetch_wallet` bin, the protocol
-//! enrichment loop) supply their own progress reporting and their own
-//! balance-diff policy (e.g. rate-limited prestate fetches).
+//! One transaction in, one classified product row out (`WalletClassifyRowV4`).
+//! No TUI, no printing: callers (the `fetch_wallet` bin) supply their own
+//! progress reporting and their own balance-diff policy (e.g. rate-limited
+//! prestate fetches).
 
 use alloy_primitives::B256;
 use anyhow::Context;
 use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::l1_evidence::BalanceDiff;
-use paralens::l2_ledger::tvfg::LaneId;
 use paralens::l5_composition::intent::IntentKind;
-use paralens::l6_economic::policy::{PinnedPrice, PriceSnapshot};
+use paralens::l6_economic::policy::PriceSnapshot;
 use paralens::reconstruction::{ChainId, ChainProvider};
 use paralens::registry::RegistryResolverImpl;
 
-use crate::position_accounting::ReplayRecord;
 use crate::presentation::intel_row::{
     wallet_classify_row_v4, WalletClassifyRowV4, WalletRowContext,
 };
-use crate::presentation::report::merge_latest_prices;
 
 /// Version of the classification engine. Persisted alongside every outcome so a
 /// stale row (classified by an older engine) can be detected and re-queued
@@ -28,24 +24,15 @@ use crate::presentation::report::merge_latest_prices;
 /// semantics or the row schema** that should invalidate previously-stored facts.
 pub const CLASSIFIER_VERSION: u32 = 1;
 
-/// One classified transaction: the product row plus the accounting artifacts.
+/// One classified transaction: the product row and whether it stayed unknown.
 pub struct ClassifyOutcome {
     pub row: WalletClassifyRowV4,
     pub unclassified: bool,
-    /// Finalized economic outcome + coordinates for multi-tx PnL replay. `None`
-    /// when analysis failed.
-    pub record: Option<ReplayRecord>,
-    /// Pinned prices observed for this transaction (merged into the latest-price
-    /// map used to mark open lots).
-    pub prices: std::collections::BTreeMap<LaneId, PinnedPrice>,
 }
 
-/// Headless classification output: the product rows plus the inputs needed to
-/// replay multi-transaction PnL.
+/// Headless classification output: the product rows for the report.
 pub struct HeadlessClassification {
     pub rows: Vec<WalletClassifyRowV4>,
-    pub records: Vec<ReplayRecord>,
-    pub latest_prices: std::collections::BTreeMap<LaneId, PinnedPrice>,
 }
 
 /// Classify one transaction. Analysis failure degrades to an error row
@@ -101,8 +88,6 @@ pub async fn classify_transaction_priced<P: ChainProvider>(
         Err(err) => ClassifyOutcome {
             row: WalletClassifyRowV4::classification_error(tx_hash, &err, ctx),
             unclassified: true,
-            record: None,
-            prices: std::collections::BTreeMap::new(),
         },
     }
 }
@@ -144,27 +129,9 @@ async fn classify_inner<P: ChainProvider>(
         .intents
         .iter()
         .all(|intent| intent.kind == IntentKind::UnknownComplexFlow);
-    let prices = analysis
-        .price_snapshot
-        .as_ref()
-        .map(|snapshot| snapshot.prices.clone())
-        .unwrap_or_default();
-    // Pair the finalized outcome with its block coordinates for PnL replay.
-    // tx_index is assigned by the caller from run order; block_hash is unused in
-    // the report path (no reorg), so zero is fine.
-    let record = ReplayRecord {
-        chain_id: chain_id.as_u64(),
-        block_number: analysis.reconstruction.block_number,
-        block_hash: B256::ZERO,
-        tx_index: 0,
-        report_hash: format!("{tx_hash:#x}"),
-        outcome: analysis.economic.clone(),
-    };
     Ok(ClassifyOutcome {
         row: wallet_classify_row_v4(&analysis, registry, ctx),
         unclassified,
-        record: Some(record),
-        prices,
     })
 }
 
@@ -184,8 +151,6 @@ pub async fn classify_hashes<P: ChainProvider>(
     progress: Option<&(dyn Fn(String) + Send + Sync)>,
 ) -> anyhow::Result<HeadlessClassification> {
     let mut rows = Vec::with_capacity(hashes.len());
-    let mut records: Vec<ReplayRecord> = Vec::with_capacity(hashes.len());
-    let mut latest_prices = std::collections::BTreeMap::new();
     let total = hashes.len();
 
     for (index, raw) in hashes.iter().enumerate() {
@@ -220,17 +185,8 @@ pub async fn classify_hashes<P: ChainProvider>(
                 if outcome.unclassified { "unclassified" } else { "ok" }
             ));
         }
-        merge_latest_prices(&mut latest_prices, &outcome.prices);
-        if let Some(mut record) = outcome.record {
-            record.tx_index = index as u32;
-            records.push(record);
-        }
         rows.push(outcome.row);
     }
 
-    Ok(HeadlessClassification {
-        rows,
-        records,
-        latest_prices,
-    })
+    Ok(HeadlessClassification { rows })
 }
