@@ -1,17 +1,10 @@
-//! ParaLens wallet-intelligence layer — the middle of the transaction → wallet →
-//! protocol stack.
+//! ParaLens wallet-analytics layer — the top of the transaction → wallet stack.
 //!
 //! Given per-transaction analysis from the `paralens` core engine, this crate
-//! aggregates activity for a single address: FIFO position accounting and PnL
-//! (with sellability haircuts), reconciliation of computed balances against
-//! on-chain truth, durable persistence of outcomes/replay state, and the wallet
-//! report/intel projections.
+//! aggregates activity for a single address into behavioral intelligence:
+//! archetypes, MEV signals, episodes, intent sequences, per-tx KPIs, and the
+//! wallet report/intel projections. It is an aggregation layer over the core
+//! engine, not a parallel engine — it performs no classification of its own.
 pub mod classify;
 pub mod discovery;
-pub mod persistence;
-pub mod position_accounting;
 pub mod presentation;
-pub mod reconciliation;
-pub mod sink;
-pub mod smart_money;
-pub mod wallet_engine;
