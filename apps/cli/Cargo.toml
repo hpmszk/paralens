@@ -6,12 +6,9 @@ edition = "2021"
 # ParaLens command-line surface. Bins:
 #   paralens      analyze one transaction / mint a corpus fixture
 #   fetch_wallet  wallet report bundle (+ live TUI)
-#   reconcile     computed-vs-onchain balance reconciliation
-#   morpho        Morpho protocol intelligence from a classified feed
 [dependencies]
 paralens = { path = "../../crates/core", package = "paralens-core" }
 paralens-wallet = { path = "../../crates/wallet" }
-paralens-protocol = { path = "../../crates/protocol" }
 
 anyhow = "1.0"
 async-trait = "0.1"
@@ -29,6 +26,5 @@ comfy-table = { version = "7.2.2", features = ["custom_styling"] }
 ratatui = "0.30.0"
 crossterm = "0.29.0"
 arboard = "3.6.1"
-sqlx = { version = "0.9.0", features = ["runtime-tokio", "tls-rustls", "postgres", "json", "migrate"] }
 futures = "0.3.32"
 csv = "1"
