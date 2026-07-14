@@ -85,6 +85,7 @@ async fn run() -> Result<()> {
             registry: &registry,
             classifier_version: 1,
             price_rpc_url: Some(&valuation_rpc_url),
+            price_snapshot: None,
             balance_diff,
             on_stage: Some(&progress),
         },
