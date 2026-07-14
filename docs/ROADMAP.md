@@ -1,4 +1,10 @@
-# ParaLens Roadmap — transaction → wallet → protocol, Morpho-first
+# ParaLens Roadmap — transaction → wallet
+
+> **⚠ Status (2026-07): largely superseded.** ParaLens narrowed to a two-layer
+> product (transaction engine → wallet analytics). The protocol/Morpho phases,
+> portfolio-PnL, and smart-money items below were **removed** from scope; see
+> [`06_CLEANUP_AND_PNL_PLAN.md`](06_CLEANUP_AND_PNL_PLAN.md). Treat those items as
+> historical.
 
 This document supersedes the *Status* lines of the original feature specification
 (L0 substrate / L1 profile / Tier 1–2 detectors / L3 amplifiers). The spec's
