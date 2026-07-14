@@ -10,11 +10,9 @@
 //! build dependency-free; dates are derived from unix timestamps with a small
 //! civil-date conversion (see [`unix_to_ymd`]).
 
-pub mod pnl;
 mod wallet_intel;
 
 pub use paralens::presentation::labels::{intent_label, motif_label, protocol_label};
-pub use pnl::{compute_portfolio_pnl, merge_latest_prices, PortfolioPnl};
 pub use wallet_intel::{
     build_wallet_intel, render_ai_analyst_prompt, render_analytics_html, render_episodes_csv,
     render_intel_brief_md, render_intel_json, WalletIntelReport, WalletReportPaths,
@@ -456,11 +454,7 @@ fn fmt_usd(value: f64) -> String {
 }
 
 #[must_use]
-pub fn render_html(
-    meta: &ReportMeta,
-    rows: &[WalletClassifyRowV4],
-    pnl: Option<&PortfolioPnl>,
-) -> String {
+pub fn render_html(meta: &ReportMeta, rows: &[WalletClassifyRowV4]) -> String {
     let summary = build_summary(rows);
     let queue = review_queue(rows);
     let classified_pct = if summary.total_txs == 0 {
@@ -503,24 +497,6 @@ pub fn render_html(
             html_escape(&item.reasons.join(", ")),
         ));
     }
-
-    let pnl_section = match pnl {
-        Some(pnl) => format!(
-            r#"<h2>Profit &amp; loss (FIFO, on-chain prices)</h2>
-<div class="cards">
-  <div class="card"><div class="label">Realized PnL</div><div class="value">{realized}</div></div>
-  <div class="card"><div class="label">Unrealized PnL</div><div class="value">{unrealized}</div></div>
-  <div class="card"><div class="label">Disposals</div><div class="value">{disposals}</div></div>
-</div>
-<p class="meta">{note}</p>
-"#,
-            realized = html_escape(&pnl.realized_usd.text),
-            unrealized = html_escape(&pnl.unrealized_usd.text),
-            disposals = pnl.realized_disposals,
-            note = html_escape(&pnl.note),
-        ),
-        None => String::new(),
-    };
 
     let unpriced_caveat = if summary.unpriced_txs > 0 {
         format!(
@@ -580,7 +556,6 @@ pub fn render_html(
   <div class="card"><div class="label">Net (after gas)</div><div class="value">{net}</div></div>
   <div class="card"><div class="label">Gas paid</div><div class="value">{gas}</div></div>
 </div>
-{pnl_section}
 {unpriced_caveat}
 
 <h2>Review queue ({queue_len})</h2>
@@ -606,7 +581,6 @@ pub fn render_html(
         received = fmt_usd(summary.total_received_usd),
         net = fmt_usd(summary.net_usd),
         gas = fmt_usd(summary.gas_usd),
-        pnl_section = pnl_section,
         unpriced_caveat = unpriced_caveat,
         queue_len = queue.len(),
         queue_html = queue_html,
@@ -662,7 +636,6 @@ pub fn write_report(
     dir: &Path,
     meta: &ReportMeta,
     rows: &[WalletClassifyRowV4],
-    pnl: Option<&PortfolioPnl>,
 ) -> std::io::Result<WalletReportPaths> {
     std::fs::create_dir_all(dir)?;
     let csv_path = dir.join("wallet_report.csv");
@@ -677,9 +650,9 @@ pub fn write_report(
     csv_file.write_all(render_csv(rows).as_bytes())?;
 
     let mut html_file = std::fs::File::create(&html_path)?;
-    html_file.write_all(render_html(meta, rows, pnl).as_bytes())?;
+    html_file.write_all(render_html(meta, rows).as_bytes())?;
 
-    let intel = build_wallet_intel(meta, rows, pnl);
+    let intel = build_wallet_intel(meta, rows);
 
     std::fs::write(&intel_json_path, render_intel_json(&intel))?;
     std::fs::write(&intel_brief_path, render_intel_brief_md(&intel))?;
@@ -921,26 +894,9 @@ mod tests {
             chain: "Ethereum Mainnet".to_string(),
             generated: "2026-06-10".to_string(),
         };
-        let html = render_html(&meta, &rows, None);
+        let html = render_html(&meta, &rows);
         assert!(html.contains("Wallet Activity Report"));
         assert!(html.contains("Activity breakdown"));
         assert!(html.contains("Review queue"));
-        // No PnL block without engine input.
-        assert!(!html.contains("Profit &amp; loss"));
-
-        // With PnL, the section renders.
-        let pnl = PortfolioPnl {
-            realized_usd: DisplayMoney::amount(&paralens::l6_economic::policy::FixedPointAmount {
-                value: alloy_primitives::I256::try_from(500_000_000i64).unwrap(),
-                scale: 8,
-            }),
-            unrealized_usd: DisplayMoney::unavailable("no open inventory"),
-            realized_disposals: 1,
-            realized_events: Vec::new(),
-            note: "test note".into(),
-        };
-        let html = render_html(&meta, &rows, Some(&pnl));
-        assert!(html.contains("Profit &amp; loss"));
-        assert!(html.contains("Realized PnL"));
     }
 }
