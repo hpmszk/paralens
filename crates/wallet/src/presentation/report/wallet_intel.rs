@@ -12,7 +12,6 @@ use serde::Serialize;
 use crate::presentation::intel_row::WalletClassifyRowV4;
 use paralens::registry::{flagged, infra};
 
-use super::pnl::PortfolioPnl;
 use super::{build_summary, ReportMeta};
 
 /// Paths for all wallet report artifacts written by [`super::write_report`].
@@ -45,7 +44,6 @@ pub struct WalletIntelReport {
     pub intent_sequences: Vec<IntentSequence>,
     pub token_continuity: TokenContinuityAnalysis,
     pub episodes: Vec<ActivityEpisode>,
-    pub portfolio_pnl: Option<PortfolioPnlSummary>,
     pub data_quality: DataQualityNotes,
 }
 
@@ -194,14 +192,6 @@ pub struct ActivityEpisode {
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct PortfolioPnlSummary {
-    pub realized_usd: String,
-    pub unrealized_usd: String,
-    pub realized_disposals: usize,
-    pub note: String,
-}
-
-#[derive(Debug, Clone, Serialize)]
 pub struct DataQualityNotes {
     pub rows_missing_date: usize,
     pub rows_missing_v4_fields: usize,
@@ -212,11 +202,7 @@ const SCHEMA_VERSION: u32 = 1;
 
 /// Build the cross-transaction intelligence report from classified rows.
 #[must_use]
-pub fn build_wallet_intel(
-    meta: &ReportMeta,
-    rows: &[WalletClassifyRowV4],
-    pnl: Option<&PortfolioPnl>,
-) -> WalletIntelReport {
+pub fn build_wallet_intel(meta: &ReportMeta, rows: &[WalletClassifyRowV4]) -> WalletIntelReport {
     let summary = build_summary(rows);
     let ordered = chronological_indices(rows);
 
@@ -241,12 +227,6 @@ pub fn build_wallet_intel(
         &temporal,
         &exploit,
     );
-    let portfolio_pnl = pnl.map(|p| PortfolioPnlSummary {
-        realized_usd: p.realized_usd.text.clone(),
-        unrealized_usd: p.unrealized_usd.text.clone(),
-        realized_disposals: p.realized_disposals,
-        note: p.note.clone(),
-    });
     let data_quality = data_quality_notes(rows);
 
     WalletIntelReport {
@@ -265,7 +245,6 @@ pub fn build_wallet_intel(
         intent_sequences,
         token_continuity,
         episodes,
-        portfolio_pnl,
         data_quality,
     }
 }
@@ -404,13 +383,6 @@ pub fn render_intel_brief_md(intel: &WalletIntelReport) -> String {
     }
     out.push('\n');
 
-    if let Some(pnl) = &intel.portfolio_pnl {
-        out.push_str("## Portfolio PnL (FIFO, bounded window)\n\n");
-        out.push_str(&format!("- Realized: {}\n", pnl.realized_usd));
-        out.push_str(&format!("- Unrealized: {}\n", pnl.unrealized_usd));
-        out.push_str(&format!("- Note: {}\n\n", pnl.note));
-    }
-
     out.push_str("## Data quality caveats\n\n");
     for note in &intel.data_quality.analysis_caveats {
         out.push_str(&format!("- {note}\n"));
@@ -495,7 +467,7 @@ pub fn render_ai_analyst_prompt(meta: &ReportMeta, intel: &WalletIntelReport) ->
 
 1. **Treat the wallet as one actor with a strategy**, not isolated txs. Link episodes, token continuity, and intent sequences before inferring economics.
 2. **Distinguish signer vs actor.** High `actor_ne_signer_pct` usually indicates a controller/executor architecture (common in MEV bots).
-3. **Do not equate `received_usd` with profit.** Per-tx `net_usd` is transaction-local; use `portfolio_pnl` in the brief (FIFO, bounded window) for inventory-style PnL.
+3. **Do not equate `received_usd` with profit.** Per-tx `net_usd` is transaction-local (a per-transaction quote), not a cross-transaction profit figure.
 4. **AggregatedSwap ≠ Arbitrage.** Many searcher txs route through aggregators without a proven closed cycle. Weight `mev_signals` (flash loan, cyclic arb, closed value flow) over intent labels alone.
 5. **Token continuity matters.** If `inventory_carry_pct` is high, the wallet is likely rebalancing inventory across txs rather than independent one-off swaps.
 6. **`tx_index` + `block` define chronological order** within the analyzed window (oldest → newest by block, then tx_index).
@@ -1649,7 +1621,6 @@ fn data_quality_notes(rows: &[WalletClassifyRowV4]) -> DataQualityNotes {
         .count();
     let mut caveats = vec![
         "Per-tx `net_usd` / `received_usd` are transaction-local quotes, not wallet-level profit.".to_string(),
-        "Portfolio PnL uses FIFO over the analyzed window only; pre-window acquisitions have no cost basis.".to_string(),
         "Cross-tx strategy inference is heuristic — episodes and continuity are proximity-based, not causal.".to_string(),
     ];
     if missing_date > 0 {
@@ -1948,7 +1919,7 @@ mod tests {
             chain: "Ethereum".to_string(),
             generated: "2026-06-15".to_string(),
         };
-        let intel = build_wallet_intel(&meta, &rows, None);
+        let intel = build_wallet_intel(&meta, &rows);
         assert_eq!(intel.observation.tx_count, 4);
         assert!(!intel.episodes.is_empty());
         assert!(!intel.intent_sequences.is_empty());
@@ -1963,7 +1934,7 @@ mod tests {
             chain: "Ethereum".to_string(),
             generated: "2026-06-15".to_string(),
         };
-        let intel = build_wallet_intel(&meta, &rows, None);
+        let intel = build_wallet_intel(&meta, &rows);
         let json = render_intel_json(&intel);
         assert!(json.contains("archetype_hypotheses"));
         let prompt = render_ai_analyst_prompt(&meta, &intel);
