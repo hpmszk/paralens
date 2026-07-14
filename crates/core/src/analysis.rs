@@ -34,10 +34,9 @@ pub struct AnalyzeOptions<'a> {
     pub classifier_version: u32,
     pub price_rpc_url: Option<&'a str>,
     /// Pre-built USD price snapshot, injected to skip per-tx RPC pricing. When
-    /// `Some`, L6 uses it directly and `price_rpc_url` is ignored — this is how a
-    /// batch caller (e.g. `chain_worker`) prices a whole block window in one shot
-    /// and reuses the snapshot across every transaction instead of firing
-    /// pool/feed `eth_call`s per tx.
+    /// `Some`, L6 uses it directly and `price_rpc_url` is ignored — this lets a
+    /// batch caller price a whole block window in one shot and reuse the snapshot
+    /// across every transaction instead of firing pool/feed `eth_call`s per tx.
     pub price_snapshot: Option<PriceSnapshot>,
     /// Pre-fetched balance diff from `prestateTracer`.
     /// When `Some`, attached to Evidence for ground-truth validation.
