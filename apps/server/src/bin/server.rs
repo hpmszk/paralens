@@ -11,24 +11,20 @@
 //! No `.paralens_data` disk cache — it runs cleanly on Railway's ephemeral
 //! filesystem. The registry snapshot is embedded at compile time so the binary
 //! needs no source tree at runtime. Request-time work is minimized instead by
-//! serving precomputed artifacts: the protocol report is held in RAM (reloaded
-//! only when the file's mtime changes) and `/analyze` responses are served from
-//! `TX_REPORT_CACHE_DIR` when present (write-through on miss).
+//! serving `/analyze` responses from `TX_REPORT_CACHE_DIR` when present
+//! (write-through on miss).
 //!
 //! Env:
 //!   - `QUICKNODE_RPC_URL` (or `TRACE_RPC_URL` / `CHAINNODES_API_KEY`) — required,
 //!     a trace + prestate capable archive endpoint.
 //!   - `ETH_RPC_URL` — optional valuation RPC (defaults to the QuickNode URL).
 //!   - `PORT` — listen port (Railway injects this; defaults to 8080).
-//!   - `PROTOCOL_INTEL_PATH` — optional precomputed `protocol_intel.json`.
 //!   - `TX_REPORT_CACHE_DIR` — optional directory of precomputed `TxReport`
 //!     JSONs (`{dir}/{chain_id}/{tx_hash}.json`); cache hits skip all RPC.
 
-use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::SystemTime;
 
 use axum::{
     body::{Body, Bytes},
@@ -69,42 +65,9 @@ struct AppState {
     /// `None` when `API_KEY` is unset (the endpoint is then unauthenticated —
     /// only acceptable for local development).
     api_key: Option<Arc<String>>,
-    /// Path to a precomputed `protocol_intel.json` (env `PROTOCOL_INTEL_PATH`).
-    /// Held in RAM via `intel_cache` and reloaded when the file changes, so a
-    /// regenerated report is served without a restart. `None` disables the
-    /// endpoints with a clear 404.
-    protocol_intel_path: Option<Arc<String>>,
-    /// Parsed + pre-serialized protocol report, keyed by the file's
-    /// (mtime, len) so a republished file is picked up on the next request.
-    intel_cache: Arc<tokio::sync::RwLock<Option<Arc<IntelCache>>>>,
     /// Directory of precomputed `TxReport` JSONs (env `TX_REPORT_CACHE_DIR`).
     /// `/analyze` serves from here when possible and writes back on miss.
     tx_report_cache_dir: Option<Arc<String>>,
-    /// Directory of per-wallet behavioral profiles (`<address>.json`, written
-    /// by `morpho --profiles`; env `PROTOCOL_WALLET_PROFILES_DIR`). Profiles
-    /// are small and read per request — the file mtime IS the cache key.
-    wallet_profiles_dir: Option<Arc<String>>,
-}
-
-/// Sections a `ProtocolIntelReport` can be sliced into over the API.
-const SECTIONS: [&str; 7] = [
-    "markets",
-    "vaults",
-    "liquidations",
-    "risk",
-    "users",
-    "usage",
-    "data_quality",
-];
-
-/// In-RAM copy of `protocol_intel.json`: the raw file bytes for the full
-/// endpoint plus each section pre-serialized, so steady-state requests do no
-/// disk I/O, no parsing, and no serialization.
-struct IntelCache {
-    mtime: SystemTime,
-    len: u64,
-    full: Bytes,
-    sections: HashMap<&'static str, Bytes>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -192,17 +155,7 @@ async fn main() -> anyhow::Result<()> {
         );
     }
 
-    let protocol_intel_path = std::env::var("PROTOCOL_INTEL_PATH")
-        .ok()
-        .filter(|p| !p.trim().is_empty())
-        .map(|p| Arc::new(p.trim().to_string()));
-
     let tx_report_cache_dir = std::env::var("TX_REPORT_CACHE_DIR")
-        .ok()
-        .filter(|p| !p.trim().is_empty())
-        .map(|p| Arc::new(p.trim().to_string()));
-
-    let wallet_profiles_dir = std::env::var("PROTOCOL_WALLET_PROFILES_DIR")
         .ok()
         .filter(|p| !p.trim().is_empty())
         .map(|p| Arc::new(p.trim().to_string()));
@@ -215,10 +168,7 @@ async fn main() -> anyhow::Result<()> {
         provider,
         valuation_rpc_url: Arc::new(valuation_rpc_url),
         api_key,
-        protocol_intel_path,
-        intel_cache: Arc::new(tokio::sync::RwLock::new(None)),
         tx_report_cache_dir,
-        wallet_profiles_dir,
     };
 
     // `/health` stays open for load-balancer probes; `/analyze` is gated by the
@@ -228,27 +178,6 @@ async fn main() -> anyhow::Result<()> {
         .route(
             "/analyze",
             post(analyze).route_layer(middleware::from_fn_with_state(
-                state.clone(),
-                require_api_key,
-            )),
-        )
-        .route(
-            "/protocol/morpho",
-            get(protocol_full).route_layer(middleware::from_fn_with_state(
-                state.clone(),
-                require_api_key,
-            )),
-        )
-        .route(
-            "/protocol/morpho/:section",
-            get(protocol_section).route_layer(middleware::from_fn_with_state(
-                state.clone(),
-                require_api_key,
-            )),
-        )
-        .route(
-            "/protocol/morpho/wallet/:address",
-            get(protocol_wallet).route_layer(middleware::from_fn_with_state(
                 state.clone(),
                 require_api_key,
             )),
@@ -420,110 +349,4 @@ fn parse_chain(value: &str, server_chain: ChainId) -> Result<ChainId, ApiError> 
         )));
     }
     Ok(requested)
-}
-
-/// Serve the precomputed protocol report from RAM, reloading from disk only
-/// when the file's (mtime, len) changes — a republished report (atomic
-/// tmp + rename) is picked up on the next request with no restart.
-async fn load_protocol_intel(state: &AppState) -> Result<Arc<IntelCache>, ApiError> {
-    let path = state.protocol_intel_path.as_deref().ok_or(ApiError {
-        status: StatusCode::NOT_FOUND,
-        message: "protocol intelligence not configured (set PROTOCOL_INTEL_PATH)".to_string(),
-    })?;
-    let meta = std::fs::metadata(path).map_err(|e| ApiError {
-        status: StatusCode::NOT_FOUND,
-        message: format!("protocol_intel.json unavailable at {path}: {e}"),
-    })?;
-    let mtime = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
-    let len = meta.len();
-
-    {
-        let guard = state.intel_cache.read().await;
-        if let Some(cached) = guard.as_ref() {
-            if cached.mtime == mtime && cached.len == len {
-                return Ok(Arc::clone(cached));
-            }
-        }
-    }
-
-    let bytes = std::fs::read(path).map_err(|e| ApiError {
-        status: StatusCode::NOT_FOUND,
-        message: format!("protocol_intel.json unavailable at {path}: {e}"),
-    })?;
-    let value: serde_json::Value = serde_json::from_slice(&bytes)
-        .map_err(|e| ApiError::upstream(format!("protocol_intel.json is not valid JSON: {e}")))?;
-    let mut sections = HashMap::new();
-    for name in SECTIONS {
-        if let Some(section) = value.get(name) {
-            let body = serde_json::to_vec(section).map_err(|e| {
-                ApiError::upstream(format!("section `{name}` serialization failed: {e}"))
-            })?;
-            sections.insert(name, Bytes::from(body));
-        }
-    }
-    let cache = Arc::new(IntelCache {
-        mtime,
-        len,
-        full: Bytes::from(bytes),
-        sections,
-    });
-    *state.intel_cache.write().await = Some(Arc::clone(&cache));
-    Ok(cache)
-}
-
-/// `GET /protocol/morpho` — the full `ProtocolIntelReport` v2.
-async fn protocol_full(State(state): State<AppState>) -> Result<Response, ApiError> {
-    let cache = load_protocol_intel(&state).await?;
-    Ok(json_bytes_response(cache.full.clone()))
-}
-
-/// `GET /protocol/morpho/wallet/{address}` — one wallet's behavioral profile
-/// (written by `morpho --profiles`). Profiles are a few KB and refreshed by
-/// the aggregation cron, so they are read per request — no cache layer.
-async fn protocol_wallet(
-    State(state): State<AppState>,
-    axum::extract::Path(address): axum::extract::Path<String>,
-) -> Result<Response, ApiError> {
-    let dir = state.wallet_profiles_dir.as_deref().ok_or(ApiError {
-        status: StatusCode::NOT_FOUND,
-        message: "wallet profiles not configured (set PROTOCOL_WALLET_PROFILES_DIR)".to_string(),
-    })?;
-    let address = address.trim().to_ascii_lowercase();
-    // Strict address shape — this string becomes a file path component.
-    if address.len() != 42
-        || !address.starts_with("0x")
-        || !address[2..].bytes().all(|b| b.is_ascii_hexdigit())
-    {
-        return Err(ApiError::bad_request(
-            "invalid address (want 0x + 40 hex chars)",
-        ));
-    }
-    let path = std::path::Path::new(dir).join(format!("{address}.json"));
-    let bytes = std::fs::read(&path).map_err(|_| ApiError {
-        status: StatusCode::NOT_FOUND,
-        message: format!("no profile for {address} — only leaderboard wallets carry profiles"),
-    })?;
-    Ok(json_bytes_response(Bytes::from(bytes)))
-}
-
-/// `GET /protocol/morpho/{section}` — one report section
-/// (`markets` | `vaults` | `liquidations` | `risk` | `users` | `usage` | `data_quality`).
-async fn protocol_section(
-    State(state): State<AppState>,
-    axum::extract::Path(section): axum::extract::Path<String>,
-) -> Result<Response, ApiError> {
-    if !SECTIONS.contains(&section.as_str()) {
-        return Err(ApiError::bad_request(format!(
-            "unknown section `{section}` (one of {SECTIONS:?})"
-        )));
-    }
-    let cache = load_protocol_intel(&state).await?;
-    cache
-        .sections
-        .get(section.as_str())
-        .map(|bytes| json_bytes_response(bytes.clone()))
-        .ok_or_else(|| ApiError {
-            status: StatusCode::NOT_FOUND,
-            message: format!("section `{section}` missing from the report"),
-        })
 }
