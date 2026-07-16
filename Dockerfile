@@ -1,7 +1,7 @@
 # ParaLens transaction API — multi-stage build for Railway.
 # Builds only the `server` binary; the wallet engine (HyperSync) is not shipped.
 
-FROM rust:1-slim AS builder
+FROM rust:1-slim-bookworm AS builder
 WORKDIR /app
 
 # System deps for building (rustls uses ring; no OpenSSL needed).
