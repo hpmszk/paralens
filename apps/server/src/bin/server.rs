@@ -15,8 +15,9 @@
 //! (write-through on miss).
 //!
 //! Env:
-//!   - `QUICKNODE_RPC_URL` (or `TRACE_RPC_URL` / `CHAINNODES_API_KEY`) — required,
-//!     a trace + prestate capable archive endpoint.
+//!   - `QUICKNODE_RPC_URL` (or `TRACE_RPC_URL` / `CHAINNODES_API_KEY`) — required
+//!     for live `/analyze` (trace + prestate archive). `/health` still serves
+//!     without it so deploy probes (e.g. Railway) do not fail on a cold boot.
 //!   - `ETH_RPC_URL` — optional valuation RPC (defaults to the QuickNode URL).
 //!   - `PORT` — listen port (Railway injects this; defaults to 8080).
 //!   - `TX_REPORT_CACHE_DIR` — optional directory of precomputed `TxReport`
@@ -55,11 +56,11 @@ struct AppState {
     /// default Ethereum). The provider below is bound to it, so `/analyze`
     /// requests must target the same chain.
     chain_id: ChainId,
-    /// One provider for the process. Its internal trace cache and HTTP
-    /// connection pool are shared across requests, so repeat analyses of the
-    /// same tx skip the expensive `debug_traceTransaction` round-trip. Bound to
-    /// `chain_id` at startup.
-    provider: Arc<ChainnodesProvider>,
+    /// One provider for the process when a trace RPC URL is configured. Its
+    /// internal trace cache and HTTP connection pool are shared across
+    /// requests. `None` when no RPC env is set — `/health` still works;
+    /// `/analyze` returns 503 (except cache hits).
+    provider: Option<Arc<ChainnodesProvider>>,
     valuation_rpc_url: Arc<String>,
     /// Shared secret required in the `x-api-key` header to reach `/analyze`.
     /// `None` when `API_KEY` is unset (the endpoint is then unauthenticated —
@@ -104,6 +105,13 @@ impl ApiError {
             message: message.into(),
         }
     }
+
+    fn unavailable(message: impl Into<String>) -> Self {
+        Self {
+            status: StatusCode::SERVICE_UNAVAILABLE,
+            message: message.into(),
+        }
+    }
 }
 
 impl IntoResponse for ApiError {
@@ -122,13 +130,15 @@ impl IntoResponse for ApiError {
 async fn main() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
 
-    // Resolve the QuickNode trace endpoint once at startup; fail fast if absent.
-    let quicknode_url = trace_rpc_url_from_env().ok_or_else(|| {
-        anyhow::anyhow!(
-            "trace RPC URL required (set QUICKNODE_RPC_URL, TRACE_RPC_URL, or CHAINNODES_API_KEY)"
-        )
-    })?;
-    let valuation_rpc_url = std::env::var("ETH_RPC_URL").unwrap_or_else(|_| quicknode_url.clone());
+    // Trace RPC is required for live `/analyze`, but must not prevent boot:
+    // Railway healthchecks hit `/health` and report "service unavailable" if
+    // the process exits before binding to $PORT.
+    let quicknode_url = trace_rpc_url_from_env();
+    let valuation_rpc_url = std::env::var("ETH_RPC_URL")
+        .ok()
+        .filter(|u| !u.trim().is_empty())
+        .or_else(|| quicknode_url.clone())
+        .unwrap_or_default();
 
     let snapshot =
         load_registry_from_slice(EMBEDDED_REGISTRY_YAML.as_bytes(), "embedded registry yaml")?;
@@ -160,7 +170,16 @@ async fn main() -> anyhow::Result<()> {
         .filter(|p| !p.trim().is_empty())
         .map(|p| Arc::new(p.trim().to_string()));
 
-    let provider = Arc::new(ChainnodesProvider::new(&quicknode_url, chain_id)?);
+    let provider = match &quicknode_url {
+        Some(url) => Some(Arc::new(ChainnodesProvider::new(url, chain_id)?)),
+        None => {
+            eprintln!(
+                "WARNING: trace RPC URL unset — /health is up but live /analyze returns 503. \
+                 Set QUICKNODE_RPC_URL, TRACE_RPC_URL, or CHAINNODES_API_KEY on this service."
+            );
+            None
+        }
+    };
 
     let state = AppState {
         registry,
@@ -269,10 +288,17 @@ async fn analyze(
         }
     }
 
+    let provider = state.provider.as_deref().ok_or_else(|| {
+        ApiError::unavailable(
+            "trace RPC URL not configured (set QUICKNODE_RPC_URL, TRACE_RPC_URL, or CHAINNODES_API_KEY)",
+        )
+    })?;
+
     // Prestate balance diff is best-effort, mirroring the CLI: a missing diff
     // degrades native-balance economics but does not fail the request.
-    let provider = state.provider.as_ref();
     let balance_diff = provider.fetch_prestate_diff(tx_hash).await.unwrap_or(None);
+
+    let price_rpc_url = (!state.valuation_rpc_url.is_empty()).then_some(state.valuation_rpc_url.as_str());
 
     let analysis = analyze_transaction(
         provider,
@@ -281,8 +307,9 @@ async fn analyze(
             chain_id,
             registry: &state.registry,
             classifier_version: 1,
-            price_rpc_url: Some(state.valuation_rpc_url.as_str()),
-            price_snapshot: None,            balance_diff,
+            price_rpc_url,
+            price_snapshot: None,
+            balance_diff,
             on_stage: None,
         },
     )
