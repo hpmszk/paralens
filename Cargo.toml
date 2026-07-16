@@ -1,18 +1,14 @@
-# ParaLens — modular monorepo (Cargo workspace).
+# ParaLens — Cargo workspace (virtual root, no root package).
 #
-# Dependencies point downward only:  protocol → wallet → core.
-#   crates/core      paralens-core      transaction engine (L0→L6, registry, pricing)
-#   crates/wallet    paralens-wallet    wallet intelligence (position accounting, reconciliation, reports)
-#   crates/protocol  paralens-protocol  protocol intelligence (Morpho) — the product
-#   apps/cli         paralens-cli       binaries: paralens, fetch_wallet, reconcile, morpho
-#   apps/server      paralens-server    HTTP API
-#
-# Extraction is incremental and always-green; see docs/04_ARCHITECTURE_AND_ROADMAP.md.
+# Dependencies point downward only:  wallet → core.
+#   crates/core    paralens-core    transaction engine (L0→L6, registry, pricing)
+#   crates/wallet  paralens-wallet  wallet intelligence (position accounting, reconciliation, reports)
+#   apps/cli       paralens-cli     binaries: paralens, fetch_wallet, reconcile, chain_worker
+#   apps/server    paralens-server  stateless HTTP API over the transaction engine
 [workspace]
 members = [
     "crates/core",
     "crates/wallet",
-    "crates/protocol",
     "apps/cli",
     "apps/server",
 ]

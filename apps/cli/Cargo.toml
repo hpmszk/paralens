@@ -7,11 +7,10 @@ edition = "2021"
 #   paralens      analyze one transaction / mint a corpus fixture
 #   fetch_wallet  wallet report bundle (+ live TUI)
 #   reconcile     computed-vs-onchain balance reconciliation
-#   morpho        Morpho protocol intelligence from a classified feed
+#   chain_worker  block-range classification into a transaction-fact warehouse
 [dependencies]
 paralens = { path = "../../crates/core", package = "paralens-core" }
 paralens-wallet = { path = "../../crates/wallet" }
-paralens-protocol = { path = "../../crates/protocol" }
 
 anyhow = "1.0"
 async-trait = "0.1"
