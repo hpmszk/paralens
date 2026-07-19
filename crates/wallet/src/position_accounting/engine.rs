@@ -11,9 +11,6 @@ use std::collections::BTreeMap;
 
 use alloy_primitives::{I256, U256};
 
-use paralens::economic_valuation::add_fixed_point;
-use paralens::l2_ledger::tvfg::LaneId;
-use paralens::l6_economic::policy::{FixedPointAmount, PinnedPrice};
 use crate::position_accounting::event::RealizationEvent;
 use crate::position_accounting::lot::InventoryLot;
 use crate::position_accounting::policy::{AccountingPolicy, LotSelectionMethod};
@@ -22,6 +19,9 @@ use crate::position_accounting::replay::{ReplayCursor, ReplayEngine, ReplayError
 use crate::position_accounting::state::{AccountingSubject, InventoryAccount, PositionAccount};
 use crate::position_accounting::storage::{PositionStore, StoreError};
 use crate::position_accounting::valuation::{UnrealizedPnl, ValuationSnapshot};
+use paralens::economic_valuation::add_fixed_point;
+use paralens::l2_ledger::tvfg::LaneId;
+use paralens::l6_economic::policy::{FixedPointAmount, PinnedPrice};
 
 // ---------------------------------------------------------------------------
 // Money helpers
@@ -199,10 +199,7 @@ impl PositionStore for InMemoryPositionStore {
         Ok(())
     }
 
-    fn record_realization_events(
-        &mut self,
-        events: &[RealizationEvent],
-    ) -> Result<(), StoreError> {
+    fn record_realization_events(&mut self, events: &[RealizationEvent]) -> Result<(), StoreError> {
         if let Some(hash) = events.first().map(|event| &event.disposal_report_hash) {
             // Re-applying a report replaces its events instead of duplicating.
             self.state
@@ -696,13 +693,13 @@ pub fn unrealized_pnl_event(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloy_primitives::{Address, B256};
     use paralens::l2_ledger::tvfg::AssetKind;
     use paralens::l6_economic::delta::{InventoryDelta, InventoryDirection};
     use paralens::l6_economic::outcome::{
         PricedDelta, TransactionEconomicOutcome, TransactionOutcomeKind,
     };
     use paralens::l6_economic::policy::{EconomicPolicy, PriceConfidence};
-    use alloy_primitives::{Address, B256};
 
     const CHAIN: u64 = 1;
 

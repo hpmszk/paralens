@@ -65,7 +65,9 @@ impl RpcBalanceTruth {
     }
 
     fn parse_u256(result: &serde_json::Value) -> Result<U256> {
-        let s = result.as_str().ok_or_else(|| anyhow!("result not a string"))?;
+        let s = result
+            .as_str()
+            .ok_or_else(|| anyhow!("result not a string"))?;
         let s = s.strip_prefix("0x").unwrap_or(s);
         if s.is_empty() {
             return Ok(U256::ZERO);

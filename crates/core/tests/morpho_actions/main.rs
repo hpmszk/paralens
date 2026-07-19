@@ -43,7 +43,8 @@ async fn analyze(dir: &str) -> TransactionAnalysis {
             registry: &registry,
             classifier_version: 1,
             price_rpc_url: None,
-            price_snapshot: None,            balance_diff: None,
+            price_snapshot: None,
+            balance_diff: None,
             on_stage: None,
         },
     )
@@ -71,13 +72,17 @@ async fn borrow_resolves_market_and_parties() {
 async fn withdraw_and_repay_decode() {
     let w = analyze("morpho_withdraw").await;
     assert!(
-        w.morpho_actions.iter().any(|a| a.action == MorphoAction::Withdraw),
+        w.morpho_actions
+            .iter()
+            .any(|a| a.action == MorphoAction::Withdraw),
         "withdraw action must decode, got {:?}",
         w.morpho_actions
     );
     let r = analyze("morpho_repay").await;
     assert!(
-        r.morpho_actions.iter().any(|a| a.action == MorphoAction::Repay),
+        r.morpho_actions
+            .iter()
+            .any(|a| a.action == MorphoAction::Repay),
         "repay action must decode, got {:?}",
         r.morpho_actions
     );
@@ -102,8 +107,15 @@ async fn liquidation_inside_batch_surfaces() {
     assert!(liq.caller.is_some(), "liquidator decoded");
     assert!(liq.borrower.is_some(), "borrower decoded");
     assert!(liq.assets > U256::ZERO, "repaid assets");
-    assert!(liq.seized_assets.unwrap_or_default() > U256::ZERO, "seized collateral");
-    assert_eq!(liq.bad_debt_assets, Some(U256::ZERO), "no bad debt in this tx");
+    assert!(
+        liq.seized_assets.unwrap_or_default() > U256::ZERO,
+        "seized collateral"
+    );
+    assert_eq!(
+        liq.bad_debt_assets,
+        Some(U256::ZERO),
+        "no bad debt in this tx"
+    );
 
     // And the leg join makes it countable for forensics: a Liquidate leg with a
     // market id exists even though the top-level intent is Batch.

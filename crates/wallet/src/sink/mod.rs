@@ -186,7 +186,10 @@ impl LocalFactSink {
             std::fs::create_dir_all(parent)?;
         }
         let file = std::fs::File::create(&path)?;
-        Ok(Self { path, file: Mutex::new(file) })
+        Ok(Self {
+            path,
+            file: Mutex::new(file),
+        })
     }
 
     #[must_use]

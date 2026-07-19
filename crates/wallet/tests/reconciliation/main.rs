@@ -16,14 +16,14 @@ use alloy_primitives::{Address, B256, U256};
 use paralens::analysis::{analyze_transaction, AnalyzeOptions, TransactionAnalysis};
 use paralens::l2_ledger::asset_lane_id;
 use paralens::l2_ledger::tvfg::LaneId;
-use paralens::registry::RegistryResolverImpl;
 use paralens::reconstruction::AssetId;
+use paralens::registry::RegistryResolverImpl;
+use paralens::{ChainId, FixtureProvider};
 use paralens_wallet::position_accounting::ReplayRecord;
 use paralens_wallet::reconciliation::{
     fifo_policy, lane_asset_map, reconcile, replay_computed_balances, DriftCause,
     FixtureBalanceTruth, NullTokenClass, TokenClass,
 };
-use paralens::{ChainId, FixtureProvider};
 
 const CHAIN: u64 = 1;
 
@@ -225,7 +225,8 @@ async fn analyze(dir: &Path) -> TransactionAnalysis {
             registry: &registry,
             classifier_version: 1,
             price_rpc_url: None,
-            price_snapshot: None,            balance_diff: None,
+            price_snapshot: None,
+            balance_diff: None,
             on_stage: None,
         },
     )
@@ -259,7 +260,9 @@ fn first_fixture() -> PathBuf {
         }
     }
     dirs.sort();
-    dirs.into_iter().next().expect("at least one corpus fixture")
+    dirs.into_iter()
+        .next()
+        .expect("at least one corpus fixture")
 }
 
 /// End-to-end over the real engine: analyze a committed fixture, replay its
@@ -350,7 +353,11 @@ async fn fixture_replays_and_reconciles_against_matching_truth() {
         )
         .await
         .unwrap();
-        assert_eq!(drifts.len(), 1, "tampering one asset should drift exactly one");
+        assert_eq!(
+            drifts.len(),
+            1,
+            "tampering one asset should drift exactly one"
+        );
         assert_eq!(drifts[0].diff, U256::from(1_000u64));
     }
 }

@@ -2,9 +2,9 @@
 
 use alloy_primitives::B256;
 
-use paralens::l6_economic::outcome::TransactionEconomicOutcome;
 use crate::position_accounting::policy::AccountingPolicy;
 use crate::position_accounting::storage::PositionStore;
+use paralens::l6_economic::outcome::TransactionEconomicOutcome;
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ReplayCursor {

@@ -128,12 +128,7 @@ impl DataStore {
         from_block: u64,
         to_block_excl: Option<u64>,
     ) -> String {
-        key::hypersync_chain_query_id(
-            &self.hypersync_endpoint_id,
-            kind,
-            from_block,
-            to_block_excl,
-        )
+        key::hypersync_chain_query_id(&self.hypersync_endpoint_id, kind, from_block, to_block_excl)
     }
 
     /// Storage prefix for chain-scoped chunks — a sibling of `wallet_index`, so
@@ -148,7 +143,10 @@ impl DataStore {
     ) -> std::io::Result<Option<HyperSyncWalletManifest>> {
         read_json_blob(
             self,
-            &format!("{}/manifest.json", self.hypersync_chain_query_prefix(query_id)),
+            &format!(
+                "{}/manifest.json",
+                self.hypersync_chain_query_prefix(query_id)
+            ),
         )
         .await
     }
@@ -160,7 +158,10 @@ impl DataStore {
     ) -> std::io::Result<()> {
         write_json_blob(
             self,
-            &format!("{}/manifest.json", self.hypersync_chain_query_prefix(query_id)),
+            &format!(
+                "{}/manifest.json",
+                self.hypersync_chain_query_prefix(query_id)
+            ),
             manifest,
         )
         .await
@@ -181,8 +182,12 @@ impl DataStore {
         chunk_index: u64,
         chunk: &StoredHyperSyncChunk,
     ) -> std::io::Result<()> {
-        self.store_chunk_at(&self.hypersync_chain_query_prefix(query_id), chunk_index, chunk)
-            .await
+        self.store_chunk_at(
+            &self.hypersync_chain_query_prefix(query_id),
+            chunk_index,
+            chunk,
+        )
+        .await
     }
 
     pub async fn list_hypersync_chain_chunk_indices(
@@ -313,8 +318,12 @@ impl DataStore {
         chunk_index: u64,
         chunk: &StoredHyperSyncChunk,
     ) -> std::io::Result<()> {
-        self.store_chunk_at(&self.hypersync_wallet_query_prefix(query_id), chunk_index, chunk)
-            .await
+        self.store_chunk_at(
+            &self.hypersync_wallet_query_prefix(query_id),
+            chunk_index,
+            chunk,
+        )
+        .await
     }
 
     async fn store_chunk_at(

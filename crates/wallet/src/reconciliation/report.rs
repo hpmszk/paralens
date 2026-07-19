@@ -45,7 +45,10 @@ impl DriftReport {
         self.drift_count += drifts.len();
         self.reconciled += checked.saturating_sub(drifts.len());
         for d in &drifts {
-            *self.by_cause.entry(cause_key(d.cause).to_string()).or_insert(0) += 1;
+            *self
+                .by_cause
+                .entry(cause_key(d.cause).to_string())
+                .or_insert(0) += 1;
         }
         self.drifts.extend(drifts);
         self.drifts.sort_by(|a, b| b.diff.cmp(&a.diff));

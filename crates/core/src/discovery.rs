@@ -159,7 +159,9 @@ pub fn discovered_from_chunk(chunk: &StoredHyperSyncChunk, wallet: &str) -> Vec<
             continue;
         };
         if let Some(address) = log.address.as_ref() {
-            entry.log_emitters.insert(address.encode_hex().to_ascii_lowercase());
+            entry
+                .log_emitters
+                .insert(address.encode_hex().to_ascii_lowercase());
         }
         if log
             .data
@@ -412,7 +414,10 @@ mod tests {
         assert_eq!(kept.len(), 1, "known-token transfer kept, spam filtered");
         assert_eq!(kept[0].block_number, 12);
         assert_eq!(counts.log_only, 1);
-        assert_eq!(counts.filtered_unknown_emitter, 1, "spam is counted, never silent");
+        assert_eq!(
+            counts.filtered_unknown_emitter, 1,
+            "spam is counted, never silent"
+        );
     }
 
     #[test]

@@ -747,16 +747,25 @@ mod tests {
         let provider = HyperSyncProvider::in_memory(ChainId::Ethereum);
         provider.ingest_chunk(&chain_chunk()).await;
 
-        let raw1 = provider.fetch_transaction(B256::from_slice(hsh(1).as_ref())).await.unwrap();
+        let raw1 = provider
+            .fetch_transaction(B256::from_slice(hsh(1).as_ref()))
+            .await
+            .unwrap();
         assert_eq!(raw1.from, Address::from([0xaa; 20]));
         assert_eq!(raw1.to, Some(Address::from([0xbb; 20])));
         assert_eq!(raw1.value, U256::from(7));
 
         // Every tx in the chunk is served (no participant filter dropped one).
-        let raw2 = provider.fetch_transaction(B256::from_slice(hsh(2).as_ref())).await.unwrap();
+        let raw2 = provider
+            .fetch_transaction(B256::from_slice(hsh(2).as_ref()))
+            .await
+            .unwrap();
         assert_eq!(raw2.from, Address::from([0xcc; 20]));
         // And its trace (synthetic root for a plain transfer) is available.
-        let trace2 = provider.fetch_trace(B256::from_slice(hsh(2).as_ref())).await.unwrap();
+        let trace2 = provider
+            .fetch_trace(B256::from_slice(hsh(2).as_ref()))
+            .await
+            .unwrap();
         assert_eq!(trace2.from, Address::from([0xcc; 20]));
     }
 }

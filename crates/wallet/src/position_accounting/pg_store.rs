@@ -6,11 +6,11 @@
 
 use sqlx::{PgPool, Row};
 
-use paralens::l2_ledger::tvfg::LaneId;
 use crate::position_accounting::event::RealizationEvent;
 use crate::position_accounting::replay::ReplayCursor;
 use crate::position_accounting::state::{AccountingSubject, InventoryAccount, PositionAccount};
 use crate::position_accounting::storage::{PositionStore, StoreError};
+use paralens::l2_ledger::tvfg::LaneId;
 
 /// Durable checkpoints retained per (policy, chain, subject). Reorgs only ever
 /// rewind a few blocks, so older snapshots are pruned to bound storage.
@@ -159,11 +159,11 @@ impl PositionStore for PgPositionStore {
         Ok(())
     }
 
-    fn record_realization_events(
-        &mut self,
-        events: &[RealizationEvent],
-    ) -> Result<(), StoreError> {
-        let Some(hash) = events.first().map(|event| event.disposal_report_hash.clone()) else {
+    fn record_realization_events(&mut self, events: &[RealizationEvent]) -> Result<(), StoreError> {
+        let Some(hash) = events
+            .first()
+            .map(|event| event.disposal_report_hash.clone())
+        else {
             return Ok(());
         };
         // Re-applying a report replaces its events instead of duplicating.

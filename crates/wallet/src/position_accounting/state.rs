@@ -2,8 +2,8 @@
 
 use alloy_primitives::{Address, B256, U256};
 
-use paralens::l2_ledger::tvfg::LaneId;
 use crate::position_accounting::lot::{DebtLot, InventoryLot};
+use paralens::l2_ledger::tvfg::LaneId;
 
 #[derive(
     Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,

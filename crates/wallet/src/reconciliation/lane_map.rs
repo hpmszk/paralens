@@ -18,13 +18,19 @@ use paralens::reconstruction::{AssetId, MovementSource};
 #[must_use]
 pub fn lane_asset_map(chain_id: u64, evidence: &Evidence) -> BTreeMap<LaneId, AssetId> {
     let mut map = BTreeMap::new();
-    map.insert(asset_lane_id(chain_id, &AssetId::NativeEth), AssetId::NativeEth);
+    map.insert(
+        asset_lane_id(chain_id, &AssetId::NativeEth),
+        AssetId::NativeEth,
+    );
     for movement in &evidence.movements.economic {
         if matches!(
             movement.movement_source,
             MovementSource::Log | MovementSource::Trace
         ) {
-            map.insert(asset_lane_id(chain_id, &movement.asset), movement.asset.clone());
+            map.insert(
+                asset_lane_id(chain_id, &movement.asset),
+                movement.asset.clone(),
+            );
         }
     }
     map

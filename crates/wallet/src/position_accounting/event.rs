@@ -2,10 +2,10 @@
 
 use alloy_primitives::{Address, U256};
 
+use crate::position_accounting::lot::LotId;
 use paralens::l2_ledger::tvfg::LaneId;
 use paralens::l6_economic::outcome::TransactionEconomicOutcome;
 use paralens::l6_economic::policy::FixedPointAmount;
-use crate::position_accounting::lot::LotId;
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AccountingEvent {

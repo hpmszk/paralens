@@ -23,8 +23,8 @@ pub use engine::{
     unrealized_pnl_for_subject_sellable, CheckpointReorgHandler, InMemoryPositionStore,
     LotReplayEngine, VecReportSource,
 };
-pub use haircut::{apply_bps, price_haircut_bps, sellability_bps};
 pub use event::{AccountingEvent, AccountingEventKind, RealizationEvent};
+pub use haircut::{apply_bps, price_haircut_bps, sellability_bps};
 pub use lot::{DebtLot, InventoryLot, LotId};
 pub use pg_store::PgPositionStore;
 pub use policy::{AccountingPolicy, LotSelectionMethod, MarkPolicy};

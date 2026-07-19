@@ -62,7 +62,15 @@ pub async fn classify_transaction<P: ChainProvider>(
     on_stage: Option<&(dyn Fn(&'static str) + Send + Sync)>,
 ) -> ClassifyOutcome {
     classify_transaction_priced(
-        provider, registry, rpc_url, None, tx_hash, chain_id, ctx, balance_diff, on_stage,
+        provider,
+        registry,
+        rpc_url,
+        None,
+        tx_hash,
+        chain_id,
+        ctx,
+        balance_diff,
+        on_stage,
     )
     .await
 }
@@ -217,7 +225,11 @@ pub async fn classify_hashes<P: ChainProvider>(
                 "[{}/{total}] {raw} intent={} status={}",
                 index + 1,
                 outcome.row.intent_label,
-                if outcome.unclassified { "unclassified" } else { "ok" }
+                if outcome.unclassified {
+                    "unclassified"
+                } else {
+                    "ok"
+                }
             ));
         }
         merge_latest_prices(&mut latest_prices, &outcome.prices);
