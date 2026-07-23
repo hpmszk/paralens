@@ -1,27 +1,32 @@
+# Build output
 /target
-.paralens_data/
-.env
-# Heavy report-bundle artifacts: regenerable, and >100MB files block GitHub
-# pushes. The distilled intel (protocol_intel.json etc.) stays tracked.
-tmp/**/wallet_report.csv
-tmp/**/wallet_intel.json
-tmp/**/wallet_report.html
-*.log
-.DS_Store
-Purpose.txt
-# Added by cargo
-#
-# already existing elements were commented out
 
-#/target
+# Local L0 cache (traces, receipts, HyperSync parquet chunks) — regenerable
+.paralens_data/
+
+# Secrets — copy .env.example to .env and fill it in
+.env
+.env.local
+
+# Scratch space. Nothing here is a source of truth; the corpus under
+# crates/core/tests/corpus/ is.
+/tmp
+
+# Generated report bundles
+*.log
 labels.csv
-config/
 *.ndjson
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+.cursor/
+
+# Local agent + editor config (CLAUDE.md at the repo root is tracked)
+.claude/
+
+# Python virtualenvs used by ad-hoc analysis scripts
 *.venv/
-*.venv-report/
-.py
-.pyc
+__pycache__/
 *.pyc
-*.py
-examples/
-/.cursor/
