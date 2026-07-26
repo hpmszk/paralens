@@ -282,7 +282,6 @@ pub(crate) fn default_rule_set() -> RuleSet {
             grammar::rule_contract_interaction,
         ))
         .rule(LegacyRule::new("non_economic", grammar::rule_non_economic))
-        .extend(rules::utility::rules())
         .build()
 }
 

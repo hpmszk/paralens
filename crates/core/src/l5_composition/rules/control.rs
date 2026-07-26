@@ -17,17 +17,3 @@ pub(crate) fn early_rules() -> Vec<Box<dyn GrammarRule>> {
     ]
 }
 
-pub(crate) fn late_rules() -> Vec<Box<dyn GrammarRule>> {
-    vec![
-        Box::new(LegacyRule::new(
-            "approval_only",
-            grammar::rule_approval_only,
-        )),
-        Box::new(LegacyRule::new(
-            "approval_and_action",
-            grammar::rule_approval_and_action,
-        )),
-        Box::new(LegacyRule::new("batch", grammar::rule_batch)),
-        Box::new(LegacyRule::new("non_economic", grammar::rule_non_economic)),
-    ]
-}
