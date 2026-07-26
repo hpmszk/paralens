@@ -22,9 +22,5 @@ alloy-primitives = { version = "0.8", features = ["serde"] }
 dotenvy = "0.15.7"
 tracing = "0.1"
 hypersync-client = "1.1.4"
-comfy-table = { version = "7.2.2", features = ["custom_styling"] }
-ratatui = "0.30.0"
-crossterm = "0.29.0"
-arboard = "3.6.1"
 futures = "0.3.32"
 csv = "1"

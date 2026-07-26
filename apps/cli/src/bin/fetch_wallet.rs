@@ -15,11 +15,11 @@
 //!   HYPERSYNC_URL (optional)
 //!   PARALENS_DATA_DIR (optional)
 
-#[path = "fetch_wallet/classify_tui.rs"]
-mod classify_tui;
+#[path = "fetch_wallet/classify_run.rs"]
+mod classify_run;
 
 use std::collections::BTreeMap;
-use std::io::{self, IsTerminal, Write};
+use std::io::{self, Write};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -27,10 +27,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use alloy_primitives::{Address, B256};
 use anyhow::Context;
 use futures::StreamExt;
-use classify_tui::run_classification;
-use comfy_table::modifiers::UTF8_ROUND_CORNERS;
-use comfy_table::presets::UTF8_FULL;
-use comfy_table::{Cell, CellAlignment, ContentArrangement, Table};
+use classify_run::run_classification;
 use hypersync_client::{Client, StreamConfig};
 use paralens::datastore::{
     dedupe_wallet_transactions, wallet_txs_from_stored_chunk, DataStore, HyperSyncWalletManifest,
@@ -1170,65 +1167,22 @@ async fn attach_dates(rows: &mut [WalletClassifyRowV4], rpc_url: &str) {
     }
 }
 
-fn styled_table() -> Table {
-    let mut table = Table::new();
-    table
-        .load_preset(UTF8_FULL)
-        .apply_modifier(UTF8_ROUND_CORNERS)
-        .set_content_arrangement(ContentArrangement::DynamicFullWidth);
-    table
-}
-
-pub(crate) fn display_motifs(motifs: &str) -> &str {
-    if motifs.is_empty() {
-        "—"
-    } else {
-        motifs
-    }
-}
-
-pub(crate) fn print_classify_table(rows: &[classify_tui::ClassifyRow]) {
-    if rows.is_empty() {
-        return;
-    }
-    let mut table = styled_table();
-    table.set_header(vec![
-        "#", "tx_hash", "intent", "fee", "received", "pnl", "motifs",
-    ]);
-    for (index, row) in rows.iter().enumerate().rev() {
-        table.add_row(vec![
-            Cell::new(index + 1),
-            Cell::new(&row.hash),
-            Cell::new(&row.intent),
-            Cell::new(&row.fee_usd),
-            Cell::new(&row.received_usd),
-            Cell::new(&row.net_tx_usd),
-            Cell::new(display_motifs(&row.motifs)),
-        ]);
-    }
-    if let Some(column) = table.column_mut(0) {
-        column.set_cell_alignment(CellAlignment::Right);
-    }
-    println!("\n{table}");
-}
-
-pub(crate) fn print_summary_table(
+/// One-line run summary to stderr (replaces the old comfy-table render).
+pub(crate) fn print_summary(
     summary: &BTreeMap<String, usize>,
     classified: usize,
     unclassified: usize,
     elapsed_ms: u128,
 ) {
-    let mut table = styled_table();
-    table.set_header(vec!["intent", "count"]);
-    for (intent, count) in summary {
-        table.add_row(vec![Cell::new(intent), Cell::new(*count)]);
+    let intents = summary
+        .iter()
+        .map(|(intent, count)| format!("{intent}={count}"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    eprintln!("summary: classified={classified} unclassified={unclassified} elapsed_ms={elapsed_ms}");
+    if !intents.is_empty() {
+        eprintln!("intents: {intents}");
     }
-    if let Some(column) = table.column_mut(1) {
-        column.set_cell_alignment(CellAlignment::Right);
-    }
-    eprintln!("\n=== Summary ===");
-    eprintln!("{table}");
-    eprintln!("classified: {classified}  unclassified: {unclassified}  elapsed: {elapsed_ms} ms");
 }
 
 #[tokio::main]
@@ -1491,19 +1445,14 @@ async fn main() -> anyhow::Result<()> {
     )
     .await?;
 
-    if io::stdout().is_terminal() {
-        eprintln!(
-            "\nclassified: {}  unclassified: {}  intent_kinds: {}  elapsed: {} ms{}",
-            result.rows.len(),
-            result.unclassified_count,
-            result.summary.len(),
-            result.elapsed_ms,
-            if result.stopped_early {
-                "  (stopped early — use --resume-classify to continue)"
-            } else {
-                ""
-            }
-        );
+    print_summary(
+        &result.summary,
+        result.rows.len(),
+        result.unclassified_count,
+        result.elapsed_ms,
+    );
+    if result.stopped_early {
+        eprintln!("stopped early — use --resume-classify to continue");
     }
 
     Ok(())
