@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 # The transaction engine ("core"): L0→L6 reconstruction/classification, registry,
-# enrichment, pricing, datastore, and the tx-level presentation projections.
+# pricing, datastore, and the tx-level presentation projections.
 # The lib name is kept as `paralens` so downstream crates and the whole test
 # suite continue to `use paralens::...` unchanged.
 [lib]
@@ -50,20 +50,11 @@ default = []
 [dev-dependencies]
 proptest = "1.5"
 rand = "0.8"
-trybuild = "1"
 bincode = "1.3"
-
-[[test]]
-name = "enrichment"
-path = "tests/enrichment/main.rs"
 
 [[test]]
 name = "reconstruction"
 path = "tests/reconstruction/main.rs"
-
-[[test]]
-name = "compile_fail"
-path = "tests/compile_fail.rs"
 
 [[test]]
 name = "l2_tvfg"
