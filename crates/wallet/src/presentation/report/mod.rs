@@ -1,29 +1,22 @@
-//! Customer-facing wallet activity report: CSV (the product) + a one-page HTML
-//! summary with a review queue.
+//! Wallet activity summary + review queue over classified rows.
 //!
 //! This module is a pure projection over already-classified
-//! [`WalletClassifyRowV4`] rows — it performs no RPC and no classification. The
-//! binary fetches + classifies, optionally resolves block timestamps, then hands
-//! the rows here for rendering.
-//!
-//! CSV is hand-written with RFC-4180 quoting (see [`csv_field`]) to keep the
-//! build dependency-free; dates are derived from unix timestamps with a small
-//! civil-date conversion (see [`unix_to_ymd`]).
+//! [`WalletClassifyRowV4`] rows — it performs no RPC and no classification.
+//! Human-facing renderings (CSV/HTML/Markdown/LLM prompt) were removed in the
+//! TIE strip (Phase A5); only the typed intel JSON is emitted.
 
 mod wallet_intel;
 
 pub use paralens::presentation::labels::{intent_label, motif_label, protocol_label};
 pub use wallet_intel::{
-    build_wallet_intel, render_ai_analyst_prompt, render_analytics_html, render_episodes_csv,
-    render_intel_brief_md, render_intel_json, WalletIntelReport, WalletReportPaths,
+    build_wallet_intel, render_intel_json, WalletIntelReport, WalletReportPaths,
 };
 
 use std::collections::BTreeMap;
-use std::io::Write;
 use std::path::Path;
 
 use paralens::presentation::economic::DisplayMoney;
-use crate::presentation::intel_row::{flatten_unpriced_assets, WalletClassifyRowV4};
+use crate::presentation::intel_row::WalletClassifyRowV4;
 
 /// Metadata describing the wallet and run, shown in the HTML header.
 #[derive(Debug, Clone)]
@@ -195,392 +188,8 @@ pub fn review_queue(rows: &[WalletClassifyRowV4]) -> Vec<ReviewRow<'_>> {
 }
 
 // ---------------------------------------------------------------------------
-// CSV
-// ---------------------------------------------------------------------------
-
-const CSV_HEADER: &[&str] = &[
-    // v3 core (preserved for compatibility)
-    "date",
-    "block",
-    "tx_hash",
-    "category",
-    "subcategory",
-    "status",
-    "confidence",
-    "signer",
-    "actor",
-    "token_in",
-    "token_out",
-    "received_usd",
-    "net_usd",
-    "gas_usd",
-    "priced_coverage",
-    "flags",
-    "etherscan_url",
-    // schema + timing
-    "schema_version",
-    "block_timestamp",
-    "reverted",
-    // tx metadata
-    "tx_to",
-    "tx_value_wei",
-    "execution_outcome",
-    "wallet_address",
-    "tx_index",
-    // classification depth
-    "intent_actor_matches_signer",
-    "matched_rule",
-    "structural_proof",
-    "motifs",
-    "fragments",
-    "motif_details",
-    "fragment_details",
-    "behavioral_tags",
-    "primary_motif_ids",
-    "secondary_motif_ids",
-    // economics
-    "net_usd_before_gas",
-    "structural_profit_usd",
-    "structural_profit_native",
-    "realized_pnl_native",
-    "realized_pnl_usd",
-    "realized_pnl_basis",
-    "price_snapshot_id",
-    "unpriced_assets",
-    "warnings",
-    "refusals",
-    "review_reasons",
-    // protocol intelligence
-    "protocols",
-    "routers",
-    "contracts_called",
-    "semantic_scopes",
-    "flash_loan_provider",
-    "bridge_contract",
-    "registry_snapshot_id",
-    "registry_coverage_pct",
-    "unknown_contracts",
-    "registry_conflicts_count",
-    "structural_motifs_without_registry",
-    // token intelligence (structured)
-    "token_in_addrs",
-    "token_in_syms",
-    "token_in_amts",
-    "token_out_addrs",
-    "token_out_syms",
-    "token_out_amts",
-    "unique_tokens_count",
-    "asset_relations",
-    "nft_assets",
-    // trace / complexity
-    "frame_count",
-    "max_call_depth",
-    "economic_movements",
-    "non_economic_movements",
-    "internal_eth_transfer_count",
-    "tvfg_nodes",
-    "tvfg_edges",
-    "unique_contracts_count",
-    "contracts_created",
-    "v4_pools",
-    // gas + MEV indicators
-    "gas_native",
-    "gas_used",
-    "priority_fee_per_gas",
-    "has_flash_loan_motif",
-    "has_cyclic_arbitrage",
-    "has_cross_pool_convergence",
-    "has_closed_value_flow",
-    "protocol_fees_native",
-    "flash_loan_fees_native",
-    "tx_selector",
-];
-
-/// RFC-4180 field quoting: wrap in double quotes and double any embedded quote
-/// when the field contains a comma, quote, CR, or LF.
-fn csv_field(value: &str) -> String {
-    if value.contains([',', '"', '\n', '\r']) {
-        format!("\"{}\"", value.replace('"', "\"\""))
-    } else {
-        value.to_string()
-    }
-}
-
-fn csv_row(values: &[String]) -> String {
-    values
-        .iter()
-        .map(|v| csv_field(v))
-        .collect::<Vec<_>>()
-        .join(",")
-}
-
-fn v4_csv_fields(row: &WalletClassifyRowV4) -> Vec<String> {
-    vec![
-        row.date.clone(),
-        row.block_number.to_string(),
-        row.hash.clone(),
-        category(row),
-        row.intent.clone(),
-        row.intent_status.clone(),
-        row.intent_confidence.clone(),
-        row.signer.clone(),
-        row.actor.clone(),
-        row.token_in.clone(),
-        row.token_out.clone(),
-        row.received_usd.text.clone(),
-        row.net_tx_usd.text.clone(),
-        row.fee_usd.text.clone(),
-        row.priced.clone(),
-        row.flags.join("|"),
-        row.etherscan_url.clone(),
-        row.schema_version.to_string(),
-        row.block_timestamp.to_string(),
-        row.reverted.to_string(),
-        row.tx_to.clone(),
-        row.tx_value_wei.clone(),
-        row.execution_outcome.clone(),
-        row.wallet_address.clone(),
-        row.tx_index.clone(),
-        row.intent_actor_matches_signer.to_string(),
-        row.matched_rule.clone(),
-        row.structural_proof.clone(),
-        row.motifs.clone(),
-        row.fragments.clone(),
-        row.motif_details.clone(),
-        row.fragment_details.clone(),
-        row.behavioral_tags.clone(),
-        row.primary_motif_ids.clone(),
-        row.secondary_motif_ids.clone(),
-        row.net_usd_before_gas.text.clone(),
-        row.structural_profit_usd.text.clone(),
-        row.structural_profit_native.clone(),
-        row.realized_pnl_native.clone(),
-        row.realized_pnl_usd.text.clone(),
-        row.realized_pnl_basis.clone(),
-        row.price_snapshot_id.clone(),
-        flatten_unpriced_assets(&row.unpriced_assets),
-        row.warnings.join("|"),
-        row.refusals.join("|"),
-        row.review_reasons.clone(),
-        row.protocols.clone(),
-        row.routers.clone(),
-        row.contracts_called.clone(),
-        row.semantic_scopes.clone(),
-        row.flash_loan_provider.clone(),
-        row.bridge_contract.clone(),
-        row.registry_snapshot_id.clone(),
-        row.registry_coverage_pct.clone(),
-        row.unknown_contracts.clone(),
-        row.registry_conflicts_count.clone(),
-        row.structural_motifs_without_registry.clone(),
-        row.token_in_addrs.clone(),
-        row.token_in_syms.clone(),
-        row.token_in_amts.clone(),
-        row.token_out_addrs.clone(),
-        row.token_out_syms.clone(),
-        row.token_out_amts.clone(),
-        row.unique_tokens_count.clone(),
-        row.asset_relations.clone(),
-        row.nft_assets.clone(),
-        row.frame_count.clone(),
-        row.max_call_depth.clone(),
-        row.economic_movements.clone(),
-        row.non_economic_movements.clone(),
-        row.internal_eth_transfer_count.clone(),
-        row.tvfg_nodes.clone(),
-        row.tvfg_edges.clone(),
-        row.unique_contracts_count.clone(),
-        row.contracts_created.clone(),
-        row.v4_pools.clone(),
-        row.gas_native.clone(),
-        row.gas_used.clone(),
-        row.priority_fee_per_gas.clone(),
-        row.has_flash_loan_motif.clone(),
-        row.has_cyclic_arbitrage.clone(),
-        row.has_cross_pool_convergence.clone(),
-        row.has_closed_value_flow.clone(),
-        row.protocol_fees_native.clone(),
-        row.flash_loan_fees_native.clone(),
-        row.tx_selector.clone(),
-    ]
-}
-
-#[must_use]
-pub fn render_csv(rows: &[WalletClassifyRowV4]) -> String {
-    let mut out = String::new();
-    out.push_str(
-        &CSV_HEADER
-            .iter()
-            .map(|h| h.to_string())
-            .collect::<Vec<_>>()
-            .join(","),
-    );
-    out.push('\n');
-    for row in rows {
-        out.push_str(&csv_row(&v4_csv_fields(row)));
-        out.push('\n');
-    }
-    out
-}
-
-// ---------------------------------------------------------------------------
 // HTML
 // ---------------------------------------------------------------------------
-
-fn html_escape(value: &str) -> String {
-    value
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-}
-
-fn fmt_usd(value: f64) -> String {
-    let sign = if value < 0.0 { "-" } else { "" };
-    format!("{sign}${:.2}", value.abs())
-}
-
-#[must_use]
-pub fn render_html(meta: &ReportMeta, rows: &[WalletClassifyRowV4]) -> String {
-    let summary = build_summary(rows);
-    let queue = review_queue(rows);
-    let classified_pct = if summary.total_txs == 0 {
-        0.0
-    } else {
-        (summary.classified_txs as f64 / summary.total_txs as f64) * 100.0
-    };
-
-    let period = match (&summary.period_start, &summary.period_end) {
-        (Some(start), Some(end)) => format!("{start} → {end}"),
-        _ => "—".to_string(),
-    };
-
-    // Breakdown rows
-    let mut breakdown_html = String::new();
-    for (label, count) in &summary.breakdown {
-        let pct = if summary.total_txs == 0 {
-            0.0
-        } else {
-            (*count as f64 / summary.total_txs as f64) * 100.0
-        };
-        breakdown_html.push_str(&format!(
-            "<tr><td>{}</td><td class=\"num\">{}</td><td class=\"num\">{:.1}%</td></tr>",
-            html_escape(label),
-            count,
-            pct
-        ));
-    }
-
-    // Review queue rows
-    let mut queue_html = String::new();
-    for item in &queue {
-        queue_html.push_str(&format!(
-            "<tr><td>{}</td><td>{}</td><td><a href=\"{}\">{}</a></td><td>{}</td><td class=\"flags\">{}</td></tr>",
-            html_escape(&item.row.date),
-            html_escape(&category(item.row)),
-            html_escape(&item.row.etherscan_url),
-            html_escape(&short_hash(&item.row.hash)),
-            html_escape(&item.row.intent_confidence),
-            html_escape(&item.reasons.join(", ")),
-        ));
-    }
-
-    let unpriced_caveat = if summary.unpriced_txs > 0 {
-        format!(
-            "<p class=\"warn\">⚠ {} transaction(s) contain unpriced tokens — USD figures are partial; see the CSV's <code>priced_coverage</code> column.</p>",
-            summary.unpriced_txs
-        )
-    } else {
-        String::new()
-    };
-
-    format!(
-        r#"<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Paralens Wallet Activity Report — {wallet}</title>
-<style>
-  body {{ font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-         color: #1c2330; max-width: 880px; margin: 2rem auto; padding: 0 1rem; }}
-  h1 {{ font-size: 1.4rem; margin-bottom: 0.2rem; }}
-  h2 {{ font-size: 1.05rem; margin-top: 2rem; border-bottom: 2px solid #eef0f4; padding-bottom: 0.3rem; }}
-  .meta {{ color: #5a6473; font-size: 0.9rem; }}
-  table {{ border-collapse: collapse; width: 100%; margin-top: 0.6rem; font-size: 0.9rem; }}
-  th, td {{ text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #eef0f4; }}
-  th {{ color: #5a6473; font-weight: 600; }}
-  td.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
-  .cards {{ display: flex; gap: 1rem; margin-top: 0.8rem; flex-wrap: wrap; }}
-  .card {{ background: #f7f8fa; border-radius: 8px; padding: 0.8rem 1rem; min-width: 130px; }}
-  .card .label {{ color: #5a6473; font-size: 0.75rem; text-transform: uppercase; }}
-  .card .value {{ font-size: 1.2rem; font-weight: 600; margin-top: 0.2rem; }}
-  .warn {{ background: #fff7e6; border-left: 4px solid #f5a623; padding: 0.6rem 0.8rem;
-          border-radius: 4px; font-size: 0.88rem; }}
-  .flags {{ color: #b4541a; font-size: 0.82rem; }}
-  a {{ color: #2f6fb0; text-decoration: none; }}
-  code {{ background: #eef0f4; padding: 0 0.3rem; border-radius: 3px; }}
-</style>
-</head>
-<body>
-<h1>Wallet Activity Report</h1>
-<p class="meta">Wallet: <code>{wallet}</code> &nbsp;·&nbsp; Chain: {chain} &nbsp;·&nbsp; Period: {period} &nbsp;·&nbsp; Generated: {generated}</p>
-
-<div class="cards">
-  <div class="card"><div class="label">Transactions</div><div class="value">{total}</div></div>
-  <div class="card"><div class="label">Classified</div><div class="value">{classified} ({classified_pct:.0}%)</div></div>
-  <div class="card"><div class="label">Flagged for review</div><div class="value">{flagged}</div></div>
-</div>
-
-<h2>Activity breakdown</h2>
-<table>
-  <thead><tr><th>Category</th><th class="num">Count</th><th class="num">% of total</th></tr></thead>
-  <tbody>{breakdown_html}</tbody>
-</table>
-
-<h2>Estimated flow (priced transactions only)</h2>
-<div class="cards">
-  <div class="card"><div class="label">Total inflow (gross)</div><div class="value">{received}</div></div>
-  <div class="card"><div class="label">Net (after gas)</div><div class="value">{net}</div></div>
-  <div class="card"><div class="label">Gas paid</div><div class="value">{gas}</div></div>
-</div>
-{unpriced_caveat}
-
-<h2>Review queue ({queue_len})</h2>
-<p class="meta">Transactions the engine is not fully confident about. Visible uncertainty, not hidden gaps.</p>
-<table>
-  <thead><tr><th>Date</th><th>Category</th><th>Tx</th><th>Confidence</th><th>Why flagged</th></tr></thead>
-  <tbody>{queue_html}</tbody>
-</table>
-
-<p class="meta" style="margin-top:2rem">Full per-transaction detail is in <code>wallet_report.csv</code>. Cross-transaction analytics: <code>wallet_intel_brief.md</code>, <code>wallet_analytics.html</code>, <code>wallet_episodes.csv</code>. Paste <code>ai_analyst_prompt.md</code> + brief into your AI analyst workflow.</p>
-</body>
-</html>
-"#,
-        wallet = html_escape(&meta.wallet),
-        chain = html_escape(&meta.chain),
-        generated = html_escape(&meta.generated),
-        period = html_escape(&period),
-        total = summary.total_txs,
-        classified = summary.classified_txs,
-        classified_pct = classified_pct,
-        flagged = summary.flagged_txs,
-        breakdown_html = breakdown_html,
-        received = fmt_usd(summary.total_received_usd),
-        net = fmt_usd(summary.net_usd),
-        gas = fmt_usd(summary.gas_usd),
-        unpriced_caveat = unpriced_caveat,
-        queue_len = queue.len(),
-        queue_html = queue_html,
-    )
-}
-
-fn short_hash(hash: &str) -> String {
-    if hash.len() > 12 {
-        format!("{}…{}", &hash[..8], &hash[hash.len() - 4..])
-    } else {
-        hash.to_string()
-    }
-}
 
 // ---------------------------------------------------------------------------
 // Date helpers (no chrono dependency)
@@ -619,42 +228,20 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
 // ---------------------------------------------------------------------------
 
 /// Write wallet report artifacts into `dir`, creating the directory if needed.
+/// Write the wallet bundle. Only the typed intel JSON survives the TIE strip —
+/// the CSV/HTML/Markdown/LLM-prompt artifacts were human-facing renderings and
+/// are gone (Phase A5).
 pub fn write_report(
     dir: &Path,
     meta: &ReportMeta,
     rows: &[WalletClassifyRowV4],
 ) -> std::io::Result<WalletReportPaths> {
     std::fs::create_dir_all(dir)?;
-    let csv_path = dir.join("wallet_report.csv");
-    let html_path = dir.join("wallet_report.html");
     let intel_json_path = dir.join("wallet_intel.json");
-    let intel_brief_path = dir.join("wallet_intel_brief.md");
-    let analytics_html_path = dir.join("wallet_analytics.html");
-    let episodes_csv_path = dir.join("wallet_episodes.csv");
-    let ai_prompt_path = dir.join("ai_analyst_prompt.md");
-
-    let mut csv_file = std::fs::File::create(&csv_path)?;
-    csv_file.write_all(render_csv(rows).as_bytes())?;
-
-    let mut html_file = std::fs::File::create(&html_path)?;
-    html_file.write_all(render_html(meta, rows).as_bytes())?;
-
     let intel = build_wallet_intel(meta, rows);
-
     std::fs::write(&intel_json_path, render_intel_json(&intel))?;
-    std::fs::write(&intel_brief_path, render_intel_brief_md(&intel))?;
-    std::fs::write(&analytics_html_path, render_analytics_html(meta, &intel))?;
-    std::fs::write(&episodes_csv_path, render_episodes_csv(&intel.episodes))?;
-    std::fs::write(&ai_prompt_path, render_ai_analyst_prompt(meta, &intel))?;
-
     Ok(WalletReportPaths {
-        csv: csv_path,
-        html: html_path,
         intel_json: intel_json_path,
-        intel_brief: intel_brief_path,
-        analytics_html: analytics_html_path,
-        episodes_csv: episodes_csv_path,
-        ai_prompt: ai_prompt_path,
     })
 }
 
@@ -785,70 +372,6 @@ mod tests {
         assert_eq!(unix_to_ymd(1_700_000_000), "2023-11-14");
         assert_eq!(unix_to_ymd(1_577_836_800), "2020-01-01");
     }
-
-    #[test]
-    fn csv_quotes_embedded_commas() {
-        assert_eq!(csv_field("a,b"), "\"a,b\"");
-        assert_eq!(csv_field("plain"), "plain");
-        assert_eq!(csv_field("she said \"hi\""), "\"she said \"\"hi\"\"\"");
-    }
-
-    #[test]
-    fn csv_v4_schema_has_intel_columns() {
-        assert!(CSV_HEADER.contains(&"behavioral_tags"));
-        assert!(CSV_HEADER.contains(&"protocols"));
-        assert!(CSV_HEADER.contains(&"structural_profit_usd"));
-        assert!(CSV_HEADER.contains(&"realized_pnl_native"));
-        assert!(CSV_HEADER.contains(&"unknown_contracts"));
-        assert!(CSV_HEADER.contains(&"wallet_address"));
-        assert!(CSV_HEADER.contains(&"tx_selector"));
-        assert_eq!(CSV_HEADER.len(), 86);
-    }
-
-    #[test]
-    fn csv_v4_preserves_legacy_prefix_columns() {
-        let legacy: [&str; 17] = [
-            "date",
-            "block",
-            "tx_hash",
-            "category",
-            "subcategory",
-            "status",
-            "confidence",
-            "signer",
-            "actor",
-            "token_in",
-            "token_out",
-            "received_usd",
-            "net_usd",
-            "gas_usd",
-            "priced_coverage",
-            "flags",
-            "etherscan_url",
-        ];
-        for (index, name) in legacy.iter().enumerate() {
-            assert_eq!(
-                CSV_HEADER[index], *name,
-                "legacy column order drift at {index}"
-            );
-        }
-    }
-
-    #[test]
-    fn csv_has_header_and_one_row_per_tx() {
-        let rows = vec![
-            row("Swap", "Swap", "High"),
-            row("UnknownComplexFlow", "Unclassified", "Low"),
-        ];
-        let csv = render_csv(&rows);
-        let lines: Vec<&str> = csv.lines().collect();
-        assert_eq!(lines.len(), 3); // header + 2 rows
-        assert!(lines[0].starts_with("date,block,tx_hash,category"));
-        assert!(lines[0].contains("schema_version"));
-        assert!(lines[0].contains("behavioral_tags"));
-        assert_eq!(CSV_HEADER.len(), v4_csv_fields(&rows[0]).len());
-    }
-
     #[test]
     fn summary_counts_and_review_queue() {
         let rows = vec![
@@ -861,19 +384,5 @@ mod tests {
         // The unclassified + low-confidence row is flagged.
         assert_eq!(summary.flagged_txs, 1);
         assert_eq!(review_queue(&rows).len(), 1);
-    }
-
-    #[test]
-    fn html_renders_without_panicking() {
-        let rows = vec![row("Swap", "Swap", "High")];
-        let meta = ReportMeta {
-            wallet: "0xabc".to_string(),
-            chain: "Ethereum Mainnet".to_string(),
-            generated: "2026-06-10".to_string(),
-        };
-        let html = render_html(&meta, &rows);
-        assert!(html.contains("Wallet Activity Report"));
-        assert!(html.contains("Activity breakdown"));
-        assert!(html.contains("Review queue"));
     }
 }

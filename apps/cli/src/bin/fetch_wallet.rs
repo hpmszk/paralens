@@ -1419,14 +1419,8 @@ async fn main() -> anyhow::Result<()> {
         }
 
         eprintln!(
-            "fetch_wallet: report written\n  CSV:           {}\n  HTML:          {}\n  Intel JSON:    {}\n  Intel brief:   {}\n  Analytics:     {}\n  Episodes CSV:  {}\n  AI prompt:     {}\n  {} txs, {} flagged for review",
-            paths.csv.display(),
-            paths.html.display(),
+            "fetch_wallet: report written\n  Intel JSON: {}\n  {} txs, {} flagged for review",
             paths.intel_json.display(),
-            paths.intel_brief.display(),
-            paths.analytics_html.display(),
-            paths.episodes_csv.display(),
-            paths.ai_prompt.display(),
             rows.len(),
             paralens_wallet::presentation::report::review_queue(&rows).len(),
         );
