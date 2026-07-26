@@ -82,9 +82,6 @@ path = "tests/golden/main.rs"
 name = "corpus"
 path = "tests/corpus/main.rs"
 
-[[test]]
-name = "morpho_actions"
-path = "tests/morpho_actions/main.rs"
 
 [[test]]
 name = "l5_composition"

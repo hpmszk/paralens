@@ -126,25 +126,8 @@ pub struct WalletClassifyRowV4 {
     pub wallet_address: String,
     pub tx_index: String,
 
-    // --- Morpho protocol intelligence (market attribution) ---
-    /// Pipe-joined bytes32 market ids touched by this tx (one per Morpho action).
-    pub morpho_market_ids: String,
-    /// Pipe-joined action names (Supply|Borrow|Liquidate|…), aligned with ids.
-    pub morpho_actions: String,
-    /// Pipe-joined `onBehalf` position owners, aligned with actions ("-" when absent).
-    pub morpho_on_behalf: String,
-    /// Pipe-joined counterparty per action: borrower for Liquidate, receiver for
-    /// withdraw/borrow-style actions, "-" otherwise.
-    pub morpho_counterparties: String,
-    /// Top-level 4-byte call selector (hex), e.g. `0xd8eabcb8`. Lets the
-    /// protocol layer catch *reverted* actions, which emit no logs.
+    /// Top-level 4-byte call selector (hex), e.g. `0xd8eabcb8`.
     pub tx_selector: String,
-    /// Market id decoded from reverted Morpho liquidate calldata, when present.
-    #[serde(default)]
-    pub reverted_market_id: String,
-    /// JSON-encoded lending legs (motif kind + market id + raw amount per leg) —
-    /// makes actions inside `Batch` transactions countable downstream.
-    pub batch_legs: String,
 }
 
 impl From<WalletClassifyRowV2> for WalletClassifyRowV4 {
@@ -323,46 +306,9 @@ impl WalletClassifyRowV4 {
             fragment_details: String::new(),
             wallet_address: String::new(),
             tx_index: String::new(),
-            morpho_market_ids: String::new(),
-            morpho_actions: String::new(),
-            morpho_on_behalf: String::new(),
-            morpho_counterparties: String::new(),
             tx_selector: String::new(),
-            reverted_market_id: String::new(),
-            batch_legs: String::new(),
         }
     }
-}
-
-/// Project the typed Morpho actions into the pipe-joined CSV columns. All four
-/// columns are index-aligned (action i ↔ id i ↔ on_behalf i ↔ counterparty i).
-fn morpho_columns(analysis: &TransactionAnalysis) -> (String, String, String, String) {
-    let acts = &analysis.morpho_actions;
-    if acts.is_empty() {
-        return (String::new(), String::new(), String::new(), String::new());
-    }
-    let dash = || "-".to_string();
-    let ids: Vec<String> = acts.iter().map(|a| format!("{:#x}", a.market_id)).collect();
-    let actions: Vec<String> = acts.iter().map(|a| a.action.as_str().to_string()).collect();
-    let on_behalf: Vec<String> = acts
-        .iter()
-        .map(|a| a.on_behalf.map(|x| format!("{x:#x}")).unwrap_or_else(dash))
-        .collect();
-    let counterparties: Vec<String> = acts
-        .iter()
-        .map(|a| {
-            a.borrower
-                .or(a.receiver)
-                .map(|x| format!("{x:#x}"))
-                .unwrap_or_else(dash)
-        })
-        .collect();
-    (
-        ids.join("|"),
-        actions.join("|"),
-        on_behalf.join("|"),
-        counterparties.join("|"),
-    )
 }
 
 #[must_use]
@@ -385,22 +331,6 @@ pub fn wallet_classify_row_v4(
     let fragment_intel = extract_fragment_intel(analysis);
     let asset_meta = extract_asset_relations(analysis, registry);
     let review = review_reasons_v4(&base);
-    let morpho = morpho_columns(analysis);
-    // Lending legs (market-attributed actions inside this tx, incl. inside a
-    // Batch). USD stays absent here — the aggregation layer owns valuation
-    // policy; raw amounts + market ids are the durable facts.
-    let legs = paralens::morpho::lending_legs(
-        &analysis.l4.motifs,
-        &analysis.morpho_actions,
-        analysis.price_snapshot.as_ref(),
-        analysis.evidence.tx.chain_id,
-        None,
-    );
-    let legs_json = if legs.is_empty() {
-        String::new()
-    } else {
-        serde_json::to_string(&legs).unwrap_or_default()
-    };
 
     WalletClassifyRowV4 {
         schema_version: WalletClassifyRowV4::SCHEMA_VERSION,
@@ -515,22 +445,11 @@ pub fn wallet_classify_row_v4(
         fragment_details: fragment_intel.details,
         wallet_address: ctx.wallet_address,
         tx_index: ctx.tx_index.to_string(),
-        morpho_market_ids: morpho.0,
-        morpho_actions: morpho.1,
-        morpho_on_behalf: morpho.2,
-        morpho_counterparties: morpho.3,
         tx_selector: analysis
             .behavioral
             .top_level_selector
             .map(|s| format!("0x{}", hex::encode(s)))
             .unwrap_or_default(),
-        reverted_market_id: analysis
-            .reconstruction
-            .reverted_morpho_liquidation
-            .as_ref()
-            .map(|l| format!("{:#x}", l.market_id))
-            .unwrap_or_default(),
-        batch_legs: legs_json,
     }
 }
 

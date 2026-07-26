@@ -71,10 +71,6 @@ pub struct TransactionAnalysis {
     /// selector, venues touched, flagged actor/counterparty). Single-transaction
     /// groundwork for wallet profiling / auto exploit detection.
     pub behavioral: BehavioralSignals,
-    /// Typed Morpho Blue actions decoded from this transaction's logs (which
-    /// market, what action, who, how much) — the market-attribution spine of the
-    /// protocol-intelligence layer. Empty for non-Morpho transactions.
-    pub morpho_actions: Vec<crate::morpho::MorphoActionRef>,
 }
 
 /// Non-value, behavioral signals extracted from a single transaction — the kind of
@@ -398,8 +394,6 @@ pub async fn analyze_transaction<P: ChainProvider>(
     // Runtime invariant assertions (diagnostic, never panic in release)
     debug_assert_invariants(&tvfg, &l4, &intent_composition.projected_intent, &evidence);
 
-    let morpho_actions = crate::morpho::extract_morpho_actions(&evidence.logs);
-
     Ok(TransactionAnalysis {
         reconstruction,
         attribution,
@@ -413,7 +407,6 @@ pub async fn analyze_transaction<P: ChainProvider>(
         price_warning,
         economic,
         behavioral,
-        morpho_actions,
     })
 }
 

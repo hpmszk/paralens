@@ -43,9 +43,6 @@ pub struct ReconstructionOutput {
     pub block_number: u64,
     /// V4 pool currency pairs resolved from swap() calldata in the trace tree.
     pub v4_currencies: BTreeMap<B256, movements::v4::V4PoolCurrencies>,
-    /// Reverted Morpho Blue liquidation call decoded from calldata, when the tx
-    /// failed before emitting logs.
-    pub reverted_morpho_liquidation: Option<crate::morpho::RevertedLiquidationCall>,
 }
 
 pub async fn process_transaction<P: ChainProvider>(
@@ -85,9 +82,6 @@ pub async fn process_raw_transaction<P: ChainProvider>(
     let root = provider.fetch_trace(raw.hash).await?;
     raw.traces = synthesize_raw_traces(&root);
     let v4_currencies = movements::v4::resolve_currencies_from_call_tree(&root);
-    let reverted_morpho_liquidation = matches!(outcome, ExecutionOutcome::Reverted { .. })
-        .then(|| crate::morpho::decode_reverted_liquidation_call(&root))
-        .flatten();
     let mut attribution =
         attribute_from_call_tree_with_context(raw.hash, provider.provider_id(), &root);
     validate_frame_trace_identity(&attribution, &raw.traces)?;
@@ -105,7 +99,6 @@ pub async fn process_raw_transaction<P: ChainProvider>(
             movements,
             block_number: raw.block_number,
             v4_currencies,
-            reverted_morpho_liquidation,
         },
         attribution,
     ))

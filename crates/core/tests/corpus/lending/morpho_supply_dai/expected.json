@@ -9,5 +9,6 @@
     "LendingDeposit",
     "LinearTransfer"
   ],
-  "tx_hash": "0x08aefaafb659a540bca620022a0f2084940049a177b2f10420cc0f3a40d1d080"
+  "tx_hash": "0x08aefaafb659a540bca620022a0f2084940049a177b2f10420cc0f3a40d1d080",
+  "pending": false
 }

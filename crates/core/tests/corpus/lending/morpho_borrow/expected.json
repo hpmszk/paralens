@@ -9,5 +9,6 @@
     "Borrow",
     "LinearTransfer"
   ],
-  "tx_hash": "0x4780e52302e99461b0ad8fd5c7f4a2ea282d93cc8ff7690857cde1bc78e85871"
+  "tx_hash": "0x4780e52302e99461b0ad8fd5c7f4a2ea282d93cc8ff7690857cde1bc78e85871",
+  "pending": false
 }

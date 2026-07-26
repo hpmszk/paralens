@@ -293,14 +293,7 @@ const CSV_HEADER: &[&str] = &[
     "has_closed_value_flow",
     "protocol_fees_native",
     "flash_loan_fees_native",
-    // Morpho protocol intelligence (market attribution)
-    "morpho_market_ids",
-    "morpho_actions",
-    "morpho_on_behalf",
-    "morpho_counterparties",
     "tx_selector",
-    "reverted_market_id",
-    "batch_legs",
 ];
 
 /// RFC-4180 field quoting: wrap in double quotes and double any embedded quote
@@ -408,13 +401,7 @@ fn v4_csv_fields(row: &WalletClassifyRowV4) -> Vec<String> {
         row.has_closed_value_flow.clone(),
         row.protocol_fees_native.clone(),
         row.flash_loan_fees_native.clone(),
-        row.morpho_market_ids.clone(),
-        row.morpho_actions.clone(),
-        row.morpho_on_behalf.clone(),
-        row.morpho_counterparties.clone(),
         row.tx_selector.clone(),
-        row.reverted_market_id.clone(),
-        row.batch_legs.clone(),
     ]
 }
 
@@ -767,13 +754,7 @@ mod tests {
             fragment_details: String::new(),
             wallet_address: String::new(),
             tx_index: String::new(),
-            morpho_market_ids: String::new(),
-            morpho_actions: String::new(),
-            morpho_on_behalf: String::new(),
-            morpho_counterparties: String::new(),
             tx_selector: String::new(),
-            reverted_market_id: String::new(),
-            batch_legs: String::new(),
         }
     }
 
@@ -820,12 +801,8 @@ mod tests {
         assert!(CSV_HEADER.contains(&"realized_pnl_native"));
         assert!(CSV_HEADER.contains(&"unknown_contracts"));
         assert!(CSV_HEADER.contains(&"wallet_address"));
-        assert!(CSV_HEADER.contains(&"morpho_market_ids"));
-        assert!(CSV_HEADER.contains(&"morpho_actions"));
         assert!(CSV_HEADER.contains(&"tx_selector"));
-        assert!(CSV_HEADER.contains(&"reverted_market_id"));
-        assert!(CSV_HEADER.contains(&"batch_legs"));
-        assert_eq!(CSV_HEADER.len(), 92);
+        assert_eq!(CSV_HEADER.len(), 86);
     }
 
     #[test]

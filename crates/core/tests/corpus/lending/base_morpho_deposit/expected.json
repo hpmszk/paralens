@@ -3,7 +3,9 @@
   "chain": "base",
   "category": "lending",
   "intent_kind": "LendingDeposit",
-  "primary_motifs": ["LendingDeposit"],
+  "primary_motifs": [
+    "LendingDeposit"
+  ],
   "actor_ne_signer": true,
   "flagged_actor": false,
   "pending": false,
