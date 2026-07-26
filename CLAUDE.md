@@ -17,10 +17,9 @@ enforced by the crate graph.
 
 | Crate | Path | Package / lib | Role |
 |-------|------|---------------|------|
-| core | `crates/core/` | `paralens-core` / `paralens` | transaction engine L0–L6 + registry + enrichment + pricing + datastore + tx-level presentation (`tx_report`, `economic`, `labels`). Keeps `wallet_query` (HyperSync query builders the L0 provider needs) and `profile`. |
-| wallet | `crates/wallet/` | `paralens-wallet` | wallet analytics: `classify` (per-tx projection), `discovery` (completeness oracle), wallet `presentation` (`report` + `intel` aggregation, `intel_row`, `registry_candidates`) |
+| core | `crates/core/` | `paralens-core` / `paralens` | transaction engine L0–L6 + registry + pricing + datastore + tx-level presentation (`economic`, `labels`). Keeps `wallet_query` (HyperSync query builders the L0 provider needs). |
+| wallet | `crates/wallet/` | `paralens-wallet` | wallet analytics: `classify` (per-tx projection), `discovery` (completeness oracle), wallet `presentation` (`intel` aggregation, `intel_row`, `registry_candidates`) |
 | cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet` |
-| server | `apps/server/` | `paralens-server` | HTTP API (`server` bin) |
 
 The core lib is named `paralens` (not `paralens_core`) so every downstream crate
 and the whole test suite `use paralens::…` unchanged. The wallet crate imports
@@ -137,20 +136,20 @@ This is a clean break from the old JSON chunk cache: do not try to preserve v1
 `.paralens_data` files; re-fetch them or delete the directory when debugging
 storage behavior.
 
-## Wallet dashboards
+## Current direction — Trading Intelligence Engine
 
-Wallet-intelligence dashboards (the HTML emitted alongside a `fetch_wallet`
-bundle) are **all instances of one shared design system** — a dark analytical
-terminal with a fixed 6-tab shell. Never hand-roll a new layout. Build on the
-shell in `tmp/_shared/paralens-dashboard/` (`theme.css` + `dashboard.js` +
-`shell.html`) and follow [`docs/WALLET_DASHBOARD_DESIGN.md`](docs/WALLET_DASHBOARD_DESIGN.md)
-(tokens, components, per-archetype patterns, the new-dashboard checklist).
-Source every number from the wallet bundle (`wallet_intel.json`,
-`wallet_report.csv`); label any claim taken from investigation notes rather than
-the data, and state FIFO/in-window + heuristic caveats explicitly. Before
-shipping, `node --check` the chart `<script>` (one syntax error blanks every
-chart) and inline all assets with `tmp/_shared/paralens-dashboard/inline.py` so
-the delivered dashboard is a single self-contained file (no sibling/CDN refs).
+This repo is being stripped to serve **one** product: a Trading Intelligence
+Engine for **new token launches on Base**, tracked through market-cap milestones
+(launch → 10k → 100k → 1M → 10M), decided on with holder-distribution graphs,
+funding clusters, and wallet behavior. See
+[`docs/ARCHITECTURE_TRADING_INTELLIGENCE.md`](docs/ARCHITECTURE_TRADING_INTELLIGENCE.md).
+
+Removed and **not** to be reintroduced without a written reason tied to a
+launch-decision feature: the public HTTP API (`apps/server`), `TxReport`,
+Morpho/lending projection, the classification TUI, and all human-facing report
+renderers (CSV/HTML/Markdown/LLM-prompt). The wallet bundle now emits only
+`wallet_intel.json`. Older docs under `docs/` still describe these; treat this
+file and the architecture doc as authoritative where they disagree.
 
 ## Conventions
 
