@@ -32,8 +32,6 @@ jobs:
           rustup show
       - name: Build
         run: cargo build --workspace
-      - name: Build API server (release)
-        run: cargo build --release -p paralens-server
       - name: Test
         run: cargo test --workspace
       - name: Layer 4 invariant tests

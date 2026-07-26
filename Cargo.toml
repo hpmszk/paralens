@@ -4,7 +4,6 @@
 #   crates/core    paralens-core    transaction engine (L0→L6, registry, pricing)
 #   crates/wallet  paralens-wallet  wallet analytics (classify projection, intel aggregation, reports)
 #   apps/cli       paralens-cli     binaries: paralens, fetch_wallet
-#   apps/server    paralens-server  HTTP API
 #
 # See docs/04_ARCHITECTURE_AND_ROADMAP.md.
 [workspace]
@@ -12,6 +11,5 @@ members = [
     "crates/core",
     "crates/wallet",
     "apps/cli",
-    "apps/server",
 ]
 resolver = "2"
