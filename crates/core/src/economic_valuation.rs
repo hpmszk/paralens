@@ -670,16 +670,6 @@ async fn apply_transaction_implied_prices(
 }
 
 #[must_use]
-pub fn net_quote_value(outcome: &TransactionEconomicOutcome) -> Option<FixedPointAmount> {
-    sum_fixed_point_values(
-        outcome
-            .priced_deltas
-            .iter()
-            .filter_map(|priced| priced.quote_value.as_ref()),
-    )
-}
-
-#[must_use]
 pub fn subject_quote_value(
     outcome: &TransactionEconomicOutcome,
     subject: Address,
@@ -880,36 +870,6 @@ pub fn format_fixed_point_amount(amount: Option<&FixedPointAmount>) -> String {
         let split = raw.len() - scale;
         format!("{sign}{}.{}", &raw[..split], &raw[split..])
     }
-}
-
-#[must_use]
-pub fn format_usd_summary(outcome: &TransactionEconomicOutcome) -> String {
-    let has_unpriced_actor_assets = outcome
-        .subject
-        .is_some_and(|subject| actor_has_unpriced_assets(outcome, subject));
-    let usd_net = outcome
-        .subject
-        .and_then(|subject| subject_quote_value(outcome, subject));
-    let usd_display = if has_unpriced_actor_assets {
-        match usd_net.as_ref() {
-            Some(value) => format!(
-                "unavailable_missing_prices(priced_subtotal={})",
-                format_fixed_point_amount(Some(value))
-            ),
-            None => "unavailable_missing_prices".into(),
-        }
-    } else {
-        format_fixed_point_amount(usd_net.as_ref())
-    };
-    format!(
-        "actor_usd:{} inv:{} pos:{} profit:{} costs:{} refusals:{}",
-        usd_display,
-        outcome.inventory_deltas.len(),
-        outcome.position_deltas.len(),
-        outcome.structural_profit.len(),
-        outcome.costs.len(),
-        outcome.refusals.len()
-    )
 }
 
 #[must_use]

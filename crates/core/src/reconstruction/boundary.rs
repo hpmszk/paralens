@@ -202,16 +202,6 @@ pub fn fmt_addr(a: &Address) -> String {
     format!("{:#x}", a)
 }
 
-/// Same as [`fmt_addr`] for `Option<Address>`.
-#[allow(dead_code)]
-#[inline]
-pub fn fmt_addr_opt(a: &Option<Address>) -> String {
-    match a {
-        None => "None".to_string(),
-        Some(x) => format!("{:#x}", x),
-    }
-}
-
 #[derive(Error, Debug)]
 pub enum BoundaryError {
     #[error("missing tx hash")]

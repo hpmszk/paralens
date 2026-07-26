@@ -29,9 +29,6 @@ pub use types::*;
 /// other workspace crates — independent of the source-tree layout at runtime.
 pub const EMBEDDED_REGISTRY_YAML: &str = include_str!("ethereum_v1.yaml");
 
-/// Back-compat alias for the embedded registry bytes.
-pub const EMBEDDED_ETHEREUM_V1_YAML: &str = EMBEDDED_REGISTRY_YAML;
-
 /// Load the embedded multi-chain registry resolver. The one place any binary
 /// should get the default registry from; needs no source tree or env at
 /// runtime. Because the resolver filters by `chain_id`, the same resolver
@@ -42,8 +39,3 @@ pub fn load_embedded_registry() -> anyhow::Result<RegistryResolverImpl> {
     Ok(RegistryResolverImpl::new(snapshot))
 }
 
-/// Back-compat alias — the embedded registry is multi-chain, so this is
-/// identical to [`load_embedded_registry`].
-pub fn load_embedded_ethereum_registry() -> anyhow::Result<RegistryResolverImpl> {
-    load_embedded_registry()
-}

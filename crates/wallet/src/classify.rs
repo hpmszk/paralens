@@ -6,7 +6,6 @@
 //! prestate fetches).
 
 use alloy_primitives::B256;
-use anyhow::Context;
 use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::l1_evidence::BalanceDiff;
 use paralens::l5_composition::intent::IntentKind;
@@ -135,58 +134,3 @@ async fn classify_inner<P: ChainProvider>(
     })
 }
 
-/// Classify a list of tx hashes headlessly. `prestate` fetches the ground-truth
-/// balance diff per tx via the provider (un-rate-limited — callers needing a
-/// limiter should loop [`classify_transaction`] themselves); `progress` receives
-/// one line per transaction.
-#[allow(clippy::too_many_arguments)]
-pub async fn classify_hashes<P: ChainProvider>(
-    hashes: &[String],
-    wallet_address: &str,
-    provider: &P,
-    registry: &RegistryResolverImpl,
-    rpc_url: &str,
-    chain_id: ChainId,
-    prestate: bool,
-    progress: Option<&(dyn Fn(String) + Send + Sync)>,
-) -> anyhow::Result<HeadlessClassification> {
-    let mut rows = Vec::with_capacity(hashes.len());
-    let total = hashes.len();
-
-    for (index, raw) in hashes.iter().enumerate() {
-        let tx_hash: B256 = raw
-            .parse()
-            .with_context(|| format!("invalid tx hash {raw}"))?;
-        let ctx = WalletRowContext {
-            wallet_address: wallet_address.to_string(),
-            tx_index: index as u32,
-        };
-        let balance_diff = if prestate {
-            provider.fetch_prestate_diff(tx_hash).await.unwrap_or(None)
-        } else {
-            None
-        };
-        let outcome = classify_transaction(
-            provider,
-            registry,
-            rpc_url,
-            tx_hash,
-            chain_id,
-            ctx,
-            balance_diff,
-            None,
-        )
-        .await;
-        if let Some(cb) = progress {
-            cb(format!(
-                "[{}/{total}] {raw} intent={} status={}",
-                index + 1,
-                outcome.row.intent_label,
-                if outcome.unclassified { "unclassified" } else { "ok" }
-            ));
-        }
-        rows.push(outcome.row);
-    }
-
-    Ok(HeadlessClassification { rows })
-}
