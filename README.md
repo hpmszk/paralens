@@ -1,111 +1,137 @@
-# Paralens — Transaction Intelligence Engine
+# ParaLens
 
-Paralens is a deterministic, protocol-agnostic transaction intelligence engine for EVM chains (currently oriented around Ethereum mainnet data sources).
+**A deterministic transaction classification engine for EVM chains.**
 
-It turns raw traces/logs/tx metadata into:
+ParaLens takes an Ethereum transaction hash and answers one question honestly:
+*what actually happened?* It reconstructs the transaction from its execution
+trace and classifies it — swap, MEV bundle, lending action, liquidation, bridge,
+exploit — with actor attribution and transaction-local economics.
 
-- **Value-flow**: normalized transfers and per-address per-asset deltas
-- **Primitives**: protocol-agnostic building blocks (exchange, mint/burn, wrap/unwrap, etc.)
-- **Structural classification**: topology/outcome/supply-effect labels
-- **Semantic strategy (SCORE v2)**: label-free strategy inference + narrative
-- **Optional valuation & PnL (async)**: block-aligned USD valuation, derived metrics, execution quality
-- **API response DTO**: a single JSON object designed for frontend consumption
+It is not an indexer and not a label database. Classification is derived from the
+trace itself, so it works on contracts nobody has labelled yet.
 
-## Where to start
+[![CI](https://github.com/MatheeshaMe/paralens/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheeshaMe/paralens/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-- **Deep spec & roadmap**: `docs/transaction-intelligence-engine.md`
-- **Main “one tx” entrypoint**: `src/wallet_query.rs`
-- **Public API surface**: `src/lib.rs`
-- **API response schema**: `src/api_response.rs`
+---
 
-## Quickstart (single transaction)
+## How it works
 
-Environment variables:
+A single entry point drives a seven-layer pipeline
+([`crates/core/src/analysis.rs`](crates/core/src/analysis.rs)):
 
-- **Required**: `ENVIO_API_TOKEN` (for HyperSync)
-- **Optional**: `HYPERSYNC_URL` (defaults to `https://eth-traces.hypersync.xyz`)
-- **Optional**: `ETH_RPC_URL` (enables Layer 7 valuation & PnL)
-
-Run:
-
-```bash
-cargo run --bin wallet_query -- <tx_hash>
+```rust
+analyze_transaction(provider, tx_hash, AnalyzeOptions) -> TransactionAnalysis
 ```
 
-Debug mode (prints internal layers before the JSON output):
+| Layer | Module | Produces |
+|-------|--------|----------|
+| **L0** Reconstruction | `reconstruction/` | raw tx + normalized trace → economic movements |
+| **L1** Evidence | `l1_evidence/` | canonical `Evidence` (tx, movements, frames, logs) |
+| **L2** Ledger | `l2_ledger/` | `TVFG` token-value-flow graph (nodes, edges, deltas) |
+| **L3** Structure | `l3_structure/` | scopes, structural primitives, actor attribution |
+| **L4** Meaning | `l4_meaning/` | `Motif`s — what patterns are present |
+| **L5** Composition | `l5_composition/` | one `IntentKind` — what the transaction *was* |
+| **L6** Economic | `l6_economic/` | USD valuation, PnL, costs |
+
+**The only network seam is L0.** The `ChainProvider` trait has exactly two
+methods — `fetch_transaction` and `fetch_trace` — so L1 through L6 are pure
+functions of their input. That is what makes the whole engine testable offline
+with zero RPC and zero credentials.
+
+## Quickstart
+
+Requires Rust stable.
 
 ```bash
-cargo run --bin wallet_query -- --debug <tx_hash>
+git clone https://github.com/MatheeshaMe/paralens.git
+cd paralens
+cargo test -p paralens-core --test corpus
 ```
 
-## Offline replay (no network)
+That runs the regression corpus against committed fixtures — **no API keys, no
+network**. It is the fastest way to see the engine work.
 
-Use replay JSON fixtures (see `tests/fixtures/**`):
-
-- `cargo run --bin replay_audit -- --replay tests/fixtures/replay/txs.json`
-- `cargo run --bin tx_benchmark_runner -- --replay tests/fixtures/replay/txs.json --input tests/fixtures/semantic_benchmarks/flashloan_sample.csv`
-
-## HTTP API (`bin/server`)
-
-A thin Axum wrapper over the engine for the **transaction** path only (all data
-from QuickNode; HyperSync stays with the wallet engine). It is stateless — no
-`.paralens_data` cache — and embeds the registry, so it deploys as a single
-binary.
+To analyze a live transaction you need a `debug_traceTransaction`-capable
+archive endpoint (standard Alchemy/Infura `eth_*` URLs will not work):
 
 ```bash
-QUICKNODE_RPC_URL=https://your-trace-node cargo run --bin server   # listens on $PORT (default 8080)
-
-curl localhost:8080/health                                         # -> ok
-curl -X POST localhost:8080/analyze \
-  -H 'content-type: application/json' \
-  -d '{"chain":"ethereum","tx_hash":"0x..."}'                      # -> TxReport JSON
+cp .env.example .env      # then set TRACE_RPC_URL or QUICKNODE_RPC_URL
+cargo run --bin paralens -- 0x<tx_hash>
 ```
 
-`POST /analyze` returns the same `TxReport` projection as
-`paralens --report-json`. Errors: bad `tx_hash`/unsupported `chain` → `400`;
-RPC/analysis failure → `502` (`{"error": "..."}`).
+## What's in the workspace
 
-Full endpoint, schema, error, and integration docs:
-[`docs/TRANSACTION_API.md`](docs/TRANSACTION_API.md).
+Dependencies point downward only: **wallet → core**.
 
-## Wallet storage
+| Crate | Path | Role |
+|-------|------|------|
+| `paralens-core` | `crates/core/` | The engine: L0–L6, protocol registry, enrichment, pricing, `TxReport` presentation |
+| `paralens-wallet` | `crates/wallet/` | Cross-transaction layer: FIFO position accounting, reconciliation, wallet reports |
+| `paralens-cli` | `apps/cli/` | Binaries: `paralens`, `fetch_wallet`, `reconcile`, `chain_worker` |
+| `paralens-server` | `apps/server/` | Stateless HTTP API — `POST /analyze` → `TxReport` |
 
-`fetch_wallet` uses tiered storage:
+The core library is published under the name `paralens`, so downstream crates
+write `use paralens::…`.
 
-- Hot path: in-memory `TxEnrichment` built from HyperSync chunks.
-- Cold L0 cache: Parquet blobs under `PARALENS_STORAGE_BACKEND` (`local` by
-  default, or S3-compatible backends such as R2/Supabase Storage).
-- Semantic state: optional Postgres via `DATABASE_URL` for L6 outcomes and
-  durable PnL replay state.
-
-Schema v2 is a clean break from the older JSON chunk cache. Existing
-`.paralens_data` JSON files are ignored and data is re-fetched into Parquet.
-
-Key env vars:
-
-- `PARALENS_DATA_DIR=.paralens_data`
-- `PARALENS_STORAGE_BACKEND=local|s3|r2|supabase`
-- `PARALENS_BUCKET`, `PARALENS_S3_ENDPOINT`, `AWS_ACCESS_KEY_ID`,
-  `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` for S3-compatible object storage
-- `DATABASE_URL` for Postgres persistence and migrations
-
-### Deploy on Railway
-
-`Dockerfile` + `railway.json` build and run `bin/server` only. Set these env vars
-on the Railway service:
-
-- `QUICKNODE_RPC_URL` — **required**; a trace + `prestateTracer` capable archive
-  endpoint (or `TRACE_RPC_URL` / `CHAINNODES_API_KEY`).
-- `ETH_RPC_URL` — optional valuation RPC (defaults to the QuickNode URL).
-- `TRACE_PROVIDER_ID=quicknode` — optional; forces the QuickNode `callTracer`
-  (`withLog`) config.
-- `PORT` — injected automatically by Railway.
-
-Healthcheck path is `/health`.
-
-## Tests
+### Binaries
 
 ```bash
-cargo test
+cargo run --bin paralens -- <tx_hash>                  # analyze one transaction
+cargo run --bin paralens -- --report <tx_hash>         # human-readable TxReport
+cargo run --bin fetch_wallet -- --report <dir> <addr>  # wallet bundle (needs ENVIO_API_TOKEN)
+cargo run --bin server                                 # HTTP API on $PORT (default 8080)
 ```
 
+## Testing
+
+```bash
+cargo test --workspace                                      # everything
+cargo test -p paralens-core --test corpus -- --nocapture    # the corpus, offline
+```
+
+Engine tests are organized **by layer** (`crates/core/tests/l2_tvfg`,
+`l3_scope`, `l4_motif`, `l5_composition`, …). Whole-transaction behavior is
+pinned by the corpus.
+
+### The corpus
+
+`crates/core/tests/corpus/` is a hermetic regression suite. Each fixture is one
+real transaction, committed as its L0 inputs plus an assertion spec:
+
+```
+crates/core/tests/corpus/<category>/<id>/
+  tx.json        RawTransaction        (L0 input)
+  trace.json     NormalizedCallFrame   (L0 input)
+  expected.json  what the engine must conclude
+```
+
+Fixtures are served by `FixtureProvider`, so the suite needs no RPC and no
+environment variables. A set of global invariants (`invariants.rs`) is checked
+structurally on **every** fixture.
+
+**The corpus only grows.** Every newly classified transaction type, and every
+misclassification fixed, lands a fixture in the same change. Fixtures and
+invariants are never deleted or weakened to make new work pass — see
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Documentation
+
+- [docs/transaction-engine.md](docs/transaction-engine.md) — the L0→L6 pipeline in depth
+- [docs/wallet-intelligence.md](docs/wallet-intelligence.md) — the wallet layer
+- [docs/http-api.md](docs/http-api.md) — HTTP API and the `TxReport` schema
+
+## Status
+
+Ethereum mainnet is the primary target and is well covered. Base is supported
+but its registry is thin, so classification quality there is lower. The engine is
+under active development and pre-1.0: APIs may change between releases.
+
+## Contributing
+
+Contributions are welcome — especially transaction fixtures for cases the engine
+gets wrong. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
