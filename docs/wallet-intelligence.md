@@ -1,4 +1,4 @@
-# 02 — Wallet Intelligence
+# Wallet Intelligence
 
 > **Who is this address, and are they any good?**
 > The wallet layer fetches every transaction an address touched, classifies each
@@ -6,13 +6,12 @@
 > behavioral archetypes, MEV signals, and — the hard part — **provably-correct
 > PnL** that is continuously reconciled against on-chain balances.
 
-- **Crate (target):** `paralens-wallet` (depends on `paralens-core`). Today lives
-  in the root crate: `src/wallet_query.rs`, `src/position_accounting/`,
-  `src/reconciliation/`, `src/presentation/report/`, `src/profile/`.
+- **Crate:** `paralens-wallet` (`crates/wallet/`, depends on `paralens-core`) —
+  `position_accounting/`, `reconciliation/`, `persistence/`, `presentation/`.
+  The HyperSync query builders it consumes stay in core
+  (`crates/core/src/wallet_query.rs`), alongside `profile/`.
 - **Primary entry points:** `fetch_wallet` binary (report bundle),
   `build_wallet_intel()` (aggregation), `reconcile` binary (truth check).
-- **API reference:** [`WALLET_API.md`](WALLET_API.md).
-- **Dashboard system:** [`WALLET_DASHBOARD_DESIGN.md`](WALLET_DASHBOARD_DESIGN.md).
 
 ## 0. Why this layer is the trust engine
 
@@ -34,7 +33,7 @@ exists to make sure it isn't.
 ## 1. Data flow
 
 ```
-HyperSync wallet index            (src/wallet_query.rs + src/datastore)
+HyperSync wallet index            (crates/core/src/wallet_query.rs + datastore)
    │  every tx where wallet is from/to, newest-first, cached as Parquet
    ▼
 fetch_wallet  ── per tx ──►  analyze_transaction()  (the engine, L0–L6)
@@ -48,7 +47,7 @@ fetch_wallet  ── per tx ──►  analyze_transaction()  (the engine, L0–
    └──► reconciliation       ──► computed balances vs on-chain balanceOf → Drift
 ```
 
-## 2. Ingestion — `src/wallet_query.rs` + `src/datastore/`
+## 2. Ingestion — `wallet_query` + `datastore`
 
 HyperSync `Query` builders discover and enrich a wallet's transactions:
 
@@ -59,9 +58,9 @@ HyperSync `Query` builders discover and enrich a wallet's transactions:
 | `transaction_by_hash_query(hash)` | Single-tx full enrichment. |
 | `hypersync_chunk_stats`, `wallet_transactions_from_response`, `take_recent`, `unique_wallet_transaction_count` | Response parsing + windowing helpers. |
 
-**The same `and_to(contracts)` builder generalizes from a wallet list to a
-protocol's contract set** — this is precisely the seam the protocol layer reuses
-(see [`03`](03_PROTOCOL_INTELLIGENCE_MORPHO.md) §Aggregation).
+**The same `and_to(contracts)` builder generalizes from a wallet list to any
+contract set**, so the same ingestion path covers "every tx touching this
+contract" as well as "every tx touching this wallet".
 
 Storage is tiered (`DataStore`, schema v2, `PARALENS_STORAGE_BACKEND=local|s3|
 r2|supabase`): HyperSync chunks persist as Parquet blobs; trace RPC responses
@@ -70,7 +69,7 @@ Env: `ENVIO_API_TOKEN`, `HYPERSYNC_URL` (default `https://eth-traces.hypersync.x
 
 ## 3. Per-tx projection — `WalletClassifyRowV4`
 
-[`src/presentation/intel_row.rs`](../src/presentation/intel_row.rs).
+[`crates/wallet/src/presentation/intel_row.rs`](../crates/wallet/src/presentation/intel_row.rs).
 `wallet_classify_row_v4(analysis, registry, ctx)` flattens a `TransactionAnalysis`
 into an **85-column** schema-v4 row (`SCHEMA_VERSION = 4`). This is the atomic
 unit that both the CSV export and the intel aggregation consume.
@@ -99,7 +98,7 @@ Field groups (see `CSV_HEADER` in `report/mod.rs`):
 
 ## 4. Aggregation — `build_wallet_intel()`
 
-[`src/presentation/report/wallet_intel.rs`](../src/presentation/report/wallet_intel.rs)
+[`crates/wallet/src/presentation/report/wallet_intel.rs`](../crates/wallet/src/presentation/report/wallet_intel.rs)
 (~1,966 lines). `build_wallet_intel(meta, rows, pnl) -> WalletIntelReport`
 (`schema_version = 1`). This is the analytical heart of the wallet layer.
 
@@ -151,9 +150,9 @@ a protocol team.
   active weekdays, per-day top intent + flash-loan/arb counts. **`DailyActivity`
   is directly reused at protocol grain.**
 
-## 5. Position accounting — `src/position_accounting/`
+## 5. Position accounting — `crates/wallet/src/position_accounting/`
 
-[`engine.rs`](../src/position_accounting/engine.rs) (~1,128 lines) et al.
+[`engine.rs`](../crates/wallet/src/position_accounting/engine.rs) (~1,128 lines) et al.
 Multi-tx **FIFO lot accounting** over the finalized L6 `TransactionEconomicOutcome`
 artifacts. This is where real PnL is computed.
 
@@ -216,7 +215,7 @@ by the protocol layer: it credits only value the wallet could actually realize.
 
 ## 6. Pricing — tiered and recursive
 
-`src/pricing/mod.rs` (vocabulary) + `src/economic_valuation.rs` (~2,005 lines,
+`crates/core/src/pricing/mod.rs` (vocabulary) + `crates/core/src/economic_valuation.rs` (~2,005 lines,
 live snapshot). Four tiers:
 
 1. **Liquid + oracle** (ETH, blue chips, stables) — Chainlink feed keyed by
@@ -235,7 +234,7 @@ live snapshot). Four tiers:
 `EthUsdUnavailable`, `NoLiquidPool`, `RegistryUnderlyingUnpriced`, …), so an
 unpriced asset is *reported*, not silently zeroed.
 
-### Portfolio PnL — `src/presentation/report/pnl.rs`
+### Portfolio PnL — `crates/wallet/src/presentation/report/pnl.rs`
 
 `compute_portfolio_pnl(wallet, chain_id, records, latest_prices) -> PortfolioPnl`
 (FIFO, mark-to-market). Emits `{ realized_usd, unrealized_usd, realized_disposals,
@@ -244,7 +243,7 @@ honesty over false precision.
 
 ## 7. Reconciliation — the truth-core (G0)
 
-[`src/reconciliation/`](../src/reconciliation/). The keystone that makes the
+[`crates/wallet/src/reconciliation/`](../crates/wallet/src/reconciliation/). The keystone that makes the
 whole layer trustworthy: **the chain is a free, perfect oracle.** For any
 `(subject, asset, block)`, computed balance must equal on-chain balance.
 
@@ -274,7 +273,7 @@ balances via FIFO then reconciles); `lane_map.rs` maps `LaneId → AssetId`.
 
 ### The `reconcile` binary (G0b)
 
-[`src/bin/reconcile.rs`](../src/bin/reconcile.rs) — end-to-end truth check for one
+[`apps/cli/src/bin/reconcile.rs`](../apps/cli/src/bin/reconcile.rs) — end-to-end truth check for one
 wallet at one block:
 
 ```bash
@@ -290,7 +289,7 @@ top entries.
 
 ## 8. The report bundle — `fetch_wallet --report`
 
-[`src/bin/fetch_wallet.rs`](../src/bin/fetch_wallet.rs) (+ `classify_tui.rs` for
+[`apps/cli/src/bin/fetch_wallet.rs`](../apps/cli/src/bin/fetch_wallet.rs) (+ `classify_tui.rs` for
 the live TUI). `--report <dir>` runs headless and writes, via
 `presentation::report::write_report`:
 
@@ -306,33 +305,6 @@ the live TUI). `--report <dir>` runs headless and writes, via
 | `registry_candidates.yaml` | Auto-accumulated touched addresses for human registry review |
 
 `ReplayRecord`s persist to Postgres when `DATABASE_URL` is set (`Persistence`,
-`tx_outcomes` table). Dashboards must follow
-[`WALLET_DASHBOARD_DESIGN.md`](WALLET_DASHBOARD_DESIGN.md): one shared dark
-terminal shell, every number sourced from the bundle, caveats stated, assets
-inlined into a single self-contained file before delivery.
-
-## 9. What the protocol layer reuses (the seams)
-
-The protocol layer is a thin aggregation over these wallet primitives — nothing
-here needs to be rebuilt:
-
-| Need | Reused wallet component |
-|------|-------------------------|
-| Capture every tx touching a contract set | `wallet_query` `and_to` builders (contract set instead of wallet list) |
-| Classify each tx | `analyze_transaction` (verbatim) |
-| Per-wallet behavior & scoring | `build_wallet_intel` (archetypes, MEV signals) |
-| Usage/flow rollups | `DailyActivity`, `ProtocolAnalysis`, token-flow patterns |
-| Smart-money ranking (phantom-free) | `unrealized_pnl_for_account_sellable` + sellability haircut |
-| Exclude bad/infra addresses | `registry::flagged` (`flagged_label`) + `registry::infra` (`is_block_builder`) + L3 `is_infrastructure_address` |
-| Prove the numbers | `reconciliation` (`reconcile` on spot-checked top wallets) |
-
-## 10. Known caveat in the current Morpho sample
-
-The committed `tmp/morpho-blue/` bundle was generated by pointing `fetch_wallet`
-at the **Morpho Blue contract address itself** (`0xBBBB…EEFFCb`), not at end-user
-lending wallets. As a result it shows `unique_protocols: 0`, a mostly
-`SimpleTransfer` pattern, and a heuristic "MEV Searcher" archetype — the wallet
-layer correctly analyzed the *contract's* outbound token transfers, but that is
-not the product view. The protocol layer (next doc) is exactly what turns
-"analyze the contract as if it were a wallet" into "analyze every wallet that
-*uses* the protocol." See [`03_PROTOCOL_INTELLIGENCE_MORPHO.md`](03_PROTOCOL_INTELLIGENCE_MORPHO.md).
+`tx_outcomes` table). Every number in a rendered report must come from the
+bundle itself (`wallet_intel.json`, `wallet_report.csv`), with the FIFO,
+in-window, and heuristic caveats stated explicitly rather than implied.

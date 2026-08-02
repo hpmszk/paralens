@@ -1,15 +1,15 @@
-# 01 — The Transaction Engine (L0 → L6)
+# The Transaction Engine (L0 → L6)
 
 > **What actually happened in this transaction?**
 > The engine turns a tx hash into a deterministic, economically-honest analysis:
 > normalized value movements, a token-value-flow graph, structural primitives,
 > semantic motifs, one transaction-level intent, and transaction-local economics.
 
-- **Crate (target):** `paralens-core` — today the root `paralens` crate under `src/`.
-- **Entry point:** `analyze_transaction()` in [`src/analysis.rs`](../src/analysis.rs).
+- **Crate:** `paralens-core` (`crates/core/`), published under the lib name `paralens`.
+- **Entry point:** `analyze_transaction()` in [`crates/core/src/analysis.rs`](../crates/core/src/analysis.rs).
 - **Output:** `TransactionAnalysis`, projected for consumers into `TxReport`
-  ([`src/presentation/tx_report.rs`](../src/presentation/tx_report.rs)).
-- **HTTP surface:** `POST /analyze` — see [`TRANSACTION_API.md`](TRANSACTION_API.md).
+  ([`crates/core/src/presentation/tx_report.rs`](../crates/core/src/presentation/tx_report.rs)).
+- **HTTP surface:** `POST /analyze` — see [`http-api.md`](http-api.md).
 
 ## 0. Design principles
 
@@ -25,8 +25,8 @@
    `ProtocolSwap`; a Morpho `Supply` log → `LendingDeposit`).
 4. **Determinism.** Given the same L0 bytes, the analysis is bit-stable.
    Content-addressed movement/registry IDs make artifacts hashable and cacheable.
-5. **THE RULE.** Every classification fix lands a `tests/corpus/` fixture in the
-   same change (see [`../CLAUDE.md`](../CLAUDE.md) and §8).
+5. **THE RULE.** Every classification fix lands a `crates/core/tests/corpus/`
+   fixture in the same change (see [`../CONTRIBUTING.md`](../CONTRIBUTING.md) and §8).
 
 ## 1. The pipeline at a glance
 
@@ -51,18 +51,18 @@ L6  Economic         inventory/position deltas, structural profit, costs,
 
 | Layer | Module | Produces | Largest file |
 |-------|--------|----------|--------------|
-| L0 | [`src/reconstruction/`](../src/reconstruction/) | `ReconstructionOutput`, `AttributedTransaction` | — |
-| L1 | [`src/l1_evidence/`](../src/l1_evidence/) | `Evidence` | — |
-| L2 | [`src/l2_ledger/`](../src/l2_ledger/) | `TVFG` | `builder.rs` (~510) |
-| L3 | [`src/l3_structure/`](../src/l3_structure/) | `L3Structure` | `primitives.rs` (~1,932) |
-| L4 | [`src/l4_meaning/`](../src/l4_meaning/) | `L4Meaning` | `semantic.rs` (~1,124) |
-| L5 | [`src/l5_composition/`](../src/l5_composition/) | `IntentComposition` | `grammar.rs` (~1,382) |
-| L6 | [`src/l6_economic/`](../src/l6_economic/) | `TransactionEconomicOutcome` | `builder.rs` (~509) |
-| Registry | [`src/registry/`](../src/registry/) | `RegistrySnapshot` / resolver | `ethereum_v1.yaml` (~1,968) |
-| Pricing | [`src/economic_valuation.rs`](../src/economic_valuation.rs) | `PriceSnapshot` | ~1,885 |
-| Present | [`src/presentation/tx_report.rs`](../src/presentation/tx_report.rs) | `TxReport` | ~907 |
+| L0 | [`crates/core/src/reconstruction/`](../crates/core/src/reconstruction/) | `ReconstructionOutput`, `AttributedTransaction` | — |
+| L1 | [`crates/core/src/l1_evidence/`](../crates/core/src/l1_evidence/) | `Evidence` | — |
+| L2 | [`crates/core/src/l2_ledger/`](../crates/core/src/l2_ledger/) | `TVFG` | `builder.rs` (~510) |
+| L3 | [`crates/core/src/l3_structure/`](../crates/core/src/l3_structure/) | `L3Structure` | `primitives.rs` (~1,932) |
+| L4 | [`crates/core/src/l4_meaning/`](../crates/core/src/l4_meaning/) | `L4Meaning` | `semantic.rs` (~1,124) |
+| L5 | [`crates/core/src/l5_composition/`](../crates/core/src/l5_composition/) | `IntentComposition` | `grammar.rs` (~1,382) |
+| L6 | [`crates/core/src/l6_economic/`](../crates/core/src/l6_economic/) | `TransactionEconomicOutcome` | `builder.rs` (~509) |
+| Registry | [`crates/core/src/registry/`](../crates/core/src/registry/) | `RegistrySnapshot` / resolver | `ethereum_v1.yaml` (~1,968) |
+| Pricing | [`crates/core/src/economic_valuation.rs`](../crates/core/src/economic_valuation.rs) | `PriceSnapshot` | ~1,885 |
+| Present | [`crates/core/src/presentation/tx_report.rs`](../crates/core/src/presentation/tx_report.rs) | `TxReport` | ~907 |
 
-## 2. Entry point — `src/analysis.rs`
+## 2. Entry point — `crates/core/src/analysis.rs`
 
 ```rust
 pub async fn analyze_transaction<P: ChainProvider>(
@@ -120,7 +120,7 @@ movements. This is the only layer that performs I/O.
 
 ### The RPC seam — `ChainProvider`
 
-[`src/reconstruction/ingestion/mod.rs`](../src/reconstruction/ingestion/mod.rs):
+[`crates/core/src/reconstruction/ingestion/mod.rs`](../crates/core/src/reconstruction/ingestion/mod.rs):
 
 ```rust
 #[async_trait]
@@ -162,7 +162,7 @@ reconstructing balances from ERC-20 `Transfer` events alone. That misses:
 - **Fee-on-transfer / rebasing** — the log value ≠ what actually landed.
 
 L0 reads the **trace**, so the movement set is complete. Modules
-(`src/reconstruction/movements/`):
+(`crates/core/src/reconstruction/movements/`):
 
 | File | Role |
 |------|------|
@@ -175,7 +175,7 @@ L0 reads the **trace**, so the movement set is complete. Modules
 - **`AssetId`**: `NativeEth | Erc20(Address) | Nft(Address,U256) | Erc1155(Address,U256)`.
 - **`NonEconomicReason`**: `SelfTransfer | ZeroAmount | V4SettlementDuplicate`.
 
-### Attribution — `src/reconstruction/attribution/`
+### Attribution — `crates/core/src/reconstruction/attribution/`
 
 `attribute_from_call_tree_with_context()` folds `callTracer`+`withLog` into
 `ExecutionFrame`s and `AttributedLog`s, reconciles attributed logs to the
@@ -205,7 +205,7 @@ pub async fn process_transaction_full<P: ChainProvider>(...)
 
 ## 4. L1 — Evidence
 
-[`src/l1_evidence/mod.rs`](../src/l1_evidence/mod.rs). An **immutable canonical
+[`crates/core/src/l1_evidence/mod.rs`](../crates/core/src/l1_evidence/mod.rs). An **immutable canonical
 bundle** that binds movements, execution frames, and logs so every upper layer
 reads the same ground truth.
 
@@ -226,7 +226,7 @@ the `non_value_events` from logs no economic movement consumed.
 
 ## 5. L2 — Ledger (TVFG)
 
-[`src/l2_ledger/`](../src/l2_ledger/). The **Token-Value-Flow Graph**: nodes are
+[`crates/core/src/l2_ledger/`](../crates/core/src/l2_ledger/). The **Token-Value-Flow Graph**: nodes are
 addresses, edges are movements, and every node carries a per-**lane** signed
 delta. A *lane* (`LaneId = B256`) is a chain-scoped asset identity
 (`asset_lane_id(chain_id, asset)`), so ETH-on-Ethereum and each ERC-20 are
@@ -259,7 +259,7 @@ global invariant checked post-pipeline.
 
 ## 6. L3 — Structure
 
-[`src/l3_structure/`](../src/l3_structure/). Partitions the TVFG into **scopes**,
+[`crates/core/src/l3_structure/`](../crates/core/src/l3_structure/). Partitions the TVFG into **scopes**,
 detects **structural primitives** (exchange legs, cycles, routes), and elects the
 **economic actor** — all *without* needing the registry.
 
@@ -312,7 +312,7 @@ price-convergence signal that L4/L5 use to distinguish real arbitrage.
 
 ## 7. L4 — Meaning (Motifs)
 
-[`src/l4_meaning/`](../src/l4_meaning/). Turns structural primitives into
+[`crates/core/src/l4_meaning/`](../crates/core/src/l4_meaning/). Turns structural primitives into
 **motifs**: first via registry-independent structural detectors, then via a
 **semantic upgrade** pass that uses the registry to promote structural motifs into
 named protocol claims.
@@ -376,7 +376,7 @@ motifs**: a `Supply`/`SupplyCollateral` log (`EventSemantic::Deposit`) →
 
 ## 8. L5 — Composition (Intent)
 
-[`src/l5_composition/`](../src/l5_composition/). A **deterministic ordered
+[`crates/core/src/l5_composition/`](../crates/core/src/l5_composition/). A **deterministic ordered
 grammar** collapses the L4 motif set into exactly one transaction-level
 `IntentKind` (plus optional fragments). `GRAMMAR_VERSION = 1`.
 
@@ -416,7 +416,7 @@ composes them today given the Morpho registry entries (see §10).
 
 ## 9. L6 — Economic
 
-[`src/l6_economic/`](../src/l6_economic/). **Output-only, transaction-local**
+[`crates/core/src/l6_economic/`](../crates/core/src/l6_economic/). **Output-only, transaction-local**
 economics. It does *not* compute multi-tx PnL (that's the wallet layer) — except
 atomic realized PnL for a self-contained profitable cycle (arbitrage).
 
@@ -447,14 +447,14 @@ those refusals are what the wallet layer resolves.
 block-pinned `PriceSnapshot` from Chainlink feeds, registry asset relations
 (wstETH→stETH→ETH, ERC-4626 `convertToAssets`, stable pegs), and DEX pool
 reserves — the tiered, recursive pricing model described in
-[`02_WALLET_INTELLIGENCE.md`](02_WALLET_INTELLIGENCE.md) §Pricing. Realized swap
+[`wallet-intelligence.md`](wallet-intelligence.md) §Pricing. Realized swap
 prices are truth (the trade *is* the exchange rate); external marks are only for
 valuing open holdings. Mainnet-only today.
 
 ## 10. The Registry — how protocols become "known"
 
-[`src/registry/`](../src/registry/). An immutable, content-addressed snapshot of
-protocol semantics loaded from [`ethereum_v1.yaml`](../src/registry/ethereum_v1.yaml)
+[`crates/core/src/registry/`](../crates/core/src/registry/). An immutable, content-addressed snapshot of
+protocol semantics loaded from [`ethereum_v1.yaml`](../crates/core/src/registry/ethereum_v1.yaml)
 (embedded at compile time). **It never gates classification — it upgrades it.**
 
 Sections: `contracts`, `events`, `selectors`, `capabilities`, `asset_relations`,
@@ -491,15 +491,15 @@ Morpho Blue is **already modeled** in `ethereum_v1.yaml`:
   withdrawCollateral / liquidate / flashLoan, all targeting `LendingPool`.
 
 **Consequence:** the engine already classifies a direct Morpho Blue supply/borrow/
-liquidate correctly at L4/L5. The remaining registry gaps (MetaMorpho vault
-contracts, `Erc4626Share` relations, `morpho_blue` capabilities, and a
-`contracts_by_protocol` resolver) are documented in
-[`03_PROTOCOL_INTELLIGENCE_MORPHO.md`](03_PROTOCOL_INTELLIGENCE_MORPHO.md) §Foundation
-and [`04_ARCHITECTURE_AND_ROADMAP.md`](04_ARCHITECTURE_AND_ROADMAP.md).
+liquidate correctly at L4/L5. Known registry gaps — MetaMorpho vault contracts,
+`Erc4626Share` relations, `morpho_blue` capabilities, and a
+`contracts_by_protocol` resolver — are open work; extending
+`ethereum_v1.yaml` is the preferred fix over special-casing addresses in the
+pipeline.
 
 ## 11. Output projection — `TxReport`
 
-[`src/presentation/tx_report.rs`](../src/presentation/tx_report.rs).
+[`crates/core/src/presentation/tx_report.rs`](../crates/core/src/presentation/tx_report.rs).
 `TX_REPORT_SCHEMA_VERSION = 2`. `tx_report(analysis, chain_id, registry)` is a
 **pure projection** — no engine work, no extra RPC — into the consumer DTO:
 `schema_version`, `chain`, `tx`, `execution`, `classification`, `economics`,
@@ -512,7 +512,7 @@ and [`04_ARCHITECTURE_AND_ROADMAP.md`](04_ARCHITECTURE_AND_ROADMAP.md).
 ## 12. Invariants & the corpus
 
 Global invariants (G1–G10) are enforced structurally on **every** fixture by
-[`tests/corpus/invariants.rs`](../tests/corpus/invariants.rs) (currently G1, G4,
+[`tests/corpus/invariants.rs`](../crates/core/tests/corpus/invariants.rs) (currently G1, G4,
 G5, G6, G8, G10; tighten toward G2/G3/G7/G9 — never loosen). Examples: TVFG lane
 conservation, actor-delta consistency, motif-edge uniqueness, rule
 exhaustiveness.
@@ -526,8 +526,8 @@ tests/corpus/<category>/<id>/
     expected.json  targeted assertions   (intent_kind, primary_motifs, flags, notes)
 ```
 
-**Workflow to add/fix a transaction** (see [`../CLAUDE.md`](../CLAUDE.md) for the
-authoritative 6 steps): run it → diagnose → fix in the right layer → mint the
+**Workflow to add/fix a transaction** (see [`../CONTRIBUTING.md`](../CONTRIBUTING.md)
+for the authoritative steps): run it → diagnose → fix in the right layer → mint the
 fixture (`paralens --dump-fixture`) → trim `expected.json` + add a manifest row →
 `cargo test --test corpus` green for the new fixture *and every prior one*.
 

@@ -1,16 +1,17 @@
-# ParaLens Transaction API
+# ParaLens HTTP API
 
-ParaLens exposes a free HTTP API for turning an Ethereum transaction hash into a structured transaction-intelligence report.
+`paralens-server` is a stateless HTTP wrapper around the engine: it turns an
+Ethereum transaction hash into a structured transaction-intelligence report.
 
 The API reconstructs a transaction from trace data, classifies what happened, attributes the economic actor, summarizes value movement, and returns a frontend-friendly `TxReport` JSON object.
 
-Production base URL:
+Run it yourself — there is no hosted instance you should depend on:
 
-```text
-https://paralens-production.up.railway.app
+```bash
+QUICKNODE_RPC_URL=https://<your-trace-node> API_KEY=<secret> cargo run --bin server
 ```
 
-Local development default:
+Base URL in every example below:
 
 ```text
 http://localhost:8080
@@ -36,19 +37,20 @@ The API is stateless. Every request is analyzed independently and no request use
 - Wallet history, multi-transaction FIFO PnL, and cluster intelligence are not exposed by this HTTP service.
 - Realized PnL is only supported for self-closing atomic flows where a deterministic single-transaction figure is possible.
 - Valuation depends on available pricing data at the transaction block. Some assets may be unpriced.
-- Authentication is not currently enforced. The server code has a TODO for future `x-api-key` middleware.
+- One chain per process: the provider is bound at startup (`PARALENS_CHAIN`, default Ethereum), so a request for a different chain is rejected as a client error.
 
 ## Authentication
 
-No authentication is required today.
-
-Future-compatible clients should be prepared to send:
+`/analyze` is gated by a shared secret. Set `API_KEY` on the server and send it
+on every request:
 
 ```http
 x-api-key: <api-key>
 ```
 
-The dashboard proxy in `dashboard/app/api/analyze/route.ts` already supports forwarding `PARALENS_API_KEY` if auth is added later.
+If `API_KEY` is unset the server starts with `/analyze` **unauthenticated** and
+prints a warning — acceptable for local development only. `/health` is always
+open so load balancers can probe it.
 
 ## CORS
 
@@ -56,7 +58,7 @@ The current server uses permissive CORS, so browser clients can call the API dir
 
 For production apps, prefer a backend or Next.js proxy:
 
-- Keeps the Railway URL out of client code.
+- Keeps the API origin out of client code.
 - Allows future API-key forwarding without exposing secrets.
 - Gives your app a place to add caching, rate limiting, logging, or request validation.
 
@@ -69,7 +71,7 @@ Healthcheck endpoint for deployment platforms and uptime monitors.
 Request:
 
 ```bash
-curl https://paralens-production.up.railway.app/health
+curl http://localhost:8080/health
 ```
 
 Response:
@@ -85,7 +87,7 @@ Status codes:
 Notes:
 
 - This does not perform an RPC check.
-- Railway uses this route as the service healthcheck.
+- Deployment platforms use this route as the service healthcheck.
 
 ### `POST /analyze`
 
@@ -94,7 +96,7 @@ Analyze one Ethereum transaction and return a `TxReport`.
 Request:
 
 ```bash
-curl -X POST https://paralens-production.up.railway.app/analyze \
+curl -X POST http://localhost:8080/analyze \
   -H 'content-type: application/json' \
   -d '{
     "chain": "ethereum",
@@ -910,10 +912,23 @@ TRACE_RPC_URL=https://your-trace-node
 CHAINNODES_API_KEY=...
 ```
 
+Authentication (required before exposing the server publicly):
+
+```bash
+API_KEY=<shared-secret>
+```
+
 Optional valuation RPC:
 
 ```bash
 ETH_RPC_URL=https://your-mainnet-rpc
+```
+
+Optional precomputed-report cache — `/analyze` serves hits from here and writes
+back on a miss, skipping all RPC:
+
+```bash
+TX_REPORT_CACHE_DIR=/var/cache/paralens
 ```
 
 Port:
@@ -922,7 +937,7 @@ Port:
 PORT=8080
 ```
 
-Railway deploy files:
+Deploy files:
 
 - `Dockerfile`
 - `railway.json`
@@ -946,7 +961,7 @@ Breaking changes should:
 ## Minimal End-To-End Example
 
 ```bash
-curl -X POST https://paralens-production.up.railway.app/analyze \
+curl -X POST http://localhost:8080/analyze \
   -H 'content-type: application/json' \
   -d '{"chain":"ethereum","tx_hash":"0x48f1494c42c04e0f6243970b1dfab3a2b17b9d27ba65682e68e384c11752cf18"}'
 ```

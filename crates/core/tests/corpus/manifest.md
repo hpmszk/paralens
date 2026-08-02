@@ -3,9 +3,10 @@
 The corpus is ParaLens's permanent, hermetic regression suite. Every fixture is a
 real transaction we understand, frozen so that no future fix can silently regress
 it. Runner: [`main.rs`](main.rs). Invariants: [`invariants.rs`](invariants.rs).
-Workflow + rules: see [`/CLAUDE.md`](../../CLAUDE.md).
+Workflow + rules: see [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md).
 
-Run it: `cargo test --test corpus -- --nocapture` (no RPC / no env vars needed).
+Run it: `cargo test -p paralens-core --test corpus -- --nocapture`
+(no RPC / no env vars needed).
 
 Each row is a directory under `tests/corpus/<category>/<id>/` holding `tx.json`,
 `trace.json`, `expected.json`. Categories:
