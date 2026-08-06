@@ -2,11 +2,9 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,25 +14,42 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  test_dev:
+  test:
+    name: build + test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
-          override: true
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Check Rust version
-        run: |
-          rustc --version
-          cargo --version
-          rustup show
+
       - name: Build
-        run: cargo build --workspace
-      - name: Build API server (release)
-        run: cargo build --release -p paralens-server
+        run: cargo build --workspace --all-targets
+
+      # The corpus is hermetic — committed fixtures, no RPC, no credentials.
+      # It is the regression gate for classification behavior.
+      - name: Corpus (offline regression suite)
+        run: cargo test -p paralens-core --test corpus
+
       - name: Test
         run: cargo test --workspace
-      - name: Layer 4 invariant tests
-        run: cargo test -p paralens-core --test l4_motif
+
+      - name: Build server (release)
+        run: cargo build --release -p paralens-server
+
+  lint:
+    name: fmt + clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Formatting
+        run: cargo fmt --all --check
+
+      # Advisory for now: the tree still carries pre-existing lint warnings.
+      # Do not add new ones; `-D warnings` goes on once the backlog is cleared.
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets
