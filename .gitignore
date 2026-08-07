@@ -23,8 +23,8 @@ labels.csv
 .idea/
 .cursor/
 
-# Local agent + tool config
-.claude/settings.local.json
+# Local agent + editor config (CLAUDE.md at the repo root is tracked)
+.claude/
 
 # Python virtualenvs used by ad-hoc analysis scripts
 *.venv/
