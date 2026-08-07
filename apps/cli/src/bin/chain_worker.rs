@@ -26,8 +26,8 @@ use alloy_primitives::B256;
 use anyhow::Context;
 use futures::stream::{FuturesUnordered, StreamExt};
 
-use paralens::economic_valuation::build_price_snapshot_for_assets;
 use paralens::datastore::{DataStore, WalletTxRef, DEFAULT_DATA_DIR};
+use paralens::economic_valuation::build_price_snapshot_for_assets;
 use paralens::l6_economic::policy::PriceSnapshot;
 use paralens::reconstruction::ingestion::{ChainId, ChainProvider, HyperSyncProvider};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
@@ -74,9 +74,7 @@ fn parse_args() -> anyhow::Result<Args> {
                 chain = ChainId::parse(&raw).context("invalid --chain")?;
             }
             "--out" => out_dir = PathBuf::from(it.next().context("--out needs a value")?),
-            "--limit" => {
-                leaderboard_limit = it.next().context("--limit needs a value")?.parse()?
-            }
+            "--limit" => leaderboard_limit = it.next().context("--limit needs a value")?.parse()?,
             "--prestate" => prestate = true,
             "-h" | "--help" => {
                 eprintln!(
@@ -91,7 +89,10 @@ fn parse_args() -> anyhow::Result<Args> {
 
     let from_block = from_block.context("--from-block is required")?;
     let to_block_excl = to_block_excl.context("--to-block is required (exclusive)")?;
-    anyhow::ensure!(to_block_excl > from_block, "--to-block must be > --from-block");
+    anyhow::ensure!(
+        to_block_excl > from_block,
+        "--to-block must be > --from-block"
+    );
     Ok(Args {
         from_block,
         to_block_excl,
@@ -117,14 +118,8 @@ async fn main() -> anyhow::Result<()> {
         .or_else(trace_rpc_url_from_env)
         .unwrap_or_default();
 
-    let store = DataStore::from_env(
-        args.chain,
-        &price_rpc_url,
-        &hypersync_url,
-        false,
-        false,
-    )
-    .context("open paralens datastore")?;
+    let store = DataStore::from_env(args.chain, &price_rpc_url, &hypersync_url, false, false)
+        .context("open paralens datastore")?;
     eprintln!(
         "datastore root={} (default {DEFAULT_DATA_DIR}, override PARALENS_DATA_DIR)",
         store.root().display()
@@ -183,7 +178,11 @@ async fn main() -> anyhow::Result<()> {
         .await
         {
             Ok(s) => {
-                eprintln!("[price] {} of {} assets priced", s.prices.len(), assets.len());
+                eprintln!(
+                    "[price] {} of {} assets priced",
+                    s.prices.len(),
+                    assets.len()
+                );
                 Some(Arc::new(s))
             }
             Err(e) => {
@@ -213,7 +212,10 @@ async fn main() -> anyhow::Result<()> {
         .as_ref()
         .map(|s| s.prices.clone())
         .unwrap_or_default();
-    eprintln!("[classify] {} rows classified ({concurrency} workers)", rows.len());
+    eprintln!(
+        "[classify] {} rows classified ({concurrency} workers)",
+        rows.len()
+    );
 
     // ---- 3. Warehouse ----------------------------------------------------
     let persistence = Persistence::from_env().await?;
@@ -256,14 +258,8 @@ async fn main() -> anyhow::Result<()> {
     }
 
     // ---- 4. Materialize wallet profiles + leaderboard --------------------
-    let analyses = materialize_wallets(
-        &rows,
-        &records,
-        &latest_prices,
-        args.chain,
-        &persistence,
-    )
-    .await;
+    let analyses =
+        materialize_wallets(&rows, &records, &latest_prices, args.chain, &persistence).await;
     eprintln!("[materialize] {} wallet profiles", analyses.len());
 
     let leaderboard = build_chain_smart_money(&analyses, args.leaderboard_limit);

@@ -1,27 +1,26 @@
 # ParaLens — Engineering Guide (read this first)
 
-ParaLens is on-chain intelligence delivered as a **transaction → wallet →
-protocol** stack. At the base is an Ethereum **transaction intelligence engine**
-that reconstructs a transaction from its trace and classifies *what actually
-happened* (swap, MEV bundle, lending, liquidation, bridge, …) with attribution
-and economics. On top of it, the **wallet** layer computes cross-transaction PnL
-and behavioral profiles, and the **protocol** layer aggregates all activity
-touching a protocol's contracts into usage/flow intelligence and a smart-money
-leaderboard. **Morpho is the first modeled protocol.**
+ParaLens is a **transaction classification engine** for EVM chains, plus a thin
+wallet layer on top. The core reconstructs a transaction from its trace and
+classifies *what actually happened* (swap, MEV bundle, lending, liquidation,
+bridge, …) with attribution and transaction-local economics. The **wallet**
+layer rolls those per-tx results up into FIFO PnL and behavioral profiles.
+
+This is an open-source MIT project — see [`CONTRIBUTING.md`](CONTRIBUTING.md)
+for the contributor-facing version of the corpus workflow below.
 
 ## Workspace layout (modular monorepo)
 
 A Cargo workspace with a **virtual root** (no root package). Dependencies point
-downward only: **protocol → wallet → core**; the app crates sit on top. The
-boundary is enforced by the crate graph.
+downward only: **wallet → core**; the app crates sit on top. The boundary is
+enforced by the crate graph.
 
 | Crate | Path | Package / lib | Role |
 |-------|------|---------------|------|
 | core | `crates/core/` | `paralens-core` / `paralens` | transaction engine L0–L6 + registry + enrichment + pricing + datastore + tx-level presentation (`tx_report`, `economic`, `labels`). Keeps `wallet_query` (HyperSync query builders the L0 provider needs) and `profile`. |
 | wallet | `crates/wallet/` | `paralens-wallet` | wallet layer: `position_accounting` (FIFO PnL + haircuts), `reconciliation`, `persistence`, wallet `presentation` (`report`, `intel_row`, `registry_candidates`) |
-| protocol | `crates/protocol/` | `paralens-protocol` | protocol layer: `ProtocolDefinition`, usage/flow aggregation, smart-money ranking. Consumes a classified-activity CSV feed (no wallet dep). |
-| cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet`, `reconcile`, `morpho` |
-| server | `apps/server/` | `paralens-server` | HTTP API (`server` bin) |
+| cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet`, `reconcile`, `chain_worker` |
+| server | `apps/server/` | `paralens-server` | stateless HTTP API over the engine (`server` bin); depends on core only |
 
 The core lib is named `paralens` (not `paralens_core`) so every downstream crate
 and the whole test suite `use paralens::…` unchanged. The wallet crate imports
@@ -127,12 +126,11 @@ cargo test -p paralens-core --test corpus -- --nocapture   # the corpus (offline
 cargo run --bin paralens -- <tx_hash>               # analyze one tx (diagnostic dump)
 cargo run --bin paralens -- --dump-fixture <dir> <tx_hash>  # mint a fixture
 cargo run --bin fetch_wallet -- --report <dir> <address>    # wallet bundle
-
-# Protocol intelligence (Morpho). Step 1 is a protocol-scoped fetch: point
-# fetch_wallet at the protocol's contract so every tx touching it is classified.
-cargo run --bin fetch_wallet -- --report tmp/morpho-blue 0xBBBBBBBBBB9cC5e90e3b3Af64bdAF62C37EEFFCb
-cargo run --bin morpho -- --from-report tmp/morpho-blue --out protocol_intel.json
+cargo run --bin server                              # HTTP API on $PORT (default 8080)
 ```
+
+The corpus is the only target that runs with **no credentials and no network**;
+everything touching live chain data needs `.env` (copy `.env.example`).
 
 ## Storage
 
@@ -144,20 +142,14 @@ open inventory lots, and realization events. This is a clean break from the old
 JSON chunk cache: do not try to preserve v1 `.paralens_data` files; re-fetch them
 or delete the directory when debugging storage behavior.
 
-## Wallet dashboards
+## Wallet reports
 
-Wallet-intelligence dashboards (the HTML emitted alongside a `fetch_wallet`
-bundle) are **all instances of one shared design system** — a dark analytical
-terminal with a fixed 6-tab shell. Never hand-roll a new layout. Build on the
-shell in `tmp/_shared/paralens-dashboard/` (`theme.css` + `dashboard.js` +
-`shell.html`) and follow [`docs/WALLET_DASHBOARD_DESIGN.md`](docs/WALLET_DASHBOARD_DESIGN.md)
-(tokens, components, per-archetype patterns, the new-dashboard checklist).
-Source every number from the wallet bundle (`wallet_intel.json`,
-`wallet_report.csv`); label any claim taken from investigation notes rather than
-the data, and state FIFO/in-window + heuristic caveats explicitly. Before
-shipping, `node --check` the chart `<script>` (one syntax error blanks every
-chart) and inline all assets with `tmp/_shared/paralens-dashboard/inline.py` so
-the delivered dashboard is a single self-contained file (no sibling/CDN refs).
+`fetch_wallet --report` emits a bundle (`wallet_intel.json`, `wallet_report.csv`,
+`wallet_analytics.html`, …) into a directory of your choosing. Every number in a
+rendered report must be sourced from that bundle; label any claim taken from
+investigation notes rather than the data, and state the FIFO / in-window /
+heuristic caveats explicitly. Bundles are generated output — write them to
+`tmp/` (gitignored), never into the tracked tree.
 
 ## Conventions
 

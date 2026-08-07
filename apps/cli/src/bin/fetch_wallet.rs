@@ -26,19 +26,30 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use alloy_primitives::{Address, B256};
 use anyhow::Context;
-use futures::StreamExt;
 use classify_tui::run_classification;
 use comfy_table::modifiers::UTF8_ROUND_CORNERS;
 use comfy_table::presets::UTF8_FULL;
 use comfy_table::{Cell, CellAlignment, ContentArrangement, Table};
+use futures::StreamExt;
 use hypersync_client::{Client, StreamConfig};
 use paralens::datastore::{
     dedupe_wallet_transactions, wallet_txs_from_stored_chunk, DataStore, HyperSyncWalletManifest,
     StoredHyperSyncChunk, DEFAULT_DATA_DIR, SCHEMA_VERSION,
 };
+use paralens::discovery::{
+    apply_discovery_policy, discovered_from_chunk, merge_counts, DiscoveryCounts, PolicyOutcome,
+};
 use paralens::economic_valuation::fetch_block_timestamps;
 use paralens::l2_ledger::tvfg::LaneId;
 use paralens::l6_economic::policy::PinnedPrice;
+use paralens::reconstruction::ingestion::{ChainId, ChainProvider, HyperSyncProvider};
+use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
+use paralens::registry::RegistryResolverImpl;
+use paralens::wallet_query::{
+    hypersync_chunk_stats, take_recent, unique_wallet_transaction_count, wallet_activity_query,
+    wallet_index_query, wallet_transactions_from_response, WalletTxRef,
+};
+use paralens_wallet::discovery::{build_completeness_report, RpcDiscoveryTruth};
 use paralens_wallet::persistence::Persistence;
 use paralens_wallet::position_accounting::ReplayRecord;
 use paralens_wallet::presentation::intel_row::{WalletClassifyRowV4, WalletRowContext};
@@ -48,17 +59,6 @@ use paralens_wallet::presentation::registry_candidates::{
 use paralens_wallet::presentation::report::{
     compute_portfolio_pnl, merge_latest_prices, unix_to_ymd, write_report, ReportMeta,
 };
-use paralens::reconstruction::ingestion::{ChainId, ChainProvider, HyperSyncProvider};
-use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
-use paralens::registry::RegistryResolverImpl;
-use paralens::discovery::{
-    apply_discovery_policy, discovered_from_chunk, merge_counts, DiscoveryCounts, PolicyOutcome,
-};
-use paralens::wallet_query::{
-    hypersync_chunk_stats, take_recent, unique_wallet_transaction_count, wallet_activity_query,
-    wallet_index_query, wallet_transactions_from_response, WalletTxRef,
-};
-use paralens_wallet::discovery::{build_completeness_report, RpcDiscoveryTruth};
 
 const DEFAULT_LIMIT: usize = 74225;
 
@@ -331,8 +331,8 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
                 let v = args
                     .get(i + 1)
                     .ok_or_else(|| anyhow::anyhow!("--chain requires a value, e.g. base"))?;
-                chain = ChainId::parse(v)
-                    .ok_or_else(|| anyhow::anyhow!("unsupported chain {v:?}"))?;
+                chain =
+                    ChainId::parse(v).ok_or_else(|| anyhow::anyhow!("unsupported chain {v:?}"))?;
                 i += 2;
             }
             // Protocol-scoped fetch: resolve the registry protocol id to its
@@ -342,9 +342,9 @@ fn parse_cli() -> anyhow::Result<Option<Cli>> {
             // its live HyperSync verification. Resolved after the loop so it can
             // honor `--chain` no matter the flag order.
             "--protocol" => {
-                let v = args
-                    .get(i + 1)
-                    .ok_or_else(|| anyhow::anyhow!("--protocol requires a registry id, e.g. morpho_blue"))?;
+                let v = args.get(i + 1).ok_or_else(|| {
+                    anyhow::anyhow!("--protocol requires a registry id, e.g. morpho_blue")
+                })?;
                 protocol = Some(v.clone());
                 i += 2;
             }
@@ -865,8 +865,7 @@ async fn load_wallet_activity_from_store(
     let max_block = transactions.first().map(|t| t.block_number).unwrap_or(0);
     let end_block_excl =
         to_block_excl.unwrap_or_else(|| archive_height.max(max_block).saturating_add(1));
-    let truncated =
-        !manifest.completed || unique_wallet_transaction_count(&transactions) >= limit;
+    let truncated = !manifest.completed || unique_wallet_transaction_count(&transactions) >= limit;
     Ok(Some(ActivityDiscovery {
         kept: transactions,
         counts,
@@ -902,7 +901,14 @@ pub(crate) async fn classify_transaction<P: ChainProvider>(
         fetch_balance_diff(provider, tx_hash).await
     };
     paralens_wallet::classify::classify_transaction(
-        provider, registry, rpc_url, tx_hash, chain_id, ctx, balance_diff, on_stage,
+        provider,
+        registry,
+        rpc_url,
+        tx_hash,
+        chain_id,
+        ctx,
+        balance_diff,
+        on_stage,
     )
     .await
 }
@@ -1456,8 +1462,16 @@ async fn main() -> anyhow::Result<()> {
         // mid-flight is visible as `running` with no completed_at.
         let run_id = match &persistence {
             Some(persistence) => {
-                let from_block = to_classify.iter().map(|t| t.block_number).min().unwrap_or(0);
-                let to_block_excl = to_classify.iter().map(|t| t.block_number).max().map(|b| b + 1);
+                let from_block = to_classify
+                    .iter()
+                    .map(|t| t.block_number)
+                    .min()
+                    .unwrap_or(0);
+                let to_block_excl = to_classify
+                    .iter()
+                    .map(|t| t.block_number)
+                    .max()
+                    .map(|b| b + 1);
                 Some(
                     persistence
                         .begin_wallet_run(

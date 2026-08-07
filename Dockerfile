@@ -1,4 +1,4 @@
-# ParaLens transaction API — multi-stage build for Railway.
+# ParaLens transaction API — multi-stage build.
 # Builds only the `server` binary; the wallet engine (HyperSync) is not shipped.
 
 FROM rust:1-slim AS builder
@@ -9,9 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy the full crate and build the release server binary. (A dependency-cache
-# layer is skipped for simplicity; Railway caches the builder layer between
-# deploys.)
+# Copy the workspace and build the release server binary. (A dependency-cache
+# layer is skipped for simplicity; CI/PaaS builders cache the builder layer.)
 COPY . .
 RUN cargo build --release --bin server
 
@@ -26,14 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /app/target/release/server /usr/local/bin/server
 
-# Baked protocol-intel snapshot (refreshed by committing a new db/ snapshot —
-# Railway redeploys on push). PROTOCOL_INTEL_PATH can still be overridden to a
-# mounted volume when a live refresh pipeline lands.
-COPY --from=builder /app/db/protocol_intel.morpho.json /app/db/protocol_intel.morpho.json
-ENV PROTOCOL_INTEL_PATH=/app/db/protocol_intel.morpho.json
-COPY --from=builder /app/db/wallet_profiles.morpho /app/db/wallet_profiles.morpho
-ENV PROTOCOL_WALLET_PROFILES_DIR=/app/db/wallet_profiles.morpho
-
-# Railway injects $PORT; the server defaults to 8080 if unset.
+# The server reads $PORT and defaults to 8080. Set QUICKNODE_RPC_URL (a trace +
+# prestate capable archive endpoint) and API_KEY at run time.
 EXPOSE 8080
 CMD ["server"]

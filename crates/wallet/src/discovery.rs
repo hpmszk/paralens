@@ -373,6 +373,9 @@ mod tests {
         let truth = FixtureDiscoveryTruth::new();
         let err =
             build_completeness_report(&truth, wallet(), 100, 200, counts(0), &[], false).await;
-        assert!(err.is_err(), "a completeness claim never rests on a default");
+        assert!(
+            err.is_err(),
+            "a completeness claim never rests on a default"
+        );
     }
 }

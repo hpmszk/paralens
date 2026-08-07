@@ -1159,9 +1159,16 @@ async fn resolve_erc20_price(
         return Ok(Ok(price));
     }
 
-    if let Some(price) =
-        try_uniswap_v2_price(rpc, config, chain_id, block_number, token, token_decimals, eth_usd)
-            .await?
+    if let Some(price) = try_uniswap_v2_price(
+        rpc,
+        config,
+        chain_id,
+        block_number,
+        token,
+        token_decimals,
+        eth_usd,
+    )
+    .await?
     {
         return Ok(Ok(price));
     }
@@ -2092,8 +2099,12 @@ mod valuation_math_tests {
             parse_address(BASE_CHAINLINK_ETH_USD).unwrap()
         );
         // Uniswap V3 is wired for Base; V2 intentionally is not.
-        assert!(config.v3_pool(config.weth, parse_address(BASE_USDC).unwrap(), 500).is_some());
-        assert!(config.v2_pair(config.weth, parse_address(BASE_USDC).unwrap()).is_none());
+        assert!(config
+            .v3_pool(config.weth, parse_address(BASE_USDC).unwrap(), 500)
+            .is_some());
+        assert!(config
+            .v2_pair(config.weth, parse_address(BASE_USDC).unwrap())
+            .is_none());
     }
 
     #[test]

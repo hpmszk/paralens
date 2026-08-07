@@ -31,8 +31,8 @@ use crate::economic_valuation::amount_quote_value;
 use crate::l2_ledger::asset_lane_id;
 use crate::l4_meaning::motif::{Motif, MotifKind};
 use crate::l6_economic::policy::{FixedPointAmount, PriceSnapshot};
-use crate::reconstruction::movements::hash::keccak256 as keccak_hash;
 use crate::reconstruction::attribution::types::AttributedLog;
+use crate::reconstruction::movements::hash::keccak256 as keccak_hash;
 use crate::reconstruction::trace_rpc::normalize::NormalizedCallFrame;
 use crate::reconstruction::AssetId;
 
@@ -63,7 +63,9 @@ fn topic(hex: &str) -> B256 {
 }
 
 fn morpho_blue() -> Address {
-    MORPHO_BLUE_ADDRESS.parse().expect("valid singleton address")
+    MORPHO_BLUE_ADDRESS
+        .parse()
+        .expect("valid singleton address")
 }
 
 /// The seven Morpho Blue core actions.
@@ -166,9 +168,7 @@ fn topic_addr(log: &AttributedLog, index: usize) -> Option<Address> {
 fn data_word(log: &AttributedLog, index: usize) -> Option<U256> {
     let start = index.checked_mul(32)?;
     let end = start.checked_add(32)?;
-    log.data
-        .get(start..end)
-        .map(|w| U256::from_be_slice(w))
+    log.data.get(start..end).map(|w| U256::from_be_slice(w))
 }
 
 fn data_word_addr(log: &AttributedLog, index: usize) -> Option<Address> {
@@ -275,7 +275,9 @@ pub fn extract_morpho_actions(logs: &[AttributedLog]) -> Vec<MorphoActionRef> {
 /// tree. The transaction-level caller may be a router, so the scanner accepts
 /// any frame whose callee is the singleton and selector is `liquidate`.
 #[must_use]
-pub fn decode_reverted_liquidation_call(root: &NormalizedCallFrame) -> Option<RevertedLiquidationCall> {
+pub fn decode_reverted_liquidation_call(
+    root: &NormalizedCallFrame,
+) -> Option<RevertedLiquidationCall> {
     fn scan(frame: &NormalizedCallFrame) -> Option<RevertedLiquidationCall> {
         let is_morpho = frame
             .to
@@ -431,7 +433,8 @@ impl MarketRegistry {
         symbol_of: &dyn Fn(Address) -> Option<String>,
     ) -> (String, LabelConfidence) {
         if let Some(p) = self.markets.get(id) {
-            if let (Some(coll), Some(loan)) = (symbol_of(p.collateral_token), symbol_of(p.loan_token))
+            if let (Some(coll), Some(loan)) =
+                (symbol_of(p.collateral_token), symbol_of(p.loan_token))
             {
                 return (
                     format!("{coll}/{loan} · {:.0}%", p.lltv_pct()),
@@ -440,7 +443,10 @@ impl MarketRegistry {
             }
         }
         let hex = format!("{id:#x}");
-        (format!("{}…{}", &hex[..10], &hex[hex.len() - 4..]), LabelConfidence::Unresolved)
+        (
+            format!("{}…{}", &hex[..10], &hex[hex.len() - 4..]),
+            LabelConfidence::Unresolved,
+        )
     }
 
     pub fn load_json(path: &Path) -> anyhow::Result<Self> {
@@ -802,7 +808,11 @@ mod tests {
     #[test]
     fn ignores_foreign_emitters_and_unknown_topics() {
         // Same topic0 but emitted by a different contract — must not decode.
-        let mut l = log(SUPPLY, vec![MARKET, addr_topic(addr(1)), addr_topic(addr(2))], vec![word(1), word(1)]);
+        let mut l = log(
+            SUPPLY,
+            vec![MARKET, addr_topic(addr(1)), addr_topic(addr(2))],
+            vec![word(1), word(1)],
+        );
         l.address = addr(0x99);
         assert!(decode_morpho_log(&l).is_none());
         // Unknown topic0 from the singleton — must not decode.
@@ -897,7 +907,10 @@ mod tests {
         assert_eq!(info.factory, factory);
         assert_eq!(info.name.as_deref(), Some("Steakhouse USDC"));
         assert_eq!(info.symbol.as_deref(), Some("steakUSDC"));
-        assert_eq!(reg.label(&vault).as_deref(), Some("Steakhouse USDC (steakUSDC)"));
+        assert_eq!(
+            reg.label(&vault).as_deref(),
+            Some("Steakhouse USDC (steakUSDC)")
+        );
 
         // Same topic0 from a non-factory emitter must not index.
         let mut foreign = create_metamorpho_log(factory, addr(0x99), asset);
@@ -972,7 +985,13 @@ mod tests {
         let l = log(
             CREATE_MARKET,
             vec![MARKET],
-            vec![addr_word(addr(1)), addr_word(addr(2)), addr_word(addr(3)), addr_word(addr(4)), word(860)],
+            vec![
+                addr_word(addr(1)),
+                addr_word(addr(2)),
+                addr_word(addr(3)),
+                addr_word(addr(4)),
+                word(860),
+            ],
         );
         reg.ingest_create_market(&l);
         reg.tokens.insert(addr(1), "USDC".into());
@@ -1011,7 +1030,10 @@ mod tests {
         );
         let mut reg = MarketRegistry::new();
         reg.ingest_create_market(&l);
-        assert_eq!(reg.unresolved_tokens(), vec![loan.min(coll), loan.max(coll)]);
+        assert_eq!(
+            reg.unresolved_tokens(),
+            vec![loan.min(coll), loan.max(coll)]
+        );
 
         reg.tokens.insert(loan, "USDC".into());
         assert_eq!(reg.unresolved_tokens(), vec![coll]);

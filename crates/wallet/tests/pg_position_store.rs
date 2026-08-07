@@ -147,7 +147,9 @@ async fn pg_rewind_then_replay_matches_fresh_replay() {
 
     let mut engine = LotReplayEngine::new();
     for record in &records {
-        engine.apply_report(&mut store, &policy, record).expect("apply");
+        engine
+            .apply_report(&mut store, &policy, record)
+            .expect("apply");
         store.checkpoint(record.block_number);
     }
     let expected_account = store
@@ -168,7 +170,9 @@ async fn pg_rewind_then_replay_matches_fresh_replay() {
 
     let mut engine2 = LotReplayEngine::new();
     for record in &records[1..] {
-        engine2.apply_report(&mut store, &policy, record).expect("reapply");
+        engine2
+            .apply_report(&mut store, &policy, record)
+            .expect("reapply");
         store.checkpoint(record.block_number);
     }
     let replayed_account = store

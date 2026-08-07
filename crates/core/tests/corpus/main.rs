@@ -143,7 +143,8 @@ async fn analyze_fixture(dir: &Path, spec: &Expected) -> TransactionAnalysis {
             registry: &registry,
             classifier_version: 1,
             price_rpc_url: None,
-            price_snapshot: None,            balance_diff: None,
+            price_snapshot: None,
+            balance_diff: None,
             on_stage: None,
         },
     )

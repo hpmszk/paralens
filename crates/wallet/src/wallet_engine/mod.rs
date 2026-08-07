@@ -30,7 +30,9 @@ use paralens::l2_ledger::tvfg::LaneId;
 use paralens::l6_economic::policy::PinnedPrice;
 
 use crate::position_accounting::replay::ReplayRecord;
-use crate::presentation::report::{build_wallet_intel, compute_portfolio_pnl, ReportMeta, WalletIntelReport};
+use crate::presentation::report::{
+    build_wallet_intel, compute_portfolio_pnl, ReportMeta, WalletIntelReport,
+};
 
 pub use economics::{compute_wallet_economics, WalletEconomics};
 pub use kind::{classify_wallet, WalletCategory, WalletClassification, WalletKind};

@@ -15,8 +15,8 @@ use super::economics::WalletEconomics;
 use crate::presentation::report::WalletIntelReport;
 
 /// A durable, typed classification of what a wallet *is*. Grouped by
-/// [`WalletCategory`]; mirrors the taxonomy in `docs/WALLET_API.md`, kept to the
-/// variants Milestone 1 can actually justify from the row schema.
+/// [`WalletCategory`], and deliberately kept to the variants the row schema can
+/// actually justify — no archetype exists here without evidence behind it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WalletKind {
     // MEV / automated
@@ -131,7 +131,12 @@ pub fn classify_wallet(
         .archetype_hypotheses
         .iter()
         .skip(1)
-        .map(|h| (WalletKind::from_archetype_label(&h.archetype), h.confidence_pct))
+        .map(|h| {
+            (
+                WalletKind::from_archetype_label(&h.archetype),
+                h.confidence_pct,
+            )
+        })
         .collect();
     alternates.truncate(4);
 

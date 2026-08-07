@@ -24,8 +24,8 @@ use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
 
-use paralens::presentation::economic::DisplayMoney;
 use crate::presentation::intel_row::{flatten_unpriced_assets, WalletClassifyRowV4};
+use paralens::presentation::economic::DisplayMoney;
 
 /// Metadata describing the wallet and run, shown in the HTML header.
 #[derive(Debug, Clone)]

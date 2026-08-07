@@ -3,8 +3,8 @@
 //!
 //! Mirrors the transaction corpus discipline at wallet scope: every scenario is
 //! built in memory (no RPC, no L0) and guarded by the wallet invariants W1–W6
-//! from `docs/WALLET_API.md`. THE RULE applies here too — a new wallet-engine
-//! behavior lands with a fixture that pins it.
+//! listed below. THE RULE applies here too — a new wallet-engine behavior lands
+//! with a fixture that pins it.
 //!
 //! W1 replay is order-preserving by block.
 //! W2 every `episode.tx_hashes` is a subset of the classified set.
@@ -19,7 +19,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use common::{base_row, meta, searcher_rows};
 use paralens_wallet::smart_money::build_chain_smart_money;
-use paralens_wallet::wallet_engine::{analyze_wallet, WalletAnalysis, WalletAnalyzeOptions, WalletKind};
+use paralens_wallet::wallet_engine::{
+    analyze_wallet, WalletAnalysis, WalletAnalyzeOptions, WalletKind,
+};
 
 fn opts() -> WalletAnalyzeOptions {
     WalletAnalyzeOptions {
@@ -28,7 +30,10 @@ fn opts() -> WalletAnalyzeOptions {
     }
 }
 
-fn analyze(wallet: &str, rows: &[paralens_wallet::presentation::intel_row::WalletClassifyRowV4]) -> WalletAnalysis {
+fn analyze(
+    wallet: &str,
+    rows: &[paralens_wallet::presentation::intel_row::WalletClassifyRowV4],
+) -> WalletAnalysis {
     analyze_wallet(&meta(wallet), rows, &[], &opts())
 }
 
@@ -53,7 +58,10 @@ fn w2_episode_hashes_subset_of_classified() {
     let rows = searcher_rows("0xsigner2", "0xbot2", 6);
     let classified: BTreeSet<&str> = rows.iter().map(|r| r.hash.as_str()).collect();
     let a = analyze("0xsigner2", &rows);
-    assert!(!a.intel.episodes.is_empty(), "expected at least one episode");
+    assert!(
+        !a.intel.episodes.is_empty(),
+        "expected at least one episode"
+    );
     for ep in &a.intel.episodes {
         for h in &ep.tx_hashes {
             assert!(
@@ -139,10 +147,16 @@ fn smart_money_ranks_and_excludes() {
     // falls to activity — the busier wallet ranks first. Neither is flagged/infra,
     // so both survive the exclusion filter.
     let busy = analyze("0xsignerbusy", &searcher_rows("0xsignerbusy", "0xbotb", 10));
-    let quiet = analyze("0xsignerquiet", &searcher_rows("0xsignerquiet", "0xbotq", 2));
+    let quiet = analyze(
+        "0xsignerquiet",
+        &searcher_rows("0xsignerquiet", "0xbotq", 2),
+    );
     let board = build_chain_smart_money(&[quiet, busy], 10);
     assert_eq!(board.len(), 2, "both wallets should rank");
-    assert_eq!(board[0].wallet, "0xsignerbusy", "busier wallet should rank first");
+    assert_eq!(
+        board[0].wallet, "0xsignerbusy",
+        "busier wallet should rank first"
+    );
     // Sellable, not raw, PnL is the ranking basis — unpriced here, so both None.
     assert!(board.iter().all(|e| e.total_pnl_usd.is_none()));
 }

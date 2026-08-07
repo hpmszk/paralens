@@ -93,15 +93,19 @@ pub fn compute_wallet_economics(
         .filter(|e| e.subject == wallet && e.realized_pnl.is_some())
         .count();
 
-    let subject = AccountingSubject { chain_id, address: wallet };
+    let subject = AccountingSubject {
+        chain_id,
+        address: wallet,
+    };
     let snapshot = ValuationSnapshot {
         snapshot_id: "wallet-engine-latest".into(),
         chain_id,
         block_number: last_block,
         prices: latest_prices,
     };
-    let unrealized_sellable =
-        unrealized_pnl_for_subject_sellable(&store, &subject, &snapshot).as_ref().map(fixed_to_f64);
+    let unrealized_sellable = unrealized_pnl_for_subject_sellable(&store, &subject, &snapshot)
+        .as_ref()
+        .map(fixed_to_f64);
 
     let total_pnl_usd = match (realized, unrealized_sellable) {
         (None, None) => None,

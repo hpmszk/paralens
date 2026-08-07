@@ -4,8 +4,8 @@
 
 use alloy_primitives::Address;
 
-use paralens::registry::{AssetRelationKind, RegistryResolver};
 use paralens::reconstruction::AssetId;
+use paralens::registry::{AssetRelationKind, RegistryResolver};
 
 use super::drift::TokenClass;
 

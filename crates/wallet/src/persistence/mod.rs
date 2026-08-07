@@ -187,8 +187,7 @@ impl Persistence {
         chain_id: u64,
         analysis: &crate::wallet_engine::WalletAnalysis,
     ) -> anyhow::Result<()> {
-        let profile_json =
-            serde_json::to_value(analysis).context("serialize wallet analysis")?;
+        let profile_json = serde_json::to_value(analysis).context("serialize wallet analysis")?;
         let features: Vec<f64> = analysis.features.to_vec();
         let mut tags: Vec<String> = Vec::new();
         if analysis.classification.smart_money_promoted {

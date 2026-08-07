@@ -97,7 +97,10 @@ mod tests {
         assert_eq!(sellability_bps(PriceConfidence::Low, Some(1_000)), 500);
         assert_eq!(sellability_bps(PriceConfidence::Low, None), 500);
         // Deeper low-confidence pools recover, but never to full.
-        assert_eq!(sellability_bps(PriceConfidence::Low, Some(1_000_000)), 8_000);
+        assert_eq!(
+            sellability_bps(PriceConfidence::Low, Some(1_000_000)),
+            8_000
+        );
     }
 
     #[test]
@@ -119,11 +122,20 @@ mod tests {
 
     #[test]
     fn apply_bps_scales_and_preserves_sign() {
-        assert_eq!(apply_bps(&amount(1000, 8), 10_000).value, amount(1000, 8).value);
-        assert_eq!(apply_bps(&amount(1000, 8), 5_000).value, amount(500, 8).value);
+        assert_eq!(
+            apply_bps(&amount(1000, 8), 10_000).value,
+            amount(1000, 8).value
+        );
+        assert_eq!(
+            apply_bps(&amount(1000, 8), 5_000).value,
+            amount(500, 8).value
+        );
         assert_eq!(apply_bps(&amount(1000, 8), 0).value, amount(0, 8).value);
         // Negative marks (a losing holding) haircut toward zero too.
-        assert_eq!(apply_bps(&amount(-1000, 8), 2_000).value, amount(-200, 8).value);
+        assert_eq!(
+            apply_bps(&amount(-1000, 8), 2_000).value,
+            amount(-200, 8).value
+        );
     }
 
     #[test]

@@ -1,10 +1,7 @@
 //! Chain-wide smart-money ranking over [`WalletAnalysis`].
 //!
-//! This generalizes the protocol-scoped ranking in
-//! `paralens-protocol::smart_money` to the whole chain: instead of grouping a
-//! protocol's transactions by signer and ranking on a CSV-fed net-USD figure, it
-//! ranks *analyzed wallets* on their **sellable** PnL (realized + liquidity-
-//! haircut unrealized). Ranking on sellable value is the correctness gate — raw
+//! Ranks *analyzed wallets* on their **sellable** PnL (realized + liquidity-
+//! haircut unrealized), rather than on a raw net-USD figure. Ranking on sellable value is the correctness gate — raw
 //! unrealized paper value from thin or manipulated pools must never mint
 //! phantom smart money.
 //!
@@ -45,10 +42,7 @@ pub fn build_chain_smart_money(analyses: &[WalletAnalysis], limit: usize) -> Vec
         .iter()
         .filter(|a| {
             let w = a.wallet.trim();
-            !w.is_empty()
-                && !is_flagged(w)
-                && !is_infrastructure_address(w)
-                && !is_block_builder(w)
+            !w.is_empty() && !is_flagged(w) && !is_infrastructure_address(w) && !is_block_builder(w)
         })
         .map(entry_from_analysis)
         .collect();

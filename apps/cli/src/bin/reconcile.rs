@@ -10,7 +10,7 @@
 //!   # From a fetch_wallet report bundle (recommended):
 //!   cargo run --bin reconcile -- \
 //!     --wallet 0xWALLET \
-//!     --from-report tmp/morpho-blue
+//!     --from-report tmp/my-wallet
 //!
 //!   # Manual tx list:
 //!   cargo run --bin reconcile -- \
@@ -29,15 +29,14 @@ use anyhow::{bail, Context, Result};
 
 use paralens::analysis::{analyze_transaction, AnalyzeOptions};
 use paralens::l2_ledger::tvfg::LaneId;
-use paralens_wallet::position_accounting::ReplayRecord;
-use paralens_wallet::reconciliation::{
-    fifo_policy, lane_asset_map, merge_lane_assets, reconcile,
-    replay_computed_balances, resolve_wallet_report_path, DriftReport, RegistryTokenClass,
-    RpcBalanceTruth,
-};
 use paralens::reconstruction::trace_rpc::trace_rpc_url_from_env;
 use paralens::reconstruction::{AssetId, ChainId, ChainnodesProvider};
 use paralens::registry::{load_registry_from_slice, RegistryResolverImpl};
+use paralens_wallet::position_accounting::ReplayRecord;
+use paralens_wallet::reconciliation::{
+    fifo_policy, lane_asset_map, merge_lane_assets, reconcile, replay_computed_balances,
+    resolve_wallet_report_path, DriftReport, RegistryTokenClass, RpcBalanceTruth,
+};
 
 const ETHEREUM_REGISTRY_YAML: &str = paralens::registry::EMBEDDED_ETHEREUM_V1_YAML;
 
@@ -67,8 +66,8 @@ Options:
                         (default: max block in --from-report)
   --truth-rpc <url>     Archive JSON-RPC (default: ETH_RPC_URL from .env)
   --trace-rpc <url>     debug_trace host (default: TRACE_RPC_URL / QUICKNODE_RPC_URL)
-  --out <path>          Write the DriftReport JSON to a file (verdict artifact
-                        for `morpho --reconcile-dir`) instead of only stdout
+  --out <path>          Write the DriftReport JSON to a file instead of only
+                        printing it to stdout
   --max-txs <n>         Skip (exit non-zero) when the wallet has more txs — a
                         runtime guard; a partial replay would stamp a false
                         verdict, so oversize wallets stay unverified
@@ -161,7 +160,9 @@ fn parse_args() -> Result<Args> {
     }
     let truth_rpc = truth_rpc
         .or_else(|| std::env::var("ETH_RPC_URL").ok())
-        .context("--truth-rpc (archive node) is required; set ETH_RPC_URL in .env or pass --truth-rpc")?;
+        .context(
+            "--truth-rpc (archive node) is required; set ETH_RPC_URL in .env or pass --truth-rpc",
+        )?;
     let block = block.context("--block is required (or pass --from-report)")?;
     if txs.is_empty() {
         bail!("provide tx hashes on the command line or via --from-report <dir>");
@@ -274,13 +275,17 @@ async fn run() -> Result<()> {
                 registry: &registry,
                 classifier_version: 1,
                 price_rpc_url: Some(args.truth_rpc.as_str()),
+                price_snapshot: None,
                 balance_diff: None,
                 on_stage: None,
             },
         )
         .await
         .with_context(|| format!("analyze {raw}"))?;
-        merge_lane_assets(&mut lane_assets, lane_asset_map(chain.as_u64(), &analysis.evidence));
+        merge_lane_assets(
+            &mut lane_assets,
+            lane_asset_map(chain.as_u64(), &analysis.evidence),
+        );
         records.push(ReplayRecord {
             chain_id: chain.as_u64(),
             block_number: analysis.reconstruction.block_number,
@@ -294,8 +299,7 @@ async fn run() -> Result<()> {
     records.sort_by_key(|r| (r.block_number, r.tx_index));
 
     eprintln!("reconcile: replaying position accounting");
-    let computed =
-        replay_computed_balances(args.wallet, chain.as_u64(), records, &fifo_policy())?;
+    let computed = replay_computed_balances(args.wallet, chain.as_u64(), records, &fifo_policy())?;
 
     // Count only the fungible lanes we can actually check.
     let checked = computed
