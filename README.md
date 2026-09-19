@@ -11,7 +11,7 @@ It is not an indexer and not a label database. Classification is derived from th
 trace itself, so it works on contracts nobody has labelled yet.
 
 [![CI](https://github.com/MatheeshaMe/paralens/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheeshaMe/paralens/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 
 ---
 
@@ -134,4 +134,12 @@ gets wrong. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Dual-licensed:
+
+- **[AGPL-3.0-only](LICENSE)**: free and open source. If you modify ParaLens and
+  offer it to users over a network, you must publish your modifications under
+  the AGPL.
+- **Commercial license**: for companies that want to run or embed ParaLens
+  without the AGPL's obligations. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+
+Contributions require agreeing to the [CLA](CLA.md).
