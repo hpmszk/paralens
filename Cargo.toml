@@ -13,3 +13,8 @@ members = [
     "apps/server",
 ]
 resolver = "2"
+
+[workspace.package]
+# Dual-licensed: AGPL-3.0-only for everyone, or a commercial license from the
+# copyright holder. See LICENSE and COMMERCIAL-LICENSE.md.
+license = "AGPL-3.0-only"
