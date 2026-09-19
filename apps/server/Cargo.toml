@@ -2,6 +2,7 @@
 name = "paralens-server"
 version = "0.1.0"
 edition = "2021"
+license.workspace = true
 
 # ParaLens HTTP API. Stateless Axum wrapper over the transaction engine
 # (POST /analyze → TxReport). Bin name is kept as `server` for deploy configs.
