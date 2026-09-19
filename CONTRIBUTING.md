@@ -125,5 +125,9 @@ on the repository.
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the MIT
-License that covers this project.
+ParaLens is dual-licensed under the AGPL-3.0 and a commercial license (see
+[COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)). To keep that possible, every
+contributor must agree to the [Contributor License Agreement](CLA.md): add the
+agreement line from `CLA.md` to the description of your first pull request. You
+keep the copyright in your work; the CLA lets the maintainer license it under
+both the AGPL-3.0 and commercial terms.
