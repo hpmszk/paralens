@@ -2,6 +2,7 @@
 name = "paralens-core"
 version = "0.1.0"
 edition = "2021"
+license.workspace = true
 
 # The transaction engine ("core"): L0→L6 reconstruction/classification, registry,
 # enrichment, pricing, datastore, and the tx-level presentation projections.
