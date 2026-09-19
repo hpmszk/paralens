@@ -6,7 +6,9 @@ classifies *what actually happened* (swap, MEV bundle, lending, liquidation,
 bridge, …) with attribution and transaction-local economics. The **wallet**
 layer rolls those per-tx results up into FIFO PnL and behavioral profiles.
 
-This is an open-source MIT project — see [`CONTRIBUTING.md`](CONTRIBUTING.md)
+This is an open-source project, dual-licensed AGPL-3.0-only + commercial
+([`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md)); contributions need the
+[`CLA.md`](CLA.md). See [`CONTRIBUTING.md`](CONTRIBUTING.md)
 for the contributor-facing version of the corpus workflow below.
 
 ## Workspace layout (modular monorepo)
