@@ -2,6 +2,7 @@
 name = "paralens-wallet"
 version = "0.1.0"
 edition = "2021"
+license.workspace = true
 
 # The wallet-intelligence layer: position accounting + PnL, reconciliation,
 # persistence, and wallet report/intel projections. Depends only on the
