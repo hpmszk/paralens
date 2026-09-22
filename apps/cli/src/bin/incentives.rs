@@ -8,11 +8,24 @@
 //!   report   derive a campaign from the live Merkl API and chain state
 //!   replay   re-seal a stored run and check its output hash still matches
 //!   record   mint an offline test fixture from live data
+//!   anchor   rebuild a holder's balance from Transfer logs and check it against
+//!            on-chain reads (invariant I5)
+//!   verify   reconstruct each recipient's share from events and compare it
+//!            against what Merkl claimed
 //!
 //! Usage:
 //!   incentives report --campaign <id> [--chain 1] [--out DIR] [--top 25] [--samples 5]
 //!   incentives replay --run <run_id> [--out DIR]
 //!   incentives record --campaign <id> --dir <fixture dir> [--chain 1]
+//!   incentives anchor --token <addr> --holder <addr> --from <block> --to <block>
+//!                     [--chain 1] [--samples 5]
+//!   incentives verify --campaign <id> [--chain 1] [--top 10] [--samples 4]
+//!
+//! Note on `verify`: reconstructing a campaign window means scanning its whole
+//! block range for `Transfer` logs. Public RPC tiers cap `eth_getLogs` hard —
+//! Alchemy's free tier at 10 blocks, QuickNode's discover plan at 5 — so a
+//! full-window run needs a provider with a wide range. `INCENTIVES_LOG_RANGE`
+//! sets the per-request span.
 //!
 //! Environment:
 //!   ETH_RPC_URL                chain RPC for state reads (report/record)
@@ -36,14 +49,22 @@ use paralens_incentives::store::RunStore;
 
 const USAGE: &str = "usage:\n  \
     incentives report --campaign <id> [--chain 1] [--out DIR] [--top 25] [--samples 5]\n  \
+    incentives verify --campaign <id> [--chain 1] [--out DIR] [--top 10] [--samples 4]\n  \
     incentives replay --run <run_id> [--out DIR]\n  \
-    incentives record --campaign <id> --dir <fixture dir> [--chain 1]";
+    incentives record --campaign <id> --dir <fixture dir> [--chain 1]\n  \
+    incentives anchor --token <addr> --holder <addr> --from <block> --to <block> \
+[--chain 1] [--samples 5]\n\n\
+    verify scans the campaign window for Transfer logs; public RPC tiers cap\n\
+    eth_getLogs hard (Alchemy free: 10 blocks, QuickNode discover: 5), so set\n\
+    INCENTIVES_LOG_RANGE to your provider's limit.";
 
 #[derive(Debug)]
 enum Command {
     Report,
     Replay,
     Record,
+    Anchor,
+    VerifyCampaign,
 }
 
 #[derive(Debug)]
@@ -56,6 +77,10 @@ struct Args {
     fixture_dir: Option<PathBuf>,
     top_recipients: usize,
     samples: usize,
+    token: Option<String>,
+    holder: Option<String>,
+    from_block: Option<u64>,
+    to_block: Option<u64>,
 }
 
 fn parse_args() -> anyhow::Result<Args> {
@@ -64,6 +89,8 @@ fn parse_args() -> anyhow::Result<Args> {
         Some("report") => Command::Report,
         Some("replay") => Command::Replay,
         Some("record") => Command::Record,
+        Some("anchor") => Command::Anchor,
+        Some("verify") => Command::VerifyCampaign,
         Some("-h" | "--help") | None => {
             eprintln!("{USAGE}");
             std::process::exit(0);
@@ -78,6 +105,10 @@ fn parse_args() -> anyhow::Result<Args> {
     let mut fixture_dir = None;
     let mut top_recipients = 25usize;
     let mut samples = 5usize;
+    let mut token = None;
+    let mut holder = None;
+    let mut from_block = None;
+    let mut to_block = None;
 
     while let Some(arg) = it.next() {
         match arg.as_str() {
@@ -88,6 +119,10 @@ fn parse_args() -> anyhow::Result<Args> {
             "--dir" => fixture_dir = Some(PathBuf::from(it.next().context("--dir needs a value")?)),
             "--top" => top_recipients = it.next().context("--top needs a value")?.parse()?,
             "--samples" => samples = it.next().context("--samples needs a value")?.parse()?,
+            "--token" => token = Some(it.next().context("--token needs a value")?),
+            "--holder" => holder = Some(it.next().context("--holder needs a value")?),
+            "--from" => from_block = Some(it.next().context("--from needs a value")?.parse()?),
+            "--to" => to_block = Some(it.next().context("--to needs a value")?.parse()?),
             "-h" | "--help" => {
                 eprintln!("{USAGE}");
                 std::process::exit(0);
@@ -101,6 +136,13 @@ fn parse_args() -> anyhow::Result<Args> {
             anyhow::ensure!(campaign.is_some(), "--campaign is required");
         }
         Command::Replay => anyhow::ensure!(run_id.is_some(), "--run is required"),
+        Command::VerifyCampaign => anyhow::ensure!(campaign.is_some(), "--campaign is required"),
+        Command::Anchor => {
+            anyhow::ensure!(token.is_some(), "--token is required");
+            anyhow::ensure!(holder.is_some(), "--holder is required");
+            anyhow::ensure!(from_block.is_some(), "--from is required");
+            anyhow::ensure!(to_block.is_some(), "--to is required");
+        }
     }
     if matches!(command, Command::Record) {
         anyhow::ensure!(fixture_dir.is_some(), "--dir is required for record");
@@ -115,6 +157,10 @@ fn parse_args() -> anyhow::Result<Args> {
         fixture_dir,
         top_recipients,
         samples,
+        token,
+        holder,
+        from_block,
+        to_block,
     })
 }
 
@@ -151,7 +197,205 @@ async fn main() -> anyhow::Result<()> {
         Command::Report => report(&args, &root).await,
         Command::Replay => replay(&args, &root).await,
         Command::Record => record(&args, &root).await,
+        Command::Anchor => anchor(&args).await,
+        Command::VerifyCampaign => verify_campaign(&args, &root).await,
     }
+}
+
+/// Reconstruct each recipient's share from the event log and compare it against
+/// Merkl's claim.
+///
+/// Merkl's numbers are evidence here, never input: the pipeline runs under
+/// `ModeToken<Verify>`, which cannot unlock `Claimed::trust`.
+async fn verify_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
+    use paralens_incentives::run::verify::{execute as run_verify, VerifyOptions};
+
+    let campaign = args.campaign.clone().expect("checked in parse_args");
+    let archive = Archive::open(root).context("open snapshot archive")?;
+    let merkl = HttpMerklClient::new(Some(archive));
+
+    let url = std::env::var("ETH_RPC_URL")
+        .ok()
+        .filter(|url| !url.trim().is_empty())
+        .context("ETH_RPC_URL is required for verify")?;
+    let rpc = RpcClient::new(url, args.chain);
+    let chain = LiveChainAccess::new(rpc, None, 1).context("open chain access")?;
+
+    eprintln!("[verify] reconstructing {campaign}");
+    let report = run_verify(
+        &merkl,
+        &chain,
+        &VerifyOptions {
+            campaign_id: campaign,
+            top_recipients: args.top_recipients,
+            samples: args.samples,
+        },
+    )
+    .await
+    .context("verify campaign")?;
+
+    println!("Verification — {}", report.campaign_id);
+    println!(
+        "  window               {} → {}  (chain {})",
+        report.window.start, report.window.end, report.chain_id
+    );
+    println!("  tolerance            {}", report.tolerance);
+    println!();
+    println!(
+        "  {:<44}{:>12}{:>12}{:>12}  {:<22}{}",
+        "recipient", "claimed", "derived", "divergence", "class", "anchor"
+    );
+    for row in &report.recipients {
+        println!(
+            "  {:<44}{:>12}{:>12}{:>12}  {:<22}{}",
+            row.address,
+            row.claimed_share,
+            row.derived_share.as_deref().unwrap_or("—"),
+            row.divergence
+                .map_or_else(|| "—".to_string(), |value| format!("{value:+.6}")),
+            format!("{:?}", row.class),
+            if row.anchor_verified {
+                format!("{} ok", row.anchor_checks)
+            } else {
+                "FAILED".to_string()
+            }
+        );
+    }
+    println!();
+    if report.refusals.is_empty() {
+        println!("  refusals             none");
+    } else {
+        for refusal in &report.refusals {
+            println!("    - {}", refusal.display_line());
+        }
+    }
+    println!(
+        "  findings             {}  (unexplained divergences)",
+        report.findings
+    );
+    println!("  output_hash          {}", report.output_hash);
+
+    let path = args
+        .out_dir
+        .join(format!("verify-{}.json", report.run_id.replace(':', "_")));
+    std::fs::write(
+        &path,
+        serde_json::to_vec_pretty(&report).context("serialize verify report")?,
+    )
+    .context("write verify artifact")?;
+    eprintln!("[out] {}", path.display());
+    Ok(())
+}
+
+/// Rebuild a holder's balance from the transfer log and check it against
+/// independent on-chain reads — invariant I5.
+///
+/// This is the check that earns the right to call a reconstruction correct.
+/// Equality is exact: for a fungible balance there is no source of legitimate
+/// drift, so any difference is a missed log, a bad decode, or a gap.
+async fn anchor(args: &Args) -> anyhow::Result<()> {
+    use alloy_primitives::Address;
+    use paralens_incentives::adapters::erc20::Erc20Reader;
+    use paralens_incentives::positions::anchor::{verify, AnchorObservation};
+    use paralens_incentives::positions::erc20::{changes_from_logs, fetch_transfer_logs};
+    use paralens_incentives::positions::series::BalanceSeries;
+
+    let url = std::env::var("ETH_RPC_URL")
+        .ok()
+        .filter(|url| !url.trim().is_empty())
+        .context("ETH_RPC_URL is required for anchor")?;
+    let rpc = RpcClient::new(url, args.chain);
+
+    let token: Address = args
+        .token
+        .as_deref()
+        .expect("checked")
+        .parse()
+        .context("--token is not an address")?;
+    let holder: Address = args
+        .holder
+        .as_deref()
+        .expect("checked")
+        .parse()
+        .context("--holder is not an address")?;
+    let from_block = args.from_block.expect("checked");
+    let to_block = args.to_block.expect("checked");
+    anyhow::ensure!(to_block > from_block, "--to must be greater than --from");
+
+    let reader = Erc20Reader::new(rpc.clone(), token);
+
+    eprintln!("[anchor] seeding at block {from_block}");
+    let anchor_balance = reader
+        .balance_of(holder, from_block)
+        .await
+        .context("seed balanceOf")?;
+
+    eprintln!("[anchor] fetching transfer logs {from_block}..{to_block}");
+    let logs = fetch_transfer_logs(&rpc, token, holder, from_block + 1, to_block)
+        .await
+        .context("fetch transfer logs")?;
+    let changes = changes_from_logs(&logs, holder);
+    eprintln!(
+        "[anchor] {} logs, {} balance changes",
+        logs.len(),
+        changes.len()
+    );
+
+    let series = BalanceSeries::build(holder, token, from_block, anchor_balance, changes);
+
+    // Sample across the range, skipping the seed block itself.
+    let samples = args.samples.max(1);
+    let span = to_block - from_block;
+    let mut observations = Vec::new();
+    for index in 1..=samples {
+        let block = from_block + span * (index as u64) / (samples as u64);
+        let observed = reader
+            .balance_of(holder, block)
+            .await
+            .with_context(|| format!("balanceOf at {block}"))?;
+        observations.push(AnchorObservation {
+            block,
+            balance: observed,
+        });
+    }
+
+    let report = verify(&series, &observations);
+    println!("I5 anchor — {token:#x} / {holder:#x}");
+    println!("  seed block {from_block}  balance {anchor_balance}");
+    for check in &report.checks {
+        println!(
+            "  block {:>10}  derived {:>34}  observed {:>34}  {}",
+            check.block,
+            check.derived,
+            check.observed,
+            if check.matches() { "MATCH" } else { "MISMATCH" }
+        );
+    }
+    println!(
+        "  verified: {}  ({} checks, {} mismatches)",
+        report.verified(),
+        report.checks.len(),
+        report.mismatches().len()
+    );
+
+    if let Some(failure) = report.failure() {
+        use paralens_incentives::positions::anchor::AnchorFailure;
+        let explanation = match failure {
+            AnchorFailure::Rebasing => {
+                "balance grew with no transfers — this is a rebasing token, whose \
+                 accrual emits no events and therefore cannot be reconstructed from logs"
+            }
+            AnchorFailure::IncompleteLog => {
+                "reconstruction underflowed — the transfer log was incomplete"
+            }
+            AnchorFailure::Divergent => {
+                "derived and observed disagree — a missed log, a bad decode, or a gap"
+            }
+        };
+        println!("  failure: {failure:?} — {explanation}");
+        anyhow::bail!("I5 failed: reconstruction does not reproduce on-chain state");
+    }
+    Ok(())
 }
 
 async fn report(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
