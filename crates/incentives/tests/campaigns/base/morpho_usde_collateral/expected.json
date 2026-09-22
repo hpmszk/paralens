@@ -1,0 +1,11 @@
+{
+  "campaign_id": "0x15974056ca8f96c516098f6be85216cf723b16d52b3b6905b682d6b51f49e8e0",
+  "category": "lending",
+  "recipients_total": 72,
+  "metrics_present": ["twa_tvl_usd"],
+  "metrics_absent": ["independent_capital_usd", "effective_cost_of_capital"],
+  "refusal_reasons": ["EligibilityListPresent"],
+  "refusal_reasons_absent": ["RewardSetIncomplete"],
+  "pending": false,
+  "notes": "A Base Morpho collateral campaign carrying a 5-address blacklist. Pins the refusal that blacklists force: the excluded addresses' capital sits inside the opportunity's TVL but outside the reward denominator, so share x TVL would over-attribute every remaining participant. Gross is therefore withheld, and with it independent capital and effective cost. Also the only non-mainnet fixture, so chain plumbing stays exercised on Base."
+}
