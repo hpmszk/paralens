@@ -126,6 +126,34 @@ impl RpcClient {
         })
     }
 
+    /// `eth_getLogs` over a block range.
+    ///
+    /// `topics` is passed through verbatim, so a caller can pin `topic0` and
+    /// leave later positions open with `null`.
+    pub async fn get_logs(
+        &self,
+        address: Address,
+        topics: Vec<serde_json::Value>,
+        from_block: u64,
+        to_block: u64,
+    ) -> Result<Vec<LogEntry>, RpcError> {
+        let result = self
+            .request(
+                "eth_getLogs",
+                json!([{
+                    "address": format!("{address:#x}"),
+                    "topics": topics,
+                    "fromBlock": format!("0x{from_block:x}"),
+                    "toBlock": format!("0x{to_block:x}"),
+                }]),
+            )
+            .await?;
+        let entries = result
+            .as_array()
+            .ok_or_else(|| RpcError::Malformed("eth_getLogs result is not an array".into()))?;
+        entries.iter().map(parse_log).collect()
+    }
+
     /// The last block at or before `timestamp`.
     ///
     /// Binary search over block numbers rather than an external index, so the
@@ -162,6 +190,60 @@ fn parse_quantity(value: &serde_json::Value) -> Result<u64, RpcError> {
         .ok_or_else(|| RpcError::Malformed("quantity is not a string".into()))?;
     u64::from_str_radix(text.trim_start_matches("0x"), 16)
         .map_err(|error| RpcError::Malformed(format!("quantity {text}: {error}")))
+}
+
+/// One decoded log, reduced to what balance reconstruction needs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LogEntry {
+    pub block_number: u64,
+    pub log_index: u32,
+    pub topics: Vec<[u8; 32]>,
+    pub data: Vec<u8>,
+}
+
+fn parse_log(value: &serde_json::Value) -> Result<LogEntry, RpcError> {
+    let block_number = parse_quantity(
+        value
+            .get("blockNumber")
+            .ok_or_else(|| RpcError::Malformed("log has no blockNumber".into()))?,
+    )?;
+    let log_index = u32::try_from(parse_quantity(
+        value
+            .get("logIndex")
+            .ok_or_else(|| RpcError::Malformed("log has no logIndex".into()))?,
+    )?)
+    .map_err(|_| RpcError::Malformed("log index out of range".into()))?;
+
+    let topics = value
+        .get("topics")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(|| RpcError::Malformed("log has no topics".into()))?
+        .iter()
+        .map(|topic| {
+            let text = topic
+                .as_str()
+                .ok_or_else(|| RpcError::Malformed("topic is not a string".into()))?;
+            let bytes = hex::decode(text.trim_start_matches("0x"))
+                .map_err(|error| RpcError::Malformed(format!("topic: {error}")))?;
+            <[u8; 32]>::try_from(bytes.as_slice())
+                .map_err(|_| RpcError::Malformed("topic is not 32 bytes".into()))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+
+    let data = value
+        .get("data")
+        .and_then(serde_json::Value::as_str)
+        .map(|text| hex::decode(text.trim_start_matches("0x")))
+        .transpose()
+        .map_err(|error| RpcError::Malformed(format!("log data: {error}")))?
+        .unwrap_or_default();
+
+    Ok(LogEntry {
+        block_number,
+        log_index,
+        topics,
+        data,
+    })
 }
 
 /// Left-pad an address into a 32-byte ABI word.
