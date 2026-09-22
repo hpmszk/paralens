@@ -1,0 +1,191 @@
+//! Equity, leverage, and independent capital.
+
+use rust_decimal::Decimal;
+
+use crate::trust::{Bound, Derived, Lineage};
+
+/// What a state read actually covers.
+///
+/// Aave's `getUserAccountData` aggregates **every** reserve the address holds,
+/// not just the campaign's. That number is a property of the address, not of
+/// the campaign position, and it is not additive with a venue-scoped Morpho
+/// reading. Carrying the scope in the type stops the two being summed, and the
+/// renderer is required to print it.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum AccountScope {
+    /// Scoped to the campaign's venue.
+    CampaignVenue,
+    /// Every position the address holds in this protocol.
+    WholeAccount,
+}
+
+/// One address's collateral and debt at one block.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct AccountState {
+    pub address: String,
+    pub chain_id: u64,
+    pub block: u64,
+    pub scope: AccountScope,
+    /// Total collateral, USD.
+    pub gross: Decimal,
+    /// Total debt, USD.
+    pub debt: Decimal,
+}
+
+impl AccountState {
+    #[must_use]
+    pub fn equity(&self) -> Decimal {
+        self.gross - self.debt
+    }
+
+    /// `gross / equity`. `None` when equity is not positive, which is a
+    /// refusal rather than an infinity.
+    #[must_use]
+    pub fn leverage(&self) -> Option<Decimal> {
+        let equity = self.equity();
+        if equity <= Decimal::ZERO {
+            return None;
+        }
+        self.gross.checked_div(equity)
+    }
+
+    /// The fraction of this position funded by the address's own capital.
+    ///
+    /// `1` when unlevered, approaching `0` as leverage rises. `None` when gross
+    /// is zero (nothing to attribute) or equity is not positive.
+    #[must_use]
+    pub fn equity_ratio(&self) -> Option<Decimal> {
+        let equity = self.equity();
+        if equity <= Decimal::ZERO || self.gross <= Decimal::ZERO {
+            return None;
+        }
+        equity.checked_div(self.gross)
+    }
+
+    #[must_use]
+    pub fn lineage(&self) -> Lineage {
+        Lineage::chain_state(self.chain_id, self.block)
+    }
+}
+
+/// Independent capital behind a campaign position.
+///
+/// Derived gross is campaign-scoped (a share of the pool), while equity is
+/// account-wide, so subtracting one from the other would be comparing different
+/// quantities — an address with large unrelated holdings would show "equity"
+/// exceeding its campaign position. Instead the address's observed *equity
+/// ratio* is attributed to its campaign position:
+///
+/// ```text
+///   independent_capital = campaign_gross x (equity / account_gross)
+/// ```
+///
+/// This is bounded above by `campaign_gross` by construction, degrades to
+/// identity for an unlevered address, and remains an **upper** bound because
+/// that equity may itself be borrowed somewhere this read cannot see.
+///
+/// `sampling` is the bound contributed by how the equity ratio was measured:
+/// sparse point-in-time reads have two-sided error, so derive mode passes
+/// [`Bound::Unknown`] rather than claiming a direction it has not earned.
+#[must_use]
+pub fn independent_capital(
+    campaign_gross: Derived<Decimal>,
+    equity_ratio: Derived<Decimal>,
+    sampling: Bound,
+) -> Derived<Decimal> {
+    campaign_gross
+        .zip(equity_ratio, Bound::combine, |gross, ratio| gross * ratio)
+        // The structural caveat: equity observed here may be borrowed
+        // elsewhere, so the true independent capital can only be lower.
+        .map(Bound::Upper, |value| value)
+        .map(sampling, |value| value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn state(gross: i64, debt: i64) -> AccountState {
+        AccountState {
+            address: "0xabc".into(),
+            chain_id: 1,
+            block: 100,
+            scope: AccountScope::WholeAccount,
+            gross: Decimal::from(gross),
+            debt: Decimal::from(debt),
+        }
+    }
+
+    #[test]
+    fn leverage_matches_the_measured_flagship_position() {
+        // Top recipient of the Aave/USDe campaign: $165.5M collateral against
+        // $150.2M debt is ~10.8x.
+        let position = AccountState {
+            gross: Decimal::from_str_exact("165500030").expect("d"),
+            debt: Decimal::from_str_exact("150203741").expect("d"),
+            ..state(0, 0)
+        };
+        let leverage = position.leverage().expect("leverage");
+        assert!(
+            leverage > Decimal::from(10) && leverage < Decimal::from(11),
+            "{leverage}"
+        );
+    }
+
+    #[test]
+    fn an_unlevered_account_has_ratio_one_and_leverage_one() {
+        let position = state(100, 0);
+        assert_eq!(position.equity_ratio(), Some(Decimal::ONE));
+        assert_eq!(position.leverage(), Some(Decimal::ONE));
+    }
+
+    #[test]
+    fn non_positive_equity_refuses_rather_than_returning_infinity() {
+        assert_eq!(state(100, 100).leverage(), None);
+        assert_eq!(state(100, 150).leverage(), None);
+        assert_eq!(state(100, 100).equity_ratio(), None);
+        assert_eq!(state(0, 0).equity_ratio(), None);
+    }
+
+    #[test]
+    fn independent_capital_never_exceeds_campaign_gross() {
+        // I4's guarantee, and the reason for the ratio formulation.
+        let gross = Derived::exact(Decimal::from(1_000), Lineage::constant());
+        let ratio = Derived::exact(
+            state(200, 180).equity_ratio().expect("ratio"),
+            Lineage::chain_state(1, 100),
+        );
+        let capital = independent_capital(gross, ratio, Bound::Unknown);
+        assert!(*capital.value() <= Decimal::from(1_000));
+        assert_eq!(*capital.value(), Decimal::from(100));
+    }
+
+    #[test]
+    fn unlevered_independent_capital_equals_gross() {
+        let gross = Derived::exact(Decimal::from(1_000), Lineage::constant());
+        let ratio = Derived::exact(Decimal::ONE, Lineage::chain_state(1, 100));
+        let capital = independent_capital(gross, ratio, Bound::Exact);
+        assert_eq!(*capital.value(), Decimal::from(1_000));
+    }
+
+    #[test]
+    fn sparse_sampling_makes_the_bound_unknown_not_upper() {
+        // R6: point-in-time reads miss intra-window unwinds in both directions,
+        // so no directional claim is warranted.
+        let gross = Derived::exact(Decimal::from(1_000), Lineage::constant());
+        let ratio = Derived::exact(Decimal::new(5, 1), Lineage::chain_state(1, 100));
+        let capital = independent_capital(gross, ratio, Bound::Unknown);
+        assert_eq!(capital.bound(), Bound::Unknown);
+    }
+
+    #[test]
+    fn lineage_records_both_the_share_and_the_chain_read() {
+        let gross = Derived::exact(Decimal::from(1_000), Lineage::constant());
+        let ratio = Derived::exact(Decimal::ONE, Lineage::chain_state(1, 100));
+        let capital = independent_capital(gross, ratio, Bound::Exact);
+        assert_eq!(capital.lineage().sources().count(), 2);
+    }
+}
