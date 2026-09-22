@@ -109,9 +109,52 @@ impl PositionStore for PgPositionStore {
 
     fn position_accounts(
         &self,
-        _subject: &AccountingSubject,
+        subject: &AccountingSubject,
     ) -> Result<Vec<PositionAccount>, StoreError> {
-        Ok(Vec::new())
+        let rows = self.run(
+            sqlx::query(
+                "SELECT account FROM position_accounts \
+                 WHERE chain_id = $1 AND subject_address = $2",
+            )
+            .bind(subject.chain_id as i64)
+            .bind(format!("{:#x}", subject.address))
+            .fetch_all(&self.pool),
+        )?;
+        rows.into_iter()
+            .map(|row| {
+                let value: serde_json::Value = row
+                    .try_get("account")
+                    .map_err(|err| StoreError::Backend(format!("read position account: {err}")))?;
+                serde_json::from_value(value)
+                    .map_err(|err| StoreError::Backend(format!("decode position account: {err}")))
+            })
+            .collect()
+    }
+
+    fn upsert_position_account(&mut self, account: PositionAccount) -> Result<(), StoreError> {
+        let subject = account.subject.clone();
+        let value = serde_json::to_value(&account)
+            .map_err(|err| StoreError::Backend(format!("encode position account: {err}")))?;
+        self.run(
+            sqlx::query(
+                r#"
+                INSERT INTO position_accounts
+                    (chain_id, subject_address, venue, kind, asset, account)
+                VALUES ($1, $2, $3, $4, $5, $6)
+                ON CONFLICT (chain_id, subject_address, venue, kind, asset) DO UPDATE SET
+                    account = EXCLUDED.account,
+                    updated_at = now()
+                "#,
+            )
+            .bind(subject.chain_id as i64)
+            .bind(format!("{:#x}", subject.address))
+            .bind(format!("{:#x}", account.key))
+            .bind(format!("{:?}", account.kind))
+            .bind(format!("{:#x}", account.asset))
+            .bind(value)
+            .execute(&self.pool),
+        )?;
+        Ok(())
     }
 
     fn inventory_account(
