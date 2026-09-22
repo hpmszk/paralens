@@ -45,6 +45,13 @@ struct Expected {
     reverted_morpho_liquidation: Option<bool>,
     /// When set, require at least one Morpho liquidation leg to carry bad debt.
     morpho_liquidation_bad_debt_present: Option<bool>,
+    /// Net signed change to each position kind's **asset** side, in base units,
+    /// keyed by `PositionKind` variant name (e.g. `"LendingPosition"`).
+    position_asset_net: Option<std::collections::BTreeMap<String, String>>,
+    /// Net signed change to each position kind's **debt** side, in base units.
+    position_debt_net: Option<std::collections::BTreeMap<String, String>>,
+    /// Venue the position was attributed to (e.g. a Morpho market id), hex.
+    position_venue: Option<String>,
     /// Known-gap fixture: still run + assert invariants, but record (don't fail)
     /// classification mismatches so the gap is tracked, not lost.
     #[serde(default)]
@@ -152,6 +159,39 @@ async fn analyze_fixture(dir: &Path, spec: &Expected) -> TransactionAnalysis {
     .unwrap_or_else(|e| panic!("{}: analysis failed: {e:#}", dir.display()))
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PositionSideWanted {
+    Asset,
+    Debt,
+}
+
+/// Net signed quantity across every position delta of `kind`, on one side.
+///
+/// Summed rather than listed per-delta so an expectation survives a refactor
+/// that splits or merges deltas without changing the economics.
+fn net_position_quantity(a: &TransactionAnalysis, kind: &str, side: PositionSideWanted) -> String {
+    use alloy_primitives::I256;
+    let mut total = I256::ZERO;
+    for delta in &a.economic.position_deltas {
+        if variant_name(&delta.key.kind) != kind {
+            continue;
+        }
+        match side {
+            PositionSideWanted::Asset => {
+                for entry in &delta.asset_deltas {
+                    total = total.saturating_add(entry.signed_quantity);
+                }
+            }
+            PositionSideWanted::Debt => {
+                for entry in &delta.debt_deltas {
+                    total = total.saturating_add(entry.signed_quantity);
+                }
+            }
+        }
+    }
+    total.to_string()
+}
+
 /// Collect the violations for one fixture's expectations. Returns the list of
 /// human-readable mismatches (empty == pass).
 fn check_expectations(a: &TransactionAnalysis, spec: &Expected) -> Vec<String> {
@@ -200,6 +240,40 @@ fn check_expectations(a: &TransactionAnalysis, spec: &Expected) -> Vec<String> {
         let ne = intent.actor.map(|act| act != signer).unwrap_or(false);
         if ne != want_ne {
             errs.push(format!("actor_ne_signer: expected {want_ne}, got {ne}"));
+        }
+    }
+
+    if let Some(want) = &spec.position_asset_net {
+        for (kind, expected) in want {
+            let got = net_position_quantity(a, kind, PositionSideWanted::Asset);
+            if got.as_str() != expected.as_str() {
+                errs.push(format!(
+                    "position_asset_net[{kind}]: expected {expected}, got {got}"
+                ));
+            }
+        }
+    }
+
+    if let Some(want) = &spec.position_debt_net {
+        for (kind, expected) in want {
+            let got = net_position_quantity(a, kind, PositionSideWanted::Debt);
+            if got.as_str() != expected.as_str() {
+                errs.push(format!(
+                    "position_debt_net[{kind}]: expected {expected}, got {got}"
+                ));
+            }
+        }
+    }
+
+    if let Some(want) = &spec.position_venue {
+        let got = a
+            .economic
+            .position_deltas
+            .iter()
+            .find_map(|delta| delta.venue)
+            .map_or_else(|| "none".to_string(), |venue| format!("{venue:#x}"));
+        if &got != want {
+            errs.push(format!("position_venue: expected {want}, got {got}"));
         }
     }
 
@@ -260,6 +334,34 @@ async fn corpus_classifies_and_holds_invariants() {
 
         // Invariants are non-negotiable, even for pending fixtures.
         invariants::assert_global_invariants(&analysis, &rel);
+
+        // `CORPUS_DUMP_POSITIONS=1` prints each fixture's position quantities,
+        // which is how a new expectation gets written from verified output.
+        if std::env::var("CORPUS_DUMP_POSITIONS").is_ok() {
+            for delta in &analysis.economic.position_deltas {
+                if delta.asset_deltas.is_empty() && delta.debt_deltas.is_empty() {
+                    continue;
+                }
+                eprintln!(
+                    "  {rel}: {} {:?} venue={} asset={:?} debt={:?}",
+                    variant_name(&delta.key.kind),
+                    delta.effect,
+                    delta
+                        .venue
+                        .map_or_else(|| "none".to_string(), |v| format!("{v:#x}")),
+                    delta
+                        .asset_deltas
+                        .iter()
+                        .map(|d| d.signed_quantity.to_string())
+                        .collect::<Vec<_>>(),
+                    delta
+                        .debt_deltas
+                        .iter()
+                        .map(|d| d.signed_quantity.to_string())
+                        .collect::<Vec<_>>()
+                );
+            }
+        }
 
         let errs = check_expectations(&analysis, &spec);
         if errs.is_empty() {
