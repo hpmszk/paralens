@@ -9,14 +9,16 @@
 
 use std::collections::BTreeMap;
 
-use alloy_primitives::{I256, U256};
+use alloy_primitives::{B256, I256, U256};
 
 use crate::position_accounting::event::RealizationEvent;
 use crate::position_accounting::lot::InventoryLot;
 use crate::position_accounting::policy::{AccountingPolicy, LotSelectionMethod};
 use crate::position_accounting::reorg::{ReorgHandler, ReorgPlan};
 use crate::position_accounting::replay::{ReplayCursor, ReplayEngine, ReplayError, ReplayRecord};
-use crate::position_accounting::state::{AccountingSubject, InventoryAccount, PositionAccount};
+use crate::position_accounting::state::{
+    AccountingSubject, InventoryAccount, PositionAccount, PositionAccountKind,
+};
 use crate::position_accounting::storage::{PositionStore, StoreError};
 use crate::position_accounting::valuation::{UnrealizedPnl, ValuationSnapshot};
 use paralens::economic_valuation::add_fixed_point;
@@ -117,6 +119,18 @@ struct StoreState {
     cursor: Option<ReplayCursor>,
     accounts: BTreeMap<AccountKey, InventoryAccount>,
     realization_events: Vec<RealizationEvent>,
+    /// Position balances keyed by `(subject, venue, kind, asset)`. Part of
+    /// `StoreState` so a reorg checkpoint rewinds positions alongside
+    /// inventory rather than leaving them stranded in the future.
+    positions: BTreeMap<
+        (
+            AccountingSubject,
+            alloy_primitives::B256,
+            crate::position_accounting::state::PositionAccountKind,
+            LaneId,
+        ),
+        PositionAccount,
+    >,
 }
 
 /// Deterministic in-memory [`PositionStore`] that keeps a checkpoint after each
@@ -177,11 +191,28 @@ impl PositionStore for InMemoryPositionStore {
 
     fn position_accounts(
         &self,
-        _subject: &AccountingSubject,
+        subject: &AccountingSubject,
     ) -> Result<Vec<PositionAccount>, StoreError> {
-        // Position-level accounting (LP/lending) is not modeled by this engine;
-        // it tracks fungible inventory lots only.
-        Ok(Vec::new())
+        Ok(self
+            .state
+            .positions
+            .iter()
+            .filter(|((account_subject, _, _, _), _)| account_subject == subject)
+            .map(|(_, account)| account.clone())
+            .collect())
+    }
+
+    fn upsert_position_account(&mut self, account: PositionAccount) -> Result<(), StoreError> {
+        self.state.positions.insert(
+            (
+                account.subject.clone(),
+                account.key,
+                account.kind,
+                account.asset,
+            ),
+            account,
+        );
+        Ok(())
     }
 
     fn inventory_account(
@@ -388,6 +419,11 @@ impl ReplayEngine for LotReplayEngine {
             store.upsert_inventory_account(account).map_err(map_store)?;
         }
 
+        // Protocol positions. Inventory above tracks fungible balances; this
+        // tracks what those balances were *put into* — supplied collateral,
+        // debt, LP principal — which inventory alone cannot express.
+        apply_position_deltas(store, record)?;
+
         if !report_events.is_empty() {
             store
                 .record_realization_events(&report_events)
@@ -406,6 +442,71 @@ impl ReplayEngine for LotReplayEngine {
         store.put_replay_cursor(cursor.clone()).map_err(map_store)?;
         Ok(cursor)
     }
+}
+
+/// Fold a report's position deltas into the durable position ledger.
+///
+/// Sign convention comes straight from L6: quantities are signed from the
+/// position's perspective, so a supply is positive and a withdrawal negative on
+/// the asset side, while a borrow is positive and a repayment negative on the
+/// debt side. This function only accumulates; it does not reinterpret.
+///
+/// Position kinds L6 declines to attribute quantities to — liquidations, flash
+/// loan envelopes, NFT inventory — arrive with empty delta lists and are
+/// therefore skipped here without a special case.
+fn apply_position_deltas(
+    store: &mut dyn PositionStore,
+    record: &ReplayRecord,
+) -> Result<(), ReplayError> {
+    use paralens::l6_economic::position_delta::PositionKind;
+
+    let map_store = |error: StoreError| ReplayError::Store(format!("{error:?}"));
+
+    for delta in &record.outcome.position_deltas {
+        let kind = match delta.key.kind {
+            PositionKind::LendingPosition => PositionAccountKind::Lending,
+            PositionKind::LpPosition => PositionAccountKind::Lp,
+            PositionKind::DebtPosition => PositionAccountKind::Debt,
+            PositionKind::BridgeReceivable => PositionAccountKind::BridgeReceivable,
+            _ => continue,
+        };
+        let Some(address) = delta.subject.or(record.outcome.subject) else {
+            continue;
+        };
+        let subject = AccountingSubject {
+            chain_id: record.chain_id,
+            address,
+        };
+        // Protocols with no sub-venue collapse to the zero key, which keeps the
+        // primary key total without inventing an identifier.
+        let venue = delta.venue.unwrap_or(B256::ZERO);
+
+        let entries: Vec<(LaneId, I256)> = match kind {
+            PositionAccountKind::Debt => delta
+                .debt_deltas
+                .iter()
+                .map(|entry| (entry.asset, entry.signed_quantity))
+                .collect(),
+            _ => delta
+                .asset_deltas
+                .iter()
+                .map(|entry| (entry.asset, entry.signed_quantity))
+                .collect(),
+        };
+
+        for (asset, signed) in entries {
+            if signed.is_zero() {
+                continue;
+            }
+            let mut account = store
+                .position_account(&subject, venue, kind, asset)
+                .map_err(map_store)?
+                .unwrap_or_else(|| PositionAccount::empty(subject.clone(), venue, kind, asset));
+            account.apply_signed(signed);
+            store.upsert_position_account(account).map_err(map_store)?;
+        }
+    }
+    Ok(())
 }
 
 /// Dispose `quantity` of an asset, matching open lots per `selection`, and
@@ -771,6 +872,80 @@ mod tests {
                 policy: EconomicPolicy::default(),
             },
         }
+    }
+
+    /// A report carrying only position deltas — no inventory movement — so the
+    /// position ledger can be exercised in isolation.
+    pub fn position_record(
+        block: u64,
+        subject: Address,
+        venue: B256,
+        kind: paralens::l6_economic::position_delta::PositionKind,
+        asset: LaneId,
+        signed: i64,
+    ) -> ReplayRecord {
+        use paralens::l6_economic::position_delta::{
+            AssetDelta, DebtDelta, PositionEffect, PositionKey, PositionSource,
+        };
+
+        let quantity = I256::try_from(signed).unwrap();
+        let is_debt = matches!(
+            kind,
+            paralens::l6_economic::position_delta::PositionKind::DebtPosition
+        );
+        let delta = paralens::l6_economic::position_delta::PositionDelta {
+            subject: Some(subject),
+            key: PositionKey {
+                scope_id: 0,
+                kind,
+                source: PositionSource::Intent(0),
+            },
+            effect: PositionEffect::Modify,
+            asset_deltas: if is_debt {
+                Vec::new()
+            } else {
+                vec![AssetDelta {
+                    asset,
+                    signed_quantity: quantity,
+                }]
+            },
+            debt_deltas: if is_debt {
+                vec![DebtDelta {
+                    asset,
+                    signed_quantity: quantity,
+                }]
+            } else {
+                Vec::new()
+            },
+            venue: Some(venue),
+            evidence: Vec::new(),
+        };
+
+        ReplayRecord {
+            chain_id: CHAIN,
+            block_number: block,
+            block_hash: B256::repeat_byte(block as u8),
+            tx_index: 0,
+            report_hash: format!("position-report-{block}"),
+            outcome: TransactionEconomicOutcome {
+                kind: TransactionOutcomeKind::ValueAndPositionDeltas,
+                subject: Some(subject),
+                inventory_deltas: Vec::new(),
+                position_deltas: vec![delta],
+                structural_profit: Vec::new(),
+                costs: Vec::new(),
+                priced_deltas: Vec::new(),
+                realized_pnl: Vec::new(),
+                unsupported_accounting_claims: Vec::new(),
+                refusals: Vec::new(),
+                policy: EconomicPolicy::default(),
+            },
+        }
+    }
+
+    /// Default policy for tests that do not exercise lot selection.
+    pub fn policy_for_tests() -> AccountingPolicy {
+        policy(LotSelectionMethod::Fifo)
     }
 
     fn policy(method: LotSelectionMethod) -> AccountingPolicy {
@@ -1223,5 +1398,197 @@ mod tests {
             .expect("cursor at block 1");
         assert_eq!(cursor.block_number, 1);
         assert_eq!(store.balance_of(&subject, token), U256::from(10u8));
+    }
+}
+
+#[cfg(test)]
+mod position_ledger_tests {
+    use super::tests::*;
+    use super::*;
+    use alloy_primitives::{Address, B256};
+    use paralens::l6_economic::position_delta::PositionKind;
+
+    fn subject(address: Address) -> AccountingSubject {
+        AccountingSubject {
+            chain_id: 1,
+            address,
+        }
+    }
+
+    fn apply(store: &mut InMemoryPositionStore, record: &ReplayRecord) {
+        let mut engine = LotReplayEngine::new();
+        engine
+            .apply_report(store, &policy_for_tests(), record)
+            .expect("apply");
+    }
+
+    #[test]
+    fn supplies_and_withdrawals_accumulate_on_the_asset_side() {
+        let actor = Address::repeat_byte(0x21);
+        let market = B256::repeat_byte(0x01);
+        let asset = B256::repeat_byte(0xaa);
+        let mut store = InMemoryPositionStore::new();
+
+        apply(
+            &mut store,
+            &position_record(
+                1,
+                actor,
+                market,
+                PositionKind::LendingPosition,
+                asset,
+                1_000,
+            ),
+        );
+        apply(
+            &mut store,
+            &position_record(2, actor, market, PositionKind::LendingPosition, asset, 500),
+        );
+        apply(
+            &mut store,
+            &position_record(3, actor, market, PositionKind::LendingPosition, asset, -300),
+        );
+
+        let accounts = store.position_accounts(&subject(actor)).expect("read");
+        assert_eq!(accounts.len(), 1);
+        assert_eq!(accounts[0].balance, U256::from(1_200u64));
+        assert_eq!(accounts[0].kind, PositionAccountKind::Lending);
+        assert_eq!(accounts[0].key, market);
+    }
+
+    #[test]
+    fn debt_is_tracked_separately_from_supply() {
+        // The loop this product exists to measure: supply and borrow in the
+        // same market must not net against each other.
+        let actor = Address::repeat_byte(0x22);
+        let market = B256::repeat_byte(0x02);
+        let asset = B256::repeat_byte(0xbb);
+        let mut store = InMemoryPositionStore::new();
+
+        apply(
+            &mut store,
+            &position_record(
+                1,
+                actor,
+                market,
+                PositionKind::LendingPosition,
+                asset,
+                10_000,
+            ),
+        );
+        apply(
+            &mut store,
+            &position_record(2, actor, market, PositionKind::DebtPosition, asset, 9_000),
+        );
+
+        let accounts = store.position_accounts(&subject(actor)).expect("read");
+        assert_eq!(accounts.len(), 2, "supply and debt are distinct accounts");
+        let supply = accounts
+            .iter()
+            .find(|a| a.kind == PositionAccountKind::Lending)
+            .expect("supply");
+        let debt = accounts
+            .iter()
+            .find(|a| a.kind == PositionAccountKind::Debt)
+            .expect("debt");
+        assert_eq!(supply.balance, U256::from(10_000u64));
+        assert_eq!(debt.balance, U256::from(9_000u64));
+    }
+
+    #[test]
+    fn two_markets_do_not_collapse_into_one_balance() {
+        // Without the venue key this is the bug: one address in two Morpho
+        // markets would read as a single position.
+        let actor = Address::repeat_byte(0x23);
+        let asset = B256::repeat_byte(0xcc);
+        let mut store = InMemoryPositionStore::new();
+
+        apply(
+            &mut store,
+            &position_record(
+                1,
+                actor,
+                B256::repeat_byte(0x11),
+                PositionKind::LendingPosition,
+                asset,
+                700,
+            ),
+        );
+        apply(
+            &mut store,
+            &position_record(
+                2,
+                actor,
+                B256::repeat_byte(0x22),
+                PositionKind::LendingPosition,
+                asset,
+                300,
+            ),
+        );
+
+        let accounts = store.position_accounts(&subject(actor)).expect("read");
+        assert_eq!(accounts.len(), 2);
+        assert!(accounts.iter().any(|a| a.balance == U256::from(700u64)));
+        assert!(accounts.iter().any(|a| a.balance == U256::from(300u64)));
+    }
+
+    #[test]
+    fn withdrawing_more_than_held_saturates_at_zero() {
+        // A wrapped U256 would read as astronomically large and poison every
+        // downstream ratio; zero is at least obviously wrong.
+        let actor = Address::repeat_byte(0x24);
+        let market = B256::repeat_byte(0x03);
+        let asset = B256::repeat_byte(0xdd);
+        let mut store = InMemoryPositionStore::new();
+
+        apply(
+            &mut store,
+            &position_record(1, actor, market, PositionKind::LendingPosition, asset, 100),
+        );
+        apply(
+            &mut store,
+            &position_record(2, actor, market, PositionKind::LendingPosition, asset, -500),
+        );
+
+        let accounts = store.position_accounts(&subject(actor)).expect("read");
+        assert_eq!(accounts[0].balance, U256::ZERO);
+    }
+
+    #[test]
+    fn re_applying_a_report_accumulates_so_the_cursor_is_the_guard() {
+        // Deliberately pinned rather than assumed: applying a report twice
+        // applies its deltas twice, exactly as the inventory path re-opens
+        // lots. Nothing inside the ledger deduplicates, so the replay cursor is
+        // the only thing standing between a retry and a corrupted balance.
+        let actor = Address::repeat_byte(0x25);
+        let market = B256::repeat_byte(0x04);
+        let asset = B256::repeat_byte(0xee);
+        let mut store = InMemoryPositionStore::new();
+
+        let record = position_record(1, actor, market, PositionKind::LendingPosition, asset, 400);
+        apply(&mut store, &record);
+        let once = store.position_accounts(&subject(actor)).expect("read")[0].balance;
+
+        apply(&mut store, &record);
+        let twice = store.position_accounts(&subject(actor)).expect("read")[0].balance;
+        assert_eq!(once, U256::from(400u64));
+        assert_eq!(twice, U256::from(800u64));
+    }
+
+    #[test]
+    fn unattributable_position_kinds_are_skipped() {
+        let actor = Address::repeat_byte(0x26);
+        let market = B256::repeat_byte(0x05);
+        let asset = B256::repeat_byte(0xff);
+        let mut store = InMemoryPositionStore::new();
+
+        apply(
+            &mut store,
+            &position_record(1, actor, market, PositionKind::Liquidation, asset, 1_000),
+        );
+        assert!(store
+            .position_accounts(&subject(actor))
+            .expect("read")
+            .is_empty());
     }
 }
