@@ -1,0 +1,488 @@
+# Incentives — system design
+
+**Engineering architecture.** Companion to [`README.md`](README.md) (the
+decision) and [`architecture.md`](architecture.md) (product layering + Merkl API
+map). This document specifies the crate, the data model, the indexing and
+reindexing machinery, and the correctness model.
+
+Design constraint driving every decision below: **this is an assurance product.
+A number we cannot reproduce is worse than no number.** The system must be able
+to re-derive any output it has ever emitted, from archived inputs, bit-for-bit.
+
+---
+
+## 1. Scope and the two modes
+
+One codebase, two modes, selected per run. They differ *only* in whether Merkl's
+outputs are treated as input or as claim under test.
+
+| | **Derive mode** | **Verify mode** |
+|---|---|---|
+| Question | What did the spend buy? | Did the engine compute what the rules say? |
+| Merkl reward shares | **trusted input** | **claim under test — never an input** |
+| Position source | `reward_share × TWA_TVL` | independently reconstructed from chain events |
+| Cost | cheap (API + state reads) | expensive (full L0–L6 + position ledger) |
+| Output | efficiency ratio, leverage, retention | per-recipient derived vs claimed, with divergence |
+
+The modes share ingestion, storage, adapters and the metric layer. **The trust
+boundary is enforced in the type system** (§4), not by discipline.
+
+---
+
+## 2. Position in the workspace
+
+```
+crates/core      paralens-core     (lib paralens)   L0–L6 engine
+crates/wallet    paralens-wallet   → core           position accounting, replay
+crates/incentives paralens-incentives → core, wallet  ← NEW
+apps/cli         paralens-cli      → core, wallet, incentives   bin: incentives
+apps/server      paralens-server   → core
+```
+
+Dependencies still point downward only. The new crate adds no edge into core or
+wallet; it consumes them. Two upstream changes are required (§10) and both are
+generic engine work, not product-specific.
+
+```
+crates/incentives/
+  src/
+    merkl/        API client, snapshot archive, typed campaign model
+    campaign/     rule model, eligibility predicates, mode routing
+    adapters/     protocol state readers (Aave, Morpho, ERC20 balance)
+    positions/    event-sourced position series + time-weighted integrals
+    economics/    equity, leverage, independent capital, retention
+    verify/       Derived vs Claimed comparison, divergence classification
+    index/        chunk planner, cursors, reindex invalidation
+    store/        Postgres + blob persistence
+    refusal.rs    typed refusals (never emit an unfounded number)
+  migrations/     incentives-owned SQL
+  tests/
+    campaigns/    hermetic per-campaign fixtures (offline, zero network)
+    invariants.rs I1–I8, run on every fixture
+```
+
+---
+
+## 3. Data model: five layers, explicit lineage
+
+Every layer is a **pure function of the layer below plus a version**. This is
+what makes reindexing tractable: a version bump invalidates that layer and
+everything downstream, and nothing else.
+
+| Layer | Content | Keyed by | Version | Invalidated by |
+|---|---|---|---|---|
+| **L0** chain | blocks, txs, logs, traces (Parquet blobs) | `(chain, block range)` | — (immutable) | reorg only |
+| **M0** merkl | raw API responses, archived verbatim | `(endpoint, params, fetched_at, root)` | — (append-only) | never |
+| **C1** classification | `TransactionAnalysis` → `TxFact`, L6 outcome | `(chain, tx_hash)` | `classifier_version` + `registry_snapshot_id` | engine change |
+| **P2** positions | per `(beneficiary, venue, side)` balance series | `(chain, campaign, beneficiary, venue, side)` | `adapter_version` | adapter change |
+| **X3** metrics | efficiency, leverage, retention, divergence | `(campaign, run_id)` | `metric_version` | formula change |
+
+**Existing infrastructure this reuses** — none of it needs rebuilding:
+
+- L0 Parquet blob cache with content-addressed keys —
+  [`datastore/`](../../../crates/core/src/datastore/), blake3 `hash_id`,
+  local / S3 / R2 / Supabase via `BlobStore`.
+- Chunk work queue and dual cursors — `chain_chunks`, `chain_cursors`
+  (`l0_through_block` **and** `classified_through_block` are already separate,
+  which is exactly the L0-vs-C1 split above).
+- Deterministic replay and reorg rollback — `ReplayCursor`, `ReplayRecord`,
+  `ReorgHandler`, `ReorgPlan`, `position_checkpoints`.
+- `classifier_version` already rides on `tx_facts`.
+
+---
+
+## 4. The trust boundary, enforced by types
+
+The single most important correctness property: **in verify mode, a Merkl number
+must be structurally incapable of reaching the derivation path.**
+
+```rust
+/// A value asserted by Merkl. Evidence, never an input to derivation.
+pub struct Claimed<T> { value: T, source: MerklSnapshotId }
+
+/// A value this system computed from chain data it fetched itself.
+pub struct Derived<T> { value: T, lineage: Lineage }
+
+impl<T> Claimed<T> {
+    /// The ONLY way to read a claim. Returns a comparison, not the value,
+    /// so a claim cannot be silently substituted for a derivation.
+    pub fn compare(&self, derived: &Derived<T>) -> Divergence where T: Metric;
+}
+```
+
+- `Claimed<T>` exposes no `into_inner()`, no `Deref`, no arithmetic.
+- Derive mode uses a separate, explicit `trusted::from_claim(...)` constructor
+  that produces `Derived<T>` with a `Lineage::TrustedMerkl` tag — so *every*
+  output carries, in its lineage, whether Merkl was trusted.
+- `Lineage` is serialized into every emitted row. A metric whose lineage says
+  `TrustedMerkl` can never be presented as verification.
+
+This is the part that makes the two modes safe to share a codebase.
+
+---
+
+## 5. Indexing and reindexing
+
+### 5.1 The unit of work
+
+A **campaign run** is the unit. Given a campaign id, the planner resolves:
+
+```
+campaign → computeChainId, distributionChainId,
+           contract set (identifier + protocol contracts),
+           [startTimestamp, endTimestamp]
+         → block range via /v4/block-timestamp (cross-checked against local headers)
+         → chunk list
+```
+
+Chunks are fixed-width block ranges aligned to a global grid (e.g. 10k blocks),
+**not** to campaign boundaries — so two campaigns overlapping in time share
+chunks and share cached work. Campaign-edge blocks are handled by clamping at
+the integral step (§6.2), not by cutting chunks.
+
+### 5.2 Chunk state machine
+
+Extends the existing `chain_chunks` shape with a stage and a version:
+
+```
+(chain_id, from_block, to_block_excl, stage, version) → status
+stage ∈ { L0, C1, P2 }
+status ∈ { queued, running, done, failed, stale }
+```
+
+Rules:
+
+- A chunk advances `L0 → C1 → P2`; a stage may only run when the stage below is
+  `done` **at a compatible version**.
+- Work is claimed with `UPDATE … SET status='running' WHERE status='queued'
+  RETURNING …` so concurrent workers cannot double-claim.
+- `failed` carries the error and is retried with backoff; it never blocks other
+  chunks.
+- Every stage is **idempotent**: re-running writes the same rows (upsert on the
+  natural key). Crash mid-chunk is safe.
+
+### 5.3 Reindex = version bump + downward invalidation
+
+```
+bump classifier_version  → mark all C1 chunks stale → P2 stale → X3 stale
+                           L0 untouched (no refetch, no RPC spend)
+bump adapter_version     → P2 stale → X3 stale
+bump metric_version      → X3 recompute only (seconds)
+```
+
+A reindex is therefore a single `UPDATE … SET status='stale'` plus letting the
+workers drain. **L0 is never refetched on a reindex** — it is immutable and
+content-addressed, which is the whole reason the L0/C1 cursor split exists.
+
+`incentives reindex --from-stage c1 --campaign <id>` and
+`--from-stage c1 --all` are the operator surface.
+
+### 5.4 Reorgs
+
+L0 is the only layer a reorg can invalidate. On detecting a head whose parent is
+not our tip, `CheckpointReorgHandler::plan_reorg` returns the common ancestor;
+we mark every chunk intersecting `[common_ancestor, old_tip]` stale at **all**
+stages and rewind `position_checkpoints`. Campaigns whose window ends before the
+common ancestor are unaffected and are not recomputed.
+
+Finality policy: metrics for a campaign are marked `provisional` until
+`endTimestamp`'s block is `finality_depth` behind the tip (chain-configured;
+default 64 on Ethereum). `final` metrics are never silently recomputed — a
+recompute that changes a `final` value raises an alert rather than overwriting.
+
+### 5.5 Merkl snapshots are append-only
+
+Merkl roots update every ~8h and reward files are republished. We therefore
+**never overwrite** a Merkl record. Each fetch is archived as a blob keyed by
+`hash_id(endpoint, canonical_params, root)` with `fetched_at` and the live root
+from `/v4/roots/live`. A campaign run pins the exact snapshot ids it used. This
+is what makes a past run reproducible after Merkl's own numbers have moved on.
+
+---
+
+## 6. Core computations, specified exactly
+
+### 6.1 Position series (P2)
+
+For each `(beneficiary, venue, side)` a series of `(block_number, timestamp,
+balance: U256)` step points, built from classified events in strict
+`(block_number, tx_index, log_index)` order.
+
+Sources, by campaign type (`type` field routes the adapter):
+
+| Campaign type | Venue | Balance source |
+|---|---|---|
+| `ERC20LOGPROCESSOR` (490 of 835 opportunities) | token = `identifier` | ERC-20 `Transfer` in/out |
+| `MORPHOSUPPLY` / `MORPHOCOLLATERAL` / `MORPHOBORROW` | Morpho market id | `MorphoActionRef` (already typed in core) |
+| `MORPHOVAULT` | vault | ERC-4626 share balance |
+| `AAVE_*` | reserve | aToken / variableDebtToken `Transfer` + `Mint`/`Burn` |
+| anything else | — | **refuse** (§8) |
+
+### 6.2 Time-weighted average, in integer arithmetic
+
+Over `[t0, t1]` clamped to the campaign window, with step points `p_i`:
+
+```
+TWA_numerator = Σ balance_i · (min(t_{i+1}, t1) − max(t_i, t0))     [U256·u64]
+TWA           = TWA_numerator / (t1 − t0)
+```
+
+No floating point anywhere in the integral. Balances stay in token base units;
+USD conversion happens once, at the end, against a pinned `PriceSnapshot`
+(core's existing `price_snapshot_id` mechanism), never inside the accumulation.
+
+### 6.3 Equity, leverage, independent capital
+
+At each evaluation timestamp `t`, across **all** venues for a beneficiary:
+
+```
+gross(t)  = Σ_v collateral_v(t) · price_v(t)
+debt(t)   = Σ_v debt_v(t)       · price_v(t)
+equity(t) = gross(t) − debt(t)
+leverage(t) = gross(t) / equity(t)            [refuse if equity ≤ 0]
+
+independent_capital = TWA(equity)             ← FIRST-ORDER, an UPPER BOUND
+```
+
+`independent_capital` is emitted with `bound: Upper` unless a provenance run has
+established that the equity is not itself borrowed elsewhere. That qualifier is
+part of the value, not a footnote — the type carries it, and the renderer must
+print it.
+
+### 6.4 The efficiency ratio (X3)
+
+```
+effective_cost_of_capital = annualized_reward_spend / TWA(independent_capital)
+```
+
+reported beside the advertised APR. Because `independent_capital` is an upper
+bound, `effective_cost` is a **lower** bound. Direction of every bound is tracked
+and propagated; we never report a bounded quantity as a point estimate.
+
+### 6.5 Verification (verify mode only)
+
+```
+derived_share_i = TWA_i / Σ_j TWA_j
+claimed_share_i = reward_i / Σ_j reward_j        ← Claimed<_>
+divergence_i    = derived_share_i − claimed_share_i
+```
+
+Divergences are classified, not merely reported:
+
+| Class | Cause | Action |
+|---|---|---|
+| `WithinTolerance` | rounding, sampling cadence | none |
+| `ScoringRule` | campaign uses `max balance scoring` / caps / boosts | re-derive under that rule, then re-compare |
+| `Forwarding` | recipient is a known forwarder; claim is post-forwarding | expand to end users, re-compare |
+| `Eligibility` | hook (e.g. `healthFactorThreshold`) excluded a period | re-derive with the hook applied |
+| `Unexplained` | none of the above | **the finding** — escalate with evidence |
+
+Only `Unexplained` is a verification finding. Everything else is our model being
+incomplete, and the architecture treats it that way by default.
+
+---
+
+## 7. Storage schema
+
+Postgres for state and metrics; blobs for raw payloads. Mirrors the existing
+`Persistence` pattern (`DATABASE_URL` optional → falls back to local files, so
+the whole system runs with no infrastructure).
+
+```sql
+-- Merkl claims, append-only, one row per observed snapshot
+merkl_campaigns(campaign_id, compute_chain_id, distribution_chain_id, type,
+                identifier, creator, start_ts, end_ts, params JSONB,
+                snapshot_id, fetched_at, PRIMARY KEY(campaign_id, snapshot_id));
+
+merkl_rewards(campaign_id, snapshot_id, recipient, amount NUMERIC,
+              claimed NUMERIC, pending NUMERIC, reason,
+              PRIMARY KEY(campaign_id, snapshot_id, recipient));
+
+merkl_roots(chain_id, root, end_of_dispute_period, observed_at,
+            PRIMARY KEY(chain_id, root));
+
+-- Derived position series (P2)
+position_points(chain_id, beneficiary, protocol, venue_id, side,
+                block_number, block_timestamp, balance NUMERIC,
+                adapter_version, PRIMARY KEY(chain_id, beneficiary, protocol,
+                venue_id, side, block_number));
+
+-- Indexing state
+incentive_chunks(chain_id, from_block, to_block_excl, stage, version,
+                 status, error, claimed_by, claimed_at, completed_at,
+                 PRIMARY KEY(chain_id, from_block, to_block_excl, stage, version));
+
+-- Outputs, immutable per run
+campaign_runs(run_id UUID PRIMARY KEY, campaign_id, mode, started_at,
+              classifier_version, registry_snapshot_id, adapter_version,
+              metric_version, price_snapshot_id, merkl_snapshot_ids TEXT[],
+              l0_range int8range, output_hash TEXT, finality TEXT);
+
+campaign_metrics(run_id, metric, value NUMERIC, bound TEXT, lineage JSONB,
+                 PRIMARY KEY(run_id, metric));
+
+recipient_metrics(run_id, recipient, derived_share NUMERIC,
+                  claimed_share NUMERIC, divergence NUMERIC,
+                  divergence_class TEXT, twa_gross NUMERIC, twa_equity NUMERIC,
+                  evidence JSONB, PRIMARY KEY(run_id, recipient));
+
+refusals(run_id, scope, code, detail, PRIMARY KEY(run_id, scope, code));
+```
+
+`campaign_runs` is the reproducibility record: it pins every version and every
+input id. `output_hash` is the determinism anchor (§8.1).
+
+---
+
+## 8. Correctness model
+
+### 8.1 Determinism
+
+`output_hash = blake3(canonical_json(all X3 rows for the run))`. Re-running a run
+with the same `campaign_runs` pins **must** produce the same hash; CI asserts it
+on every fixture.
+
+Enumerated determinism hazards and their required mitigations:
+
+| Hazard | Mitigation |
+|---|---|
+| `HashMap` iteration order | `BTreeMap`/`BTreeSet` in any path feeding output; sort before serializing |
+| Float accumulation order | integer/fixed-point only in accumulation (core's `FixedPointAmount`/`I256`) |
+| Wall clock | forbidden; all time from block timestamps or pinned snapshots |
+| Concurrency | `FuturesUnordered` permitted for fetching; results **re-sorted** by `(block_number, tx_index, log_index)` before application |
+| Live prices | pinned `PriceSnapshot` per run, never a live call |
+| Merkl drift | pinned `snapshot_id`, never "latest" |
+
+### 8.2 Invariants — run on every fixture, non-negotiable
+
+Modelled on the corpus's G1–G10 and enforced the same way: tighten, never loosen.
+
+| | Invariant |
+|---|---|
+| **I1** | Derived shares sum to 1 (within `1e-12`) |
+| **I2** | Every claimed recipient appears in the derived set, or carries a typed refusal explaining why |
+| **I3** | Position balances are non-negative; a series never goes negative at any step |
+| **I4** | `equity ≤ gross`; `independent_capital ≤ TWA(gross)` |
+| **I5** | **Reconstruction anchor** — for a sample of `(beneficiary, venue, block)`, the event-derived balance equals an `eth_call` at that exact block. Exact equality, not a tolerance |
+| **I6** | Determinism — the same run twice yields the identical `output_hash` |
+| **I7** | Conservation — `Σ recipient rewards == campaign total distributed` (from `Claimed`, checked, not assumed) |
+| **I8** | Every emitted metric carries a `Lineage`; no metric with `Lineage::TrustedMerkl` is presented as verification |
+
+**I5 is the load-bearing one.** It is what earns the right to say our
+reconstruction is correct, and it is cheap: one `eth_call` per sample. Merkl runs
+the same check at 1% tolerance; we require exact equality and refuse on
+mismatch. Sampling density is a config knob; default is every beneficiary at
+campaign start, end, and 3 interior points.
+
+### 8.3 Hermetic fixtures — THE RULE, extended
+
+Per [`CLAUDE.md`](../../../CLAUDE.md), engine work lands corpus fixtures. This
+project carries the analogous rule:
+
+> **Every campaign type we support, and every divergence class we learn to
+> explain, lands a fixture in `crates/incentives/tests/campaigns/` in the same
+> change.**
+
+```
+tests/campaigns/<chain>/<campaign_id>/
+  merkl.json      frozen API responses (campaign, rewards, tvl-records, roots)
+  chain/          frozen L0 (tx.json/trace.json per tx) — FixtureProvider
+  state.json      frozen eth_call responses for the I5 anchor
+  expected.json   derived shares, metrics, refusals, output_hash
+```
+
+Served by a `FixtureMerklClient` + core's existing `FixtureProvider`, so the
+suite runs with **zero network and zero env vars** — the same property that makes
+the core corpus trustworthy. A frozen `state.json` is what lets I5 run offline.
+
+### 8.4 Refuse, never guess
+
+Core already refuses rather than fabricating (`EconomicRefusal`,
+`unsupported_accounting_claims`). This crate inherits the discipline. Typed
+refusals, each surfacing in `refusals` and suppressing the dependent metric:
+
+`UnsupportedCampaignType` · `UnpricedAsset` · `NonMonotonicScoring` (caps/boosts
+present) · `ForwarderUnresolved` · `EquityNonPositive` · `ReconstructionMismatch`
+(I5 failed) · `MerklSnapshotMissing` · `CrossChainUnsupported` ·
+`InsufficientFinality`.
+
+A campaign with any refusal still emits every metric that does not depend on the
+refused input, and the report states plainly which numbers are absent and why. A
+partial answer with an honest gap is correct; a complete answer with a guess is
+not.
+
+---
+
+## 9. Failure modes
+
+| Failure | Handling |
+|---|---|
+| Merkl changes API shape | raw JSON archived first, then parsed by a versioned decoder; parse failure is a hard error, never a silent default |
+| Merkl retroactively revises rewards | snapshots are append-only and pinned per run; a revision creates a new snapshot and a new run, and the delta is itself a reportable finding |
+| Capped / boosted campaigns break `reward ≈ contribution` | detected from `params` (`max balance scoring`, boosts, `blacklist`/`whitelist`); routed to the rule-aware derivation or refused via `NonMonotonicScoring` |
+| Recipient is a forwarder | checked against Merkl's forwarder set; expanded to end users, or refused via `ForwarderUnresolved` |
+| Cross-chain campaign (`computeChainId ≠ distributionChainId`) | both ids are first-class in the schema; activity indexed on compute chain, claims on distribution chain |
+| Reorg | §5.4 |
+| Rate limits (10 req/s anonymous) | token-bucket limiter, persistent retry queue, developer API key for production and for the `x-api-key`-gated tree-diff endpoints |
+| Unpriceable asset | `UnpricedAsset` refusal; USD metrics suppressed, native-unit metrics still emitted |
+| Partial L0 | chunk stays `failed`; dependent stages never run on incomplete input |
+
+---
+
+## 10. Required upstream changes
+
+Both are generic engine work and belong in core/wallet, not here:
+
+1. **Populate `PositionDelta` quantities** (core, L6) — `asset_deltas` /
+   `debt_deltas` are declared and never written
+   ([`position_delta.rs:107`](../../../crates/core/src/l6_economic/position_delta.rs#L107)).
+   Fill from motif input/output edges. Extends the 9 Morpho corpus fixtures with
+   quantity assertions.
+2. **Position ledger write path** (wallet) — `PositionStore` has
+   `position_accounts()` and no writer; both impls return `Ok(Vec::new())`
+   ([`storage.rs`](../../../crates/wallet/src/position_accounting/storage.rs),
+   [`engine.rs:178`](../../../crates/wallet/src/position_accounting/engine.rs#L178)).
+   Add `upsert_position_account`, the migration, and the `apply_report` branch
+   consuming `position_deltas`.
+
+**Only verify mode needs (2).** Derive mode can ship on adapters alone — which is
+why the build order below front-loads derive mode.
+
+Also: wire `protocol_activity_query`
+([`wallet_query.rs:173`](../../../crates/core/src/wallet_query.rs#L173)), which
+exists with no callers, into the chunk L0 stage.
+
+---
+
+## 11. Build order
+
+| Phase | Deliverable | Upstream needed |
+|---|---|---|
+| **0** | Crate skeleton, migrations, `Claimed`/`Derived`/`Lineage`, refusal types, fixture harness | none |
+| **1** | `merkl/` client + snapshot archive; campaign model from `params` | none |
+| **2** | `adapters/` state readers (ERC20 `balanceOf`, Aave `getUserAccountData`, Morpho `position()`) | none |
+| **3** | **Derive mode end to end** — efficiency, leverage, retention for the top 40 ETH/Base opportunities | none |
+| **4** | `index/` chunk planner + reindex + reorg wiring | none |
+| **5** | `positions/` event-sourced series + I5 anchor, one protocol (Morpho) | (1) and (2) |
+| **6** | **Verify mode** — derived vs claimed, divergence classification | (1) and (2) |
+
+Phases 0–4 require **no engine change at all** and answer the product question in
+[`README.md`](README.md). Phase 5 is where the experiment that decides both
+products runs. Do not start phase 5 before phase 3 has produced numbers.
+
+---
+
+## 12. Open questions
+
+1. **Sampling density for I5.** Exact equality at every block is unaffordable;
+   the fixture suite should establish how sparse a sample can be before a
+   seeded, known-divergent campaign stops being caught.
+2. **Interior price points.** `equity(t)` needs prices at each step. Pinning one
+   snapshot per run is deterministic but wrong across volatile windows; pinning
+   per-day snapshots is more accurate and more expensive. Decide empirically on
+   a stablecoin campaign first, where it does not matter.
+3. **Developer API key.** The tree-diff endpoints (`/v4/historical/*`) return 401
+   unauthenticated. Obtain a key before phase 6 — verify mode's per-epoch
+   comparison depends on them.
+4. **Adapter promotion.** If state readers prove generally useful, they belong in
+   core beside the registry rather than in this crate. Revisit after phase 3.
