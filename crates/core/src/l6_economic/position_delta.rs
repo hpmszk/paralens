@@ -3,7 +3,7 @@
 use alloy_primitives::{Address, I256};
 
 use crate::l1_evidence::EvidenceRef;
-use crate::l2_ledger::tvfg::LaneId;
+use crate::l2_ledger::tvfg::{EdgeId, LaneId, TVFG};
 use crate::l3_structure::ScopeId;
 use crate::l4_meaning::{Motif, MotifId, MotifKind};
 use crate::l5_composition::{Intent, IntentId, IntentKind};
@@ -56,6 +56,21 @@ pub enum PositionSource {
     Intent(IntentId),
 }
 
+/// A signed change to the **asset** side of a position (supplied collateral, LP
+/// principal, bridge receivable), in the asset's base units.
+///
+/// Signed from the *position's* perspective, not the actor's wallet: supplying
+/// 4000 USDC is `+4000e6` here even though the actor's balance fell.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct AssetDelta {
+    pub asset: LaneId,
+    pub signed_quantity: I256,
+}
+
+/// A signed change to the **debt** side of a position, in base units.
+///
+/// Also from the position's perspective: borrowing increases debt, repaying
+/// decreases it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct DebtDelta {
     pub asset: LaneId,
@@ -67,8 +82,21 @@ pub struct PositionDelta {
     pub subject: Option<Address>,
     pub key: PositionKey,
     pub effect: PositionEffect,
-    pub asset_deltas: Vec<LaneId>,
+    /// Signed changes to the position's asset side. Empty when the motif's
+    /// quantities could not be attributed to this position (see
+    /// [`attach_quantities`]).
+    pub asset_deltas: Vec<AssetDelta>,
+    /// Signed changes to the position's debt side.
     pub debt_deltas: Vec<DebtDelta>,
+    /// The venue this position lives in, when the protocol identifies one —
+    /// a Morpho Blue market id, for instance. `None` for protocols that expose
+    /// no sub-venue, or when it could not be resolved.
+    ///
+    /// A position ledger keys on `(subject, protocol, venue, side, asset)`, so
+    /// without this two markets on the same protocol would collapse into one
+    /// balance.
+    #[serde(default)]
+    pub venue: Option<alloy_primitives::B256>,
     pub evidence: Vec<EvidenceRef>,
 }
 
@@ -106,6 +134,7 @@ pub fn position_deltas_from_motifs(motifs: &[Motif]) -> Vec<PositionDelta> {
                 effect,
                 asset_deltas: Vec::new(),
                 debt_deltas: Vec::new(),
+                venue: None,
                 evidence: motif.evidence.clone(),
             })
         })
@@ -130,6 +159,7 @@ pub fn position_deltas_from_intents(intents: &[Intent]) -> Vec<PositionDelta> {
                 effect,
                 asset_deltas: Vec::new(),
                 debt_deltas: Vec::new(),
+                venue: None,
                 evidence: Vec::new(),
             })
         })
@@ -349,5 +379,470 @@ mod tests {
             classify_intent_position_effect(IntentKind::Borrow),
             (PositionEffect::Open, PositionKind::DebtPosition)
         );
+    }
+}
+
+/// Fill in the quantities on position deltas from the motifs that produced them.
+///
+/// L5 intents carry a scope and an actor but no edges, so intent-derived
+/// position deltas know *that* a position moved and not *by how much*. The
+/// motifs in the same scope do carry the edges, and the TVFG carries the
+/// amounts; this joins the two.
+///
+/// ## Sign convention
+///
+/// Quantities are signed from the **position's** perspective. The engine's
+/// `input_edges` / `output_edges` are named for the operation, not the wallet:
+/// `input_edges` are edges the actor **sends**, `output_edges` are edges the
+/// actor **receives** (see `classify_actor_edges` in L4). So:
+///
+/// | motif | actor | asset side | debt side |
+/// |---|---|---|---|
+/// | `LendingDeposit` | sends | `+` | — |
+/// | `LendingWithdraw` | receives | `-` | — |
+/// | `Borrow` | receives | — | `+` |
+/// | `Repay` | sends | — | `-` |
+///
+/// ## What is deliberately left empty
+///
+/// Liquidations, flash-loan envelopes, NFT inventory and pending orders are
+/// skipped. A liquidation's actor is the *liquidator*, while the position that
+/// moved belongs to the *borrower*, so attributing the liquidator's edges to
+/// this delta's subject would be precisely wrong. An empty quantity list says
+/// "not attributed"; a wrong one would be indistinguishable from a real
+/// measurement.
+pub fn attach_quantities(deltas: &mut [PositionDelta], motifs: &[Motif], tvfg: &TVFG) {
+    use std::collections::BTreeMap;
+
+    for delta in deltas.iter_mut() {
+        let Some(side) = position_side(delta.key.kind) else {
+            continue;
+        };
+
+        // Aggregate per lane so a multi-asset motif (an LP add, say) yields one
+        // entry per asset, and repeated edges on one lane accumulate.
+        let mut totals: BTreeMap<LaneId, I256> = BTreeMap::new();
+        for motif in motifs
+            .iter()
+            .filter(|motif| motif.scope_id == delta.key.scope_id)
+            .filter(|motif| motif_matches_side(motif.kind, side))
+        {
+            accumulate(
+                &mut totals,
+                tvfg,
+                &motif.input_edges,
+                sign_for(motif.kind, true),
+            );
+            accumulate(
+                &mut totals,
+                tvfg,
+                &motif.output_edges,
+                sign_for(motif.kind, false),
+            );
+        }
+
+        let entries: Vec<(LaneId, I256)> = totals
+            .into_iter()
+            .filter(|(_, quantity)| !quantity.is_zero())
+            .collect();
+        match side {
+            PositionSide::Asset => {
+                delta.asset_deltas = entries
+                    .into_iter()
+                    .map(|(asset, signed_quantity)| AssetDelta {
+                        asset,
+                        signed_quantity,
+                    })
+                    .collect();
+            }
+            PositionSide::Debt => {
+                delta.debt_deltas = entries
+                    .into_iter()
+                    .map(|(asset, signed_quantity)| DebtDelta {
+                        asset,
+                        signed_quantity,
+                    })
+                    .collect();
+            }
+        }
+    }
+}
+
+/// Which side of a position a kind moves, or `None` when this layer cannot
+/// attribute quantities to it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PositionSide {
+    Asset,
+    Debt,
+}
+
+fn position_side(kind: PositionKind) -> Option<PositionSide> {
+    match kind {
+        PositionKind::LendingPosition
+        | PositionKind::LpPosition
+        | PositionKind::BridgeReceivable => Some(PositionSide::Asset),
+        PositionKind::DebtPosition => Some(PositionSide::Debt),
+        // See the "deliberately left empty" note above.
+        PositionKind::LeveragedPosition
+        | PositionKind::NftInventory
+        | PositionKind::FlashLoanEnvelope
+        | PositionKind::Liquidation
+        | PositionKind::Authorization
+        | PositionKind::PendingOrder
+        | PositionKind::Unknown => None,
+    }
+}
+
+/// Whether a motif contributes to the given side.
+fn motif_matches_side(kind: MotifKind, side: PositionSide) -> bool {
+    match classify_motif_position_effect(kind).1 {
+        PositionKind::LendingPosition
+        | PositionKind::LpPosition
+        | PositionKind::BridgeReceivable => side == PositionSide::Asset,
+        PositionKind::DebtPosition => side == PositionSide::Debt,
+        _ => false,
+    }
+}
+
+/// `+1` or `-1` for a motif's edges, given whether they are the actor's sends.
+fn sign_for(kind: MotifKind, actor_sends: bool) -> i8 {
+    // Sends add to the asset side and retire debt; receipts do the reverse.
+    let positive = match classify_motif_position_effect(kind).1 {
+        PositionKind::DebtPosition => !actor_sends,
+        _ => actor_sends,
+    };
+    if positive {
+        1
+    } else {
+        -1
+    }
+}
+
+fn accumulate(
+    totals: &mut std::collections::BTreeMap<LaneId, I256>,
+    tvfg: &TVFG,
+    edge_ids: &[EdgeId],
+    sign: i8,
+) {
+    for edge_id in edge_ids {
+        let Some(edge) = tvfg.edges.get(*edge_id as usize) else {
+            continue;
+        };
+        // An amount too large for I256 is not representable as a signed delta;
+        // skipping it leaves the list short rather than wrapping to a plausible
+        // but wrong number.
+        let Ok(magnitude) = I256::try_from(edge.amount) else {
+            continue;
+        };
+        let signed = if sign >= 0 { magnitude } else { -magnitude };
+        let slot = totals.entry(edge.asset).or_insert(I256::ZERO);
+        *slot = slot.saturating_add(signed);
+    }
+}
+
+/// Fill position quantities from decoded Morpho actions.
+///
+/// Morpho Blue's events are **asset-less** — `Supply`/`Borrow` identify the
+/// market by id and never name a token — so the generic edge binding in
+/// [`attach_quantities`] cannot resolve them, and every Morpho lending motif
+/// reaches L6 with no edges at all. The decoded [`MorphoActionRef`] does carry
+/// an exact `assets` amount and the position's owner, so quantities are
+/// recovered by pairing each action against the one transfer that realized it.
+///
+/// Pairing rule: an edge matches an action when its amount equals the action's
+/// `assets` and the address that moved value is the one the action names —
+/// `caller` for inflows to the protocol (supply, repay), `receiver` for
+/// outflows (withdraw, borrow). **Ambiguity is refused, not guessed**: if two
+/// edges match one action, the action contributes nothing, because a plausible
+/// wrong quantity is worse here than a missing one.
+///
+/// `Liquidate` is skipped for the same reason as in [`attach_quantities`] — the
+/// actor is the liquidator while the position belongs to the borrower.
+pub fn attach_morpho_quantities(
+    deltas: &mut [PositionDelta],
+    actions: &[crate::morpho::MorphoActionRef],
+    tvfg: &TVFG,
+) {
+    use crate::morpho::MorphoAction;
+    use std::collections::BTreeMap;
+
+    if actions.is_empty() {
+        return;
+    }
+
+    let mut asset_totals: BTreeMap<LaneId, I256> = BTreeMap::new();
+    let mut debt_totals: BTreeMap<LaneId, I256> = BTreeMap::new();
+    // Venues seen per side. A transaction touching two markets on one side
+    // leaves the venue unset rather than attributing the balance to whichever
+    // market happened to come first.
+    let mut asset_venues: std::collections::BTreeSet<alloy_primitives::B256> =
+        std::collections::BTreeSet::new();
+    let mut debt_venues: std::collections::BTreeSet<alloy_primitives::B256> =
+        std::collections::BTreeSet::new();
+
+    for action in actions {
+        // (position side, sign, whether the named address sends)
+        let (side, positive, sends) = match action.action {
+            MorphoAction::Supply | MorphoAction::SupplyCollateral => {
+                (PositionSide::Asset, true, true)
+            }
+            MorphoAction::Withdraw | MorphoAction::WithdrawCollateral => {
+                (PositionSide::Asset, false, false)
+            }
+            MorphoAction::Borrow => (PositionSide::Debt, true, false),
+            MorphoAction::Repay => (PositionSide::Debt, false, true),
+            MorphoAction::Liquidate => continue,
+        };
+
+        // Who moved the value: the funder on the way in, the payee on the way
+        // out. These differ from the position owner in supply-on-behalf.
+        let mover = if sends {
+            action.caller.or(action.on_behalf)
+        } else {
+            action.receiver.or(action.on_behalf)
+        };
+        let Some(edge) = match_action_edge(tvfg, action.assets, mover, sends) else {
+            continue;
+        };
+
+        let Ok(magnitude) = I256::try_from(edge.amount) else {
+            continue;
+        };
+        let signed = if positive { magnitude } else { -magnitude };
+        match side {
+            PositionSide::Asset => asset_venues.insert(action.market_id),
+            PositionSide::Debt => debt_venues.insert(action.market_id),
+        };
+        let totals = match side {
+            PositionSide::Asset => &mut asset_totals,
+            PositionSide::Debt => &mut debt_totals,
+        };
+        let slot = totals.entry(edge.asset).or_insert(I256::ZERO);
+        *slot = slot.saturating_add(signed);
+    }
+
+    let single = |venues: &std::collections::BTreeSet<alloy_primitives::B256>| {
+        (venues.len() == 1).then(|| *venues.iter().next().expect("len checked"))
+    };
+    apply_totals(
+        deltas,
+        PositionSide::Asset,
+        &asset_totals,
+        single(&asset_venues),
+    );
+    apply_totals(
+        deltas,
+        PositionSide::Debt,
+        &debt_totals,
+        single(&debt_venues),
+    );
+}
+
+/// Find the single transfer that realized a Morpho action.
+///
+/// Two passes, most precise first:
+///
+/// 1. **Mover-scoped.** An edge of the right amount moved by the address the
+///    action names. Precise, and the normal case.
+/// 2. **Amount-unique.** When the named address did not move the tokens itself
+///    — an ERC-4626 vault supplying through an adapter, say, where the event's
+///    `caller` is the vault but a different contract holds the balance — fall
+///    back to the edge with that exact amount, *provided there is exactly one*.
+///
+/// Both passes require uniqueness. A tie means two transfers fit the action
+/// equally well, and the action contributes nothing rather than a guess.
+fn match_action_edge(
+    tvfg: &TVFG,
+    assets: alloy_primitives::U256,
+    mover: Option<Address>,
+    sends: bool,
+) -> Option<&crate::l2_ledger::tvfg::Edge> {
+    let plain =
+        |edge: &&crate::l2_ledger::tvfg::Edge| !edge.mint && !edge.burn && edge.amount == assets;
+
+    if let Some(mover_node) = mover.and_then(|address| tvfg.by_address.get(&address).copied()) {
+        let mut scoped = tvfg.edges.iter().filter(|edge| {
+            plain(edge)
+                && if sends {
+                    edge.from == mover_node
+                } else {
+                    edge.to == mover_node
+                }
+        });
+        if let Some(edge) = scoped.next() {
+            if scoped.next().is_none() {
+                return Some(edge);
+            }
+            return None;
+        }
+    }
+
+    let mut any = tvfg.edges.iter().filter(plain);
+    let edge = any.next()?;
+    any.next().is_none().then_some(edge)
+}
+
+/// Assign accumulated quantities to the deltas on a given side.
+///
+/// Only fills deltas that are still empty, so a protocol-specific pass never
+/// overwrites a quantity the generic edge path already established. When more
+/// than one delta of a side is present the totals are ambiguous between them,
+/// so nothing is assigned.
+fn apply_totals(
+    deltas: &mut [PositionDelta],
+    side: PositionSide,
+    totals: &std::collections::BTreeMap<LaneId, I256>,
+    venue: Option<alloy_primitives::B256>,
+) {
+    if totals.is_empty() {
+        return;
+    }
+    let mut targets = deltas.iter_mut().filter(|delta| {
+        position_side(delta.key.kind) == Some(side)
+            && delta.asset_deltas.is_empty()
+            && delta.debt_deltas.is_empty()
+    });
+    let Some(target) = targets.next() else { return };
+    if targets.next().is_some() {
+        return;
+    }
+
+    target.venue = venue;
+    let entries: Vec<(LaneId, I256)> = totals
+        .iter()
+        .filter(|(_, quantity)| !quantity.is_zero())
+        .map(|(asset, quantity)| (*asset, *quantity))
+        .collect();
+    match side {
+        PositionSide::Asset => {
+            target.asset_deltas = entries
+                .into_iter()
+                .map(|(asset, signed_quantity)| AssetDelta {
+                    asset,
+                    signed_quantity,
+                })
+                .collect();
+        }
+        PositionSide::Debt => {
+            target.debt_deltas = entries
+                .into_iter()
+                .map(|(asset, signed_quantity)| DebtDelta {
+                    asset,
+                    signed_quantity,
+                })
+                .collect();
+        }
+    }
+}
+
+#[cfg(test)]
+mod quantity_tests {
+    use super::*;
+
+    /// The sign convention is the subtle part of this module, and it rests on
+    /// an engine detail that reads backwards: `input_edges` are edges the actor
+    /// **sends**, not edges arriving at the actor. Getting it wrong would
+    /// invert every position quantity while still producing plausible numbers,
+    /// so it is pinned directly here as well as through the corpus.
+    #[test]
+    fn sends_add_to_the_asset_side_and_retire_debt() {
+        // Deposit: the actor sends, and the position grows.
+        assert_eq!(sign_for(MotifKind::LendingDeposit, true), 1);
+        // Withdraw: the actor receives, and the position shrinks.
+        assert_eq!(sign_for(MotifKind::LendingWithdraw, false), -1);
+        // Borrow: the actor receives, and debt grows.
+        assert_eq!(sign_for(MotifKind::Borrow, false), 1);
+        // Repay: the actor sends, and debt shrinks.
+        assert_eq!(sign_for(MotifKind::Repay, true), -1);
+    }
+
+    #[test]
+    fn the_debt_side_is_signed_opposite_to_the_asset_side() {
+        // Same direction of travel, opposite meaning: value leaving the actor
+        // funds a position but extinguishes a debt.
+        assert_eq!(sign_for(MotifKind::LendingDeposit, true), 1);
+        assert_eq!(sign_for(MotifKind::Borrow, true), -1);
+        assert_eq!(sign_for(MotifKind::LendingWithdraw, false), -1);
+        assert_eq!(sign_for(MotifKind::Repay, false), 1);
+    }
+
+    #[test]
+    fn position_sides_are_assigned_only_where_attributable() {
+        assert_eq!(
+            position_side(PositionKind::LendingPosition),
+            Some(PositionSide::Asset)
+        );
+        assert_eq!(
+            position_side(PositionKind::LpPosition),
+            Some(PositionSide::Asset)
+        );
+        assert_eq!(
+            position_side(PositionKind::DebtPosition),
+            Some(PositionSide::Debt)
+        );
+        // A liquidation's actor is the liquidator while the position belongs to
+        // the borrower, so attributing the liquidator's transfers here would be
+        // precisely wrong. Same for flash-loan envelopes and NFT inventory.
+        assert_eq!(position_side(PositionKind::Liquidation), None);
+        assert_eq!(position_side(PositionKind::FlashLoanEnvelope), None);
+        assert_eq!(position_side(PositionKind::NftInventory), None);
+        assert_eq!(position_side(PositionKind::Unknown), None);
+    }
+
+    #[test]
+    fn motifs_only_contribute_to_their_own_side() {
+        assert!(motif_matches_side(
+            MotifKind::LendingDeposit,
+            PositionSide::Asset
+        ));
+        assert!(!motif_matches_side(
+            MotifKind::LendingDeposit,
+            PositionSide::Debt
+        ));
+        assert!(motif_matches_side(MotifKind::Borrow, PositionSide::Debt));
+        assert!(!motif_matches_side(MotifKind::Borrow, PositionSide::Asset));
+        // A swap moves no position at all.
+        assert!(!motif_matches_side(
+            MotifKind::ProtocolSwap,
+            PositionSide::Asset
+        ));
+        assert!(!motif_matches_side(
+            MotifKind::ProtocolSwap,
+            PositionSide::Debt
+        ));
+    }
+
+    fn empty_tvfg() -> TVFG {
+        TVFG {
+            nodes: Default::default(),
+            edges: Vec::new(),
+            by_address: Default::default(),
+            by_movement: Default::default(),
+            mint_source: Default::default(),
+            burn_sink: Default::default(),
+            total_minted: Default::default(),
+            total_burned: Default::default(),
+            builder_version: 0,
+        }
+    }
+
+    #[test]
+    fn empty_action_lists_leave_deltas_untouched() {
+        let mut deltas = vec![PositionDelta {
+            subject: None,
+            key: PositionKey {
+                scope_id: 0,
+                kind: PositionKind::LendingPosition,
+                source: PositionSource::Intent(0),
+            },
+            effect: PositionEffect::Open,
+            asset_deltas: Vec::new(),
+            debt_deltas: Vec::new(),
+            venue: None,
+            evidence: Vec::new(),
+        }];
+        attach_morpho_quantities(&mut deltas, &[], &empty_tvfg());
+        assert!(deltas[0].asset_deltas.is_empty());
+        assert!(deltas[0].debt_deltas.is_empty());
     }
 }
