@@ -4,10 +4,13 @@
   "chain": "ethereum",
   "flagged_actor": false,
   "intent_kind": "LendingDeposit",
-  "notes": "MetaMorpho deposit: user deposits into steakUSDC; the ERC-4626 vault supplies Morpho Blue on_behalf = the VAULT (0xBEEF01\u202664CB). Supply-on-behalf where funder (0x1428\u2026) != beneficiary (the vault): deposit and funding transfer carry different actors but share the Morpho pool as counterparty, so it is correctly one LendingDeposit, not a Batch. Pins vault attribution \u2014 the mechanism behind allocator-rotation intelligence. (Was mislabeled Batch before the asset-less-event actor-binding + counterparty-relaxation fix.)",
   "primary_motifs": [
     "LendingDeposit",
     "LinearTransfer"
   ],
-  "tx_hash": "0xd9607370dbbf1c401db06cc5a76b6d2c261e666084917a5ea0b36ad378778d2a"
+  "tx_hash": "0xd9607370dbbf1c401db06cc5a76b6d2c261e666084917a5ea0b36ad378778d2a",
+  "position_asset_net": {
+    "LendingPosition": "1100000"
+  },
+  "notes": "MetaMorpho deposit: user deposits into steakUSDC; the ERC-4626 vault supplies Morpho Blue on_behalf = the VAULT (0xBEEF01\u202664CB). Supply-on-behalf where funder (0x1428\u2026) != beneficiary (the vault): deposit and funding transfer carry different actors but share the Morpho pool as counterparty, so it is correctly one LendingDeposit, not a Batch. Pins vault attribution \u2014 the mechanism behind allocator-rotation intelligence. (Was mislabeled Batch before the asset-less-event actor-binding + counterparty-relaxation fix.)"
 }
