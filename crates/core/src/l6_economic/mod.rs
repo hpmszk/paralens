@@ -30,8 +30,8 @@ pub use policy::{
 };
 pub use position_delta::{
     classify_intent_position_effect, classify_motif_position_effect, position_deltas_from_intents,
-    position_deltas_from_motifs, DebtDelta, PositionDelta, PositionDeltaClassifier, PositionEffect,
-    PositionKey, PositionKind,
+    position_deltas_from_motifs, AssetDelta, DebtDelta, PositionDelta, PositionDeltaClassifier,
+    PositionEffect, PositionKey, PositionKind,
 };
 pub use refusal::{EconomicRefusal, EconomicRefusalReason};
 pub use structural_profit::{
