@@ -34,13 +34,15 @@ boundary is enforced in the type system** (§4), not by discipline.
 ```
 crates/core      paralens-core     (lib paralens)   L0–L6 engine
 crates/wallet    paralens-wallet   → core           position accounting, replay
-crates/incentives paralens-incentives → core, wallet  ← NEW
+crates/incentives paralens-incentives → core          ← NEW
 apps/cli         paralens-cli      → core, wallet, incentives   bin: incentives
 apps/server      paralens-server   → core
 ```
 
-Dependencies still point downward only. The new crate adds no edge into core or
-wallet; it consumes them. Two upstream changes are required (§10) and both are
+Dependencies still point downward only. The crate depends on **core alone** —
+nothing in derive mode needs `paralens-wallet`, and the edge would force a
+recompile on every wallet change for no benefit. The wallet edge becomes real
+only when verify mode needs the position ledger. Two upstream changes are required (§10) and both are
 generic engine work, not product-specific.
 
 ```
@@ -241,7 +243,10 @@ debt(t)   = Σ_v debt_v(t)       · price_v(t)
 equity(t) = gross(t) − debt(t)
 leverage(t) = gross(t) / equity(t)            [refuse if equity ≤ 0]
 
-independent_capital = TWA(equity)             ← FIRST-ORDER, an UPPER BOUND
+independent_capital_i = campaign_gross_i · (equity / account_gross)
+                                              ← attribute the observed equity
+                                                RATIO to the campaign position;
+                                                ≤ gross by construction
 ```
 
 `independent_capital` is emitted with `bound: Upper` unless a provenance run has
@@ -252,11 +257,12 @@ print it.
 ### 6.4 The efficiency ratio (X3)
 
 ```
-effective_cost_of_capital = annualized_reward_spend / TWA(independent_capital)
+effective_cost_of_capital = annualized_reward_spend / independent_capital
 ```
 
-reported beside the advertised APR. Because `independent_capital` is an upper
-bound, `effective_cost` is a **lower** bound. Direction of every bound is tracked
+reported beside the advertised APR. The independent-capital figure is already
+time-weighted, so it is **not** averaged a second time here. Its bound
+propagates through the ratio algebra rather than being asserted. Direction of every bound is tracked
 and propagated; we never report a bounded quantity as a point estimate.
 
 ### 6.5 Verification (verify mode only)
@@ -361,9 +367,9 @@ Modelled on the corpus's G1–G10 and enforced the same way: tighten, never loos
 |---|---|
 | **I1** | Derived shares sum to 1 (within `1e-12`) |
 | **I2** | Every claimed recipient appears in the derived set, or carries a typed refusal explaining why |
-| **I3** | Position balances are non-negative; a series never goes negative at any step |
+| **I3** | Position balances are non-negative; a series never goes negative at any step. *Deferred with I5* |
 | **I4** | `equity ≤ gross`; `independent_capital ≤ TWA(gross)` |
-| **I5** | **Reconstruction anchor** — for a sample of `(beneficiary, venue, block)`, the event-derived balance equals an `eth_call` at that exact block. Exact equality, not a tolerance |
+| **I5** | **Reconstruction anchor** — for a sample of `(beneficiary, venue, block)`, the event-derived balance equals an `eth_call` at that exact block. Exact equality, not a tolerance. *Deferred: needs a position series, so it arrives with verify mode* |
 | **I6** | Determinism — the same run twice yields the identical `output_hash` |
 | **I7** | Conservation — `Σ recipient rewards == campaign total distributed` (from `Claimed`, checked, not assumed) |
 | **I8** | Every emitted metric carries a `Lineage`; no metric with `Lineage::TrustedMerkl` is presented as verification |
@@ -401,10 +407,13 @@ Core already refuses rather than fabricating (`EconomicRefusal`,
 `unsupported_accounting_claims`). This crate inherits the discipline. Typed
 refusals, each surfacing in `refusals` and suppressing the dependent metric:
 
-`UnsupportedCampaignType` · `UnpricedAsset` · `NonMonotonicScoring` (caps/boosts
-present) · `ForwarderUnresolved` · `EquityNonPositive` · `ReconstructionMismatch`
-(I5 failed) · `MerklSnapshotMissing` · `CrossChainUnsupported` ·
-`InsufficientFinality`.
+`UnsupportedCampaignType` · `NonMonotonicScoring` (scoring not known to be
+time-weighted-proportional) · `TvlScopeMismatch` (concurrent campaigns share one
+pool's TVL) · `EligibilityListPresent` (a blacklist or whitelist narrows the
+scored set below the TVL it would multiply) · `ForwardedPosition` (rewarded but
+holds nothing directly) · `SpendUnreconciled` · `RewardSetIncomplete` ·
+`UnpricedAsset` · `EquityNonPositive` · `UnknownChain` · `InsufficientFinality` ·
+`StateReadFailed`.
 
 A campaign with any refusal still emits every metric that does not depend on the
 refused input, and the report states plainly which numbers are absent and why. A
