@@ -35,3 +35,29 @@ but their classification mismatch is reported, not failed — they track a gap
 until the engine closes it. Flip `pending` off in the same commit that fixes it.
 
 _(none yet — e.g. REG-001 flash-loan `0x7d158375…` / RoundTripEnvelope belongs here)_
+
+
+## Position quantities
+
+Every Morpho fixture now pins the **signed position quantity** its transaction
+produces, via `position_asset_net` / `position_debt_net` (keyed by
+`PositionKind`, in the asset's base units) and `position_venue` (the Morpho
+market id). Dump them while writing a new fixture with:
+
+```bash
+CORPUS_DUMP_POSITIONS=1 cargo test -p paralens-core --test corpus -- --nocapture
+```
+
+These assertions exist because L6 previously emitted position deltas with **no
+quantities at all** — the fields were declared and never written, so the whole
+lending surface reached downstream consumers saying only *that* a position moved.
+They pin two things that would otherwise fail silently:
+
+* **The sign convention.** Quantities are signed from the *position's*
+  perspective, not the wallet's: a supply is positive even though the actor's
+  balance fell. An inverted sign produces entirely plausible numbers, so
+  `morpho_withdraw` (`-71869000000`) and `morpho_repay` (`-1460531`) pin the
+  negative direction explicitly.
+* **The venue.** Morpho's events name a market but no token, so quantities are
+  recovered by pairing each decoded action against the transfer that realized
+  it. `position_venue` pins the market that pairing resolved.
