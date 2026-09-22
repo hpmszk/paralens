@@ -140,6 +140,30 @@ pub struct StateFixture {
     pub accounts: Vec<AccountAt>,
     #[serde(default)]
     pub holdings: Vec<Holding>,
+    /// Frozen `balanceOf` reads, for verify mode's reconstruction anchor.
+    #[serde(default)]
+    pub balances: Vec<BalanceAt>,
+    /// Frozen `Transfer` logs.
+    #[serde(default)]
+    pub transfers: Vec<TransferAt>,
+}
+
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct BalanceAt {
+    pub token: String,
+    pub holder: String,
+    pub block: u64,
+    pub balance: String,
+}
+
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct TransferAt {
+    pub token: String,
+    pub block: u64,
+    pub log_index: u32,
+    pub from: String,
+    pub to: String,
+    pub value: String,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -188,6 +212,14 @@ impl FixtureChainAccess {
             .map_err(|error| format!("fixture parse {}: {error}", path.display()))?;
         Ok(Some(Self { fixture }))
     }
+}
+
+fn address_topic(text: &str) -> [u8; 32] {
+    let mut word = [0u8; 32];
+    if let Ok(address) = text.parse::<Address>() {
+        word[12..].copy_from_slice(address.as_slice());
+    }
+    word
 }
 
 fn decimal(text: &str) -> Decimal {
@@ -247,5 +279,96 @@ impl ChainAccess for FixtureChainAccess {
             .iter()
             .find(|entry| entry.address.eq_ignore_ascii_case(&wanted))
             .is_some_and(|entry| entry.holds))
+    }
+}
+
+#[async_trait]
+impl crate::run::verify::ReconstructionAccess for FixtureChainAccess {
+    fn chain_id(&self) -> u64 {
+        self.fixture.chain_id
+    }
+
+    async fn block_at_timestamp(&self, timestamp: i64) -> Result<u64, AdapterError> {
+        <Self as ChainAccess>::block_at_timestamp(self, timestamp).await
+    }
+
+    async fn block_timestamp(&self, block: u64) -> Result<i64, AdapterError> {
+        self.fixture
+            .blocks
+            .iter()
+            .find(|entry| entry.block == block)
+            .map(|entry| entry.timestamp)
+            .ok_or(AdapterError::UnknownChain {
+                protocol: "fixture",
+                chain_id: self.fixture.chain_id,
+            })
+    }
+
+    async fn balance_of(
+        &self,
+        token: Address,
+        holder: Address,
+        block: u64,
+    ) -> Result<alloy_primitives::U256, AdapterError> {
+        let token_text = format!("{token:#x}");
+        let holder_text = format!("{holder:#x}");
+        self.fixture
+            .balances
+            .iter()
+            .find(|entry| {
+                entry.block == block
+                    && entry.token.eq_ignore_ascii_case(&token_text)
+                    && entry.holder.eq_ignore_ascii_case(&holder_text)
+            })
+            .and_then(|entry| alloy_primitives::U256::from_str_radix(&entry.balance, 10).ok())
+            .ok_or(AdapterError::UnknownChain {
+                protocol: "fixture",
+                chain_id: self.fixture.chain_id,
+            })
+    }
+
+    async fn transfer_logs(
+        &self,
+        token: Address,
+        holder: Address,
+        from_block: u64,
+        to_block: u64,
+    ) -> Result<Vec<crate::adapters::rpc::LogEntry>, AdapterError> {
+        use crate::positions::erc20::TRANSFER_TOPIC0;
+
+        let token_text = format!("{token:#x}");
+        let holder_topic = {
+            let mut word = [0u8; 32];
+            word[12..].copy_from_slice(holder.as_slice());
+            word
+        };
+
+        Ok(self
+            .fixture
+            .transfers
+            .iter()
+            .filter(|entry| {
+                entry.token.eq_ignore_ascii_case(&token_text)
+                    && entry.block >= from_block
+                    && entry.block <= to_block
+            })
+            .filter(|entry| {
+                address_topic(&entry.from) == holder_topic
+                    || address_topic(&entry.to) == holder_topic
+            })
+            .map(|entry| crate::adapters::rpc::LogEntry {
+                block_number: entry.block,
+                log_index: entry.log_index,
+                topics: vec![
+                    TRANSFER_TOPIC0,
+                    address_topic(&entry.from),
+                    address_topic(&entry.to),
+                ],
+                data: alloy_primitives::U256::from_str_radix(&entry.value, 10)
+                    .unwrap_or_default()
+                    .to_be_bytes::<32>()
+                    .to_vec(),
+            })
+            .collect())
     }
 }
