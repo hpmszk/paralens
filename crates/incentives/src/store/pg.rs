@@ -1,0 +1,104 @@
+//! Optional Postgres run store.
+
+use anyhow::Context;
+use async_trait::async_trait;
+use sqlx::{PgPool, Row};
+
+use crate::report::artifact::CampaignReport;
+use crate::store::{RunStore, StoreError};
+
+/// Migrations table for this crate.
+///
+/// **Load-bearing, not cosmetic.** `sqlx`'s default table is `_sqlx_migrations`,
+/// shared by every crate that migrates against the same database. `Migrator`
+/// validates that *every* applied row resolves to a known migration, and
+/// `ignore_missing` defaults to false — so if this crate wrote its versions into
+/// the shared table, the wallet layer's next `Persistence::from_env()` would
+/// fail with `VersionMissing`. A separate table leaves that crate untouched.
+const MIGRATIONS_TABLE: &str = "_sqlx_migrations_incentives";
+
+#[derive(Clone)]
+pub struct PgRunStore {
+    pool: PgPool,
+}
+
+impl std::fmt::Debug for PgRunStore {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PgRunStore").finish_non_exhaustive()
+    }
+}
+
+impl PgRunStore {
+    /// Connect and migrate when `DATABASE_URL` is set; otherwise `Ok(None)`, so
+    /// callers fall back to the file store with no configuration.
+    ///
+    /// # Errors
+    /// Returns an error when the URL is set but unusable.
+    pub async fn from_env() -> anyhow::Result<Option<Self>> {
+        let Some(database_url) = std::env::var("DATABASE_URL")
+            .ok()
+            .filter(|value| !value.trim().is_empty())
+        else {
+            return Ok(None);
+        };
+        let pool = PgPool::connect(&database_url)
+            .await
+            .context("connect DATABASE_URL")?;
+        let mut migrator = sqlx::migrate!("./migrations");
+        migrator.dangerous_set_table_name(MIGRATIONS_TABLE);
+        migrator
+            .run(&pool)
+            .await
+            .context("run incentives migrations")?;
+        Ok(Some(Self { pool }))
+    }
+
+    #[must_use]
+    pub fn pool(&self) -> &PgPool {
+        &self.pool
+    }
+}
+
+#[async_trait]
+impl RunStore for PgRunStore {
+    async fn put_run(&self, report: &CampaignReport) -> Result<(), StoreError> {
+        let payload =
+            serde_json::to_value(report).map_err(|error| StoreError::Backend(error.to_string()))?;
+        sqlx::query(
+            r#"
+            INSERT INTO incentive_runs (run_id, campaign_id, compute_chain_id, output_hash, report)
+            VALUES ($1, $2, $3, $4, $5)
+            ON CONFLICT (run_id) DO UPDATE SET
+                campaign_id = EXCLUDED.campaign_id,
+                compute_chain_id = EXCLUDED.compute_chain_id,
+                output_hash = EXCLUDED.output_hash,
+                report = EXCLUDED.report,
+                updated_at = now()
+            "#,
+        )
+        .bind(&report.run_id)
+        .bind(&report.pins.campaign_id)
+        .bind(report.pins.compute_chain_id as i64)
+        .bind(&report.output_hash)
+        .bind(&payload)
+        .execute(&self.pool)
+        .await
+        .map_err(|error| StoreError::Backend(error.to_string()))?;
+        Ok(())
+    }
+
+    async fn load_run(&self, run_id: &str) -> Result<Option<CampaignReport>, StoreError> {
+        let row = sqlx::query("SELECT report FROM incentive_runs WHERE run_id = $1")
+            .bind(run_id)
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+        let Some(row) = row else { return Ok(None) };
+        let payload: serde_json::Value = row
+            .try_get("report")
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+        serde_json::from_value(payload)
+            .map(Some)
+            .map_err(|error| StoreError::Backend(error.to_string()))
+    }
+}
