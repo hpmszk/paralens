@@ -12,7 +12,9 @@ use crate::l6_economic::outcome::{
     TransactionOutcomeKind, TransactionValuator,
 };
 use crate::l6_economic::policy::{EconomicPolicy, PricePolicy, PriceSnapshot};
-use crate::l6_economic::position_delta::position_deltas_from_intents;
+use crate::l6_economic::position_delta::{
+    attach_morpho_quantities, attach_quantities, position_deltas_from_intents,
+};
 use crate::l6_economic::refusal::{EconomicRefusal, EconomicRefusalReason};
 use crate::l6_economic::structural_profit::extract_structural_profit;
 
@@ -63,8 +65,27 @@ impl EconomicOutcomeBuilder {
         meaning: &L4Meaning,
         intents: &[Intent],
     ) -> TransactionEconomicOutcome {
+        self.build_with_morpho(tvfg, structure, meaning, intents, &[])
+    }
+
+    /// As [`Self::build`], but resolving Morpho position quantities from decoded
+    /// actions — see [`attach_morpho_quantities`] for why the generic edge path
+    /// cannot serve asset-less events.
+    #[must_use]
+    pub fn build_with_morpho(
+        &self,
+        tvfg: &TVFG,
+        structure: &L3Structure,
+        meaning: &L4Meaning,
+        intents: &[Intent],
+        morpho_actions: &[crate::morpho::MorphoActionRef],
+    ) -> TransactionEconomicOutcome {
         let inventory_deltas = extract_inventory_deltas(tvfg);
         let mut position_deltas = position_deltas_from_intents(intents);
+        // Intents know a position moved; the motifs in the same scope know by
+        // how much. Without this join every position delta is quantity-less.
+        attach_quantities(&mut position_deltas, &meaning.motifs, tvfg);
+        attach_morpho_quantities(&mut position_deltas, morpho_actions, tvfg);
         mark_full_lending_exits(&mut position_deltas, intents, &structure.non_value_events);
         let structural_profit =
             extract_structural_profit(tvfg, &structure.primitives, &meaning.motifs);
