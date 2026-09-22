@@ -1,0 +1,20 @@
+{
+  "campaign_id": "0xb9f6b63058ea288fa4dbf1fca42dc3543f54bbd09903747b3838e084b24981f7",
+  "category": "lending",
+  "recipients_total": 220,
+  "metrics_present": [
+    "twa_tvl_usd",
+    "annualized_spend_usd",
+    "independent_capital_usd",
+    "effective_cost_of_capital"
+  ],
+  "refusal_reasons": ["SpendUnreconciled"],
+  "refusal_reasons_absent": ["TvlScopeMismatch", "RewardSetIncomplete", "EligibilityListPresent"],
+  "finality": "Provisional",
+  "eligibility_gated": true,
+  "forwarding_enabled": true,
+  "top_reward_share": "0.2778",
+  "trusts_merkl": true,
+  "pending": false,
+  "notes": "The flagship campaign: Ethena Liquid Leverage on Aave, which REQUIRES borrowing to a health factor below 2. Pins the whole derive path end to end — share x TWA_TVL for gross, account-wide Aave reads for the equity ratio, and the resulting cost per dollar of independent capital (~42% against an advertised 4.75%). Also pins three behaviours that were bugs in the original spec: the window clamps to the last TVL observation and reports Provisional (R3); the health-factor hook is detected and weakens the gross bound (R11); and spend comes from reported emission rather than the budget cap, with the divergence surfaced as SpendUnreconciled, because this campaign emits under MAX_APR (R12). Its single sibling campaign abuts this one (end == start) and must NOT trip the concurrency check (R1)."
+}
