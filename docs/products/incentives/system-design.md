@@ -286,6 +286,18 @@ Divergences are classified, not merely reported:
 Only `Unexplained` is a verification finding. Everything else is our model being
 incomplete, and the architecture treats it that way by default.
 
+**Built** as `verify::divergence`, with two classes the original table missed:
+
+* `Rebasing` — the asset accrues without emitting transfers, so no event
+  reconstruction can track it. Outranks everything, including agreement: a
+  number that happens to line up on an unreconstructable asset is not evidence.
+* `ReconstructionFailed` — the I5 anchor did not hold, so nothing has been
+  established either way.
+
+Shares are renormalized over the **measured** subset on both sides. Comparing a
+derived share of the top-N against a claimed share of the whole campaign would
+show a divergence for every recipient — an artefact of sampling, not a finding.
+
 ---
 
 ## 7. Storage schema
@@ -369,7 +381,7 @@ Modelled on the corpus's G1–G10 and enforced the same way: tighten, never loos
 | **I2** | Every claimed recipient appears in the derived set, or carries a typed refusal explaining why |
 | **I3** | Position balances are non-negative; a series never goes negative at any step. *Deferred with I5* |
 | **I4** | `equity ≤ gross`; `independent_capital ≤ TWA(gross)` |
-| **I5** | **Reconstruction anchor** — for a sample of `(beneficiary, venue, block)`, the event-derived balance equals an `eth_call` at that exact block. Exact equality, not a tolerance. *Deferred: needs a position series, so it arrives with verify mode* |
+| **I5** | **Reconstruction anchor** — for a sample of `(beneficiary, venue, block)`, the event-derived balance equals an `eth_call` at that exact block. Exact equality, not a tolerance. **Built** for ERC-20 (`positions::anchor`), verified against mainnet |
 | **I6** | Determinism — the same run twice yields the identical `output_hash` |
 | **I7** | Conservation — `Σ recipient rewards == campaign total distributed` (from `Claimed`, checked, not assumed) |
 | **I8** | Every emitted metric carries a `Lineage`; no metric with `Lineage::TrustedMerkl` is presented as verification |
@@ -377,8 +389,28 @@ Modelled on the corpus's G1–G10 and enforced the same way: tighten, never loos
 **I5 is the load-bearing one.** It is what earns the right to say our
 reconstruction is correct, and it is cheap: one `eth_call` per sample. Merkl runs
 the same check at 1% tolerance; we require exact equality and refuse on
-mismatch. Sampling density is a config knob; default is every beneficiary at
-campaign start, end, and 3 interior points.
+mismatch.
+
+**Built and validated against mainnet.** `incentives anchor` seeds from one
+on-chain read, rebuilds the balance forward from `Transfer` logs, and compares
+against independent reads at sampled blocks:
+
+* **Pass**: an actively-traded USDC holder over 30 blocks — 105 transfers, six
+  sample points, exact match to the base unit on a ~$627M balance.
+* **Fail, correctly**: `aEthUSDe` — the token the flagship campaign is
+  denominated in — is a **rebasing** aToken. Its balance accrues interest with
+  no `Transfer` event, so an event reconstruction is flat while the chain grows.
+  The anchor refuses and classifies it as `AnchorFailure::Rebasing`.
+
+That second case is why exact equality is not pedantry. The observed drift was
+~0.0000000069% — four orders of magnitude inside the 1% tolerance Merkl's own
+reconciliation uses, and it means an entire asset class cannot be verified from
+logs at all. A tolerance-based check would have reported a confident, wrong
+time-weighted average. The measurement is pinned as a regression test.
+
+**Consequence for verify mode:** rebasing collateral needs a share/index-based
+reconstruction, not a transfer-based one. That is now a known, typed gap rather
+than a silent error.
 
 ### 8.3 Hermetic fixtures — THE RULE, extended
 
@@ -473,7 +505,7 @@ exists with no callers, into the chunk L0 stage.
 | **3** | **Derive mode end to end** — efficiency, leverage, retention for the top 40 ETH/Base opportunities | none |
 | **4** | `index/` chunk planner + reindex + reorg wiring | none |
 | **5** | `positions/` event-sourced series + I5 anchor, one protocol (Morpho) | (1) and (2) |
-| **6** | **Verify mode** — derived vs claimed, divergence classification | (1) and (2) |
+| **6** | **Verify mode** — derived vs claimed, divergence classification | **Built** |
 
 Phases 0–4 require **no engine change at all** and answer the product question in
 [`README.md`](README.md). Phase 5 is where the experiment that decides both
