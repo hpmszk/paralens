@@ -1,0 +1,18 @@
+error[E0277]: the trait bound `Verify: TrustsMerkl` is not satisfied
+ --> tests/trust/ui/verify_cannot_trust.rs:9:32
+  |
+9 |     let _derived = claim.trust(&token);
+  |                          ----- ^^^^^^ the trait `TrustsMerkl` is not implemented for `Verify`
+  |                          |
+  |                          required by a bound introduced by this call
+  |
+help: the trait `TrustsMerkl` is implemented for `Derive`
+ --> src/trust.rs
+  |
+  | impl TrustsMerkl for Derive {}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `Claimed::<T>::trust`
+ --> src/trust.rs
+  |
+  |     pub fn trust<M: TrustsMerkl>(self, _capability: &ModeToken<M>) -> Derived<T> {
+  |                     ^^^^^^^^^^^ required by this bound in `Claimed::<T>::trust`
