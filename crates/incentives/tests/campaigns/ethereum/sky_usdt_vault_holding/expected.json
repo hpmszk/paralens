@@ -1,0 +1,12 @@
+{
+  "campaign_id": "0x9b0f3a18270dc7f733060c9e3692063debe6847e2404cebe65c33881952d8417",
+  "category": "token_holding",
+  "recipients_total": 193,
+  "metrics_present": ["twa_tvl_usd", "annualized_spend_usd"],
+  "metrics_absent": ["independent_capital_usd", "effective_cost_of_capital"],
+  "refusal_reasons_absent": ["EligibilityListPresent", "RewardSetIncomplete", "TvlScopeMismatch"],
+  "eligibility_gated": false,
+  "trusts_merkl": true,
+  "pending": false,
+  "notes": "ERC20LOGPROCESSOR — the most common campaign type, rewarding a held balance. Two things it pins. First, the no-chain-access path: with no state.json the run still reports shares and gross, and withholds leverage and effective cost rather than inventing them. Second, and the reason this fixture exists: the opportunity carries 29 sibling campaigns, all back-to-back weekly epochs whose windows abut rather than overlap. Strict interval intersection must leave TvlScopeMismatch unfired here — a non-strict test would refuse nearly every campaign in the market."
+}
