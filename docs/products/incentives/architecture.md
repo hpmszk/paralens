@@ -173,8 +173,11 @@ carries no information.
 Three deliberate properties:
 
 - **Protocol adapters are state readers, not decoders.** An Aave adapter is
-  `getUserAccountData`; a Morpho adapter is `position(marketId, user)` plus
-  market params. Each is tens of lines, not a registry integration. You need
+  `getUserAccountData` — genuinely small. A Morpho adapter is **not**:
+  `position()` returns *shares*, and converting them to assets needs `market()`
+  totals, the virtual-shares offset and the `accrueInterest` math, plus
+  `idToMarketParams` and an oracle call for USD. Budget four calls and real
+  interest arithmetic there, not a one-liner. You need
   adapters for the protocols that carry the spend — Morpho and Aave are 80.4%
   **[measured]** — not for 681 campaigns.
 - **ParaLens is invoked last and narrowly**, on ~25 addresses per campaign
