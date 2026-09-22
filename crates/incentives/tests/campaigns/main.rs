@@ -17,6 +17,9 @@ use rust_decimal::Decimal;
 
 use paralens_incentives::report::artifact::CampaignReport;
 use paralens_incentives::run::derive::{execute, ChainAccess, DeriveOptions};
+use paralens_incentives::run::verify::{
+    execute as execute_verify, ReconstructionAccess, VerifyOptions,
+};
 
 use common::{discover_fixtures, read_expected, Expected, FixtureBundle};
 
@@ -35,6 +38,91 @@ async fn derive(bundle: &FixtureBundle, expected: &Expected) -> CampaignReport {
     )
     .await
     .unwrap_or_else(|error| panic!("{}: derive failed: {error:#}", bundle.dir.display()))
+}
+
+/// Run verify mode and check its expectations.
+///
+/// Only fixtures that commit frozen balances and transfer logs can be verified;
+/// the rest exercise derive mode alone.
+async fn check_verify(bundle: &FixtureBundle, expected: &Expected) -> Vec<String> {
+    let Some(want) = &expected.verify else {
+        return Vec::new();
+    };
+    let Some(chain) = bundle.chain_access() else {
+        return vec!["verify: expectations present but fixture has no state.json".to_string()];
+    };
+
+    let merkl = bundle.merkl_client();
+    let report = execute_verify(
+        &merkl,
+        &chain as &dyn ReconstructionAccess,
+        &VerifyOptions {
+            campaign_id: expected.campaign_id.clone(),
+            ..VerifyOptions::default()
+        },
+    )
+    .await
+    .unwrap_or_else(|error| panic!("{}: verify failed: {error:#}", bundle.dir.display()));
+
+    let mut errors = Vec::new();
+
+    if let Some(findings) = want.findings {
+        if report.findings != findings {
+            errors.push(format!(
+                "verify.findings: expected {findings}, got {}",
+                report.findings
+            ));
+        }
+    }
+
+    for (address, class) in want.classes.iter().flatten() {
+        match report
+            .recipients
+            .iter()
+            .find(|row| row.address.eq_ignore_ascii_case(address))
+        {
+            Some(row) => {
+                let got = format!("{:?}", row.class);
+                if &got != class {
+                    errors.push(format!(
+                        "verify.classes[{address}]: expected {class}, got {got}"
+                    ));
+                }
+            }
+            None => errors.push(format!("verify.classes[{address}]: recipient absent")),
+        }
+    }
+
+    for (address, share) in want.derived_shares.iter().flatten() {
+        match report
+            .recipients
+            .iter()
+            .find(|row| row.address.eq_ignore_ascii_case(address))
+        {
+            Some(row) => {
+                let got = row.derived_share.clone().unwrap_or_else(|| "none".into());
+                if &got != share {
+                    errors.push(format!(
+                        "verify.derived_shares[{address}]: expected {share}, got {got}"
+                    ));
+                }
+            }
+            None => errors.push(format!(
+                "verify.derived_shares[{address}]: recipient absent"
+            )),
+        }
+    }
+
+    if let Some(want_verified) = want.all_anchors_verified {
+        let got = report.recipients.iter().all(|row| row.anchor_verified);
+        if got != want_verified {
+            errors.push(format!(
+                "verify.all_anchors_verified: expected {want_verified}, got {got}"
+            ));
+        }
+    }
+
+    errors
 }
 
 fn check_expectations(report: &CampaignReport, expected: &Expected) -> Vec<String> {
@@ -160,7 +248,8 @@ async fn campaigns_derive_and_hold_invariants() {
             eprintln!("{}", paralens_incentives::report::render::render(&report));
         }
 
-        let errors = check_expectations(&report, &expected);
+        let mut errors = check_expectations(&report, &expected);
+        errors.extend(check_verify(&bundle, &expected).await);
         if errors.is_empty() {
             passed += 1;
         } else if expected.pending {
