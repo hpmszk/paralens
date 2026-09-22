@@ -30,12 +30,28 @@ pub struct Expected {
     pub top_reward_share: Option<String>,
     /// Whether any reported metric was derived by trusting Merkl.
     pub trusts_merkl: Option<bool>,
+    /// Verify-mode expectations. Present only on fixtures that commit the
+    /// frozen balances and transfer logs verify mode needs.
+    pub verify: Option<VerifyExpected>,
     /// Known-gap fixture: run it, assert invariants, but report rather than
     /// fail on expectation mismatches.
     #[serde(default)]
     pub pending: bool,
     #[allow(dead_code)]
     pub notes: Option<String>,
+}
+
+/// What a verify run should produce.
+#[derive(Debug, serde::Deserialize)]
+pub struct VerifyExpected {
+    /// Recipients whose divergence nothing explains.
+    pub findings: Option<usize>,
+    /// Expected divergence class per recipient, by `Debug` name.
+    pub classes: Option<std::collections::BTreeMap<String, String>>,
+    /// Expected reconstructed share per recipient, as a decimal string.
+    pub derived_shares: Option<std::collections::BTreeMap<String, String>>,
+    /// Whether every measured recipient's reconstruction passed its I5 anchor.
+    pub all_anchors_verified: Option<bool>,
 }
 
 /// Everything one fixture directory provides.
