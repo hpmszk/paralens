@@ -113,3 +113,44 @@ impl crate::run::derive::ChainAccess for LiveChainAccess {
         Ok(!token.balance_of(address, block).await?.is_zero())
     }
 }
+
+#[async_trait]
+impl crate::run::verify::ReconstructionAccess for LiveChainAccess {
+    fn chain_id(&self) -> u64 {
+        self.rpc.chain_id()
+    }
+
+    async fn block_at_timestamp(&self, timestamp: i64) -> Result<u64, AdapterError> {
+        Ok(self
+            .rpc
+            .block_at_timestamp(timestamp, self.search_floor)
+            .await?
+            .number)
+    }
+
+    async fn block_timestamp(&self, block: u64) -> Result<i64, AdapterError> {
+        Ok(self.rpc.block_by_number(block).await?.timestamp)
+    }
+
+    async fn balance_of(
+        &self,
+        token: Address,
+        holder: Address,
+        block: u64,
+    ) -> Result<alloy_primitives::U256, AdapterError> {
+        erc20::Erc20Reader::new(self.rpc.clone(), token)
+            .balance_of(holder, block)
+            .await
+    }
+
+    async fn transfer_logs(
+        &self,
+        token: Address,
+        holder: Address,
+        from_block: u64,
+        to_block: u64,
+    ) -> Result<Vec<rpc::LogEntry>, AdapterError> {
+        crate::positions::erc20::fetch_transfer_logs(&self.rpc, token, holder, from_block, to_block)
+            .await
+    }
+}
