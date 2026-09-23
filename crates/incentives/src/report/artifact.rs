@@ -7,6 +7,7 @@ use rust_decimal::Decimal;
 
 use crate::campaign::rules::ScoringRules;
 use crate::campaign::window::{AnalysisWindow, Finality};
+use crate::cohort::{Concentration, RiskConcentration};
 use crate::determinism::{content_id, CanonicalError, ContentId};
 use crate::economics::equity::AccountScope;
 use crate::refusal::Refusal;
@@ -14,7 +15,7 @@ use crate::trust::{Bound, Derived, Lineage};
 
 /// Metric layer version. Bumping it invalidates computed metrics without
 /// touching archived inputs.
-pub const METRIC_VERSION: u32 = 1;
+pub const METRIC_VERSION: u32 = 2;
 
 /// Adapter layer version. Bumping it invalidates state reads.
 pub const ADAPTER_VERSION: u32 = 1;
@@ -79,6 +80,14 @@ pub struct Coverage {
     pub scope: AccountScope,
 }
 
+/// The cohort sections of a report, grouped so `seal` keeps a manageable
+/// signature as behavioral analysis grows.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CohortSections {
+    pub concentration: Option<Concentration>,
+    pub risk: Option<RiskConcentration>,
+}
+
 /// One recipient's derived position.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RecipientRow {
@@ -89,6 +98,10 @@ pub struct RecipientRow {
     pub account_gross: Option<String>,
     pub account_debt: Option<String>,
     pub leverage: Option<String>,
+    /// Aave's own health factor at the sampled block, when the reader reports
+    /// one. Absent means unmeasured, never safe.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub health_factor: Option<String>,
     pub independent_capital: Option<MetricRow>,
     pub refusals: Vec<Refusal>,
 }
@@ -120,6 +133,20 @@ pub struct CampaignReport {
     /// the artifact. `BTreeMap` for deterministic serialization order.
     pub metrics: BTreeMap<String, MetricRow>,
     pub coverage: Coverage,
+    /// Who actually responded: reward concentration across the recipient set.
+    ///
+    /// `None` when no recipient held a positive share — an absence of
+    /// measurement, not an evenly distributed campaign. Computed from Merkl's
+    /// published rewards, so it describes the distribution Merkl published and
+    /// under invariant I8 must never be presented as verifying it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub concentration: Option<Concentration>,
+    /// How much of the rewarded capital sits near its liquidation boundary.
+    ///
+    /// `None` when no recipient reported a health factor. A description of the
+    /// cohort's balance sheets, not a prediction about them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub risk: Option<RiskConcentration>,
     pub recipients: Vec<RecipientRow>,
     pub refusals: Vec<Refusal>,
     /// blake3 over the canonical form of everything above.
@@ -137,6 +164,10 @@ struct ReportHashView<'a> {
     campaign: &'a CampaignSummary,
     metrics: &'a BTreeMap<String, MetricRow>,
     coverage: &'a Coverage,
+    // Cohort sections participate in identity: two runs that describe the same
+    // campaign with different concentration are different runs.
+    concentration: &'a Option<Concentration>,
+    risk: &'a Option<RiskConcentration>,
     recipients: &'a [RecipientRow],
     refusals: &'a [Refusal],
 }
@@ -151,9 +182,14 @@ impl CampaignReport {
         campaign: CampaignSummary,
         metrics: BTreeMap<String, MetricRow>,
         coverage: Coverage,
+        cohort: CohortSections,
         mut recipients: Vec<RecipientRow>,
         mut refusals: Vec<Refusal>,
     ) -> Result<Self, CanonicalError> {
+        let CohortSections {
+            concentration,
+            risk,
+        } = cohort;
         // Sort before hashing: recipients arrive from paginated responses and
         // concurrent state reads, and an unsorted list would hash differently
         // run to run while describing the same campaign.
@@ -166,6 +202,8 @@ impl CampaignReport {
             campaign: &campaign,
             metrics: &metrics,
             coverage: &coverage,
+            concentration: &concentration,
+            risk: &risk,
             recipients: &recipients,
             refusals: &refusals,
         };
@@ -177,6 +215,8 @@ impl CampaignReport {
             campaign,
             metrics,
             coverage,
+            concentration,
+            risk,
             recipients,
             refusals,
             output_hash,
@@ -193,6 +233,8 @@ impl CampaignReport {
             campaign: &self.campaign,
             metrics: &self.metrics,
             coverage: &self.coverage,
+            concentration: &self.concentration,
+            risk: &self.risk,
             recipients: &self.recipients,
             refusals: &self.refusals,
         };
@@ -289,6 +331,7 @@ mod tests {
             account_gross: None,
             account_debt: None,
             leverage: None,
+            health_factor: None,
             independent_capital: None,
             refusals: Vec::new(),
         }
@@ -300,6 +343,7 @@ mod tests {
             sample_summary(),
             BTreeMap::new(),
             sample_coverage(),
+            CohortSections::default(),
             recipients,
             Vec::new(),
         )
