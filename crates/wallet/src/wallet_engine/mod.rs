@@ -34,13 +34,16 @@ use crate::presentation::report::{
     build_wallet_intel, compute_portfolio_pnl, ReportMeta, WalletIntelReport,
 };
 
-pub use economics::{compute_wallet_economics, WalletEconomics};
+pub use economics::{
+    compute_wallet_economics, compute_wallet_economics_with_positions, WalletEconomics,
+    WalletPositions,
+};
 pub use kind::{classify_wallet, WalletCategory, WalletClassification, WalletKind};
 
 /// Bumped whenever the wallet-engine output shape or scoring semantics change,
 /// so materialized profiles can be invalidated and recomputed deterministically.
 /// Distinct from the per-tx `classifier_version` (which versions the row schema).
-pub const WALLET_ENGINE_VERSION: u32 = 1;
+pub const WALLET_ENGINE_VERSION: u32 = 2;
 
 /// Inputs the engine needs beyond the classified rows and replay records.
 #[derive(Debug, Clone)]
@@ -65,6 +68,10 @@ pub struct WalletAnalysis {
     pub chain: String,
     pub classification: WalletClassification,
     pub economics: WalletEconomics,
+    /// Protocol position state from the same replay that produced `economics`:
+    /// terminal balances per `(venue, kind, asset)` plus their trajectories.
+    /// Empty for a wallet whose activity carried no position quantities.
+    pub positions: WalletPositions,
     pub features: FeatureVector,
     /// The full pattern/aggregation intel this verdict was derived from.
     pub intel: WalletIntelReport,
@@ -158,7 +165,7 @@ pub fn analyze_wallet(
 ) -> WalletAnalysis {
     let wallet_addr = Address::from_str(meta.wallet.trim()).unwrap_or(Address::ZERO);
 
-    let economics = compute_wallet_economics(
+    let (economics, positions) = compute_wallet_economics_with_positions(
         wallet_addr,
         opts.chain_id,
         records.to_vec(),
@@ -184,6 +191,7 @@ pub fn analyze_wallet(
         chain: meta.chain.clone(),
         classification,
         economics,
+        positions,
         features,
         intel,
     }
