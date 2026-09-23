@@ -119,6 +119,98 @@ impl BalanceSeries {
             .map_or(self.anchor_balance, |point| point.balance)
     }
 
+    /// Time-weighted average balance over `window`, in the asset's base units.
+    ///
+    /// Computed entirely in `U256`. A real holding is easily large enough to
+    /// break a 96-bit decimal once multiplied by a window's worth of seconds —
+    /// the sky.money vault's largest holder sits on ~4.2e25 base units, which
+    /// over a seven-day window gives a numerator of ~2.3e31 against a `Decimal`
+    /// ceiling of ~7.9e28. Integrating in `U256` (ceiling ~1.1e77) removes the
+    /// cliff rather than moving it.
+    ///
+    /// Returns `None` when there is nothing to average, or when even `U256`
+    /// would overflow — never a zero that would read as "held nothing".
+    #[must_use]
+    pub fn time_weighted_balance(
+        &self,
+        block_times: &std::collections::BTreeMap<u64, i64>,
+        window: &AnalysisWindow,
+    ) -> Option<U256> {
+        if window.is_empty() {
+            return None;
+        }
+
+        // (timestamp, balance) steps: the anchor first, then each change that
+        // has a known block time.
+        let mut steps: Vec<(i64, U256)> = Vec::new();
+        steps.push((
+            block_times
+                .get(&self.anchor_block)
+                .copied()
+                .unwrap_or(window.start),
+            self.anchor_balance,
+        ));
+        for point in &self.points {
+            if let Some(timestamp) = block_times.get(&point.block) {
+                steps.push((*timestamp, point.balance));
+            }
+        }
+        steps.sort_by_key(|(timestamp, _)| *timestamp);
+
+        let mut weighted = U256::ZERO;
+        let mut total_seconds: u64 = 0;
+        for (index, (timestamp, balance)) in steps.iter().enumerate() {
+            let segment_end = steps.get(index + 1).map_or(window.end, |(next, _)| *next);
+            let seconds = window.overlap_seconds(*timestamp, segment_end);
+            if seconds <= 0 {
+                continue;
+            }
+            let seconds = u64::try_from(seconds).ok()?;
+            weighted = weighted.checked_add(balance.checked_mul(U256::from(seconds))?)?;
+            total_seconds = total_seconds.checked_add(seconds)?;
+        }
+
+        (total_seconds > 0).then(|| weighted / U256::from(total_seconds))
+    }
+
+    /// Seconds inside `window` during which the balance was non-zero.
+    ///
+    /// Bounds how far a discretized integral can drift from a continuous one:
+    /// an engine that recomputes every `C` seconds can misplace a balance
+    /// change by up to `C`, which is a relative error of at most `C / holding`
+    /// on that holder's own contribution. A holder who never moved has the full
+    /// window and the bound vanishes.
+    #[must_use]
+    pub fn holding_seconds(
+        &self,
+        block_times: &std::collections::BTreeMap<u64, i64>,
+        window: &AnalysisWindow,
+    ) -> i64 {
+        let mut steps: Vec<(i64, U256)> = vec![(
+            block_times
+                .get(&self.anchor_block)
+                .copied()
+                .unwrap_or(window.start),
+            self.anchor_balance,
+        )];
+        for point in &self.points {
+            if let Some(timestamp) = block_times.get(&point.block) {
+                steps.push((*timestamp, point.balance));
+            }
+        }
+        steps.sort_by_key(|(timestamp, _)| *timestamp);
+
+        let mut held = 0i64;
+        for (index, (timestamp, balance)) in steps.iter().enumerate() {
+            if balance.is_zero() {
+                continue;
+            }
+            let segment_end = steps.get(index + 1).map_or(window.end, |(next, _)| *next);
+            held += window.overlap_seconds(*timestamp, segment_end);
+        }
+        held
+    }
+
     /// Convert to time-weighting input, given block timestamps.
     ///
     /// Blocks with no known timestamp are dropped rather than guessed: an
@@ -274,6 +366,77 @@ mod tests {
     fn balance_before_the_anchor_is_unknown_not_zero_balance() {
         let series = BalanceSeries::build(holder(), token(), 100, U256::from(1_000u64), Vec::new());
         assert_eq!(series.balance_at(99), U256::ZERO);
+    }
+
+    #[test]
+    fn time_weighted_balance_survives_a_real_holding() {
+        // The exact magnitude that broke the decimal path: ~4.2e25 base units
+        // over a seven-day window is a ~2.3e31 numerator.
+        use std::collections::BTreeMap;
+        let held = U256::from_str_radix("42056887344683277369696526", 10).expect("balance");
+        let series = BalanceSeries::build(holder(), token(), 100, held, Vec::new());
+        let times = BTreeMap::from([(100u64, 1_789_488_000i64)]);
+        let window = AnalysisWindow::clamp(1_789_488_000, 1_790_035_200, Some(1_790_035_200));
+
+        let twa = series
+            .time_weighted_balance(&times, &window)
+            .expect("must not overflow");
+        assert_eq!(twa, held, "a constant balance averages to itself");
+    }
+
+    #[test]
+    fn time_weighted_balance_weights_by_duration() {
+        use std::collections::BTreeMap;
+        let series = BalanceSeries::build(
+            holder(),
+            token(),
+            100,
+            U256::from(100u64),
+            vec![change(110, 0, 100)],
+        );
+        // 100 for 900s, then 200 for 100s -> 110.
+        let times = BTreeMap::from([(100u64, 0i64), (110u64, 900i64)]);
+        let window = AnalysisWindow::clamp(0, 1_000, Some(1_000));
+        assert_eq!(
+            series.time_weighted_balance(&times, &window),
+            Some(U256::from(110u64))
+        );
+    }
+
+    #[test]
+    fn holding_seconds_counts_only_time_actually_held() {
+        use std::collections::BTreeMap;
+        // Held from t=0, exited at t=400, window runs to t=1000.
+        let series = BalanceSeries::build(
+            holder(),
+            token(),
+            100,
+            U256::from(500u64),
+            vec![change(110, 0, -500)],
+        );
+        let times = BTreeMap::from([(100u64, 0i64), (110u64, 400i64)]);
+        let window = AnalysisWindow::clamp(0, 1_000, Some(1_000));
+        assert_eq!(series.holding_seconds(&times, &window), 400);
+    }
+
+    #[test]
+    fn a_constant_holder_holds_for_the_whole_window() {
+        use std::collections::BTreeMap;
+        let series = BalanceSeries::build(holder(), token(), 100, U256::from(500u64), Vec::new());
+        let times = BTreeMap::from([(100u64, 0i64)]);
+        let window = AnalysisWindow::clamp(0, 1_000, Some(1_000));
+        assert_eq!(series.holding_seconds(&times, &window), 1_000);
+    }
+
+    #[test]
+    fn an_empty_window_averages_to_none_not_zero() {
+        use std::collections::BTreeMap;
+        let series = BalanceSeries::build(holder(), token(), 100, U256::from(5u64), Vec::new());
+        let window = AnalysisWindow::clamp(1_000, 5_000, None);
+        assert_eq!(
+            series.time_weighted_balance(&BTreeMap::new(), &window),
+            None
+        );
     }
 
     #[test]
