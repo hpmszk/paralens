@@ -24,6 +24,54 @@ choosing.
 
 ---
 
+## Addendum 2026-09-23 — assurance is one application, not the definition
+
+The verify experiment this document called for has since run: one Merkl campaign
+(sky.money USDT Savings V2 on Morpho, Ethereum), **60 of 60 recipients
+reconstructed independently, every divergence explained, 0 findings, in 3.5
+minutes, with an identical `output_hash` across runs**
+([`system-design.md`](system-design.md) §8.2). Independence is compiler-enforced:
+`Verify` does not implement `TrustsMerkl`, so a Merkl claim physically cannot
+become a derivation input, and a `compile_fail` test pins it.
+
+That answers feasibility — with three limits worth stating before any buyer
+conversation: it covered **one campaign class** (plain ERC-20 balance, plain
+time-weighted proportional scoring; `Rebasing`, `Eligibility`, `Forwarding` and
+`ScoringRule` exist as typed classes precisely because those are *not* yet
+reconstructible); it compared **shares over a measured subset**, not all
+recipients, absolute amounts, or a root match; and **nothing was disproved** —
+Merkl computed this campaign correctly, which is the expected outcome for an
+attestation product and the absence of a dramatic demo.
+
+**The finding that reframes the roadmap:** the experiment succeeded *without
+using the engine*. `paralens-incentives` imports exactly three things from core —
+a HyperSync log streamer, a query builder, and `BlobStore` — and none of
+`l1_evidence`..`l6_economic`, registry or pricing. It is a sibling pipeline over
+raw `Transfer` logs. Anyone with an indexer could have built it.
+
+So the wedge that worked does not exercise what makes ParaLens differentiated.
+The capability is **independent reconstruction**, and it supports two branches:
+
+```
+          ┌──────────── reconstruction ────────────┐
+          ▼                                        ▼
+      ASSURANCE                                BEHAVIOR
+ "computed correctly?"                 "what actually happened?"
+```
+
+Assurance is one entry point. Behavioral reconstruction — leverage, looping,
+persistence, capital provenance, concentration, pre/post change — is the deeper
+layer, and it is a cross-transaction problem, which is where L0–L6 becomes
+load-bearing. The engineering sequence builds the capability in
+`paralens-wallet` (whose behavioral engine already exists with an MEV-shaped
+feature basis) and makes incentives its first consumer.
+
+Two things this addendum does **not** change: §§1–3 of this document, and the
+open question. **Whether a regulated distributor will pay remains untested, and
+no amount of engine work substitutes for asking three of them.**
+
+---
+
 ## What the documentation changed
 
 Merkl describes itself as *"the infrastructure used by stablecoin issuers,
