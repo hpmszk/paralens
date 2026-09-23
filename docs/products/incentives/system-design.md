@@ -412,6 +412,86 @@ time-weighted average. The measurement is pinned as a regression test.
 reconstruction, not a transfer-based one. That is now a known, typed gap rather
 than a silent error.
 
+### Verified against a live campaign
+
+`incentives verify` was run end to end against a real Merkl campaign
+(sky.money USDT Savings V2 on Morpho, Ethereum), reconstructing the top 20
+recipients from HyperSync `Transfer` logs:
+
+* **20 of 20 reconstructed**, every I5 anchor verified against independent
+  on-chain reads, in **18 seconds**.
+* Derived shares reproduce Merkl's claim to ~7 decimal places — e.g. `0.73044348`
+  claimed against `0.72992620` derived.
+* **Reproducible**: two independent runs produced the identical `output_hash`.
+
+Two modelling errors surfaced that no hermetic test would have caught, and both
+are now fixed:
+
+1. **The time integral overflowed.** A real holding (~4.2e25 base units) times a
+   seven-day window is a ~2.3e31 numerator against a 96-bit decimal ceiling of
+   ~7.9e28. `checked_mul` returned `None` and the caller turned it into a zero,
+   so every derived share silently became blank. The integral now runs in
+   `U256`, and a failed average is a refusal rather than a zero.
+2. **The tolerance was absolute, which is the wrong model.** A flat `1e-4` band
+   is 0.014% of a 0.73 share and 3% of a 0.003 share, so it over-flagged the
+   dominant holders and under-flagged the marginal ones. Tolerance is now the
+   larger of an absolute floor and a relative band.
+
+#### The window was measured against the wrong clock — now fixed
+
+The run's first finding turned out to be a genuine gap in this design rather
+than a Merkl error. Nineteen recipients diverged by
+*exactly* 0.071% and one by **−11.8%** — the signature of renormalization around
+a single discrepant member. That address had held 985,650 shares and exited ~40%
+of the way through the window. Because Merkl's `amount` accrues to its latest
+root while our window is clamped to the last TVL observation, an address whose
+contribution is *fixed* has its share inflated by the shorter denominator. The
+window ratio alone predicted 0.889 against an observed 0.894. That is now the
+typed class `WindowAlignment`, and it applies **only** to recipients whose
+balance changed — a constant holder's share is unaffected by where the window
+ends, so the explanation cannot become a catch-all.
+
+**The underlying cause is now fixed rather than merely classified.** Verify mode
+no longer clamps to the last TVL observation at all; it clamps to Merkl's own
+accrual cutoff, taken from `/v4/roots/live` as `endOfDisputePeriod`, and pins the
+root hash into the run so a replay compares against the same numbers.
+
+That cutoff was **identified empirically, not assumed**. Treating the exited
+holder as a clock — its absolute contribution is fixed, so its share ratio
+reveals the denominator — implied a window of 612,040 seconds against the
+reported `endOfDisputePeriod` of 612,000. A **40-second** agreement over a
+seven-day span.
+
+The effect on the live run:
+
+| | TVL-clamped window | Root-pinned window |
+|---|---|---|
+| Cohort divergence | 0.071% | **0.0075%** |
+| Exited holder | −11.85% | **−1.26%** |
+| Findings (top 20) | 1 | **0** |
+
+Derive mode still clamps to TVL observations, because it needs TVL history for
+its denominator. The two modes answer different questions and now measure
+against the clocks their own answers depend on.
+
+#### The residual is Merkl's discretization, and it is bounded
+
+The −1.26% that survived is not noise. Merkl recomputes roughly every two hours,
+so its integral is a step approximation: a balance change landing mid-interval
+is attributed to a boundary, shifting that holder's contribution by up to one
+cadence. The relative error that can produce is at most
+`cadence / holding_duration` on that holder's own share.
+
+Measured: the exited holder held for 212,459 seconds, giving a bound of
+**3.39%** against an observed **1.26%**. That is now the class
+`ComputationCadence`, with the bound computed per recipient from the
+reconstruction itself. A constant holder's bound is **zero** — a flat balance
+integrates identically however coarsely it is sampled — so the latitude cannot
+spread to addresses that never moved.
+
+**Scaled result:** 60 of 60 recipients reconstructed, every divergence
+explained, 0 findings, in 3.5 minutes. Reproducible across runs.
+
 ### 8.3 Hermetic fixtures — THE RULE, extended
 
 Per [`CLAUDE.md`](../../../CLAUDE.md), engine work lands corpus fixtures. This
