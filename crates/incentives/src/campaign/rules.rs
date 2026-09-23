@@ -30,6 +30,12 @@ pub struct ScoringRules {
     pub forwarding_enabled: bool,
     pub distribution_method: Option<String>,
     pub distribution_mode: Option<String>,
+    /// Morpho Blue market id, when the campaign names one.
+    ///
+    /// An identifier, not a measurement — the same standing as the token
+    /// address verify mode takes from the opportunity. It selects *which*
+    /// market to read; every number then comes off the chain.
+    pub market_id: Option<String>,
     /// Content id of the raw `params`. Recorded on every run so the first
     /// sighting of a new shape becomes a fixture rather than a silent change.
     pub params_digest: ContentId,
@@ -89,6 +95,11 @@ impl ScoringRules {
                 .unwrap_or(false),
             distribution_method,
             distribution_mode,
+            market_id: value
+                .get("market")
+                .and_then(Value::as_str)
+                .filter(|id| id.len() == 66 && id.starts_with("0x"))
+                .map(str::to_owned),
             params_digest: digest,
         }
     }
@@ -102,6 +113,7 @@ impl ScoringRules {
             forwarding_enabled: false,
             distribution_method: None,
             distribution_mode: None,
+            market_id: None,
             params_digest,
         }
     }
@@ -239,5 +251,41 @@ mod tests {
         let c = ScoringRules::parse(Some(&raw(r#"{"blacklist":["0x1"]}"#)));
         assert_eq!(a.params_digest, b.params_digest);
         assert_ne!(a.params_digest, c.params_digest);
+    }
+
+    #[test]
+    fn a_morpho_market_id_is_parsed_from_params() {
+        // Live shape: MORPHOCOLLATERAL on Base carries `market` alongside
+        // loanToken/collateralToken/LLTV.
+        let raw = serde_json::value::RawValue::from_string(
+            r#"{"market":"0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+                "LLTV":"915000000000000000","blacklist":[],"whitelist":[]}"#
+                .to_string(),
+        )
+        .expect("raw");
+        let rules = ScoringRules::parse(Some(&raw));
+        assert_eq!(
+            rules.market_id.as_deref(),
+            Some("0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354")
+        );
+    }
+
+    #[test]
+    fn a_malformed_market_id_is_not_carried_forward() {
+        // A truncated or non-hex value would select a reader that then reads a
+        // market that does not exist.
+        for bad in ["0x1234", "not-a-market", ""] {
+            let json = format!(r#"{{"market":"{bad}"}}"#);
+            let raw = serde_json::value::RawValue::from_string(json).expect("raw");
+            assert_eq!(ScoringRules::parse(Some(&raw)).market_id, None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_campaign_with_no_market_has_no_market_id() {
+        let raw = serde_json::value::RawValue::from_string(r#"{"blacklist":[]}"#.to_string())
+            .expect("raw");
+        assert_eq!(ScoringRules::parse(Some(&raw)).market_id, None);
+        assert_eq!(ScoringRules::parse(None).market_id, None);
     }
 }
