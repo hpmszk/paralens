@@ -6,12 +6,14 @@
 #   crates/incentives paralens-incentives  incentive-program derivation (Merkl ingestion + economics)
 #   apps/cli       paralens-cli     binaries: paralens, fetch_wallet, reconcile, chain_worker, incentives
 #   apps/server    paralens-server  stateless HTTP API over the transaction engine
+#   apps/incentives-api paralens-incentives-api  read-only HTTP API over stored incentive runs
 [workspace]
 members = [
     "crates/core",
     "crates/wallet",
     "crates/incentives",
     "apps/cli",
+    "apps/incentives-api",
     "apps/server",
 ]
 resolver = "2"
