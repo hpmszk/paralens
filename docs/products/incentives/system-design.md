@@ -60,7 +60,7 @@ crates/incentives/
   migrations/     incentives-owned SQL
   tests/
     campaigns/    hermetic per-campaign fixtures (offline, zero network)
-    invariants.rs I1–I8, run on every fixture
+    invariants.rs I1–I9, run on every fixture
 ```
 
 ---
@@ -385,6 +385,7 @@ Modelled on the corpus's G1–G10 and enforced the same way: tighten, never loos
 | **I6** | Determinism — the same run twice yields the identical `output_hash` |
 | **I7** | Conservation — `Σ recipient rewards == campaign total distributed` (from `Claimed`, checked, not assumed) |
 | **I8** | Every emitted metric carries a `Lineage`; no metric with `Lineage::TrustedMerkl` is presented as verification |
+| **I9** | Cohort sections are shares in `[0,1]` with coherent counts, and a section that exists was measured — absence stays `None`, never a zero |
 
 **I5 is the load-bearing one.** It is what earns the right to say our
 reconstruction is correct, and it is cheap: one `eth_call` per sample. Merkl runs
@@ -491,6 +492,42 @@ spread to addresses that never moved.
 
 **Scaled result:** 60 of 60 recipients reconstructed, every divergence
 explained, 0 findings, in 3.5 minutes. Reproducible across runs.
+
+### 8.2a Cohort behavior — facts, not causes
+
+Derive and verify answer questions about a campaign's *numbers*. A third
+module, `cohort/`, answers one about its *participants*, because a campaign with
+215 recipients and 10 that matter is not a campaign with 215 participants and no
+figure a sponsor sees says so.
+
+| Section | Source | Lineage |
+|---|---|---|
+| `concentration` — top-N share, HHI, `recipients_to_half` | Merkl's published rewards, all recipients | `trusted_merkl` (I8: never presented as verifying Merkl) |
+| `risk` — health-factor distribution, reward-weighted | chain reads, sampled recipients only | `chain_state` |
+| `windows` — baseline / campaign / post | derived from the campaign window | — |
+
+Three rules run through all of it:
+
+1. **Absence is not zero.** Every summary returns `None` when nothing was
+   measured. "No recipient reported a health factor" and "no recipient is near
+   liquidation" are opposite findings that a zeroed section renders identically;
+   invariant **I9** enforces the distinction and the renderer prints
+   `not measured` rather than omitting the line.
+2. **Facts, not causes.** `windows` exists so *changed versus baseline* is a
+   measurement. The baseline is the **same length** as the campaign, because a
+   shorter one would make "larger during" partly an artifact of measuring for
+   longer. It never becomes *caused by*: nothing controls for what else happened
+   in those intervals, and the type names (`during_vs_baseline`, not
+   `incentive_effect`) are chosen so a caller cannot write that by accident.
+   Retention carries a `retention_is_final` flag, because a campaign that ended
+   an hour ago has a figure that moves hourly.
+3. **Weighting is the measurement.** Risk is weighted by reward, not counted by
+   address: nine safe dust positions beside one dominant thin one is a cohort
+   that is 10% thin by count and 90% thin by what the program actually paid for.
+
+Measured on the flagship fixture: two addresses are half the program, the top
+ten hold 96.4%, and seven of ten sampled recipients sit below a 1.05 health
+factor carrying 95.7% of the measured reward weight.
 
 ### 8.3 Hermetic fixtures — THE RULE, extended
 
