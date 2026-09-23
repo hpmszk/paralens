@@ -38,13 +38,10 @@ _(none yet)_
 - Morpho Blue as a *leverage* source: only Aave is wired as a `LeverageReader`,
   so a levered Morpho-only position currently reads as unmeasured rather than
   levered.
-- A **live** full-window verify run. Reconstructing a campaign window means
-  scanning its whole block range for `Transfer` logs, and public RPC tiers cap
-  `eth_getLogs` hard — Alchemy's free tier at 10 blocks, QuickNode's discover
-  plan at 5. Verify mode is proven hermetically and the reconstruction is proven
-  live over short ranges via `incentives anchor`, but a real campaign window
-  needs a wide-range provider. HyperSync, which the engine already depends on
-  for bulk L0, is the natural source and is not yet wired into this crate.
+- Fixtures for `WindowAlignment` and `ComputationCadence`. Both classes are
+  unit-tested against the real measured values from a live campaign, but neither
+  has a committed campaign fixture — that needs frozen transfer logs for a
+  recipient who moved mid-window.
 - An I5 anchor fixture over *frozen logs*. The anchor's logic is covered by unit tests
   in `positions::anchor` (pass, missed transfer, exact-vs-tolerance, rebasing,
   underflow, vacuous-truth), and end to end against mainnet via
