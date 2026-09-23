@@ -37,6 +37,8 @@
 use std::path::PathBuf;
 
 use anyhow::Context;
+use paralens::reconstruction::ingestion::{ChainId, HyperSyncProvider};
+use paralens_incentives::adapters::hypersync::HyperSyncReconstruction;
 use paralens_incentives::adapters::rpc::RpcClient;
 use paralens_incentives::adapters::LiveChainAccess;
 use paralens_incentives::merkl::archive::Archive;
@@ -219,9 +221,15 @@ async fn verify_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
         .filter(|url| !url.trim().is_empty())
         .context("ETH_RPC_URL is required for verify")?;
     let rpc = RpcClient::new(url, args.chain);
-    let chain = LiveChainAccess::new(rpc, None, 1).context("open chain access")?;
 
-    eprintln!("[verify] reconstructing {campaign}");
+    // HyperSync for the range scan, RPC for point reads. `eth_getLogs` is
+    // capped at a handful of blocks on public tiers, so without HyperSync a
+    // campaign-width window simply cannot be scanned.
+    let hypersync = HyperSyncProvider::from_env(ChainId::from_u64(args.chain), None)
+        .context("HyperSync is required for verify — set ENVIO_API_TOKEN")?;
+    let chain = HyperSyncReconstruction::new(hypersync, rpc, 1);
+
+    eprintln!("[verify] reconstructing {campaign} (logs via HyperSync)");
     let report = run_verify(
         &merkl,
         &chain,
@@ -238,6 +246,11 @@ async fn verify_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
     println!(
         "  window               {} → {}  (chain {})",
         report.window.start, report.window.end, report.chain_id
+    );
+    println!(
+        "  accrual cutoff       {}  (merkl root {})",
+        report.accrual_cutoff,
+        report.merkl_root.chars().take(14).collect::<String>()
     );
     println!("  tolerance            {}", report.tolerance);
     println!();
@@ -270,6 +283,10 @@ async fn verify_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
         }
     }
     println!(
+        "  reconstructed        {} of {} claimed recipients",
+        report.recipients_measured, report.recipients_claimed
+    );
+    println!(
         "  findings             {}  (unexplained divergences)",
         report.findings
     );
@@ -284,6 +301,15 @@ async fn verify_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
     )
     .context("write verify artifact")?;
     eprintln!("[out] {}", path.display());
+
+    // Zero findings means something only when something was checked. A run that
+    // reconstructed nobody has established nothing, and must not exit cleanly
+    // as though it had.
+    anyhow::ensure!(
+        report.established_anything(),
+        "verified nothing: 0 of {} recipients were reconstructed — see the refusals above",
+        report.recipients_claimed
+    );
     Ok(())
 }
 
