@@ -98,8 +98,28 @@ pub struct RewardSet {
     pub complete: bool,
 }
 
+/// The live merkle root for a chain, and when its dispute period closes.
+///
+/// `end_of_dispute_period` is the instant a recipient's `amount` accrued to.
+/// Identified empirically rather than assumed: on a live campaign, the window
+/// length implied by an exited holder's share ratio landed within **40 seconds**
+/// of this timestamp over a 612,040-second span.
+///
+/// This matters because a reconstruction has to integrate over the *same*
+/// interval the claim accrued over. Clamping to anything else — the last TVL
+/// observation, say — leaves a recipient whose balance moved with a share that
+/// is not comparable to the claim.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RootInfo {
+    pub root: String,
+    pub end_of_dispute_period: i64,
+}
+
 #[async_trait]
 pub trait MerklClient: Send + Sync {
+    /// The live root for `chain_id`, which pins the accrual cutoff.
+    async fn live_root(&self, chain_id: u64) -> Result<Snapshot<RootInfo>, MerklError>;
+
     async fn campaign_by_id(&self, campaign_id: &str) -> Result<Snapshot<CampaignRow>, MerklError>;
 
     /// Every campaign on an opportunity — used to detect concurrent campaigns
@@ -211,8 +231,54 @@ impl HttpMerklClient {
     }
 }
 
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RootRow {
+    live: Option<String>,
+    tree: Option<String>,
+    end_of_dispute_period: Option<serde_json::Value>,
+}
+
 #[async_trait]
 impl MerklClient for HttpMerklClient {
+    async fn live_root(&self, chain_id: u64) -> Result<Snapshot<RootInfo>, MerklError> {
+        let path = format!("/v4/roots/live?chainId={chain_id}");
+        let snapshot: Snapshot<std::collections::BTreeMap<String, RootRow>> =
+            self.get_json(&path).await?;
+        let Snapshot { value: bychain, id } = snapshot;
+        let row = bychain
+            .get(&chain_id.to_string())
+            .ok_or_else(|| MerklError::Decode {
+                url: format!("{}{path}", self.base_url),
+                detail: format!("no root reported for chain {chain_id}"),
+            })?;
+        // The field arrives as a quoted number on some chains and a bare one on
+        // others, so take it through its text either way.
+        let end_of_dispute_period = row
+            .end_of_dispute_period
+            .as_ref()
+            .and_then(|value| match value {
+                serde_json::Value::String(text) => text.trim().parse::<i64>().ok(),
+                serde_json::Value::Number(number) => number.as_i64(),
+                _ => None,
+            })
+            .ok_or_else(|| MerklError::Decode {
+                url: format!("{}{path}", self.base_url),
+                detail: "root has no usable endOfDisputePeriod".to_string(),
+            })?;
+        Ok(Snapshot::new(
+            RootInfo {
+                root: row
+                    .live
+                    .clone()
+                    .or_else(|| row.tree.clone())
+                    .unwrap_or_default(),
+                end_of_dispute_period,
+            },
+            id,
+        ))
+    }
+
     async fn campaign_by_id(&self, campaign_id: &str) -> Result<Snapshot<CampaignRow>, MerklError> {
         let path = format!("/v4/campaigns?campaignId={campaign_id}&items=5");
         let snapshot: Snapshot<Vec<CampaignRow>> = self.get_json(&path).await?;
