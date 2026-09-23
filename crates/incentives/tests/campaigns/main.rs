@@ -125,11 +125,153 @@ async fn check_verify(bundle: &FixtureBundle, expected: &Expected) -> Vec<String
     errors
 }
 
+/// Run cohort mode and check its expectations.
+///
+/// Only fixtures whose committed blocks span the baseline and post windows can
+/// run this — the other fixtures stop at the campaign end, and measuring a
+/// baseline against blocks that do not exist would be worse than not measuring.
+async fn check_cohort_run(bundle: &FixtureBundle, expected: &Expected) -> Vec<String> {
+    let Some(want) = &expected.cohort_run else {
+        return Vec::new();
+    };
+    let Some(chain) = bundle.chain_access() else {
+        return vec!["cohort_run: expectations present but fixture has no state.json".to_string()];
+    };
+
+    let merkl = bundle.merkl_client();
+    let report = paralens_incentives::run::cohort::execute(
+        &merkl,
+        &chain as &dyn ReconstructionAccess,
+        &paralens_incentives::run::cohort::CohortOptions::new(expected.campaign_id.clone()),
+    )
+    .await
+    .unwrap_or_else(|error| panic!("{}: cohort failed: {error:#}", bundle.dir.display()));
+
+    let mut errors = Vec::new();
+
+    if let Some(n) = want.recipients_measured {
+        if report.recipients_measured != n {
+            errors.push(format!(
+                "cohort_run.recipients_measured: expected {n}, got {}",
+                report.recipients_measured
+            ));
+        }
+    }
+    if let Some(n) = want.absent_in_baseline {
+        if report.absent_in_baseline != n {
+            errors.push(format!(
+                "cohort_run.absent_in_baseline: expected {n}, got {}",
+                report.absent_in_baseline
+            ));
+        }
+    }
+    if let Some(flag) = want.retention_is_final {
+        if report.retention_is_final != flag {
+            errors.push(format!(
+                "cohort_run.retention_is_final: expected {flag}, got {}",
+                report.retention_is_final
+            ));
+        }
+    }
+    if let Some(value) = &want.weighted_retention {
+        let got = report
+            .weighted_retention
+            .clone()
+            .unwrap_or_else(|| "none".into());
+        if &got != value {
+            errors.push(format!(
+                "cohort_run.weighted_retention: expected {value}, got {got}"
+            ));
+        }
+    }
+
+    let mut per_address =
+        |label: &str,
+         wanted: Option<&std::collections::BTreeMap<String, String>>,
+         pick: fn(&paralens_incentives::run::cohort::CohortRecipient) -> String,
+         errors: &mut Vec<String>| {
+            for (address, value) in wanted.into_iter().flatten() {
+                match report
+                    .recipients
+                    .iter()
+                    .find(|row| row.address.eq_ignore_ascii_case(address))
+                {
+                    Some(row) => {
+                        let got = pick(row);
+                        if &got != value {
+                            errors.push(format!(
+                                "cohort_run.{label}[{address}]: expected {value}, got {got}"
+                            ));
+                        }
+                    }
+                    None => errors.push(format!("cohort_run.{label}[{address}]: recipient absent")),
+                }
+            }
+        };
+
+    per_address(
+        "during_vs_baseline",
+        want.during_vs_baseline.as_ref(),
+        |row| {
+            row.balance
+                .during_vs_baseline
+                .clone()
+                .unwrap_or_else(|| "none".into())
+        },
+        &mut errors,
+    );
+    per_address(
+        "retained_vs_during",
+        want.retained_vs_during.as_ref(),
+        |row| {
+            row.balance
+                .retained_vs_during
+                .clone()
+                .unwrap_or_else(|| "none".into())
+        },
+        &mut errors,
+    );
+
+    if let Some(flag) = want.all_anchors_verified {
+        let got = report.recipients.iter().all(|row| row.anchor_verified);
+        if got != flag {
+            errors.push(format!(
+                "cohort_run.all_anchors_verified: expected {flag}, got {got}"
+            ));
+        }
+    }
+
+    // Determinism: a second run must seal to the same hash.
+    let again = paralens_incentives::run::cohort::execute(
+        &merkl,
+        &chain as &dyn ReconstructionAccess,
+        &paralens_incentives::run::cohort::CohortOptions::new(expected.campaign_id.clone()),
+    )
+    .await
+    .unwrap_or_else(|error| panic!("{}: cohort replay failed: {error:#}", bundle.dir.display()));
+    if again.output_hash != report.output_hash {
+        errors.push("cohort_run: output_hash is not reproducible across runs".to_string());
+    }
+
+    errors
+}
+
 fn check_expectations(report: &CampaignReport, expected: &Expected) -> Vec<String> {
     let mut errors = Vec::new();
 
     if let Some(cohort) = &expected.cohort {
         check_cohort(report, cohort, &mut errors);
+    }
+
+    if let Some(want) = &expected.recipient_gross_bound {
+        let got = report
+            .recipients
+            .iter()
+            .find_map(|row| row.campaign_gross.as_ref())
+            .map_or_else(|| "absent".to_string(), |g| format!("{:?}", g.bound));
+        if &got != want {
+            errors.push(format!("recipient_gross_bound: expected {want}, got {got}"));
+        }
     }
 
     if let Some(want) = expected.recipients_total {
@@ -254,6 +396,7 @@ async fn campaigns_derive_and_hold_invariants() {
 
         let mut errors = check_expectations(&report, &expected);
         errors.extend(check_verify(&bundle, &expected).await);
+        errors.extend(check_cohort_run(&bundle, &expected).await);
         if errors.is_empty() {
             passed += 1;
         } else if expected.pending {
