@@ -40,7 +40,8 @@ use anyhow::Context;
 use paralens::reconstruction::ingestion::{ChainId, HyperSyncProvider};
 use paralens_incentives::adapters::hypersync::HyperSyncReconstruction;
 use paralens_incentives::adapters::rpc::RpcClient;
-use paralens_incentives::adapters::LiveChainAccess;
+use paralens_incentives::adapters::{leverage_reader_for, LiveChainAccess};
+use paralens_incentives::campaign::rules::ScoringRules;
 use paralens_incentives::merkl::archive::Archive;
 use paralens_incentives::merkl::client::{HttpMerklClient, MerklClient};
 use paralens_incentives::report::render::render;
@@ -52,6 +53,7 @@ use paralens_incentives::store::RunStore;
 const USAGE: &str = "usage:\n  \
     incentives report --campaign <id> [--chain 1] [--out DIR] [--top 25] [--samples 5]\n  \
     incentives verify --campaign <id> [--chain 1] [--out DIR] [--top 10] [--samples 4]\n  \
+    incentives cohort --campaign <id> [--chain 1] [--top 10] [--samples 4]\n  \
     incentives replay --run <run_id> [--out DIR]\n  \
     incentives record --campaign <id> --dir <fixture dir> [--chain 1]\n  \
     incentives anchor --token <addr> --holder <addr> --from <block> --to <block> \
@@ -67,6 +69,7 @@ enum Command {
     Record,
     Anchor,
     VerifyCampaign,
+    Cohort,
 }
 
 #[derive(Debug)]
@@ -93,6 +96,7 @@ fn parse_args() -> anyhow::Result<Args> {
         Some("record") => Command::Record,
         Some("anchor") => Command::Anchor,
         Some("verify") => Command::VerifyCampaign,
+        Some("cohort") => Command::Cohort,
         Some("-h" | "--help") | None => {
             eprintln!("{USAGE}");
             std::process::exit(0);
@@ -138,7 +142,9 @@ fn parse_args() -> anyhow::Result<Args> {
             anyhow::ensure!(campaign.is_some(), "--campaign is required");
         }
         Command::Replay => anyhow::ensure!(run_id.is_some(), "--run is required"),
-        Command::VerifyCampaign => anyhow::ensure!(campaign.is_some(), "--campaign is required"),
+        Command::VerifyCampaign | Command::Cohort => {
+            anyhow::ensure!(campaign.is_some(), "--campaign is required");
+        }
         Command::Anchor => {
             anyhow::ensure!(token.is_some(), "--token is required");
             anyhow::ensure!(holder.is_some(), "--holder is required");
@@ -201,6 +207,7 @@ async fn main() -> anyhow::Result<()> {
         Command::Record => record(&args, &root).await,
         Command::Anchor => anchor(&args).await,
         Command::VerifyCampaign => verify_campaign(&args, &root).await,
+        Command::Cohort => cohort_campaign(&args, &root).await,
     }
 }
 
@@ -431,6 +438,21 @@ async fn report(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
 
     eprintln!("[merkl] fetching campaign {campaign}");
 
+    // Which protocol a campaign's positions live in decides which reader can
+    // measure them, so the campaign is fetched before chain access is built.
+    // The client archives every response by content id, so this is the same
+    // snapshot the run below consumes — no extra fetch, no determinism risk.
+    let (campaign_kind, market_id) = match merkl.campaign_by_id(&campaign).await {
+        Ok(snapshot) => {
+            let rules = ScoringRules::parse(snapshot.value.params.as_deref());
+            (snapshot.value.kind.clone(), rules.market_id)
+        }
+        Err(error) => {
+            eprintln!("[merkl] could not pre-read campaign type: {error}");
+            (String::new(), None)
+        }
+    };
+
     // Chain access is optional: without an RPC the run still reports shares and
     // gross, and says plainly that leverage was not measured.
     let chain: Option<Box<dyn ChainAccess>> = match std::env::var("ETH_RPC_URL")
@@ -438,15 +460,19 @@ async fn report(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
         .filter(|url| !url.trim().is_empty())
     {
         Some(url) => {
-            eprintln!("[chain] reading state via ETH_RPC_URL");
             let rpc = RpcClient::new(url, args.chain);
-            match LiveChainAccess::new(rpc, None, 1) {
-                Ok(access) => Some(Box::new(access)),
-                Err(error) => {
-                    eprintln!("[chain] unavailable: {error}");
-                    None
-                }
+            let reader = leverage_reader_for(&campaign_kind, market_id.as_deref(), rpc.clone());
+            match reader.as_ref() {
+                Some(reader) => eprintln!(
+                    "[chain] reading state via ETH_RPC_URL ({} reader)",
+                    reader.protocol()
+                ),
+                None => eprintln!(
+                    "[chain] no leverage reader for campaign type `{campaign_kind}` — \
+                     leverage will not be measured"
+                ),
             }
+            Some(Box::new(LiveChainAccess::new(rpc, None, 1, reader)))
         }
         None => {
             eprintln!("[chain] ETH_RPC_URL unset — leverage will not be measured");
@@ -669,4 +695,109 @@ fn raw_campaign(
         .find(|row| row.campaign_id.eq_ignore_ascii_case(campaign_id))
         .with_context(|| format!("campaign {campaign_id} absent from opportunity listing"))?;
     Ok(serde_json::to_value(RawCampaign::from(row))?)
+}
+
+/// Cohort mode: what the rewarded addresses did before, during and after.
+async fn cohort_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
+    use paralens_incentives::run::cohort::{execute as run_cohort, CohortOptions};
+
+    let campaign = args.campaign.clone().expect("checked in parse_args");
+    let archive = Archive::open(root).context("open snapshot archive")?;
+    let merkl = HttpMerklClient::new(Some(archive));
+
+    let url = std::env::var("ETH_RPC_URL")
+        .ok()
+        .filter(|url| !url.trim().is_empty())
+        .context("ETH_RPC_URL is required for cohort")?;
+    let rpc = RpcClient::new(url, args.chain);
+
+    // Same access as verify: HyperSync for the range scan, RPC for point reads.
+    // Cohort spans three windows rather than one, so the scan is wider still.
+    let hypersync = HyperSyncProvider::from_env(ChainId::from_u64(args.chain), None)
+        .context("HyperSync is required for cohort — set ENVIO_API_TOKEN")?;
+    let chain = HyperSyncReconstruction::new(hypersync, rpc, 1);
+
+    eprintln!("[cohort] reconstructing {campaign} across baseline/campaign/post");
+    let report = run_cohort(
+        &merkl,
+        &chain,
+        &CohortOptions {
+            campaign_id: campaign,
+            top_recipients: args.top_recipients,
+            samples: args.samples,
+        },
+    )
+    .await
+    .context("cohort campaign")?;
+
+    println!("Cohort behavior — {}", report.campaign_id);
+    println!(
+        "  baseline             {} → {}",
+        report.windows.baseline.start, report.windows.baseline.end
+    );
+    println!(
+        "  campaign             {} → {}",
+        report.windows.campaign.start, report.windows.campaign.end
+    );
+    println!(
+        "  post ({}h)           {} → {}",
+        report.retention_horizon_seconds / 3600,
+        report.windows.post.start,
+        report.windows.post.end
+    );
+    println!();
+    if !report.established_anything() {
+        println!("  nothing reconstructed — this run establishes no behavior at all");
+    } else {
+        println!(
+            "  recipients           {} reconstructed, {} held nothing in the baseline",
+            report.recipients_measured, report.absent_in_baseline
+        );
+        match &report.weighted_retention {
+            Some(value) => println!(
+                "  weighted retention   {value} of campaign-period exposure still held at \
+                 the horizon (reward-weighted)"
+            ),
+            None => println!(
+                "  weighted retention   withheld — retention is not final, so the figure \
+                 would move"
+            ),
+        }
+        println!();
+        for row in &report.recipients {
+            let during = row
+                .balance
+                .during_vs_baseline
+                .as_deref()
+                .unwrap_or("n/a (absent before)");
+            let retained = row.balance.retained_vs_during.as_deref().unwrap_or("n/a");
+            println!(
+                "    {}  reward {}  during/baseline {}  retained {}{}",
+                row.address,
+                row.reward_share,
+                during,
+                retained,
+                if row.anchor_verified {
+                    ""
+                } else {
+                    "  [UNANCHORED — not evidence]"
+                }
+            );
+        }
+    }
+    println!();
+    println!(
+        "  note                 these are measurements against a baseline, not claims \
+         about cause"
+    );
+    if report.refusals.is_empty() {
+        println!("  refusals             none");
+    } else {
+        println!("  refusals             {}", report.refusals.len());
+        for refusal in &report.refusals {
+            println!("    - {}", refusal.display_line());
+        }
+    }
+    println!("  output hash          {}", report.output_hash);
+    Ok(())
 }
