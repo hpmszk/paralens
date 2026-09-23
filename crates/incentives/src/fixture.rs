@@ -15,7 +15,7 @@ use rust_decimal::Decimal;
 use crate::adapters::AdapterError;
 use crate::determinism::content_id_bytes;
 use crate::economics::equity::{AccountScope, AccountState};
-use crate::merkl::client::{MerklClient, MerklError, RewardSet, Snapshot};
+use crate::merkl::client::{MerklClient, MerklError, RewardSet, RootInfo, Snapshot};
 use crate::merkl::model::{CampaignRow, OpportunityRow, RewardRow, TvlRecord};
 use crate::run::derive::ChainAccess;
 
@@ -25,7 +25,17 @@ pub const MERKL_FILE: &str = "merkl.json";
 pub const STATE_FILE: &str = "state.json";
 
 #[derive(Debug, serde::Deserialize)]
+pub struct RootFixture {
+    #[serde(default)]
+    pub root: String,
+    pub end_of_dispute_period: i64,
+}
+
+#[derive(Debug, serde::Deserialize)]
 pub struct MerklFixture {
+    /// The live root at the time the fixture was recorded. Pins the accrual
+    /// cutoff verify mode integrates to.
+    pub root: Option<RootFixture>,
     pub campaign: CampaignRow,
     pub opportunity: OpportunityRow,
     #[serde(default)]
@@ -72,6 +82,23 @@ impl FixtureMerklClient {
 
 #[async_trait]
 impl MerklClient for FixtureMerklClient {
+    async fn live_root(&self, _chain_id: u64) -> Result<Snapshot<RootInfo>, MerklError> {
+        let (fixture, id) = self.read()?;
+        let root = fixture.root.ok_or_else(|| MerklError::Decode {
+            url: self.dir.join(MERKL_FILE).display().to_string(),
+            detail: "fixture commits no root; verify mode needs one to pin the \
+                     accrual cutoff"
+                .to_string(),
+        })?;
+        Ok(Snapshot::new(
+            RootInfo {
+                root: root.root,
+                end_of_dispute_period: root.end_of_dispute_period,
+            },
+            id,
+        ))
+    }
+
     async fn campaign_by_id(&self, campaign_id: &str) -> Result<Snapshot<CampaignRow>, MerklError> {
         let (fixture, id) = self.read()?;
         // Identity validation: one directory holds one campaign, and asking for
