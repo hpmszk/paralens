@@ -128,6 +128,10 @@ async fn check_verify(bundle: &FixtureBundle, expected: &Expected) -> Vec<String
 fn check_expectations(report: &CampaignReport, expected: &Expected) -> Vec<String> {
     let mut errors = Vec::new();
 
+    if let Some(cohort) = &expected.cohort {
+        check_cohort(report, cohort, &mut errors);
+    }
+
     if let Some(want) = expected.recipients_total {
         let got = report.coverage.recipients_total;
         if got != want {
@@ -274,4 +278,93 @@ async fn campaigns_derive_and_hold_invariants() {
         "campaign regressions:\n{}",
         failures.join("\n")
     );
+}
+
+/// Compare a run's cohort sections against a fixture's expectations.
+fn check_cohort(
+    report: &CampaignReport,
+    expected: &crate::common::CohortExpected,
+    errors: &mut Vec<String>,
+) {
+    // A free function rather than a closure: a closure capturing `errors`
+    // holds it mutably for its whole lifetime and blocks every other push.
+    fn expect(label: &str, want: Option<&String>, got: Option<&String>, errors: &mut Vec<String>) {
+        let Some(want) = want else { return };
+        match got {
+            Some(got) if got == want => {}
+            Some(got) => errors.push(format!("cohort.{label}: expected {want}, got {got}")),
+            None => errors.push(format!("cohort.{label}: expected {want}, got nothing")),
+        }
+    }
+
+    if let Some(want) = expected.concentration_present {
+        let got = report.concentration.is_some();
+        if got != want {
+            errors.push(format!(
+                "cohort.concentration_present: expected {want}, got {got}"
+            ));
+        }
+    }
+    if let Some(c) = &report.concentration {
+        expect(
+            "top_n_share",
+            expected.top_n_share.as_ref(),
+            Some(&c.top_n_share),
+            errors,
+        );
+        expect("hhi", expected.hhi.as_ref(), Some(&c.hhi), errors);
+        if let Some(want) = expected.recipients_to_half {
+            if c.recipients_to_half != want {
+                errors.push(format!(
+                    "cohort.recipients_to_half: expected {want}, got {}",
+                    c.recipients_to_half
+                ));
+            }
+        }
+    } else {
+        for (label, want) in [
+            ("top_n_share", expected.top_n_share.as_ref()),
+            ("hhi", expected.hhi.as_ref()),
+        ] {
+            if want.is_some() {
+                errors.push(format!("cohort.{label}: expected a value, got no section"));
+            }
+        }
+    }
+
+    if let Some(want) = expected.risk_present {
+        let got = report.risk.is_some();
+        if got != want {
+            errors.push(format!("cohort.risk_present: expected {want}, got {got}"));
+        }
+    }
+    if let Some(r) = &report.risk {
+        if let Some(want) = expected.risk_measured {
+            if r.measured != want {
+                errors.push(format!(
+                    "cohort.risk_measured: expected {want}, got {}",
+                    r.measured
+                ));
+            }
+        }
+        if let Some(want) = expected.risk_thin {
+            if r.thin != want {
+                errors.push(format!("cohort.risk_thin: expected {want}, got {}", r.thin));
+            }
+        }
+        expect(
+            "thin_reward_share",
+            expected.thin_reward_share.as_ref(),
+            Some(&r.thin_reward_share),
+            errors,
+        );
+        expect(
+            "min_health_factor",
+            expected.min_health_factor.as_ref(),
+            r.min_health_factor.as_ref(),
+            errors,
+        );
+    } else if expected.risk_measured.is_some() || expected.thin_reward_share.is_some() {
+        errors.push("cohort.risk: expected values, got no section".to_string());
+    }
 }
