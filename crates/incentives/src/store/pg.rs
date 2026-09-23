@@ -4,8 +4,9 @@ use anyhow::Context;
 use async_trait::async_trait;
 use sqlx::{PgPool, Row};
 
-use crate::report::artifact::CampaignReport;
-use crate::store::{RunStore, StoreError};
+use crate::report::artifact::{CampaignReport, RunSummary};
+use crate::run::cohort::CohortReport;
+use crate::store::{CohortStore, RunStore, StoreError, StoredCohort};
 
 /// Migrations table for this crate.
 ///
@@ -100,5 +101,107 @@ impl RunStore for PgRunStore {
         serde_json::from_value(payload)
             .map(Some)
             .map_err(|error| StoreError::Backend(error.to_string()))
+    }
+
+    async fn list_runs(&self) -> Result<Vec<RunSummary>, StoreError> {
+        // The summary is derived from the report rather than from indexed
+        // columns, so the file and Postgres backends cannot drift into
+        // describing the same run differently.
+        let rows = sqlx::query(
+            "SELECT report, EXTRACT(EPOCH FROM updated_at)::bigint AS stored_at \
+             FROM incentive_runs",
+        )
+            .fetch_all(&self.pool)
+            .await
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+
+        rows.into_iter()
+            .map(|row| {
+                let payload: serde_json::Value = row
+                    .try_get("report")
+                    .map_err(|error| StoreError::Backend(error.to_string()))?;
+                let report: CampaignReport = serde_json::from_value(payload)
+                    .map_err(|error| StoreError::Backend(error.to_string()))?;
+                let mut summary = report.summarize();
+                summary.stored_at = row.try_get::<Option<i64>, _>("stored_at").ok().flatten();
+                Ok(summary)
+            })
+            .collect()
+    }
+}
+
+#[async_trait]
+impl CohortStore for PgRunStore {
+    async fn put_cohort(&self, report: &CohortReport) -> Result<(), StoreError> {
+        let payload =
+            serde_json::to_value(report).map_err(|error| StoreError::Backend(error.to_string()))?;
+        sqlx::query(
+            r#"
+            INSERT INTO incentive_cohort_runs
+                (run_id, campaign_id, chain_id, output_hash, retention_is_final, report)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            ON CONFLICT (run_id) DO UPDATE SET
+                campaign_id = EXCLUDED.campaign_id,
+                chain_id = EXCLUDED.chain_id,
+                output_hash = EXCLUDED.output_hash,
+                retention_is_final = EXCLUDED.retention_is_final,
+                report = EXCLUDED.report,
+                updated_at = now()
+            "#,
+        )
+        .bind(&report.run_id)
+        .bind(&report.campaign_id)
+        .bind(report.chain_id as i64)
+        .bind(&report.output_hash)
+        .bind(report.retention_is_final)
+        .bind(&payload)
+        .execute(&self.pool)
+        .await
+        .map_err(|error| StoreError::Backend(error.to_string()))?;
+        Ok(())
+    }
+
+    async fn load_cohort(&self, run_id: &str) -> Result<Option<CohortReport>, StoreError> {
+        let row = sqlx::query("SELECT report FROM incentive_cohort_runs WHERE run_id = $1")
+            .bind(run_id)
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+        let Some(row) = row else { return Ok(None) };
+        let payload: serde_json::Value = row
+            .try_get("report")
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+        serde_json::from_value(payload)
+            .map(Some)
+            .map_err(|error| StoreError::Backend(error.to_string()))
+    }
+
+    async fn cohorts_for_campaign(
+        &self,
+        campaign_id: &str,
+    ) -> Result<Vec<StoredCohort>, StoreError> {
+        let rows = sqlx::query(
+            "SELECT report, EXTRACT(EPOCH FROM updated_at)::bigint AS stored_at \
+             FROM incentive_cohort_runs WHERE lower(campaign_id) = lower($1) \
+             ORDER BY updated_at DESC",
+        )
+        .bind(campaign_id)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(|error| StoreError::Backend(error.to_string()))?;
+
+        rows.into_iter()
+            .map(|row| {
+                let payload: serde_json::Value = row
+                    .try_get("report")
+                    .map_err(|error| StoreError::Backend(error.to_string()))?;
+                let report: CohortReport = serde_json::from_value(payload)
+                    .map_err(|error| StoreError::Backend(error.to_string()))?;
+                Ok(StoredCohort {
+                    report,
+                    stored_at: row.try_get::<Option<i64>, _>("stored_at").ok().flatten(),
+                })
+            })
+            .collect()
     }
 }
