@@ -12,6 +12,8 @@
 //! W4 a searcher (actor ≠ signer, arb signals) is never classified Retail.
 //! W5 analysis is deterministic (same inputs → identical output).
 //! W6 analysis is replay-order-independent (shuffled input → identical verdict).
+//! W7 a levered lending wallet is classified on its capital, not its execution.
+//! W8 position feature dimensions stay inside their documented ranges.
 
 mod common;
 
@@ -159,4 +161,72 @@ fn smart_money_ranks_and_excludes() {
     );
     // Sellable, not raw, PnL is the ranking basis — unpriced here, so both None.
     assert!(board.iter().all(|e| e.total_pnl_usd.is_none()));
+}
+
+/// W7 — a levered lending wallet is classified on its capital, not on its
+/// (absent) execution signals.
+///
+/// Before the position-aware features existed, every archetype scorer was
+/// execution-shaped — flash loans, cyclic arbitrage, one-tx-per-block — so a
+/// wallet that supplied, borrowed against it and did nothing else scored
+/// nothing anywhere and fell through to `Unknown`. This pins that it does not.
+#[test]
+fn w7_a_levered_lending_wallet_is_classified_as_levered_lender() {
+    use alloy_primitives::{Address, B256};
+
+    let wallet = "0x0000000000000000000000000000000000000abc";
+    let address: Address = wallet.parse().expect("address");
+    let rows = vec![
+        base_row(wallet, 1_000, 0, "LendingDeposit"),
+        base_row(wallet, 1_001, 0, "Borrow"),
+        base_row(wallet, 1_002, 0, "LendingDeposit"),
+    ];
+    let records = common::levered_records(address, B256::repeat_byte(0x7a));
+
+    let a = analyze_wallet(&meta(wallet), &rows, &records, &opts());
+
+    assert_eq!(a.classification.primary_kind, WalletKind::LeveredLender);
+
+    // The position state the verdict rests on is carried in the artifact.
+    assert_eq!(a.position_features.venues, 1);
+    assert_eq!(a.position_features.levered_venues, 1);
+    assert_eq!(
+        a.position_features.supply_after_borrow_cycles, 1,
+        "supply at 1002 followed the borrow at 1001"
+    );
+    // Supply and debt are separate balances that never net against each other.
+    assert_eq!(a.positions.accounts.len(), 2);
+    assert!(a
+        .classification
+        .evidence
+        .iter()
+        .any(|e| e.contains("debt beside supply")));
+}
+
+/// W8 — the position dimensions are present in the feature vector and stay
+/// inside their documented ranges.
+#[test]
+fn w8_position_features_are_in_range() {
+    use alloy_primitives::{Address, B256};
+
+    let wallet = "0x0000000000000000000000000000000000000abd";
+    let address: Address = wallet.parse().expect("address");
+    let rows = vec![base_row(wallet, 1_000, 0, "LendingDeposit")];
+    let records = common::levered_records(address, B256::repeat_byte(0x7b));
+    let a = analyze_wallet(&meta(wallet), &rows, &records, &opts());
+
+    let v = a.features.to_vec();
+    assert_eq!(v.len(), 18, "13 execution + 5 position dimensions");
+    for (name, value) in [
+        ("levered_venue_pct", a.features.levered_venue_pct),
+        ("position_persistence", a.features.position_persistence),
+        ("position_exit_pct", a.features.position_exit_pct),
+        (
+            "retained_exposure_ratio",
+            a.features.retained_exposure_ratio,
+        ),
+    ] {
+        assert!((0.0..=1.0).contains(&value), "{name} out of range: {value}");
+    }
+    assert!(a.features.supply_after_borrow_cycles >= 0.0);
 }
