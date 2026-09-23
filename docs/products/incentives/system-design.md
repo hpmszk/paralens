@@ -550,26 +550,32 @@ not.
 
 ---
 
-## 10. Required upstream changes
+## 10. Upstream changes — **both landed 2026-09-22**
 
-Both are generic engine work and belong in core/wallet, not here:
+Both were generic engine work in core/wallet, and both are now done:
 
-1. **Populate `PositionDelta` quantities** (core, L6) — `asset_deltas` /
-   `debt_deltas` are declared and never written
-   ([`position_delta.rs:107`](../../../crates/core/src/l6_economic/position_delta.rs#L107)).
-   Fill from motif input/output edges. Extends the 9 Morpho corpus fixtures with
-   quantity assertions.
-2. **Position ledger write path** (wallet) — `PositionStore` has
-   `position_accounts()` and no writer; both impls return `Ok(Vec::new())`
-   ([`storage.rs`](../../../crates/wallet/src/position_accounting/storage.rs),
-   [`engine.rs:178`](../../../crates/wallet/src/position_accounting/engine.rs#L178)).
-   Add `upsert_position_account`, the migration, and the `apply_report` branch
-   consuming `position_deltas`.
+1. ~~**Populate `PositionDelta` quantities** (core, L6).~~ **DONE.**
+   `attach_quantities` ([`position_delta.rs:414`](../../../crates/core/src/l6_economic/position_delta.rs#L414))
+   and `attach_morpho_quantities` (`:561`) fill `asset_deltas` / `debt_deltas`
+   from TVFG edges; wired at
+   [`builder.rs:87`](../../../crates/core/src/l6_economic/builder.rs#L87).
+   **8 corpus fixtures pin non-zero quantities.**
+2. ~~**Position ledger write path** (wallet).~~ **DONE.**
+   `upsert_position_account` ([`storage.rs:65`](../../../crates/wallet/src/position_accounting/storage.rs#L65)),
+   the [`position_accounts`](../../../crates/wallet/migrations/20260922100000_position_accounts.sql)
+   migration, and the `apply_report` branch
+   ([`engine.rs:425`](../../../crates/wallet/src/position_accounting/engine.rs#L425))
+   all exist, with real impls in both stores.
 
-**Only verify mode needs (2).** Derive mode can ship on adapters alone — which is
-why the build order below front-loads derive mode.
+**What actually remains** (see
+[`incentive-integrity.md`](incentive-integrity.md) §6.2a): no production path
+reads or persists position accounts — every driver builds an
+`InMemoryPositionStore`, replays and drops it; `PgPositionStore`'s
+`checkpoint`/`rewind_to_block` does not cover `position_accounts`, so a
+PG-backed reorg strands them; quantity coverage is Morpho-only in practice, with
+zero Aave fixtures; and no loop/recursion detection exists anywhere.
 
-Also: wire `protocol_activity_query`
+Still outstanding: wire `protocol_activity_query`
 ([`wallet_query.rs:173`](../../../crates/core/src/wallet_query.rs#L173)), which
 exists with no callers, into the chunk L0 stage.
 
@@ -584,7 +590,7 @@ exists with no callers, into the chunk L0 stage.
 | **2** | `adapters/` state readers (ERC20 `balanceOf`, Aave `getUserAccountData`, Morpho `position()`) | none |
 | **3** | **Derive mode end to end** — efficiency, leverage, retention for the top 40 ETH/Base opportunities | none |
 | **4** | `index/` chunk planner + reindex + reorg wiring | none |
-| **5** | `positions/` event-sourced series + I5 anchor, one protocol (Morpho) | (1) and (2) |
+| **5** | `positions/` event-sourced series + I5 anchor, one protocol (Morpho) | ~~(1) and (2)~~ — both landed; the series was in fact built independently of them, on raw `Transfer` logs |
 | **6** | **Verify mode** — derived vs claimed, divergence classification | **Built** |
 
 Phases 0–4 require **no engine change at all** and answer the product question in
