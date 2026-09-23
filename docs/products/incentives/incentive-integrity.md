@@ -295,7 +295,7 @@ The remaining work is exposure and trajectory, not accounting.
 | Gap | Severity **now** |
 |---|---|
 | **No reward/claim vocabulary** — no `RewardClaim` motif, no claim intent, zero merkl/airdrop entries in the registry **[verified]** | **High** — but cheap: the Merkl Distributor is one address on *every* chain, `0x3Ef3D8bA38EBe18DB133cEc108f4D14CE00Dd9Ae` **[researched]**. One registry entry + one event + one motif |
-| **No typed Aave action** — Aave V3 has all five event semantics (Deposit/Withdraw/Borrow/Repay/Liquidation, chain-agnostic) but no `AaveActionRef`, no Base contract entries, and **zero corpus fixtures** **[verified]** | **Medium-high** — Aave is 33% of the market. Classification degrades gracefully; reserve attribution and `onBehalf` do not exist |
+| ~~**No typed Aave action**~~ — **DONE 2026-09-23.** [`aave.rs`](../../../crates/core/src/aave.rs) decodes Supply/Withdraw/Borrow/Repay/LiquidationCall with reserve, `onBehalf`, initiator and amount; `attach_aave_quantities` fills position quantities and uses the emitting pool as the venue. Two corpus fixtures (`aave_v3_supply_weth`, `aave_v3_borrow`) | **Closed.** Remaining: no Base Aave contract entries |
 | **Euler: zero registry coverage** (0 contracts, 0 events) **[verified]** | **Low** — $15K/d |
 | **Registry is Ethereum-shaped** — 74 contracts on chain 1, **1** on Base **[verified]** | **Medium** — mitigated by 58 chain-agnostic events + 49 selectors that resolve by `topic0` across chains |
 | Round-trip detection is intra-transaction only **[verified]** | **Low** — serves the 2.6% DEX slice |
