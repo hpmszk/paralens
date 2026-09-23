@@ -30,8 +30,15 @@ pub struct Expected {
     pub top_reward_share: Option<String>,
     /// Whether any reported metric was derived by trusting Merkl.
     pub trusts_merkl: Option<bool>,
+    /// Bound carried by recipient `campaign_gross`, by `Debug` name — or
+    /// `"absent"` when gross is suppressed entirely. Distinguishes "bounded"
+    /// from "withheld", which the metric lists cannot.
+    pub recipient_gross_bound: Option<String>,
     /// Cohort expectations: who responded and what risk they carry.
     pub cohort: Option<CohortExpected>,
+    /// Cohort-mode expectations. Present only on fixtures whose committed
+    /// blocks span the baseline and post windows as well as the campaign.
+    pub cohort_run: Option<CohortRunExpected>,
     /// Verify-mode expectations. Present only on fixtures that commit the
     /// frozen balances and transfer logs verify mode needs.
     pub verify: Option<VerifyExpected>,
@@ -60,6 +67,21 @@ pub struct CohortExpected {
     pub risk_thin: Option<usize>,
     pub thin_reward_share: Option<String>,
     pub min_health_factor: Option<String>,
+}
+
+/// What a cohort run should produce.
+#[derive(Debug, serde::Deserialize)]
+pub struct CohortRunExpected {
+    pub recipients_measured: Option<usize>,
+    pub absent_in_baseline: Option<usize>,
+    pub retention_is_final: Option<bool>,
+    pub weighted_retention: Option<String>,
+    /// Per-address `during / baseline`, as a decimal string. `"none"` pins the
+    /// no-ratio case an absent baseline produces.
+    pub during_vs_baseline: Option<std::collections::BTreeMap<String, String>>,
+    /// Per-address `post / during`.
+    pub retained_vs_during: Option<std::collections::BTreeMap<String, String>>,
+    pub all_anchors_verified: Option<bool>,
 }
 
 /// What a verify run should produce.
