@@ -143,28 +143,68 @@ pub fn position_deltas_from_motifs(motifs: &[Motif]) -> Vec<PositionDelta> {
     deltas
 }
 
+/// The position sides one intent moves.
+///
+/// Almost every intent moves exactly one side, and
+/// [`classify_intent_position_effect`] names it. **Leverage is the exception:
+/// opening a leveraged position is, definitionally, a supply *and* a borrow.**
+///
+/// Emitting the single opaque `LeveragedPosition` that
+/// [`classify_intent_position_effect`] returns loses both halves. That kind has
+/// no [`position_side`], so no quantity is ever attributed to it, and the wallet
+/// ledger's kind mapping skips it outright — so a `LeveragedPositionOpen`
+/// produced *no* position accounting at all: neither the collateral supplied nor
+/// the debt taken. For a product whose subject is levered capital, that is the
+/// one transaction shape that must not vanish.
+///
+/// Splitting it into a `LendingPosition` and a `DebtPosition` is what makes the
+/// gross/net split representable: the typed protocol passes then fill each side
+/// independently, and the ledger carries supply and debt as separate balances
+/// that never net against each other.
+fn intent_position_sides(kind: IntentKind) -> Vec<(PositionEffect, PositionKind)> {
+    match kind {
+        IntentKind::LeveragedPositionOpen => vec![
+            (PositionEffect::Open, PositionKind::LendingPosition),
+            (PositionEffect::Open, PositionKind::DebtPosition),
+        ],
+        IntentKind::LeveragedPositionClose => vec![
+            (PositionEffect::Decrease, PositionKind::LendingPosition),
+            (PositionEffect::Decrease, PositionKind::DebtPosition),
+        ],
+        other => {
+            let (effect, kind) = classify_intent_position_effect(other);
+            if effect == PositionEffect::NoEffect {
+                Vec::new()
+            } else {
+                vec![(effect, kind)]
+            }
+        }
+    }
+}
+
 #[must_use]
 pub fn position_deltas_from_intents(intents: &[Intent]) -> Vec<PositionDelta> {
     let mut deltas: Vec<_> = intents
         .iter()
-        .filter_map(|intent| {
-            let (effect, kind) = classify_intent_position_effect(intent.kind);
-            (effect != PositionEffect::NoEffect).then(|| PositionDelta {
-                subject: intent.actor,
-                key: PositionKey {
-                    scope_id: intent.scope_id,
-                    kind,
-                    source: PositionSource::Intent(intent.id),
-                },
-                effect,
-                asset_deltas: Vec::new(),
-                debt_deltas: Vec::new(),
-                venue: None,
-                evidence: Vec::new(),
-            })
+        .flat_map(|intent| {
+            intent_position_sides(intent.kind)
+                .into_iter()
+                .map(move |(effect, kind)| PositionDelta {
+                    subject: intent.actor,
+                    key: PositionKey {
+                        scope_id: intent.scope_id,
+                        kind,
+                        source: PositionSource::Intent(intent.id),
+                    },
+                    effect,
+                    asset_deltas: Vec::new(),
+                    debt_deltas: Vec::new(),
+                    venue: None,
+                    evidence: Vec::new(),
+                })
         })
         .collect();
-    deltas.sort_by_key(|delta| (delta.key.scope_id, delta.key.source));
+    deltas.sort_by_key(|delta| (delta.key.scope_id, delta.key.source, delta.key.kind));
     deltas
 }
 
@@ -682,12 +722,114 @@ fn match_action_edge(
     any.next().is_none().then_some(edge)
 }
 
-/// Assign accumulated quantities to the deltas on a given side.
+/// Fill in position quantities from decoded Aave V3 actions.
 ///
-/// Only fills deltas that are still empty, so a protocol-specific pass never
-/// overwrites a quantity the generic edge path already established. When more
-/// than one delta of a side is present the totals are ambiguous between them,
-/// so nothing is assigned.
+/// Aave needs its own pass for the same structural reason Morpho does, stated
+/// in full on [`crate::aave`]: a lending motif is proven from its event and
+/// usually carries no TVFG edges, so [`attach_quantities`] has nothing in the
+/// delta's scope to sum. That is a property of the engine's scoping, not of
+/// Aave — measured on the corpus, the generic path fires on 1 of 10 lending
+/// deltas.
+///
+/// Where this differs from [`attach_morpho_quantities`] is the source of the
+/// number. Morpho's events name no token, so that pass locates the matching
+/// TVFG edge. Aave's events name both the reserve and the amount, so the
+/// quantity is read from the event directly — which is not merely simpler but
+/// more correct: an ETH supply routed through the WETH gateway produces ETH,
+/// WETH *and* aToken edges, and choosing among them is a guess, while the
+/// `Supply` event states exactly what Aave credited.
+///
+/// The venue is the emitting pool, so Core and Prime positions stay separate.
+/// A transaction touching two pools on one side leaves the venue unset rather
+/// than attributing the balance to whichever came first — the same refusal the
+/// Morpho pass makes for two markets.
+///
+/// `LiquidationCall` contributes nothing: its actor is the liquidator while the
+/// position belongs to the borrower.
+pub fn attach_aave_quantities(
+    deltas: &mut [PositionDelta],
+    actions: &[crate::aave::AaveActionRef],
+    chain_id: u64,
+) {
+    use crate::aave::AaveAction;
+    use crate::l2_ledger::asset_lane_id;
+    use crate::reconstruction::AssetId;
+    use std::collections::{BTreeMap, BTreeSet};
+
+    if actions.is_empty() {
+        return;
+    }
+
+    let mut asset_totals: BTreeMap<LaneId, I256> = BTreeMap::new();
+    let mut debt_totals: BTreeMap<LaneId, I256> = BTreeMap::new();
+    let mut asset_venues: BTreeSet<alloy_primitives::B256> = BTreeSet::new();
+    let mut debt_venues: BTreeSet<alloy_primitives::B256> = BTreeSet::new();
+
+    for action in actions {
+        if !action.action.moves_position() {
+            continue;
+        }
+        let (side, positive) = match action.action {
+            AaveAction::Supply => (PositionSide::Asset, true),
+            AaveAction::Withdraw => (PositionSide::Asset, false),
+            AaveAction::Borrow => (PositionSide::Debt, true),
+            AaveAction::Repay => (PositionSide::Debt, false),
+            AaveAction::LiquidationCall => continue,
+        };
+
+        // The position is denominated in the reserve, never in the aToken or
+        // the variable-debt token the transfer edges would show.
+        let lane = asset_lane_id(chain_id, &AssetId::Erc20(action.reserve));
+        let Ok(magnitude) = I256::try_from(action.amount) else {
+            // An amount past `I256::MAX` is not a real Aave balance; refuse it
+            // rather than wrapping into a negative quantity.
+            continue;
+        };
+        let signed = if positive { magnitude } else { -magnitude };
+
+        let (totals, venues) = match side {
+            PositionSide::Asset => (&mut asset_totals, &mut asset_venues),
+            PositionSide::Debt => (&mut debt_totals, &mut debt_venues),
+        };
+        let entry = totals.entry(lane).or_insert(I256::ZERO);
+        *entry = entry.saturating_add(signed);
+        venues.insert(action.venue());
+    }
+
+    let single = |venues: &BTreeSet<alloy_primitives::B256>| {
+        (venues.len() == 1).then(|| *venues.iter().next().expect("len checked"))
+    };
+    apply_totals(
+        deltas,
+        PositionSide::Asset,
+        &asset_totals,
+        single(&asset_venues),
+    );
+    apply_totals(
+        deltas,
+        PositionSide::Debt,
+        &debt_totals,
+        single(&debt_venues),
+    );
+}
+
+/// Assign accumulated quantities, and the venue, to the delta on a given side.
+///
+/// **Quantity and venue are separate facts and are assigned separately.** Only
+/// a typed protocol pass can know the venue — a Morpho market id or an Aave
+/// pool — so the venue is set whenever exactly one delta of the side exists,
+/// even if the generic edge path already supplied its quantity. Quantities, by
+/// contrast, are only written into a delta that is still empty, so a protocol
+/// pass never overwrites what the generic path established.
+///
+/// Conflating the two cost a real fixture: `lending/aave_v3_borrow` is the one
+/// transaction in the corpus where the generic path *does* fire, and it left
+/// the position venue-less — an Aave debt with no pool attached, which the
+/// wallet ledger would key under `B256::ZERO` alongside every other venue-less
+/// position.
+///
+/// When more than one delta of a side is present the totals are ambiguous
+/// between them, so nothing is assigned.
 fn apply_totals(
     deltas: &mut [PositionDelta],
     side: PositionSide,
@@ -697,17 +839,21 @@ fn apply_totals(
     if totals.is_empty() {
         return;
     }
-    let mut targets = deltas.iter_mut().filter(|delta| {
-        position_side(delta.key.kind) == Some(side)
-            && delta.asset_deltas.is_empty()
-            && delta.debt_deltas.is_empty()
-    });
-    let Some(target) = targets.next() else { return };
-    if targets.next().is_some() {
+    let mut sided = deltas
+        .iter_mut()
+        .filter(|delta| position_side(delta.key.kind) == Some(side));
+    let Some(target) = sided.next() else { return };
+    if sided.next().is_some() {
         return;
     }
 
-    target.venue = venue;
+    if venue.is_some() && target.venue.is_none() {
+        target.venue = venue;
+    }
+    if !target.asset_deltas.is_empty() || !target.debt_deltas.is_empty() {
+        // Quantities already established upstream; leave them alone.
+        return;
+    }
     let entries: Vec<(LaneId, I256)> = totals
         .iter()
         .filter(|(_, quantity)| !quantity.is_zero())
