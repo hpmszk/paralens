@@ -374,6 +374,78 @@ impl HyperSyncProvider {
         map
     }
 
+    /// Run a log-selecting query and return the logs with their block times.
+    ///
+    /// The wide-range alternative to `eth_getLogs`: public RPC tiers cap that
+    /// method at a handful of blocks, which makes scanning a campaign window
+    /// infeasible, while HyperSync serves the whole range in one stream and
+    /// returns block timestamps alongside — so the time axis of a
+    /// reconstruction costs no extra round-trips.
+    ///
+    /// # Errors
+    /// Returns [`ReconstructionError::Provider`] when no client is configured
+    /// or the stream fails.
+    pub async fn fetch_log_page(
+        &self,
+        query: hypersync_client::net_types::query::Query,
+    ) -> Result<LogPage, ReconstructionError> {
+        let client = self.client.as_ref().ok_or_else(|| {
+            ReconstructionError::Provider("HyperSync client unavailable".to_string())
+        })?;
+        let response = client
+            .collect(query, StreamConfig::default())
+            .await
+            .map_err(|err| ReconstructionError::Provider(summarize_hypersync_error(&err)))?;
+
+        let mut block_timestamps = std::collections::BTreeMap::new();
+        for batch in &response.data.blocks {
+            for block in batch {
+                if let (Some(number), Some(ts)) = (block.number, block.timestamp.as_ref()) {
+                    block_timestamps.insert(
+                        number,
+                        i64::try_from(q_to_u256(ts).saturating_to::<u64>()).unwrap_or(i64::MAX),
+                    );
+                }
+            }
+        }
+
+        let mut logs = Vec::new();
+        for batch in &response.data.logs {
+            for log in batch {
+                let (Some(block_number), Some(log_index)) = (log.block_number, log.log_index)
+                else {
+                    continue;
+                };
+                let Some(address) = log.address.as_ref() else {
+                    continue;
+                };
+                logs.push(LogRecord {
+                    block_number: u64::from(block_number),
+                    log_index: u32::try_from(u64::from(log_index)).unwrap_or(u32::MAX),
+                    address: Address::from_slice(address.as_ref()),
+                    topics: log
+                        .topics
+                        .iter()
+                        .flatten()
+                        .map(|topic| B256::from_slice(topic.as_ref()))
+                        .collect(),
+                    data: log
+                        .data
+                        .as_ref()
+                        .map(|data| data.as_ref().to_vec())
+                        .unwrap_or_default(),
+                });
+            }
+        }
+        // Deterministic order regardless of how the stream batched.
+        logs.sort_by_key(|log| (log.block_number, log.log_index));
+
+        Ok(LogPage {
+            logs,
+            block_timestamps,
+        })
+    }
+
     async fn get_or_fetch(&self, tx_hash: B256) -> Result<Arc<TxEnrichment>, ReconstructionError> {
         if let Some(hit) = self.cache.read().await.get(&tx_hash).cloned() {
             return Ok(hit);
@@ -677,6 +749,46 @@ fn hs_addr(a: &HsAddress) -> Address {
 
 fn hs_hash(h: &HsHash) -> B256 {
     B256::from_slice(h.as_ref())
+}
+
+/// Reduce a HyperSync failure to one actionable line.
+///
+/// The client retries internally and each attempt appends its own message, so
+/// the raw chain repeats the same body a dozen times. An auth failure in
+/// particular deserves to say what to do about it rather than scroll.
+fn summarize_hypersync_error(error: &anyhow::Error) -> String {
+    let full = format!("{error:#}");
+    if full.contains("token has been revoked") {
+        return "ENVIO_API_TOKEN has been revoked — create a new one at \
+                https://app.envio.dev/api-tokens and update .env"
+            .to_string();
+    }
+    if full.contains("401") || full.contains("403") {
+        return "HyperSync rejected the credentials — check ENVIO_API_TOKEN".to_string();
+    }
+    // Otherwise keep the first link of the chain; the repeats add nothing.
+    let first = full
+        .split(": http response status code")
+        .next()
+        .unwrap_or(&full);
+    format!("hypersync: {}", first.chars().take(300).collect::<String>())
+}
+
+/// One log, reduced to what balance reconstruction needs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LogRecord {
+    pub block_number: u64,
+    pub log_index: u32,
+    pub address: Address,
+    pub topics: Vec<B256>,
+    pub data: Vec<u8>,
+}
+
+/// Logs plus the timestamps of the blocks they landed in.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LogPage {
+    pub logs: Vec<LogRecord>,
+    pub block_timestamps: std::collections::BTreeMap<u64, i64>,
 }
 
 /// Big-endian `Quantity` → `U256`, truncating to the low 32 bytes if oversized.
