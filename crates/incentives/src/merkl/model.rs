@@ -289,3 +289,119 @@ mod tests {
         assert!(second.overlaps(&first));
     }
 }
+
+/// Sum a campaign's rewards per recipient, largest first.
+///
+/// **Merkl returns one row per `(recipient, reason)`, not one per recipient.**
+/// A single address rewarded on two legs of the same campaign comes back twice,
+/// and every consumer here previously treated those as two participants. That
+/// is wrong in three separate ways, all of them quiet:
+///
+/// * **Concentration is understated.** A whale split across two rows looks like
+///   two smaller holders — and concentration is the headline behavioral figure.
+/// * **Capital is double-counted.** The address's chain state is read once per
+///   row and added to the running total each time, inflating independent
+///   capital and understating the effective cost.
+/// * **Verify mode would manufacture a divergence.** The claimed side sums both
+///   rows correctly while the derived side adds the same reconstructed balance
+///   twice, so every renormalized share in the run shifts.
+///
+/// Addresses are matched case-insensitively — Merkl returns them checksummed,
+/// but nothing guarantees one casing per campaign. The first spelling seen is
+/// kept, so the output still parses as an address.
+///
+/// Rows whose amount will not scale are dropped rather than counted as zero; a
+/// zero reward is a real value and must not stand in for an unreadable one.
+#[must_use]
+pub fn aggregate_rewards(rows: &[RewardRow], decimals: u8) -> Vec<(String, Decimal)> {
+    use std::collections::BTreeMap;
+
+    let mut totals: BTreeMap<String, (String, Decimal)> = BTreeMap::new();
+    for row in rows {
+        let Some(amount) = u256_to_decimal_scaled(row.amount, decimals) else {
+            continue;
+        };
+        let key = row.recipient.to_ascii_lowercase();
+        let entry = totals
+            .entry(key)
+            .or_insert_with(|| (row.recipient.clone(), Decimal::ZERO));
+        entry.1 += amount;
+    }
+
+    let mut out: Vec<(String, Decimal)> = totals.into_values().collect();
+    // Largest reward first, ties broken by address so the order — and every
+    // hash downstream of it — is deterministic.
+    out.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
+    out
+}
+
+#[cfg(test)]
+mod aggregate_tests {
+    use super::*;
+
+    fn row(recipient: &str, amount: u64) -> RewardRow {
+        RewardRow {
+            recipient: recipient.to_string(),
+            amount: U256::from(amount),
+            claimed: U256::ZERO,
+            pending: U256::ZERO,
+            reason: None,
+            reward_token_address: None,
+        }
+    }
+
+    #[test]
+    fn rows_for_one_recipient_are_summed_not_counted_twice() {
+        // The live shape: 100 rows, 99 distinct recipients, one address twice.
+        let rows = vec![row("0xAAA", 60), row("0xBBB", 30), row("0xAAA", 10)];
+        let out = aggregate_rewards(&rows, 0);
+        assert_eq!(out.len(), 2, "two participants, not three");
+        assert_eq!(out[0], ("0xAAA".to_string(), Decimal::from(70)));
+        assert_eq!(out[1], ("0xBBB".to_string(), Decimal::from(30)));
+    }
+
+    #[test]
+    fn splitting_a_whale_across_rows_no_longer_hides_it() {
+        // Before aggregation this read as three 20% holders behind one 40%
+        // holder; it is actually a 60% holder.
+        let split = vec![
+            row("0xWHALE", 20),
+            row("0xWHALE", 20),
+            row("0xWHALE", 20),
+            row("0xOTHER", 40),
+        ];
+        let out = aggregate_rewards(&split, 0);
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0].0, "0xWHALE");
+        assert_eq!(out[0].1, Decimal::from(60));
+    }
+
+    #[test]
+    fn casing_does_not_split_one_address_into_two() {
+        let rows = vec![row("0xAbCd", 10), row("0xabcd", 5)];
+        let out = aggregate_rewards(&rows, 0);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].1, Decimal::from(15));
+        assert_eq!(out[0].0, "0xAbCd", "the first spelling is kept");
+    }
+
+    #[test]
+    fn ordering_is_deterministic_across_equal_amounts() {
+        let a = aggregate_rewards(&[row("0xBBB", 10), row("0xAAA", 10)], 0);
+        let b = aggregate_rewards(&[row("0xAAA", 10), row("0xBBB", 10)], 0);
+        assert_eq!(a, b);
+        assert_eq!(a[0].0, "0xAAA");
+    }
+
+    #[test]
+    fn decimals_are_applied_before_summing() {
+        let rows = vec![row("0xAAA", 1_500_000), row("0xAAA", 500_000)];
+        let out = aggregate_rewards(&rows, 6);
+        assert_eq!(out[0].1, Decimal::from(2));
+    }
+
+    #[test]
+    fn an_empty_set_yields_no_recipients() {
+        assert!(aggregate_rewards(&[], 18).is_empty());
+    }
+}
