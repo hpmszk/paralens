@@ -67,9 +67,13 @@ pub struct WalletPositions {
     /// Terminal balance per `(venue, kind, asset)` at the end of the window.
     pub accounts: Vec<PositionAccount>,
     /// Balance over time for the same set. Empty when no position delta carried
-    /// a quantity — which today means any chain of lending activity outside
-    /// Morpho, where quantity attachment is unpinned by fixtures.
+    /// a quantity.
     pub history: PositionHistory,
+    /// First and last block of the replayed window, so persistence and
+    /// retention can be measured against the window the caller actually asked
+    /// for rather than against the positions' own extent.
+    pub first_block: u64,
+    pub last_block: u64,
 }
 
 /// Replay `records` under FIFO and compute realized + sellable-unrealized PnL for
@@ -160,7 +164,9 @@ pub fn compute_wallet_economics_with_positions(
 
     let positions = WalletPositions {
         accounts: store.position_accounts(&subject).unwrap_or_default(),
-        history: recorder.finish(subject),
+        history: recorder.finish(subject.clone()),
+        first_block: records.first().map_or(0, |r| r.block_number),
+        last_block,
     };
 
     (
