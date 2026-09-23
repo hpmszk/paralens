@@ -30,6 +30,8 @@ pub struct Expected {
     pub top_reward_share: Option<String>,
     /// Whether any reported metric was derived by trusting Merkl.
     pub trusts_merkl: Option<bool>,
+    /// Cohort expectations: who responded and what risk they carry.
+    pub cohort: Option<CohortExpected>,
     /// Verify-mode expectations. Present only on fixtures that commit the
     /// frozen balances and transfer logs verify mode needs.
     pub verify: Option<VerifyExpected>,
@@ -39,6 +41,25 @@ pub struct Expected {
     pub pending: bool,
     #[allow(dead_code)]
     pub notes: Option<String>,
+}
+
+/// Expected cohort behavior for a derive run.
+///
+/// `concentration_present` and `risk_present` are separate from the values on
+/// purpose: a fixture must be able to pin *that a section is absent*, because
+/// "no recipient reported a health factor" and "no recipient is at risk" are
+/// opposite findings and both would otherwise be an absent number.
+#[derive(Debug, serde::Deserialize)]
+pub struct CohortExpected {
+    pub concentration_present: Option<bool>,
+    pub top_n_share: Option<String>,
+    pub hhi: Option<String>,
+    pub recipients_to_half: Option<usize>,
+    pub risk_present: Option<bool>,
+    pub risk_measured: Option<usize>,
+    pub risk_thin: Option<usize>,
+    pub thin_reward_share: Option<String>,
+    pub min_health_factor: Option<String>,
 }
 
 /// What a verify run should produce.
