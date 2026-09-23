@@ -136,6 +136,23 @@ Contradicting evidence is tracked too, so a confidence number can be *defended*,
 not just displayed. This is what makes the smart-money classification credible to
 a protocol team.
 
+**All six are execution-shaped** — they describe how a wallet *trades*. A wallet
+that supplies collateral, borrows against it and does nothing else scores
+nothing anywhere and falls through to `Unknown`. Two refinements in
+[`kind.rs`](../crates/wallet/src/wallet_engine/kind.rs) close that, both applied
+after the scorers because neither is decidable from execution signals alone:
+
+| Refinement | Promoted from | Requires |
+|---|---|---|
+| **`SmartMoney`** | trader-ish kinds | a priced realized-PnL track record (L10 economics) |
+| **`LeveredLender`** (`WalletCategory::Capital`) | `Unknown`, `RetailTrader`, `ActiveTrader` | debt held beside supply on ≥50% of venues (position features) |
+
+`LeveredLender` never overwrites a searcher, an exploiter or a treasury:
+leverage is a weaker claim than any of those. It carries the same additive
+confidence and supporting/contradicting evidence as the six base archetypes —
+positions unwound inside the window, or peak exposure that did not survive it,
+argue *against* the verdict and are recorded.
+
 ### 4.3 MEV signals, episodes, sequences
 
 - **`MevSignals`** — percent of txs with flash loan / cyclic arbitrage /
@@ -210,6 +227,29 @@ you only store the closing balance.
 ```rust
 pub fn compute_wallet_economics_with_positions(..) -> (WalletEconomics, WalletPositions);
 ```
+
+### 5.2b Position features — `wallet_engine/positions.rs`
+
+`PositionFeatures` summarizes the trajectories structurally: `venues`,
+`levered_venues` / `levered_venue_pct`, `supply_after_borrow_cycles`,
+`position_persistence`, `fully_exited_pct`, `retained_exposure_ratio`. They are
+appended to `FeatureVector` (13 execution dimensions + 5 position dimensions =
+18) and are what `LeveredLender` is scored from.
+
+**There is deliberately no USD leverage ratio here.** The ledger holds balances
+in each asset's own base units, so summing 0.2 cbBTC and 9,202 USDC into a
+"gross" is a category error, not an approximation — a leverage *ratio* needs
+priced lanes the window may not have. So this layer reports what needs no
+prices: which venues carry debt beside supply, how long positions were held, how
+much of peak exposure survived. A levered address is visible without a number
+being invented for it; valuation belongs to the layer that owns prices.
+
+Two names say exactly what they measure, and no more.
+`supply_after_borrow_cycles` is an **alternation count, not a proof of
+funding** — proving the borrowed value funded the next deposit needs value
+tracing this layer does not do. `levered_venues` is counted **per venue**,
+because supplying on one market while borrowing on another is two unlevered
+positions, not one levered one.
 
 One replay, both answers — a second replay would be a second chance to disagree
 with the first. `WalletAnalysis.positions` carries the result, and `fetch_wallet`
