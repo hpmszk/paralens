@@ -21,8 +21,10 @@ enforced by the crate graph.
 |-------|------|---------------|------|
 | core | `crates/core/` | `paralens-core` / `paralens` | transaction engine L0–L6 + registry + enrichment + pricing + datastore + tx-level presentation (`tx_report`, `economic`, `labels`). Keeps `wallet_query` (HyperSync query builders the L0 provider needs) and `profile`. |
 | wallet | `crates/wallet/` | `paralens-wallet` | wallet layer: `position_accounting` (FIFO PnL + haircuts), `reconciliation`, `persistence`, wallet `presentation` (`report`, `intel_row`, `registry_candidates`) |
-| cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet`, `reconcile`, `chain_worker` |
+| cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet`, `reconcile`, `chain_worker`, `incentives` |
 | server | `apps/server/` | `paralens-server` | stateless HTTP API over the engine (`server` bin); depends on core only |
+| incentives-api | `apps/incentives-api/` | `paralens-incentives-api` | read-only HTTP API over stored incentive runs (`incentives_api` bin); store-backed, so deliberately **not** part of `paralens-server` |
+| web | `apps/web/` | — (Next.js) | run explorer UI; reads `incentives-api` server-side, has no chain or Merkl access of its own |
 
 The core lib is named `paralens` (not `paralens_core`) so every downstream crate
 and the whole test suite `use paralens::…` unchanged. The wallet crate imports
@@ -129,6 +131,9 @@ cargo run --bin paralens -- <tx_hash>               # analyze one tx (diagnostic
 cargo run --bin paralens -- --dump-fixture <dir> <tx_hash>  # mint a fixture
 cargo run --bin fetch_wallet -- --report <dir> <address>    # wallet bundle
 cargo run --bin server                              # HTTP API on $PORT (default 8080)
+
+cargo run -p paralens-incentives-api --bin incentives_api   # runs API on $INCENTIVES_API_PORT (8090)
+npm run dev --prefix apps/web                       # run explorer UI on :3000 (needs the API above)
 ```
 
 The corpus is the only target that runs with **no credentials and no network**;
@@ -152,6 +157,56 @@ rendered report must be sourced from that bundle; label any claim taken from
 investigation notes rather than the data, and state the FIFO / in-window /
 heuristic caveats explicitly. Bundles are generated output — write them to
 `tmp/` (gitignored), never into the tracked tree.
+
+## The run explorer (`apps/web` + `apps/incentives-api`)
+
+The UI is a **reader for sealed runs**, never a second place where a number is
+computed. `incentives_api` serves projections of the `CampaignReport` artifacts
+the `incentives` CLI wrote; `apps/web` renders them. Neither reaches Merkl or a
+chain RPC, which is why the frontend runs with no keys and no network beyond the
+API.
+
+Two rules the UI exists to uphold, and which a change here must not erode:
+
+- **A number never appears without its bound.** `MetricRow` arrives as
+  `{value, bound, lineage}`, and the `≥` / `≤` / `~` prefix is derived from
+  `bound` by the `Metric` / `MetricFromRow` components — there is no prop that
+  renders the value alone.
+- **Colour carries meaning or nothing.** One data hue and one emphasis hue,
+  validated against the surface (lightness band, contrast ≥ 3:1, CVD ΔE 25.9
+  protan / 21.8 tritan). Status colours appear only behind words, and the
+  debt-financed segment is hatched as well as coloured so identity survives
+  colour-vision differences and print. Re-run the `dataviz` skill's
+  `validate_palette.js` before changing either hue.
+- **A refused metric keeps its space.** It renders with the reason in the
+  number's place, because a campaign with no cost figure is a finding about the
+  campaign rather than a gap in the layout.
+- **A measurement that does not exist is not drawn.** Retention needs a post
+  window, which needs the campaign to have ended plus the 48-hour horizon. Every
+  campaign currently in the store is clamped to the chain tip, so the
+  persistence views state that instead of drawing a flat line.
+
+Two projections are computed **on read** rather than sealed:
+`CampaignReport::summarize` (the list form) and
+`economics::composition::capital_composition` (equity versus the debt-financed
+portion of a position). Both are pure functions of a run's own rows and pin no
+new input, so storing them would put a derived restatement inside the hash of
+the thing it restates — and would leave already-sealed runs unable to show it.
+Add a projection here, not a field on the artifact, whenever that test holds.
+
+Cohort runs persist through `CohortStore`, implemented on the same two backends
+as `RunStore`. Their run id is the content id of `(campaign, chain, windows)`,
+so a later post window is a new run rather than a replacement.
+
+Run ordering is by `RunSummary::stored_at`, which the **store** fills, not
+`seal`. A run id is a content id of the pinned inputs, and reruns of one campaign
+over one window share window, versions and sampled blocks exactly — so write time
+is the only signal that distinguishes them, and `seal` stays a pure function of
+its inputs. `crates/incentives/tests/file_run_store.rs` pins this.
+
+TypeScript types in `apps/web/src/lib/types.ts` are **hand-mirrored** from
+`crates/incentives/src/report/artifact.rs`. Changing the artifact means changing
+both.
 
 ## Conventions
 
