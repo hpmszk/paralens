@@ -1,4 +1,8 @@
 {
+ "root": {
+  "root": "0xsyntheticroot",
+  "end_of_dispute_period": 2000
+ },
  "campaign": {
   "campaignId": "0xverify0000000000000000000000000000000000000000000000000000000001",
   "computeChainId": 1,
