@@ -153,6 +153,52 @@ pub struct CampaignReport {
     pub output_hash: String,
 }
 
+/// A run as it appears in a list.
+///
+/// The full artifact carries every recipient and every lineage source, which is
+/// what a reader needs when examining one campaign and pure weight when
+/// scanning sixty. This projection keeps the parts that decide whether a run is
+/// worth opening — and keeps each headline number attached to its [`Bound`], so
+/// a list view cannot present an unbounded figure as a settled one.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct RunSummary {
+    pub run_id: String,
+    pub output_hash: String,
+    pub campaign: CampaignSummary,
+    pub compute_chain_id: u64,
+    pub distribution_chain_id: u64,
+    pub window: AnalysisWindow,
+    pub metric_version: u32,
+    pub adapter_version: u32,
+    /// Headline metrics, verbatim from the run. Absent keys are absent
+    /// measurements: a campaign with no `effective_cost_of_capital` was refused
+    /// one, and the refusal list says why.
+    pub metrics: BTreeMap<String, MetricRow>,
+    pub coverage: Coverage,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub concentration: Option<Concentration>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub risk: Option<RiskConcentration>,
+    /// When the store wrote this run, in unix seconds.
+    ///
+    /// Filled by the [`crate::store::RunStore`], not by [`CampaignReport::summarize`]:
+    /// a run's identity is its pinned inputs, and the time it happened to be
+    /// produced is the store's metadata about it. Keeping it out of the
+    /// artifact is what lets `seal` stay a pure function of its inputs.
+    ///
+    /// `None` when the backend cannot report one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stored_at: Option<i64>,
+    pub recipient_count: usize,
+    /// Campaign-level refusal reasons, deduplicated. The full artifact keeps
+    /// every refusal with its subject and detail.
+    pub refusal_reasons: Vec<crate::refusal::RefusalReason>,
+    pub refusal_count: usize,
+    /// Whether any reported metric was computed by trusting Merkl, so a list
+    /// view can carry the same I8 qualifier the detail view does.
+    pub trusts_merkl: bool,
+}
+
 /// Borrowing view used to hash a report without including the hash itself.
 ///
 /// Mirrors [`paralens::registry`]'s snapshot-id approach: enumerate the hashed
@@ -221,6 +267,38 @@ impl CampaignReport {
             refusals,
             output_hash,
         })
+    }
+
+    /// Project this run into its list form.
+    #[must_use]
+    pub fn summarize(&self) -> RunSummary {
+        let mut refusal_reasons: Vec<_> = self
+            .refusals
+            .iter()
+            .map(|refusal| refusal.reason)
+            .collect();
+        refusal_reasons.sort_unstable();
+        refusal_reasons.dedup();
+
+        RunSummary {
+            run_id: self.run_id.clone(),
+            output_hash: self.output_hash.clone(),
+            campaign: self.campaign.clone(),
+            compute_chain_id: self.pins.compute_chain_id,
+            distribution_chain_id: self.pins.distribution_chain_id,
+            window: self.pins.window,
+            metric_version: self.pins.metric_version,
+            adapter_version: self.pins.adapter_version,
+            metrics: self.metrics.clone(),
+            coverage: self.coverage.clone(),
+            concentration: self.concentration.clone(),
+            risk: self.risk.clone(),
+            stored_at: None,
+            recipient_count: self.recipients.len(),
+            refusal_reasons,
+            refusal_count: self.refusals.len(),
+            trusts_merkl: self.trusts_merkl(),
+        }
     }
 
     /// Recompute the hash and compare against the stored one.
