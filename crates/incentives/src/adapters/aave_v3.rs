@@ -11,7 +11,9 @@ use rust_decimal::Decimal;
 
 use crate::adapters::rpc::{abi_address, abi_word, RpcClient};
 use crate::adapters::{AdapterError, LeverageReader};
-use crate::economics::equity::{AccountScope, AccountState, HEALTH_FACTOR_NO_DEBT_SENTINEL};
+use crate::economics::equity::{
+    AccountScope, AccountState, Denomination, HEALTH_FACTOR_NO_DEBT_SENTINEL,
+};
 
 /// `getUserAccountData(address)`
 const GET_USER_ACCOUNT_DATA: [u8; 4] = [0xbf, 0x92, 0x85, 0x7c];
@@ -105,6 +107,8 @@ impl LeverageReader for AaveV3Reader {
             gross: base_currency_to_decimal(U256::from_be_bytes(collateral)),
             debt: base_currency_to_decimal(U256::from_be_bytes(debt)),
             health_factor,
+            // Aave's base currency: `getUserAccountData` is 1e8-scaled USD.
+            denomination: Denomination::Usd,
         })
     }
 }
@@ -197,6 +201,7 @@ mod tests {
             gross: Decimal::from(100),
             debt: Decimal::from(90),
             health_factor: None,
+            denomination: Denomination::Usd,
         };
         assert!(
             !position.at_risk_below(Decimal::from(2)),
@@ -217,6 +222,7 @@ mod tests {
             gross: Decimal::from(100),
             debt: Decimal::from(90),
             health_factor: Some(Decimal::from_str_exact("1.02").expect("decimal")),
+            denomination: Denomination::Usd,
         };
         assert!(position.at_risk_below(Decimal::from_str_exact("1.05").expect("d")));
         assert!(!position.at_risk_below(Decimal::ONE));
