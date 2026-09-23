@@ -33,7 +33,23 @@ pub struct AccountState {
     pub gross: Decimal,
     /// Total debt, USD.
     pub debt: Decimal,
+    /// Aave's own health factor, when the reader exposes one.
+    ///
+    /// `None` means not reported, never "healthy": a venue-scoped reader or a
+    /// protocol without the concept must not be read as a safe position. An
+    /// address with no debt reports an effectively infinite factor on chain,
+    /// which is stored as `None` for the same reason — see
+    /// [`HEALTH_FACTOR_NO_DEBT_SENTINEL`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub health_factor: Option<Decimal>,
 }
+
+/// Aave returns `type(uint256).max` as the health factor of an address with no
+/// debt. Treated as "no factor" rather than as an enormous number, because
+/// carrying it into a distribution would make an unlevered address look like
+/// the safest levered one.
+pub const HEALTH_FACTOR_NO_DEBT_SENTINEL: &str =
+    "115792089237316195423570985008687907853269984665640564039457584007913129639935";
 
 impl AccountState {
     #[must_use]
@@ -63,6 +79,16 @@ impl AccountState {
             return None;
         }
         equity.checked_div(self.gross)
+    }
+
+    /// Whether this position sits within `threshold` of liquidation.
+    ///
+    /// `false` when no health factor was reported — an unknown factor is not
+    /// evidence of safety, and a caller that needs to distinguish "safe" from
+    /// "unmeasured" must read [`Self::health_factor`] itself.
+    #[must_use]
+    pub fn at_risk_below(&self, threshold: Decimal) -> bool {
+        self.health_factor.is_some_and(|factor| factor < threshold)
     }
 
     #[must_use]
@@ -116,6 +142,7 @@ mod tests {
             scope: AccountScope::WholeAccount,
             gross: Decimal::from(gross),
             debt: Decimal::from(debt),
+            health_factor: None,
         }
     }
 
