@@ -30,6 +30,31 @@ in the same change that closes the gap.
 
 _(none yet)_
 
+## Cohort behavior (I9)
+
+Two sections summarize a campaign's *population* rather than one recipient, and
+both are pinned:
+
+- **`ethereum/aave_usde_looping`** — the flagship's headline finding, reproduced
+  from chain data. **Two addresses are half this program**; the top ten hold
+  **96.4%** (HHI 0.187). Of the ten sampled recipients **seven sit below a 1.05
+  health factor** (minimum 1.0221), and they carry **95.7% of the measured
+  reward weight** — a ~2% adverse move reaches the liquidation boundary of
+  nearly everything the campaign paid for, at once. Health factors are real
+  archive reads of `getUserAccountData` word 5, which the adapter previously
+  decoded and threw away.
+- **`ethereum/sky_usdt_vault_holding`** — the absence half. No `state.json`, so
+  no health factor is reported and the risk section must be **absent, not
+  zeroed**. "Nobody measured" and "nobody at risk" are opposite findings that a
+  zero would render identically; I9 enforces the distinction, and the renderer
+  prints `not measured` rather than omitting the line.
+
+Concentration is computed over **every** recipient (reward shares come from
+Merkl for the whole set) while risk covers only the sampled subset and reports
+that count itself. Concentration therefore carries `Lineage::trusted_merkl` and
+under I8 must never be presented as verifying Merkl — it describes the
+distribution Merkl published.
+
 ## Not yet covered
 
 - A truncated reward set (`complete: false`) exercising `RewardSetIncomplete`.
@@ -51,3 +76,8 @@ _(none yet)_
   `Transfer` event, so verify mode needs a share/index-based reconstruction for
   aTokens. The anchor detects and refuses this today rather than reporting a
   flat balance as fact.
+- **Cohort windows against real data.** `CohortWindows` (baseline / campaign /
+  post) and `WindowComparison` are unit-tested, but no fixture yet commits the
+  frozen per-recipient balances needed to compute a *changed versus baseline*
+  figure end to end. Until one does, the crate can express the comparison but
+  has not demonstrated it on a campaign.
