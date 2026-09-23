@@ -16,6 +16,7 @@
 
 pub mod aave_v3;
 pub mod erc20;
+pub mod hypersync;
 pub mod rpc;
 
 use alloy_primitives::Address;
