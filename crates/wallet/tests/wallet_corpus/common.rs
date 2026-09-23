@@ -144,3 +144,82 @@ pub fn meta(wallet: &str) -> ReportMeta {
         generated: "2026-07-11".to_string(),
     }
 }
+
+/// Replay records for a levered position on one venue: supply, then borrow
+/// against it, then supply again.
+///
+/// Built from `PositionDelta`s the way L6 now emits them for a lending or
+/// leveraged intent — a `LendingPosition` delta and a `DebtPosition` delta,
+/// each carrying its own quantity and a shared venue.
+#[must_use]
+pub fn levered_records(
+    wallet: alloy_primitives::Address,
+    venue: alloy_primitives::B256,
+) -> Vec<paralens_wallet::position_accounting::ReplayRecord> {
+    use alloy_primitives::{B256, I256};
+    use paralens::l6_economic::outcome::{TransactionEconomicOutcome, TransactionOutcomeKind};
+    use paralens::l6_economic::policy::EconomicPolicy;
+    use paralens::l6_economic::position_delta::{
+        AssetDelta, DebtDelta, PositionDelta, PositionEffect, PositionKey, PositionKind,
+        PositionSource,
+    };
+    use paralens_wallet::position_accounting::ReplayRecord;
+
+    let asset = B256::repeat_byte(0xaa);
+    let build = |block: u64, kind: PositionKind, signed: i64| {
+        let quantity = I256::try_from(signed).expect("i256");
+        let is_debt = matches!(kind, PositionKind::DebtPosition);
+        ReplayRecord {
+            chain_id: 1,
+            block_number: block,
+            block_hash: B256::repeat_byte(block as u8),
+            tx_index: 0,
+            report_hash: format!("levered-{block}"),
+            outcome: TransactionEconomicOutcome {
+                kind: TransactionOutcomeKind::ValueAndPositionDeltas,
+                subject: Some(wallet),
+                inventory_deltas: Vec::new(),
+                position_deltas: vec![PositionDelta {
+                    subject: Some(wallet),
+                    key: PositionKey {
+                        scope_id: 0,
+                        kind,
+                        source: PositionSource::Intent(0),
+                    },
+                    effect: PositionEffect::Modify,
+                    asset_deltas: if is_debt {
+                        Vec::new()
+                    } else {
+                        vec![AssetDelta {
+                            asset,
+                            signed_quantity: quantity,
+                        }]
+                    },
+                    debt_deltas: if is_debt {
+                        vec![DebtDelta {
+                            asset,
+                            signed_quantity: quantity,
+                        }]
+                    } else {
+                        Vec::new()
+                    },
+                    venue: Some(venue),
+                    evidence: Vec::new(),
+                }],
+                structural_profit: Vec::new(),
+                costs: Vec::new(),
+                priced_deltas: Vec::new(),
+                realized_pnl: Vec::new(),
+                unsupported_accounting_claims: Vec::new(),
+                refusals: Vec::new(),
+                policy: EconomicPolicy::default(),
+            },
+        }
+    };
+
+    vec![
+        build(1_000, PositionKind::LendingPosition, 1_000_000),
+        build(1_001, PositionKind::DebtPosition, 700_000),
+        build(1_002, PositionKind::LendingPosition, 700_000),
+    ]
+}
