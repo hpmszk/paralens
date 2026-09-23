@@ -11,7 +11,7 @@ use rust_decimal::Decimal;
 
 use crate::adapters::rpc::{abi_address, abi_word, RpcClient};
 use crate::adapters::{AdapterError, LeverageReader};
-use crate::economics::equity::{AccountScope, AccountState};
+use crate::economics::equity::{AccountScope, AccountState, HEALTH_FACTOR_NO_DEBT_SENTINEL};
 
 /// `getUserAccountData(address)`
 const GET_USER_ACCOUNT_DATA: [u8; 4] = [0xbf, 0x92, 0x85, 0x7c];
@@ -91,6 +91,12 @@ impl LeverageReader for AaveV3Reader {
             expected: 192,
         })?;
 
+        // Word 5 is the health factor, 1e18-scaled. Words 2-4 (available
+        // borrows, liquidation threshold, LTV) are still unread: each is a
+        // separate claim and none is needed yet.
+        let health_factor = abi_word(&returned, 5)
+            .and_then(|word| health_factor_to_decimal(U256::from_be_bytes(word)));
+
         Ok(AccountState {
             address: format!("{address:#x}"),
             chain_id: self.rpc.chain_id(),
@@ -98,8 +104,25 @@ impl LeverageReader for AaveV3Reader {
             scope: AccountScope::WholeAccount,
             gross: base_currency_to_decimal(U256::from_be_bytes(collateral)),
             debt: base_currency_to_decimal(U256::from_be_bytes(debt)),
+            health_factor,
         })
     }
+}
+
+/// Convert Aave's 1e18-scaled health factor into a decimal.
+///
+/// Returns `None` for the no-debt sentinel (`type(uint256).max`) and for any
+/// value that will not divide cleanly. Both are "no factor reported", which the
+/// consumer must not read as "safe" — an address with no debt is genuinely
+/// unliquidatable, but carrying 1.15e59 into a distribution would make it the
+/// healthiest entry in a table about leverage risk.
+fn health_factor_to_decimal(value: U256) -> Option<Decimal> {
+    if value.to_string() == HEALTH_FACTOR_NO_DEBT_SENTINEL {
+        return None;
+    }
+    Decimal::from_str_exact(&value.to_string())
+        .ok()?
+        .checked_div(Decimal::from(10u64.pow(18)))
 }
 
 /// Convert a base-currency amount into USD. Saturates to zero on overflow
@@ -144,5 +167,58 @@ mod tests {
     #[test]
     fn an_unrepresentable_amount_does_not_wrap() {
         assert_eq!(base_currency_to_decimal(U256::MAX), Decimal::ZERO);
+    }
+
+    #[test]
+    fn the_health_factor_scales_by_eighteen_decimals() {
+        // The measured flagship cohort sat at 1.02-1.03.
+        let raw = U256::from(1_024_000_000_000_000_000u64);
+        assert_eq!(
+            health_factor_to_decimal(raw),
+            Some(Decimal::from_str_exact("1.024").expect("decimal"))
+        );
+    }
+
+    #[test]
+    fn an_address_with_no_debt_reports_no_factor_rather_than_a_huge_one() {
+        // Aave returns type(uint256).max here. Carried through literally it
+        // would make an unlevered address the healthiest row in a table whose
+        // whole subject is leverage risk.
+        assert_eq!(health_factor_to_decimal(U256::MAX), None);
+    }
+
+    #[test]
+    fn an_unknown_factor_is_not_read_as_safe() {
+        let position = AccountState {
+            address: "0xabc".into(),
+            chain_id: 1,
+            block: 1,
+            scope: AccountScope::WholeAccount,
+            gross: Decimal::from(100),
+            debt: Decimal::from(90),
+            health_factor: None,
+        };
+        assert!(
+            !position.at_risk_below(Decimal::from(2)),
+            "unknown must not report at-risk"
+        );
+        // ...and equally must not be presented as safe: the caller has to read
+        // `health_factor` itself to tell the two apart.
+        assert!(position.health_factor.is_none());
+    }
+
+    #[test]
+    fn a_thin_position_is_flagged_below_the_threshold() {
+        let position = AccountState {
+            address: "0xabc".into(),
+            chain_id: 1,
+            block: 1,
+            scope: AccountScope::WholeAccount,
+            gross: Decimal::from(100),
+            debt: Decimal::from(90),
+            health_factor: Some(Decimal::from_str_exact("1.02").expect("decimal")),
+        };
+        assert!(position.at_risk_below(Decimal::from_str_exact("1.05").expect("d")));
+        assert!(!position.at_risk_below(Decimal::ONE));
     }
 }
