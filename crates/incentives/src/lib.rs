@@ -11,6 +11,7 @@
 //! to derivation in a mode that explicitly trusts it.
 pub mod adapters;
 pub mod campaign;
+pub mod cohort;
 pub mod determinism;
 pub mod economics;
 pub mod fixture;
