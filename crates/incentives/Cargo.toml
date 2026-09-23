@@ -53,6 +53,10 @@ name = "campaigns"
 path = "tests/campaigns/main.rs"
 
 [[test]]
+name = "file_run_store"
+path = "tests/file_run_store.rs"
+
+[[test]]
 name = "pg_run_store"
 path = "tests/pg_run_store.rs"
 
