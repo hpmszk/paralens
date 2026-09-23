@@ -11,6 +11,9 @@ use sqlx::{PgPool, Row};
 
 use crate::position_accounting::event::RealizationEvent;
 use crate::position_accounting::replay::ReplayRecord;
+use crate::position_accounting::state::{AccountingSubject, PositionAccount};
+use crate::position_accounting::storage::PositionStore;
+use crate::position_accounting::PgPositionStore;
 
 #[derive(Clone)]
 pub struct Persistence {
@@ -87,6 +90,38 @@ impl Persistence {
     /// report: rows for a (subject, report) pair are replaced, not duplicated,
     /// so re-running a wallet fetch over the same window converges. Returns the
     /// number of rows written.
+    /// Persist protocol position balances for one subject.
+    ///
+    /// Goes through [`PgPositionStore`] rather than issuing its own SQL: the
+    /// store owns the `position_accounts` key and conflict semantics, and a
+    /// second write path here would be free to drift from the one that replay
+    /// and reorg-rewind use.
+    ///
+    /// Returns the number of accounts written. Requires a multi-threaded
+    /// runtime — the store's sync trait bridges into sqlx with
+    /// `block_in_place`.
+    pub async fn persist_position_accounts(
+        &self,
+        policy_id: &str,
+        subject: &AccountingSubject,
+        accounts: &[PositionAccount],
+    ) -> anyhow::Result<usize> {
+        if accounts.is_empty() {
+            return Ok(0);
+        }
+        let mut store = PgPositionStore::new(self.pool.clone(), policy_id, subject.clone());
+        let mut written = 0usize;
+        for account in accounts {
+            // `StoreError` is a plain enum, not a `std::error::Error`, so it
+            // cannot ride `.context()`.
+            store
+                .upsert_position_account(account.clone())
+                .map_err(|err| anyhow::anyhow!("upsert position account: {err:?}"))?;
+            written += 1;
+        }
+        Ok(written)
+    }
+
     pub async fn persist_realization_events(
         &self,
         chain_id: u64,
