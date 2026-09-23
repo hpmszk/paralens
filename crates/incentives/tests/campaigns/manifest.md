@@ -55,6 +55,47 @@ that count itself. Concentration therefore carries `Lineage::trusted_merkl` and
 under I8 must never be presented as verifying Merkl — it describes the
 distribution Merkl published.
 
+## Cohort mode (before / during / after)
+
+`ethereum/cohort_enter_and_exit` — synthetic, and the shape the three-window
+model exists for. Address A held **nothing** before the campaign, entered at its
+start and withdrew one block after it ended; B held a steady position
+throughout. A took **75%** of the rewards.
+
+| | A (farmer) | B (steady) |
+|---|---|---|
+| `during_vs_baseline` | `none` — no ratio against a zero baseline | `1` |
+| `retained_vs_during` | `0` | `1` |
+| `absent_in_baseline` | **yes** | no |
+
+**Reward-weighted retention: 0.25.** Three quarters of what this program paid
+for was gone within 48 hours. An unweighted mean reads 0.5 and understates it,
+because it lets B's small steady position count the same as A's dominant one.
+
+The fixture also pins two things that are easy to get wrong:
+
+- **An absent baseline has no ratio.** Reporting an infinity or a zero would
+  both be wrong, so `during_vs_baseline` is `None` and `absent_in_baseline`
+  carries the fact instead.
+- **The retention horizon is settled by the resolved block's own timestamp.**
+  `block_at_timestamp` returns the last block at *or before* the request, so a
+  chain that stops short still answers — and reading that as "the horizon
+  elapsed" would publish a figure computed over an interval that does not exist
+  yet.
+
+None of this says the campaign *caused* A to enter or leave. It says A was
+absent before, present during, and gone after.
+
+## Reward-row aggregation
+
+`ethereum/duplicate_reward_rows` — Merkl returns one row per
+`(recipient, reason)`, not one per recipient. One whale's 60% arriving as three
+20% rows must aggregate to **one** participant at 60%, not five at 20%.
+Measured on the live Euler HYBOND campaign the fix moved HHI from 0.14 to
+**0.77** and addresses-to-half from 3 to **1**; on a Morpho supply campaign it
+moved `recipients_total` from 380 to 352 and the top holder from an apparent
+10%+8% to a real **18.1%**.
+
 ## Not yet covered
 
 - A truncated reward set (`complete: false`) exercising `RewardSetIncomplete`.
@@ -76,8 +117,16 @@ distribution Merkl published.
   `Transfer` event, so verify mode needs a share/index-based reconstruction for
   aTokens. The anchor detects and refuses this today rather than reporting a
   flat balance as fact.
-- **Cohort windows against real data.** `CohortWindows` (baseline / campaign /
-  post) and `WindowComparison` are unit-tested, but no fixture yet commits the
-  frozen per-recipient balances needed to compute a *changed versus baseline*
-  figure end to end. Until one does, the crate can express the comparison but
-  has not demonstrated it on a campaign.
+- **Cohort mode against a real campaign.** `ethereum/cohort_enter_and_exit`
+  exercises the full three-window path, but it is *synthetic*. No fixture yet
+  commits the frozen logs of a real campaign wide enough to span a baseline and
+  a 48h post horizon — that is a much wider log scan than verify mode needs.
+- **A Morpho reader fixture over frozen market state.** `morpho_blue`'s
+  decoding is unit-tested against a real mainnet position read at block
+  26038254 (collateral, shares, market totals, oracle price and lltv all taken
+  off chain), and the selector is unit-tested, but `FixtureChainAccess` serves
+  `AccountState` directly rather than raw market calls — so no campaign fixture
+  exercises the decode path end to end.
+- **Base.** Morpho Blue ships to Base at the same address and the reader
+  supports chain 8453, but no Base RPC is configured locally, so the Base
+  campaigns in this market remain unmeasured here.
