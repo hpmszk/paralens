@@ -162,6 +162,56 @@ impl WindowComparison {
     }
 }
 
+/// Ratio scale for the `U256` path. Six places matches what the decimal path
+/// rounds to, so both constructors report the same precision.
+const RATIO_SCALE: u64 = 1_000_000;
+
+impl WindowComparison {
+    /// Build a comparison from three time-weighted balances in base units.
+    ///
+    /// Balances are kept in `U256` and the ratios are computed as scaled `U256`
+    /// division, for the same reason verify mode does it: a real holding
+    /// (~4.2e25 base units) integrated over a week exceeds `Decimal`'s 96-bit
+    /// ceiling, and a conversion that silently failed would report "held
+    /// nothing" rather than "could not compute". Only the small quotient ever
+    /// becomes a decimal string.
+    #[must_use]
+    pub fn from_u256(
+        baseline: alloy_primitives::U256,
+        during: alloy_primitives::U256,
+        post: alloy_primitives::U256,
+    ) -> Self {
+        use alloy_primitives::U256;
+
+        let ratio = |numerator: U256, denominator: U256| -> Option<String> {
+            if denominator.is_zero() {
+                return None;
+            }
+            let scaled = numerator.checked_mul(U256::from(RATIO_SCALE))? / denominator;
+            let raw: u128 = scaled.try_into().ok()?;
+            let whole = raw / u128::from(RATIO_SCALE);
+            let frac = raw % u128::from(RATIO_SCALE);
+            let text = if frac == 0 {
+                whole.to_string()
+            } else {
+                format!("{whole}.{frac:06}")
+                    .trim_end_matches('0')
+                    .to_string()
+            };
+            Some(text)
+        };
+
+        Self {
+            baseline: baseline.to_string(),
+            during: during.to_string(),
+            post: post.to_string(),
+            during_vs_baseline: ratio(during, baseline),
+            retained_vs_during: ratio(post, during),
+            absent_in_baseline: baseline.is_zero(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -257,5 +307,77 @@ mod tests {
         assert_eq!(c.during_vs_baseline.as_deref(), Some("1"));
         assert_eq!(c.retained_vs_during.as_deref(), Some("1"));
         assert!(!c.absent_in_baseline);
+    }
+}
+
+#[cfg(test)]
+mod u256_tests {
+    use super::*;
+    use alloy_primitives::U256;
+
+    #[test]
+    fn the_u256_path_agrees_with_the_decimal_one_on_small_numbers() {
+        let a = WindowComparison::new(
+            rust_decimal::Decimal::from(100),
+            rust_decimal::Decimal::from(300),
+            rust_decimal::Decimal::from(60),
+        );
+        let b = WindowComparison::from_u256(U256::from(100), U256::from(300), U256::from(60));
+        assert_eq!(a.during_vs_baseline, b.during_vs_baseline);
+        assert_eq!(a.retained_vs_during, b.retained_vs_during);
+        assert_eq!(a.absent_in_baseline, b.absent_in_baseline);
+    }
+
+    #[test]
+    fn a_holding_that_overflows_a_decimal_still_produces_a_ratio() {
+        // ~4.2e25 base units integrated over a week is the case that overflowed
+        // `Decimal` in verify mode. Both balances are far past the 96-bit
+        // ceiling; the ratio between them is 2.
+        let during = U256::from(42u64) * U256::from(10u64).pow(U256::from(30u64));
+        let baseline = U256::from(21u64) * U256::from(10u64).pow(U256::from(30u64));
+        let c = WindowComparison::from_u256(baseline, during, U256::ZERO);
+        assert_eq!(c.during_vs_baseline.as_deref(), Some("2"));
+        assert_eq!(c.retained_vs_during.as_deref(), Some("0"));
+        assert!(!c.absent_in_baseline);
+    }
+
+    #[test]
+    fn a_fractional_ratio_keeps_six_places_and_trims_trailing_zeros() {
+        let c = WindowComparison::from_u256(U256::from(8), U256::from(3), U256::ZERO);
+        assert_eq!(c.during_vs_baseline.as_deref(), Some("0.375"));
+    }
+
+    #[test]
+    fn an_absent_baseline_has_no_ratio_in_the_u256_path_either() {
+        let c = WindowComparison::from_u256(U256::ZERO, U256::from(500), U256::from(500));
+        assert!(c.absent_in_baseline);
+        assert_eq!(c.during_vs_baseline, None);
+        assert_eq!(c.retained_vs_during.as_deref(), Some("1"));
+    }
+
+    #[test]
+    fn raw_balances_round_trip_exactly_without_a_decimal() {
+        // 1e30 base units is past any real token balance and far past
+        // `Decimal`'s ceiling; the raw figures must survive verbatim.
+        let big = U256::from(10u64).pow(U256::from(30u64));
+        let c = WindowComparison::from_u256(big, big, big);
+        assert_eq!(c.baseline, big.to_string());
+        assert_eq!(c.during, big.to_string());
+        assert_eq!(c.during_vs_baseline.as_deref(), Some("1"));
+    }
+
+    #[test]
+    fn a_balance_too_large_to_scale_refuses_the_ratio_rather_than_wrapping() {
+        // The ratio needs `numerator * 1e6`, so a balance within a factor of
+        // 1e6 of `U256::MAX` cannot be scaled. No real token balance comes
+        // close, but a wrapped ratio would be indistinguishable from a real
+        // one, so the overflow refuses. The raw balances are still reported.
+        let absurd = U256::MAX / U256::from(3u64);
+        let c = WindowComparison::from_u256(absurd, absurd, absurd);
+        assert_eq!(c.baseline, absurd.to_string());
+        assert_eq!(
+            c.during_vs_baseline, None,
+            "an unscalable ratio is withheld, not wrapped"
+        );
     }
 }
