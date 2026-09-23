@@ -10,7 +10,8 @@ use std::collections::BTreeMap;
 use paralens_incentives::campaign::window::{AnalysisWindow, Finality};
 use paralens_incentives::economics::equity::AccountScope;
 use paralens_incentives::report::artifact::{
-    CampaignReport, CampaignSummary, Coverage, RunPins, ADAPTER_VERSION, METRIC_VERSION,
+    CampaignReport, CampaignSummary, CohortSections, Coverage, RunPins, ADAPTER_VERSION,
+    METRIC_VERSION,
 };
 use paralens_incentives::store::pg::PgRunStore;
 use paralens_incentives::store::RunStore;
@@ -47,6 +48,7 @@ fn sample_report(campaign_id: &str) -> CampaignReport {
             reward_share_measured: "0".into(),
             scope: AccountScope::WholeAccount,
         },
+        CohortSections::default(),
         Vec::new(),
         Vec::new(),
     )
