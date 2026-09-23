@@ -5,10 +5,10 @@
 //! before the `pending` branch, so a known-gap fixture may classify differently
 //! but may never violate one of these.
 //!
-//! Enforced here: I1, I2, I4, I6, I7, I8. I3 (position series monotonicity) and
-//! I5 (the event-reconstruction anchor) require a position series, which derive
-//! mode does not build; they arrive with verify mode. Extend this file as the
-//! crate tightens — never loosen a check to make a fixture pass.
+//! Enforced here: I1, I2, I4, I6, I7, I8, I9. I3 (position series monotonicity)
+//! and I5 (the event-reconstruction anchor) require a position series, which
+//! derive mode does not build; they arrive with verify mode. Extend this file as
+//! the crate tightens — never loosen a check to make a fixture pass.
 
 use rust_decimal::Decimal;
 
@@ -32,6 +32,7 @@ pub fn assert_invariants(report: &CampaignReport, bundle: &FixtureBundle, label:
     check_hash_is_reproducible(report, &mut violations); // I6
     check_rewards_within_budget(report, bundle, &mut violations); // I7
     check_metrics_carry_lineage(report, &mut violations); // I8
+    check_cohort_sections_are_well_formed(report, &mut violations); // I9
 
     assert!(
         violations.is_empty(),
@@ -208,6 +209,104 @@ fn check_metrics_carry_lineage(report: &CampaignReport, violations: &mut Vec<Str
                     ));
                 }
             }
+        }
+    }
+}
+
+/// I9: cohort sections are shares, and a section that exists was measured.
+///
+/// Concentration and risk are the first figures in this crate that summarize a
+/// *population* rather than one recipient, and both have a failure mode the
+/// per-recipient invariants cannot catch: emitting a zero where nothing was
+/// measured. `None` and `0` must stay distinguishable, because "no recipient
+/// reported a health factor" and "no recipient is near liquidation" are
+/// opposite findings that would otherwise render identically.
+fn check_cohort_sections_are_well_formed(report: &CampaignReport, violations: &mut Vec<String>) {
+    let one = Decimal::ONE;
+    let parse = |label: &str, raw: &str, violations: &mut Vec<String>| -> Option<Decimal> {
+        match Decimal::from_str_exact(raw) {
+            Ok(value) => Some(value),
+            Err(_) => {
+                violations.push(format!("I9: {label} is not a decimal: {raw}"));
+                None
+            }
+        }
+    };
+
+    if let Some(c) = &report.concentration {
+        if c.recipients == 0 {
+            violations.push("I9: concentration reported over zero recipients".to_string());
+        }
+        if c.top_n > c.recipients {
+            violations.push(format!(
+                "I9: top_n {} exceeds recipient count {}",
+                c.top_n, c.recipients
+            ));
+        }
+        if c.recipients_to_half == 0 || c.recipients_to_half > c.recipients {
+            violations.push(format!(
+                "I9: recipients_to_half {} outside 1..={}",
+                c.recipients_to_half, c.recipients
+            ));
+        }
+        for (label, raw) in [("top_n_share", &c.top_n_share), ("hhi", &c.hhi)] {
+            if let Some(value) = parse(label, raw, violations) {
+                if value < Decimal::ZERO || value > one {
+                    violations.push(format!("I9: {label} outside [0,1]: {value}"));
+                }
+            }
+        }
+        // A single recipient is total concentration; the HHI cannot be below
+        // 1/n for any distribution, which catches a mis-normalized sum.
+        if let Some(hhi) = Decimal::from_str_exact(&c.hhi).ok() {
+            if let Some(floor) = one.checked_div(Decimal::from(c.recipients as u64)) {
+                // Rounding is at the 6th place; allow exactly that much slack.
+                let epsilon = Decimal::from_str_exact("0.000001").unwrap_or(Decimal::ZERO);
+                if hhi + epsilon < floor {
+                    violations.push(format!(
+                        "I9: hhi {hhi} below the 1/n floor {floor} for {} recipients",
+                        c.recipients
+                    ));
+                }
+            }
+        }
+    }
+
+    if let Some(r) = &report.risk {
+        if r.measured == 0 {
+            violations.push(
+                "I9: risk section present with zero measured recipients — absence of \
+                 measurement must be None, not a zeroed section"
+                    .to_string(),
+            );
+        }
+        if r.thin > r.measured {
+            violations.push(format!(
+                "I9: thin {} exceeds measured {}",
+                r.thin, r.measured
+            ));
+        }
+        if let Some(value) = parse("thin_reward_share", &r.thin_reward_share, violations) {
+            if value < Decimal::ZERO || value > one {
+                violations.push(format!("I9: thin_reward_share outside [0,1]: {value}"));
+            }
+        }
+        // A thin count of zero and a thin share above zero contradict.
+        let share_positive = Decimal::from_str_exact(&r.thin_reward_share)
+            .map(|v| v > Decimal::ZERO)
+            .unwrap_or(false);
+        if (r.thin == 0) != !share_positive {
+            violations.push(format!(
+                "I9: thin count {} disagrees with thin_reward_share {}",
+                r.thin, r.thin_reward_share
+            ));
+        }
+        if r.measured > report.recipients.len() {
+            violations.push(format!(
+                "I9: risk measured {} exceeds the {} recipients in the report",
+                r.measured,
+                report.recipients.len()
+            ));
         }
     }
 }
