@@ -177,7 +177,46 @@ Inflows push a new lot with `acquisition_cost = priced.quote_value`; outflows
 `dispose()` consume lots FIFO (or per policy) and emit a `RealizationEvent` with
 `realized_pnl = proceeds − cost_basis`. `InMemoryPositionStore` checkpoints after
 every block so reorgs rewind exactly (`CheckpointReorgHandler`); `PgPositionStore`
-persists cursor + inventory to Postgres for the server/worker path.
+persists cursor, inventory **and position accounts** to Postgres for the
+server/worker path. A reorg rewind moves both sides together — `checkpoint`
+snapshots positions alongside inventory into `position_checkpoints.positions`,
+and `rewind_to_block` deletes and restores both. Before 2026-09-23 it restored
+only inventory, so after a rewind the two sides described different blocks.
+
+### 5.2a Position trajectories — `position_accounting/trajectory.rs`
+
+`PositionAccount` carries the *terminal* balance of one position side. That
+cannot answer how long a position was held, how large it got, or whether it
+survived a campaign — so the replay also folds a **trajectory**:
+
+```rust
+pub struct PositionTrajectory { subject, key: PositionKey, points: Vec<PositionPoint> }
+pub struct PositionKey        { venue: B256, kind: PositionAccountKind, asset: LaneId }
+```
+
+One point per *change*, so an untouched position costs one point rather than one
+per transaction. `balance_at`, `max_balance`, `final_balance`, `held_blocks`,
+`fully_exited` read the step function; `PositionHistory` splits `supply_side()`
+from `debt_side()` and enumerates `venues()`.
+
+This is the cross-transaction analogue of the incentives crate's `BalanceSeries`,
+differing in provenance: `BalanceSeries` rebuilds an ERC-20 balance from raw
+`Transfer` logs, while a trajectory is folded from **classified** position
+deltas, so it knows the venue, the side, and the protocol semantics behind every
+step. Peak vs terminal exposure is the distinction a retention measure needs — an
+address that supplied $900 and left looks identical to one that never arrived if
+you only store the closing balance.
+
+```rust
+pub fn compute_wallet_economics_with_positions(..) -> (WalletEconomics, WalletPositions);
+```
+
+One replay, both answers — a second replay would be a second chance to disagree
+with the first. `WalletAnalysis.positions` carries the result, and `fetch_wallet`
+persists the accounts through `Persistence::persist_position_accounts` when
+`DATABASE_URL` is set. **Coverage caveat:** trajectories exist only where L6
+attached position quantities, which in practice today means Morpho — the generic
+edge path in `attach_quantities` is unpinned by any non-Morpho fixture.
 
 ### 5.3 The sellability haircut (G3) — `haircut.rs`
 
