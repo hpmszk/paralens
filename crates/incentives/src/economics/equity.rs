@@ -22,6 +22,60 @@ pub enum AccountScope {
     WholeAccount,
 }
 
+/// What unit an [`AccountState`]'s figures are quoted in.
+///
+/// Aave aggregates into USD itself; Morpho has no USD anywhere in the path —
+/// its oracle quotes collateral against the market's **loan token**. Those
+/// numbers are not additive and not directly comparable, and a reader that
+/// silently called both "USD" would make them look like they were.
+///
+/// It costs nothing downstream: the efficiency metric consumes only the
+/// dimensionless [`AccountState::equity_ratio`], and the USD in
+/// [`independent_capital`] comes from Merkl's TVL. Units would leak only
+/// through a rendered `gross` / `debt`, which is what this field prevents.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Denomination {
+    /// USD, as the protocol's own base currency reports it.
+    #[default]
+    Usd,
+    /// The market's loan token.
+    LoanToken { address: String, decimals: u8 },
+}
+
+impl Denomination {
+    /// A short label for a rendered row.
+    #[must_use]
+    pub fn label(&self) -> String {
+        match self {
+            Denomination::Usd => "USD".to_string(),
+            Denomination::LoanToken { address, .. } => {
+                format!(
+                    "loan token {}…{}",
+                    &address[..6],
+                    &address[address.len() - 4..]
+                )
+            }
+        }
+    }
+
+    /// Whether two readings may be added or compared as magnitudes.
+    ///
+    /// Two loan-token readings are only commensurable when it is the *same*
+    /// loan token; USD readings always are.
+    #[must_use]
+    pub fn commensurable_with(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Denomination::Usd, Denomination::Usd) => true,
+            (
+                Denomination::LoanToken { address: a, .. },
+                Denomination::LoanToken { address: b, .. },
+            ) => a.eq_ignore_ascii_case(b),
+            _ => false,
+        }
+    }
+}
+
 /// One address's collateral and debt at one block.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AccountState {
@@ -33,7 +87,11 @@ pub struct AccountState {
     pub gross: Decimal,
     /// Total debt, USD.
     pub debt: Decimal,
-    /// Aave's own health factor, when the reader exposes one.
+    /// What `gross` and `debt` are quoted in. Defaults to USD so existing
+    /// serialized states round-trip unchanged.
+    #[serde(default)]
+    pub denomination: Denomination,
+    /// The protocol's own health factor, when the reader exposes one.
     ///
     /// `None` means not reported, never "healthy": a venue-scoped reader or a
     /// protocol without the concept must not be read as a safe position. An
@@ -143,6 +201,7 @@ mod tests {
             gross: Decimal::from(gross),
             debt: Decimal::from(debt),
             health_factor: None,
+            denomination: Denomination::Usd,
         }
     }
 
