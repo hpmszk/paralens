@@ -239,28 +239,56 @@ cheap method does not exist and ParaLens is deepest); generalize after.
 - **Invariants G1/G4/G5/G6/G8 enforced on every fixture** **[verified]** — the
   credibility backbone for anything audit-flavored.
 
-### 6.2 The keystone gap
+### 6.2 The keystone gap — **closed 2026-09-22**
 
-**Cross-transaction position accounting does not exist.** Not partial — a typed
-stub with no write path. Four confirmations:
+> **⚠ This section described the state of the tree before 2026-09-22 and is kept
+> for the record.** The gap it calls "not partial — a typed stub with no write
+> path" has since been closed by §7.1 and §7.2 of this document
+> (`2b2cc1c`, `7812d7d`, `eb769c6`, `1355a98`, `deb5eae`). **Three of the four
+> confirmations below are now false.** The corrected state is in §6.2a.
 
-1. `PositionDelta.asset_deltas` / `.debt_deltas` are constructed `Vec::new()` at
-   both sites and populated nowhere in the workspace
-   **[verified, [position_delta.rs:107](../../../crates/core/src/l6_economic/position_delta.rs#L107)]**.
-   Deltas carry *effect* and *kind* but **no quantities**.
-2. `PositionStore` has a `position_accounts()` reader and **no writer**
-   **[verified, [storage.rs](../../../crates/wallet/src/position_accounting/storage.rs)]**.
-3. Both impls return `Ok(Vec::new())`, the in-memory one commented *"Position-level
-   accounting (LP/lending) is not modeled by this engine; it tracks fungible
-   inventory lots only"*
-   **[verified, [engine.rs:178](../../../crates/wallet/src/position_accounting/engine.rs#L178), [pg_store.rs:110](../../../crates/wallet/src/position_accounting/pg_store.rs#L110)]**.
-4. No `position_accounts` migration exists; `apply_report` consumes only
-   `priced_deltas` **[verified]**.
+1. ~~`PositionDelta.asset_deltas` / `.debt_deltas` are constructed `Vec::new()` at
+   both sites and populated nowhere in the workspace.~~ **Now populated.**
+2. ~~`PositionStore` has a `position_accounts()` reader and **no writer**.~~
+   **Writer exists.**
+3. ~~Both impls return `Ok(Vec::new())`.~~ **Both impls are real.**
+4. ~~No `position_accounts` migration exists; `apply_report` consumes only
+   `priced_deltas`.~~ **Migration exists; `apply_report` consumes both streams.**
 
-The wallet layer answers *"what tokens did this address hold, and the FIFO
-PnL?"* The product needs *"what were this address's supplied and borrowed
-balances in market M at every block of the campaign?"* Only the first is built.
-**Every number in §4 is downstream of this one hole.**
+### 6.2a Corrected state — what is built, and where the gap moved
+
+| Capability | State **[verified 2026-09-23]** |
+|---|---|
+| Position quantities at L6 | **Built.** `attach_quantities` ([position_delta.rs:414](../../../crates/core/src/l6_economic/position_delta.rs#L414)) and `attach_morpho_quantities` (`:561`), wired at [builder.rs:87](../../../crates/core/src/l6_economic/builder.rs#L87), driven from [analysis.rs:398](../../../crates/core/src/analysis.rs#L398). **8 corpus fixtures pin non-zero quantities** |
+| Position ledger writer | **Built.** `upsert_position_account` ([storage.rs:65](../../../crates/wallet/src/position_accounting/storage.rs#L65)); real impls at [engine.rs:205](../../../crates/wallet/src/position_accounting/engine.rs#L205) and [pg_store.rs:134](../../../crates/wallet/src/position_accounting/pg_store.rs#L134) |
+| Migration | **Built.** [`20260922100000_position_accounts.sql`](../../../crates/wallet/migrations/20260922100000_position_accounts.sql), PK `(chain_id, subject_address, venue, kind, asset)` |
+| `apply_report` | **Built.** Consumes `position_deltas` via `apply_position_deltas` ([engine.rs:425](../../../crates/wallet/src/position_accounting/engine.rs#L425), body `:457-510`) alongside `priced_deltas` |
+
+**Where the gap actually is now:**
+
+1. **Position state is computed every run and discarded.** Every production
+   driver builds an `InMemoryPositionStore`, replays, reads four PnL scalars and
+   drops the store — [economics.rs:82](../../../crates/wallet/src/wallet_engine/economics.rs#L82),
+   [reconciliation/replay.rs:46](../../../crates/wallet/src/reconciliation/replay.rs#L46),
+   [report/pnl.rs:65](../../../crates/wallet/src/presentation/report/pnl.rs#L65).
+   `PgPositionStore` is constructed **only in tests**, and there is no production
+   reader of `position_accounts()` anywhere.
+2. **PG reorg bug.** `PgPositionStore::checkpoint` / `rewind_to_block` snapshot
+   and delete `inventory_accounts` only
+   ([pg_store.rs:246](../../../crates/wallet/src/position_accounting/pg_store.rs#L246), `:346`),
+   so a PG-backed reorg strands position balances in the future. The in-memory
+   store handles this correctly.
+3. **No loop or recursion detection anywhere** — zero hits for `recursion`,
+   `loop_depth`, `looping`, `resupply` outside a price-derivation guard.
+4. **Quantity coverage is Morpho-only in practice.** The generic edge path in
+   `attach_quantities` exists for Aave-shaped motifs, but **no fixture pins a
+   non-Morpho lending quantity** and there are zero Aave fixtures.
+5. `PositionAccount.collateral_lots` / `.debt_lots` are dead; `DebtLot` is never
+   constructed. Unrealized PnL reads inventory only.
+
+So the wallet layer now answers *"what were this address's supplied and borrowed
+balances per venue?"* — it just throws the answer away at the end of each run.
+The remaining work is exposure and trajectory, not accounting.
 
 ### 6.3 Other gaps, re-ranked against the measured market
 
@@ -288,16 +316,16 @@ balances in market M at every block of the campaign?"* Only the first is built.
 
 ## 7. Engine changes, in dependency order
 
-1. **Populate position quantities.** Fill `PositionDelta.asset_deltas` /
-   `.debt_deltas` at L6 from motif input/output edges, so `LendingDeposit`
-   carries how much of which asset and `Borrow` carries the debt taken. Morpho
-   quantities are already decoded on `MorphoActionRef.assets`. *Unblocks
-   everything below.*
-2. **Position ledger with a write path.** Add `upsert_position_account`, a
-   `position_accounts` migration, and the `apply_report` branch consuming
-   `position_deltas`. Key on `(chain_id, beneficiary, protocol, venue_id, side)`
-   — for Morpho, market id and supply/borrow/collateral. *Unblocks balances at
-   any block.*
+1. ~~**Populate position quantities.**~~ **DONE 2026-09-22.** `attach_quantities`
+   and `attach_morpho_quantities` fill `PositionDelta.asset_deltas` /
+   `.debt_deltas` at L6 from TVFG edges; 8 corpus fixtures pin the quantities.
+   See §6.2a.
+2. ~~**Position ledger with a write path.**~~ **DONE 2026-09-22.**
+   `upsert_position_account`, the `position_accounts` migration and the
+   `apply_report` branch all exist; keyed
+   `(chain_id, subject_address, venue, kind, asset)`. See §6.2a.
+   **Remaining:** no production path reads or persists the result, and
+   `PgPositionStore`'s checkpoint/rewind does not cover `position_accounts`.
 3. **Time-weighted exposure.** Integrate balance over a campaign window per
    `(beneficiary, venue, side)`: time-weighted and max exposure, duration, entry
    and exit block, plus the same over a post-campaign window. *Unblocks the
@@ -456,7 +484,10 @@ guess before the market was measured; each is wrong after.
    payout data. The chosen framing is the one grade they cannot issue about
    themselves. That is a real moat and a narrow one.
 
-**The keystone is two weeks of engine work.** Cross-transaction position
-accounting is a typed stub with no write path; until it exists, ParaLens cannot
-compute its own headline number for anything but Aave. Build that, publish the
-index, and let the market's own numbers do the selling.
+~~**The keystone is two weeks of engine work.**~~ **Superseded 2026-09-23.**
+Cross-transaction position accounting landed on 2026-09-22 (§6.2a): quantities,
+writer, migration and the `apply_report` branch all exist and are corpus-pinned.
+What remains is not accounting but *exposure* — every production driver computes
+position balances and discards them. The follow-on plan treats behavioral
+reconstruction as the capability and incentive assurance as one application of
+it, rather than as this document's single product.
