@@ -17,6 +17,14 @@ pub const TRANSFER_TOPIC0: [u8; 32] = [
     0x95, 0x2b, 0xa7, 0xf1, 0x63, 0xc4, 0xa1, 0x16, 0x28, 0xf5, 0x5a, 0x4d, 0xf5, 0x23, 0xb3, 0xef,
 ];
 
+/// [`TRANSFER_TOPIC0`] as the `0x`-prefixed hex that HyperSync filters take.
+///
+/// Kept beside the byte form and pinned equal to it by test, so the two cannot
+/// drift — a mismatch would make the wide-range scan silently match nothing
+/// while the local decoder kept working.
+pub const TRANSFER_TOPIC0_HEX: &str =
+    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
 /// Signed balance changes for `holder`, from that token's transfer logs.
 ///
 /// A transfer where the holder is both sender and receiver nets to zero and is
@@ -169,6 +177,14 @@ mod tests {
         assert_eq!(
             hex::encode(TRANSFER_TOPIC0),
             "ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+        );
+    }
+
+    #[test]
+    fn hex_and_byte_topics_cannot_drift() {
+        assert_eq!(
+            TRANSFER_TOPIC0_HEX,
+            format!("0x{}", hex::encode(TRANSFER_TOPIC0))
         );
     }
 
