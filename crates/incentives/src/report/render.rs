@@ -101,6 +101,39 @@ pub fn render(report: &CampaignReport) -> String {
         report.coverage.reward_share_measured
     );
 
+    if let Some(c) = &report.concentration {
+        let _ = writeln!(
+            out,
+            "  concentration        top-{} hold {} of rewards · HHI {} · {} address(es) are \
+             half the program",
+            c.top_n, c.top_n_share, c.hhi, c.recipients_to_half
+        );
+    }
+    if let Some(r) = &report.risk {
+        let _ = writeln!(
+            out,
+            "  health factors       {} of {} measured below {} · {} of measured reward \
+             weight · min {}",
+            r.thin,
+            r.measured,
+            r.threshold,
+            r.thin_reward_share,
+            r.min_health_factor.as_deref().unwrap_or("n/a")
+        );
+        let _ = writeln!(
+            out,
+            "  note                 health factors describe the cohort's balance sheets; \
+             they are not a prediction"
+        );
+    } else {
+        // Absence must be visible: a missing line reads as "no risk" to anyone
+        // scanning, which is the opposite of "nobody measured".
+        let _ = writeln!(
+            out,
+            "  health factors       not measured (no chain reads reported one)"
+        );
+    }
+
     if campaign.eligibility_gated {
         let _ = writeln!(
             out,
