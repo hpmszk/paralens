@@ -49,6 +49,13 @@ pub trait ChainAccess: Send + Sync {
     ) -> Result<bool, AdapterError>;
 }
 
+/// Recipient cut for the reported top-N concentration share.
+///
+/// Ten matches how this market is normally described and how it was measured
+/// (median top-10 share ~93%), but the cut is arbitrary by nature — which is
+/// why `recipients_to_half` is reported beside it and picks no `n` at all.
+pub const CONCENTRATION_TOP_N: usize = 10;
+
 #[derive(Debug, Clone)]
 pub struct DeriveOptions {
     pub campaign_id: String,
@@ -204,6 +211,9 @@ pub async fn execute(
 
     let measured_limit = options.top_recipients.min(scaled.len());
     let mut recipients: Vec<RecipientRow> = Vec::new();
+    // Parallel to `recipients`, for the cohort pass below.
+    let mut cohort_shares: Vec<Decimal> = Vec::new();
+    let mut cohort_states: Vec<Option<AccountState>> = Vec::new();
     let mut measured_count = 0usize;
     let mut measured_reward = Decimal::ZERO;
     let mut capital_total: Option<Derived<Decimal>> = None;
@@ -285,10 +295,36 @@ pub async fn execute(
                 .as_ref()
                 .map(|s| s.debt.normalize().to_string()),
             leverage: leverage.map(|value| value.round_dp(4).normalize().to_string()),
+            health_factor: account_state
+                .as_ref()
+                .and_then(|s| s.health_factor)
+                .map(|f| f.round_dp(4).normalize().to_string()),
             independent_capital: capital.map(MetricRow::from_derived),
             refusals: row_refusals,
         });
+        cohort_shares.push(share);
+        cohort_states.push(account_state);
     }
+
+    // Cohort behavior: who responded, and what capital structure they brought.
+    //
+    // Concentration covers **every** recipient, not just the sampled ones —
+    // reward shares come from Merkl for the whole set, and restricting it to
+    // the measured subset would report a concentration of the sample rather
+    // than of the program. Risk covers only recipients whose state was read,
+    // and reports that count itself.
+    let concentration = crate::cohort::concentration(&cohort_shares, CONCENTRATION_TOP_N);
+    let risk_inputs: Vec<crate::cohort::RiskInput<'_>> = cohort_states
+        .iter()
+        .zip(cohort_shares.iter())
+        .map(|(state, share)| crate::cohort::RiskInput {
+            state: state.as_ref(),
+            reward_share: *share,
+        })
+        .collect();
+    let thin_threshold =
+        Decimal::from_str_exact(crate::cohort::THIN_HEALTH_FACTOR).unwrap_or(Decimal::ONE);
+    let risk = crate::cohort::risk_concentration(&risk_inputs, thin_threshold);
 
     // Headline metrics.
     let mut metrics: BTreeMap<String, MetricRow> = BTreeMap::new();
@@ -407,7 +443,16 @@ pub async fn execute(
     );
 
     Ok(CampaignReport::seal(
-        run_pins, summary, metrics, coverage, recipients, refusals,
+        run_pins,
+        summary,
+        metrics,
+        coverage,
+        crate::report::artifact::CohortSections {
+            concentration,
+            risk,
+        },
+        recipients,
+        refusals,
     )?)
 }
 
