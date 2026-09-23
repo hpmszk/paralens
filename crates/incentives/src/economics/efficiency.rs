@@ -47,22 +47,59 @@ pub fn spend_reconciles(budget_daily: Decimal, reported_daily: Decimal) -> bool 
         .is_some_and(|relative| relative <= tolerance)
 }
 
+/// Minimum share of a campaign's rewards that must be covered by measured
+/// recipients before an effective-cost figure is reported at all.
+///
+/// Scaling the spend to the measured cohort (below) makes the ratio coherent,
+/// but coherent is not the same as representative. Rewards in this market are
+/// heavily concentrated — median top-10 share around 93% — so a sample covering
+/// a small slice of them is a sample of the tail, and the tail's capital
+/// structure says nothing about the program. Measured live: a run covering 5.1%
+/// of one campaign's rewards produced an effective cost 19x its true value
+/// before the scaling existed, and a run covering ~0% produced 1.5e18.
+///
+/// Half is a deliberately low bar. It is not "most of the program"; it is
+/// "enough that the figure is not dominated by whoever happened to be readable".
+pub const MIN_COVERAGE_FOR_EFFICIENCY: &str = "0.5";
+
 /// Effective cost of capital: annualized spend per dollar of independent
 /// capital, expressed as a rate (0.46 == 46% APR).
 ///
 /// Takes an **already time-weighted** independent capital figure and does not
 /// average it again — the window weighting happens once, upstream.
 ///
-/// Returns `None` when capital is not positive, which is a refusal rather than
-/// an infinity.
+/// ## The two populations must match
+///
+/// `independent_capital` is summed over the recipients whose chain state was
+/// actually read, while `annualized_spend` covers the **whole** campaign. Those
+/// are different populations, and dividing one by the other inflates the ratio
+/// by `1 / coverage` — silently, and worse the less was measured.
+///
+/// `measured_reward_share` is what reconciles them: it is the share of rewards
+/// held by the measured recipients, and since reward share is exactly what
+/// determines a recipient's slice of the spend, scaling by it yields the spend
+/// that bought the capital in the denominator. The result is the cost per
+/// dollar of independent capital **among the measured cohort**, which is a
+/// statement about a population the run actually observed.
+///
+/// Returns `None` when capital is not positive, when coverage is below
+/// [`MIN_COVERAGE_FOR_EFFICIENCY`], or when the share is not a fraction — each
+/// a refusal rather than a number nobody can defend.
 #[must_use]
 pub fn effective_cost_of_capital(
     annualized_spend: Derived<Decimal>,
     independent_capital: Derived<Decimal>,
+    measured_reward_share: Decimal,
 ) -> Option<Derived<Decimal>> {
     if *independent_capital.value() <= Decimal::ZERO {
         return None;
     }
+    let floor = Decimal::from_str_exact(MIN_COVERAGE_FOR_EFFICIENCY).ok()?;
+    if measured_reward_share < floor || measured_reward_share > Decimal::ONE {
+        return None;
+    }
+    let annualized_spend =
+        annualized_spend.map(Bound::Exact, |spend| spend * measured_reward_share);
     let (spend, spend_lineage, spend_bound) = annualized_spend.parts();
     let (capital, capital_lineage, capital_bound) = independent_capital.parts();
     let ratio = spend.checked_div(capital)?;
@@ -108,7 +145,7 @@ mod tests {
         // above the 4.75% advertised.
         let spend = Derived::exact(dec("24000000"), Lineage::constant());
         let capital = Derived::exact(dec("52200000"), Lineage::chain_state(1, 100));
-        let cost = effective_cost_of_capital(spend, capital).expect("cost");
+        let cost = effective_cost_of_capital(spend, capital, Decimal::ONE).expect("cost");
         assert!(
             *cost.value() > dec("0.45") && *cost.value() < dec("0.47"),
             "{}",
@@ -122,7 +159,7 @@ mod tests {
         // makes capital a lower bound, which makes the cost an upper one.
         let spend = Derived::exact(dec("100"), Lineage::constant());
         let capital = Derived::bounded(dec("1000"), Lineage::constant(), Bound::Lower);
-        let cost = effective_cost_of_capital(spend, capital).expect("cost");
+        let cost = effective_cost_of_capital(spend, capital, Decimal::ONE).expect("cost");
         assert_eq!(cost.bound(), Bound::Upper);
     }
 
@@ -130,7 +167,7 @@ mod tests {
     fn unknown_capital_bound_propagates_to_the_cost() {
         let spend = Derived::exact(dec("100"), Lineage::constant());
         let capital = Derived::bounded(dec("1000"), Lineage::constant(), Bound::Unknown);
-        let cost = effective_cost_of_capital(spend, capital).expect("cost");
+        let cost = effective_cost_of_capital(spend, capital, Decimal::ONE).expect("cost");
         assert_eq!(cost.bound(), Bound::Unknown);
     }
 
@@ -138,7 +175,7 @@ mod tests {
     fn non_positive_capital_refuses_rather_than_dividing() {
         let spend = Derived::exact(dec("100"), Lineage::constant());
         let zero = Derived::exact(Decimal::ZERO, Lineage::constant());
-        assert!(effective_cost_of_capital(spend, zero).is_none());
+        assert!(effective_cost_of_capital(spend, zero, Decimal::ONE).is_none());
     }
 
     #[test]
@@ -153,7 +190,65 @@ mod tests {
     fn cost_lineage_retains_both_inputs() {
         let spend = Derived::exact(dec("100"), Lineage::constant());
         let capital = Derived::exact(dec("1000"), Lineage::chain_state(1, 7));
-        let cost = effective_cost_of_capital(spend, capital).expect("cost");
+        let cost = effective_cost_of_capital(spend, capital, Decimal::ONE).expect("cost");
         assert_eq!(cost.lineage().sources().count(), 2);
+    }
+
+    #[test]
+    fn partial_coverage_scales_the_spend_to_the_cohort_it_measured() {
+        // The live bug: the denominator covered the measured recipients while
+        // the numerator covered the whole campaign, inflating the ratio by
+        // 1/coverage. At 50% coverage the unscaled answer is twice the truth.
+        let spend = Derived::exact(dec("1000"), Lineage::constant());
+        let capital = Derived::exact(dec("1000"), Lineage::chain_state(1, 1));
+        let cost = effective_cost_of_capital(spend, capital, dec("0.5")).expect("cost");
+        assert_eq!(
+            *cost.value(),
+            dec("0.5"),
+            "half the spend bought the measured half of the capital"
+        );
+    }
+
+    #[test]
+    fn full_coverage_is_unchanged_by_the_scaling() {
+        let spend = Derived::exact(dec("1000"), Lineage::constant());
+        let capital = Derived::exact(dec("1000"), Lineage::chain_state(1, 1));
+        let cost = effective_cost_of_capital(spend, capital, Decimal::ONE).expect("cost");
+        assert_eq!(*cost.value(), Decimal::ONE);
+    }
+
+    #[test]
+    fn coverage_below_the_floor_refuses_rather_than_reporting_the_tail() {
+        // Measured live: a campaign with 5.1% coverage reported an effective
+        // cost 19x its true value, and one with ~0% reported 1.5e18. Scaling
+        // makes those coherent but not representative — rewards are too
+        // concentrated for a small slice to speak for the program.
+        let spend = Derived::exact(dec("1000"), Lineage::constant());
+        let capital = Derived::exact(dec("10"), Lineage::chain_state(1, 1));
+        assert!(effective_cost_of_capital(spend.clone(), capital.clone(), dec("0.051")).is_none());
+        assert!(effective_cost_of_capital(spend.clone(), capital.clone(), Decimal::ZERO).is_none());
+        // Just above the floor still reports.
+        assert!(effective_cost_of_capital(spend, capital, dec("0.51")).is_some());
+    }
+
+    #[test]
+    fn a_share_above_one_is_refused_rather_than_deflating_the_cost() {
+        // A share greater than 1 would scale the spend *up*; it means the
+        // caller's accounting is broken, not that the campaign is expensive.
+        let spend = Derived::exact(dec("1000"), Lineage::constant());
+        let capital = Derived::exact(dec("1000"), Lineage::chain_state(1, 1));
+        assert!(effective_cost_of_capital(spend, capital, dec("1.5")).is_none());
+    }
+
+    #[test]
+    fn the_euler_shape_no_longer_produces_an_astronomical_rate() {
+        // Live run: independent capital rounded to 0 in the display but was a
+        // dust value that passed the positivity guard, yielding 1.5e18.
+        let spend = Derived::exact(dec("1600000"), Lineage::constant());
+        let dust = Derived::exact(dec("0.000000000000000001"), Lineage::chain_state(1, 1));
+        assert!(
+            effective_cost_of_capital(spend, dust, Decimal::ZERO).is_none(),
+            "zero coverage must refuse before the division is even attempted"
+        );
     }
 }
