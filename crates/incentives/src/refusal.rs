@@ -67,6 +67,12 @@ pub enum RefusalReason {
     InsufficientFinality,
     /// A chain state read failed, so the position behind a reward is unknown.
     StateReadFailed,
+    /// Measured recipients hold too small a share of the rewards for an
+    /// efficiency figure to describe the program rather than its tail.
+    ///
+    /// Appended last deliberately: this enum's declaration order *is* its sort
+    /// order, and a sealed report's refusal list is part of its hash.
+    InsufficientCoverage,
 }
 
 /// One withheld metric, with the reason and enough detail to act on it.
