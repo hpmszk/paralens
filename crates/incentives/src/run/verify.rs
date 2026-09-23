@@ -27,7 +27,7 @@ use crate::campaign::rules::ScoringRules;
 use crate::campaign::window::AnalysisWindow;
 use crate::determinism::content_id;
 use crate::merkl::client::MerklClient;
-use crate::merkl::model::u256_to_decimal_scaled;
+use crate::merkl::model::aggregate_rewards;
 use crate::positions::anchor::{verify as anchor_verify, AnchorObservation, AnchorReport};
 use crate::positions::erc20::changes_from_logs;
 use crate::positions::series::BalanceSeries;
@@ -207,7 +207,7 @@ pub async fn execute(
                 window,
                 root_snapshot.value.root.clone(),
                 root_snapshot.value.end_of_dispute_period,
-                ranked_len(&reward_set.rows),
+                distinct_recipients(&reward_set.rows),
                 Vec::new(),
                 refusals,
             );
@@ -221,15 +221,11 @@ pub async fn execute(
         .reward_token
         .as_ref()
         .map_or(18, |token| token.decimals);
-    let mut ranked: Vec<(String, Decimal)> = reward_set
-        .rows
-        .iter()
-        .filter_map(|row| {
-            u256_to_decimal_scaled(row.amount, decimals)
-                .map(|amount| (row.recipient.clone(), amount))
-        })
-        .collect();
-    ranked.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
+    // Summed per recipient, not per row. A duplicated recipient would
+    // otherwise be reconstructed twice and its balance added twice to the
+    // derived total while the claimed total summed correctly — shifting every
+    // renormalized share in the run.
+    let mut ranked = aggregate_rewards(&reward_set.rows, decimals);
     ranked.truncate(options.top_recipients);
 
     // Reconstruct each measured recipient.
@@ -399,8 +395,16 @@ pub async fn execute(
     })
 }
 
-fn ranked_len<T>(rows: &[T]) -> usize {
-    rows.len()
+/// Distinct recipients in a reward set.
+///
+/// Not `rows.len()`: Merkl returns one row per `(recipient, reason)`, so a raw
+/// row count overstates how many addresses a campaign actually paid — and this
+/// figure is what a reader compares `recipients_measured` against.
+fn distinct_recipients(rows: &[crate::merkl::model::RewardRow]) -> usize {
+    rows.iter()
+        .map(|row| row.recipient.to_ascii_lowercase())
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
 }
 
 /// Fixed-point scale for computing a share without leaving `U256` too early.
