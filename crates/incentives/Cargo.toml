@@ -6,9 +6,20 @@ license.workspace = true
 
 # Incentive-program derivation: Merkl ingestion + content-addressed snapshot
 # archive, protocol state readers, and the derive-mode metric layer (efficiency,
-# leverage, independent capital). Depends only on the `paralens` core engine for
-# DataStore/BlobStore and ChainId; the wallet position ledger is not needed until
-# verify mode, so that edge is deliberately absent.
+# leverage, independent capital).
+#
+# The coupling to core is deliberately narrow and worth stating exactly, because
+# it is easy to assume this crate runs on the L0-L6 engine and it does not. It
+# imports three things and nothing else: `HyperSyncProvider` and
+# `token_transfer_logs_query` (a raw log streamer and a query builder, in
+# `adapters/hypersync.rs`) and `BlobStore` (storage, in `merkl/archive.rs` and
+# `store/file.rs`). No `l1_evidence`..`l6_economic`, no registry, no pricing, and
+# no `ChainId` — chain ids are plain `u64` throughout. Positions here are rebuilt
+# from ERC-20 `Transfer` logs, not from classified transactions.
+#
+# The wallet position ledger is likewise not a dependency; the behavioral layer
+# that would need it is planned to live in `paralens-wallet`, with this crate as
+# a consumer rather than an owner.
 [dependencies]
 paralens = { path = "../core", package = "paralens-core" }
 
