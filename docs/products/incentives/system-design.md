@@ -11,18 +11,25 @@ to re-derive any output it has ever emitted, from archived inputs, bit-for-bit.
 
 ---
 
-## 1. Scope and the two modes
+## 1. Scope and the three modes
 
-One codebase, two modes, selected per run. They differ *only* in whether Merkl's
-outputs are treated as input or as claim under test.
+One codebase, three modes, selected per run. The first two differ *only* in
+whether Merkl's outputs are treated as input or as claim under test; the third
+asks a different kind of question entirely.
 
-| | **Derive mode** | **Verify mode** |
-|---|---|---|
-| Question | What did the spend buy? | Did the engine compute what the rules say? |
-| Merkl reward shares | **trusted input** | **claim under test — never an input** |
-| Position source | `reward_share × TWA_TVL` | independently reconstructed from chain events |
-| Cost | cheap (API + state reads) | expensive (full L0–L6 + position ledger) |
-| Output | efficiency ratio, leverage, retention | per-recipient derived vs claimed, with divergence |
+| | **Derive mode** | **Verify mode** | **Cohort mode** |
+|---|---|---|---|
+| Question | What did the spend buy? | Did the engine compute what the rules say? | What did the rewarded addresses *do*? |
+| Merkl reward shares | **trusted input** | **claim under test — never an input** | trusted for the recipient set and the weights only |
+| Position source | `reward_share × TWA_TVL` | reconstructed from chain events | reconstructed from chain events, across three windows |
+| Window | campaign, clamped to TVL | campaign, clamped to Merkl's accrual cutoff | baseline + campaign + post horizon |
+| Cost | cheap (API + state reads) | expensive (log scan + anchor) | expensive (a wider log scan than verify) |
+| Output | efficiency ratio, leverage, concentration, risk | per-recipient derived vs claimed, with divergence | per-recipient before/during/after, reward-weighted retention |
+
+Cohort mode is derive-family: it mints a `ModeToken<Derive>` because it weights
+its aggregate by Merkl's reward amounts, so that figure carries `trusted_merkl`
+lineage and **I8 forbids presenting it as verification**. Every per-recipient
+comparison trusts nothing from Merkl but the address.
 
 The modes share ingestion, storage, adapters and the metric layer. **The trust
 boundary is enforced in the type system** (§4), not by discipline.
@@ -37,7 +44,16 @@ crates/wallet    paralens-wallet   → core           position accounting, repla
 crates/incentives paralens-incentives → core          ← NEW
 apps/cli         paralens-cli      → core, wallet, incentives   bin: incentives
 apps/server      paralens-server   → core
+apps/incentives-api paralens-incentives-api → core, incentives   bin: incentives_api
+apps/web         (Next.js)         → incentives-api over HTTP
 ```
+
+The serving layer added on top is read-only and store-backed. `incentives_api`
+projects sealed runs out of the `RunStore`; `apps/web` renders them. Neither
+touches Merkl or a chain RPC, so producing a run stays exclusively with the CLI
+and the pins behind every displayed number remain the ones a run recorded.
+`paralens-server` is left alone: it is the stateless transaction engine over
+core, and folding a store-backed product surface into it would erode that.
 
 Dependencies still point downward only. The crate depends on **core alone** —
 nothing in derive mode needs `paralens-wallet`, and the edge would force a
@@ -50,9 +66,10 @@ crates/incentives/
   src/
     merkl/        API client, snapshot archive, typed campaign model
     campaign/     rule model, eligibility predicates, mode routing
-    adapters/     protocol state readers (Aave, Morpho, ERC20 balance)
+    adapters/     protocol state readers (Aave V3, Morpho Blue, ERC20 balance)
     positions/    event-sourced position series + time-weighted integrals
     economics/    equity, leverage, independent capital, retention
+    cohort/       concentration, health-factor risk, before/during/after windows
     verify/       Derived vs Claimed comparison, divergence classification
     index/        chunk planner, cursors, reindex invalidation
     store/        Postgres + blob persistence
@@ -492,6 +509,42 @@ spread to addresses that never moved.
 
 **Scaled result:** 60 of 60 recipients reconstructed, every divergence
 explained, 0 findings, in 3.5 minutes. Reproducible across runs.
+
+### 8.1a Protocol readers — and why the selector is an allowlist
+
+Leverage and risk need a per-protocol reader, chosen by campaign **type**:
+
+| Campaign types | Reader | Denomination | Scope |
+|---|---|---|---|
+| `AAVE_SUPPLY`, `AAVE_BORROW`, `AAVE_NET_LENDING` | `aave_v3` | **USD** (`getUserAccountData` is 1e8-scaled USD) | `WholeAccount` |
+| `MORPHOSUPPLY`, `MORPHOCOLLATERAL`, `MORPHOBORROW` | `morpho_blue` | **the market's loan token** | `CampaignVenue` |
+| everything else | none | — | — |
+
+Morpho has no USD anywhere in the path: a position is per-market, held as
+*shares*, and the only price available is the market oracle quoting collateral
+**in the loan token**. So the reader reports loan-token units and says so —
+`AccountState::denomination`. That costs nothing downstream, because the
+efficiency metric consumes only the dimensionless `equity_ratio`; the USD in
+`independent_capital` comes from Merkl's TVL. Units could leak only through a
+rendered `gross`/`debt`, which is what the field exists to prevent.
+
+Share→asset conversion mirrors Morpho's `SharesMathLib` exactly — virtual
+shares included — and rounds as Morpho rounds: **up** for debt, **down** for
+supply. Every intermediate stays in `U256`; `collateral × price` reaches ~5.8e49
+on a real position, four orders past `Decimal`'s ceiling.
+
+**The selector is an explicit allowlist, not a prefix match**, and two
+exclusions are the reason:
+
+- `MORPHOVAULT` — a MetaMorpho vault campaign rewards holders of *vault shares*.
+  The vault holds the Blue position, not the recipient, so reading the
+  recipient's Blue position returns a confident zero.
+- `AAVE_V4_*` — V4 is a different pool contract. Read through the V3 Pool it
+  returns that address's unrelated V3 position.
+
+Both are coverage gaps the run reports, and both are strictly better than a
+number about the wrong position. A prefix match shipped briefly and a unit test
+caught `MORPHOVAULT` before it ran.
 
 ### 8.2a Cohort behavior — facts, not causes
 
