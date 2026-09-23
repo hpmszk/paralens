@@ -14,7 +14,7 @@ use rust_decimal::Decimal;
 
 use crate::adapters::AdapterError;
 use crate::determinism::content_id_bytes;
-use crate::economics::equity::{AccountScope, AccountState};
+use crate::economics::equity::{AccountScope, AccountState, Denomination};
 use crate::merkl::client::{MerklClient, MerklError, RewardSet, RootInfo, Snapshot};
 use crate::merkl::model::{CampaignRow, OpportunityRow, RewardRow, TvlRecord};
 use crate::run::derive::ChainAccess;
@@ -292,6 +292,7 @@ impl ChainAccess for FixtureChainAccess {
                 gross: decimal(&entry.gross),
                 debt: decimal(&entry.debt),
                 health_factor: entry.health_factor.as_deref().map(decimal),
+                denomination: Denomination::Usd,
             })
             .ok_or(AdapterError::UnknownChain {
                 protocol: "fixture",
