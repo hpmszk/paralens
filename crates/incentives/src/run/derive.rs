@@ -21,7 +21,7 @@ use crate::economics::efficiency::{annualize, effective_cost_of_capital, spend_r
 use crate::economics::equity::{independent_capital, AccountScope, AccountState};
 use crate::economics::twa::{time_weighted_average, StepPoint};
 use crate::merkl::client::MerklClient;
-use crate::merkl::model::u256_to_decimal_scaled;
+use crate::merkl::model::{aggregate_rewards, u256_to_decimal_scaled};
 use crate::refusal::{Refusal, RefusalReason, Subject};
 use crate::report::artifact::{
     pins, CampaignReport, CampaignSummary, Coverage, MetricRow, RecipientRow,
@@ -163,32 +163,52 @@ pub async fn execute(
     let reward_price = campaign.reward_token.as_ref().and_then(|token| token.price);
 
     // Shares first, in scaled decimal so the sum cannot overflow.
-    let mut scaled: Vec<(String, Decimal)> = reward_set
-        .rows
-        .iter()
-        .filter_map(|row| {
-            u256_to_decimal_scaled(row.amount, reward_decimals)
-                .map(|amount| (row.recipient.clone(), amount))
-        })
-        .collect();
-    scaled.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
+    // Summed per recipient, not per row: Merkl returns one row per
+    // `(recipient, reason)`, and counting those as separate participants
+    // understates concentration and double-counts an address's capital.
+    let scaled = aggregate_rewards(&reward_set.rows, reward_decimals);
     let total_rewards: Decimal = scaled.iter().map(|(_, amount)| *amount).sum();
 
     let twa_tvl = time_weighted_average(&tvl_points, &window);
 
     // An eligibility hook means shares already exclude ineligible periods, so a
     // derived position is eligible-gross and understates the real one.
-    let gross_bound = if rules.eligibility_gated {
+    let mut gross_bound = if rules.eligibility_gated {
         Bound::Lower
     } else {
         Bound::Exact
     };
-    // Any refusal that invalidates share-times-TVL suppresses gross entirely.
-    let shares_usable = rules.is_proportional()
-        && concurrent == 0
-        && reward_set.complete
-        && rules.blacklist_len == 0
-        && rules.whitelist_len == 0;
+
+    // An eligibility **list** is directional, so it bounds the figure rather
+    // than destroying it.
+    //
+    // `share x TVL` assumes the scored set is the opportunity's whole TVL. A
+    // blacklist means some TVL sits in the opportunity while earning no share,
+    // so the scored set is smaller than the TVL it is multiplied by and every
+    // derived position is *overstated* — an upper bound, which
+    // `Bound::ratio` then carries through to make the effective cost a lower
+    // one. That is a weaker claim, not an unusable one.
+    //
+    // Measured across nine live campaigns: four carried a blacklist of 1-5
+    // addresses and lost the headline metric entirely to this check, including
+    // one where a single blacklisted address out of 172 suppressed it. That is
+    // too blunt for a difference the type system can already express.
+    if rules.blacklist_len > 0 || rules.whitelist_len > 0 {
+        gross_bound = Bound::combine(gross_bound, Bound::Upper);
+    }
+
+    // What remains suppresses gross outright, because each breaks the identity
+    // in a direction nothing here can name:
+    //
+    // * non-proportional scoring — a balance cap or a boost severs
+    //   `share ~ position` altogether, in either direction depending on where
+    //   a recipient sits relative to the cap;
+    // * concurrent campaigns — several campaigns share one opportunity's TVL,
+    //   so the denominator belongs to no single one of them;
+    // * a truncated reward set — shares are renormalized over the rows that
+    //   were returned, and the pagination cap can hide an unbounded remainder,
+    //   so unlike a 5-address blacklist the overstatement has no ceiling.
+    let shares_usable = rules.is_proportional() && concurrent == 0 && reward_set.complete;
 
     // Sample blocks across the window for chain reads.
     let mut sample_blocks: Vec<u64> = Vec::new();
@@ -326,6 +346,15 @@ pub async fn execute(
         Decimal::from_str_exact(crate::cohort::THIN_HEALTH_FACTOR).unwrap_or(Decimal::ONE);
     let risk = crate::cohort::risk_concentration(&risk_inputs, thin_threshold);
 
+    // Share of the campaign's rewards held by recipients whose chain state was
+    // actually read. Reconciles the efficiency ratio's two populations, and is
+    // reported on `Coverage` so a reader can see what the figure speaks for.
+    let measured_share = if total_rewards > Decimal::ZERO {
+        (measured_reward / total_rewards).min(Decimal::ONE)
+    } else {
+        Decimal::ZERO
+    };
+
     // Headline metrics.
     let mut metrics: BTreeMap<String, MetricRow> = BTreeMap::new();
 
@@ -393,11 +422,30 @@ pub async fn execute(
                 "independent_capital_usd".to_string(),
                 MetricRow::from_derived(capital.clone()),
             );
-            if let Some(cost) = effective_cost_of_capital(spend_derived, capital) {
-                metrics.insert(
-                    "effective_cost_of_capital".to_string(),
-                    MetricRow::from_derived(cost),
-                );
+            // The denominator covers only the recipients whose state was read,
+            // so the numerator is scaled to the same cohort. Without this the
+            // ratio is inflated by 1/coverage — measured live at 19x on a
+            // campaign with 5% coverage, and at 1.5e18 on one with none.
+            match effective_cost_of_capital(spend_derived, capital, measured_share) {
+                Some(cost) => {
+                    metrics.insert(
+                        "effective_cost_of_capital".to_string(),
+                        MetricRow::from_derived(cost),
+                    );
+                }
+                None => refusals.push(Refusal::new(
+                    RefusalReason::InsufficientCoverage,
+                    Some(Subject::Campaign {
+                        campaign_id: campaign.campaign_id.clone(),
+                    }),
+                    format!(
+                        "measured recipients hold {} of rewards, below the {} floor; an \
+                         effective-cost figure from this sample would describe the tail \
+                         rather than the program",
+                        measured_share.round_dp(4).normalize(),
+                        crate::economics::efficiency::MIN_COVERAGE_FOR_EFFICIENCY
+                    ),
+                )),
             }
         }
     }
@@ -405,14 +453,7 @@ pub async fn execute(
     let coverage = Coverage {
         recipients_total: scaled.len(),
         recipients_measured: measured_count,
-        reward_share_measured: if total_rewards > Decimal::ZERO {
-            (measured_reward / total_rewards)
-                .round_dp(6)
-                .normalize()
-                .to_string()
-        } else {
-            "0".to_string()
-        },
+        reward_share_measured: measured_share.round_dp(6).normalize().to_string(),
         scope: AccountScope::WholeAccount,
     };
 
