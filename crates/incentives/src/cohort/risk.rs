@@ -137,6 +137,7 @@ mod tests {
             gross: Decimal::from(100),
             debt: Decimal::from(90),
             health_factor: factor.map(dec),
+            denomination: crate::economics::equity::Denomination::Usd,
         }
     }
 
