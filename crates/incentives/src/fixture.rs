@@ -205,6 +205,10 @@ pub struct AccountAt {
     pub block: u64,
     pub gross: String,
     pub debt: String,
+    /// Aave's health factor as a decimal string. Absent means the fixture does
+    /// not pin one, which is distinct from pinning a safe value.
+    #[serde(default)]
+    pub health_factor: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -287,6 +291,7 @@ impl ChainAccess for FixtureChainAccess {
                 scope: AccountScope::WholeAccount,
                 gross: decimal(&entry.gross),
                 debt: decimal(&entry.debt),
+                health_factor: entry.health_factor.as_deref().map(decimal),
             })
             .ok_or(AdapterError::UnknownChain {
                 protocol: "fixture",
