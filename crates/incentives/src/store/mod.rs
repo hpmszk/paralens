@@ -9,6 +9,7 @@ pub mod pg;
 
 use async_trait::async_trait;
 
+use crate::program::Program;
 use crate::report::artifact::{CampaignReport, RunSummary};
 use crate::run::cohort::CohortReport;
 
@@ -74,6 +75,26 @@ pub trait CohortStore: Send + Sync {
     /// One scan. Asking per campaign meant re-scanning the whole store once per
     /// campaign to answer a question about all of them.
     async fn list_cohorts(&self) -> Result<Vec<StoredCohort>, StoreError>;
+}
+
+/// Persistence for programs: which opportunities a sponsor's link reads.
+///
+/// Programs are curated configuration, not artifacts — nothing about them is
+/// sealed or content-addressed — so writes replace in place. Both backends
+/// implement it beside runs, so the operator's CLI and the read API always
+/// see the same programs as the runs they select.
+#[async_trait]
+pub trait ProgramStore: Send + Sync {
+    /// Create or replace the program with this slug.
+    async fn put_program(&self, program: &Program) -> Result<(), StoreError>;
+
+    async fn load_program(&self, slug: &str) -> Result<Option<Program>, StoreError>;
+
+    /// Every program, by slug.
+    async fn list_programs(&self) -> Result<Vec<Program>, StoreError>;
+
+    /// Remove a program. Idempotent; its runs are untouched.
+    async fn delete_program(&self, slug: &str) -> Result<(), StoreError>;
 }
 
 /// A cohort run with the store's own record of when it was written.

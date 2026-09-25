@@ -24,7 +24,16 @@ use crate::report::artifact::RunSummary;
 /// Subdomains that can never name a program, because `<slug>.paralens.ai` is
 /// how a program is served and these hosts already mean something.
 pub const RESERVED_SLUGS: &[&str] = &[
-    "www", "api", "app", "docs", "staging", "admin", "incentives", "p", "mail", "status",
+    "www",
+    "api",
+    "app",
+    "docs",
+    "staging",
+    "admin",
+    "incentives",
+    "p",
+    "mail",
+    "status",
 ];
 
 const SLUG_MAX: usize = 40;
@@ -32,7 +41,9 @@ const KEY_BYTES: usize = 24;
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ProgramError {
-    #[error("invalid program slug {0:?}: use 2-40 of a-z, 0-9 and '-', not starting or ending with '-'")]
+    #[error(
+        "invalid program slug {0:?}: use 2-40 of a-z, 0-9 and '-', not starting or ending with '-'"
+    )]
     InvalidSlug(String),
     #[error("program slug {0:?} is reserved")]
     ReservedSlug(String),
@@ -119,7 +130,8 @@ impl Program {
     /// Returns [`ProgramError::Entropy`] when the OS cannot supply randomness.
     pub fn rotate_key(&mut self) -> Result<String, ProgramError> {
         let mut bytes = [0u8; KEY_BYTES];
-        getrandom::getrandom(&mut bytes).map_err(|error| ProgramError::Entropy(error.to_string()))?;
+        getrandom::getrandom(&mut bytes)
+            .map_err(|error| ProgramError::Entropy(error.to_string()))?;
         let key = hex::encode(bytes);
         self.key_hash = hash_key(&key);
         Ok(key)
@@ -249,7 +261,10 @@ mod tests {
         assert!(program.accepts(&key));
         assert!(!program.accepts(""));
         assert!(!program.accepts(&format!("{key}0")));
-        assert!(!program.key_hash.contains(&key), "the key itself is never stored");
+        assert!(
+            !program.key_hash.contains(&key),
+            "the key itself is never stored"
+        );
         assert_eq!(program.opportunity_ids, ids(&["1", "2"]));
     }
 
@@ -274,11 +289,26 @@ mod tests {
         for good in ["ethena", "aave-v4", "a1"] {
             assert!(validate_slug(good).is_ok(), "{good}");
         }
-        for bad in ["", "e", "Ethena", "-eth", "eth-", "eth.na", "eth_na", &"x".repeat(41)] {
-            assert!(matches!(validate_slug(bad), Err(ProgramError::InvalidSlug(_))), "{bad}");
+        for bad in [
+            "",
+            "e",
+            "Ethena",
+            "-eth",
+            "eth-",
+            "eth.na",
+            "eth_na",
+            &"x".repeat(41),
+        ] {
+            assert!(
+                matches!(validate_slug(bad), Err(ProgramError::InvalidSlug(_))),
+                "{bad}"
+            );
         }
         for reserved in ["www", "api", "docs", "incentives"] {
-            assert!(matches!(validate_slug(reserved), Err(ProgramError::ReservedSlug(_))));
+            assert!(matches!(
+                validate_slug(reserved),
+                Err(ProgramError::ReservedSlug(_))
+            ));
         }
     }
 

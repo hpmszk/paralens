@@ -3,12 +3,14 @@
 use async_trait::async_trait;
 use paralens::datastore::BlobStore;
 
+use crate::program::Program;
 use crate::report::artifact::{CampaignReport, RunSummary};
 use crate::run::cohort::CohortReport;
-use crate::store::{CohortStore, RunStore, StoreError, StoredCohort};
+use crate::store::{CohortStore, ProgramStore, RunStore, StoreError, StoredCohort};
 
 const PREFIX: &str = "incentives/runs";
 const COHORT_PREFIX: &str = "incentives/cohorts";
+const PROGRAM_PREFIX: &str = "incentives/programs";
 
 #[derive(Debug, Clone)]
 pub struct FileRunStore {
@@ -35,6 +37,14 @@ impl FileRunStore {
 
     fn cohort_key(run_id: &str) -> String {
         format!("{COHORT_PREFIX}/{}.json", run_id.replace(':', "_"))
+    }
+
+    /// Slugs are validated DNS labels, so they are safe as key segments; one
+    /// that is not is refused rather than escaped.
+    fn program_key(slug: &str) -> Result<String, StoreError> {
+        crate::program::validate_slug(slug)
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+        Ok(format!("{PROGRAM_PREFIX}/{slug}.json"))
     }
 }
 
@@ -154,5 +164,66 @@ impl CohortStore for FileRunStore {
         }
         found.sort_by_key(|entry| std::cmp::Reverse(entry.stored_at));
         Ok(found)
+    }
+}
+
+#[async_trait]
+impl ProgramStore for FileRunStore {
+    async fn put_program(&self, program: &Program) -> Result<(), StoreError> {
+        let bytes = serde_json::to_vec_pretty(program)
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+        self.blob
+            .put(Self::program_key(&program.slug)?, bytes)
+            .await
+            .map_err(|error| StoreError::Backend(error.to_string()))
+    }
+
+    async fn load_program(&self, slug: &str) -> Result<Option<Program>, StoreError> {
+        // An invalid slug names no program; it is not a backend failure.
+        let Ok(key) = Self::program_key(slug) else {
+            return Ok(None);
+        };
+        match self.blob.get(key).await {
+            Ok(Some(bytes)) => serde_json::from_slice(&bytes)
+                .map(Some)
+                .map_err(|error| StoreError::Backend(error.to_string())),
+            Ok(None) => Ok(None),
+            Err(error) => Err(StoreError::Backend(error.to_string())),
+        }
+    }
+
+    async fn list_programs(&self) -> Result<Vec<Program>, StoreError> {
+        let keys = self
+            .blob
+            .list(PROGRAM_PREFIX)
+            .await
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+        let mut programs = Vec::new();
+        for key in keys.into_iter().filter(|key| key.ends_with(".json")) {
+            let Some(bytes) = self
+                .blob
+                .get(&key)
+                .await
+                .map_err(|error| StoreError::Backend(error.to_string()))?
+            else {
+                continue;
+            };
+            programs.push(
+                serde_json::from_slice(&bytes)
+                    .map_err(|error| StoreError::Backend(format!("{key}: {error}")))?,
+            );
+        }
+        programs.sort_by(|left: &Program, right: &Program| left.slug.cmp(&right.slug));
+        Ok(programs)
+    }
+
+    async fn delete_program(&self, slug: &str) -> Result<(), StoreError> {
+        let Ok(key) = Self::program_key(slug) else {
+            return Ok(());
+        };
+        self.blob
+            .delete(key)
+            .await
+            .map_err(|error| StoreError::Backend(error.to_string()))
     }
 }

@@ -22,6 +22,13 @@
 //! A sum of values carries the combined bound of its terms ([`Bound::combine`]):
 //! same-direction bounds survive, mixed directions become `Unknown`. A ratio of
 //! sums carries [`Bound::ratio`]. Nothing here rounds a bound away.
+//!
+//! ## Scopes are not mixed
+//!
+//! Independent capital is read either across a whole protocol account or
+//! within the campaign's venue ([`AccountScope`]), and the two are not
+//! additive. A program whose readings mix scopes withholds its capital-based
+//! figures — capital, cost, expansion — and says so, rather than adding them.
 
 use std::collections::BTreeMap;
 
@@ -29,6 +36,7 @@ use rust_decimal::Decimal;
 
 use crate::campaign::window::{AnalysisWindow, Finality};
 use crate::economics::efficiency::effective_cost_of_capital;
+use crate::economics::equity::AccountScope;
 use crate::report::artifact::{MetricRow, RunSummary};
 use crate::trust::{Bound, Derived, Lineage};
 
@@ -121,6 +129,9 @@ pub struct ProgramRollup {
     /// one dollar of equity presents as.
     pub expansion_multiple: Option<MetricRow>,
     pub composition_readings: usize,
+    /// Set when readings measured capital under different [`AccountScope`]s;
+    /// every capital-based figure above is then withheld.
+    pub capital_scope_mixed: bool,
 }
 
 /// Sum a program's readings.
@@ -129,35 +140,52 @@ pub fn program_rollup(selection: &Selection<'_>) -> ProgramRollup {
     let readings = &selection.readings;
 
     let spend = sum_metric(readings, SPEND);
-    let capital = sum_metric(readings, CAPITAL);
+
+    let mut scopes: Vec<AccountScope> = readings.iter().map(|run| run.coverage.scope).collect();
+    scopes.sort_unstable();
+    scopes.dedup();
+    let capital_scope_mixed = scopes.len() > 1;
+    let capital = if capital_scope_mixed {
+        None
+    } else {
+        sum_metric(readings, CAPITAL)
+    };
 
     // Cost: the spend each reading attributes to its measured cohort, over
     // that cohort's capital — only across readings that cleared the bar for
     // publishing a cost themselves, so the program figure never includes a
     // campaign whose own cost was refused.
+    //
+    // The cohort's spend is recovered as `cost x capital` from the run's own
+    // sealed figures rather than recomputed as `spend x coverage`: coverage is
+    // stored rounded, and a one-reading program must reproduce its campaign's
+    // cost exactly. Bound and lineage are the spend's, which is what the
+    // product restates.
     let priced: Vec<&RunSummary> = readings
         .iter()
         .copied()
         .filter(|run| run.metrics.contains_key(COST))
         .collect();
-    let cost = {
-        let mut scaled_spend: Option<Derived<Decimal>> = None;
+    let cost = if capital_scope_mixed {
+        None
+    } else {
+        let mut cohort_spend: Option<Derived<Decimal>> = None;
         let mut priced_capital: Option<Derived<Decimal>> = None;
         for run in &priced {
-            let (Some(spend), Some(capital), Ok(share)) = (
-                derived(run.metrics.get(SPEND)),
+            let (Some(spend), Some(capital), Some(cost)) = (
+                run.metrics.get(SPEND),
                 derived(run.metrics.get(CAPITAL)),
-                Decimal::from_str_exact(&run.coverage.reward_share_measured),
+                run.metrics.get(COST).and_then(MetricRow::decimal),
             ) else {
                 continue;
             };
-            let spend = spend.map(Bound::Exact, |value| value * share);
-            scaled_spend = Some(add(scaled_spend, spend));
+            let spend =
+                Derived::bounded(cost * *capital.value(), spend.lineage.clone(), spend.bound);
+            cohort_spend = Some(add(cohort_spend, spend));
             priced_capital = Some(add(priced_capital, capital));
         }
-        match (scaled_spend, priced_capital) {
-            // Spend is already scaled to the measured cohort, so the share
-            // passed here is one.
+        match (cohort_spend, priced_capital) {
+            // Spend is already the measured cohort's, so the share is one.
             (Some(spend), Some(capital)) => {
                 effective_cost_of_capital(spend, capital, Decimal::ONE).map(MetricRow::from_derived)
             }
@@ -191,7 +219,7 @@ pub fn program_rollup(selection: &Selection<'_>) -> ProgramRollup {
         }
         composition_readings += 1;
     }
-    let expansion = (composition_readings > 0 && equity > Decimal::ZERO)
+    let expansion = (!capital_scope_mixed && composition_readings > 0 && equity > Decimal::ZERO)
         .then(|| gross.checked_div(equity))
         .flatten()
         .map(|value| MetricRow {
@@ -213,6 +241,7 @@ pub fn program_rollup(selection: &Selection<'_>) -> ProgramRollup {
         gross_usd: (composition_readings > 0).then(|| gross.round_dp(2).normalize().to_string()),
         expansion_multiple: expansion,
         composition_readings,
+        capital_scope_mixed,
     }
 }
 
@@ -324,7 +353,11 @@ pub fn benchmark(
 
 fn derived(row: Option<&MetricRow>) -> Option<Derived<Decimal>> {
     let row = row?;
-    Some(Derived::bounded(row.decimal()?, row.lineage.clone(), row.bound))
+    Some(Derived::bounded(
+        row.decimal()?,
+        row.lineage.clone(),
+        row.bound,
+    ))
 }
 
 fn add(acc: Option<Derived<Decimal>>, term: Derived<Decimal>) -> Derived<Decimal> {
@@ -371,7 +404,6 @@ fn span(readings: &[&RunSummary]) -> Option<AnalysisWindow> {
 mod tests {
     use super::*;
     use crate::economics::composition::CapitalComposition;
-    use crate::economics::equity::AccountScope;
     use crate::report::artifact::{CampaignSummary, Coverage};
 
     fn dec(text: &str) -> Decimal {
@@ -397,6 +429,7 @@ mod tests {
         capital: Option<(&'static str, Bound)>,
         cost: bool,
         share: &'static str,
+        scope: AccountScope,
         composition: Option<(&'static str, &'static str, Bound)>,
     }
 
@@ -413,6 +446,7 @@ mod tests {
                 capital: Some(("400", Bound::Upper)),
                 cost: true,
                 share: "1",
+                scope: AccountScope::WholeAccount,
                 composition: None,
             }
         }
@@ -427,9 +461,15 @@ mod tests {
             metrics.insert(CAPITAL.to_string(), metric(value, bound));
         }
         if run.cost {
-            // The value is irrelevant to the rollup, which recomputes; only
-            // its presence says the run cleared the bar for a cost.
-            metrics.insert(COST.to_string(), metric("0", Bound::Unknown));
+            // What the derive step would have sealed: spend scaled to the
+            // measured cohort, over that cohort's capital.
+            let (spend, capital) = (run.spend.expect("spend"), run.capital.expect("capital"));
+            let value = dec(spend.0) * dec(run.share) / dec(capital.0);
+            let bound = Bound::ratio(spend.1, capital.1);
+            metrics.insert(
+                COST.to_string(),
+                metric(&value.normalize().to_string(), bound),
+            );
         }
         RunSummary {
             run_id: format!("blake3:{}{}", run.campaign, run.stored_at),
@@ -460,24 +500,26 @@ mod tests {
                 recipients_total: 10,
                 recipients_measured: 10,
                 reward_share_measured: run.share.into(),
-                scope: AccountScope::WholeAccount,
+                scope: run.scope,
             },
             concentration: None,
             risk: None,
             stored_at: Some(run.stored_at),
             recipient_count: 10,
-            composition: run.composition.map(|(gross, equity, bound)| CapitalComposition {
-                recipients: 10,
-                gross: gross.into(),
-                equity: equity.into(),
-                borrowed: "0".into(),
-                borrowed_share: "0".into(),
-                expansion_multiple: None,
-                equity_at_risk: None,
-                equity_at_risk_share: None,
-                equity_bound: Bound::Upper,
-                borrowed_bound: bound,
-            }),
+            composition: run
+                .composition
+                .map(|(gross, equity, bound)| CapitalComposition {
+                    recipients: 10,
+                    gross: gross.into(),
+                    equity: equity.into(),
+                    borrowed: "0".into(),
+                    borrowed_share: "0".into(),
+                    expansion_multiple: None,
+                    equity_at_risk: None,
+                    equity_at_risk_share: None,
+                    equity_bound: Bound::Upper,
+                    borrowed_bound: bound,
+                }),
             refusal_reasons: Vec::new(),
             refusal_count: 0,
             trusts_merkl: false,
@@ -486,15 +528,27 @@ mod tests {
 
     /// Newest write first, as the API hands listings over.
     fn listing(mut runs: Vec<RunSummary>) -> Vec<RunSummary> {
-        runs.sort_by(|left, right| right.stored_at.cmp(&left.stored_at));
+        runs.sort_by_key(|run| std::cmp::Reverse(run.stored_at));
         runs
     }
 
     #[test]
     fn weekly_campaigns_of_one_opportunity_are_read_once_not_summed() {
         let runs = listing(vec![
-            summary(Run { campaign: "0xweek1", start: 0, end: 100, stored_at: 1, ..Run::default() }),
-            summary(Run { campaign: "0xweek2", start: 100, end: 200, stored_at: 2, ..Run::default() }),
+            summary(Run {
+                campaign: "0xweek1",
+                start: 0,
+                end: 100,
+                stored_at: 1,
+                ..Run::default()
+            }),
+            summary(Run {
+                campaign: "0xweek2",
+                start: 100,
+                end: 200,
+                stored_at: 2,
+                ..Run::default()
+            }),
         ]);
         let selection = select_readings(&runs, |_| true);
         assert_eq!(selection.readings.len(), 1);
@@ -506,7 +560,12 @@ mod tests {
     #[test]
     fn a_provisional_window_is_open_not_read() {
         let runs = listing(vec![
-            summary(Run { campaign: "0xclosed", end: 100, stored_at: 1, ..Run::default() }),
+            summary(Run {
+                campaign: "0xclosed",
+                end: 100,
+                stored_at: 1,
+                ..Run::default()
+            }),
             summary(Run {
                 campaign: "0xrunning",
                 start: 100,
@@ -533,8 +592,16 @@ mod tests {
     #[test]
     fn a_rerun_of_the_same_window_takes_the_newest_write() {
         let runs = listing(vec![
-            summary(Run { spend: Some(("1", Bound::Exact)), stored_at: 1, ..Run::default() }),
-            summary(Run { spend: Some(("2", Bound::Exact)), stored_at: 2, ..Run::default() }),
+            summary(Run {
+                spend: Some(("1", Bound::Exact)),
+                stored_at: 1,
+                ..Run::default()
+            }),
+            summary(Run {
+                spend: Some(("2", Bound::Exact)),
+                stored_at: 2,
+                ..Run::default()
+            }),
         ]);
         let rollup = program_rollup(&select_readings(&runs, |_| true));
         assert_eq!(rollup.annualized_spend_usd.expect("spend").value, "2");
@@ -543,7 +610,12 @@ mod tests {
     #[test]
     fn distinct_opportunities_sum_and_same_direction_bounds_survive() {
         let runs = listing(vec![
-            summary(Run { opportunity: "op-a", campaign: "0xa", stored_at: 1, ..Run::default() }),
+            summary(Run {
+                opportunity: "op-a",
+                campaign: "0xa",
+                stored_at: 1,
+                ..Run::default()
+            }),
             summary(Run {
                 opportunity: "op-b",
                 campaign: "0xb",
@@ -557,7 +629,10 @@ mod tests {
         let spend = rollup.annualized_spend_usd.expect("spend");
         assert_eq!((spend.value.as_str(), spend.bound), ("150", Bound::Exact));
         let capital = rollup.independent_capital_usd.expect("capital");
-        assert_eq!((capital.value.as_str(), capital.bound), ("500", Bound::Upper));
+        assert_eq!(
+            (capital.value.as_str(), capital.bound),
+            ("500", Bound::Upper)
+        );
         // Exact spend over an upper-bounded capital is a lower-bounded cost.
         let cost = rollup.effective_cost_of_capital.expect("cost");
         assert_eq!((cost.value.as_str(), cost.bound), ("0.3", Bound::Lower));
@@ -583,14 +658,25 @@ mod tests {
             }),
         ]);
         let rollup = program_rollup(&select_readings(&runs, |_| true));
-        assert_eq!(rollup.independent_capital_usd.expect("capital").bound, Bound::Unknown);
-        assert_eq!(rollup.effective_cost_of_capital.expect("cost").bound, Bound::Unknown);
+        assert_eq!(
+            rollup.independent_capital_usd.expect("capital").bound,
+            Bound::Unknown
+        );
+        assert_eq!(
+            rollup.effective_cost_of_capital.expect("cost").bound,
+            Bound::Unknown
+        );
     }
 
     #[test]
     fn a_reading_that_withheld_a_metric_is_counted_not_silently_dropped() {
         let runs = listing(vec![
-            summary(Run { opportunity: "op-a", campaign: "0xa", stored_at: 1, ..Run::default() }),
+            summary(Run {
+                opportunity: "op-a",
+                campaign: "0xa",
+                stored_at: 1,
+                ..Run::default()
+            }),
             summary(Run {
                 opportunity: "op-b",
                 campaign: "0xb",
@@ -613,7 +699,12 @@ mod tests {
         // the floor); letting it into the denominator would cheapen the
         // program with capital nobody priced.
         let runs = listing(vec![
-            summary(Run { opportunity: "op-a", campaign: "0xa", stored_at: 1, ..Run::default() }),
+            summary(Run {
+                opportunity: "op-a",
+                campaign: "0xa",
+                stored_at: 1,
+                ..Run::default()
+            }),
             summary(Run {
                 opportunity: "op-b",
                 campaign: "0xb",
@@ -624,31 +715,44 @@ mod tests {
             }),
         ]);
         let rollup = program_rollup(&select_readings(&runs, |_| true));
-        assert_eq!(rollup.effective_cost_of_capital.expect("cost").value, "0.25");
+        assert_eq!(
+            rollup.effective_cost_of_capital.expect("cost").value,
+            "0.25"
+        );
     }
 
     #[test]
     fn one_reading_reproduces_the_campaigns_own_cost() {
         // Measured: Aave USDe looping, Sep 11-18 — spend 24,890,934.89838,
-        // capital 63,244,588.44046, coverage 0.997222; the sealed run reports
-        // 0.392472759331.
-        let runs = listing(vec![summary(Run {
+        // capital 63,244,588.44046 and a sealed cost of 0.392472759331,
+        // computed from an unrounded coverage that the stored 0.997222 would
+        // miss in the seventh digit.
+        let mut run = summary(Run {
             spend: Some(("24890934.89838", Bound::Exact)),
             capital: Some(("63244588.44046", Bound::Unknown)),
             share: "0.997222",
             ..Run::default()
-        })]);
+        });
+        run.metrics
+            .insert(COST.into(), metric("0.392472759331", Bound::Unknown));
+        let runs = listing(vec![run]);
         let rollup = program_rollup(&select_readings(&runs, |_| true));
         let cost = rollup.effective_cost_of_capital.expect("cost");
-        assert_eq!(dec(&cost.value).round_dp(12), dec("0.392472759331"));
+        assert_eq!(dec(&cost.value), dec("0.392472759331"));
         assert_eq!(cost.bound, Bound::Unknown);
     }
 
     #[test]
     fn coverage_scales_spend_before_it_meets_capital() {
-        let runs = listing(vec![summary(Run { share: "0.5", ..Run::default() })]);
+        let runs = listing(vec![summary(Run {
+            share: "0.5",
+            ..Run::default()
+        })]);
         let rollup = program_rollup(&select_readings(&runs, |_| true));
-        assert_eq!(rollup.effective_cost_of_capital.expect("cost").value, "0.125");
+        assert_eq!(
+            rollup.effective_cost_of_capital.expect("cost").value,
+            "0.125"
+        );
     }
 
     #[test]
@@ -668,13 +772,49 @@ mod tests {
                 stored_at: 2,
                 ..Run::default()
             }),
-            summary(Run { opportunity: "op-c", campaign: "0xc", stored_at: 3, ..Run::default() }),
+            summary(Run {
+                opportunity: "op-c",
+                campaign: "0xc",
+                stored_at: 3,
+                ..Run::default()
+            }),
         ]);
         let rollup = program_rollup(&select_readings(&runs, |_| true));
         let expansion = rollup.expansion_multiple.expect("expansion");
-        assert_eq!((expansion.value.as_str(), expansion.bound), ("5", Bound::Lower));
+        assert_eq!(
+            (expansion.value.as_str(), expansion.bound),
+            ("5", Bound::Lower)
+        );
         assert_eq!(rollup.composition_readings, 2);
         assert_eq!(rollup.gross_usd.as_deref(), Some("1000"));
+    }
+
+    #[test]
+    fn capital_measured_under_different_scopes_is_withheld_not_added() {
+        let runs = listing(vec![
+            summary(Run {
+                opportunity: "op-a",
+                campaign: "0xa",
+                composition: Some(("900", "100", Bound::Lower)),
+                stored_at: 1,
+                ..Run::default()
+            }),
+            summary(Run {
+                opportunity: "op-b",
+                campaign: "0xb",
+                scope: AccountScope::CampaignVenue,
+                composition: Some(("100", "100", Bound::Lower)),
+                stored_at: 2,
+                ..Run::default()
+            }),
+        ]);
+        let rollup = program_rollup(&select_readings(&runs, |_| true));
+        assert!(rollup.capital_scope_mixed);
+        assert!(rollup.independent_capital_usd.is_none());
+        assert!(rollup.effective_cost_of_capital.is_none());
+        assert!(rollup.expansion_multiple.is_none());
+        // Spend does not depend on how capital was scoped.
+        assert_eq!(rollup.annualized_spend_usd.expect("spend").value, "200");
     }
 
     #[test]
@@ -689,35 +829,62 @@ mod tests {
 
     #[test]
     fn the_benchmark_hides_other_programs_and_ranks_among_them() {
-        let mut cheap = Run { opportunity: "op-cheap", campaign: "0xcheap", stored_at: 1, ..Run::default() };
+        let mut cheap = Run {
+            opportunity: "op-cheap",
+            campaign: "0xcheap",
+            stored_at: 1,
+            ..Run::default()
+        };
         cheap.capital = Some(("1000", Bound::Upper));
-        let mut dear = Run { opportunity: "op-dear", campaign: "0xdear", stored_at: 2, ..Run::default() };
+        let mut dear = Run {
+            opportunity: "op-dear",
+            campaign: "0xdear",
+            stored_at: 2,
+            ..Run::default()
+        };
         dear.capital = Some(("10", Bound::Upper));
-        let mut unpriced = Run { opportunity: "op-x", campaign: "0xx", stored_at: 3, ..Run::default() };
+        let mut unpriced = Run {
+            opportunity: "op-x",
+            campaign: "0xx",
+            stored_at: 3,
+            ..Run::default()
+        };
         unpriced.cost = false;
-        let mine = Run { opportunity: "op-mine", campaign: "0xmine", stored_at: 4, ..Run::default() };
+        let mine = Run {
+            opportunity: "op-mine",
+            campaign: "0xmine",
+            stored_at: 4,
+            ..Run::default()
+        };
 
-        let mut runs = vec![summary(cheap), summary(dear), summary(unpriced), summary(mine)];
-        // Give the stored runs real costs so the field can sort.
-        for run in &mut runs {
-            let capital = run.metrics[CAPITAL].decimal().expect("capital");
-            if run.metrics.contains_key(COST) {
-                run.metrics.insert(
-                    COST.into(),
-                    metric(&(dec("100") / capital).normalize().to_string(), Bound::Lower),
-                );
-            }
-        }
-        let runs = listing(runs);
+        let runs = listing(vec![
+            summary(cheap),
+            summary(dear),
+            summary(unpriced),
+            summary(mine),
+        ]);
         let is_mine = |run: &RunSummary| run.campaign.opportunity_id == "op-mine";
         let program = program_rollup(&select_readings(&runs, is_mine));
-        let field = benchmark(&runs, is_mine, true, program.effective_cost_of_capital.as_ref());
+        let field = benchmark(
+            &runs,
+            is_mine,
+            true,
+            program.effective_cost_of_capital.as_ref(),
+        );
 
         assert_eq!(field.rows.len(), 4);
         assert_eq!(field.priced, 3);
-        assert_eq!(field.rows.last().expect("row").campaign_id, None, "unpriced sorts last");
+        assert_eq!(
+            field.rows.last().expect("row").campaign_id,
+            None,
+            "unpriced sorts last"
+        );
         for row in &field.rows {
-            assert_eq!(row.campaign_id.is_some(), row.member, "only members are named");
+            assert_eq!(
+                row.campaign_id.is_some(),
+                row.member,
+                "only members are named"
+            );
             assert_eq!(row.name.is_some(), row.member);
         }
         // Program cost 0.25 sits between cheap (0.1) and dear (10).

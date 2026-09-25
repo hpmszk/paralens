@@ -103,3 +103,40 @@ async fn incentives_migrations_do_not_disturb_the_wallet_layer() {
         .expect("wallet migrations must still succeed after incentives migrated");
     assert!(wallet.is_some(), "DATABASE_URL required");
 }
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "requires DATABASE_URL and a disposable Postgres database"]
+async fn pg_program_store_round_trips_and_replaces_in_place() {
+    use paralens_incentives::program::Program;
+    use paralens_incentives::store::ProgramStore;
+
+    let store = PgRunStore::from_env()
+        .await
+        .expect("connect")
+        .expect("DATABASE_URL required");
+
+    let (mut program, key) =
+        Program::create("pg-roundtrip", "Round trip", vec!["op-1".to_string()]).expect("create");
+    store.put_program(&program).await.expect("put");
+    let loaded = store
+        .load_program("pg-roundtrip")
+        .await
+        .expect("load")
+        .expect("present");
+    assert!(loaded.accepts(&key));
+
+    let rotated = program.rotate_key().expect("rotate");
+    store.put_program(&program).await.expect("replace");
+    let loaded = store
+        .load_program("pg-roundtrip")
+        .await
+        .expect("load")
+        .expect("present");
+    assert!(loaded.accepts(&rotated) && !loaded.accepts(&key));
+
+    store.delete_program("pg-roundtrip").await.expect("delete");
+    assert_eq!(
+        store.load_program("pg-roundtrip").await.expect("load"),
+        None
+    );
+}

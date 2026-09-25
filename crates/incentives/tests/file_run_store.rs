@@ -118,11 +118,12 @@ async fn a_summary_preserves_the_bound_and_refusals_of_its_run() {
     let store = FileRunStore::open(&dir).expect("open store");
 
     let mut run = report("blake3:only", 5);
-    run.refusals.push(paralens_incentives::refusal::Refusal::new(
-        paralens_incentives::refusal::RefusalReason::InsufficientCoverage,
-        None,
-        "measured recipients hold too small a share",
-    ));
+    run.refusals
+        .push(paralens_incentives::refusal::Refusal::new(
+            paralens_incentives::refusal::RefusalReason::InsufficientCoverage,
+            None,
+            "measured recipients hold too small a share",
+        ));
     let run = CampaignReport::seal(
         run.pins.clone(),
         run.campaign.clone(),
@@ -144,6 +145,61 @@ async fn a_summary_preserves_the_bound_and_refusals_of_its_run() {
         "a list view must be able to say why a metric is missing without loading the run"
     );
     assert_eq!(summary.output_hash, run.output_hash);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[tokio::test]
+async fn programs_round_trip_replace_in_place_and_delete() {
+    use paralens_incentives::program::Program;
+    use paralens_incentives::store::ProgramStore;
+
+    let dir = std::env::temp_dir().join(format!("paralens-programs-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("temp dir");
+    let store = FileRunStore::open(&dir).expect("open store");
+
+    let (mut ethena, key) =
+        Program::create("ethena", "Ethena", vec!["op-2".into(), "op-1".into()]).expect("create");
+    let (aave, _) = Program::create("aave", "Aave", vec!["op-3".into()]).expect("create");
+    store.put_program(&ethena).await.expect("put");
+    store.put_program(&aave).await.expect("put");
+
+    let loaded = store
+        .load_program("ethena")
+        .await
+        .expect("load")
+        .expect("present");
+    assert!(loaded.accepts(&key));
+    assert_eq!(loaded.opportunity_ids, vec!["op-1", "op-2"]);
+
+    // A rotated key replaces the stored program; the old key stops working.
+    let rotated = ethena.rotate_key().expect("rotate");
+    store.put_program(&ethena).await.expect("replace");
+    let loaded = store
+        .load_program("ethena")
+        .await
+        .expect("load")
+        .expect("present");
+    assert!(loaded.accepts(&rotated) && !loaded.accepts(&key));
+
+    let slugs: Vec<String> = store
+        .list_programs()
+        .await
+        .expect("list")
+        .into_iter()
+        .map(|program| program.slug)
+        .collect();
+    assert_eq!(slugs, vec!["aave", "ethena"]);
+
+    // A slug that could not be a program — or could escape the prefix — names
+    // nothing rather than erroring or reading elsewhere.
+    assert_eq!(store.load_program("../runs/x").await.expect("load"), None);
+    assert_eq!(store.load_program("nope").await.expect("load"), None);
+
+    store.delete_program("ethena").await.expect("delete");
+    store.delete_program("ethena").await.expect("idempotent");
+    assert_eq!(store.load_program("ethena").await.expect("load"), None);
 
     let _ = std::fs::remove_dir_all(&dir);
 }
