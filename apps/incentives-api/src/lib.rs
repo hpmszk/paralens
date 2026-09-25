@@ -16,11 +16,26 @@
 //!     not a null. `/api/runs` carries the reasons so a list view can say why a
 //!     campaign has no cost figure without loading the whole run.
 //!
+//! ## Access
+//!
+//! Every read resolves to a [`Scope`] first, in one extractor, and every
+//! handler filters through it — so which runs a caller may see is decided in
+//! exactly one place, not re-derived per route.
+//!
+//!   - `Authorization: Bearer $INCENTIVES_API_KEY` is required on `/api/*`
+//!     whenever that variable is set. Only the web server holds it; the
+//!     browser never calls this API.
+//!   - `x-program: <slug>` + `x-share-key: <key>` narrows the scope to that
+//!     program's opportunities. A wrong key and an unknown slug are the same
+//!     404, so a link's existence is not an oracle.
+//!   - Neither header: the operator's scope, every run.
+//!
 //! Env:
 //!   - `PARALENS_DATA_DIR`        run store root (default `.paralens_data`)
 //!   - `PARALENS_STORAGE_BACKEND` local | s3 | r2 | supabase
 //!   - `DATABASE_URL`             optional Postgres run store; falls back to files
-//!   - `INCENTIVES_API_PORT`      listen port (default 8090)
+//!   - `INCENTIVES_API_KEY`       service bearer required on `/api/*` (unset: open, dev only)
+//!   - `PORT` / `INCENTIVES_API_PORT` listen port (default 8090)
 //!   - `INCENTIVES_API_CORS`      comma-separated allowed origins (default: any)
 
 use std::collections::BTreeMap;
@@ -29,8 +44,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use axum::{
-    extract::{Path, Query, State},
-    http::{header, HeaderValue, Method, StatusCode},
+    async_trait,
+    extract::{FromRequestParts, Path, Query, State},
+    http::{header, request::Parts, HeaderValue, Method, StatusCode},
     response::{IntoResponse, Response},
     routing::get,
     Json, Router,
@@ -42,10 +58,14 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 
 use paralens_incentives::cohort::THIN_HEALTH_FACTOR;
 use paralens_incentives::economics::composition::{capital_composition, CapitalComposition};
+use paralens_incentives::economics::rollup::{
+    benchmark, program_rollup, select_readings, Benchmark, ProgramRollup,
+};
+use paralens_incentives::program::{Program, ProgramInfo, Scope};
 use paralens_incentives::report::artifact::{CampaignReport, RunSummary};
 use paralens_incentives::run::cohort::CohortReport;
 use paralens_incentives::store::{
-    file::FileRunStore, pg::PgRunStore, CohortStore, RunStore, StoredCohort,
+    file::FileRunStore, pg::PgRunStore, CohortStore, ProgramStore, RunStore, StoredCohort,
 };
 
 /// How long a listing is reused before the store is re-read.
@@ -61,15 +81,49 @@ const LISTING_TTL: Duration = Duration::from_secs(20);
 type CachedListing = Option<(Instant, Arc<Vec<RunSummary>>)>;
 
 #[derive(Clone)]
-struct AppState {
+pub struct AppState {
     store: Arc<dyn RunStore>,
-    /// Same object as `store`; both backends implement both traits, and holding
-    /// the second handle avoids a downcast at every cohort route.
+    /// Same object as `store`; both backends implement every store trait, and
+    /// holding each handle avoids a downcast at every route.
     cohorts: Arc<dyn CohortStore>,
+    programs: Arc<dyn ProgramStore>,
     listing: Arc<RwLock<CachedListing>>,
+    /// blake3 of `INCENTIVES_API_KEY`, compared in constant time. `None` leaves
+    /// `/api/*` open, which is for local development only.
+    service_key: Option<blake3::Hash>,
 }
 
 impl AppState {
+    /// A state over one backend that implements every store trait.
+    pub fn new<S>(store: Arc<S>, service_key: Option<&str>) -> Self
+    where
+        S: RunStore + CohortStore + ProgramStore + 'static,
+    {
+        Self {
+            store: store.clone(),
+            cohorts: store.clone(),
+            programs: store,
+            listing: Arc::new(RwLock::new(None)),
+            service_key: service_key
+                .filter(|key| !key.is_empty())
+                .map(|key| blake3::hash(key.as_bytes())),
+        }
+    }
+
+    /// The listing as `scope` may see it, newest first.
+    async fn visible(&self, scope: &Scope) -> Result<Arc<Vec<RunSummary>>, ApiError> {
+        let all = self.summaries().await?;
+        Ok(match scope {
+            Scope::All => all,
+            Scope::Program(_) => Arc::new(
+                all.iter()
+                    .filter(|run| scope.admits(run))
+                    .cloned()
+                    .collect(),
+            ),
+        })
+    }
+
     /// The full listing, from cache when fresh.
     async fn summaries(&self) -> Result<Arc<Vec<RunSummary>>, ApiError> {
         if let Some((fetched_at, cached)) = self.listing.read().await.as_ref() {
@@ -139,6 +193,67 @@ impl ApiError {
             status: StatusCode::INTERNAL_SERVER_ERROR,
             message: message.into(),
         }
+    }
+
+    fn unauthorized() -> Self {
+        Self {
+            status: StatusCode::UNAUTHORIZED,
+            message: "missing or invalid service key".into(),
+        }
+    }
+}
+
+// ---------------------------------------------------------------- access
+
+const PROGRAM_HEADER: &str = "x-program";
+const SHARE_KEY_HEADER: &str = "x-share-key";
+
+/// The [`Scope`] a request resolved to. Taking this as an argument is how a
+/// handler declares it reads runs; there is no other way to reach them.
+struct RequestScope(Scope);
+
+#[async_trait]
+impl FromRequestParts<AppState> for RequestScope {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, ApiError> {
+        if let Some(expected) = &state.service_key {
+            let presented = parts
+                .headers
+                .get(header::AUTHORIZATION)
+                .and_then(|value| value.to_str().ok())
+                .and_then(|value| value.strip_prefix("Bearer "))
+                .map(|key| blake3::hash(key.trim().as_bytes()));
+            // `blake3::Hash` equality is constant-time.
+            if presented.as_ref() != Some(expected) {
+                return Err(ApiError::unauthorized());
+            }
+        }
+
+        let header_text = |name: &str| {
+            parts
+                .headers
+                .get(name)
+                .and_then(|value| value.to_str().ok())
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+        };
+        let Some(slug) = header_text(PROGRAM_HEADER) else {
+            return Ok(Self(Scope::All));
+        };
+        // Same answer for an unknown program, a missing key and a wrong key.
+        let hidden = || ApiError::not_found("not found");
+        let key = header_text(SHARE_KEY_HEADER).ok_or_else(hidden)?;
+        let program = state
+            .programs
+            .load_program(slug)
+            .await
+            .map_err(|error| ApiError::backend(error.to_string()))?
+            .ok_or_else(hidden)?;
+        if !program.accepts(key) {
+            return Err(hidden());
+        }
+        Ok(Self(Scope::Program(program)))
     }
 }
 
@@ -256,6 +371,23 @@ struct CohortEntry {
     stored_at: Option<i64>,
 }
 
+/// A program as its sponsor reads it.
+///
+/// Everything here is a projection of stored runs, computed on read: the
+/// rollup sums the program's latest closed window per opportunity, and the
+/// benchmark places it among every other opportunity in the store.
+#[derive(Serialize)]
+struct ProgramView {
+    program: ProgramInfo,
+    rollup: ProgramRollup,
+    /// The runs the rollup read: each opportunity's latest final window.
+    readings: Vec<RunSummary>,
+    /// Opportunities whose windows are all still open, as their latest run.
+    open: Vec<RunSummary>,
+    /// The field. Other programs are anonymized for a sponsor's scope.
+    benchmark: Benchmark,
+}
+
 impl From<StoredCohort> for CohortEntry {
     fn from(stored: StoredCohort) -> Self {
         Self {
@@ -295,9 +427,10 @@ async fn health() -> impl IntoResponse {
 
 async fn list_runs(
     State(state): State<AppState>,
+    RequestScope(scope): RequestScope,
     Query(filter): Query<RunFilter>,
 ) -> Result<Json<Vec<RunSummary>>, ApiError> {
-    let all = state.summaries().await?;
+    let all = state.visible(&scope).await?;
     Ok(Json(
         all.iter()
             .filter(|run| filter.matches(run))
@@ -308,6 +441,7 @@ async fn list_runs(
 
 async fn get_run(
     State(state): State<AppState>,
+    RequestScope(scope): RequestScope,
     Path(run_id): Path<String>,
 ) -> Result<Json<RunDetail>, ApiError> {
     let run_id = normalize_run_id(&run_id);
@@ -316,6 +450,7 @@ async fn get_run(
         .load_run(&run_id)
         .await
         .map_err(|error| ApiError::backend(error.to_string()))?
+        .filter(|report| scope.admits_opportunity(&report.campaign.opportunity_id))
         .ok_or_else(|| ApiError::not_found(format!("no run {run_id}")))?;
 
     let matches = report.verify_hash().unwrap_or(false);
@@ -337,8 +472,9 @@ async fn get_run(
 
 async fn list_campaigns(
     State(state): State<AppState>,
+    RequestScope(scope): RequestScope,
 ) -> Result<Json<Vec<CampaignGroup>>, ApiError> {
-    let all = state.summaries().await?;
+    let all = state.visible(&scope).await?;
 
     // `all` is already newest-first, so the first run seen for a campaign is
     // its latest and later ones only extend the history.
@@ -379,8 +515,12 @@ async fn list_campaigns(
 
 async fn campaign_cohorts(
     State(state): State<AppState>,
+    RequestScope(scope): RequestScope,
     Path(campaign_id): Path<String>,
 ) -> Result<Json<CohortResponse>, ApiError> {
+    if !scope.admits_campaign(&campaign_id, &state.summaries().await?) {
+        return Err(ApiError::not_found(format!("no campaign {campaign_id}")));
+    }
     let stored = state
         .cohorts
         .cohorts_for_campaign(&campaign_id)
@@ -391,15 +531,20 @@ async fn campaign_cohorts(
 
 async fn all_cohorts(
     State(state): State<AppState>,
+    RequestScope(scope): RequestScope,
 ) -> Result<Json<BTreeMap<String, CohortResponse>>, ApiError> {
     let stored = state
         .cohorts
         .list_cohorts()
         .await
         .map_err(|error| ApiError::backend(error.to_string()))?;
+    let listing = state.summaries().await?;
 
     let mut grouped: BTreeMap<String, Vec<StoredCohort>> = BTreeMap::new();
-    for entry in stored {
+    for entry in stored
+        .into_iter()
+        .filter(|entry| scope.admits_campaign(&entry.report.campaign_id, &listing))
+    {
         grouped
             .entry(entry.report.campaign_id.clone())
             .or_default()
@@ -447,8 +592,11 @@ fn cohort_response(campaign_id: String, stored: Vec<StoredCohort>) -> CohortResp
     }
 }
 
-async fn overview(State(state): State<AppState>) -> Result<Json<Overview>, ApiError> {
-    let all = state.summaries().await?;
+async fn overview(
+    State(state): State<AppState>,
+    RequestScope(scope): RequestScope,
+) -> Result<Json<Overview>, ApiError> {
+    let all = state.visible(&scope).await?;
 
     let mut latest_per_campaign: BTreeMap<&str, &RunSummary> = BTreeMap::new();
     for run in all.iter() {
@@ -507,10 +655,63 @@ async fn overview(State(state): State<AppState>) -> Result<Json<Overview>, ApiEr
             .filter(|run| run.concentration.is_some())
             .count(),
         campaigns_with_risk: latest.iter().filter(|run| run.risk.is_some()).count(),
-        annualized_spend_usd: (spend_campaigns > 0)
-            .then(|| spend_total.normalize().to_string()),
+        annualized_spend_usd: (spend_campaigns > 0).then(|| spend_total.normalize().to_string()),
         annualized_spend_campaigns: spend_campaigns,
         refusal_reasons,
+    }))
+}
+
+/// Every program, for the operator. A sponsor's scope sees none of them —
+/// not even its own through this route, which exists to enumerate.
+async fn list_programs(
+    State(state): State<AppState>,
+    RequestScope(scope): RequestScope,
+) -> Result<Json<Vec<ProgramInfo>>, ApiError> {
+    if scope != Scope::All {
+        return Err(ApiError::not_found("not found"));
+    }
+    let programs = state
+        .programs
+        .list_programs()
+        .await
+        .map_err(|error| ApiError::backend(error.to_string()))?;
+    Ok(Json(programs.iter().map(Program::info).collect()))
+}
+
+async fn get_program(
+    State(state): State<AppState>,
+    RequestScope(scope): RequestScope,
+    Path(slug): Path<String>,
+) -> Result<Json<ProgramView>, ApiError> {
+    let program = match &scope {
+        Scope::Program(program) if program.slug == slug => program.clone(),
+        Scope::Program(_) => return Err(ApiError::not_found("not found")),
+        // The operator previews any program exactly as its sponsor sees it.
+        Scope::All => state
+            .programs
+            .load_program(&slug)
+            .await
+            .map_err(|error| ApiError::backend(error.to_string()))?
+            .ok_or_else(|| ApiError::not_found("not found"))?,
+    };
+
+    let listing = state.summaries().await?;
+    let member = |run: &RunSummary| program.includes(&run.campaign.opportunity_id);
+    let selection = select_readings(&listing, member);
+    let rollup = program_rollup(&selection);
+    let field = benchmark(
+        &listing,
+        member,
+        matches!(scope, Scope::Program(_)),
+        rollup.effective_cost_of_capital.as_ref(),
+    );
+
+    Ok(Json(ProgramView {
+        program: program.info(),
+        readings: selection.readings.into_iter().cloned().collect(),
+        open: selection.open.into_iter().cloned().collect(),
+        rollup,
+        benchmark: field,
     }))
 }
 
@@ -547,44 +748,28 @@ fn cors_layer() -> CorsLayer {
     }
 }
 
-/// One backend, surfaced as both traits it implements.
-async fn open_store() -> anyhow::Result<(Arc<dyn RunStore>, Arc<dyn CohortStore>)> {
+/// Open the configured backend: Postgres when `DATABASE_URL` is set, files
+/// otherwise.
+pub async fn open_state() -> anyhow::Result<AppState> {
+    let service_key = std::env::var("INCENTIVES_API_KEY").ok();
+    if service_key.as_deref().is_none_or(str::is_empty) {
+        tracing::warn!("INCENTIVES_API_KEY is unset: /api/* is open to any caller (dev only)");
+    }
     if let Some(pg) = PgRunStore::from_env().await? {
         tracing::info!("run store: postgres");
-        let shared = Arc::new(pg);
-        return Ok((shared.clone(), shared));
+        return Ok(AppState::new(Arc::new(pg), service_key.as_deref()));
     }
     let root = paralens::datastore::data_dir_from_env();
     tracing::info!(root = %root.display(), "run store: files");
-    let shared = Arc::new(FileRunStore::open(root)?);
-    Ok((shared.clone(), shared))
+    Ok(AppState::new(
+        Arc::new(FileRunStore::open(root)?),
+        service_key.as_deref(),
+    ))
 }
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
-    let _ = dotenvy::dotenv();
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "incentives_api=info,tower_http=warn".into()),
-        )
-        .init();
-
-    let (store, cohorts) = open_store().await?;
-    let state = AppState {
-        store,
-        cohorts,
-        listing: Arc::new(RwLock::new(None)),
-    };
-
-    // Warm the listing at boot so the first page load is not the one that pays
-    // for deserializing every stored run.
-    match state.summaries().await {
-        Ok(runs) => tracing::info!(runs = runs.len(), "listing warmed"),
-        Err(error) => tracing::warn!(error = %error.message, "listing could not be warmed"),
-    }
-
-    let app = Router::new()
+/// Every route, over `state`.
+pub fn router(state: AppState) -> Router {
+    Router::new()
         .route("/health", get(health))
         .route("/api/overview", get(overview))
         .route("/api/campaigns", get(list_campaigns))
@@ -592,18 +777,32 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/runs/:run_id", get(get_run))
         .route("/api/cohorts", get(all_cohorts))
         .route("/api/campaigns/:campaign_id/cohorts", get(campaign_cohorts))
+        .route("/api/programs", get(list_programs))
+        .route("/api/programs/:slug", get(get_program))
         .layer(CompressionLayer::new())
         .layer(cors_layer())
-        .with_state(state);
+        .with_state(state)
+}
 
-    let port: u16 = std::env::var("INCENTIVES_API_PORT")
-        .ok()
-        .and_then(|value| value.parse().ok())
+/// Warm the listing and serve until the process is stopped.
+pub async fn serve(state: AppState) -> anyhow::Result<()> {
+    // Warm the listing at boot so the first page load is not the one that pays
+    // for deserializing every stored run.
+    match state.summaries().await {
+        Ok(runs) => tracing::info!(runs = runs.len(), "listing warmed"),
+        Err(error) => tracing::warn!(error = %error.message, "listing could not be warmed"),
+    }
+
+    // Railway and most PaaS hosts assign `PORT`; the named variable is kept
+    // for running beside the tx server locally.
+    let port: u16 = ["PORT", "INCENTIVES_API_PORT"]
+        .iter()
+        .find_map(|name| std::env::var(name).ok()?.parse().ok())
         .unwrap_or(8090);
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
     tracing::info!(%addr, "incentives api listening");
 
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    axum::serve(listener, app).await?;
+    axum::serve(listener, router(state)).await?;
     Ok(())
 }

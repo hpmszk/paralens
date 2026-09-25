@@ -3829,6 +3829,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "blake3",
+ "getrandom 0.2.17",
  "hex",
  "log",
  "paralens-core",
@@ -3849,6 +3850,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
+ "blake3",
  "dotenvy",
  "paralens-core",
  "paralens-incentives",
@@ -3856,6 +3858,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "tower",
  "tower-http",
  "tracing",
  "tracing-subscriber",
