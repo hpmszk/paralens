@@ -2,6 +2,7 @@
 //!
 //! Public surface: transaction hash -> deterministic canonical transfers.
 
+pub mod aave;
 pub mod analysis;
 pub mod datastore;
 pub mod discovery;

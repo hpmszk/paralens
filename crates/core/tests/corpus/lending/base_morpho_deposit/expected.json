@@ -3,9 +3,15 @@
   "chain": "base",
   "category": "lending",
   "intent_kind": "LendingDeposit",
-  "primary_motifs": ["LendingDeposit"],
+  "primary_motifs": [
+    "LendingDeposit"
+  ],
   "actor_ne_signer": true,
   "flagged_actor": false,
   "pending": false,
+  "position_asset_net": {
+    "LendingPosition": "32108"
+  },
+  "position_venue": "0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d312434191836",
   "notes": "First Base mainnet (chain_id 8453) fixture. Morpho Blue USDC supply routed through an ERC-4337 UserOp (top-level handleOps 0x1fad948c, so actor smart-account != EntryPoint signer). Pins the multi-chain plumbing: Morpho Blue resolves at High confidence via its Base registry contract entry (same CREATE2 singleton as mainnet), and L6 prices Base-native USDC via the KnownStableUsd peg. Was impossible before Base support existed."
 }

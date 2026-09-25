@@ -136,6 +136,23 @@ Contradicting evidence is tracked too, so a confidence number can be *defended*,
 not just displayed. This is what makes the smart-money classification credible to
 a protocol team.
 
+**All six are execution-shaped** — they describe how a wallet *trades*. A wallet
+that supplies collateral, borrows against it and does nothing else scores
+nothing anywhere and falls through to `Unknown`. Two refinements in
+[`kind.rs`](../crates/wallet/src/wallet_engine/kind.rs) close that, both applied
+after the scorers because neither is decidable from execution signals alone:
+
+| Refinement | Promoted from | Requires |
+|---|---|---|
+| **`SmartMoney`** | trader-ish kinds | a priced realized-PnL track record (L10 economics) |
+| **`LeveredLender`** (`WalletCategory::Capital`) | `Unknown`, `RetailTrader`, `ActiveTrader` | debt held beside supply on ≥50% of venues (position features) |
+
+`LeveredLender` never overwrites a searcher, an exploiter or a treasury:
+leverage is a weaker claim than any of those. It carries the same additive
+confidence and supporting/contradicting evidence as the six base archetypes —
+positions unwound inside the window, or peak exposure that did not survive it,
+argue *against* the verdict and are recorded.
+
 ### 4.3 MEV signals, episodes, sequences
 
 - **`MevSignals`** — percent of txs with flash loan / cyclic arbitrage /
@@ -177,7 +194,69 @@ Inflows push a new lot with `acquisition_cost = priced.quote_value`; outflows
 `dispose()` consume lots FIFO (or per policy) and emit a `RealizationEvent` with
 `realized_pnl = proceeds − cost_basis`. `InMemoryPositionStore` checkpoints after
 every block so reorgs rewind exactly (`CheckpointReorgHandler`); `PgPositionStore`
-persists cursor + inventory to Postgres for the server/worker path.
+persists cursor, inventory **and position accounts** to Postgres for the
+server/worker path. A reorg rewind moves both sides together — `checkpoint`
+snapshots positions alongside inventory into `position_checkpoints.positions`,
+and `rewind_to_block` deletes and restores both. Before 2026-09-23 it restored
+only inventory, so after a rewind the two sides described different blocks.
+
+### 5.2a Position trajectories — `position_accounting/trajectory.rs`
+
+`PositionAccount` carries the *terminal* balance of one position side. That
+cannot answer how long a position was held, how large it got, or whether it
+survived a campaign — so the replay also folds a **trajectory**:
+
+```rust
+pub struct PositionTrajectory { subject, key: PositionKey, points: Vec<PositionPoint> }
+pub struct PositionKey        { venue: B256, kind: PositionAccountKind, asset: LaneId }
+```
+
+One point per *change*, so an untouched position costs one point rather than one
+per transaction. `balance_at`, `max_balance`, `final_balance`, `held_blocks`,
+`fully_exited` read the step function; `PositionHistory` splits `supply_side()`
+from `debt_side()` and enumerates `venues()`.
+
+This is the cross-transaction analogue of the incentives crate's `BalanceSeries`,
+differing in provenance: `BalanceSeries` rebuilds an ERC-20 balance from raw
+`Transfer` logs, while a trajectory is folded from **classified** position
+deltas, so it knows the venue, the side, and the protocol semantics behind every
+step. Peak vs terminal exposure is the distinction a retention measure needs — an
+address that supplied $900 and left looks identical to one that never arrived if
+you only store the closing balance.
+
+```rust
+pub fn compute_wallet_economics_with_positions(..) -> (WalletEconomics, WalletPositions);
+```
+
+### 5.2b Position features — `wallet_engine/positions.rs`
+
+`PositionFeatures` summarizes the trajectories structurally: `venues`,
+`levered_venues` / `levered_venue_pct`, `supply_after_borrow_cycles`,
+`position_persistence`, `fully_exited_pct`, `retained_exposure_ratio`. They are
+appended to `FeatureVector` (13 execution dimensions + 5 position dimensions =
+18) and are what `LeveredLender` is scored from.
+
+**There is deliberately no USD leverage ratio here.** The ledger holds balances
+in each asset's own base units, so summing 0.2 cbBTC and 9,202 USDC into a
+"gross" is a category error, not an approximation — a leverage *ratio* needs
+priced lanes the window may not have. So this layer reports what needs no
+prices: which venues carry debt beside supply, how long positions were held, how
+much of peak exposure survived. A levered address is visible without a number
+being invented for it; valuation belongs to the layer that owns prices.
+
+Two names say exactly what they measure, and no more.
+`supply_after_borrow_cycles` is an **alternation count, not a proof of
+funding** — proving the borrowed value funded the next deposit needs value
+tracing this layer does not do. `levered_venues` is counted **per venue**,
+because supplying on one market while borrowing on another is two unlevered
+positions, not one levered one.
+
+One replay, both answers — a second replay would be a second chance to disagree
+with the first. `WalletAnalysis.positions` carries the result, and `fetch_wallet`
+persists the accounts through `Persistence::persist_position_accounts` when
+`DATABASE_URL` is set. **Coverage caveat:** trajectories exist only where L6
+attached position quantities, which in practice today means Morpho — the generic
+edge path in `attach_quantities` is unpinned by any non-Morpho fixture.
 
 ### 5.3 The sellability haircut (G3) — `haircut.rs`
 

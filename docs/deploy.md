@@ -1,0 +1,134 @@
+# Deploying paralens.ai
+
+Three deployables, one repository, no deploy scripts. Each host builds from its
+own Git integration (previews on pull requests, production on `main`), and
+GitHub Actions is the gate in front of them.
+
+| Deployable | Source | Host | Serves |
+|---|---|---|---|
+| web | `apps/web` | Vercel | `paralens.ai` (landing, `/txn`, `/products/*`, `/docs` proxy), `/incentives` (operator), `<slug>.paralens.ai` (program reports) |
+| incentives-api | `apps/incentives-api` | Railway | read-only runs, cohorts, programs, for the web app only |
+| server | `apps/server` | Railway | the transaction engine behind `/txn` |
+
+```
+browser ──► Vercel: apps/web ──(server-side, Bearer INCENTIVES_API_KEY)──► Railway: incentives-api ──► Postgres
+                      │                                                                   ▲
+                      └──(server-side)──► Railway: server (tx engine)          incentives CLI (operator)
+```
+
+The browser never talks to either API. Postgres is the only state: runs,
+cohorts and programs are written by the `incentives` CLI from an operator's
+machine and read by the API.
+
+## CI (`.github/workflows/ci.yml`)
+
+One workflow. A `changes` job detects which parts a push touched and runs only
+those jobs:
+
+- `rust · build + test`: build, the offline corpus, `cargo test --workspace`, and release builds of both services.
+- `rust · fmt + clippy`.
+- `web · lint + typecheck + build`.
+- `docker · server` / `docker · incentives-api`: the images build (on changes under `deploy/`).
+
+`ci-ok` always runs and fails if any job that ran failed. **Make `ci-ok` the one
+required status check on `main`.** Skipped jobs never leave a PR waiting.
+
+## Vercel — `apps/web`
+
+One-time project settings:
+
+1. Import the repository. **Root Directory: `apps/web`**, framework Next.js.
+   `apps/web/vercel.json` sets `npm ci` and an ignored-build step that skips
+   deploys when nothing under `apps/web` changed.
+2. Environment variables (Production and Preview):
+
+   | Variable | Value |
+   |---|---|
+   | `INCENTIVES_API_URL` | the Railway incentives-api URL, e.g. `https://incentives-api-production.up.railway.app` |
+   | `INCENTIVES_API_KEY` | same value as on the API |
+   | `INCENTIVES_ADMIN_KEY` | long random string; opens `/incentives?admin=<key>` |
+   | `PARALENS_API_KEY`, `PARALENS_*_API_URL` | as before, for `/txn` |
+   | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_SECRET` | as before (waitlist, report requests) |
+
+3. Domains: `paralens.ai` and `www.paralens.ai` as today, plus one of:
+   - **Per program** (works with any DNS provider): add `ethena.paralens.ai`
+     in the Vercel project and create `CNAME ethena → cname.vercel-dns.com`
+     at your DNS provider. Repeat for each program you publish.
+   - **Wildcard** `*.paralens.ai`: Vercel issues wildcard certificates only
+     when the domain uses Vercel's nameservers. After that, every new program
+     works without touching DNS.
+
+   `src/proxy.ts` handles either. Reserved hosts (`www`, `api`, `docs`, `app`,
+   `staging`, …) never route to a program.
+
+Preview deployments live on `*.vercel.app`, where subdomains don't exist, so a
+program is previewed by path: `https://<preview>.vercel.app/p/ethena?k=<key>`.
+
+## Railway — the two Rust services
+
+Create two services from this repository and point each at its
+config-as-code file (Service → Settings → Config-as-code path):
+
+| Service | Config path | Env |
+|---|---|---|
+| incentives-api | `deploy/railway/incentives-api.json` | `DATABASE_URL`, `INCENTIVES_API_KEY` |
+| server | `deploy/railway/server.json` | `QUICKNODE_RPC_URL`, `API_KEY`, … (unchanged) |
+
+> The existing staging `server` service used `railway.json` at the repository
+> root, which moved to `deploy/railway/server.json`. Set its config path once,
+> or its next deploy falls back to auto-detection.
+
+Both configs set watch paths, so a web-only change doesn't rebuild Rust. Turn
+on **Wait for CI** in each service so a red `main` never deploys. The API runs
+its Postgres migrations on boot (table `_sqlx_migrations_incentives`, separate
+from the wallet layer's).
+
+`DATABASE_URL` can be the existing Supabase Postgres. The incentives tables
+(`incentive_runs`, `incentive_cohort_runs`, `incentive_programs`) don't
+collide with the waitlist tables.
+
+## Mintlify — `apps/docs`
+
+`paralens.ai/docs` is Mintlify, reached through the rewrites in
+`apps/web/next.config.ts`. Its source moved from the old frontend repository's
+`docs/` to `apps/docs/` here. In the Mintlify dashboard, point the GitHub
+connection at this repository with **monorepo path `apps/docs`** before
+archiving the old repository.
+
+## Publishing a program report
+
+From an operator machine with `.env` holding the **production** `DATABASE_URL`:
+
+```bash
+# once: copy the local file store (runs, cohorts, programs) into Postgres,
+# keeping each run's recorded write time
+cargo run --bin incentives -- push --to pg
+
+# measure the campaigns you want in the report and in the benchmark field
+cargo run --bin incentives -- report --campaign <campaign id>
+cargo run --bin incentives -- cohort --campaign <campaign id>   # once a window has closed
+
+# see what the store can already read, then create the program
+cargo run --bin incentives -- program opportunities
+cargo run --bin incentives -- program add ethena --name "Ethena" \
+    --opportunity 11521673201667687989 --opportunity 15882969063492504801
+```
+
+`program add` prints `https://ethena.paralens.ai/?k=<key>` once. Only the
+key's hash is stored. Opening the link moves the key into a cookie and
+strips it from the address bar. To revoke a link, run `program rotate-key
+ethena`, which prints a new one; `program set` changes a program's name or
+opportunities.
+
+What the link shows is decided by the API on every request: the program's
+opportunities, the field anonymized to venues, nothing else. A wrong key, a
+revoked key and an unknown program all return the same "not available" page.
+
+## Local end to end
+
+```bash
+cargo run -p paralens-incentives-api --bin incentives_api        # :8090, file store
+npm run dev --prefix apps/web                                     # :3000
+cargo run --bin incentives -- program add demo --name Demo --opportunity <id>
+# open http://demo.localhost:3000/?k=<key>
+```

@@ -1,0 +1,18 @@
+{
+  "actor_ne_signer": false,
+  "category": "lending",
+  "chain": "ethereum",
+  "flagged_actor": false,
+  "intent_kind": "LendingDeposit",
+  "notes": "First Aave V3 fixture. L4 lending motifs are proven from their event, which usually lands in a scope of its own while value moves in sibling LinearTransfer motifs elsewhere \u2014 so the generic attach_quantities path, which sums edges in the delta's own scope, has nothing to add. Measured across the corpus it fires on 1 of 10 lending deltas. Morpho's 8 fixtures pass via attach_morpho_quantities; Aave had no equivalent and reported 0. Pins the typed AaveActionRef path: amount from the Supply event's data word 1 (word 0 is the acting user), reserve from topic1, venue = the emitting pool so Core/Prime/Horizon never collapse into one balance. This is an ETH supply via the WETH gateway, which is exactly why the quantity must come from the event rather than edge matching \u2014 the tx carries ETH, WETH and aWETH edges and choosing among them is a guess.",
+  "primary_motifs": [
+    "LendingDeposit",
+    "LinearTransfer",
+    "LinearTransfer"
+  ],
+  "tx_hash": "0x249b1da3b012fcfc9718bb2c04dedff76e1834dde71c94e3696b0e9593089172",
+  "position_asset_net": {
+    "LendingPosition": "1270000000000000000"
+  },
+  "position_venue": "0x00000000000000000000000087870bca3f3fd6335c3f4ce8392d69350b4fa4e2"
+}

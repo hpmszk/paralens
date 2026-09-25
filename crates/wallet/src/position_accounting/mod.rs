@@ -15,6 +15,7 @@ pub mod reorg;
 pub mod replay;
 pub mod state;
 pub mod storage;
+pub mod trajectory;
 pub mod valuation;
 
 pub use engine::{
@@ -32,4 +33,5 @@ pub use reorg::{ReorgHandler, ReorgPlan};
 pub use replay::{ReplayCursor, ReplayEngine, ReplayError, ReplayRecord, ReportSource};
 pub use state::{AccountingSubject, InventoryAccount, PositionAccount, PositionAccountKind};
 pub use storage::{PositionStore, StoreError};
+pub use trajectory::{PositionHistory, PositionKey, PositionPoint, PositionTrajectory};
 pub use valuation::{UnrealizedPnl, ValuationSnapshot, ValuationSnapshotProvider};

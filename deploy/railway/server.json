@@ -2,7 +2,14 @@
   "$schema": "https://railway.app/railway.schema.json",
   "build": {
     "builder": "DOCKERFILE",
-    "dockerfilePath": "Dockerfile"
+    "dockerfilePath": "deploy/docker/server.Dockerfile",
+    "watchPatterns": [
+      "crates/core/**",
+      "apps/server/**",
+      "Cargo.toml",
+      "Cargo.lock",
+      "deploy/docker/server.Dockerfile"
+    ]
   },
   "deploy": {
     "healthcheckPath": "/health",

@@ -39,6 +39,31 @@ pub trait PositionStore {
     /// Insert or replace an inventory account (keyed by subject + asset).
     fn upsert_inventory_account(&mut self, account: InventoryAccount) -> Result<(), StoreError>;
 
+    /// Fetch one position account by its full key. Default impl filters
+    /// [`Self::position_accounts`]; stores may override for efficiency.
+    fn position_account(
+        &self,
+        subject: &AccountingSubject,
+        key: alloy_primitives::B256,
+        kind: crate::position_accounting::state::PositionAccountKind,
+        asset: paralens::l2_ledger::tvfg::LaneId,
+    ) -> Result<Option<PositionAccount>, StoreError> {
+        Ok(self
+            .position_accounts(subject)?
+            .into_iter()
+            .find(|account| account.key == key && account.kind == kind && account.asset == asset))
+    }
+
+    /// Insert or replace a position account, keyed by
+    /// `(subject, venue, kind, asset)`.
+    ///
+    /// The *write* is idempotent — storing the same account twice leaves one
+    /// row. Note that this is not the same as `apply_report` being idempotent:
+    /// re-applying a report accumulates its deltas again, exactly as the
+    /// inventory path re-opens lots. The replay cursor is what guards against
+    /// that, and callers must not re-apply a report already behind it.
+    fn upsert_position_account(&mut self, account: PositionAccount) -> Result<(), StoreError>;
+
     /// Record the realization events emitted while applying one report, so
     /// realized-PnL history survives the run. All events in a call share the
     /// same `disposal_report_hash`; recording the same report twice must

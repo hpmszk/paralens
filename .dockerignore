@@ -10,3 +10,6 @@ target/
 tmp/
 docs/
 .github/
+apps/web/
+apps/docs/
+deploy/railway/

@@ -1,0 +1,41 @@
+{
+  "chain_id": 1,
+  "blocks": [
+    { "timestamp": 1000, "block": 100 },
+    { "timestamp": 1500, "block": 150 },
+    { "timestamp": 2000, "block": 200 }
+  ],
+  "accounts": [
+    {
+      "address": "0x00000000000000000000000000000000000000aa",
+      "block": 100,
+      "gross": "1000000",
+      "debt": "900000",
+      "health_factor": "1.02"
+    },
+    {
+      "address": "0x00000000000000000000000000000000000000aa",
+      "block": 200,
+      "gross": "1000000",
+      "debt": "900000",
+      "health_factor": "1.02"
+    },
+    {
+      "address": "0x00000000000000000000000000000000000000bb",
+      "block": 100,
+      "gross": "500000",
+      "debt": "400000",
+      "health_factor": "1.03"
+    },
+    {
+      "address": "0x00000000000000000000000000000000000000bb",
+      "block": 200,
+      "gross": "500000",
+      "debt": "400000",
+      "health_factor": "1.03"
+    }
+  ],
+  "holdings": [],
+  "balances": [],
+  "transfers": []
+}

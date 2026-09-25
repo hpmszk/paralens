@@ -12,9 +12,28 @@ use crate::l6_economic::outcome::{
     TransactionOutcomeKind, TransactionValuator,
 };
 use crate::l6_economic::policy::{EconomicPolicy, PricePolicy, PriceSnapshot};
-use crate::l6_economic::position_delta::position_deltas_from_intents;
+use crate::l6_economic::position_delta::{
+    attach_aave_quantities, attach_morpho_quantities, attach_quantities,
+    position_deltas_from_intents,
+};
 use crate::l6_economic::refusal::{EconomicRefusal, EconomicRefusalReason};
 use crate::l6_economic::structural_profit::extract_structural_profit;
+
+/// Typed protocol actions decoded before L6, plus the chain they were decoded
+/// on.
+///
+/// L6 needs these because the generic edge path rarely recovers lending
+/// quantities — see [`EconomicOutcomeBuilder::build_with_actions`] for the
+/// measured figure. Adding a protocol means adding a field here and a pass in
+/// `position_delta`, not another `build_with_*` method.
+#[derive(Debug, Clone, Default)]
+pub struct ProtocolActions<'a> {
+    pub morpho: &'a [crate::morpho::MorphoActionRef],
+    pub aave: &'a [crate::aave::AaveActionRef],
+    /// Needed to derive an asset lane from a reserve address; Aave's events
+    /// name the token but the TVFG lane is chain-scoped.
+    pub chain_id: u64,
+}
 
 #[derive(Debug, Clone)]
 pub struct EconomicOutcomeBuilder {
@@ -63,8 +82,69 @@ impl EconomicOutcomeBuilder {
         meaning: &L4Meaning,
         intents: &[Intent],
     ) -> TransactionEconomicOutcome {
+        self.build_with_actions(
+            tvfg,
+            structure,
+            meaning,
+            intents,
+            &ProtocolActions::default(),
+        )
+    }
+
+    /// As [`Self::build`], but resolving Morpho position quantities from decoded
+    /// actions.
+    #[must_use]
+    pub fn build_with_morpho(
+        &self,
+        tvfg: &TVFG,
+        structure: &L3Structure,
+        meaning: &L4Meaning,
+        intents: &[Intent],
+        morpho_actions: &[crate::morpho::MorphoActionRef],
+    ) -> TransactionEconomicOutcome {
+        self.build_with_actions(
+            tvfg,
+            structure,
+            meaning,
+            intents,
+            &ProtocolActions {
+                morpho: morpho_actions,
+                ..ProtocolActions::default()
+            },
+        )
+    }
+
+    /// As [`Self::build`], but resolving position quantities from typed
+    /// protocol actions decoded before L6.
+    ///
+    /// Both protocol passes exist for the same structural reason, and it is
+    /// worth being precise about it because the generic path's name suggests
+    /// otherwise: a lending motif is proven from its protocol event, which
+    /// usually lands in a scope of its own, while the value moves in sibling
+    /// `LinearTransfer` motifs elsewhere. [`attach_quantities`] sums edges on
+    /// motifs *in the delta's own scope*, so in that common case it has nothing
+    /// to add.
+    ///
+    /// Measured on the corpus, it contributes on **1 of 10** lending deltas. It
+    /// runs first, is correct where it fires, and never overwrites — but the
+    /// typed passes are what make lending quantities work.
+    #[must_use]
+    pub fn build_with_actions(
+        &self,
+        tvfg: &TVFG,
+        structure: &L3Structure,
+        meaning: &L4Meaning,
+        intents: &[Intent],
+        actions: &ProtocolActions<'_>,
+    ) -> TransactionEconomicOutcome {
         let inventory_deltas = extract_inventory_deltas(tvfg);
         let mut position_deltas = position_deltas_from_intents(intents);
+        // Runs first and only fills empty deltas, so a protocol pass never
+        // overwrites it. See the note above for why it is currently a no-op on
+        // every lending path.
+        attach_quantities(&mut position_deltas, &meaning.motifs, tvfg);
+        attach_morpho_quantities(&mut position_deltas, actions.morpho, tvfg);
+        attach_aave_quantities(&mut position_deltas, actions.aave, actions.chain_id);
         mark_full_lending_exits(&mut position_deltas, intents, &structure.non_value_events);
         let structural_profit =
             extract_structural_profit(tvfg, &structure.primitives, &meaning.motifs);

@@ -17,7 +17,8 @@ pub use paralens::presentation::labels::{intent_label, motif_label, protocol_lab
 pub use pnl::{compute_portfolio_pnl, merge_latest_prices, PortfolioPnl};
 pub use wallet_intel::{
     build_wallet_intel, render_ai_analyst_prompt, render_analytics_html, render_episodes_csv,
-    render_intel_brief_md, render_intel_json, WalletIntelReport, WalletReportPaths,
+    render_intel_brief_md, render_intel_json, ArchetypeHypothesis, WalletIntelReport,
+    WalletReportPaths,
 };
 
 use std::collections::BTreeMap;

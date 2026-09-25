@@ -4,10 +4,13 @@
   "chain": "ethereum",
   "flagged_actor": false,
   "intent_kind": "LendingDeposit",
-  "notes": "A single Morpho Supply (deposit + its same-actor funding LinearTransfer) that was previously mislabeled Batch. Correctly a LendingDeposit after the asset-less-event actor-binding fix: Morpho's Supply carries no asset field, so the deposit motif's actor now binds from onBehalf and the same-actor deposit rule stitches in the funding transfer. Genuine multi-action batch-leg surfacing belongs in a truly multi-action fixture.",
   "primary_motifs": [
     "LendingDeposit",
     "LinearTransfer"
   ],
-  "tx_hash": "0x1f1029eb2f1a9023cf57fc253eba02e1a1d713bf4c71392667b16d2faf774ec3"
+  "tx_hash": "0x1f1029eb2f1a9023cf57fc253eba02e1a1d713bf4c71392667b16d2faf774ec3",
+  "position_asset_net": {
+    "LendingPosition": "1000000"
+  },
+  "notes": "A single Morpho Supply (deposit + its same-actor funding LinearTransfer) that was previously mislabeled Batch. Correctly a LendingDeposit after the asset-less-event actor-binding fix: Morpho's Supply carries no asset field, so the deposit motif's actor now binds from onBehalf and the same-actor deposit rule stitches in the funding transfer. Genuine multi-action batch-leg surfacing belongs in a truly multi-action fixture."
 }

@@ -51,7 +51,7 @@ use paralens::wallet_query::{
 };
 use paralens_wallet::discovery::{build_completeness_report, RpcDiscoveryTruth};
 use paralens_wallet::persistence::Persistence;
-use paralens_wallet::position_accounting::ReplayRecord;
+use paralens_wallet::position_accounting::{AccountingSubject, ReplayRecord};
 use paralens_wallet::presentation::intel_row::{WalletClassifyRowV4, WalletRowContext};
 use paralens_wallet::presentation::registry_candidates::{
     write_registry_candidates, RegistryCandidateAccumulator,
@@ -59,6 +59,7 @@ use paralens_wallet::presentation::registry_candidates::{
 use paralens_wallet::presentation::report::{
     compute_portfolio_pnl, merge_latest_prices, unix_to_ymd, write_report, ReportMeta,
 };
+use paralens_wallet::wallet_engine::compute_wallet_economics_with_positions;
 
 const DEFAULT_LIMIT: usize = 74225;
 
@@ -1515,6 +1516,29 @@ async fn main() -> anyhow::Result<()> {
                     .await?;
             }
             progress(format!("persisted {} tx outcomes", records.len()));
+        }
+
+        // Protocol position state from the same replay that produces PnL. The
+        // engine has always computed these balances; until now every driver
+        // dropped them at the end of the run.
+        if let (Some(persistence), Some(wallet)) = (&persistence, wallet_address) {
+            let (_, positions) = compute_wallet_economics_with_positions(
+                wallet,
+                chain_id.as_u64(),
+                records.clone(),
+                latest_prices.clone(),
+            );
+            let subject = AccountingSubject {
+                chain_id: chain_id.as_u64(),
+                address: wallet,
+            };
+            let written = persistence
+                .persist_position_accounts("wallet-engine-fifo", &subject, &positions.accounts)
+                .await?;
+            progress(format!(
+                "persisted {written} position accounts across {} venues",
+                positions.history.venues().len()
+            ));
         }
 
         let pnl = match wallet_address {

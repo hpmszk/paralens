@@ -109,9 +109,52 @@ impl PositionStore for PgPositionStore {
 
     fn position_accounts(
         &self,
-        _subject: &AccountingSubject,
+        subject: &AccountingSubject,
     ) -> Result<Vec<PositionAccount>, StoreError> {
-        Ok(Vec::new())
+        let rows = self.run(
+            sqlx::query(
+                "SELECT account FROM position_accounts \
+                 WHERE chain_id = $1 AND subject_address = $2",
+            )
+            .bind(subject.chain_id as i64)
+            .bind(format!("{:#x}", subject.address))
+            .fetch_all(&self.pool),
+        )?;
+        rows.into_iter()
+            .map(|row| {
+                let value: serde_json::Value = row
+                    .try_get("account")
+                    .map_err(|err| StoreError::Backend(format!("read position account: {err}")))?;
+                serde_json::from_value(value)
+                    .map_err(|err| StoreError::Backend(format!("decode position account: {err}")))
+            })
+            .collect()
+    }
+
+    fn upsert_position_account(&mut self, account: PositionAccount) -> Result<(), StoreError> {
+        let subject = account.subject.clone();
+        let value = serde_json::to_value(&account)
+            .map_err(|err| StoreError::Backend(format!("encode position account: {err}")))?;
+        self.run(
+            sqlx::query(
+                r#"
+                INSERT INTO position_accounts
+                    (chain_id, subject_address, venue, kind, asset, account)
+                VALUES ($1, $2, $3, $4, $5, $6)
+                ON CONFLICT (chain_id, subject_address, venue, kind, asset) DO UPDATE SET
+                    account = EXCLUDED.account,
+                    updated_at = now()
+                "#,
+            )
+            .bind(subject.chain_id as i64)
+            .bind(format!("{:#x}", subject.address))
+            .bind(format!("{:#x}", account.key))
+            .bind(format!("{:?}", account.kind))
+            .bind(format!("{:#x}", account.asset))
+            .bind(value)
+            .execute(&self.pool),
+        )?;
+        Ok(())
     }
 
     fn inventory_account(
@@ -203,11 +246,18 @@ impl PositionStore for PgPositionStore {
         let Ok(accounts) = self.inventory_accounts(&self.subject.clone()) else {
             return;
         };
+        // Positions are snapshotted alongside inventory, not instead of it: a
+        // rewind that restored only one side would leave the two describing
+        // different blocks.
+        let Ok(positions) = self.position_accounts(&self.subject.clone()) else {
+            return;
+        };
         let Ok(cursor) = self.replay_cursor() else {
             return;
         };
-        let (Ok(accounts_json), Ok(cursor_json)) = (
+        let (Ok(accounts_json), Ok(positions_json), Ok(cursor_json)) = (
             serde_json::to_value(&accounts),
+            serde_json::to_value(&positions),
             serde_json::to_value(&cursor),
         ) else {
             return;
@@ -217,12 +267,14 @@ impl PositionStore for PgPositionStore {
             sqlx::query(
                 r#"
                 INSERT INTO position_checkpoints (
-                    policy_id, chain_id, subject_address, block_number, cursor, accounts
+                    policy_id, chain_id, subject_address, block_number, cursor, accounts,
+                    positions
                 )
-                VALUES ($1, $2, $3, $4, $5, $6)
+                VALUES ($1, $2, $3, $4, $5, $6, $7)
                 ON CONFLICT (policy_id, chain_id, subject_address, block_number) DO UPDATE SET
                     cursor = EXCLUDED.cursor,
                     accounts = EXCLUDED.accounts,
+                    positions = EXCLUDED.positions,
                     created_at = now()
                 "#,
             )
@@ -232,6 +284,7 @@ impl PositionStore for PgPositionStore {
             .bind(block_number as i64)
             .bind(cursor_json)
             .bind(accounts_json)
+            .bind(positions_json)
             .execute(&self.pool),
         );
         // Prune snapshots beyond the retention window.
@@ -263,7 +316,7 @@ impl PositionStore for PgPositionStore {
         let snapshot = self.run(
             sqlx::query(
                 r#"
-                SELECT block_number, cursor, accounts FROM position_checkpoints
+                SELECT block_number, cursor, accounts, positions FROM position_checkpoints
                 WHERE policy_id = $1 AND chain_id = $2 AND subject_address = $3
                   AND block_number <= $4
                 ORDER BY block_number DESC
@@ -308,6 +361,14 @@ impl PositionStore for PgPositionStore {
             .bind(&subject)
             .execute(&self.pool),
         )?;
+        self.run(
+            sqlx::query(
+                "DELETE FROM position_accounts WHERE chain_id = $1 AND subject_address = $2",
+            )
+            .bind(chain_id)
+            .bind(&subject)
+            .execute(&self.pool),
+        )?;
 
         let Some(row) = snapshot else {
             // No checkpoint that old: reset to empty, like the in-memory store.
@@ -325,11 +386,19 @@ impl PositionStore for PgPositionStore {
 
         let accounts: Vec<InventoryAccount> = serde_json::from_value(row.get("accounts"))
             .map_err(|err| StoreError::Backend(format!("decode checkpoint accounts: {err}")))?;
+        // A checkpoint written before the `positions` column existed decodes as
+        // empty, which restores nothing — the same outcome as before the column,
+        // and better than restoring balances from the orphaned side.
+        let positions: Vec<PositionAccount> = serde_json::from_value(row.get("positions"))
+            .map_err(|err| StoreError::Backend(format!("decode checkpoint positions: {err}")))?;
         let cursor: Option<ReplayCursor> = serde_json::from_value(row.get("cursor"))
             .map_err(|err| StoreError::Backend(format!("decode checkpoint cursor: {err}")))?;
 
         for account in accounts {
             self.upsert_inventory_account(account)?;
+        }
+        for position in positions {
+            self.upsert_position_account(position)?;
         }
         match &cursor {
             Some(cursor) => self.put_replay_cursor(cursor.clone())?,

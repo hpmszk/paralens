@@ -19,6 +19,7 @@
 
 pub mod economics;
 pub mod kind;
+pub mod positions;
 
 use std::collections::BTreeMap;
 use std::str::FromStr;
@@ -34,13 +35,17 @@ use crate::presentation::report::{
     build_wallet_intel, compute_portfolio_pnl, ReportMeta, WalletIntelReport,
 };
 
-pub use economics::{compute_wallet_economics, WalletEconomics};
+pub use economics::{
+    compute_wallet_economics, compute_wallet_economics_with_positions, WalletEconomics,
+    WalletPositions,
+};
 pub use kind::{classify_wallet, WalletCategory, WalletClassification, WalletKind};
+pub use positions::{position_features, PositionFeatures};
 
 /// Bumped whenever the wallet-engine output shape or scoring semantics change,
 /// so materialized profiles can be invalidated and recomputed deterministically.
 /// Distinct from the per-tx `classifier_version` (which versions the row schema).
-pub const WALLET_ENGINE_VERSION: u32 = 1;
+pub const WALLET_ENGINE_VERSION: u32 = 2;
 
 /// Inputs the engine needs beyond the classified rows and replay records.
 #[derive(Debug, Clone)]
@@ -65,6 +70,14 @@ pub struct WalletAnalysis {
     pub chain: String,
     pub classification: WalletClassification,
     pub economics: WalletEconomics,
+    /// Protocol position state from the same replay that produced `economics`:
+    /// terminal balances per `(venue, kind, asset)` plus their trajectories.
+    /// Empty for a wallet whose activity carried no position quantities.
+    pub positions: WalletPositions,
+    /// Structural summary of `positions` — leverage, persistence, retention.
+    /// Serialized beside the raw trajectories so a consumer need not re-derive
+    /// it, and so the numbers the classifier used are visible in the artifact.
+    pub position_features: PositionFeatures,
     pub features: FeatureVector,
     /// The full pattern/aggregation intel this verdict was derived from.
     pub intel: WalletIntelReport,
@@ -90,6 +103,24 @@ pub struct FeatureVector {
     pub gas_to_net_ratio: f64,
     /// Realized PnL bucketed by sign: -1, 0, +1 (kept scale-free for the vector).
     pub realized_pnl_sign: f64,
+    // --- Position-derived dimensions ---
+    //
+    // The eleven dimensions above describe execution: how a wallet trades. These
+    // describe capital: what it holds, how levered it is, and whether it stays.
+    // A wallet that supplies once and sits for a month is invisible to every
+    // dimension above it and fully described by these.
+    /// Share of venues where the wallet holds supply *and* debt, 0–1.
+    pub levered_venue_pct: f64,
+    /// Supply increases that followed a borrow on the same venue. An
+    /// alternation count, not a proof of funding — see
+    /// [`positions::PositionFeatures`].
+    pub supply_after_borrow_cycles: f64,
+    /// Share of the window with at least one position open, 0–1.
+    pub position_persistence: f64,
+    /// Share of positions fully unwound inside the window, 0–1.
+    pub position_exit_pct: f64,
+    /// Mean `final / peak` exposure across positions, 0–1.
+    pub retained_exposure_ratio: f64,
 }
 
 impl FeatureVector {
@@ -109,11 +140,20 @@ impl FeatureVector {
             self.reverted_tx_pct,
             self.gas_to_net_ratio,
             self.realized_pnl_sign,
+            self.levered_venue_pct,
+            self.supply_after_borrow_cycles,
+            self.position_persistence,
+            self.position_exit_pct,
+            self.retained_exposure_ratio,
         ]
     }
 }
 
-fn feature_vector(intel: &WalletIntelReport, economics: &WalletEconomics) -> FeatureVector {
+fn feature_vector(
+    intel: &WalletIntelReport,
+    economics: &WalletEconomics,
+    positions: &PositionFeatures,
+) -> FeatureVector {
     let k = &intel.kpis;
     let m = &intel.mev_signals;
     let gas_to_net_ratio = if k.total_net_usd.abs() > f64::EPSILON {
@@ -140,6 +180,11 @@ fn feature_vector(intel: &WalletIntelReport, economics: &WalletEconomics) -> Fea
         reverted_tx_pct: intel.execution.reverted_tx_pct,
         gas_to_net_ratio,
         realized_pnl_sign,
+        levered_venue_pct: positions.levered_venue_pct,
+        supply_after_borrow_cycles: positions.supply_after_borrow_cycles as f64,
+        position_persistence: positions.position_persistence,
+        position_exit_pct: positions.fully_exited_pct,
+        retained_exposure_ratio: positions.retained_exposure_ratio,
     }
 }
 
@@ -158,7 +203,7 @@ pub fn analyze_wallet(
 ) -> WalletAnalysis {
     let wallet_addr = Address::from_str(meta.wallet.trim()).unwrap_or(Address::ZERO);
 
-    let economics = compute_wallet_economics(
+    let (economics, positions) = compute_wallet_economics_with_positions(
         wallet_addr,
         opts.chain_id,
         records.to_vec(),
@@ -174,8 +219,13 @@ pub fn analyze_wallet(
         opts.latest_prices.clone(),
     );
     let intel = build_wallet_intel(meta, facts, Some(&portfolio));
-    let classification = classify_wallet(&intel, &economics);
-    let features = feature_vector(&intel, &economics);
+    let position_features = positions::position_features(
+        &positions.history,
+        positions.first_block,
+        positions.last_block,
+    );
+    let classification = classify_wallet(&intel, &economics, &position_features);
+    let features = feature_vector(&intel, &economics, &position_features);
 
     WalletAnalysis {
         schema_version: 1,
@@ -184,6 +234,8 @@ pub fn analyze_wallet(
         chain: meta.chain.clone(),
         classification,
         economics,
+        positions,
+        position_features,
         features,
         intel,
     }

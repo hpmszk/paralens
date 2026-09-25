@@ -1,0 +1,19 @@
+{
+  "campaign_id": "0xverify0000000000000000000000000000000000000000000000000000000001",
+  "category": "synthetic",
+  "recipients_total": 2,
+  "verify": {
+    "findings": 2,
+    "classes": {
+      "0x000000000000000000000000000000000000000a": "Unexplained",
+      "0x000000000000000000000000000000000000000b": "Unexplained"
+    },
+    "derived_shares": {
+      "0x000000000000000000000000000000000000000a": "0.9",
+      "0x000000000000000000000000000000000000000b": "0.1"
+    },
+    "all_anchors_verified": true
+  },
+  "pending": false,
+  "notes": "SYNTHETIC — the fixture that proves verify mode can actually find something. Two holders sit on 1800 and 200 units for the entire window, so the reconstructed time-weighted shares are 0.9 and 0.1. The reward list claims 500/500, i.e. 0.5/0.5. Nothing in the campaign explains the gap: scoring is plain genericTimeWeighted, there is no blacklist, no health-factor hook, no forwarding, and both reconstructions pass their I5 anchor. The only classification left is Unexplained, which is the one class that counts as a finding. If a future change lets any explanation swallow this, findings drops to 0 and this fixture fails."
+}

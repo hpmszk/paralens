@@ -1,0 +1,20 @@
+{
+  "campaign_id": "0xvau1t000000000000000000000000000000000000000000000000000000001",
+  "category": "lending",
+  "recipients_total": 3,
+  "metrics_present": [
+    "independent_capital_usd",
+    "effective_cost_of_capital"
+  ],
+  "refusal_reasons_absent": [
+    "UnsupportedCampaignType",
+    "ForwardedPosition",
+    "InsufficientCoverage"
+  ],
+  "cohort": {
+    "concentration_present": true,
+    "risk_present": false
+  },
+  "pending": false,
+  "notes": "A vault-share campaign, the shape that was unmeasurable until 2026-09-24. `ERC20LOGPROCESSOR` rewards holders of ERC-4626 shares: the *vault* holds the market position, so reading the recipient's Morpho position returns a confident zero and every such campaign reported 0% coverage. Live, that was $25.5M/yr across two Sentora vaults (RLUSD and PayPal USD) plus a sky.money vault \u2014 the largest single funder in the market surveyed.\n\nWhat the reader establishes is narrow and worth stating exactly: a share balance carries no borrowing, so debt is zero and the equity ratio is 1. That is a claim about THIS POSITION, not about the holder \u2014 they may have borrowed elsewhere to fund the deposit, which is why independent capital remains an Upper bound. It is also not a claim that the vault is unlevered; a MetaMorpho vault supplies and does not borrow, but one that did would need its own reader, which is why selection is by campaign type rather than by sniffing the contract.\n\nHealth factor stays absent: a supply-only vault position has no liquidation boundary, and bad debt in its markets appears as a falling share price rather than a liquidation. `risk_present: false` pins that it never enters the risk distribution as 'healthy'.\n\nLive results on first run: Sentora RLUSD 3.79% measured against 3.76% advertised at 93.9% coverage, PayPal USD 3.11% against 3.14% at 87.8% \u2014 real, unlevered capital priced at about the quoted rate. Against the same engine, the two Ethena campaigns measured 38.5% and 35.7% at ~9.3x expansion. That spread on one basis is the product's argument.\n\n**What this fixture does and does not pin.** `FixtureChainAccess` serves `AccountState` directly, so it never calls `leverage_reader_for` and a regression that removed the ERC-4626 branch entirely would still pass here \u2014 verified by disabling that branch and watching this fixture stay green. What it pins is everything downstream of the reading: that a zero-debt, venue-scoped position yields an equity ratio of 1, an independent-capital figure and an effective cost, and that a position with no health factor never enters the risk distribution. Reader SELECTION is pinned separately by the unit test `adapters::selection_tests::vault_campaign_types_select_the_erc4626_reader`, and the decode math by `adapters::erc4626::tests`. Closing this gap needs the harness to route through reader selection rather than short-circuit it.\n\nThree recipients, not two: a cost figure needs at least three measured positions (`MIN_MEASURED_RECIPIENTS`) so the ratio describes a population rather than one balance sheet. The third holder is scaffolding for that floor and changes nothing this fixture pins."
+}

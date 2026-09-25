@@ -90,6 +90,16 @@ impl BlobStore {
         }
     }
 
+    /// Remove one object. Idempotent: deleting a missing key is not an error,
+    /// matching S3, where a delete never reports whether the object existed.
+    pub async fn delete(&self, key: impl AsRef<str>) -> std::io::Result<()> {
+        let path = object_path(key.as_ref())?;
+        match self.inner.delete(&path).await {
+            Ok(()) | Err(object_store::Error::NotFound { .. }) => Ok(()),
+            Err(err) => Err(to_io(err)),
+        }
+    }
+
     pub async fn exists(&self, key: impl AsRef<str>) -> std::io::Result<bool> {
         let path = object_path(key.as_ref())?;
         match self.inner.head(&path).await {
@@ -97,6 +107,31 @@ impl BlobStore {
             Err(object_store::Error::NotFound { .. }) => Ok(false),
             Err(err) => Err(to_io(err)),
         }
+    }
+
+    /// List keys together with each object's last-modified time, in unix
+    /// seconds.
+    ///
+    /// Write time is the backend's, not the payload's. Callers that need to
+    /// order content-addressed blobs chronologically have no other source for
+    /// it: a content id says what a blob contains, never when it was written.
+    pub async fn list_with_modified(
+        &self,
+        prefix: impl AsRef<str>,
+    ) -> std::io::Result<Vec<(String, i64)>> {
+        let prefix = object_path(prefix.as_ref())?;
+        let metas = self
+            .inner
+            .list(Some(&prefix))
+            .try_collect::<Vec<_>>()
+            .await
+            .map_err(to_io)?;
+        let mut out: Vec<_> = metas
+            .into_iter()
+            .map(|meta| (meta.location.to_string(), meta.last_modified.timestamp()))
+            .collect();
+        out.sort_unstable();
+        Ok(out)
     }
 
     pub async fn list(&self, prefix: impl AsRef<str>) -> std::io::Result<Vec<String>> {

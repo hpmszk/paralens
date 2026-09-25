@@ -21,8 +21,11 @@ enforced by the crate graph.
 |-------|------|---------------|------|
 | core | `crates/core/` | `paralens-core` / `paralens` | transaction engine L0–L6 + registry + enrichment + pricing + datastore + tx-level presentation (`tx_report`, `economic`, `labels`). Keeps `wallet_query` (HyperSync query builders the L0 provider needs) and `profile`. |
 | wallet | `crates/wallet/` | `paralens-wallet` | wallet layer: `position_accounting` (FIFO PnL + haircuts), `reconciliation`, `persistence`, wallet `presentation` (`report`, `intel_row`, `registry_candidates`) |
-| cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet`, `reconcile`, `chain_worker` |
+| cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet`, `reconcile`, `chain_worker`, `incentives` |
 | server | `apps/server/` | `paralens-server` | stateless HTTP API over the engine (`server` bin); depends on core only |
+| incentives-api | `apps/incentives-api/` | `paralens-incentives-api` | read-only HTTP API over stored incentive runs (`incentives_api` bin); store-backed, so deliberately **not** part of `paralens-server` |
+| web | `apps/web/` | — (Next.js 16) | **everything paralens.ai serves**: landing + products, `/txn` tx explorer, `/incentives` operator explorer, and program reports on `<slug>.paralens.ai`. Reads both APIs server-side; no chain or Merkl access of its own. Deployed on Vercel |
+| docs | `apps/docs/` | — (Mintlify) | public API docs, served at `paralens.ai/docs` through a rewrite |
 
 The core lib is named `paralens` (not `paralens_core`) so every downstream crate
 and the whole test suite `use paralens::…` unchanged. The wallet crate imports
@@ -129,6 +132,10 @@ cargo run --bin paralens -- <tx_hash>               # analyze one tx (diagnostic
 cargo run --bin paralens -- --dump-fixture <dir> <tx_hash>  # mint a fixture
 cargo run --bin fetch_wallet -- --report <dir> <address>    # wallet bundle
 cargo run --bin server                              # HTTP API on $PORT (default 8080)
+
+cargo run -p paralens-incentives-api --bin incentives_api   # runs API on $PORT / $INCENTIVES_API_PORT (8090)
+npm run dev --prefix apps/web                       # paralens.ai on :3000 (needs the APIs above for /incentives, /p, /txn)
+cargo run --bin incentives -- program add <slug> --name <name> --opportunity <id>  # publish a program report link
 ```
 
 The corpus is the only target that runs with **no credentials and no network**;
@@ -152,6 +159,128 @@ rendered report must be sourced from that bundle; label any claim taken from
 investigation notes rather than the data, and state the FIFO / in-window /
 heuristic caveats explicitly. Bundles are generated output — write them to
 `tmp/` (gitignored), never into the tracked tree.
+
+## Deploying
+
+`docs/deploy.md` is the runbook. Vercel builds `apps/web`; Railway builds the two
+Rust services from `deploy/docker/*.Dockerfile` with `deploy/railway/*.json`; one
+GitHub Actions workflow (`ci.yml`) gates both, with `ci-ok` as the single
+required check. No deploy is scripted in Actions — the hosts' Git integrations
+deploy, and Railway waits for CI.
+
+## The run explorer (`apps/web` + `apps/incentives-api`)
+
+The UI is a **reader for sealed runs**, never a second place where a number is
+computed. `incentives_api` serves projections of the `CampaignReport` artifacts
+the `incentives` CLI wrote; `apps/web` renders them. Neither reaches Merkl or a
+chain RPC, which is why the frontend runs with no keys and no network beyond the
+API.
+
+Two rules the UI exists to uphold, and which a change here must not erode:
+
+- **A number never appears without its bound.** `MetricRow` arrives as
+  `{value, bound, lineage}`, and the `≥` / `≤` / `~` prefix is derived from
+  `bound` by the `Metric` / `MetricFromRow` components — there is no prop that
+  renders the value alone.
+- **Colour carries meaning or nothing.** One data hue (`#2f93c9`) and one
+  annotation hue (`#d2592d`), validated against the ink surface `#0c0f16`:
+  lightness inside the dark band, chroma above the gray floor, contrast ≥ 3:1,
+  CVD separation ΔE 22.2 deutan / 31.5 tritan against a target of 8. Status
+  colours appear only behind words, and the debt-financed segment is hatched as
+  well as coloured so identity survives colour-vision differences and print.
+  Re-run the `dataviz` skill's `validate_palette.js` before changing either hue.
+- **Motion must degrade to "simply being there".** The page-load stagger
+  animates `transform` only, never `opacity` or `scale`. An entrance that starts
+  from an invisible state is one frozen timeline away from hiding the page — a
+  backgrounded tab or a throttled compositor leaves it blank with no way back.
+  This is why the capital-composition bar has no fill-from-zero animation.
+- **A refused metric keeps its space.** It renders with the reason in the
+  number's place, because a campaign with no cost figure is a finding about the
+  campaign rather than a gap in the layout.
+- **A measurement that does not exist is not drawn.** Retention needs a post
+  window, which needs the campaign to have ended plus the 48-hour horizon. Every
+  campaign currently in the store is clamped to the chain tip, so the
+  persistence views state that instead of drawing a flat line.
+
+Two projections are computed **on read** rather than sealed:
+`CampaignReport::summarize` (the list form) and
+`economics::composition::capital_composition` (equity versus the debt-financed
+portion of a position). Both are pure functions of a run's own rows and pin no
+new input, so storing them would put a derived restatement inside the hash of
+the thing it restates — and would leave already-sealed runs unable to show it.
+Add a projection here, not a field on the artifact, whenever that test holds.
+
+**Invariant I10 — chain identity.** A position is read only from the campaign's
+own `computeChainId`, and only from an endpoint that *reports* that id. Three
+checks, because each closes a gap the others cannot:
+
+1. `leverage_reader_for(kind, market, rpc, campaign_chain)` — no reader is
+   constructed for a mismatched chain, so there is no object to misuse.
+2. The derive run drops a `ChainAccess` whose `chain_id()` differs from the
+   campaign's, with an `UnknownChain` refusal, before issuing a read.
+   `ChainAccess` is a trait and a caller can supply any implementation, so the
+   run is the only place that reliably knows both facts.
+3. `RpcClient::verify_chain()` asks the node via `eth_chainId`. The first two
+   compare against a chain the *caller declared*; a declaration is not a
+   measurement, and `--chain 8453` against a mainnet URL satisfies both.
+
+The endpoint itself is resolved from the campaign's chain by
+`adapters::endpoints::rpc_url_for_chain` — `PARALENS_RPC_URL_<id>` first, then
+per-chain aliases (`ETH_RPC_URL`, `BASE_RPC_URL`). `--chain` is now an optional
+assertion rather than a selector: a campaign states its own chain, and passing a
+flag that disagrees is an error. Adding a chain is configuration, not a
+recompile.
+
+This is not defensive coding. A live Base campaign was measured against
+Ethereum and only failed safe because its market id happened not to exist on
+mainnet; a colliding id would have produced a confident wrong number with valid
+lineage and a reproducible hash. Pinned by `base/wrong_chain_state_read`, whose
+fixture state is deliberately readable so a regression yields numbers, not an
+absence.
+
+Cohort runs persist through `CohortStore`, implemented on the same two backends
+as `RunStore`. Their run id is the content id of `(campaign, chain, windows)`,
+so a later post window is a new run rather than a replacement.
+
+Run ordering is by `RunSummary::stored_at`, which the **store** fills, not
+`seal`. A run id is a content id of the pinned inputs, and reruns of one campaign
+over one window share window, versions and sampled blocks exactly — so write time
+is the only signal that distinguishes them, and `seal` stays a pure function of
+its inputs. `crates/incentives/tests/file_run_store.rs` pins this.
+
+TypeScript types in `apps/web/src/features/incentives/lib/types.ts` are
+**hand-mirrored** from `crates/incentives/src/report/artifact.rs` (and, for
+programs, `economics/rollup.rs`, `program.rs`, `apps/incentives-api/src/lib.rs`).
+Changing the artifact means changing both.
+
+**Programs — what a sponsor's link reads.** A program is a curated set of Merkl
+*opportunity* ids under a slug (`crates/incentives/src/program.rs`), stored
+beside runs via `ProgramStore` on both backends — never a field on the artifact,
+because the sponsor (Ethena) is not the venue (Aave, Morpho) and is not an input
+to any metric. Naming opportunities rather than campaigns means each new weekly
+campaign joins without an edit. It is served at `<slug>.paralens.ai`
+(`apps/web/src/proxy.ts` rewrites to `/p/[program]`) and opened with a share key
+of which only the blake3 hash is stored.
+
+Access is decided in **one place**: the API's `RequestScope` extractor resolves
+every request to `Scope::All` (service bearer only — the web server) or
+`Scope::Program` (`x-program` + `x-share-key`), and every handler filters through
+it. A wrong key, a missing key and an unknown program are the same 404.
+`apps/incentives-api/tests/scope.rs` asserts on raw bodies that program A's key
+surfaces nothing of B through any route — add a route, and it is covered.
+
+`economics::rollup` is the third on-read projection. It reads **one reading per
+opportunity — its latest final window** — because weekly campaigns' annualized
+spends are rates over consecutive windows and summing them doubles the rate.
+Bounds combine across the sum (`Bound::combine`/`ratio`), capital is withheld
+when readings mix `AccountScope`s, and a one-reading program must reproduce its
+campaign's sealed cost exactly (cohort spend is recovered as `cost × capital`,
+since coverage is stored rounded). Other programs appear in a sponsor's
+benchmark anonymized to their venue.
+
+`incentives push --to pg` moves a file store into Postgres with
+`PgRunStore::import_run`, which keeps each run's recorded write time — stamping
+copies with the copy time would tie reruns and resurface superseded runs.
 
 ## Conventions
 

@@ -497,6 +497,37 @@ liquidate correctly at L4/L5. Known registry gaps — MetaMorpho vault contracts
 `ethereum_v1.yaml` is the preferred fix over special-casing addresses in the
 pipeline.
 
+### Typed protocol projections — why the registry alone is not enough
+
+Classification and *quantification* are separate problems, and the registry only
+solves the first. A lending motif is proven from its protocol event, which
+usually lands in a scope of its own, while the value moves in sibling
+`LinearTransfer` motifs elsewhere. `attach_quantities` sums TVFG edges on motifs
+in the delta's **own** scope, so in that common case it has nothing to add —
+measured across the corpus it contributes on **1 of 10** lending deltas
+(`lending/aave_v3_borrow`, where the borrow motif happens to carry its edges).
+
+So L6 runs typed passes after it, one per protocol, each deriving the quantity
+from what that protocol's events actually state:
+
+| Module | Source of the quantity | Venue |
+|---|---|---|
+| [`morpho.rs`](../crates/core/src/morpho.rs) → `attach_morpho_quantities` | Morpho's events name a market but **no token**, so each decoded action is paired against the TVFG edge that realized it; a tie refuses rather than guesses | market id (`topic1`) |
+| [`aave.rs`](../crates/core/src/aave.rs) → `attach_aave_quantities` | Aave's events name both reserve and amount, so the quantity is read from the event directly | the **emitting pool** — mainnet runs Core, Prime, EtherFi and Horizon, and they must not share a balance |
+
+Reading Aave's amount from the event rather than from an edge is not just
+simpler: an ETH supply routed through the WETH gateway produces ETH, WETH *and*
+aToken edges, and choosing among them would be a guess.
+
+Both passes fill only empty quantities, so neither overwrites the generic path,
+but **the venue is assigned independently of the quantity** — only a typed pass
+can know the venue, and `aave_v3_borrow` is the fixture that proved it: the
+generic path filled its quantity, the typed pass then skipped the delta
+entirely, and the debt arrived venue-less.
+
+Adding a protocol means a decoder module, a pass, and a field on
+`ProtocolActions` — not another `build_with_*` method.
+
 ## 11. Output projection — `TxReport`
 
 [`crates/core/src/presentation/tx_report.rs`](../crates/core/src/presentation/tx_report.rs).

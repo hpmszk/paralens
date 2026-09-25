@@ -367,3 +367,152 @@ fn full_trace_fields() -> [TraceField; 19] {
         TraceField::Balance,
     ]
 }
+
+/// Logs of one ERC-20 `Transfer` topic touching one address, over a block range.
+///
+/// Two filters OR'd, because a holder can be either side of a transfer and a
+/// single filter cannot express "topic1 **or** topic2". Selects only what
+/// balance reconstruction needs — plus block numbers and timestamps, so a
+/// caller can time-weight the result without a second round of per-block RPC.
+///
+/// This is the wide-range alternative to `eth_getLogs`, which public RPC tiers
+/// cap severely (Alchemy's free tier at 10 blocks, QuickNode's discover plan at
+/// 5). A campaign window is tens of thousands of blocks, so that path is not
+/// viable and this one is.
+///
+/// # Errors
+/// Returns an error when a filter cannot be built from the supplied hex.
+pub fn token_transfer_logs_query(
+    token: &str,
+    holder_topic: &str,
+    transfer_topic0: &str,
+    from_block: u64,
+    to_block_excl: Option<u64>,
+) -> anyhow::Result<Query> {
+    let sender = LogFilter::all()
+        .and_address(vec![token.to_string()])?
+        .and_topic0(vec![transfer_topic0.to_string()])?
+        .and_topic1(vec![holder_topic.to_string()])?;
+    let receiver = LogFilter::all()
+        .and_address(vec![token.to_string()])?
+        .and_topic0(vec![transfer_topic0.to_string()])?
+        .and_topic2(vec![holder_topic.to_string()])?;
+
+    let mut query = Query::new()
+        .from_block(from_block)
+        .where_logs(sender.or(receiver))
+        .select_block_fields([BlockField::Number, BlockField::Timestamp])
+        .select_log_fields([
+            LogField::Address,
+            LogField::BlockNumber,
+            LogField::LogIndex,
+            LogField::Topic0,
+            LogField::Topic1,
+            LogField::Topic2,
+            LogField::Topic3,
+            LogField::Data,
+        ]);
+    if let Some(to) = to_block_excl {
+        query = query.to_block_excl(to);
+    }
+    Ok(query)
+}
+
+/// Block numbers and timestamps over a range, with no log or tx filter.
+///
+/// Used to price the time axis of a reconstruction: the anchor block and the
+/// window bounds need timestamps even when no transfer happened at them.
+#[must_use]
+pub fn block_timestamps_query(from_block: u64, to_block_excl: u64) -> Query {
+    Query::new()
+        .from_block(from_block)
+        .to_block_excl(to_block_excl)
+        .select_block_fields([BlockField::Number, BlockField::Timestamp])
+}
+
+#[cfg(test)]
+mod transfer_query_tests {
+    use super::*;
+
+    const TRANSFER: &str = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+    const TOKEN: &str = "0x23f5e9c35820f4bab695ac1f19c203cc3f8e1e11";
+    const HOLDER_TOPIC: &str = "0x000000000000000000000000b11c93f04bb7cc8d2d4aba47fcf73170bcea940d";
+
+    /// Pins the wire shape of the transfer scan.
+    ///
+    /// HyperSync treats the `logs` array as a disjunction, so "holder sent **or**
+    /// received" is two filters, not one with two topic slots. Getting that
+    /// wrong yields a query that matches only one direction — which returns
+    /// plausible logs and a silently half-reconstructed balance, the kind of
+    /// error no downstream assertion would catch.
+    #[test]
+    fn transfer_query_matches_both_sides_of_a_transfer() {
+        let query =
+            token_transfer_logs_query(TOKEN, HOLDER_TOPIC, TRANSFER, 26_000_000, Some(26_010_000))
+                .expect("query builds");
+        let json = serde_json::to_value(&query).expect("query serializes");
+
+        assert_eq!(json["from_block"], 26_000_000);
+        assert_eq!(json["to_block"], 26_010_000);
+
+        let filters = json["logs"].as_array().expect("log filters");
+        assert_eq!(filters.len(), 2, "one filter per side of the transfer");
+
+        // Sender side: topic1 is the holder.
+        assert_eq!(filters[0]["address"][0], TOKEN);
+        assert_eq!(filters[0]["topics"][0][0], TRANSFER);
+        assert_eq!(filters[0]["topics"][1][0], HOLDER_TOPIC);
+
+        // Receiver side: topic1 is left open, topic2 is the holder.
+        assert_eq!(filters[1]["address"][0], TOKEN);
+        assert_eq!(filters[1]["topics"][0][0], TRANSFER);
+        assert!(
+            filters[1]["topics"][1]
+                .as_array()
+                .expect("open slot")
+                .is_empty(),
+            "topic1 must be unconstrained on the receiver filter"
+        );
+        assert_eq!(filters[1]["topics"][2][0], HOLDER_TOPIC);
+    }
+
+    /// The time axis must come back with the logs, or reconstruction pays for a
+    /// per-block RPC round-trip it does not need.
+    #[test]
+    fn transfer_query_selects_block_timestamps() {
+        let query = token_transfer_logs_query(TOKEN, HOLDER_TOPIC, TRANSFER, 1, None)
+            .expect("query builds");
+        let json = serde_json::to_value(&query).expect("query serializes");
+        let blocks = json["field_selection"]["block"]
+            .as_array()
+            .expect("block fields");
+        assert!(blocks.iter().any(|field| field == "number"));
+        assert!(blocks.iter().any(|field| field == "timestamp"));
+
+        let logs = json["field_selection"]["log"]
+            .as_array()
+            .expect("log fields");
+        for required in [
+            "block_number",
+            "log_index",
+            "topic0",
+            "topic1",
+            "topic2",
+            "data",
+        ] {
+            assert!(
+                logs.iter().any(|field| field == required),
+                "log field selection must include {required}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_open_ended_range_omits_to_block() {
+        let query = token_transfer_logs_query(TOKEN, HOLDER_TOPIC, TRANSFER, 5, None)
+            .expect("query builds");
+        let json = serde_json::to_value(&query).expect("query serializes");
+        assert_eq!(json["from_block"], 5);
+        assert!(json.get("to_block").is_none_or(serde_json::Value::is_null));
+    }
+}

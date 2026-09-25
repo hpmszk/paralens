@@ -380,6 +380,12 @@ pub async fn analyze_transaction<P: ChainProvider>(
     let gas_attribution = economic_policy.gas_attribution;
     let require_balance_diff = economic_policy.require_balance_diff_for_fot_or_rebasing;
     let economic_actor = intents.iter().find_map(|intent| intent.actor);
+    // Decoded before L6. Lending motifs carry no TVFG edges, so the generic
+    // quantity path finds nothing in their scope; typed actions are what let L6
+    // recover how much a position moved. See `build_with_actions`.
+    let morpho_actions = crate::morpho::extract_morpho_actions(&evidence.logs);
+    let aave_actions = crate::aave::extract_aave_actions(&evidence.logs);
+
     let mut economic_builder = EconomicOutcomeBuilder::new(economic_policy).with_costs(gas_costs(
         chain_id,
         &evidence,
@@ -391,15 +397,23 @@ pub async fn analyze_transaction<P: ChainProvider>(
         economic_builder = economic_builder.with_price_snapshot(snapshot);
     }
     options.stage("L6 economic outcome");
-    let mut economic = economic_builder.build(&tvfg, &l3, &l4, &intents);
+    let mut economic = economic_builder.build_with_actions(
+        &tvfg,
+        &l3,
+        &l4,
+        &intents,
+        &crate::l6_economic::builder::ProtocolActions {
+            morpho: &morpho_actions,
+            aave: &aave_actions,
+            chain_id,
+        },
+    );
     if require_balance_diff {
         append_balance_diff_refusals(&mut economic, options.registry, chain_id, &evidence);
     }
 
     // Runtime invariant assertions (diagnostic, never panic in release)
     debug_assert_invariants(&tvfg, &l4, &intent_composition.projected_intent, &evidence);
-
-    let morpho_actions = crate::morpho::extract_morpho_actions(&evidence.logs);
 
     Ok(TransactionAnalysis {
         reconstruction,

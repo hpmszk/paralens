@@ -193,3 +193,128 @@ fn normalize(mut account: InventoryAccount) -> InventoryAccount {
     }
     account
 }
+
+/// A record carrying one signed lending-position delta and no inventory.
+fn position_record(
+    subject: &AccountingSubject,
+    venue: B256,
+    asset: B256,
+    block: u64,
+    signed: i64,
+) -> ReplayRecord {
+    use paralens::l6_economic::outcome::{TransactionEconomicOutcome, TransactionOutcomeKind};
+    use paralens::l6_economic::policy::EconomicPolicy;
+    use paralens::l6_economic::position_delta::{
+        AssetDelta, PositionDelta, PositionEffect, PositionKey, PositionKind, PositionSource,
+    };
+
+    let delta = PositionDelta {
+        subject: Some(subject.address),
+        key: PositionKey {
+            scope_id: 0,
+            kind: PositionKind::LendingPosition,
+            source: PositionSource::Intent(0),
+        },
+        effect: PositionEffect::Modify,
+        asset_deltas: vec![AssetDelta {
+            asset,
+            signed_quantity: I256::try_from(signed).expect("i256"),
+        }],
+        debt_deltas: Vec::new(),
+        venue: Some(venue),
+        evidence: Vec::new(),
+    };
+
+    ReplayRecord {
+        chain_id: subject.chain_id,
+        block_number: block,
+        block_hash: B256::repeat_byte(block as u8),
+        tx_index: 0,
+        report_hash: format!("pg-position-{block}"),
+        outcome: TransactionEconomicOutcome {
+            kind: TransactionOutcomeKind::ValueAndPositionDeltas,
+            subject: Some(subject.address),
+            inventory_deltas: Vec::new(),
+            position_deltas: vec![delta],
+            structural_profit: Vec::new(),
+            costs: Vec::new(),
+            priced_deltas: Vec::new(),
+            realized_pnl: Vec::new(),
+            unsupported_accounting_claims: Vec::new(),
+            refusals: Vec::new(),
+            policy: EconomicPolicy::default(),
+        },
+    }
+}
+
+/// A reorg rewind must move position accounts back with inventory.
+///
+/// Before the `positions` checkpoint column existed, `rewind_to_block` deleted
+/// and restored only `inventory_accounts`. Position balances survived untouched,
+/// so after a reorg the two sides described different blocks and nothing
+/// reported the disagreement. The in-memory store never had this bug because it
+/// snapshots the whole `StoreState`.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "requires DATABASE_URL and a disposable Postgres database"]
+async fn pg_rewind_moves_position_accounts_back_with_inventory() {
+    let persistence = paralens_wallet::persistence::Persistence::from_env()
+        .await
+        .expect("connect")
+        .expect("DATABASE_URL required");
+    let subject = AccountingSubject {
+        chain_id: 1,
+        address: Address::from([0x55; 20]),
+    };
+    let venue = B256::from([0x66; 32]);
+    let asset = B256::from([0x77; 32]);
+    let mut store = PgPositionStore::new(
+        persistence.pool().clone(),
+        "pg-position-rewind-test",
+        subject.clone(),
+    );
+    let policy = AccountingPolicy {
+        policy_id: "pg-position-rewind-test".into(),
+        lot_selection: LotSelectionMethod::Fifo,
+        mark_policy: MarkPolicy::MarkToMarket,
+    };
+    store.rewind_to_block(0).expect("reset");
+
+    let records = vec![
+        position_record(&subject, venue, asset, 1, 1_000),
+        position_record(&subject, venue, asset, 2, 500),
+        position_record(&subject, venue, asset, 3, 700),
+    ];
+
+    let mut engine = LotReplayEngine::new();
+    for record in &records {
+        engine
+            .apply_report(&mut store, &policy, record)
+            .expect("apply");
+        store.checkpoint(record.block_number);
+    }
+
+    let before = store.position_accounts(&subject).expect("read");
+    assert_eq!(before.len(), 1);
+    assert_eq!(before[0].balance, U256::from(2_200u64));
+
+    // Rewind past blocks 2 and 3. The position must fall back to 1,000 — not
+    // stay at 2,200, which is what happened before the fix.
+    store.rewind_to_block(1).expect("rewind").expect("snapshot");
+    let after = store.position_accounts(&subject).expect("read");
+    assert_eq!(after.len(), 1, "the position survives the rewind");
+    assert_eq!(
+        after[0].balance,
+        U256::from(1_000u64),
+        "position balance must be rewound, not left in the orphaned future"
+    );
+
+    // Re-applying the rewound blocks must reproduce the pre-rewind state.
+    let mut engine2 = LotReplayEngine::new();
+    for record in &records[1..] {
+        engine2
+            .apply_report(&mut store, &policy, record)
+            .expect("reapply");
+    }
+    let replayed = store.position_accounts(&subject).expect("read");
+    assert_eq!(replayed, before);
+}
