@@ -66,26 +66,61 @@ program is previewed by path: `https://<preview>.vercel.app/p/ethena?k=<key>`.
 
 ## Railway — the two Rust services
 
-Create two services from this repository and point each at its
-config-as-code file (Service → Settings → Config-as-code path):
+Railway deprecated **Config as Code** (the `railway.json`/`.toml` file a
+service points at via *Settings → Config-as-code path*): existing services
+that already enabled it keep working until 2026-12-01, but a service that has
+never enabled it — which is every service in this project, since it's a
+monorepo with two services being set up fresh — **cannot opt in anymore**.
+`deploy/railway/*.json` below are kept as the documented intent (and in case
+Railway's replacement, Infrastructure as Code, later reads a repo file
+directly), but the dashboard is what actually wires each service today.
 
-| Service | Config path | Env |
+For each service, in **Settings**:
+
+| Setting | incentives-api | server |
 |---|---|---|
-| incentives-api | `deploy/railway/incentives-api.json` | `DATABASE_URL`, `INCENTIVES_API_KEY` |
-| server | `deploy/railway/server.json` | `QUICKNODE_RPC_URL`, `API_KEY`, … (unchanged) |
+| Root Directory | *(leave empty — repo root; both Dockerfiles `COPY . .`)* | *(leave empty)* |
+| Builder | Dockerfile | Dockerfile |
+| Dockerfile Path (or the `RAILWAY_DOCKERFILE_PATH` service variable, if no path field is offered) | `deploy/docker/incentives-api.Dockerfile` | `deploy/docker/server.Dockerfile` |
+| Healthcheck Path (Deploy tab) | `/health` | `/health` |
+| Watch Paths (Build tab) | `crates/incentives/**`, `crates/core/**`, `apps/incentives-api/**`, `Cargo.toml`, `Cargo.lock`, `deploy/docker/incentives-api.Dockerfile` | `crates/core/**`, `apps/server/**`, `Cargo.toml`, `Cargo.lock`, `deploy/docker/server.Dockerfile` |
+| Env | `DATABASE_URL`, `INCENTIVES_API_KEY` | `QUICKNODE_RPC_URL`, `API_KEY`, … (unchanged) |
 
-> The existing staging `server` service used `railway.json` at the repository
-> root, which moved to `deploy/railway/server.json`. Set its config path once,
-> or its next deploy falls back to auto-detection.
+> The existing staging `server` service previously built from a root-level
+> `Dockerfile` that Railway auto-detected with no dashboard setting needed.
+> That file moved to `deploy/docker/server.Dockerfile`, so its **next deploy
+> breaks unless the Dockerfile Path / `RAILWAY_DOCKERFILE_PATH` above is set
+> first** — auto-detection only finds a file literally named `Dockerfile` at
+> the repo root.
 
-Both configs set watch paths, so a web-only change doesn't rebuild Rust. Turn
-on **Wait for CI** in each service so a red `main` never deploys. The API runs
-its Postgres migrations on boot (table `_sqlx_migrations_incentives`, separate
-from the wallet layer's).
+Turn on **Wait for CI** on each service so a red `main` never deploys. The API
+runs its Postgres migrations on boot (table `_sqlx_migrations_incentives`,
+separate from the wallet layer's).
 
 `DATABASE_URL` can be the existing Supabase Postgres. The incentives tables
 (`incentive_runs`, `incentive_cohort_runs`, `incentive_programs`) don't
 collide with the waitlist tables.
+
+> **Use the Supabase connection pooler, not the direct host.** Supabase's
+> direct-connection hostname (`db.<ref>.supabase.co:5432`) resolves to an
+> **IPv6-only address** (no `A` record) on new projects, and Railway
+> containers have no IPv6 egress — the connection fails at the socket layer
+> with `Network is unreachable (os error 101)`, before TLS or auth.
+>
+> Use the pooler host from **Project Settings → Database → Connection
+> Pooling**, in **session mode, port `5432`** (same host, not the
+> transaction-mode `6543`): `aws-0-<region>.pooler.supabase.com:5432`,
+> username `postgres.<ref>` (not plain `postgres`). Session mode dedicates
+> one backend connection for the life of a client connection — identical to
+> a direct connection, just IPv4-reachable. Transaction mode (`6543`)
+> reassigns the backend connection per transaction, which is unsafe with
+> `sqlx`'s default server-side prepared-statement caching (a statement
+> prepared against one backend can be replayed against another); Supavisor
+> partially emulates prepared statements there, but not reliably enough to
+> use without also calling `.statement_cache_capacity(0)` on the connect
+> options — which none of the `PgPool::connect(&url)` call sites here do.
+> Session mode needs no code change. The same applies to `apps/server`'s
+> wallet-layer `DATABASE_URL` if it ever points at Supabase directly.
 
 ## Mintlify — `apps/docs`
 

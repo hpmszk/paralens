@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
+import { useMemo, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
 import type { ExecutionStepRow, StepAssetFlow, TxReport } from "@/features/txn/lib/types/tx-report";
 import { AddressLink } from "@/features/txn/components/AddressLink";
 import { moneyText } from "@/features/txn/lib/format";
 
 export function ExecutionTimeline({ report }: { report: TxReport }) {
-  const ref = useRef<HTMLDivElement>(null);
   const [showInternal, setShowInternal] = useState(false);
   const steps = report.steps ?? [];
 
@@ -22,28 +20,13 @@ export function ExecutionTimeline({ report }: { report: TxReport }) {
     [steps, showInternal],
   );
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.from("[data-step]", {
-        x: -12,
-        opacity: 0,
-        duration: 0.55,
-        ease: "power3.out",
-        stagger: 0.06,
-      });
-    }, ref);
-    return () => ctx.revert();
-    // Re-run when the set of rendered steps changes (tx switch or toggle).
-  }, [report.tx.hash, showInternal]);
-
   if (steps.length === 0) return null;
 
   return (
-    <section ref={ref} data-report-section className="card p-5 sm:p-6">
+    <section data-report-section className="card p-5 sm:p-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="text-xs uppercase tracking-[0.2em] text-pl-muted">Execution</div>
+          <div className="text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">Execution</div>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">What happened, step by step</h2>
         </div>
         {internalCount > 0 && (
@@ -100,7 +83,7 @@ function StepCard({ step }: { step: ExecutionStepRow }) {
                 internal
               </span>
             )}
-            <span className="text-[11px] uppercase tracking-[0.16em] text-pl-muted">{step.kind}</span>
+            <span className="text-[11px] uppercase font-mono tracking-[0.04em] text-pl-muted">{step.kind}</span>
           </div>
 
           <p className="mt-2 text-sm leading-6 text-white/80">{step.narrative}</p>
@@ -118,7 +101,7 @@ function StepCard({ step }: { step: ExecutionStepRow }) {
 
           {step.counterparties && step.counterparties.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-pl-muted">
-              <span className="uppercase tracking-[0.16em]">via</span>
+              <span className="uppercase font-mono tracking-[0.04em]">via</span>
               {step.counterparties.map((cp) => (
                 <span key={cp.address} className="inline-flex items-center gap-1.5">
                   <AddressLink address={cp.address} className="text-xs" />

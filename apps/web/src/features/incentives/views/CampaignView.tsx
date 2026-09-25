@@ -104,7 +104,7 @@ export function CampaignView({
         }
       />
 
-      <div className="content stagger">
+      <div className="content">
         <PageHeader
           eyebrow={`${venueLabel(campaign.kind)} · ${utcDate(
             pins.window.start,

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { TxSearchBar } from "@/features/txn/components/shell/TxSearchBar";
 import type { TxReport } from "@/features/txn/lib/types/tx-report";
 import { formatBlock, shortAddress } from "@/features/txn/lib/format";
@@ -18,13 +19,14 @@ export function Topbar({
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:gap-4">
         <div className="flex shrink-0 items-center justify-between gap-4 lg:justify-start">
           <div className="flex items-center gap-4">
-            <Link href="/txn" className="flex items-center gap-3 text-sm font-semibold tracking-tight uppercase">
-              <img src="/paralens-logo.jpg" alt="Paralens" className="h-7 w-auto object-contain" />
-              <span className="hidden sm:inline">ParaLens Txn</span>
+            <Link href="/txn" className="flex items-center gap-3 text-sm">
+              <Logo size={22} />
+              <span className="hidden text-xl font-extralight text-input sm:inline" aria-hidden>/</span>
+              <span className="hidden font-medium sm:inline">Transaction explorer</span>
             </Link>
             <a
               href="/docs"
-              className="hidden border border-white/20 px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-white/70 transition hover:border-white/60 hover:text-white md:inline-flex"
+              className="hidden border border-white/20 px-2.5 py-1 text-[11px] uppercase font-mono tracking-[0.04em] text-white/70 transition hover:border-white/60 hover:text-white md:inline-flex"
             >
               API Docs
             </a>

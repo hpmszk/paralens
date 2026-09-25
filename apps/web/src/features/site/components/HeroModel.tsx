@@ -26,8 +26,8 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
 
       const BG     = hexToThree(theme.colors.surface);
       const DOT    = hexToThree(theme.colors.dot);
-      const CYAN   = hexToThree(theme.colors.cyan);
-      const VIOLET = hexToThree(theme.colors.violet);
+      const CYAN   = hexToThree(theme.colors.highlight);
+      const VIOLET = hexToThree(theme.colors.accent);
       const HOT    = hexToThree(theme.colors.hot);
 
       const clock = new THREE.Clock();
@@ -120,8 +120,8 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
         uniforms: {
           uTime:    { value: 0 },
           uDot:     { value: new THREE.Color(DOT)    },
-          uCyan:    { value: new THREE.Color(CYAN)   },
-          uViolet:  { value: new THREE.Color(VIOLET) },
+          uHighlight:    { value: new THREE.Color(CYAN)   },
+          uAccent:  { value: new THREE.Color(VIOLET) },
           uHot:     { value: new THREE.Color(HOT)    },
           uSize:    { value: 3.2 * Math.min(window.devicePixelRatio, 2) },
           uFadeIn:  { value: 0.0 },
@@ -166,8 +166,8 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
         `,
         fragmentShader: `
           uniform vec3  uDot;
-          uniform vec3  uCyan;
-          uniform vec3  uViolet;
+          uniform vec3  uHighlight;
+          uniform vec3  uAccent;
           uniform vec3  uHot;
           uniform float uFadeIn;
           varying float vOpacity;
@@ -183,11 +183,11 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
 
             // subtle cyan tint near cursor only
             vec3 col    = uDot;
-            col         = mix(col, uCyan, vCursorInfluence * 0.28);
+            col         = mix(col, uHighlight, vCursorInfluence * 0.28);
 
             // very soft halo
             float bloom = halo * 0.12;
-            col        += uCyan * bloom;
+            col        += uHighlight * bloom;
 
             float alpha = (core + bloom * 0.2) * vOpacity;
             gl_FragColor = vec4(col, alpha);
@@ -237,8 +237,8 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
       const linesMaterial = new THREE.ShaderMaterial({
         uniforms: {
           uTime:   { value: 0 },
-          uCyan:   { value: new THREE.Color(CYAN)   },
-          uViolet: { value: new THREE.Color(VIOLET) },
+          uHighlight:   { value: new THREE.Color(CYAN)   },
+          uAccent: { value: new THREE.Color(VIOLET) },
           uFadeIn: { value: 0.0 },
           uCursor: { value: new THREE.Vector3(9999, 0, 9999) },
         },
@@ -278,8 +278,8 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
           }
         `,
         fragmentShader: `
-          uniform vec3  uCyan;
-          uniform vec3  uViolet;
+          uniform vec3  uHighlight;
+          uniform vec3  uAccent;
           uniform float uFadeIn;
           varying float vIntensity;
           varying float vLineOp;
@@ -291,10 +291,10 @@ export default function HeroModel({ children }: { children?: ReactNode }) {
             if (base < 0.008) discard;
 
             float hue = fract(vSeed * 3.7);
-            vec3 col  = mix(uCyan, uViolet, hue);
+            vec3 col  = mix(uHighlight, uAccent, hue);
 
             // very subtle cyan nudge near cursor
-            col = mix(col, uCyan, vCursorGlow * 0.25);
+            col = mix(col, uHighlight, vCursorGlow * 0.25);
 
             gl_FragColor = vec4(col, base * 0.55);
           }

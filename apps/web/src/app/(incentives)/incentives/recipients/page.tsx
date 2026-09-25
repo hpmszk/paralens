@@ -34,7 +34,7 @@ export default async function RecipientsPage({
     return (
       <>
         <TopBar crumbs={[{ label: "Recipients" }]} />
-        <div className="content stagger">
+        <div className="content">
           <EmptyState title="The run store is not answering">
             <p className="empty-body">{detail}</p>
           </EmptyState>
@@ -60,7 +60,7 @@ export default async function RecipientsPage({
     return (
       <>
         <TopBar crumbs={[{ label: "Recipients" }]} />
-        <div className="content stagger">
+        <div className="content">
           <PageHeader title="Recipients" />
           <EmptyState title="No campaign has a readable position">
             <p className="empty-body">
@@ -95,7 +95,7 @@ export default async function RecipientsPage({
           />
         }
       />
-      <div className="content stagger">
+      <div className="content">
         <PageHeader
           eyebrow={`${venueLabel(pick.kind)} · ${run.recipients.length.toLocaleString(
             "en-US",

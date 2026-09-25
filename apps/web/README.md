@@ -31,6 +31,9 @@ swapped for `demo.localhost:3000`.
 ## Layout
 
 ```
+src/styles/geist.css         the design system: every colour, radius and font variable
+src/components/Logo.tsx      the one logo
+src/lib/fonts.ts             Geist Sans + Geist Mono, loaded once
 src/proxy.ts                 host routing: <slug>.paralens.ai → /p/<slug>; share-key and admin cookies
 src/app/(site)/              landing, products, txn — root layout with Tailwind
 src/app/(incentives)/        incentives/* (operator) and p/[program]/* (sponsor)
@@ -90,37 +93,31 @@ it rather than shifting the page.
 **Hierarchy comes from type and space.** Surfaces are flat, borders are
 hairlines, nothing nests more than one level deep.
 
-**The ground is drafting paper.** A cool ink field (`#0c0f16`) carrying a 32px
-grid and one soft lift where the eye lands, painted entirely with
-`background-image` on a fixed attachment — no elements, no scroll repaints,
-nothing to hydrate. Everything printed on it is warm (`#ece5d8`): cool paper,
-warm graphite.
+**One system: Geist, dark.** `src/styles/geist.css` holds every value —
+Vercel's gray scale on a `#000` page with `#0a0a0a` surfaces, 1px `#1f1f1f`
+borders, 6/8/12px radii, Geist Sans for everything and Geist Mono for hashes,
+addresses and small labels. Both root layouts import it; the landing's
+Tailwind theme, the tx explorer's `pl-*` names and the explorer's short
+variable names are all mappings onto it. Fonts load once in `src/lib/fonts.ts`
+as variable files, so no weight list and one request per family.
 
-**Two faces, both variable.** Newsreader carries the claims — an editorial serif
-gives a measured finding the register of a research note rather than a dashboard
-tile. Archivo carries everything countable; its tabular figures are what make
-columns comparable down a page. Hashes use the platform's own monospace, because
-a third family for hex digits is a request that buys nothing. Neither declares a
-`weight` array: naming weights makes `next/font` fetch one static instance per
-weight, and omitting it fetches the variable file once (~90KB preloaded for both
-families, against 303KB when weights were named).
+**One logo.** The landing mark, keyed to transparent (`public/paralens-mark.png`
+from `public/paralens-logo.jpg`) and rendered by `src/components/Logo.tsx`.
+Headers show mark · slash · place, as on vercel.com; there is no wordmark.
 
-**Colour carries meaning or nothing.** One data hue (`#2f93c9`) and one
-annotation hue (`#d2592d`) — the draughtsman's red pencil, which marks what is
-being pointed at and never more than one thing at a time. Validated against the
-ink surface: lightness inside the dark band, chroma above the gray floor,
-contrast ≥ 3:1, CVD separation ΔE 22.2 deutan / 31.5 tritan against a target
-of 8. Status colours appear only behind words. The debt-financed segment is
-hatched as well as coloured, so identity survives colour-vision differences,
-print and forced-colours mode.
+**Colour carries meaning or nothing.** One data hue (`#0070f3`, Geist blue) and
+one annotation hue (`#d97706`), which marks what is being pointed at and never
+more than one thing at a time. Validated against `#000` and `#0a0a0a`:
+lightness inside the dark band, chroma above the gray floor, contrast ≥ 3:1,
+CVD separation ΔE 32.0 protan / 28.8 tritan against a target of 8. Status
+colours appear only behind words. The debt-financed segment is hatched as well
+as coloured, so identity survives colour-vision differences, print and
+forced-colours mode.
 
-**Motion degrades to being there.** One orchestrated entrance per page: sections
-rise on a 45ms tread, CSS-only, disabled under reduced-motion. It animates
-`transform` and nothing else. An entrance that starts at `opacity: 0` or
-`scaleX(0)` is one frozen timeline away from hiding the content — a backgrounded
-tab, a throttled renderer — and there is no way back. This is why the capital
-composition bar, the most important shape in the product, does not fill from
-zero.
+**Nothing starts invisible.** No entrance animations anywhere; only the loading
+skeleton moves, and not under reduced motion. An entrance that starts at
+`opacity: 0` or `scaleX(0)` is one frozen timeline away from hiding the
+content — a backgrounded tab, a throttled renderer — and there is no way back.
 
 **A number never renders without its bound.** `MetricRow` arrives as
 `{value, bound, lineage}`; the `≥ ≤ ~` prefix and the styling both derive from

@@ -182,18 +182,26 @@ Two rules the UI exists to uphold, and which a change here must not erode:
   `{value, bound, lineage}`, and the `≥` / `≤` / `~` prefix is derived from
   `bound` by the `Metric` / `MetricFromRow` components — there is no prop that
   renders the value alone.
-- **Colour carries meaning or nothing.** One data hue (`#2f93c9`) and one
-  annotation hue (`#d2592d`), validated against the ink surface `#0c0f16`:
-  lightness inside the dark band, chroma above the gray floor, contrast ≥ 3:1,
-  CVD separation ΔE 22.2 deutan / 31.5 tritan against a target of 8. Status
-  colours appear only behind words, and the debt-financed segment is hatched as
-  well as coloured so identity survives colour-vision differences and print.
-  Re-run the `dataviz` skill's `validate_palette.js` before changing either hue.
-- **Motion must degrade to "simply being there".** The page-load stagger
-  animates `transform` only, never `opacity` or `scale`. An entrance that starts
-  from an invisible state is one frozen timeline away from hiding the page — a
-  backgrounded tab or a throttled compositor leaves it blank with no way back.
-  This is why the capital-composition bar has no fill-from-zero animation.
+- **One design system: Geist, dark** (`apps/web/src/styles/geist.css`), shared
+  by the landing site, `/txn` and the reports — Vercel's type (Geist Sans/Mono
+  via `next/font`), grays, borders and radii. Feature stylesheets only map
+  those tokens; they hold no values. The logo is the landing mark
+  (`/paralens-logo.jpg`, keyed to transparent as `/paralens-mark.png`, rendered
+  by `src/components/Logo.tsx`) and appears as mark · slash · place — never
+  redraw it or add a wordmark.
+- **Colour carries meaning or nothing.** One data hue (`#0070f3`) and one
+  annotation hue (`#d97706`), validated against `#000` and `#0a0a0a`: lightness
+  inside the dark band, chroma above the gray floor, contrast ≥ 3:1, CVD
+  separation ΔE 32.0 protan / 28.8 tritan against a target of 8. Status colours
+  appear only behind words, and the debt-financed segment is hatched as well as
+  coloured so identity survives colour-vision differences and print. Re-run the
+  `dataviz` skill's `validate_palette.js` before changing either hue.
+- **Nothing starts invisible.** Content renders in place with no entrance
+  animation; only the loading skeleton moves. An entrance from `opacity: 0` or
+  `scale(0)` is one frozen timeline away from hiding the page — a backgrounded
+  tab or a throttled compositor leaves it blank with no way back. This is why
+  the capital-composition bar has no fill-from-zero animation, and why the tx
+  explorer's gsap fade-ins were removed.
 - **A refused metric keeps its space.** It renders with the reason in the
   number's place, because a campaign with no cost figure is a finding about the
   campaign rather than a gap in the layout.

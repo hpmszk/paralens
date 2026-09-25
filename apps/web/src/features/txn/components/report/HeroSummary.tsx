@@ -11,7 +11,7 @@ export function HeroSummary({ report, profile }: { report: TxReport; profile: Vi
     <section data-report-section className={`card overflow-hidden rounded-none border ${accentClass(profile.accent, "border")} p-6 sm:p-8`}>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.22em] text-pl-muted">
+          <div className="flex flex-wrap items-center gap-2 text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">
             <span>{report.chain.name}</span>
             <span>Block {formatBlock(report.tx.block_number)}</span>
             <span>{profile.kind}</span>
@@ -47,7 +47,7 @@ export function HeroSummary({ report, profile }: { report: TxReport; profile: Vi
 function Metric({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
     <div className="border border-white/10 bg-white/[0.035] p-4">
-      <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-pl-muted">{icon}{label}</div>
+      <div className="mb-2 flex items-center gap-2 text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">{icon}{label}</div>
       <div className="line-clamp-2 text-sm leading-6 text-white/90">{value}</div>
     </div>
   );

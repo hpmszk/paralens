@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/Logo";
 
 /**
  * Primary navigation.
@@ -78,12 +79,19 @@ export function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <Link href="/incentives" className="sidebar-brand">
-        <span className="brand-mark" aria-hidden>
-          P
+      <div className="sidebar-brand">
+        <span className="brand">
+          <Link href="/" aria-label="paralens.ai">
+            <Logo />
+          </Link>
+          <span className="brand-slash" aria-hidden>
+            /
+          </span>
+          <Link href="/incentives" className="brand-place">
+            Incentives
+          </Link>
         </span>
-        ParaLens
-      </Link>
+      </div>
 
       <nav className="sidebar-nav" aria-label="Primary">
         <div className="nav-section">Analysis</div>

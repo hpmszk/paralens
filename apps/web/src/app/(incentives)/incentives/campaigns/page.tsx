@@ -16,7 +16,7 @@ export default async function CampaignsPage() {
     return (
       <>
         <TopBar crumbs={[{ label: "Campaigns" }]} />
-        <div className="content stagger">
+        <div className="content">
           <EmptyState title="The run store is not answering">
             <p className="empty-body">{detail}</p>
           </EmptyState>
@@ -34,7 +34,7 @@ export default async function CampaignsPage() {
   return (
     <>
       <TopBar crumbs={[{ label: "Campaigns" }]} />
-      <div className="content stagger">
+      <div className="content">
         <PageHeader
           eyebrow={`${groups.length} programs · ${usd(String(totalSpend))} annualized`}
           title="Campaigns"

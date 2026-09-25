@@ -11,7 +11,7 @@ export function AttributionChain({ report }: { report: TxReport }) {
 
   return (
     <section className="card p-5 sm:p-6">
-      <div className="text-xs uppercase tracking-[0.2em] text-pl-muted">Attribution</div>
+      <div className="text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">Attribution</div>
       <h2 className="mt-2 text-2xl font-semibold tracking-tight">Who acted</h2>
       <div className="mt-6 flex flex-col gap-3">
         {chain.map((item, index) => (

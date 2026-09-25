@@ -3,14 +3,16 @@
 import { useCallback, useRef, useState } from "react";
 
 /*
- * Validated against the ink surface #0C0F16: lightness inside the dark band,
- * chroma above the gray floor, contrast >= 3:1, and colour-vision separation
- * ΔE 22.2 deutan / 31.5 tritan against a target of 8.
+ * The two chart hues of the shared design system (src/styles/geist.css), as
+ * values because SVG attributes cannot read CSS variables in every renderer.
+ * Validated against #000 and #0a0a0a: lightness inside the dark band, chroma
+ * above the gray floor, contrast >= 3:1, and colour-vision separation
+ * ΔE 32.0 protan / 28.8 tritan against a target of 8.
  *
  * Re-run the dataviz validator before changing either value.
  */
-export const DATA = "#2f93c9";
-export const EMPHASIS = "#d2592d";
+export const DATA = "#0070f3";
+export const EMPHASIS = "#d97706";
 
 export interface Box {
   width: number;

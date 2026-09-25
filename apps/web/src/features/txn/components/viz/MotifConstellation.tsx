@@ -8,7 +8,7 @@ export function MotifConstellation({ report, profile }: { report: TxReport; prof
   }
   return (
     <section data-report-section className="card p-5 sm:p-6">
-      <div className="text-xs uppercase tracking-[0.2em] text-pl-muted">{profile.title}</div>
+      <div className="text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">{profile.title}</div>
       <h2 className="mt-2 text-2xl font-semibold tracking-tight">Motif constellation</h2>
       <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {Array.from(grouped.entries()).slice(0, 12).map(([scope, kinds]) => {

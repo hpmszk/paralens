@@ -1,0 +1,166 @@
+import Link from "next/link";
+import type { RunSummary } from "@/features/incentives/lib/types";
+import { boundPrefix, multiple, percent, usd } from "@/features/incentives/lib/format";
+
+/**
+ * The questions a sponsor's incentive manager asks, answered per opportunity.
+ *
+ *   1. Are we paying for new demand, or subsidizing recursive leverage?
+ *   2. Who is consuming the budget?
+ *   3. How fragile is what we bought?
+ *   4. What remains after incentives stop?
+ *
+ * Every figure is a field the run already carries — composition, concentration,
+ * risk, coverage — so this view formats and never computes. A reading that
+ * withheld a field says so in the row rather than dropping out of the card.
+ */
+export function ProgramFindings({ readings, base }: { readings: RunSummary[]; base: string }) {
+  const subject = (run: RunSummary) => (
+    <div className="finding-subject">
+      <Link href={`${base}/campaigns/${encodeURIComponent(run.campaign.campaign_id)}`}>
+        {run.campaign.name}
+      </Link>
+      <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 2 }}>
+        {run.coverage.recipients_measured} of {run.coverage.recipients_total} recipients read,
+        holding {percent(run.coverage.reward_share_measured, 1)} of rewards
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="findings">
+      <Question
+        title="Are we paying for new demand, or subsidizing recursive leverage?"
+        foot="Equity is each rewarded position's share of its account's equity. Unread recipients are not assumed to be unlevered."
+      >
+        {readings.map((run) => {
+          const c = run.composition;
+          return (
+            <Row key={run.run_id} subject={subject(run)}>
+              {c && c.expansion_multiple ? (
+                <>
+                  <span className="n">
+                    {boundPrefix(c.borrowed_bound)}
+                    {percent(c.borrowed_share, 1)}
+                  </span>{" "}
+                  of the <span className="n">{usd(c.gross)}</span> measured position is financed
+                  by debt. Each dollar of equity presents as{" "}
+                  <span className="n">
+                    {boundPrefix(c.borrowed_bound)}
+                    {multiple(c.expansion_multiple, 2)}
+                  </span>{" "}
+                  of position.
+                </>
+              ) : (
+                <span className="quiet">
+                  Withheld: too little of the reward set was read to separate equity from debt.
+                </span>
+              )}
+            </Row>
+          );
+        })}
+      </Question>
+
+      <Question
+        title="Who is consuming the budget?"
+        foot="Next measurement: mapping each address to a contract or an EOA, and addresses that share an operator. Until then, the recipient ledger on each campaign lists them by address."
+      >
+        {readings.map((run) => {
+          const c = run.concentration;
+          return (
+            <Row key={run.run_id} subject={subject(run)}>
+              {c ? (
+                <>
+                  <span className="n">{c.recipients_to_half}</span> of{" "}
+                  <span className="n">{c.recipients}</span> addresses take half of the rewards;
+                  the top <span className="n">{c.top_n}</span> take{" "}
+                  <span className="n">{percent(c.top_n_share, 1)}</span>.
+                </>
+              ) : (
+                <span className="quiet">Withheld: no concentration figure for this reading.</span>
+              )}
+            </Row>
+          );
+        })}
+      </Question>
+
+      <Question
+        title="How fragile is what we bought?"
+        foot="Health factor is the protocol's own liquidation measure; below 1.0 a position can be liquidated."
+      >
+        {readings.map((run) => {
+          const r = run.risk;
+          return (
+            <Row key={run.run_id} subject={subject(run)}>
+              {r && r.measured > 0 ? (
+                <>
+                  <span className="n">{r.thin}</span> of <span className="n">{r.measured}</span>{" "}
+                  readable positions sit below health factor{" "}
+                  <span className="n">{r.threshold}</span>, carrying{" "}
+                  <span className="n">{percent(r.thin_reward_share, 1)}</span> of the measured
+                  reward weight
+                  {r.median_health_factor && (
+                    <>
+                      {" "}
+                      (median <span className="n">{r.median_health_factor}</span>)
+                    </>
+                  )}
+                  .
+                </>
+              ) : (
+                <span className="quiet">
+                  No health factor applies: this venue&rsquo;s positions carry no debt to be
+                  liquidated, or none could be read.
+                </span>
+              )}
+            </Row>
+          );
+        })}
+      </Question>
+
+      <Question title="What remains after incentives stop?">
+        <div className="finding-row" style={{ gridTemplateColumns: "1fr" }}>
+          <div className="finding-answer">
+            <span className="n">Not measured yet.</span>{" "}
+            <span className="quiet">
+              Retention compares each recipient&rsquo;s capital during a campaign against a post
+              window that opens once the campaign has ended and a 48-hour horizon has passed. No
+              post window has closed for these campaigns, so a retained-capital figure would move
+              with every block and is not drawn. It is the next measurement this report adds:
+              what the spend bought, after the incentive is gone.
+            </span>
+          </div>
+        </div>
+      </Question>
+    </div>
+  );
+}
+
+function Question({
+  title,
+  foot,
+  children,
+}: {
+  title: string;
+  foot?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h3 className="card-title">{title}</h3>
+      </div>
+      <div>{children}</div>
+      {foot && <div className="card-foot">{foot}</div>}
+    </section>
+  );
+}
+
+function Row({ subject, children }: { subject: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="finding-row">
+      {subject}
+      <div className="finding-answer">{children}</div>
+    </div>
+  );
+}

@@ -40,7 +40,7 @@ export default async function OverviewPage() {
     return (
       <>
         <TopBar crumbs={[{ label: "Overview" }]} />
-        <div className="content stagger">
+        <div className="content">
           <PageHeader title="No data" sub="The run store is not answering." />
           <EmptyState title="Start the API, then reload">
             <p className="empty-body">
@@ -117,7 +117,7 @@ export default async function OverviewPage() {
         }
       />
 
-      <div className="content stagger">
+      <div className="content">
         <PageHeader
           eyebrow="Across all programs"
           title="What did this spend buy?"
