@@ -982,6 +982,8 @@ table.dt tbody tr[data-expanded="true"] td {
 }
 
 .skeleton {
+  /* Placeholder widths are desktop geometry; never let one widen a phone. */
+  max-width: 100%;
   background: linear-gradient(
     90deg,
     var(--surface-2) 25%,
@@ -1148,4 +1150,38 @@ table.dt tbody tr[data-expanded="true"] td {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-4);
+}
+
+/* ============================================================ program report */
+
+/* A sponsor's report: the explorer's instrument, without its navigation. */
+.report {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.report .content {
+  margin: 0 auto;
+  max-width: 1120px;
+}
+
+.report-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display-face);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.report-foot {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding: 16px 20px 24px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-3);
+  text-align: center;
 }

@@ -1,5 +1,7 @@
 /**
- * Hand-mirrored from `crates/incentives/src/report/artifact.rs`.
+ * Hand-mirrored from `crates/incentives/src/report/artifact.rs`, and — for the
+ * program types at the end — from `crates/incentives/src/economics/rollup.rs`,
+ * `crates/incentives/src/program.rs` and `apps/incentives-api/src/lib.rs`.
  *
  * Numbers arrive as decimal strings, not JS numbers, and stay strings until the
  * moment they are formatted. A `f64` cannot hold
@@ -12,7 +14,7 @@ export type Bound = "exact" | "upper" | "lower" | "unknown";
 
 export type Finality = "final" | "provisional";
 
-export type AccountScope = "whole_account" | "campaign_position";
+export type AccountScope = "whole_account" | "campaign_venue";
 
 export type Source =
   | { kind: "trusted_merkl"; snapshot: string }
@@ -253,6 +255,66 @@ export interface Overview {
   annualized_spend_usd: string | null;
   annualized_spend_campaigns: number;
   refusal_reasons: Record<string, number>;
+}
+
+// ------------------------------------------------------------- programs
+
+/** A sponsor's program, without its key hash. `program.rs::ProgramInfo`. */
+export interface ProgramInfo {
+  slug: string;
+  name: string;
+  opportunity_ids: string[];
+}
+
+/** `rollup.rs::ProgramRollup` — a program's latest closed window per opportunity, summed. */
+export interface ProgramRollup {
+  readings: number;
+  open: number;
+  window: AnalysisWindow | null;
+  annualized_spend_usd: MetricRow | null;
+  spend_readings: number;
+  independent_capital_usd: MetricRow | null;
+  capital_readings: number;
+  effective_cost_of_capital: MetricRow | null;
+  cost_readings: number;
+  gross_usd: string | null;
+  expansion_multiple: MetricRow | null;
+  composition_readings: number;
+  capital_scope_mixed: boolean;
+}
+
+/** One opportunity in the field. Identity is null for other programs under a sponsor's scope. */
+export interface BenchmarkRow {
+  member: boolean;
+  campaign_id: string | null;
+  name: string | null;
+  kind: string;
+  compute_chain_id: number;
+  window: AnalysisWindow;
+  annualized_spend_usd: MetricRow | null;
+  independent_capital_usd: MetricRow | null;
+  effective_cost_of_capital: MetricRow | null;
+  expansion_multiple: string | null;
+}
+
+export interface Rank {
+  rank: number;
+  of: number;
+}
+
+export interface Benchmark {
+  rows: BenchmarkRow[];
+  priced: number;
+  program_rank: Rank | null;
+}
+
+/** `GET /api/programs/:slug`. */
+export interface ProgramView {
+  program: ProgramInfo;
+  rollup: ProgramRollup;
+  readings: RunSummary[];
+  open: RunSummary[];
+  benchmark: Benchmark;
 }
 
 /** Metric keys the engine emits. */

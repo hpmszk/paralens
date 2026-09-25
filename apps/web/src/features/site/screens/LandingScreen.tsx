@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { HeroSection } from "@/features/site/components/HeroSection";
 import { NavBar } from "@/features/site/components/NavBar";
+import { ProductsSection } from "@/features/site/components/ProductsSection";
 import { StickyFooter } from "@/features/site/components/StickyFooter";
 
 export default function LandingScreen() {
@@ -53,12 +54,14 @@ export default function LandingScreen() {
   }, []);
 
   return (
-    <main className="bg-background h-screen overflow-hidden">
+    <main className="bg-background min-h-screen">
       <NavBar />
 
       <div className="h-screen">
         <HeroSection />
       </div>
+
+      <ProductsSection />
 
       <StickyFooter />
     </main>
