@@ -90,6 +90,16 @@ impl BlobStore {
         }
     }
 
+    /// Remove one object. Idempotent: deleting a missing key is not an error,
+    /// matching S3, where a delete never reports whether the object existed.
+    pub async fn delete(&self, key: impl AsRef<str>) -> std::io::Result<()> {
+        let path = object_path(key.as_ref())?;
+        match self.inner.delete(&path).await {
+            Ok(()) | Err(object_store::Error::NotFound { .. }) => Ok(()),
+            Err(err) => Err(to_io(err)),
+        }
+    }
+
     pub async fn exists(&self, key: impl AsRef<str>) -> std::io::Result<bool> {
         let path = object_path(key.as_ref())?;
         match self.inner.head(&path).await {
