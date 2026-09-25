@@ -105,13 +105,22 @@ collide with the waitlist tables.
 > direct-connection hostname (`db.<ref>.supabase.co:5432`) resolves to an
 > **IPv6-only address** (no `A` record) on new projects, and Railway
 > containers have no IPv6 egress — the connection fails at the socket layer
-> with `Network is unreachable (os error 101)`, before TLS or auth. Use
-> **Project Settings → Database → Connection Pooling → Transaction mode**
-> instead: host `aws-0-<region>.pooler.supabase.com:6543`, username
-> `postgres.<ref>` (not plain `postgres`). It's IPv4-reachable and is the
-> right choice anyway for a stateless API making many short-lived
-> connections. The same applies to `apps/server`'s wallet-layer
-> `DATABASE_URL` if it ever points at Supabase directly.
+> with `Network is unreachable (os error 101)`, before TLS or auth.
+>
+> Use the pooler host from **Project Settings → Database → Connection
+> Pooling**, in **session mode, port `5432`** (same host, not the
+> transaction-mode `6543`): `aws-0-<region>.pooler.supabase.com:5432`,
+> username `postgres.<ref>` (not plain `postgres`). Session mode dedicates
+> one backend connection for the life of a client connection — identical to
+> a direct connection, just IPv4-reachable. Transaction mode (`6543`)
+> reassigns the backend connection per transaction, which is unsafe with
+> `sqlx`'s default server-side prepared-statement caching (a statement
+> prepared against one backend can be replayed against another); Supavisor
+> partially emulates prepared statements there, but not reliably enough to
+> use without also calling `.statement_cache_capacity(0)` on the connect
+> options — which none of the `PgPool::connect(&url)` call sites here do.
+> Session mode needs no code change. The same applies to `apps/server`'s
+> wallet-layer `DATABASE_URL` if it ever points at Supabase directly.
 
 ## Mintlify — `apps/docs`
 
