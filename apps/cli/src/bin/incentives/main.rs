@@ -12,6 +12,8 @@
 //!            on-chain reads (invariant I5)
 //!   verify   reconstruct each recipient's share from events and compare it
 //!            against what Merkl claimed
+//!   program  manage the programs a sponsor's share link reads (see program.rs)
+//!   push     copy a local file store into Postgres (`push --to pg`)
 //!
 //! Usage:
 //!   incentives report --campaign <id> [--chain 1] [--out DIR] [--top 25] [--samples 5]
@@ -38,8 +40,8 @@ use std::path::PathBuf;
 
 use anyhow::Context;
 use paralens::reconstruction::ingestion::{ChainId, HyperSyncProvider};
-use paralens_incentives::adapters::hypersync::HyperSyncReconstruction;
 use paralens_incentives::adapters::endpoints::{configuration_hint, rpc_url_for_chain};
+use paralens_incentives::adapters::hypersync::HyperSyncReconstruction;
 use paralens_incentives::adapters::rpc::RpcClient;
 use paralens_incentives::adapters::uniswap_v4::{PricedToken, UniswapV4Reader};
 use paralens_incentives::adapters::{leverage_reader_with, LiveChainAccess};
@@ -52,6 +54,8 @@ use paralens_incentives::store::file::FileRunStore;
 use paralens_incentives::store::pg::PgRunStore;
 use paralens_incentives::store::{CohortStore, RunStore};
 
+mod program;
+
 const USAGE: &str = "usage:\n  \
     incentives report --campaign <id> [--chain 1] [--out DIR] [--top 25] [--samples 5]\n  \
     incentives verify --campaign <id> [--chain 1] [--out DIR] [--top 10] [--samples 4]\n  \
@@ -59,7 +63,9 @@ const USAGE: &str = "usage:\n  \
     incentives replay --run <run_id> [--out DIR]\n  \
     incentives record --campaign <id> --dir <fixture dir> [--chain 1]\n  \
     incentives anchor --token <addr> --holder <addr> --from <block> --to <block> \
-[--chain 1] [--samples 5]\n\n\
+[--chain 1] [--samples 5]\n  \
+    incentives program <opportunities|add|set|rotate-key|list|remove> ...  (program --help)\n  \
+    incentives push --to pg\n\n\
     verify scans the campaign window for Transfer logs; public RPC tiers cap\n\
     eth_getLogs hard (Alchemy free: 10 blocks, QuickNode discover: 5), so set\n\
     INCENTIVES_LOG_RANGE to your provider's limit.";
@@ -227,6 +233,13 @@ async fn open_store(root: &PathBuf) -> anyhow::Result<Box<dyn RunStore>> {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let _ = dotenvy::dotenv();
+    // Operator commands over the store take their own arguments.
+    let mut raw = std::env::args().skip(1);
+    match raw.next().as_deref() {
+        Some("program") => return program::program(raw, &data_root()).await,
+        Some("push") => return program::push(raw, &data_root()).await,
+        _ => {}
+    }
     let args = parse_args()?;
     let root = data_root();
     std::fs::create_dir_all(&args.out_dir).context("create --out dir")?;
@@ -564,9 +577,9 @@ async fn report(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
             // A declared chain is not a measured one. Ask the node before
             // reading a single slot: `--chain 8453` against a mainnet URL
             // satisfies every check upstream while every read goes to Ethereum.
-            rpc.verify_chain().await.map_err(|error| {
-                anyhow::anyhow!("{error}. {}", configuration_hint(run_chain))
-            })?;
+            rpc.verify_chain()
+                .await
+                .map_err(|error| anyhow::anyhow!("{error}. {}", configuration_hint(run_chain)))?;
             // Uniswap V4 is the one venue the generic selector cannot build:
             // valuing liquidity needs the pool manager and a price for each of
             // the pool's two currencies, both of which live in the campaign's
@@ -868,8 +881,12 @@ async fn cohort_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
             args.chain
         );
     }
-    let url = rpc_url_for_chain(compute_chain)
-        .with_context(|| format!("no endpoint for chain {compute_chain}; {}", configuration_hint(compute_chain)))?;
+    let url = rpc_url_for_chain(compute_chain).with_context(|| {
+        format!(
+            "no endpoint for chain {compute_chain}; {}",
+            configuration_hint(compute_chain)
+        )
+    })?;
     let rpc = RpcClient::new(url, compute_chain);
     rpc.verify_chain()
         .await
