@@ -7,6 +7,7 @@ import { MetricFromRow, MetricGroup } from "@/features/incentives/components/ui/
 import { Note, PageHeader, Section } from "@/features/incentives/components/ui/Card";
 import { BenchmarkChart } from "@/features/incentives/components/charts/BenchmarkChart";
 import { ReadingTable } from "@/features/incentives/components/tables/ReadingTable";
+import { ProgramFindings } from "@/features/incentives/views/ProgramFindings";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function ProgramReport({
   const unpriced = field - benchmark.priced;
 
   return (
-    <div className="content stagger">
+    <div className="content">
       <PageHeader
         eyebrow={
           rollup.window
@@ -97,6 +98,15 @@ export default async function ProgramReport({
         />
       </MetricGroup>
 
+      {readings.length > 0 && (
+        <Section
+          title="What the spend bought"
+          note="The questions an incentive budget turns on, answered per opportunity from its latest closed window."
+        >
+          <ProgramFindings readings={readings} base={base} />
+        </Section>
+      )}
+
       <Section
         title="Against the field"
         note={`Cost of capital for every program in the store with a closed window. Other programs are anonymized to their venue.${
@@ -130,16 +140,6 @@ export default async function ProgramReport({
           <ReadingTable runs={open} base={base} />
         </Section>
       )}
-
-      <Section title="What remains after incentives stop">
-        <Note>
-          <strong>Not measured yet.</strong> Retention compares each recipient&rsquo;s capital
-          during a campaign against a post window that opens once the campaign has ended and a
-          48-hour horizon has passed. That window has not closed for these campaigns, so a
-          retained-capital figure would move with every block and is not drawn. It is the next
-          measurement this report adds.
-        </Note>
-      </Section>
 
       <Section title="How to read this report">
         <Note>
