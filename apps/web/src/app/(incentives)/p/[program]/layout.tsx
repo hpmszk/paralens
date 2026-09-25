@@ -26,8 +26,8 @@ export default function ProgramLayout({ children }: { children: React.ReactNode 
       <footer className="report-foot">
         <div className="report-foot-inner">
           <span>
-            Every figure is a projection of sealed runs: pinned Merkl snapshots and chain state
-            at pinned blocks, hash-verified on every read.
+            Measured from on-chain positions and Merkl reward data. Confidential — prepared by
+            ParaLens for the recipient of this link.
           </span>
           <a href="https://paralens.ai" className="brand" aria-label="paralens.ai">
             <Logo size={16} />

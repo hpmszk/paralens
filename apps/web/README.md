@@ -93,12 +93,16 @@ it rather than shifting the page.
 **Hierarchy comes from type and space.** Surfaces are flat, borders are
 hairlines, nothing nests more than one level deep.
 
-**One system: Geist, dark.** `src/styles/geist.css` holds every value —
+**Two looks.** The landing site keeps the original paralens.ai brand
+(`src/features/site/site.css`: Clash Display, cyan/violet). Everything behind
+it — `/txn`, `/incentives`, program reports — is one Geist system:
+
+**Geist, dark.** `src/styles/geist.css` holds every value —
 Vercel's gray scale on a `#000` page with `#0a0a0a` surfaces, 1px `#1f1f1f`
 borders, 6/8/12px radii, Geist Sans for everything and Geist Mono for hashes,
-addresses and small labels. Both root layouts import it; the landing's
-Tailwind theme, the tx explorer's `pl-*` names and the explorer's short
-variable names are all mappings onto it. Fonts load once in `src/lib/fonts.ts`
+addresses and small labels. The tx explorer's `pl-*` names (scoped to
+`.pl-dashboard`, since it shares the landing's root layout) and the explorer's
+short variable names are mappings onto it. Fonts load once in `src/lib/fonts.ts`
 as variable files, so no weight list and one request per family.
 
 **One logo.** The landing mark, keyed to transparent (`public/paralens-mark.png`

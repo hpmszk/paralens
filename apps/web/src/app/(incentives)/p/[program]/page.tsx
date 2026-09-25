@@ -50,10 +50,10 @@ export default async function ProgramReport({
         sub={
           <>
             We reconstructed {rollup.readings} completed incentive window
-            {rollup.readings === 1 ? "" : "s"} for {program.name} from chain state and
-            compared {rollup.readings === 1 ? "it" : "them"} against the same measurement
-            across {field} program{field === 1 ? "" : "s"}. One reading per opportunity: its
-            latest window that has closed.
+            {rollup.readings === 1 ? "" : "s"} for {program.name} from on-chain positions
+            and compared {rollup.readings === 1 ? "it" : "them"} with the same measurement
+            across {field} incentive program{field === 1 ? "" : "s"}. Each campaign is
+            measured on its most recent completed window.
           </>
         }
       />
@@ -64,7 +64,7 @@ export default async function ProgramReport({
           row={rollup.annualized_spend_usd ?? undefined}
           format={usd}
           lead
-          context={`Summed over ${rollup.spend_readings} of ${rollup.readings} opportunities.`}
+          context={`Across ${rollup.spend_readings} of ${rollup.readings} campaigns.`}
           withheldNote="No opportunity in this program published a spend figure."
         />
         <MetricFromRow
@@ -74,8 +74,8 @@ export default async function ProgramReport({
           context="The capital underneath the rewarded positions, net of debt."
           withheldNote={
             rollup.capital_scope_mixed
-              ? "Readings measured capital under different account scopes, which do not add."
-              : "No reading measured enough of the reward set to publish equity."
+              ? "The campaigns measure capital on different bases, which cannot be summed."
+              : "Too little of the reward set could be measured to report equity."
           }
         />
         <MetricFromRow
@@ -87,21 +87,21 @@ export default async function ProgramReport({
               ? `${usd(rollup.gross_usd)} of rewarded positions stand on that equity.`
               : undefined
           }
-          withheldNote="No reading carried a capital composition."
+          withheldNote="Too little of the reward set could be measured to separate equity from debt."
         />
         <MetricFromRow
           label="Cost of capital"
           row={rollup.effective_cost_of_capital ?? undefined}
           format={(value) => percent(value, 1)}
           context={rankCopy(benchmark.program_rank) ?? "Annualized spend per dollar of measured equity."}
-          withheldNote="No reading cleared the coverage bar for a cost figure."
+          withheldNote="Too little of the reward set could be measured to report a cost."
         />
       </MetricGroup>
 
       {readings.length > 0 && (
         <Section
           title="What the spend bought"
-          note="The questions an incentive budget turns on, answered per opportunity from its latest closed window."
+          note="The questions an incentive budget turns on, answered for each campaign."
         >
           <ProgramFindings readings={readings} base={base} />
         </Section>
@@ -109,7 +109,7 @@ export default async function ProgramReport({
 
       <Section
         title="Against the field"
-        note={`Cost of capital for every program in the store with a closed window. Other programs are anonymized to their venue.${
+        note={`Cost of capital across every incentive program we measure with a completed window. Other programs are anonymized to their venue.${
           unpriced > 0
             ? ` ${unpriced} more publish no cost figure — their coverage or scoring did not support one — and are not drawn.`
             : ""
@@ -126,16 +126,16 @@ export default async function ProgramReport({
       </Section>
 
       <Section
-        title="The readings"
-        note="The sealed runs these figures were summed from. Each opens to its full reading: who was paid, on what leverage, how close to liquidation."
+        title="Campaigns measured"
+        note="The campaigns behind these figures. Each opens to the full breakdown: who was paid, on what leverage, and how close to liquidation."
       >
         <ReadingTable runs={readings} base={base} />
       </Section>
 
       {open.length > 0 && (
         <Section
-          title="Windows still open"
-          note="These opportunities have no closed window yet, so they are not in the figures above: an open window's numbers move with every block."
+          title="Campaigns still running"
+          note="These campaigns have no completed window yet, so they are not in the figures above; their numbers will settle once the window closes."
         >
           <ReadingTable runs={open} base={base} />
         </Section>

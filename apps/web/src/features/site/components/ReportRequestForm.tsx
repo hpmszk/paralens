@@ -55,7 +55,7 @@ export function ReportRequestForm() {
         type="email"
         required
         placeholder="Work email"
-        className="field flex-1"
+        className="input-brand border px-4 flex-1"
       />
       <label className="sr-only" htmlFor="request-program">
         Protocol or program
@@ -64,11 +64,11 @@ export function ReportRequestForm() {
         id="request-program"
         name="program"
         placeholder="Protocol or program"
-        className="field flex-1"
+        className="input-brand border px-4 flex-1"
       />
       <button
         type="submit"
-        className="btn btn-primary"
+        className="btn-ghost-outline h-11"
         disabled={state === "sending"}
       >
         {state === "sending" ? "Sending…" : "Request a report"}

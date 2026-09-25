@@ -106,7 +106,7 @@ const REFUSAL_COPY: Record<RefusalReason, { title: string; plain: string }> = {
   unsupported_campaign_type: {
     title: "No reader for this campaign type",
     plain:
-      "Nothing here can read positions on this venue yet, so no capital stands behind the rewards that this run can see.",
+      "Nothing here can read positions on this venue yet, so no capital can be attributed to these rewards yet.",
   },
   non_monotonic_scoring: {
     title: "Scoring is not proportional",
@@ -136,11 +136,11 @@ const REFUSAL_COPY: Record<RefusalReason, { title: string; plain: string }> = {
   reward_set_incomplete: {
     title: "Recipient list truncated",
     plain:
-      "Pagination cut the reward set, so shares normalized over what was seen would be inflated.",
+      "The published reward list was incomplete, so shares computed over it would be overstated.",
   },
   unpriced_asset: {
-    title: "Asset has no pinned price",
-    plain: "No price was pinned for an asset in this position, so no USD figure follows.",
+    title: "No reliable price",
+    plain: "No reliable price was available for an asset in this position, so no USD figure is given.",
   },
   equity_non_positive: {
     title: "Equity is zero or negative",
@@ -158,7 +158,7 @@ const REFUSAL_COPY: Record<RefusalReason, { title: string; plain: string }> = {
   },
   state_read_failed: {
     title: "State read failed",
-    plain: "A chain read did not return, so the position behind a reward is unknown.",
+    plain: "The position behind this reward could not be read on-chain.",
   },
   insufficient_coverage: {
     title: "Coverage below the bar",

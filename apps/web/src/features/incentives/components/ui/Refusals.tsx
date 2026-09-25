@@ -25,11 +25,18 @@ function subjectLabel(refusal: Refusal): string | null {
  * number has no sound basis and why. Each one gives the plain reading and then
  * the engine's own detail verbatim, so nothing is lost in the translation.
  */
-export function Refusals({ refusals }: { refusals: Refusal[] }) {
+export function Refusals({
+  refusals,
+  showDetails = true,
+}: {
+  refusals: Refusal[];
+  /** The engine's own detail strings. Operator-facing; off in sponsor reports. */
+  showDetails?: boolean;
+}) {
   if (!refusals.length) {
     return (
       <p style={{ fontSize: 12.5, color: "var(--text-3)", margin: 0 }}>
-        Nothing was withheld in this reading.
+        Nothing was withheld.
       </p>
     );
   }
@@ -60,7 +67,7 @@ export function Refusals({ refusals }: { refusals: Refusal[] }) {
             >
               {copy.plain}
             </p>
-            {refusal.details && (
+            {showDetails && refusal.details && (
               <p
                 style={{
                   fontSize: 11.5,

@@ -3,7 +3,6 @@ import {
   chainName,
   healthFactor,
   percent,
-  shortHash,
   usd,
   utcDate,
   venueLabel,
@@ -17,7 +16,6 @@ import {
   ChartCard,
   Chip,
   EmptyState,
-  Note,
   PageHeader,
   Section,
 } from "@/features/incentives/components/ui/Card";
@@ -46,7 +44,7 @@ export function CampaignView({
   crumbs,
   audience,
 }: {
-  /** Every sealed reading of this campaign, newest first. */
+  /** Every stored run of this campaign, newest first. */
   runs: RunSummary[];
   /** The full artifact of `runs[0]`. */
   run: RunDetail;
@@ -92,14 +90,16 @@ export function CampaignView({
           <>
             <Chip>{chainName(pins.compute_chain_id)}</Chip>
             <Chip tone={campaign.finality === "final" ? "ok" : "warn"}>
-              {campaign.finality}
+              {campaign.finality === "final" ? "Completed window" : "Window in progress"}
             </Chip>
-            <Chip
-              tone={run.integrity.hash_matches ? "ok" : "risk"}
-              title="The report hash is recomputed on every read and compared against the sealed one."
-            >
-              {run.integrity.hash_matches ? "Seal intact" : "Seal broken"}
-            </Chip>
+            {audience === "operator" && (
+              <Chip
+                tone={run.integrity.hash_matches ? "ok" : "risk"}
+                title="The report hash is recomputed on every read and compared against the sealed one."
+              >
+                {run.integrity.hash_matches ? "Seal intact" : "Seal broken"}
+              </Chip>
+            )}
           </>
         }
       />
@@ -112,10 +112,10 @@ export function CampaignView({
           title={campaign.name}
           sub={
             <>
-              {runs.length} sealed reading{runs.length === 1 ? "" : "s"} of this
-              campaign.{" "}
+              {audience === "operator" &&
+                `${runs.length} sealed reading${runs.length === 1 ? "" : "s"} of this campaign. `}
               {campaign.eligibility_gated &&
-                "An eligibility hook gates who can earn, so derived positions are a lower bound. "}
+                "Only eligible addresses can earn, so measured positions are a lower bound. "}
               {campaign.forwarding_enabled &&
                 "Rewards can be forwarded, so some recipients hold no readable position."}
             </>
@@ -124,7 +124,7 @@ export function CampaignView({
 
         {/* The verdict: what the money bought, in one line of arithmetic. */}
         <Section
-          title="The reading"
+          title="At a glance"
           note="Spend, the capital behind it, and what that makes the campaign cost."
         >
           <MetricGroup>
@@ -141,7 +141,7 @@ export function CampaignView({
               withheldNote="Emission could not be established for this window."
             />
             <MetricFromRow
-              label="Independent capital"
+              label="Measured equity"
               row={capital}
               format={usd}
               context={
@@ -397,8 +397,8 @@ export function CampaignView({
         </Section>
 
         <Section
-          title="What changed"
-          note="The findings this reading supports, with the rows behind each."
+          title="Key findings"
+          note="What the figures above add up to."
         >
           <div className="card">
             <InsightList>
@@ -463,38 +463,26 @@ export function CampaignView({
 
         <Section
           title="Recipients"
-          note={`${run.recipients.length} rewarded addresses, aggregated per recipient rather than per reward row. Expand a row for its full reading.`}
+          note={`${run.recipients.length} rewarded addresses. Expand a row for the full position.`}
         >
           <RecipientTable recipients={run.recipients} thinThreshold={THIN} />
         </Section>
 
         {run.refusals.length > 0 && (
           <Section
-            title="What this reading withholds"
-            note={`${run.refusals.length} campaign-level refusal${
-              run.refusals.length === 1 ? "" : "s"
-            }.`}
+            title="What this report does not measure"
+            note={`${run.refusals.length} figure${
+              run.refusals.length === 1 ? " is" : "s are"
+            } withheld rather than estimated, with the reason for each.`}
           >
             <div className="card">
               <div className="card-body">
-                <Refusals refusals={run.refusals} />
+                <Refusals refusals={run.refusals} showDetails={audience === "operator"} />
               </div>
             </div>
           </Section>
         )}
 
-        <Section title="How to reproduce this reading">
-          <Note>
-            Run <span className="code">{shortHash(run.run_id)}</span>, sealed to{" "}
-            <span className="code">{shortHash(run.output_hash)}</span>, hash
-            recomputed on read and{" "}
-            {run.integrity.hash_matches ? "matching" : "NOT matching"}. Window{" "}
-            {utcDate(pins.window.start)} → {utcDate(pins.window.end)}, chain
-            state at {pins.state_blocks.length} pinned block
-            {pins.state_blocks.length === 1 ? "" : "s"}, {pins.merkl_snapshots.length}{" "}
-            Merkl snapshot{pins.merkl_snapshots.length === 1 ? "" : "s"}.
-            </Note>
-        </Section>
       </div>
     </>
   );

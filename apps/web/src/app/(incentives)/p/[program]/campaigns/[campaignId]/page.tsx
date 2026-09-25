@@ -33,7 +33,7 @@ export default async function ProgramCampaign({
       runs={runs}
       run={run}
       cohorts={cohorts}
-      crumbs={[{ label: "Report", href: base || "/" }]}
+      crumbs={[{ label: "Overview", href: base || "/" }]}
       audience="sponsor"
     />
   );

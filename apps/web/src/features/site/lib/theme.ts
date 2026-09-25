@@ -1,16 +1,26 @@
 /**
- * Colours the landing hero's Three.js scene needs as numbers. CSS cannot reach
- * a WebGL shader, so these mirror src/styles/geist.css by hand: keep in sync.
+ * Paralens design tokens — single source of truth for JS/Three.js consumers.
+ * CSS tokens live in src/index.css; keep hex values in sync.
  */
 export const theme = {
   colors: {
-    surface: "#000000", // --ds-bg
-    dot: "#3a3a3a", // resting grid dot, just above the surface
-    highlight: "#ededed", // --ds-text: dots nearest the cursor
-    accent: "#0070f3", // --ds-blue: the ring around the highlight
+    surface: "#050508",
+    dot: "#c8cdd8",
+    cyan: "#00f5ff",
+    violet: "#bf5fff",
     hot: "#ffffff",
   },
+  fonts: {
+    sans: '"Plus Jakarta Sans", system-ui, sans-serif',
+    heading: '"Clash Display", "Plus Jakarta Sans", system-ui, sans-serif',
+    mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+  },
 } as const;
+
+/** Parse a CSS custom property from :root (browser only). */
+export function getCssVar(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
 
 /** Hex string → 0xRRGGBB for Three.js Color(). */
 export function hexToThree(hex: string): number {

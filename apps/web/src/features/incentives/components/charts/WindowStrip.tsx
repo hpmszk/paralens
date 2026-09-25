@@ -82,13 +82,24 @@ export function WindowStrip({
             }}
           >
             <strong style={{ color: "var(--text)" }}>
-              Persistence is not measurable for this campaign yet.
+              Retention is not measured for this campaign yet.
             </strong>{" "}
-            {cohorts.unavailable_because ??
-              "No final cohort run exists for this campaign."}{" "}
-            Retention is read {horizonHours} hours after a campaign ends; this
-            one&rsquo;s analysis window still runs to the chain tip, so a
-            retained-capital figure would move with every block.
+            {operator ? (
+              <>
+                {cohorts.unavailable_because ??
+                  "No final cohort run exists for this campaign."}{" "}
+                Retention is read {horizonHours} hours after a campaign ends;
+                this one&rsquo;s analysis window still runs to the chain tip,
+                so a retained-capital figure would move with every block.
+              </>
+            ) : (
+              <>
+                It compares each recipient&rsquo;s capital during the campaign
+                with a window that opens {horizonHours} hours after it ends.
+                Until that window has closed, a retained-capital figure would
+                keep moving, so none is shown.
+              </>
+            )}
           </p>
 
           {operator && (

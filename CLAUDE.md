@@ -182,13 +182,20 @@ Two rules the UI exists to uphold, and which a change here must not erode:
   `{value, bound, lineage}`, and the `≥` / `≤` / `~` prefix is derived from
   `bound` by the `Metric` / `MetricFromRow` components — there is no prop that
   renders the value alone.
-- **One design system: Geist, dark** (`apps/web/src/styles/geist.css`), shared
-  by the landing site, `/txn` and the reports — Vercel's type (Geist Sans/Mono
-  via `next/font`), grays, borders and radii. Feature stylesheets only map
-  those tokens; they hold no values. The logo is the landing mark
+- **Two looks, on purpose.** The landing site (`/`, `/products/*`) keeps the
+  original paralens.ai brand (Clash Display, cyan/violet, `site.css`). The
+  product surfaces — `/txn`, the `/incentives` explorer and the program
+  reports — run on Geist, dark (`apps/web/src/styles/geist.css`): Vercel's type
+  (Geist Sans/Mono via `next/font`), grays, borders and radii. `/txn` shares the
+  landing's root layout, so its Geist styling is scoped to `.pl-dashboard`. The logo is the landing mark
   (`/paralens-logo.jpg`, keyed to transparent as `/paralens-mark.png`, rendered
   by `src/components/Logo.tsx`) and appears as mark · slash · place — never
   redraw it or add a wordmark.
+- **Program reports are sent to sponsors as-is.** Nothing operator-facing
+  renders under `/p/[program]`: no run ids, hashes, "sealed/pinned" wording,
+  CLI hints, seal chips or engine detail strings. `CampaignView` takes an
+  `audience` and hides those for `"sponsor"`; keep new operator-only content
+  behind the same switch.
 - **Colour carries meaning or nothing.** One data hue (`#0070f3`) and one
   annotation hue (`#d97706`), validated against `#000` and `#0a0a0a`: lightness
   inside the dark band, chroma above the gray floor, contrast ≥ 3:1, CVD
