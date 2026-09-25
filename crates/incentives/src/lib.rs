@@ -17,6 +17,7 @@ pub mod economics;
 pub mod fixture;
 pub mod merkl;
 pub mod positions;
+pub mod program;
 pub mod refusal;
 pub mod report;
 pub mod run;
