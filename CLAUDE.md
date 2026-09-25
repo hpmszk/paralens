@@ -24,7 +24,8 @@ enforced by the crate graph.
 | cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet`, `reconcile`, `chain_worker`, `incentives` |
 | server | `apps/server/` | `paralens-server` | stateless HTTP API over the engine (`server` bin); depends on core only |
 | incentives-api | `apps/incentives-api/` | `paralens-incentives-api` | read-only HTTP API over stored incentive runs (`incentives_api` bin); store-backed, so deliberately **not** part of `paralens-server` |
-| web | `apps/web/` | — (Next.js) | run explorer UI; reads `incentives-api` server-side, has no chain or Merkl access of its own |
+| web | `apps/web/` | — (Next.js 16) | **everything paralens.ai serves**: landing + products, `/txn` tx explorer, `/incentives` operator explorer, and program reports on `<slug>.paralens.ai`. Reads both APIs server-side; no chain or Merkl access of its own. Deployed on Vercel |
+| docs | `apps/docs/` | — (Mintlify) | public API docs, served at `paralens.ai/docs` through a rewrite |
 
 The core lib is named `paralens` (not `paralens_core`) so every downstream crate
 and the whole test suite `use paralens::…` unchanged. The wallet crate imports
@@ -132,8 +133,9 @@ cargo run --bin paralens -- --dump-fixture <dir> <tx_hash>  # mint a fixture
 cargo run --bin fetch_wallet -- --report <dir> <address>    # wallet bundle
 cargo run --bin server                              # HTTP API on $PORT (default 8080)
 
-cargo run -p paralens-incentives-api --bin incentives_api   # runs API on $INCENTIVES_API_PORT (8090)
-npm run dev --prefix apps/web                       # run explorer UI on :3000 (needs the API above)
+cargo run -p paralens-incentives-api --bin incentives_api   # runs API on $PORT / $INCENTIVES_API_PORT (8090)
+npm run dev --prefix apps/web                       # paralens.ai on :3000 (needs the APIs above for /incentives, /p, /txn)
+cargo run --bin incentives -- program add <slug> --name <name> --opportunity <id>  # publish a program report link
 ```
 
 The corpus is the only target that runs with **no credentials and no network**;
@@ -157,6 +159,14 @@ rendered report must be sourced from that bundle; label any claim taken from
 investigation notes rather than the data, and state the FIFO / in-window /
 heuristic caveats explicitly. Bundles are generated output — write them to
 `tmp/` (gitignored), never into the tracked tree.
+
+## Deploying
+
+`docs/deploy.md` is the runbook. Vercel builds `apps/web`; Railway builds the two
+Rust services from `deploy/docker/*.Dockerfile` with `deploy/railway/*.json`; one
+GitHub Actions workflow (`ci.yml`) gates both, with `ci-ok` as the single
+required check. No deploy is scripted in Actions — the hosts' Git integrations
+deploy, and Railway waits for CI.
 
 ## The run explorer (`apps/web` + `apps/incentives-api`)
 
@@ -238,9 +248,39 @@ over one window share window, versions and sampled blocks exactly — so write t
 is the only signal that distinguishes them, and `seal` stays a pure function of
 its inputs. `crates/incentives/tests/file_run_store.rs` pins this.
 
-TypeScript types in `apps/web/src/lib/types.ts` are **hand-mirrored** from
-`crates/incentives/src/report/artifact.rs`. Changing the artifact means changing
-both.
+TypeScript types in `apps/web/src/features/incentives/lib/types.ts` are
+**hand-mirrored** from `crates/incentives/src/report/artifact.rs` (and, for
+programs, `economics/rollup.rs`, `program.rs`, `apps/incentives-api/src/lib.rs`).
+Changing the artifact means changing both.
+
+**Programs — what a sponsor's link reads.** A program is a curated set of Merkl
+*opportunity* ids under a slug (`crates/incentives/src/program.rs`), stored
+beside runs via `ProgramStore` on both backends — never a field on the artifact,
+because the sponsor (Ethena) is not the venue (Aave, Morpho) and is not an input
+to any metric. Naming opportunities rather than campaigns means each new weekly
+campaign joins without an edit. It is served at `<slug>.paralens.ai`
+(`apps/web/src/proxy.ts` rewrites to `/p/[program]`) and opened with a share key
+of which only the blake3 hash is stored.
+
+Access is decided in **one place**: the API's `RequestScope` extractor resolves
+every request to `Scope::All` (service bearer only — the web server) or
+`Scope::Program` (`x-program` + `x-share-key`), and every handler filters through
+it. A wrong key, a missing key and an unknown program are the same 404.
+`apps/incentives-api/tests/scope.rs` asserts on raw bodies that program A's key
+surfaces nothing of B through any route — add a route, and it is covered.
+
+`economics::rollup` is the third on-read projection. It reads **one reading per
+opportunity — its latest final window** — because weekly campaigns' annualized
+spends are rates over consecutive windows and summing them doubles the rate.
+Bounds combine across the sum (`Bound::combine`/`ratio`), capital is withheld
+when readings mix `AccountScope`s, and a one-reading program must reproduce its
+campaign's sealed cost exactly (cohort spend is recovered as `cost × capital`,
+since coverage is stored rounded). Other programs appear in a sponsor's
+benchmark anonymized to their venue.
+
+`incentives push --to pg` moves a file store into Postgres with
+`PgRunStore::import_run`, which keeps each run's recorded write time — stamping
+copies with the copy time would tie reruns and resurface superseded runs.
 
 ## Conventions
 

@@ -1,7 +1,11 @@
-# ParaLens transaction API — multi-stage build.
+# ParaLens transaction API (apps/server) — multi-stage build.
+# Build from the repository root:
+#   docker build -f deploy/docker/server.Dockerfile -t paralens-server .
 # Builds only the `server` binary; the wallet engine (HyperSync) is not shipped.
 
-FROM rust:1-slim AS builder
+# Builder and runtime must share a Debian release: a binary linked against the
+# builder's glibc will not start on an older one.
+FROM rust:1-slim-trixie AS builder
 WORKDIR /app
 
 # System deps for building (rustls uses ring; no OpenSSL needed).
@@ -15,7 +19,7 @@ COPY . .
 RUN cargo build --release --bin server
 
 # ---- runtime ----
-FROM debian:bookworm-slim AS runtime
+FROM debian:trixie-slim AS runtime
 WORKDIR /app
 
 # ca-certificates is required for outbound TLS to the QuickNode RPC endpoint.

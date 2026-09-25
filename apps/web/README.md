@@ -1,8 +1,73 @@
-# Incentive intelligence
+# apps/web — paralens.ai
 
-The application layer over sealed incentive runs. It renders `CampaignReport`
-artifacts the `incentives` CLI wrote; it computes nothing, and reaches neither
-Merkl nor a chain RPC.
+One Next.js 16 app for everything a browser sees:
+
+| Where | What | Root layout |
+|---|---|---|
+| `paralens.ai/` | landing, products, `/products/incentives` | `(site)` — Tailwind 4 |
+| `/txn`, `/tx/[hash]` | transaction explorer (beta, waitlist-gated) | `(site)` |
+| `/docs` | Mintlify, proxied (`next.config.ts`) | — |
+| `/incentives/*` | operator explorer over every sealed run | `(incentives)` — plain CSS |
+| `<slug>.paralens.ai` → `/p/[program]` | a sponsor's program report, opened by share link | `(incentives)` |
+
+Two root layouts, so the landing site's Tailwind and the explorer's stylesheet
+never load on the same page. Deploying: [`docs/deploy.md`](../../docs/deploy.md).
+
+## Run it
+
+```bash
+cp apps/web/.env.example apps/web/.env.local                     # all optional locally
+cargo run -p paralens-incentives-api --bin incentives_api         # :8090, for /incentives and /p
+cargo run --bin server                                            # :8080, for /txn
+npm install --prefix apps/web && npm run dev --prefix apps/web    # :3000
+```
+
+A program report locally: `cargo run --bin incentives -- program add demo
+--name Demo --opportunity <id>`, then open the printed link with the host
+swapped for `demo.localhost:3000`.
+
+`npm run lint`, `npm run typecheck` and `npm run build` are what CI runs.
+
+## Layout
+
+```
+src/proxy.ts                 host routing: <slug>.paralens.ai → /p/<slug>; share-key and admin cookies
+src/app/(site)/              landing, products, txn — root layout with Tailwind
+src/app/(incentives)/        incentives/* (operator) and p/[program]/* (sponsor)
+src/app/api/                 waitlist, survey, analyze proxy (route handlers)
+src/app/global-not-found.tsx 404 for URLs no root layout owns
+src/features/site/           landing components and screens
+src/features/txn/            transaction explorer (components, lib, dashboard.css)
+src/features/incentives/     explorer + reports: components, views, lib, incentives.css
+src/lib/                     shared server code: engine routing, Supabase, access names
+db/migrations/               Supabase SQL for the waitlist and survey tables
+```
+
+## Access
+
+- **Program reports** are unlisted. `?k=<key>` is moved into an httpOnly cookie
+  and redirected away. Every read sends the key server-to-server, and the
+  incentives API decides what it opens. Responses are `noindex` and
+  `no-referrer`.
+- **`/incentives`** is the operator's view of every program. Open it once with
+  `?admin=$INCENTIVES_ADMIN_KEY`. In production it is closed while that
+  variable is unset.
+- **`/txn`** is gated by the Supabase waitlist. To approve a user, set
+  `status = approved` in the `waitlist` table, or
+  `curl -X POST -H "x-admin-secret: $ADMIN_SECRET" -d '{"email":"…","status":"approved"}' /api/admin/waitlist`.
+  Report requests from `/products/incentives` land in the same table, with a
+  note.
+
+## Incentive views
+
+Pages are ordered by the question a sponsor asks, not by the data model. The
+explorer answers: where did the money go (`/incentives`), which programs exist
+(`/campaigns`), what kind of capital (`/capital`), what the rewarded addresses
+did (`/recipients`), and whether it stayed (`/cohorts`). A program report
+answers the same questions for one sponsor, against an anonymized field.
+
+The UI is a **reader**. Program rollups and the benchmark are computed by the
+API (`crates/incentives/src/economics/rollup.rs`), never here.
 
 ## Speed
 
@@ -19,33 +84,6 @@ Production TTFB is 6–11ms per route. Two things keep it there:
 Every route has a `loading.tsx` whose skeleton mirrors the real geometry, so
 navigation is immediate and arriving content settles into space already held for
 it rather than shifting the page.
-
-## Run it
-
-```bash
-cargo run -p paralens-incentives-api --bin incentives_api
-```
-
-```bash
-npm install --prefix apps/web && npm run dev --prefix apps/web
-```
-
-`INCENTIVES_API_URL` (default `http://127.0.0.1:8090`) is read **server-side
-only** — the browser never calls the API, so it needs no CORS and no public
-exposure.
-
-## Information architecture
-
-Pages are ordered by the question a sponsor asks, not by the data model.
-
-| Route | Answers |
-|---|---|
-| `/` | Where did the money go, and what is worth investigating? |
-| `/campaigns` | Which programs exist, and which can be priced at all? |
-| `/campaigns/[id]` | What did **this** campaign buy? |
-| `/capital` | What kind of capital did the spend attract? |
-| `/recipients` | What did the rewarded addresses actually do? |
-| `/cohorts` | Did the capital stay? |
 
 ## Design rules
 
@@ -113,21 +151,11 @@ The same discipline governs the behavioral bands: `Recursive`, `Levered`,
 structure. **New capital**, **persistent capital** and **exited after rewards**
 are three-window statements and appear only once a cohort run exists.
 
-## Layout
+## Types
 
-```
-src/lib/types.ts       hand-mirrored from crates/incentives/src/report/artifact.rs
-src/lib/api.ts         server-side fetch layer
-src/lib/format.ts      decimal-string formatting; nothing becomes a float until render
-src/lib/behavior.ts    behavioral bands derived from measured leverage
-src/components/shell/  AppShell, Sidebar, TopBar
-src/components/ui/     Metric, Insight, ChartCard, EmptyState, Chip
-src/components/charts/ hand-rolled SVG: concentration, scatter, distribution, composition
-src/components/tables/ DataTable (sticky, sortable, expandable) + the two ledgers
-```
-
-Values arrive as decimal strings and stay strings until formatted:
-`0.3867975143314419642687341588` does not survive an `f64`, and this reader has
-no business rounding a figure the engine kept exact.
-
-Changing `CampaignReport` in the Rust crate means changing `types.ts` too.
+`src/features/incentives/lib/types.ts` is hand-mirrored from
+`crates/incentives/src/report/artifact.rs` and, for programs, from
+`economics/rollup.rs`, `program.rs` and `apps/incentives-api/src/lib.rs`.
+Changing the artifact means changing both. Values arrive as decimal strings and
+stay strings until formatted: `0.3867975143314419642687341588` does not survive
+an `f64`.
