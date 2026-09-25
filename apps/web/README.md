@@ -4,6 +4,22 @@ The application layer over sealed incentive runs. It renders `CampaignReport`
 artifacts the `incentives` CLI wrote; it computes nothing, and reaches neither
 Merkl nor a chain RPC.
 
+## Speed
+
+Production TTFB is 6–11ms per route. Two things keep it there:
+
+- **The API carries its own projections.** `RunSummary` includes the capital
+  composition, so `/capital` is a single request rather than one listing plus a
+  full run fetch per campaign. The file backend already deserializes each report
+  to project it, so this costs nothing to compute.
+- **Bulk endpoints for bulk questions.** `/api/cohorts` answers for every
+  campaign in one store scan; asking per campaign meant re-scanning the whole
+  store once per campaign.
+
+Every route has a `loading.tsx` whose skeleton mirrors the real geometry, so
+navigation is immediate and arriving content settles into space already held for
+it rather than shifting the page.
+
 ## Run it
 
 ```bash
@@ -36,12 +52,37 @@ Pages are ordered by the question a sponsor asks, not by the data model.
 **Hierarchy comes from type and space.** Surfaces are flat, borders are
 hairlines, nothing nests more than one level deep.
 
-**Colour carries meaning or nothing.** One data hue (`#4c8de0`) and one emphasis
-hue (`#b8821c`), both validated against the near-black surface: lightness inside
-the dark band, contrast ≥ 3:1, colour-vision separation ΔE 25.9 protan / 21.8
-tritan against a target of 8. Status colours appear only behind words. The
-borrowed-capital segment is hatched as well as coloured, so identity survives
-colour-vision differences, print and forced-colours mode.
+**The ground is drafting paper.** A cool ink field (`#0c0f16`) carrying a 32px
+grid and one soft lift where the eye lands, painted entirely with
+`background-image` on a fixed attachment — no elements, no scroll repaints,
+nothing to hydrate. Everything printed on it is warm (`#ece5d8`): cool paper,
+warm graphite.
+
+**Two faces, both variable.** Newsreader carries the claims — an editorial serif
+gives a measured finding the register of a research note rather than a dashboard
+tile. Archivo carries everything countable; its tabular figures are what make
+columns comparable down a page. Hashes use the platform's own monospace, because
+a third family for hex digits is a request that buys nothing. Neither declares a
+`weight` array: naming weights makes `next/font` fetch one static instance per
+weight, and omitting it fetches the variable file once (~90KB preloaded for both
+families, against 303KB when weights were named).
+
+**Colour carries meaning or nothing.** One data hue (`#2f93c9`) and one
+annotation hue (`#d2592d`) — the draughtsman's red pencil, which marks what is
+being pointed at and never more than one thing at a time. Validated against the
+ink surface: lightness inside the dark band, chroma above the gray floor,
+contrast ≥ 3:1, CVD separation ΔE 22.2 deutan / 31.5 tritan against a target
+of 8. Status colours appear only behind words. The debt-financed segment is
+hatched as well as coloured, so identity survives colour-vision differences,
+print and forced-colours mode.
+
+**Motion degrades to being there.** One orchestrated entrance per page: sections
+rise on a 45ms tread, CSS-only, disabled under reduced-motion. It animates
+`transform` and nothing else. An entrance that starts at `opacity: 0` or
+`scaleX(0)` is one frozen timeline away from hiding the content — a backgrounded
+tab, a throttled renderer — and there is no way back. This is why the capital
+composition bar, the most important shape in the product, does not fill from
+zero.
 
 **A number never renders without its bound.** `MetricRow` arrives as
 `{value, bound, lineage}`; the `≥ ≤ ~` prefix and the styling both derive from

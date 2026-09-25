@@ -190,6 +190,14 @@ pub struct RunSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stored_at: Option<i64>,
     pub recipient_count: usize,
+    /// Capital structure behind the measured positions.
+    ///
+    /// Carried on the summary because a listing already has the recipient rows
+    /// in hand — the file backend deserializes the whole report to project it —
+    /// so computing it here costs nothing, and a caller that needs composition
+    /// across every campaign no longer fetches every run to get it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub composition: Option<crate::economics::composition::CapitalComposition>,
     /// Campaign-level refusal reasons, deduplicated. The full artifact keeps
     /// every refusal with its subject and detail.
     pub refusal_reasons: Vec<crate::refusal::RefusalReason>,
@@ -295,6 +303,12 @@ impl CampaignReport {
             risk: self.risk.clone(),
             stored_at: None,
             recipient_count: self.recipients.len(),
+            composition: crate::economics::composition::capital_composition(
+                &self.recipients,
+                &self.coverage,
+                Decimal::from_str_exact(crate::cohort::THIN_HEALTH_FACTOR)
+                    .unwrap_or(Decimal::ONE),
+            ),
             refusal_reasons,
             refusal_count: self.refusals.len(),
             trusts_merkl: self.trusts_merkl(),

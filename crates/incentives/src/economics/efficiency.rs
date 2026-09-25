@@ -62,6 +62,22 @@ pub fn spend_reconciles(budget_daily: Decimal, reported_daily: Decimal) -> bool 
 /// "enough that the figure is not dominated by whoever happened to be readable".
 pub const MIN_COVERAGE_FOR_EFFICIENCY: &str = "0.5";
 
+/// Minimum recipients whose position was actually read before an
+/// effective-cost figure is reported.
+///
+/// The coverage floor asks what *share* of the rewards was measured. This asks
+/// whether anyone besides one address was. The two fail independently: a
+/// campaign with three recipients, one readable, holding 87% of the rewards
+/// clears the coverage bar comfortably and still produces a ratio that
+/// describes a single balance sheet — measured live at **801%**, on $173K of
+/// capital, which is not a mispriced program but a program that is not
+/// functioning.
+///
+/// Three is deliberately low. Every campaign in this market that prices
+/// legitimately measures at least eleven; the bar exists to exclude one and two,
+/// not to demand a sample.
+pub const MIN_MEASURED_RECIPIENTS: usize = 3;
+
 /// Effective cost of capital: annualized spend per dollar of independent
 /// capital, expressed as a rate (0.46 == 46% APR).
 ///

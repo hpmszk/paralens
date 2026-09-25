@@ -116,6 +116,12 @@ impl CohortStore for FileRunStore {
         &self,
         campaign_id: &str,
     ) -> Result<Vec<StoredCohort>, StoreError> {
+        let mut all = self.list_cohorts().await?;
+        all.retain(|entry| entry.report.campaign_id.eq_ignore_ascii_case(campaign_id));
+        Ok(all)
+    }
+
+    async fn list_cohorts(&self) -> Result<Vec<StoredCohort>, StoreError> {
         // The blob layout is keyed by run id, not by campaign, so selecting a
         // campaign means reading the set. Cohort runs are few — one per
         // campaign per post window — so this stays cheap where a per-recipient
@@ -141,12 +147,10 @@ impl CohortStore for FileRunStore {
             };
             let report: CohortReport = serde_json::from_slice(&bytes)
                 .map_err(|error| StoreError::Backend(format!("{key}: {error}")))?;
-            if report.campaign_id.eq_ignore_ascii_case(campaign_id) {
-                found.push(StoredCohort {
-                    report,
-                    stored_at: Some(modified),
-                });
-            }
+            found.push(StoredCohort {
+                report,
+                stored_at: Some(modified),
+            });
         }
         found.sort_by_key(|entry| std::cmp::Reverse(entry.stored_at));
         Ok(found)

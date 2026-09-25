@@ -180,9 +180,25 @@ impl CohortStore for PgRunStore {
         &self,
         campaign_id: &str,
     ) -> Result<Vec<StoredCohort>, StoreError> {
+        self.cohort_rows(Some(campaign_id)).await
+    }
+
+    async fn list_cohorts(&self) -> Result<Vec<StoredCohort>, StoreError> {
+        self.cohort_rows(None).await
+    }
+}
+
+impl PgRunStore {
+    /// Cohort rows, optionally narrowed to one campaign. Postgres can filter,
+    /// so unlike the blob backend this is a real index lookup rather than a scan.
+    async fn cohort_rows(
+        &self,
+        campaign_id: Option<&str>,
+    ) -> Result<Vec<StoredCohort>, StoreError> {
         let rows = sqlx::query(
             "SELECT report, EXTRACT(EPOCH FROM updated_at)::bigint AS stored_at \
-             FROM incentive_cohort_runs WHERE lower(campaign_id) = lower($1) \
+             FROM incentive_cohort_runs \
+             WHERE $1::text IS NULL OR lower(campaign_id) = lower($1) \
              ORDER BY updated_at DESC",
         )
         .bind(campaign_id)

@@ -147,9 +147,9 @@ const REFUSAL_COPY: Record<RefusalReason, { title: string; plain: string }> = {
     plain: "Leverage is undefined when there is no positive equity to divide by.",
   },
   unknown_chain: {
-    title: "Chain not configured",
+    title: "Wrong chain for this campaign",
     plain:
-      "No protocol deployment is configured for this chain, and another chain's addresses would be silently wrong.",
+      "Positions were not read, because the chain they would have been read from is not the one this campaign computes on. Another chain's contracts would describe unrelated positions.",
   },
   insufficient_finality: {
     title: "Window has not settled",

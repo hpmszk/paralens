@@ -1,57 +1,51 @@
-/*
- * ParaLens — incentive intelligence.
- *
- * A design system, not per-page styling. Three rules hold it together:
- *
- * 1. Hierarchy comes from type and space, not from boxes and colour. Surfaces
- *    are flat, borders are hairlines, and nothing nests more than one level.
- * 2. Colour carries meaning or nothing. There is one data hue and one emphasis
- *    hue, both validated for contrast and colour-vision separation against this
- *    surface. Status colours exist only behind words — never as the sole channel.
- * 3. Numbers are the content. Everything numeric is tabular-aligned so columns
- *    compare by eye, and precision is never padded beyond what was measured.
- */
-
 :root {
-  /* Surfaces — neutral near-black, no hue cast. */
-  --bg: #0a0a0a;
-  --surface: #101010;
-  --surface-2: #161616;
-  --surface-hover: #1a1a1a;
-  --border: #222222;
-  --border-strong: #2e2e2e;
+  /*
+   * Ground: a cool ink, not neutral black. Everything printed on it is warm, and
+   * that tension — cool paper, warm graphite — is the product's whole look.
+   */
+  --bg: #0c0f16;
+  --bg-lift: #101520;
+  --surface: #11161f;
+  --surface-2: #161c27;
+  --surface-hover: #1b222e;
+  --border: #1f2733;
+  --border-strong: #2b3542;
 
-  /* Ink */
-  --text: #ededed;
-  --text-2: #a1a1a1;
-  --text-3: #6e6e6e;
-  --text-4: #4d4d4d;
+  /* Ink: warm, like pencil on drafting paper. */
+  --text: #ece5d8;
+  --text-2: #a8a396;
+  --text-3: #75756e;
+  --text-4: #4f5259;
 
   /*
-   * Data hues. Validated on this surface: L within 0.48–0.67, contrast >= 3:1,
-   * CVD separation ΔE 25.9 protan / 21.8 tritan — far above the 8 target.
-   * `--data` is measured quantity; `--emphasis` marks the subset under
-   * discussion and is always accompanied by a label.
+   * Validated on this surface: L inside 0.48–0.67, chroma >= 0.1, contrast >= 3:1,
+   * CVD separation ΔE 22.2 deutan / 31.5 tritan against a target of 8.
+   * `--data` is a measured quantity. `--annot` is the draughtsman's red pencil:
+   * it marks what is being pointed at, never more than one thing at a time.
    */
-  --data: #4c8de0;
-  --data-soft: rgba(76, 141, 224, 0.16);
-  --data-line: rgba(76, 141, 224, 0.4);
-  --emphasis: #b8821c;
-  --emphasis-soft: rgba(184, 130, 28, 0.16);
+  --data: #2f93c9;
+  --data-soft: rgba(47, 147, 201, 0.14);
+  --data-line: rgba(47, 147, 201, 0.34);
+  --annot: #d2592d;
+  --annot-soft: rgba(210, 89, 45, 0.13);
 
-  /* Status — used in text and badges, never alone. */
-  --ok: #3fb950;
-  --warn: #d29922;
-  --risk: #f85149;
+  /* Status lives behind words, never alone. */
+  --ok: #5c9e73;
+  --warn: #c08a3e;
+  --risk: #d2592d;
 
-  --radius: 6px;
-  --radius-sm: 4px;
+  --radius: 3px;
+  --radius-sm: 2px;
 
-  --sidebar-w: 216px;
+  --sidebar-w: 212px;
   --topbar-h: 52px;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono-face), ui-monospace, "SF Mono", monospace;
+  --font-display-face: var(--font-display), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-ui), "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  /* One tempo for the whole interface. */
+  --ease: cubic-bezier(0.2, 0.7, 0.25, 1);
 }
 
 * {
@@ -65,13 +59,29 @@ body {
   background: var(--bg);
 }
 
+/*
+ * The ground is drafting paper: a 32px grid at very low contrast, plus one soft
+ * lift behind the top-left where the eye lands. Both are painted with
+ * `background-image` on a fixed attachment, so they cost no elements, no
+ * repaints on scroll, and nothing to hydrate.
+ */
 body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 13px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(
+      900px 520px at 14% -6%,
+      rgba(47, 147, 201, 0.07),
+      transparent 70%
+    ),
+    linear-gradient(rgba(236, 229, 216, 0.016) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 229, 216, 0.016) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  background-attachment: fixed;
 }
 
 a {
@@ -114,29 +124,50 @@ button {
 }
 
 .sidebar-brand {
+  font-family: var(--font-display-face);
+  font-size: 16px;
+  letter-spacing: 0;
   height: var(--topbar-h);
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 16px;
   border-bottom: 1px solid var(--border);
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: -0.01em;
+  font-weight: 500;
   flex-shrink: 0;
 }
 
+/* A surveyor's registration mark rather than a logo square. */
 .brand-mark {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  background: var(--text);
-  display: grid;
-  place-items: center;
-  color: var(--bg);
-  font-size: 10px;
-  font-weight: 700;
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
+  position: relative;
+  border: 1px solid var(--data);
+  border-radius: 50%;
+}
+
+.brand-mark::before,
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  background: var(--data);
+}
+
+.brand-mark::before {
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.brand-mark::after {
+  top: 50%;
+  left: -3px;
+  right: -3px;
+  height: 1px;
+  transform: translateY(-50%);
 }
 
 .sidebar-nav {
@@ -175,6 +206,17 @@ button {
   background: var(--surface-2);
   color: var(--text);
   font-weight: 500;
+  position: relative;
+}
+
+.nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  background: var(--data);
 }
 
 .nav-item svg {
@@ -199,6 +241,7 @@ button {
 
 .topbar {
   height: var(--topbar-h);
+  font-size: 12.5px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -206,7 +249,7 @@ button {
   padding: 0 20px;
   position: sticky;
   top: 0;
-  background: rgba(10, 10, 10, 0.86);
+  background: rgba(12, 15, 22, 0.82);
   backdrop-filter: blur(8px);
   z-index: 20;
 }
@@ -243,11 +286,13 @@ button {
 }
 
 .page-title {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  margin: 0 0 4px;
-  line-height: 1.25;
+  font-family: var(--font-display-face);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  margin: 0 0 6px;
+  line-height: 1.12;
+  color: var(--text);
 }
 
 .page-sub {
@@ -258,12 +303,24 @@ button {
 }
 
 .eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 10px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-3);
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* A short rule after the eyebrow — the margin note on a drawing. */
+.eyebrow::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  max-width: 120px;
+  background: linear-gradient(90deg, var(--border-strong), transparent);
 }
 
 /* ============================================================ sections */
@@ -282,10 +339,12 @@ button {
 }
 
 .section-title {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display-face);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: -0.008em;
   margin: 0;
+  line-height: 1.2;
 }
 
 .section-note {
@@ -304,6 +363,20 @@ button {
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--surface);
+  position: relative;
+}
+
+/* A hairline of the data hue along the top edge — the instrument's own rule. */
+.metric-group::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--data-line),
+    transparent 62%
+  );
 }
 
 .metric {
@@ -320,24 +393,28 @@ button {
 }
 
 .metric-label {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-3);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
   display: flex;
   align-items: center;
   gap: 5px;
 }
 
 .metric-value {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums lining;
+  font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
 .metric-value[data-lead="true"] {
-  font-size: 30px;
+  font-size: 34px;
+  font-weight: 600;
 }
 
 .metric-value[data-muted="true"] {
@@ -369,6 +446,11 @@ button {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
+  transition: border-color 160ms var(--ease);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
 }
 
 .card-head {
@@ -382,10 +464,12 @@ button {
 }
 
 .card-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--font-display-face);
+  font-size: 16px;
+  font-weight: 400;
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
 }
 
 .card-question {
@@ -434,17 +518,22 @@ button {
 }
 
 .insight-kind {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-3);
-  letter-spacing: 0.02em;
-  padding-top: 1px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding-top: 5px;
+  font-weight: 500;
 }
 
+/* Claims are set in the serif: a finding reads as a sentence, not a tile. */
 .insight-claim {
-  font-size: 13px;
-  line-height: 1.55;
+  font-family: var(--font-display-face);
+  font-size: 16px;
+  line-height: 1.5;
   margin: 0;
   color: var(--text);
+  letter-spacing: -0.003em;
 }
 
 .insight-claim .n {
@@ -462,8 +551,13 @@ button {
 .insight-link {
   font-size: 11.5px;
   color: var(--data);
-  margin-top: 6px;
+  margin-top: 7px;
   display: inline-block;
+  transition: transform 140ms var(--ease);
+}
+
+.insight-link:hover {
+  transform: translateX(2px);
 }
 
 .insight-link:hover {
@@ -898,9 +992,53 @@ table.dt tbody tr[data-expanded="true"] td {
   border-radius: var(--radius-sm);
 }
 
+/* ============================================================ motion
+ *
+ * One orchestrated entrance per page and nothing else. Sections rise in
+ * sequence with a fixed 45ms tread, so the page assembles top-down the way a
+ * reader consumes it.
+ *
+ * The stagger animates **transform only, never opacity.** An entrance that
+ * starts at `opacity: 0` is one frozen timeline away from hiding the page: a
+ * backgrounded tab, a throttled renderer or a compositor that never advances
+ * leaves the content invisible with no way back. Sliding from a visible state
+ * degrades to simply being there, which is the correct failure. It is CSS-only,
+ * so no JavaScript runs to produce it and it cannot delay interactivity.
+ */
 @media (prefers-reduced-motion: no-preference) {
   .skeleton {
     animation: shimmer 1.3s ease infinite;
+  }
+
+  .stagger > * {
+    animation: rise 460ms var(--ease) backwards;
+  }
+
+  .stagger > *:nth-child(1) { animation-delay: 20ms; }
+  .stagger > *:nth-child(2) { animation-delay: 65ms; }
+  .stagger > *:nth-child(3) { animation-delay: 110ms; }
+  .stagger > *:nth-child(4) { animation-delay: 155ms; }
+  .stagger > *:nth-child(5) { animation-delay: 200ms; }
+  .stagger > *:nth-child(6) { animation-delay: 245ms; }
+  .stagger > *:nth-child(7) { animation-delay: 290ms; }
+  .stagger > *:nth-child(n + 8) { animation-delay: 330ms; }
+
+  /*
+   * The composition bar deliberately does NOT animate its own width.
+   *
+   * A fill-from-zero reads well, but `scaleX(0)` cannot degrade to "simply
+   * being there" — under a frozen or throttled timeline it leaves the single
+   * most important shape on the page invisible. It rides the section stagger
+   * instead, which slides and can only ever fail to being in place.
+   */
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(7px);
+  }
+  to {
+    transform: none;
   }
 }
 
@@ -979,8 +1117,21 @@ table.dt tbody tr[data-expanded="true"] td {
   }
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 ::selection {
-  background: rgba(76, 141, 224, 0.3);
+  background: rgba(47, 147, 201, 0.32);
+  color: var(--text);
 }
 
 ::-webkit-scrollbar {

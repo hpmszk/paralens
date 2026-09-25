@@ -29,7 +29,7 @@ export default async function CapitalPage() {
     return (
       <>
         <TopBar crumbs={[{ label: "Capital" }]} />
-        <div className="content">
+        <div className="content stagger">
           <EmptyState title="The run store is not answering">
             <p className="empty-body">{detail}</p>
           </EmptyState>
@@ -38,22 +38,14 @@ export default async function CapitalPage() {
     );
   }
 
-  // Composition needs the recipient rows, which only the detail endpoint
-  // carries — and only campaigns clearing the coverage floor have one at all.
-  const candidates = groups.filter(
-    (group) => Number(group.latest.coverage.reward_share_measured) >= 0.5,
+  // Composition rides on the listing, so this page is a single request. It used
+  // to fetch every qualifying run in full — hundreds of recipient rows apiece —
+  // to recover a figure the summary can carry in a few hundred bytes.
+  const entries: Entry[] = groups.flatMap((group) =>
+    group.latest.composition
+      ? [{ group, composition: group.latest.composition }]
+      : [],
   );
-  const details = await Promise.all(
-    candidates.map(async (group) => {
-      try {
-        const run = await api.run(group.latest.run_id);
-        return run.composition ? { group, composition: run.composition } : null;
-      } catch {
-        return null;
-      }
-    }),
-  );
-  const entries = details.filter((entry): entry is Entry => entry !== null);
 
   const totalGross = entries.reduce((s, e) => s + Number(e.composition.gross), 0);
   const totalEquity = entries.reduce((s, e) => s + Number(e.composition.equity), 0);
@@ -63,7 +55,7 @@ export default async function CapitalPage() {
   return (
     <>
       <TopBar crumbs={[{ label: "Capital" }]} />
-      <div className="content">
+      <div className="content stagger">
         <PageHeader
           eyebrow="Capital quality"
           title="What kind of capital did the spend attract?"

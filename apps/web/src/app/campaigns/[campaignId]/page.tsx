@@ -117,7 +117,7 @@ export default async function CampaignAnalysis({
         }
       />
 
-      <div className="content">
+      <div className="content stagger">
         <PageHeader
           eyebrow={`${venueLabel(campaign.kind)} · ${utcDate(
             pins.window.start,

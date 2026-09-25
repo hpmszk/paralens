@@ -67,6 +67,9 @@ throughout. A took **75%** of the rewards.
 | `during_vs_baseline` | `none` — no ratio against a zero baseline | `1` |
 | `retained_vs_during` | `0` | `1` |
 | `absent_in_baseline` | **yes** | no |
+| `base/wrong_chain_state_read` | 8453 | `MORPHOCOLLATERAL` | A Base campaign handed chain access that serves Ethereum. The state is deliberately **readable** — both recipients carry account rows and health factors at both sampled blocks — so a run that ignored the chain would report leverage, independent capital and an effective cost describing *Ethereum* positions as this Base campaign's capital, with correct lineage and a hash that re-derives. Concentration (from Merkl, chainless) must survive; risk (from chain state) must not. `refusal_reasons_absent: StateReadFailed` pins that the run refuses **before** issuing a read. |
+| `ethereum/vault_share_position` | 1 | `ERC20LOGPROCESSOR` | A vault-share campaign — the shape that was unmeasurable until 2026-09-24, worth **$25.5M/yr** live across two Sentora vaults. The recipient holds ERC-4626 shares; the *vault* holds the market position, so reading their Morpho position returned a confident zero. Pins that a zero-debt venue-scoped position yields an equity ratio of 1, an independent-capital figure and an effective cost, and that a position with no health factor stays out of the risk distribution rather than entering it as healthy. **Does not** pin reader selection — see the harness caveat below. |
+| `ethereum/venue_scoped_gross` | 1 | `MORPHOSUPPLY` | A Morpho campaign sharing its pool with a sibling. Pins that a **read** `CampaignVenue` position replaces the `share x TVL` estimate: it needs no denominator, so a shared pool stops costing the campaign its gross, and it is `Exact` rather than bounded. Converts to USD only via a Merkl-published price, with lineage to match; a whole-account reading (Aave, Dolomite) is never substituted because it describes the address, not the campaign position. `TvlScopeMismatch` is still raised — the refusal is about the estimate and remains true. |
 
 **Reward-weighted retention: 0.25.** Three quarters of what this program paid
 for was gone within 48 hours. An unweighted mean reads 0.5 and understates it,
@@ -126,7 +129,16 @@ moved `recipients_total` from 380 to 352 and the top holder from an apparent
   26038254 (collateral, shares, market totals, oracle price and lltv all taken
   off chain), and the selector is unit-tested, but `FixtureChainAccess` serves
   `AccountState` directly rather than raw market calls — so no campaign fixture
-  exercises the decode path end to end.
+  exercises the decode path end to end. The same gap applies to **reader
+  selection**: because the harness short-circuits `leverage_reader_for`, a
+  regression removing an entire adapter branch leaves every campaign fixture
+  green. Verified by deleting the ERC-4626 branch and watching
+  `ethereum/vault_share_position` still pass. Selection is covered by
+  `adapters::selection_tests`, decode math by each adapter's own tests; closing
+  the gap properly needs the harness to route through selection.
 - **Base.** Morpho Blue ships to Base at the same address and the reader
   supports chain 8453, but no Base RPC is configured locally, so the Base
-  campaigns in this market remain unmeasured here.
+  campaigns in this market remain unmeasured here. Until one is configured the
+  engine now says so plainly rather than reading Ethereum: `base/wrong_chain_state_read`
+  pins the refusal, and the `incentives` CLI refuses to start a run whose
+  `--chain` disagrees with the campaign's `computeChainId`.

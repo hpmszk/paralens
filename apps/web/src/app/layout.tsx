@@ -1,19 +1,33 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, Newsreader } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/shell/AppShell";
 
-const inter = Inter({
+/*
+ * Two webfonts, both variable, both subset to latin. Hashes and addresses use
+ * the platform's own monospace — a third family for hex digits is a network
+ * request that buys nothing.
+ *
+ * Newsreader carries the claims: an editorial serif gives a measured finding the
+ * register of a research note rather than a dashboard tile. Archivo carries
+ * everything countable; its tabular figures are what make columns comparable
+ * down a page.
+ */
+/*
+ * No `weight` array: both families are variable, and naming weights makes
+ * next/font fetch one static instance per weight. Omitting it fetches the
+ * variable file once and every weight comes free — two requests instead of
+ * nine, and roughly a quarter of the bytes.
+ */
+const display = Newsreader({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
+  variable: "--font-display",
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const ui = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono-face",
+  variable: "--font-ui",
   display: "swap",
 });
 
@@ -25,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${ui.variable}`}>
       <body>
         <AppShell>{children}</AppShell>
       </body>

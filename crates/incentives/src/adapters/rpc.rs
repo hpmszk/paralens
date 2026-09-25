@@ -14,6 +14,16 @@ pub enum RpcError {
     Malformed(String),
     #[error("no block found at or before timestamp {0}")]
     NoBlockAtTimestamp(i64),
+    /// The endpoint serves a different chain than the client was told.
+    ///
+    /// The last gap a campaign-versus-RPC check cannot close on its own: that
+    /// check compares the campaign's chain against what the caller *declared*,
+    /// and a declaration is not a measurement.
+    #[error(
+        "endpoint serves chain {reported} but was configured as chain {declared}; \
+         refusing to read it as chain {declared}"
+    )]
+    ChainMismatch { declared: u64, reported: u64 },
 }
 
 /// A block's number and timestamp.
@@ -82,6 +92,37 @@ impl RpcClient {
             .get("result")
             .cloned()
             .ok_or_else(|| RpcError::Malformed(format!("{method}: no result field")))
+    }
+
+    /// Ask the endpoint which chain it actually serves.
+    ///
+    /// [`Self::chain_id`] is what the caller *declared*, usually from a CLI
+    /// flag. This is what the node *reports*. The two disagreeing is the last
+    /// way a run can still read the wrong chain after the campaign-versus-RPC
+    /// guard: declare `--chain 8453`, point at a mainnet URL, and every check
+    /// upstream agrees while every read goes to Ethereum.
+    ///
+    /// # Errors
+    /// Transport or malformed-response errors from the endpoint.
+    pub async fn reported_chain_id(&self) -> Result<u64, RpcError> {
+        let result = self.request("eth_chainId", json!([])).await?;
+        parse_quantity(&result)
+    }
+
+    /// Confirm the endpoint serves the chain this client claims.
+    ///
+    /// # Errors
+    /// [`RpcError::ChainMismatch`] when the node reports a different chain, or
+    /// a transport error when it cannot be asked.
+    pub async fn verify_chain(&self) -> Result<(), RpcError> {
+        let reported = self.reported_chain_id().await?;
+        if reported == self.chain_id {
+            return Ok(());
+        }
+        Err(RpcError::ChainMismatch {
+            declared: self.chain_id,
+            reported,
+        })
     }
 
     /// `eth_call` at a specific block, returning the raw return data.

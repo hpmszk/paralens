@@ -226,6 +226,7 @@ export interface RunSummary {
   risk?: RiskConcentration | null;
   stored_at?: number | null;
   recipient_count: number;
+  composition?: CapitalComposition | null;
   refusal_reasons: RefusalReason[];
   refusal_count: number;
   trusts_merkl: boolean;

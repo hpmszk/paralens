@@ -386,7 +386,40 @@ async fn campaign_cohorts(
         .cohorts_for_campaign(&campaign_id)
         .await
         .map_err(|error| ApiError::backend(error.to_string()))?;
+    Ok(Json(cohort_response(campaign_id, stored)))
+}
 
+async fn all_cohorts(
+    State(state): State<AppState>,
+) -> Result<Json<BTreeMap<String, CohortResponse>>, ApiError> {
+    let stored = state
+        .cohorts
+        .list_cohorts()
+        .await
+        .map_err(|error| ApiError::backend(error.to_string()))?;
+
+    let mut grouped: BTreeMap<String, Vec<StoredCohort>> = BTreeMap::new();
+    for entry in stored {
+        grouped
+            .entry(entry.report.campaign_id.clone())
+            .or_default()
+            .push(entry);
+    }
+
+    Ok(Json(
+        grouped
+            .into_iter()
+            .map(|(campaign_id, runs)| {
+                let response = cohort_response(campaign_id.clone(), runs);
+                (campaign_id, response)
+            })
+            .collect(),
+    ))
+}
+
+/// Shared by the single-campaign and bulk cohort routes, so both describe an
+/// empty result the same way.
+fn cohort_response(campaign_id: String, stored: Vec<StoredCohort>) -> CohortResponse {
     let any_final = stored.iter().any(|entry| entry.report.retention_is_final);
     let unavailable_because = if stored.is_empty() {
         Some(
@@ -406,12 +439,12 @@ async fn campaign_cohorts(
         None
     };
 
-    Ok(Json(CohortResponse {
+    CohortResponse {
         campaign_id,
         runs: stored.into_iter().map(CohortEntry::from).collect(),
         retention_horizon_seconds: paralens_incentives::cohort::RETENTION_HORIZON_SECONDS,
         unavailable_because,
-    }))
+    }
 }
 
 async fn overview(State(state): State<AppState>) -> Result<Json<Overview>, ApiError> {
@@ -557,6 +590,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/campaigns", get(list_campaigns))
         .route("/api/runs", get(list_runs))
         .route("/api/runs/:run_id", get(get_run))
+        .route("/api/cohorts", get(all_cohorts))
         .route("/api/campaigns/:campaign_id/cohorts", get(campaign_cohorts))
         .layer(CompressionLayer::new())
         .layer(cors_layer())

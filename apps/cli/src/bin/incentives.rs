@@ -39,8 +39,10 @@ use std::path::PathBuf;
 use anyhow::Context;
 use paralens::reconstruction::ingestion::{ChainId, HyperSyncProvider};
 use paralens_incentives::adapters::hypersync::HyperSyncReconstruction;
+use paralens_incentives::adapters::endpoints::{configuration_hint, rpc_url_for_chain};
 use paralens_incentives::adapters::rpc::RpcClient;
-use paralens_incentives::adapters::{leverage_reader_for, LiveChainAccess};
+use paralens_incentives::adapters::uniswap_v4::{PricedToken, UniswapV4Reader};
+use paralens_incentives::adapters::{leverage_reader_with, LiveChainAccess};
 use paralens_incentives::campaign::rules::ScoringRules;
 use paralens_incentives::merkl::archive::Archive;
 use paralens_incentives::merkl::client::{HttpMerklClient, MerklClient};
@@ -48,7 +50,7 @@ use paralens_incentives::report::render::render;
 use paralens_incentives::run::derive::{execute, ChainAccess, DeriveOptions};
 use paralens_incentives::store::file::FileRunStore;
 use paralens_incentives::store::pg::PgRunStore;
-use paralens_incentives::store::RunStore;
+use paralens_incentives::store::{CohortStore, RunStore};
 
 const USAGE: &str = "usage:\n  \
     incentives report --campaign <id> [--chain 1] [--out DIR] [--top 25] [--samples 5]\n  \
@@ -78,6 +80,10 @@ struct Args {
     campaign: Option<String>,
     run_id: Option<String>,
     chain: u64,
+    /// Whether `--chain` was supplied. A campaign states its own chain, so an
+    /// unsupplied flag defers to it; a supplied one is an assertion that must
+    /// agree.
+    chain_was_given: bool,
     out_dir: PathBuf,
     fixture_dir: Option<PathBuf>,
     top_recipients: usize,
@@ -107,6 +113,7 @@ fn parse_args() -> anyhow::Result<Args> {
     let mut campaign = None;
     let mut run_id = None;
     let mut chain = 1u64;
+    let mut chain_was_given = false;
     let mut out_dir = PathBuf::from("tmp/incentives");
     let mut fixture_dir = None;
     let mut top_recipients = 25usize;
@@ -120,7 +127,10 @@ fn parse_args() -> anyhow::Result<Args> {
         match arg.as_str() {
             "--campaign" => campaign = Some(it.next().context("--campaign needs a value")?),
             "--run" => run_id = Some(it.next().context("--run needs a value")?),
-            "--chain" => chain = it.next().context("--chain needs a value")?.parse()?,
+            "--chain" => {
+                chain = it.next().context("--chain needs a value")?.parse()?;
+                chain_was_given = true;
+            }
             "--out" => out_dir = PathBuf::from(it.next().context("--out needs a value")?),
             "--dir" => fixture_dir = Some(PathBuf::from(it.next().context("--dir needs a value")?)),
             "--top" => top_recipients = it.next().context("--top needs a value")?.parse()?,
@@ -157,6 +167,7 @@ fn parse_args() -> anyhow::Result<Args> {
     }
 
     Ok(Args {
+        chain_was_given,
         command,
         campaign,
         run_id,
@@ -177,6 +188,25 @@ fn data_root() -> PathBuf {
         .ok()
         .filter(|value| !value.trim().is_empty())
         .map_or_else(|| PathBuf::from(".paralens_data"), PathBuf::from)
+}
+
+/// The cohort half of the same store.
+///
+/// Both backends implement both traits; this returns the second view rather
+/// than a second connection.
+async fn open_cohort_store(root: &PathBuf) -> anyhow::Result<Box<dyn CohortStore>> {
+    match PgRunStore::from_env().await? {
+        Some(store) => {
+            eprintln!("[store] postgres");
+            Ok(Box::new(store))
+        }
+        None => {
+            eprintln!("[store] files under {}", root.display());
+            Ok(Box::new(
+                FileRunStore::open(root).context("open cohort store")?,
+            ))
+        }
+    }
 }
 
 async fn open_store(root: &PathBuf) -> anyhow::Result<Box<dyn RunStore>> {
@@ -442,29 +472,145 @@ async fn report(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
     // measure them, so the campaign is fetched before chain access is built.
     // The client archives every response by content id, so this is the same
     // snapshot the run below consumes — no extra fetch, no determinism risk.
-    let (campaign_kind, market_id) = match merkl.campaign_by_id(&campaign).await {
+    // Which venue a campaign's positions live in, and where to find its id.
+    // Market campaigns name it in `params.market`; vault campaigns name no
+    // market at all and the vault address is the opportunity's `identifier`.
+    let (campaign_kind, venue_id, compute_chain) = match merkl.campaign_by_id(&campaign).await {
         Ok(snapshot) => {
-            let rules = ScoringRules::parse(snapshot.value.params.as_deref());
-            (snapshot.value.kind.clone(), rules.market_id)
+            let value = snapshot.value;
+            let rules = ScoringRules::parse(value.params.as_deref());
+            let venue = match rules.market_id {
+                Some(market) => Some(market),
+                None => match merkl.opportunity(&value.opportunity_id).await {
+                    Ok(opportunity) => Some(opportunity.value.identifier),
+                    Err(error) => {
+                        eprintln!("[merkl] could not read the opportunity's venue id: {error}");
+                        None
+                    }
+                },
+            };
+            (value.kind.clone(), venue, Some(value.compute_chain_id))
         }
         Err(error) => {
             eprintln!("[merkl] could not pre-read campaign type: {error}");
-            (String::new(), None)
+            (String::new(), None, None)
         }
+    };
+
+    // The campaign states which chain it computes on, so that is the chain the
+    // run uses. `--chain` stays available as an explicit assertion, and the two
+    // disagreeing is a configuration error rather than something to read
+    // through — a Base campaign against an Ethereum endpoint reads Ethereum
+    // contracts for Base market ids (invariant I10).
+    if let Some(chain) = compute_chain {
+        if args.chain_was_given && chain != args.chain {
+            anyhow::bail!(
+                "campaign {campaign} computes on chain {chain} but --chain is {}. \
+                 Drop --chain to use the campaign's own chain, or pass `--chain {chain}`.",
+                args.chain
+            );
+        }
+    }
+    let run_chain = compute_chain.unwrap_or(args.chain);
+
+    // A Uniswap campaign names its pool manager in `params`, and the
+    // opportunity publishes a price for each currency. Both are needed to value
+    // a two-sided position, and absent either it stays unmeasured.
+    let (pool_manager, priced_tokens) = match merkl.campaign_by_id(&campaign).await {
+        Ok(snapshot) => {
+            let manager = snapshot
+                .value
+                .params
+                .as_deref()
+                .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw.get()).ok())
+                .and_then(|params| {
+                    params
+                        .get("poolManager")
+                        .and_then(serde_json::Value::as_str)
+                        .and_then(|text| text.parse::<alloy_primitives::Address>().ok())
+                });
+            let tokens = merkl
+                .opportunity(&snapshot.value.opportunity_id)
+                .await
+                .ok()
+                .map(|opportunity| {
+                    opportunity
+                        .value
+                        .tokens
+                        .iter()
+                        .filter_map(|token| {
+                            Some(PricedToken {
+                                address: token.address.parse().ok()?,
+                                decimals: token.decimals,
+                                price: token.price?,
+                            })
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            (manager, tokens)
+        }
+        Err(_) => (None, Vec::new()),
     };
 
     // Chain access is optional: without an RPC the run still reports shares and
     // gross, and says plainly that leverage was not measured.
-    let chain: Option<Box<dyn ChainAccess>> = match std::env::var("ETH_RPC_URL")
-        .ok()
-        .filter(|url| !url.trim().is_empty())
-    {
+    // The endpoint is looked up from the campaign's chain rather than taken from
+    // a single fixed variable, so running a Base campaign needs no environment
+    // juggling and cannot silently inherit Ethereum's endpoint.
+    let chain: Option<Box<dyn ChainAccess>> = match rpc_url_for_chain(run_chain) {
         Some(url) => {
-            let rpc = RpcClient::new(url, args.chain);
-            let reader = leverage_reader_for(&campaign_kind, market_id.as_deref(), rpc.clone());
+            let rpc = RpcClient::new(url, run_chain);
+            // A declared chain is not a measured one. Ask the node before
+            // reading a single slot: `--chain 8453` against a mainnet URL
+            // satisfies every check upstream while every read goes to Ethereum.
+            rpc.verify_chain().await.map_err(|error| {
+                anyhow::anyhow!("{error}. {}", configuration_hint(run_chain))
+            })?;
+            // Uniswap V4 is the one venue the generic selector cannot build:
+            // valuing liquidity needs the pool manager and a price for each of
+            // the pool's two currencies, both of which live in the campaign's
+            // own params rather than in the selector's signature.
+            let injected: Option<Box<dyn paralens_incentives::adapters::LeverageReader>> =
+                if campaign_kind.eq_ignore_ascii_case("UNISWAP_V4") {
+                    match (&pool_manager, priced_tokens.len()) {
+                        (Some(manager), 2) => {
+                            match UniswapV4Reader::for_chain(
+                                rpc.clone(),
+                                *manager,
+                                priced_tokens.clone(),
+                            ) {
+                                Ok(reader) => Some(Box::new(reader) as Box<_>),
+                                Err(error) => {
+                                    eprintln!("[chain] no uniswap v4 reader: {error}");
+                                    None
+                                }
+                            }
+                        }
+                        _ => {
+                            eprintln!(
+                                "[chain] uniswap v4 campaign is missing a pool manager or a \
+                                 published price for both currencies — liquidity unmeasured"
+                            );
+                            None
+                        }
+                    }
+                } else {
+                    None
+                };
+
+            let reader = leverage_reader_with(
+                &campaign_kind,
+                venue_id.as_deref(),
+                rpc.clone(),
+                run_chain,
+                injected,
+            )
+            .map_err(|error| anyhow::anyhow!("{error}"))?;
             match reader.as_ref() {
                 Some(reader) => eprintln!(
-                    "[chain] reading state via ETH_RPC_URL ({} reader)",
+                    "[chain] reading chain {} state ({} reader)",
+                    run_chain,
                     reader.protocol()
                 ),
                 None => eprintln!(
@@ -475,7 +621,10 @@ async fn report(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
             Some(Box::new(LiveChainAccess::new(rpc, None, 1, reader)))
         }
         None => {
-            eprintln!("[chain] ETH_RPC_URL unset — leverage will not be measured");
+            eprintln!(
+                "[chain] no endpoint for chain {run_chain} — leverage will not be measured; {}",
+                configuration_hint(run_chain)
+            );
             None
         }
     };
@@ -705,15 +854,30 @@ async fn cohort_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
     let archive = Archive::open(root).context("open snapshot archive")?;
     let merkl = HttpMerklClient::new(Some(archive));
 
-    let url = std::env::var("ETH_RPC_URL")
-        .ok()
-        .filter(|url| !url.trim().is_empty())
-        .context("ETH_RPC_URL is required for cohort")?;
-    let rpc = RpcClient::new(url, args.chain);
+    // The campaign's own chain picks the endpoint, exactly as derive mode does
+    // (invariant I10). Reading a cohort's balances from the wrong chain would
+    // reconstruct unrelated transfers.
+    let compute_chain = match merkl.campaign_by_id(&campaign).await {
+        Ok(snapshot) => snapshot.value.compute_chain_id,
+        Err(_) => args.chain,
+    };
+    if args.chain_was_given && compute_chain != args.chain {
+        anyhow::bail!(
+            "campaign {campaign} computes on chain {compute_chain} but --chain is {}. \
+             Drop --chain to use the campaign's own chain.",
+            args.chain
+        );
+    }
+    let url = rpc_url_for_chain(compute_chain)
+        .with_context(|| format!("no endpoint for chain {compute_chain}; {}", configuration_hint(compute_chain)))?;
+    let rpc = RpcClient::new(url, compute_chain);
+    rpc.verify_chain()
+        .await
+        .map_err(|error| anyhow::anyhow!("{error}. {}", configuration_hint(compute_chain)))?;
 
     // Same access as verify: HyperSync for the range scan, RPC for point reads.
     // Cohort spans three windows rather than one, so the scan is wider still.
-    let hypersync = HyperSyncProvider::from_env(ChainId::from_u64(args.chain), None)
+    let hypersync = HyperSyncProvider::from_env(ChainId::from_u64(compute_chain), None)
         .context("HyperSync is required for cohort — set ENVIO_API_TOKEN")?;
     let chain = HyperSyncReconstruction::new(hypersync, rpc, 1);
 
@@ -799,5 +963,15 @@ async fn cohort_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
         }
     }
     println!("  output hash          {}", report.output_hash);
+
+    // A cohort run used to be computed, printed and discarded — so the reader
+    // had nothing to show and every retention question stayed unanswerable even
+    // once a campaign had ended. Persisting it is what closes the cycle.
+    let store = open_cohort_store(root).await?;
+    store
+        .put_cohort(&report)
+        .await
+        .map_err(|error| anyhow::anyhow!("persist cohort run: {error}"))?;
+    eprintln!("[cohort] stored {}", report.run_id);
     Ok(())
 }

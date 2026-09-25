@@ -68,6 +68,12 @@ pub trait CohortStore: Send + Sync {
         &self,
         campaign_id: &str,
     ) -> Result<Vec<StoredCohort>, StoreError>;
+
+    /// Every stored cohort run, newest write first.
+    ///
+    /// One scan. Asking per campaign meant re-scanning the whole store once per
+    /// campaign to answer a question about all of them.
+    async fn list_cohorts(&self) -> Result<Vec<StoredCohort>, StoreError>;
 }
 
 /// A cohort run with the store's own record of when it was written.

@@ -16,7 +16,7 @@ export default async function CohortsPage() {
     return (
       <>
         <TopBar crumbs={[{ label: "Persistence" }]} />
-        <div className="content">
+        <div className="content stagger">
           <EmptyState title="The run store is not answering">
             <p className="empty-body">{detail}</p>
           </EmptyState>
@@ -25,23 +25,23 @@ export default async function CohortsPage() {
     );
   }
 
-  const cohortResults = await Promise.all(
-    groups.map(async (group) => {
-      try {
-        return { group, cohorts: await api.cohorts(group.campaign_id) };
-      } catch {
-        return null;
-      }
-    }),
-  );
-  const withRuns = cohortResults.filter(
-    (entry) => entry && entry.cohorts.runs.length > 0,
-  );
+  // One request for every campaign's cohort availability. Asking per campaign
+  // meant re-scanning the whole store once per campaign to answer a question
+  // about all of them.
+  let byCampaign: Record<string, Awaited<ReturnType<typeof api.cohorts>>> = {};
+  try {
+    byCampaign = await api.allCohorts();
+  } catch {
+    byCampaign = {};
+  }
+  const withRuns = groups
+    .map((group) => ({ group, cohorts: byCampaign[group.campaign_id] }))
+    .filter((entry) => entry.cohorts && entry.cohorts.runs.length > 0);
 
   return (
     <>
       <TopBar crumbs={[{ label: "Persistence" }]} />
-      <div className="content">
+      <div className="content stagger">
         <PageHeader
           eyebrow="Baseline → campaign → post"
           title="Did the capital stay?"
@@ -145,12 +145,12 @@ export default async function CohortsPage() {
           <Section title="Campaigns with a cohort reading">
             <div className="grid-2">
               {withRuns.map((entry) => (
-                <div className="card" key={entry!.group.campaign_id}>
+                <div className="card" key={entry.group.campaign_id}>
                   <div className="card-body">
                     <Link
-                      href={`/campaigns/${encodeURIComponent(entry!.group.campaign_id)}`}
+                      href={`/campaigns/${encodeURIComponent(entry.group.campaign_id)}`}
                     >
-                      {entry!.group.name}
+                      {entry.group.name}
                     </Link>
                     <p
                       style={{
@@ -159,10 +159,10 @@ export default async function CohortsPage() {
                         margin: "6px 0 0",
                       }}
                     >
-                      {entry!.cohorts.runs.length} cohort run
-                      {entry!.cohorts.runs.length === 1 ? "" : "s"}
-                      {entry!.cohorts.unavailable_because
-                        ? ` · ${entry!.cohorts.unavailable_because}`
+                      {entry.cohorts!.runs.length} cohort run
+                      {entry.cohorts!.runs.length === 1 ? "" : "s"}
+                      {entry.cohorts!.unavailable_because
+                        ? ` · ${entry.cohorts!.unavailable_because}`
                         : ""}
                     </p>
                   </div>

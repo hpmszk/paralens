@@ -185,7 +185,7 @@ async fn check_cohort_run(bundle: &FixtureBundle, expected: &Expected) -> Vec<St
         }
     }
 
-    let mut per_address =
+    let per_address =
         |label: &str,
          wanted: Option<&std::collections::BTreeMap<String, String>>,
          pick: fn(&paralens_incentives::run::cohort::CohortRecipient) -> String,

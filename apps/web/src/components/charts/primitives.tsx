@@ -2,9 +2,15 @@
 
 import { useCallback, useRef, useState } from "react";
 
-/** Validated against the near-black surface: contrast >= 3:1, CVD ΔE 25.9. */
-export const DATA = "#4c8de0";
-export const EMPHASIS = "#b8821c";
+/*
+ * Validated against the ink surface #0C0F16: lightness inside the dark band,
+ * chroma above the gray floor, contrast >= 3:1, and colour-vision separation
+ * ΔE 22.2 deutan / 31.5 tritan against a target of 8.
+ *
+ * Re-run the dataviz validator before changing either value.
+ */
+export const DATA = "#2f93c9";
+export const EMPHASIS = "#d2592d";
 
 export interface Box {
   width: number;

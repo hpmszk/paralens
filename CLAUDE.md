@@ -172,12 +172,18 @@ Two rules the UI exists to uphold, and which a change here must not erode:
   `{value, bound, lineage}`, and the `≥` / `≤` / `~` prefix is derived from
   `bound` by the `Metric` / `MetricFromRow` components — there is no prop that
   renders the value alone.
-- **Colour carries meaning or nothing.** One data hue and one emphasis hue,
-  validated against the surface (lightness band, contrast ≥ 3:1, CVD ΔE 25.9
-  protan / 21.8 tritan). Status colours appear only behind words, and the
-  debt-financed segment is hatched as well as coloured so identity survives
-  colour-vision differences and print. Re-run the `dataviz` skill's
-  `validate_palette.js` before changing either hue.
+- **Colour carries meaning or nothing.** One data hue (`#2f93c9`) and one
+  annotation hue (`#d2592d`), validated against the ink surface `#0c0f16`:
+  lightness inside the dark band, chroma above the gray floor, contrast ≥ 3:1,
+  CVD separation ΔE 22.2 deutan / 31.5 tritan against a target of 8. Status
+  colours appear only behind words, and the debt-financed segment is hatched as
+  well as coloured so identity survives colour-vision differences and print.
+  Re-run the `dataviz` skill's `validate_palette.js` before changing either hue.
+- **Motion must degrade to "simply being there".** The page-load stagger
+  animates `transform` only, never `opacity` or `scale`. An entrance that starts
+  from an invisible state is one frozen timeline away from hiding the page — a
+  backgrounded tab or a throttled compositor leaves it blank with no way back.
+  This is why the capital-composition bar has no fill-from-zero animation.
 - **A refused metric keeps its space.** It renders with the reason in the
   number's place, because a campaign with no cost figure is a finding about the
   campaign rather than a gap in the layout.
@@ -193,6 +199,34 @@ portion of a position). Both are pure functions of a run's own rows and pin no
 new input, so storing them would put a derived restatement inside the hash of
 the thing it restates — and would leave already-sealed runs unable to show it.
 Add a projection here, not a field on the artifact, whenever that test holds.
+
+**Invariant I10 — chain identity.** A position is read only from the campaign's
+own `computeChainId`, and only from an endpoint that *reports* that id. Three
+checks, because each closes a gap the others cannot:
+
+1. `leverage_reader_for(kind, market, rpc, campaign_chain)` — no reader is
+   constructed for a mismatched chain, so there is no object to misuse.
+2. The derive run drops a `ChainAccess` whose `chain_id()` differs from the
+   campaign's, with an `UnknownChain` refusal, before issuing a read.
+   `ChainAccess` is a trait and a caller can supply any implementation, so the
+   run is the only place that reliably knows both facts.
+3. `RpcClient::verify_chain()` asks the node via `eth_chainId`. The first two
+   compare against a chain the *caller declared*; a declaration is not a
+   measurement, and `--chain 8453` against a mainnet URL satisfies both.
+
+The endpoint itself is resolved from the campaign's chain by
+`adapters::endpoints::rpc_url_for_chain` — `PARALENS_RPC_URL_<id>` first, then
+per-chain aliases (`ETH_RPC_URL`, `BASE_RPC_URL`). `--chain` is now an optional
+assertion rather than a selector: a campaign states its own chain, and passing a
+flag that disagrees is an error. Adding a chain is configuration, not a
+recompile.
+
+This is not defensive coding. A live Base campaign was measured against
+Ethereum and only failed safe because its market id happened not to exist on
+mainnet; a colliding id would have produced a confident wrong number with valid
+lineage and a reproducible hash. Pinned by `base/wrong_chain_state_read`, whose
+fixture state is deliberately readable so a regression yields numbers, not an
+absence.
 
 Cohort runs persist through `CohortStore`, implemented on the same two backends
 as `RunStore`. Their run id is the content id of `(campaign, chain, windows)`,

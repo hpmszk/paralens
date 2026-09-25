@@ -73,6 +73,17 @@ pub enum RefusalReason {
     /// Appended last deliberately: this enum's declaration order *is* its sort
     /// order, and a sealed report's refusal list is part of its hash.
     InsufficientCoverage,
+    /// Too few recipients were measured for the figure to describe a
+    /// population rather than an individual.
+    ///
+    /// Distinct from [`Self::InsufficientCoverage`], which asks what *share* of
+    /// the rewards was read. A campaign can clear that bar on a single address:
+    /// one live Euler campaign has three recipients, one of them readable,
+    /// holding 87% of the rewards and $173K of capital, and reports a cost of
+    /// 801%. The arithmetic is sound and the coverage is fine; what is missing
+    /// is anyone else. Appended after `InsufficientCoverage` for the same
+    /// hash-ordering reason.
+    InsufficientCohort,
 }
 
 /// One withheld metric, with the reason and enough detail to act on it.
@@ -96,6 +107,25 @@ impl Refusal {
             subject,
             details: Some(details.into()),
         }
+    }
+
+    /// Too few measured recipients for a program-level figure.
+    #[must_use]
+    pub fn insufficient_cohort(
+        campaign_id: impl Into<String>,
+        measured: usize,
+        minimum: usize,
+    ) -> Self {
+        Self::new(
+            RefusalReason::InsufficientCohort,
+            Some(Subject::Campaign {
+                campaign_id: campaign_id.into(),
+            }),
+            format!(
+                "only {measured} recipient(s) had a readable position, below the {minimum} \
+                 needed for a cost figure to describe a population rather than one address"
+            ),
+        )
     }
 
     #[must_use]

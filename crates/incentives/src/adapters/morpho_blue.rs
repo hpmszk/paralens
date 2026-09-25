@@ -159,12 +159,16 @@ impl MorphoBlueReader {
 
         // An unset market decodes to all-zero params. Serving that as a real
         // market would report every position in it as zero.
+        //
+        // This is reported as `MarketUnknown`, not `ShortReturn`: the call
+        // succeeded and returned exactly the 160 bytes it should, so blaming the
+        // endpoint sends the reader looking in the wrong place. A well-formed id
+        // that is unset here nearly always belongs to a different chain.
         if loan_token.is_zero() || oracle.is_zero() {
-            return Err(AdapterError::ShortReturn {
+            return Err(AdapterError::MarketUnknown {
                 protocol: "morpho_blue",
-                call: "idToMarketParams",
-                bytes: returned.len(),
-                expected: 160,
+                market_id: format!("{:#x}", self.market_id),
+                chain_id: self.rpc.chain_id(),
             });
         }
 

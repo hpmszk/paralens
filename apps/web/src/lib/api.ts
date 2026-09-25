@@ -56,6 +56,8 @@ export const api = {
     get<CohortResponse>(
       `/api/campaigns/${encodeURIComponent(campaignId)}/cohorts`,
     ),
+  /** Every campaign's cohort availability in one request. */
+  allCohorts: () => get<Record<string, CohortResponse>>("/api/cohorts"),
 };
 
 export { BASE as API_BASE };

@@ -1,0 +1,96 @@
+{
+  "root": {
+    "root": "0xvaultroot",
+    "end_of_dispute_period": 2000
+  },
+  "campaign": {
+    "campaignId": "0xvau1t000000000000000000000000000000000000000000000000000000001",
+    "computeChainId": 1,
+    "distributionChainId": 1,
+    "type": "ERC20LOGPROCESSOR",
+    "opportunityId": "op-vault",
+    "amount": "1000000000000000000000",
+    "startTimestamp": 1000,
+    "endTimestamp": 2000,
+    "dailyRewards": 100.0,
+    "creatorAddress": "0x00000000000000000000000000000000000000ff",
+    "rewardToken": {
+      "address": "0x0000000000000000000000000000000000000001",
+      "symbol": "TEST",
+      "decimals": 18,
+      "price": 1.0
+    },
+    "params": {
+      "blacklist": [],
+      "whitelist": [],
+      "hooks": [],
+      "forwardingEnabled": false,
+      "computeScoreParameters": {
+        "computeMethod": "genericTimeWeighted"
+      },
+      "distributionMethodParameters": {
+        "distributionMethod": "FIX_APR",
+        "distributionSettings": {}
+      }
+    }
+  },
+  "opportunity": {
+    "id": "op-vault",
+    "chainId": 1,
+    "type": "ERC20LOGPROCESSOR",
+    "identifier": "0x6dC58a0FdfC8D694e571DC59B9A52EEEa780E6bf",
+    "name": "Supply to a vault",
+    "status": "LIVE",
+    "tvl": 1000000.0,
+    "apr": 3.5,
+    "nativeApr": 3.0,
+    "dailyRewards": 100.0,
+    "tokens": []
+  },
+  "rewards": {
+    "complete": true,
+    "rows": [
+      {
+        "recipient": "0x00000000000000000000000000000000000000aa",
+        "amount": "500000000000000000000",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "ERC20_0x6dC58a0FdfC8D694e571DC59B9A52EEEa780E6bf",
+        "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+      },
+      {
+        "recipient": "0x00000000000000000000000000000000000000bb",
+        "amount": "300000000000000000000",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "ERC20_0x6dC58a0FdfC8D694e571DC59B9A52EEEa780E6bf",
+        "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+      },
+      {
+        "recipient": "0x00000000000000000000000000000000000000cc",
+        "amount": "200000000000000000000",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "ERC20_0x6dC58a0FdfC8D694e571DC59B9A52EEEa780E6bf",
+        "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+      }
+    ]
+  },
+  "tvl_records": [
+    {
+      "timestamp": "1000",
+      "total": 1000000.0,
+      "avg": 1000000.0
+    },
+    {
+      "timestamp": "1500",
+      "total": 1000000.0,
+      "avg": 1000000.0
+    },
+    {
+      "timestamp": "2000",
+      "total": 1000000.0,
+      "avg": 1000000.0
+    }
+  ]
+}

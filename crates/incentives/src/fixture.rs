@@ -209,6 +209,14 @@ pub struct AccountAt {
     /// not pin one, which is distinct from pinning a safe value.
     #[serde(default)]
     pub health_factor: Option<String>,
+    /// What the reading covers. Defaults to account-wide, which is what every
+    /// fixture predating venue-scoped readings meant.
+    #[serde(default)]
+    pub scope: Option<AccountScope>,
+    /// What `gross` and `debt` are quoted in. Defaults to USD, again matching
+    /// the fixtures written before a reader could answer in anything else.
+    #[serde(default)]
+    pub denomination: Option<Denomination>,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -278,7 +286,12 @@ impl ChainAccess for FixtureChainAccess {
             })
     }
 
-    async fn leverage(&self, address: Address, block: u64) -> Result<AccountState, AdapterError> {
+    async fn leverage(
+        &self,
+        address: Address,
+        _routes: &[&str],
+        block: u64,
+    ) -> Result<AccountState, AdapterError> {
         let wanted = format!("{address:#x}");
         self.fixture
             .accounts
@@ -288,11 +301,11 @@ impl ChainAccess for FixtureChainAccess {
                 address: wanted.clone(),
                 chain_id: self.fixture.chain_id,
                 block,
-                scope: AccountScope::WholeAccount,
+                scope: entry.scope.unwrap_or(AccountScope::WholeAccount),
                 gross: decimal(&entry.gross),
                 debt: decimal(&entry.debt),
                 health_factor: entry.health_factor.as_deref().map(decimal),
-                denomination: Denomination::Usd,
+                denomination: entry.denomination.clone().unwrap_or(Denomination::Usd),
             })
             .ok_or(AdapterError::UnknownChain {
                 protocol: "fixture",

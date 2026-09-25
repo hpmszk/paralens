@@ -66,7 +66,9 @@ crates/incentives/
   src/
     merkl/        API client, snapshot archive, typed campaign model
     campaign/     rule model, eligibility predicates, mode routing
-    adapters/     protocol state readers (Aave V3, Morpho Blue, ERC20 balance)
+    adapters/     protocol state readers (Aave V3, Morpho Blue, ERC-4626 vaults
+                  incl. Euler EVK, Dolomite margin, ERC20 balance)
+                  + per-chain endpoint resolution
     positions/    event-sourced position series + time-weighted integrals
     economics/    equity, leverage, independent capital, retention
     cohort/       concentration, health-factor risk, before/during/after windows
@@ -377,6 +379,19 @@ input id. `output_hash` is the determinism anchor (§8.1).
 with the same `campaign_runs` pins **must** produce the same hash; CI asserts it
 on every fixture.
 
+**Why I10 exists.** A live Base campaign ($17.5M/yr, `MORPHOCOLLATERAL` on
+chain 8453) was run against an Ethereum endpoint. The run read Ethereum's Morpho
+singleton for a Base market id, which did not exist there, so the contract
+returned all-zero params and the unset-market guard refused — reported,
+unhelpfully, as `returned 160 bytes for idToMarketParams, expected at least 160`.
+That refusal was luck, not design: a market id colliding with a real mainnet
+market would have reported an unrelated market's positions as the campaign's
+capital, carrying correct `chain_state` lineage and an `output_hash` that
+re-derives. **A wrong number that reproduces is the worst output this system can
+emit**, and nothing in the pipeline was checking the one fact that prevents it.
+Pinned by `base/wrong_chain_state_read`, whose state is deliberately readable so
+that a regression produces numbers rather than an absence.
+
 Enumerated determinism hazards and their required mitigations:
 
 | Hazard | Mitigation |
@@ -403,6 +418,8 @@ Modelled on the corpus's G1–G10 and enforced the same way: tighten, never loos
 | **I7** | Conservation — `Σ recipient rewards == campaign total distributed` (from `Claimed`, checked, not assumed) |
 | **I8** | Every emitted metric carries a `Lineage`; no metric with `Lineage::TrustedMerkl` is presented as verification |
 | **I9** | Cohort sections are shares in `[0,1]` with coherent counts, and a section that exists was measured — absence stays `None`, never a zero |
+| **I11** | **Read beats estimate** — where a `CampaignVenue`-scoped reading exists, it *is* the campaign position and supersedes `share × TVL`. The estimate is only used when no venue reading is available, and a `WholeAccount` reading never substitutes for it (it describes the address, not the position). Conversion to USD requires a published price for the reading's own denomination |
+| **I10** | **Chain identity** — a position is read only from the campaign's own `computeChainId`, and only from an endpoint that *reports* that chain id. Enforced at three points: reader construction (`leverage_reader_for`), the run itself (a `ChainAccess` on another chain is dropped with an `UnknownChain` refusal before any read), and the endpoint (`RpcClient::verify_chain` calls `eth_chainId`, because a declared chain is not a measured one) |
 
 **I5 is the load-bearing one.** It is what earns the right to say our
 reconstruction is correct, and it is cheap: one `eth_call` per sample. Merkl runs

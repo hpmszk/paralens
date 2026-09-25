@@ -48,6 +48,13 @@ pub const DEFAULT_TOP_RECIPIENTS: usize = 10;
 /// Independent `balanceOf` reads per recipient for the I5 anchor.
 pub const DEFAULT_SAMPLES: usize = 4;
 
+/// A timestamp no block will carry, used to ask for the chain's latest block.
+///
+/// `block_at_timestamp` answers with the last block at or before what it is
+/// given, so a time far beyond any chain returns its tip. Year 5000, chosen to
+/// stay well inside `i64` arithmetic rather than saturating it.
+const CHAIN_TIP_PROBE: i64 = 95_617_584_000;
+
 #[derive(Debug, Clone)]
 pub struct CohortOptions {
     pub campaign_id: String,
@@ -174,20 +181,20 @@ pub async fn execute(
     // not the wall clock: asking it keeps a run reproducible, because a fixture
     // answers the same way forever while `now` would not.
     //
-    // Resolving a block is not enough to answer it. `block_at_timestamp`
-    // returns the last block at *or before* the requested time, so a chain that
-    // stops short still returns its own tip rather than failing — and reading
-    // that as "the horizon elapsed" would publish a retention figure computed
-    // over an interval that does not exist yet. The block's own timestamp is
-    // what settles it.
-    let post_end_wanted = campaign_window
-        .end
-        .saturating_add(RETENTION_HORIZON_SECONDS);
-    let observed_now = match chain.block_at_timestamp(post_end_wanted).await {
-        Ok(block) => match chain.block_timestamp(block).await {
-            Ok(timestamp) => timestamp.min(post_end_wanted),
-            Err(_) => campaign_window.end,
-        },
+    // The question is **how far the chain has got**, which is the timestamp of
+    // its latest block — not the timestamp of the block sampled at the horizon.
+    // `block_at_timestamp` returns the last block at *or before* the requested
+    // time, so the block it returns for the horizon almost always sits a few
+    // seconds *below* it. Comparing that against the horizon therefore said
+    // "not yet" for every campaign, however long ago it ended: measured on a
+    // campaign six days finished, the post window came back one second short
+    // and its retention was withheld. Asking for a block far in the future
+    // returns the chain's own tip, which is what settles it.
+    let observed_now = match chain.block_at_timestamp(CHAIN_TIP_PROBE).await {
+        Ok(tip) => chain
+            .block_timestamp(tip)
+            .await
+            .unwrap_or(campaign_window.end),
         Err(_) => campaign_window.end,
     };
 
