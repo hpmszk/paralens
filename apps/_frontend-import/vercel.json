@@ -1,0 +1,49 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/survay",
+      "destination": "/survay.html"
+    },
+    {
+      "source": "/_mintlify/:path*",
+      "destination": "https://paralens.mintlify.site/_mintlify/:path*"
+    },
+    {
+      "source": "/api/request",
+      "destination": "https://paralens.mintlify.site/_mintlify/api/request"
+    },
+    {
+      "source": "/mintlify-assets/:path+",
+      "destination": "https://paralens.mintlify.site/mintlify-assets/:path+"
+    },
+    {
+      "source": "/docs",
+      "destination": "https://paralens.mintlify.site/docs"
+    },
+    {
+      "source": "/docs/llms.txt",
+      "destination": "https://paralens.mintlify.site/llms.txt"
+    },
+    {
+      "source": "/docs/llms-full.txt",
+      "destination": "https://paralens.mintlify.site/llms-full.txt"
+    },
+    {
+      "source": "/docs/sitemap.xml",
+      "destination": "https://paralens.mintlify.site/sitemap.xml"
+    },
+    {
+      "source": "/docs/robots.txt",
+      "destination": "https://paralens.mintlify.site/robots.txt"
+    },
+    {
+      "source": "/docs/mcp",
+      "destination": "https://paralens.mintlify.site/mcp"
+    },
+    {
+      "source": "/docs/:path*",
+      "destination": "https://paralens.mintlify.site/docs/:path*"
+    }
+  ]
+}

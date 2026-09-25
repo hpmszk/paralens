@@ -1,0 +1,132 @@
+@theme inline {
+  --color-pl-bg: #050508;
+  --color-pl-surface: #0a0a0e;
+  --color-pl-surface-2: #12121a;
+  --color-pl-surface-3: #1b1b24;
+  --color-pl-purple: #bf5fff;
+  --color-pl-lime: #00f5ff;
+  --color-pl-danger: #f0746a;
+  --color-pl-warning: #f5a623;
+  --color-pl-muted: #9ca3af;
+}
+
+:root {
+  --pl-grid: rgb(255 255 255 / 0.04);
+  --pl-border-subtle: rgb(255 255 255 / 0.08);
+}
+
+.pl-dashboard {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 0%, rgb(191 95 255 / 0.16), transparent 34rem),
+    radial-gradient(circle at 80% 10%, rgb(0 245 255 / 0.12), transparent 26rem),
+    linear-gradient(180deg, #050508 0%, #09090e 45%, #050508 100%);
+  color: white;
+}
+
+.card {
+  border: 1px solid var(--pl-border-subtle);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02));
+  box-shadow: 0 20px 70px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(16px);
+}
+
+.hairline-grid {
+  background-image:
+    linear-gradient(to right, var(--pl-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pl-grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes example-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.example-marquee-viewport {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+}
+
+.example-marquee-track {
+  animation: example-marquee-scroll 82s linear infinite;
+  will-change: transform;
+}
+
+.example-marquee-track-reverse {
+  animation-direction: reverse;
+}
+
+.example-marquee:hover .example-marquee-track {
+  animation-play-state: paused;
+}
+
+.example-marquee-edge {
+  width: clamp(2.5rem, 12%, 4.5rem);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.example-marquee-edge-left {
+  background: linear-gradient(
+    90deg,
+    rgb(5 5 8 / 0.98) 0%,
+    rgb(5 5 8 / 0.72) 55%,
+    transparent 100%
+  );
+}
+
+.example-marquee-edge-right {
+  background: linear-gradient(
+    270deg,
+    rgb(5 5 8 / 0.98) 0%,
+    rgb(5 5 8 / 0.72) 55%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .example-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .example-marquee-card-duplicate {
+    display: none;
+  }
+
+  .example-marquee-viewport {
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .example-marquee-edge {
+    display: none;
+  }
+
+  .example-marquee-card {
+    width: auto;
+    flex: 1 1 12rem;
+    max-width: 16rem;
+  }
+}
+
