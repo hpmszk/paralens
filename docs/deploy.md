@@ -101,6 +101,18 @@ separate from the wallet layer's).
 (`incentive_runs`, `incentive_cohort_runs`, `incentive_programs`) don't
 collide with the waitlist tables.
 
+> **Use the Supabase connection pooler, not the direct host.** Supabase's
+> direct-connection hostname (`db.<ref>.supabase.co:5432`) resolves to an
+> **IPv6-only address** (no `A` record) on new projects, and Railway
+> containers have no IPv6 egress — the connection fails at the socket layer
+> with `Network is unreachable (os error 101)`, before TLS or auth. Use
+> **Project Settings → Database → Connection Pooling → Transaction mode**
+> instead: host `aws-0-<region>.pooler.supabase.com:6543`, username
+> `postgres.<ref>` (not plain `postgres`). It's IPv4-reachable and is the
+> right choice anyway for a stateless API making many short-lived
+> connections. The same applies to `apps/server`'s wallet-layer
+> `DATABASE_URL` if it ever points at Supabase directly.
+
 ## Mintlify — `apps/docs`
 
 `paralens.ai/docs` is Mintlify, reached through the rewrites in
