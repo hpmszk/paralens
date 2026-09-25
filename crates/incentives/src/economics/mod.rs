@@ -11,6 +11,9 @@
 //!   gross / IC                      -> balance-sheet expansion multiple
 //! ```
 //!
+//! Program-level sums and the cross-program field are likewise projections
+//! over stored summaries (see [`rollup`]).
+//!
 //! The last two are a *projection* of a sealed run rather than a measurement
 //! (see [`composition`]): they consume no input the run did not already pin.
 //!
@@ -20,4 +23,5 @@
 pub mod composition;
 pub mod efficiency;
 pub mod equity;
+pub mod rollup;
 pub mod twa;
