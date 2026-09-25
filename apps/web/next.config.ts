@@ -1,10 +1,20 @@
 import type { NextConfig } from "next";
+import { mintlifyRewrites } from "./mintlify-rewrites";
 
-const config: NextConfig = {
+const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // The run explorer reads a Rust API that is not part of this build, so
-  // nothing here is statically prerenderable at build time.
-  output: "standalone",
+  experimental: {
+    // Two root layouts — (site) and (incentives) — so unmatched URLs need a
+    // 404 that does not depend on either. See src/app/global-not-found.tsx.
+    globalNotFound: true,
+  },
+  // The single source of rewrites; vercel.json carries project settings only.
+  async rewrites() {
+    return [
+      { source: "/survay", destination: "/survay.html" },
+      ...mintlifyRewrites,
+    ];
+  },
 };
 
-export default config;
+export default nextConfig;
