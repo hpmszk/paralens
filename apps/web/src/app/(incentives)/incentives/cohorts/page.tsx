@@ -16,7 +16,7 @@ export default async function CohortsPage() {
     return (
       <>
         <TopBar crumbs={[{ label: "Persistence" }]} />
-        <div className="content stagger">
+        <div className="content">
           <EmptyState title="The run store is not answering">
             <p className="empty-body">{detail}</p>
           </EmptyState>
@@ -41,7 +41,7 @@ export default async function CohortsPage() {
   return (
     <>
       <TopBar crumbs={[{ label: "Persistence" }]} />
-      <div className="content stagger">
+      <div className="content">
         <PageHeader
           eyebrow="Baseline → campaign → post"
           title="Did the capital stay?"

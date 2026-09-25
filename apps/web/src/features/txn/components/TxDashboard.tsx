@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import gsap from "gsap";
+import { useMemo } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Topbar } from "@/features/txn/components/shell/Topbar";
 import { HeroSummary } from "@/features/txn/components/report/HeroSummary";
@@ -18,16 +17,7 @@ const loadingSteps = ["Reconstructing trace", "Classifying intent", "Pricing val
 
 export function TxDashboard({ hash }: { hash: string }) {
   const state = useAnalyze(hash);
-  const rootRef = useRef<HTMLDivElement>(null);
   const profile = useMemo(() => (state.data ? resolveViewProfile(state.data) : null), [state.data]);
-
-  useEffect(() => {
-    if (!state.data || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.from("[data-report-section]", { y: 18, opacity: 0, duration: 0.7, ease: "power3.out", stagger: 0.08 });
-    }, rootRef);
-    return () => ctx.revert();
-  }, [state.data]);
 
   if (state.isLoading) {
     return (
@@ -69,7 +59,7 @@ export function TxDashboard({ hash }: { hash: string }) {
   }
 
   return (
-    <div ref={rootRef}>
+    <div>
       <Topbar report={state.data} showSearch currentHash={hash} />
       <main className="mx-auto max-w-7xl space-y-5 px-5 py-8">
         <HeroSummary report={state.data} profile={profile} />

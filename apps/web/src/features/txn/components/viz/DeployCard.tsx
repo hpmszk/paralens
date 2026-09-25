@@ -4,7 +4,7 @@ import { AddressLink } from "@/features/txn/components/AddressLink";
 export function DeployCard({ report }: { report: TxReport }) {
   return (
     <section data-report-section className="card p-6">
-      <div className="text-xs uppercase tracking-[0.2em] text-pl-muted">Deployment visual</div>
+      <div className="text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">Deployment visual</div>
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <Node label="Creator" address={report.tx.signer} />
         <Node label="Created contract" address={report.tx.to} fallback="Contract creation tx" accent />

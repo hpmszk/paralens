@@ -30,10 +30,10 @@ function ExampleCard({
       )}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-[10px] uppercase tracking-[0.18em] text-pl-muted">
+        <span className="text-[11px] uppercase font-mono tracking-[0.04em] text-pl-muted">
           {exampleCategoryLabel(example.category)}
         </span>
-        <span className="font-mono text-[10px] text-white/25 transition group-hover:text-white/40">
+        <span className="font-mono text-[11px] text-white/25 transition group-hover:text-white/40">
           {shortAddress(example.hash, 8, 6)}
         </span>
       </div>
@@ -85,7 +85,7 @@ export function ExampleMarquee() {
 
   return (
     <div data-hero className="example-marquee relative mx-auto mt-8 w-full max-w-3xl text-left">
-      <p className="mb-3 text-center text-[10px] uppercase tracking-[0.22em] text-pl-muted">
+      <p className="mb-3 text-center text-[11px] uppercase font-mono tracking-[0.04em] text-pl-muted">
         Corpus fixtures · Ethereum mainnet
       </p>
 

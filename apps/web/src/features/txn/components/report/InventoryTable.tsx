@@ -16,7 +16,7 @@ export function InventoryTable({ report }: { report: TxReport }) {
     <section data-report-section className="card p-5 sm:p-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="text-xs uppercase tracking-[0.2em] text-pl-muted">Inventory deltas</div>
+          <div className="text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">Inventory deltas</div>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">Asset movement detail</h2>
         </div>
         <div className="flex min-w-[220px] justify-between border border-white/10 bg-black/20 p-1 text-xs">
@@ -27,7 +27,7 @@ export function InventoryTable({ report }: { report: TxReport }) {
       </div>
       <div className="mt-5 overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="text-xs uppercase tracking-[0.16em] text-pl-muted">
+          <thead className="text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">
             <tr className="border-b border-white/10">
               <th className="py-3 pr-4 font-medium">Flow</th>
               <th className="py-3 pr-4 font-medium">Asset</th>

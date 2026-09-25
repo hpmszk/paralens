@@ -7,7 +7,7 @@ export function MovementLanes({ report, profile }: { report: TxReport; profile: 
   const rows = report.inventory_deltas.slice(0, 8);
   return (
     <section data-report-section className="card p-5 sm:p-6">
-      <div className="text-xs uppercase tracking-[0.2em] text-pl-muted">{profile.title}</div>
+      <div className="text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">{profile.title}</div>
       <h2 className="mt-2 text-2xl font-semibold tracking-tight">Transfer lanes</h2>
       <div className="mt-6 space-y-3">
         {rows.map((row, index) => {

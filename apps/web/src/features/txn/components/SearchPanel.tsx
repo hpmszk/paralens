@@ -1,8 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import gsap from "gsap";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { ExampleMarquee } from "@/features/txn/components/ExampleMarquee";
 import { examples } from "@/features/txn/lib/examples";
@@ -11,15 +10,6 @@ import { txHashPath } from "@/features/txn/lib/format";
 export function SearchPanel() {
   const router = useRouter();
   const [txHash, setTxHash] = useState(examples[0]?.hash ?? "");
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.from("[data-hero]", { y: 22, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 });
-    }, rootRef);
-    return () => ctx.revert();
-  }, []);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,9 +18,9 @@ export function SearchPanel() {
   }
 
   return (
-    <div ref={rootRef} className="hairline-grid min-h-[calc(100vh-65px)] overflow-hidden px-5 py-16">
+    <div className="min-h-[calc(100vh-65px)] overflow-hidden px-5 py-16">
       <section className="mx-auto max-w-5xl pt-12 text-center">
-        <div data-hero className="mx-auto mb-6 inline-flex items-center gap-2 border border-white/10 bg-white/5 px-3 py-1 text-xs uppercase tracking-[0.18em] text-pl-muted">
+        <div data-hero className="mx-auto mb-6 inline-flex items-center gap-2 border border-white/10 bg-white/5 px-3 py-1 text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">
           <Sparkles size={14} className="text-pl-lime" /> Live ParaLens API · Ethereum mainnet
         </div>
         <h1 data-hero className="mx-auto max-w-4xl text-balance text-5xl font-semibold tracking-[-0.05em] text-white sm:text-7xl">

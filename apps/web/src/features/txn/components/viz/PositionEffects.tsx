@@ -7,7 +7,7 @@ export function PositionEffects({ report, profile }: { report: TxReport; profile
   if (!report.position_effects.length) return <MotifConstellation report={report} profile={profile} />;
   return (
     <section data-report-section className="card p-5 sm:p-6">
-      <div className="text-xs uppercase tracking-[0.2em] text-pl-muted">Position effects</div>
+      <div className="text-xs uppercase font-mono tracking-[0.04em] text-pl-muted">Position effects</div>
       <h2 className="mt-2 text-2xl font-semibold tracking-tight">DeFi state changes</h2>
       <div className="mt-6 grid gap-3 md:grid-cols-2">
         {report.position_effects.map((effect, index) => (

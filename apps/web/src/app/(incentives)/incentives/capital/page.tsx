@@ -29,7 +29,7 @@ export default async function CapitalPage() {
     return (
       <>
         <TopBar crumbs={[{ label: "Capital" }]} />
-        <div className="content stagger">
+        <div className="content">
           <EmptyState title="The run store is not answering">
             <p className="empty-body">{detail}</p>
           </EmptyState>
@@ -55,7 +55,7 @@ export default async function CapitalPage() {
   return (
     <>
       <TopBar crumbs={[{ label: "Capital" }]} />
-      <div className="content stagger">
+      <div className="content">
         <PageHeader
           eyebrow="Capital quality"
           title="What kind of capital did the spend attract?"

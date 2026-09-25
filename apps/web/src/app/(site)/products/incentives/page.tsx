@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NavBar } from "@/features/site/components/NavBar";
 import { ReportRequestForm } from "@/features/site/components/ReportRequestForm";
+import { SiteFooter } from "@/features/site/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "Incentive efficiency — Paralens",
@@ -29,11 +30,11 @@ const STEPS = [
 
 export default function IncentivesProductPage() {
   return (
-    <main className="bg-background min-h-screen">
+    <main className="min-h-screen bg-background">
       <NavBar />
       <section className="max-w-5xl mx-auto px-6 pt-36 pb-24">
         <p className="text-label mb-4">Incentive efficiency</p>
-        <h1 className="text-4xl md:text-6xl font-heading mb-6 max-w-4xl">
+        <h1 className="font-heading mb-6 max-w-4xl text-5xl leading-[1.05] md:text-6xl">
           What your incentive spend actually bought.
         </h1>
         <p className="text-lg text-muted-foreground max-w-3xl mb-16">
@@ -43,23 +44,24 @@ export default function IncentivesProductPage() {
           real capital — every figure with its bound, every withheld figure with its reason.
         </p>
 
-        <ol className="grid md:grid-cols-2 gap-px bg-border border border-border mb-20">
+        <ol className="mb-20 grid gap-4 md:grid-cols-2">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="bg-background p-8">
+            <li key={step.title} className="rounded-xl border border-border bg-card p-8">
               <p className="text-label mb-3">0{index + 1}</p>
-              <h2 className="text-xl font-heading mb-3">{step.title}</h2>
+              <h2 className="font-heading mb-3 text-xl">{step.title}</h2>
               <p className="text-muted-foreground leading-relaxed">{step.body}</p>
             </li>
           ))}
         </ol>
 
-        <h2 className="text-2xl md:text-3xl font-heading mb-3">Get your program&rsquo;s report</h2>
+        <h2 className="font-heading mb-3 text-2xl md:text-3xl">Get your program&rsquo;s report</h2>
         <p className="text-muted-foreground mb-6 max-w-3xl">
           Reports are private: each program gets its own link, readable only by the people it is
           sent to.
         </p>
         <ReportRequestForm />
       </section>
+      <SiteFooter />
     </main>
   );
 }
