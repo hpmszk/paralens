@@ -112,14 +112,15 @@ impl Erc4626Reader {
         }
 
         let decimals_raw = self.rpc.call(address, DECIMALS.to_vec(), block).await?;
-        let decimals = abi_word(&decimals_raw, 0)
-            .map(|word| word[31])
-            .ok_or(AdapterError::ShortReturn {
-                protocol: "erc4626",
-                call: "decimals",
-                bytes: decimals_raw.len(),
-                expected: 32,
-            })?;
+        let decimals =
+            abi_word(&decimals_raw, 0)
+                .map(|word| word[31])
+                .ok_or(AdapterError::ShortReturn {
+                    protocol: "erc4626",
+                    call: "decimals",
+                    bytes: decimals_raw.len(),
+                    expected: 32,
+                })?;
 
         let resolved = VaultAsset { address, decimals };
         if let Ok(mut guard) = self.asset.write() {
@@ -175,13 +176,12 @@ impl LeverageReader for Erc4626Reader {
             self.convert_to_assets(shares, block).await?
         };
 
-        let gross =
-            scaled_to_decimal(assets, asset.decimals).ok_or(AdapterError::ShortReturn {
-                protocol: "erc4626",
-                call: "convertToAssets",
-                bytes: 32,
-                expected: 32,
-            })?;
+        let gross = scaled_to_decimal(assets, asset.decimals).ok_or(AdapterError::ShortReturn {
+            protocol: "erc4626",
+            call: "convertToAssets",
+            bytes: 32,
+            expected: 32,
+        })?;
 
         Ok(AccountState {
             address: format!("{address:#x}"),

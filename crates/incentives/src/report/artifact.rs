@@ -280,11 +280,8 @@ impl CampaignReport {
     /// Project this run into its list form.
     #[must_use]
     pub fn summarize(&self) -> RunSummary {
-        let mut refusal_reasons: Vec<_> = self
-            .refusals
-            .iter()
-            .map(|refusal| refusal.reason)
-            .collect();
+        let mut refusal_reasons: Vec<_> =
+            self.refusals.iter().map(|refusal| refusal.reason).collect();
         refusal_reasons.sort_unstable();
         refusal_reasons.dedup();
 
@@ -306,8 +303,7 @@ impl CampaignReport {
             composition: crate::economics::composition::capital_composition(
                 &self.recipients,
                 &self.coverage,
-                Decimal::from_str_exact(crate::cohort::THIN_HEALTH_FACTOR)
-                    .unwrap_or(Decimal::ONE),
+                Decimal::from_str_exact(crate::cohort::THIN_HEALTH_FACTOR).unwrap_or(Decimal::ONE),
             ),
             refusal_reasons,
             refusal_count: self.refusals.len(),

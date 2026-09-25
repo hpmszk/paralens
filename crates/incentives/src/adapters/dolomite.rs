@@ -209,10 +209,10 @@ impl DolomiteReader {
         let supply = abi_word(&returned, 0).ok_or_else(|| short(returned.len()))?;
         let borrow = abi_word(&returned, 1).ok_or_else(|| short(returned.len()))?;
 
-        let gross =
-            monetary_to_decimal(U256::from_be_bytes(supply)).ok_or_else(|| short(returned.len()))?;
-        let debt =
-            monetary_to_decimal(U256::from_be_bytes(borrow)).ok_or_else(|| short(returned.len()))?;
+        let gross = monetary_to_decimal(U256::from_be_bytes(supply))
+            .ok_or_else(|| short(returned.len()))?;
+        let debt = monetary_to_decimal(U256::from_be_bytes(borrow))
+            .ok_or_else(|| short(returned.len()))?;
         Ok((gross, debt))
     }
 }

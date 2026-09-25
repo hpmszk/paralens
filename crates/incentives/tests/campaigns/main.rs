@@ -185,29 +185,28 @@ async fn check_cohort_run(bundle: &FixtureBundle, expected: &Expected) -> Vec<St
         }
     }
 
-    let per_address =
-        |label: &str,
-         wanted: Option<&std::collections::BTreeMap<String, String>>,
-         pick: fn(&paralens_incentives::run::cohort::CohortRecipient) -> String,
-         errors: &mut Vec<String>| {
-            for (address, value) in wanted.into_iter().flatten() {
-                match report
-                    .recipients
-                    .iter()
-                    .find(|row| row.address.eq_ignore_ascii_case(address))
-                {
-                    Some(row) => {
-                        let got = pick(row);
-                        if &got != value {
-                            errors.push(format!(
-                                "cohort_run.{label}[{address}]: expected {value}, got {got}"
-                            ));
-                        }
+    let per_address = |label: &str,
+                       wanted: Option<&std::collections::BTreeMap<String, String>>,
+                       pick: fn(&paralens_incentives::run::cohort::CohortRecipient) -> String,
+                       errors: &mut Vec<String>| {
+        for (address, value) in wanted.into_iter().flatten() {
+            match report
+                .recipients
+                .iter()
+                .find(|row| row.address.eq_ignore_ascii_case(address))
+            {
+                Some(row) => {
+                    let got = pick(row);
+                    if &got != value {
+                        errors.push(format!(
+                            "cohort_run.{label}[{address}]: expected {value}, got {got}"
+                        ));
                     }
-                    None => errors.push(format!("cohort_run.{label}[{address}]: recipient absent")),
                 }
+                None => errors.push(format!("cohort_run.{label}[{address}]: recipient absent")),
             }
-        };
+        }
+    };
 
     per_address(
         "during_vs_baseline",

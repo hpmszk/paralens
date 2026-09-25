@@ -360,7 +360,8 @@ impl UniswapV4Reader {
         let hooks = Address::from_slice(
             &abi_word(&returned, 4).ok_or_else(|| short(returned.len()))?[12..32],
         );
-        let info = U256::from_be_bytes(abi_word(&returned, 5).ok_or_else(|| short(returned.len()))?);
+        let info =
+            U256::from_be_bytes(abi_word(&returned, 5).ok_or_else(|| short(returned.len()))?);
         let (tick_lower, tick_upper) = ticks_from_info(info);
 
         let liquidity_word = self
@@ -496,7 +497,8 @@ mod tests {
         let sqrt_lower = sqrt_ratio_at_tick(-887_200).expect("lower");
         let sqrt_upper = sqrt_ratio_at_tick(887_200).expect("upper");
         let price = U256::from_str_radix("19847659447952896522201", 10).expect("price");
-        let (a0, a1) = amounts_for_liquidity(482_304_305_052_673_660, sqrt_lower, sqrt_upper, price);
+        let (a0, a1) =
+            amounts_for_liquidity(482_304_305_052_673_660, sqrt_lower, sqrt_upper, price);
 
         let eden = scaled_to_decimal(a0, 18).expect("eden");
         let usdt = scaled_to_decimal(a1, 6).expect("usdt");
@@ -535,7 +537,11 @@ mod tests {
         // The live word for token #408011 carries -887200 / 887200.
         let mut info = U256::ZERO;
         let enc = |t: i32| -> U256 {
-            let raw = if t < 0 { (t + (1 << 24)) as u32 } else { t as u32 };
+            let raw = if t < 0 {
+                (t + (1 << 24)) as u32
+            } else {
+                t as u32
+            };
             U256::from(raw)
         };
         info |= enc(-887_200) << 8usize;

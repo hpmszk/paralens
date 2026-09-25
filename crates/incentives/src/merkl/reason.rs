@@ -190,9 +190,7 @@ pub fn parse(reason: Option<&str>) -> PositionRoute {
         "MorphoCollateral_",
         "MorphoBorrow_",
     ];
-    if DIRECT_PREFIXES
-        .iter()
-        .any(|prefix| raw.starts_with(prefix))
+    if DIRECT_PREFIXES.iter().any(|prefix| raw.starts_with(prefix))
         || upper.starts_with("EULER_")
         || upper.starts_with("MULTILOGPROCESSOR_")
     {
@@ -227,8 +225,10 @@ mod tests {
         // explicitly and must travel as such — otherwise "0 by luck" and
         // "0 because Merkl said so" are indistinguishable.
         assert_eq!(
-            parse(Some("MultiLogPerAdditionalParam_accountNumber_0_11014578243494158677"))
-                .sub_account(),
+            parse(Some(
+                "MultiLogPerAdditionalParam_accountNumber_0_11014578243494158677"
+            ))
+            .sub_account(),
             Some("0")
         );
     }
@@ -332,7 +332,10 @@ mod tests {
         // The distinction that matters: "read the recipient's own address" is a
         // claim, and a parser that guessed it for anything it did not recognise
         // would manufacture absences it could not explain.
-        assert_eq!(parse(Some("SomeFutureVenue_0xabc")), PositionRoute::Unrecognised);
+        assert_eq!(
+            parse(Some("SomeFutureVenue_0xabc")),
+            PositionRoute::Unrecognised
+        );
         assert!(parse(Some("SomeFutureVenue_0xabc")).is_position());
     }
 }

@@ -556,30 +556,30 @@ pub async fn execute(
                     crate::economics::efficiency::MIN_MEASURED_RECIPIENTS,
                 ));
             } else {
-            // The denominator covers only the recipients whose state was read,
-            // so the numerator is scaled to the same cohort. Without this the
-            // ratio is inflated by 1/coverage — measured live at 19x on a
-            // campaign with 5% coverage, and at 1.5e18 on one with none.
-            match effective_cost_of_capital(spend_derived, capital, measured_share) {
-                Some(cost) => {
-                    metrics.insert(
-                        "effective_cost_of_capital".to_string(),
-                        MetricRow::from_derived(cost),
-                    );
-                }
-                None => refusals.push(Refusal::new(
-                    RefusalReason::InsufficientCoverage,
-                    Some(Subject::Campaign {
-                        campaign_id: campaign.campaign_id.clone(),
-                    }),
-                    format!(
-                        "measured recipients hold {} of rewards, below the {} floor; an \
+                // The denominator covers only the recipients whose state was read,
+                // so the numerator is scaled to the same cohort. Without this the
+                // ratio is inflated by 1/coverage — measured live at 19x on a
+                // campaign with 5% coverage, and at 1.5e18 on one with none.
+                match effective_cost_of_capital(spend_derived, capital, measured_share) {
+                    Some(cost) => {
+                        metrics.insert(
+                            "effective_cost_of_capital".to_string(),
+                            MetricRow::from_derived(cost),
+                        );
+                    }
+                    None => refusals.push(Refusal::new(
+                        RefusalReason::InsufficientCoverage,
+                        Some(Subject::Campaign {
+                            campaign_id: campaign.campaign_id.clone(),
+                        }),
+                        format!(
+                            "measured recipients hold {} of rewards, below the {} floor; an \
                          effective-cost figure from this sample would describe the tail \
                          rather than the program",
-                        measured_share.round_dp(4).normalize(),
-                        crate::economics::efficiency::MIN_COVERAGE_FOR_EFFICIENCY
-                    ),
-                )),
+                            measured_share.round_dp(4).normalize(),
+                            crate::economics::efficiency::MIN_COVERAGE_FOR_EFFICIENCY
+                        ),
+                    )),
                 }
             }
         }

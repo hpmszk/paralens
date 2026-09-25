@@ -11,8 +11,8 @@
 //! exact snapshot ids it consumed, which is what lets it be replayed after the
 //! live numbers have moved on.
 
-pub mod reason;
 pub mod archive;
 pub mod client;
 pub mod model;
 pub mod rate_limit;
+pub mod reason;

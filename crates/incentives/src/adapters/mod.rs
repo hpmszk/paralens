@@ -14,15 +14,15 @@
 //! Both are point-in-time `eth_call`s. No event reconstruction happens here;
 //! that is verify mode's job.
 
+pub mod aave_v3;
 pub mod dolomite;
 pub mod endpoints;
-pub mod erc4626;
-pub mod uniswap_v4;
-pub mod aave_v3;
 pub mod erc20;
+pub mod erc4626;
 pub mod hypersync;
 pub mod morpho_blue;
 pub mod rpc;
+pub mod uniswap_v4;
 
 use alloy_primitives::Address;
 use async_trait::async_trait;
@@ -74,16 +74,10 @@ pub enum AdapterError {
         "campaign computes on chain {campaign_chain} but the configured RPC serves chain \
          {rpc_chain}; refusing to read another chain's contracts"
     )]
-    ChainMismatch {
-        campaign_chain: u64,
-        rpc_chain: u64,
-    },
+    ChainMismatch { campaign_chain: u64, rpc_chain: u64 },
     /// The address a vault campaign names does not behave like an ERC-4626 vault.
     #[error("{vault} is not an ERC-4626 vault: {detail}")]
-    NotAVault {
-        vault: String,
-        detail: &'static str,
-    },
+    NotAVault { vault: String, detail: &'static str },
 }
 
 /// Reads an address's collateral and debt from a lending protocol.
@@ -410,11 +404,7 @@ mod selection_tests {
     }
 
     /// Select a reader on an RPC that already serves the campaign's chain.
-    fn on_chain(
-        kind: &str,
-        market: Option<&str>,
-        chain: u64,
-    ) -> Option<Box<dyn LeverageReader>> {
+    fn on_chain(kind: &str, market: Option<&str>, chain: u64) -> Option<Box<dyn LeverageReader>> {
         leverage_reader_for(kind, market, rpc(chain), chain).expect("chains match")
     }
 
@@ -468,11 +458,7 @@ mod selection_tests {
     fn protocols_with_no_reader_yield_none_rather_than_a_substitute() {
         // Reading a Euler or Dolomite position with the Aave adapter would
         // return a confident zero, not an error.
-        for kind in [
-            "UNISWAP_V4",
-            "AAVE_V4_HUB_NET_LENDING",
-            "",
-        ] {
+        for kind in ["UNISWAP_V4", "AAVE_V4_HUB_NET_LENDING", ""] {
             assert!(
                 on_chain(kind, Some(MARKET), 1).is_none(),
                 "{kind} must not select a reader"
@@ -554,8 +540,8 @@ mod selection_tests {
     #[tokio::test]
     async fn access_without_a_reader_refuses_rather_than_reporting_zero_leverage() {
         use crate::run::derive::ChainAccess;
-        let access = LiveChainAccess::for_campaign(rpc(1), "EULER", None, None, 1, 1)
-            .expect("chains match");
+        let access =
+            LiveChainAccess::for_campaign(rpc(1), "EULER", None, None, 1, 1).expect("chains match");
         let result = access.leverage(Address::ZERO, &[], 1).await;
         assert!(matches!(result, Err(AdapterError::UnknownChain { .. })));
     }
