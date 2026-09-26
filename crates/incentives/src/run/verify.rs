@@ -56,6 +56,24 @@ pub trait ReconstructionAccess: Send + Sync {
         from_block: u64,
         to_block: u64,
     ) -> Result<Vec<LogEntry>, AdapterError>;
+
+    /// A reader for a lending position that cannot be rebuilt from events —
+    /// see [`crate::positions::venue`]. Built once per run.
+    ///
+    /// The default refuses: an access that cannot read venue positions must say
+    /// so, because one that answered zero would report every holder as gone.
+    ///
+    /// # Errors
+    /// When this access cannot read the venue, or not on its chain.
+    fn venue_reader(
+        &self,
+        _position: &crate::positions::venue::VenuePosition,
+    ) -> Result<Box<dyn crate::positions::venue::VenuePositionReader + '_>, AdapterError> {
+        Err(AdapterError::UnknownChain {
+            protocol: "venue position reads are not available on this chain access",
+            chain_id: self.chain_id(),
+        })
+    }
 }
 
 #[derive(Debug, Clone)]

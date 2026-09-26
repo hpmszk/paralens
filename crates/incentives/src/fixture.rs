@@ -173,6 +173,21 @@ pub struct StateFixture {
     /// Frozen `Transfer` logs.
     #[serde(default)]
     pub transfers: Vec<TransferAt>,
+    /// The lending position the `positions` rows describe. When present it must
+    /// equal the position a run selects, so a fixture recorded for Morpho
+    /// collateral cannot silently answer a supply read.
+    #[serde(default)]
+    pub venue: Option<crate::positions::venue::VenuePosition>,
+    /// Frozen point reads of that position, in its base units.
+    #[serde(default)]
+    pub positions: Vec<PositionAt>,
+}
+
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+pub struct PositionAt {
+    pub holder: String,
+    pub block: u64,
+    pub amount: String,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -416,5 +431,227 @@ impl crate::run::verify::ReconstructionAccess for FixtureChainAccess {
                     .to_vec(),
             })
             .collect())
+    }
+    fn venue_reader(
+        &self,
+        position: &crate::positions::venue::VenuePosition,
+    ) -> Result<Box<dyn crate::positions::venue::VenuePositionReader + '_>, AdapterError> {
+        if let Some(recorded) = &self.fixture.venue {
+            if recorded != position {
+                return Err(AdapterError::UnknownChain {
+                    protocol: "fixture records a different venue position than the run selected",
+                    chain_id: self.fixture.chain_id,
+                });
+            }
+        }
+        Ok(Box::new(FixtureVenueReader {
+            positions: &self.fixture.positions,
+            chain_id: self.fixture.chain_id,
+        }))
+    }
+}
+
+/// Serves frozen position reads. A missing row is an error, never zero.
+struct FixtureVenueReader<'a> {
+    positions: &'a [PositionAt],
+    chain_id: u64,
+}
+
+#[async_trait]
+impl crate::positions::venue::VenuePositionReader for FixtureVenueReader<'_> {
+    async fn position(
+        &self,
+        holder: Address,
+        block: u64,
+    ) -> Result<alloy_primitives::U256, AdapterError> {
+        let wanted = format!("{holder:#x}");
+        self.positions
+            .iter()
+            .find(|row| row.block == block && row.holder.eq_ignore_ascii_case(&wanted))
+            .and_then(|row| alloy_primitives::U256::from_str_radix(&row.amount, 10).ok())
+            .ok_or(AdapterError::UnknownChain {
+                protocol: "fixture has no position read at this block",
+                chain_id: self.chain_id,
+            })
+    }
+}
+
+/// Records every chain answer a run receives, so the run can be replayed
+/// offline as a fixture.
+///
+/// Replay is exact by construction. A block is recorded with its **own**
+/// timestamp, and the fixture answers `block_at_timestamp(t)` with the last
+/// committed block at or before `t`. The live chain answered with the last
+/// *real* block at or before `t`, and every committed block is a real block, so
+/// no committed block can sit between the live answer and `t` — replay returns
+/// the same block. The chain-tip probe replays as the latest committed block,
+/// which is the tip the live run saw.
+pub struct RecordingAccess<'a> {
+    inner: &'a dyn crate::run::verify::ReconstructionAccess,
+    log: std::sync::Mutex<Recorded>,
+}
+
+#[derive(Default)]
+struct Recorded {
+    blocks: std::collections::BTreeMap<u64, i64>,
+    balances: Vec<BalanceAt>,
+    transfers: Vec<TransferAt>,
+    venue: Option<crate::positions::venue::VenuePosition>,
+    positions: Vec<PositionAt>,
+}
+
+impl<'a> RecordingAccess<'a> {
+    #[must_use]
+    pub fn new(inner: &'a dyn crate::run::verify::ReconstructionAccess) -> Self {
+        Self {
+            inner,
+            log: std::sync::Mutex::new(Recorded::default()),
+        }
+    }
+
+    fn with_log(&self, f: impl FnOnce(&mut Recorded)) {
+        if let Ok(mut log) = self.log.lock() {
+            f(&mut log);
+        }
+    }
+
+    /// Everything recorded, as a `state.json` document.
+    #[must_use]
+    pub fn state_json(&self) -> serde_json::Value {
+        let Ok(log) = self.log.lock() else {
+            return serde_json::Value::Null;
+        };
+        let mut positions = log.positions.clone();
+        positions.sort_by(|a, b| (a.block, &a.holder).cmp(&(b.block, &b.holder)));
+        positions.dedup_by(|a, b| a.block == b.block && a.holder == b.holder);
+        serde_json::json!({
+            "chain_id": self.inner.chain_id(),
+            "blocks": log.blocks.iter().map(|(block, timestamp)| serde_json::json!({
+                "timestamp": timestamp,
+                "block": block,
+            })).collect::<Vec<_>>(),
+            "balances": log.balances.iter().map(|row| serde_json::json!({
+                "token": row.token, "holder": row.holder, "block": row.block, "balance": row.balance,
+            })).collect::<Vec<_>>(),
+            "transfers": log.transfers.iter().map(|row| serde_json::json!({
+                "token": row.token, "block": row.block, "log_index": row.log_index,
+                "from": row.from, "to": row.to, "value": row.value,
+            })).collect::<Vec<_>>(),
+            "venue": log.venue,
+            "positions": positions,
+        })
+    }
+}
+
+#[async_trait]
+impl crate::run::verify::ReconstructionAccess for RecordingAccess<'_> {
+    fn chain_id(&self) -> u64 {
+        self.inner.chain_id()
+    }
+
+    async fn block_at_timestamp(&self, timestamp: i64) -> Result<u64, AdapterError> {
+        let block = self.inner.block_at_timestamp(timestamp).await?;
+        // The block's own timestamp, not the requested one: that is what makes
+        // replay return this block for this request and no other.
+        let own = self.inner.block_timestamp(block).await?;
+        self.with_log(|log| {
+            log.blocks.insert(block, own);
+        });
+        Ok(block)
+    }
+
+    async fn block_timestamp(&self, block: u64) -> Result<i64, AdapterError> {
+        let timestamp = self.inner.block_timestamp(block).await?;
+        self.with_log(|log| {
+            log.blocks.insert(block, timestamp);
+        });
+        Ok(timestamp)
+    }
+
+    async fn balance_of(
+        &self,
+        token: Address,
+        holder: Address,
+        block: u64,
+    ) -> Result<alloy_primitives::U256, AdapterError> {
+        let balance = self.inner.balance_of(token, holder, block).await?;
+        self.with_log(|log| {
+            log.balances.push(BalanceAt {
+                token: format!("{token:#x}"),
+                holder: format!("{holder:#x}"),
+                block,
+                balance: balance.to_string(),
+            });
+        });
+        Ok(balance)
+    }
+
+    async fn transfer_logs(
+        &self,
+        token: Address,
+        holder: Address,
+        from_block: u64,
+        to_block: u64,
+    ) -> Result<Vec<crate::adapters::rpc::LogEntry>, AdapterError> {
+        let logs = self
+            .inner
+            .transfer_logs(token, holder, from_block, to_block)
+            .await?;
+        self.with_log(|log| {
+            for entry in &logs {
+                let topic_address = |index: usize| {
+                    entry
+                        .topics
+                        .get(index)
+                        .map(|topic| format!("{:#x}", Address::from_slice(&topic[12..32])))
+                        .unwrap_or_default()
+                };
+                log.transfers.push(TransferAt {
+                    token: format!("{token:#x}"),
+                    block: entry.block_number,
+                    log_index: entry.log_index,
+                    from: topic_address(1),
+                    to: topic_address(2),
+                    value: alloy_primitives::U256::from_be_slice(&entry.data).to_string(),
+                });
+            }
+        });
+        Ok(logs)
+    }
+
+    fn venue_reader(
+        &self,
+        position: &crate::positions::venue::VenuePosition,
+    ) -> Result<Box<dyn crate::positions::venue::VenuePositionReader + '_>, AdapterError> {
+        let inner = self.inner.venue_reader(position)?;
+        self.with_log(|log| log.venue = Some(position.clone()));
+        Ok(Box::new(RecordingVenueReader {
+            inner,
+            log: &self.log,
+        }))
+    }
+}
+
+struct RecordingVenueReader<'a> {
+    inner: Box<dyn crate::positions::venue::VenuePositionReader + 'a>,
+    log: &'a std::sync::Mutex<Recorded>,
+}
+
+#[async_trait]
+impl crate::positions::venue::VenuePositionReader for RecordingVenueReader<'_> {
+    async fn position(
+        &self,
+        holder: Address,
+        block: u64,
+    ) -> Result<alloy_primitives::U256, AdapterError> {
+        let amount = self.inner.position(holder, block).await?;
+        if let Ok(mut log) = self.log.lock() {
+            log.positions.push(PositionAt {
+                holder: format!("{holder:#x}"),
+                block,
+                amount: amount.to_string(),
+            });
+        }
+        Ok(amount)
     }
 }

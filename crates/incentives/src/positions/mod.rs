@@ -12,6 +12,12 @@
 //! engine reconciles at 1% tolerance; a reconstruction that claims to verify
 //! someone else's arithmetic has no business being approximate.
 
+//!
+//! [`venue`] is the other half: lending positions that cannot be rebuilt from
+//! events at all (an aToken accrues with no `Transfer`; Morpho collateral has
+//! no token) and are read point by point from the protocol instead.
+
 pub mod anchor;
 pub mod erc20;
 pub mod series;
+pub mod venue;

@@ -108,6 +108,31 @@ impl CohortWindows {
     }
 }
 
+/// Timestamps at which to sample a quantity across `window` when it can only be
+/// read at points, never reconstructed from events.
+///
+/// The midpoints of `n` equal slices: the midpoint rule, whose mean is the
+/// standard point estimate of a time-weighted average. It samples no endpoint,
+/// because both ends of a window are where a position is most likely to be
+/// changing — entering at the start, leaving at the end — and a sample taken
+/// exactly there would weight a transition as if it lasted a whole slice.
+///
+/// A zero-length window yields `n` copies of its instant, and `n` of zero is
+/// read as one: an empty sample set is no measurement, not a mean of zero.
+#[must_use]
+pub fn sample_times(window: &AnalysisWindow, n: usize) -> Vec<i64> {
+    let n = n.max(1);
+    let span = i128::from(window.end.saturating_sub(window.start).max(0));
+    let slices = n as i128;
+    (0..slices)
+        .map(|index| {
+            // (2i + 1) / 2n of the span, in i128 so a long window cannot overflow.
+            let offset = span * (2 * index + 1) / (2 * slices);
+            window.start.saturating_add(offset as i64)
+        })
+        .collect()
+}
+
 /// How a per-address quantity changed across the three windows.
 ///
 /// Deliberately named for *measurement*, not for cause: `during_vs_baseline` is
@@ -219,6 +244,31 @@ mod tests {
 
     fn dec(s: &str) -> Decimal {
         Decimal::from_str_exact(s).expect("decimal")
+    }
+
+    #[test]
+    fn samples_sit_at_slice_midpoints_and_never_on_an_endpoint() {
+        let window = campaign(1000, 2000);
+        assert_eq!(sample_times(&window, 4), vec![1125, 1375, 1625, 1875]);
+        let times = sample_times(&window, 8);
+        assert_eq!(times.len(), 8);
+        assert!(times.iter().all(|t| *t > 1000 && *t < 2000));
+        assert!(times.windows(2).all(|pair| pair[0] < pair[1]));
+    }
+
+    #[test]
+    fn a_zero_length_window_samples_its_instant_and_zero_samples_means_one() {
+        let window = campaign(5, 5);
+        assert_eq!(sample_times(&window, 3), vec![5, 5, 5]);
+        assert_eq!(sample_times(&campaign(0, 10), 0), vec![5]);
+    }
+
+    #[test]
+    fn a_week_long_window_samples_without_overflow() {
+        let window = campaign(1_789_084_800, 1_789_689_600);
+        let times = sample_times(&window, 8);
+        assert_eq!(times[0], 1_789_084_800 + 604_800 / 16);
+        assert_eq!(times[7], 1_789_084_800 + 604_800 * 15 / 16);
     }
 
     fn campaign(start: i64, end: i64) -> AnalysisWindow {

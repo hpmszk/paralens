@@ -1,4 +1,4 @@
-import type { Bound, RefusalReason, Source } from "./types";
+import type { Bound, CohortMethod, RefusalReason, Source, VenuePosition } from "./types";
 
 /**
  * Formatting rules for a reader whose whole argument is that a number's
@@ -241,4 +241,30 @@ export function venueLabel(kind: string): string {
   if (upper.startsWith("UNISWAP")) return "Uniswap";
   if (upper.startsWith("ERC20")) return "ERC-20 vault";
   return kind;
+}
+
+/** What a sampled cohort run read, in words. Mirrors `VenuePosition::describe`. */
+export function positionLabel(position: VenuePosition | undefined): string {
+  if (!position) return "token balance";
+  if (position.kind === "aave_reserve_token") return "Aave supplied balance";
+  switch (position.role) {
+    case "collateral":
+      return "Morpho collateral";
+    case "supply":
+      return "Morpho supplied assets";
+    case "borrow":
+      return "Morpho borrowed assets";
+  }
+}
+
+/** How a cohort run measured positions, as one sentence for a report. */
+export function cohortMethodNote(
+  method: CohortMethod | undefined,
+  samples: number | undefined,
+  position: VenuePosition | undefined,
+): string {
+  if (method === "sampled_state") {
+    return `Measured from the ${positionLabel(position)} read on chain at ${samples ?? "several"} evenly spaced points in each window; each window's figure is the mean of its reads, so retention is an estimate (~).`;
+  }
+  return "Measured from each recipient's balance rebuilt from transfer events and checked against independent on-chain reads.";
 }

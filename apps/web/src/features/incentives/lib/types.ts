@@ -175,6 +175,29 @@ export interface CohortRecipient {
   balance: WindowComparison;
   anchor_verified: boolean;
   anchor_checks: number;
+  /** Direct position reads behind the row (sampled-state runs only). */
+  reads?: number;
+}
+
+/** `run/cohort.rs::CohortMethod`. Absent on a report means transfer reconstruction. */
+export type CohortMethod = "transfer_reconstruction" | "sampled_state";
+
+/** `positions/venue.rs::VenuePosition`. */
+export type VenuePosition =
+  | { kind: "aave_reserve_token"; token: string; decimals?: number }
+  | {
+      kind: "morpho_market";
+      market: string;
+      role: "collateral" | "supply" | "borrow";
+      decimals?: number;
+    };
+
+/** `run/cohort.rs::ConcurrentIncentive` — a sibling campaign paying during a comparison window. */
+export interface ConcurrentIncentive {
+  campaign_id: string;
+  window: "baseline" | "post";
+  start: number;
+  end: number;
 }
 
 export interface CohortReport {
@@ -189,9 +212,34 @@ export interface CohortReport {
   absent_in_baseline: number;
   weighted_retention: string | null;
   weighted_retention_trusts_merkl: boolean;
+  /** Absent means exact (a reconstruction). */
+  weighted_retention_bound?: Bound;
+  method?: CohortMethod;
+  samples_per_window?: number;
+  position?: VenuePosition;
+  reward_share_measured?: string;
+  concurrent_incentives?: ConcurrentIncentive[];
   refusals: Refusal[];
   output_hash: string;
   stored_at?: number | null;
+}
+
+/** `run/cohort.rs::RetentionSummary` — what a program report cites per campaign. */
+export interface RetentionSummary {
+  cohort_run_id: string;
+  weighted_retention: string | null;
+  bound: Bound;
+  method: CohortMethod;
+  samples_per_window?: number;
+  position?: VenuePosition;
+  recipients_measured: number;
+  reward_share_measured?: string;
+  retention_is_final: boolean;
+  retention_horizon_seconds: number;
+  post_window_end: number;
+  post_window_incentivized: boolean;
+  baseline_window_incentivized: boolean;
+  concurrent_incentives: ConcurrentIncentive[];
 }
 
 export interface CohortResponse {
@@ -315,6 +363,8 @@ export interface ProgramView {
   readings: RunSummary[];
   open: RunSummary[];
   benchmark: Benchmark;
+  /** Citable retention per reading's campaign id. */
+  retention: Record<string, RetentionSummary>;
 }
 
 /** Metric keys the engine emits. */

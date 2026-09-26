@@ -195,6 +195,106 @@ impl MorphoBlueReader {
         }
         Ok(params)
     }
+
+    /// `position(id, holder)` at `block`: `(supplyShares, borrowShares, collateral)`.
+    async fn position_words(
+        &self,
+        holder: Address,
+        block: u64,
+    ) -> Result<(U256, U256, U256), AdapterError> {
+        let mut data = POSITION.to_vec();
+        data.extend_from_slice(self.market_id.as_slice());
+        data.extend_from_slice(&abi_address(holder));
+        let position = self.rpc.call(singleton(), data, block).await?;
+        let word = |index: usize| {
+            abi_word(&position, index).ok_or(AdapterError::ShortReturn {
+                protocol: "morpho_blue",
+                call: "position",
+                bytes: position.len(),
+                expected: 96,
+            })
+        };
+        Ok((
+            U256::from_be_bytes(word(0)?),
+            U256::from_be_bytes(word(1)?),
+            U256::from_be_bytes(word(2)?),
+        ))
+    }
+
+    /// `market(id)` at `block`: total supply assets and shares, total borrow
+    /// assets and shares.
+    ///
+    /// Must be read at the **same block** as the position it converts: the
+    /// share-to-asset rate moves every time the market accrues.
+    async fn market_totals(&self, block: u64) -> Result<MarketTotals, AdapterError> {
+        let mut data = MARKET.to_vec();
+        data.extend_from_slice(self.market_id.as_slice());
+        let market = self.rpc.call(singleton(), data, block).await?;
+        let word = |index: usize| {
+            abi_word(&market, index).ok_or(AdapterError::ShortReturn {
+                protocol: "morpho_blue",
+                call: "market",
+                bytes: market.len(),
+                expected: 192,
+            })
+        };
+        Ok(MarketTotals {
+            supply_assets: U256::from_be_bytes(word(0)?),
+            supply_shares: U256::from_be_bytes(word(1)?),
+            borrow_assets: U256::from_be_bytes(word(2)?),
+            borrow_shares: U256::from_be_bytes(word(3)?),
+        })
+    }
+
+    /// One role's assets for `holder` at `block`, in that role's token base
+    /// units: raw collateral, or supply/borrow shares converted exactly as
+    /// Morpho's `SharesMathLib` converts them.
+    ///
+    /// The market is validated first. An unset market answers `position` with
+    /// zeros, which would read as every holder having left — `MarketUnknown`
+    /// refuses that instead. Params are cached after the first call.
+    ///
+    /// # Errors
+    /// Any RPC failure, a short return, or an unknown market.
+    pub async fn role_assets(
+        &self,
+        holder: Address,
+        role: crate::positions::venue::MorphoRole,
+        block: u64,
+    ) -> Result<U256, AdapterError> {
+        use crate::positions::venue::MorphoRole;
+
+        self.market_params(block).await?;
+        let (supply_shares, borrow_shares, collateral) = self.position_words(holder, block).await?;
+        let short = |call: &'static str| AdapterError::ShortReturn {
+            protocol: "morpho_blue",
+            call,
+            bytes: 0,
+            expected: 32,
+        };
+        match role {
+            MorphoRole::Collateral => Ok(collateral),
+            MorphoRole::Supply => {
+                let totals = self.market_totals(block).await?;
+                to_assets_down(supply_shares, totals.supply_assets, totals.supply_shares)
+                    .ok_or_else(|| short("toAssetsDown"))
+            }
+            MorphoRole::Borrow => {
+                let totals = self.market_totals(block).await?;
+                to_assets_up(borrow_shares, totals.borrow_assets, totals.borrow_shares)
+                    .ok_or_else(|| short("toAssetsUp"))
+            }
+        }
+    }
+}
+
+/// A market's four share-accounting totals at one block.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct MarketTotals {
+    supply_assets: U256,
+    supply_shares: U256,
+    borrow_assets: U256,
+    borrow_shares: U256,
 }
 
 /// Morpho's `toAssetsDown`: `shares · (totalAssets + 1) / (totalShares + 1e6)`.
@@ -282,35 +382,20 @@ impl LeverageReader for MorphoBlueReader {
     async fn read(&self, address: Address, block: u64) -> Result<AccountState, AdapterError> {
         let params = self.market_params(block).await?;
 
-        let mut position_data = POSITION.to_vec();
-        position_data.extend_from_slice(self.market_id.as_slice());
-        position_data.extend_from_slice(&abi_address(address));
-        let position = self.rpc.call(singleton(), position_data, block).await?;
+        let (supply_shares, borrow_shares, collateral) =
+            self.position_words(address, block).await?;
+        let MarketTotals {
+            supply_assets: total_supply_assets,
+            supply_shares: total_supply_shares,
+            borrow_assets: total_borrow_assets,
+            borrow_shares: total_borrow_shares,
+        } = self.market_totals(block).await?;
         let short = |call: &'static str, bytes: usize, expected: usize| AdapterError::ShortReturn {
             protocol: "morpho_blue",
             call,
             bytes,
             expected,
         };
-        let pos_word = |index: usize| {
-            abi_word(&position, index).ok_or_else(|| short("position", position.len(), 96))
-        };
-        let supply_shares = U256::from_be_bytes(pos_word(0)?);
-        let borrow_shares = U256::from_be_bytes(pos_word(1)?);
-        let collateral = U256::from_be_bytes(pos_word(2)?);
-
-        // Market totals must be read at the **same block** as the position:
-        // the share-to-asset rate moves every time the market accrues.
-        let mut market_data = MARKET.to_vec();
-        market_data.extend_from_slice(self.market_id.as_slice());
-        let market = self.rpc.call(singleton(), market_data, block).await?;
-        let mkt_word = |index: usize| {
-            abi_word(&market, index).ok_or_else(|| short("market", market.len(), 192))
-        };
-        let total_supply_assets = U256::from_be_bytes(mkt_word(0)?);
-        let total_supply_shares = U256::from_be_bytes(mkt_word(1)?);
-        let total_borrow_assets = U256::from_be_bytes(mkt_word(2)?);
-        let total_borrow_shares = U256::from_be_bytes(mkt_word(3)?);
 
         let price_raw = self
             .rpc
@@ -326,21 +411,21 @@ impl LeverageReader for MorphoBlueReader {
         // backs the debt, which is why the health factor below uses collateral
         // alone, exactly as Morpho does.
         let supplied = to_assets_down(supply_shares, total_supply_assets, total_supply_shares)
-            .ok_or_else(|| short("toAssetsDown", position.len(), 96))?;
+            .ok_or_else(|| short("toAssetsDown", 96, 96))?;
         let borrowed = to_assets_up(borrow_shares, total_borrow_assets, total_borrow_shares)
-            .ok_or_else(|| short("toAssetsUp", position.len(), 96))?;
+            .ok_or_else(|| short("toAssetsUp", 96, 96))?;
         let collateral_in_loan = collateral_value(collateral, price)
             .ok_or_else(|| short("collateralValue", price_raw.len(), 32))?;
 
         let gross_raw = collateral_in_loan
             .checked_add(supplied)
-            .ok_or_else(|| short("gross", position.len(), 96))?;
+            .ok_or_else(|| short("gross", 96, 96))?;
 
         let decimals = params.loan_decimals;
-        let gross = scaled_to_decimal(gross_raw, decimals)
-            .ok_or_else(|| short("gross scale", position.len(), 96))?;
-        let debt = scaled_to_decimal(borrowed, decimals)
-            .ok_or_else(|| short("debt scale", position.len(), 96))?;
+        let gross =
+            scaled_to_decimal(gross_raw, decimals).ok_or_else(|| short("gross scale", 96, 96))?;
+        let debt =
+            scaled_to_decimal(borrowed, decimals).ok_or_else(|| short("debt scale", 96, 96))?;
 
         Ok(AccountState {
             address: format!("{address:#x}"),

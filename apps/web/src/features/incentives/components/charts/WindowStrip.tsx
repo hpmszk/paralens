@@ -1,7 +1,15 @@
 import Link from "next/link";
 import type { AnalysisWindow, CohortResponse } from "@/features/incentives/lib/types";
-import { percent, usd, utcDate } from "@/features/incentives/lib/format";
-import { DATA } from "./primitives";
+import {
+  boundLabel,
+  boundPrefix,
+  cohortMethodNote,
+  multiple,
+  percent,
+  shortAddress,
+  utcDate,
+} from "@/features/incentives/lib/format";
+import { postWindow } from "@/features/incentives/lib/retention";
 
 /**
  * Baseline → campaign → post, as three measured quantities.
@@ -25,10 +33,24 @@ export function WindowStrip({
   /** Show how to produce a missing measurement (the CLI). Off for sponsors. */
   operator?: boolean;
 }) {
-  const usable = cohorts.runs.find((run) => run.retention_is_final);
+  // Same rule as the API's `citable_cohort`: a final run that measured
+  // someone. A provisional run moves by the hour; an empty one shows nothing.
+  const usable = cohorts.runs.find(
+    (run) => run.retention_is_final && run.recipients_measured > 0,
+  );
 
   if (!usable) {
     const horizonHours = Math.round(cohorts.retention_horizon_seconds / 3600);
+    // The post window's state comes from the calendar, not from whether a
+    // measurement exists: a campaign that ended a week ago has a closed post
+    // window even if nobody has measured it.
+    const post = postWindow(campaignWindow.end, cohorts.retention_horizon_seconds);
+    const postState =
+      post.phase === "not_begun"
+        ? "not yet begun"
+        : post.phase === "open"
+          ? `open until ${utcDate(post.closes)}`
+          : `closed ${utcDate(post.closes)}`;
     return (
       <div className="card">
         <div className="card-body">
@@ -43,7 +65,7 @@ export function WindowStrip({
             {[
               { label: "Baseline", state: "before the campaign" },
               { label: "Campaign", state: `${utcDate(campaignWindow.start)} → ${utcDate(campaignWindow.end)}` },
-              { label: "Post", state: "not yet begun" },
+              { label: "Post", state: postState },
             ].map((phase, index) => (
               <div
                 key={phase.label}
@@ -52,8 +74,8 @@ export function WindowStrip({
                   background: index === 1 ? "var(--surface-2)" : "transparent",
                   border: "1px solid var(--border)",
                   borderRadius: 4,
-                  opacity: index === 2 ? 0.45 : 1,
-                  borderStyle: index === 2 ? "dashed" : "solid",
+                  opacity: index === 2 && post.phase === "not_begun" ? 0.45 : 1,
+                  borderStyle: index === 2 && post.phase !== "closed" ? "dashed" : "solid",
                 }}
               >
                 <div
@@ -84,21 +106,29 @@ export function WindowStrip({
             <strong style={{ color: "var(--text)" }}>
               Retention is not measured for this campaign yet.
             </strong>{" "}
-            {operator ? (
+            {post.phase === "closed" ? (
               <>
-                {cohorts.unavailable_because ??
-                  "No final cohort run exists for this campaign."}{" "}
-                Retention is read {horizonHours} hours after a campaign ends;
-                this one&rsquo;s analysis window still runs to the chain tip,
-                so a retained-capital figure would move with every block.
+                The post-campaign window closed on {utcDate(post.closes)}; the
+                comparison of each recipient&rsquo;s capital during the campaign
+                with their capital afterwards has not been produced for this
+                campaign.
+              </>
+            ) : post.phase === "open" ? (
+              <>
+                The post-campaign window closes on {utcDate(post.closes)}.
+                Retention compares each recipient&rsquo;s capital during the
+                campaign with their capital over the {horizonHours} hours after
+                it ends, and is measured once that window has closed.
               </>
             ) : (
               <>
-                It compares each recipient&rsquo;s capital during the campaign
-                with a window that opens {horizonHours} hours after it ends.
-                Until that window has closed, a retained-capital figure would
-                keep moving, so none is shown.
+                Retention compares each recipient&rsquo;s capital during the
+                campaign with their capital over the {horizonHours} hours after
+                it ends, and is measured once that window has closed.
               </>
+            )}
+            {operator && cohorts.unavailable_because && (
+              <> {cohorts.unavailable_because}</>
             )}
           </p>
 
@@ -128,107 +158,125 @@ export function WindowStrip({
     );
   }
 
-  const phases = [
-    { label: "Baseline", key: "baseline" as const },
-    { label: "Campaign", key: "during" as const },
-    { label: "Post", key: "post" as const },
-  ];
-
-  // Reward-weighted cohort totals across the three windows.
-  const totals = phases.map((phase) => {
-    const sum = usable.recipients.reduce(
-      (acc, recipient) => acc + (Number(recipient.balance[phase.key]) || 0),
-      0,
-    );
-    return { ...phase, value: sum };
-  });
-  const peak = Math.max(...totals.map((t) => t.value), 1);
+  const bound = usable.weighted_retention_bound ?? "exact";
+  const postIncentivized = (usable.concurrent_incentives ?? []).find(
+    (entry) => entry.window === "post",
+  );
+  const baselineIncentivized = (usable.concurrent_incentives ?? []).some(
+    (entry) => entry.window === "baseline",
+  );
+  // The report carries each recipient's ratios, never a cross-recipient sum:
+  // positions are in the token's base units, and adding them into a dollar
+  // figure here would be a number the engine never computed.
+  const rows = [...usable.recipients]
+    .sort((a, b) => Number(b.reward_share) - Number(a.reward_share))
+    .slice(0, 10);
 
   return (
     <div className="card">
       <div className="card-body">
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 12,
-            alignItems: "end",
-            height: 150,
-          }}
-        >
-          {totals.map((phase) => (
-            <div key={phase.label} style={{ textAlign: "center" }}>
-              <div
-                className="num"
-                style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}
-              >
-                {usd(String(phase.value))}
-              </div>
-              <div
-                style={{
-                  height: Math.max((phase.value / peak) * 96, 3),
-                  background: DATA,
-                  borderRadius: "3px 3px 0 0",
-                  opacity: phase.key === "post" ? 0.55 : 0.85,
-                }}
-              />
-              <div
-                style={{
-                  fontSize: 11,
-                  color: "var(--text-3)",
-                  marginTop: 6,
-                  paddingTop: 6,
-                  borderTop: "1px solid var(--border)",
-                }}
-              >
-                {phase.label}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div style={{ marginTop: 16, display: "flex", gap: 24, flexWrap: "wrap" }}>
-          {usable.weighted_retention && (
-            <div>
-              <div style={{ fontSize: 11, color: "var(--text-3)" }}>
-                Reward-weighted retention
-              </div>
-              <div
-                className="num"
-                style={{ fontSize: 20, fontWeight: 600, letterSpacing: "-0.02em" }}
-              >
-                {percent(usable.weighted_retention, 1)}
-              </div>
-            </div>
-          )}
+        <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
           <div>
-            <div style={{ fontSize: 11, color: "var(--text-3)" }}>
-              Absent before the campaign
+            <div style={{ fontSize: 13, color: "var(--text-2)" }}>Reward-weighted retention</div>
+            <div className="num" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.04em" }}>
+              {usable.weighted_retention ? (
+                <>
+                  <span className="bound-mark" title={boundLabel(bound)}>
+                    {boundPrefix(bound)}
+                  </span>
+                  {percent(usable.weighted_retention, 1)}
+                </>
+              ) : (
+                <span style={{ color: "var(--text-4)", fontSize: 20 }}>Withheld</span>
+              )}
             </div>
-            <div
-              className="num"
-              style={{ fontSize: 20, fontWeight: 600, letterSpacing: "-0.02em" }}
-            >
+            <div style={{ fontSize: 13, color: "var(--text-3)" }}>
+              of campaign-period position still held {horizonHours(usable)} hours after it ended
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: 13, color: "var(--text-2)" }}>Recipients measured</div>
+            <div className="num" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.04em" }}>
+              {usable.recipients_measured}
+            </div>
+            <div style={{ fontSize: 13, color: "var(--text-3)" }}>
+              {usable.reward_share_measured
+                ? `holding ${percent(usable.reward_share_measured, 1)} of all rewards`
+                : "reward coverage not recorded"}
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: 13, color: "var(--text-2)" }}>Absent before the campaign</div>
+            <div className="num" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.04em" }}>
               {usable.absent_in_baseline} of {usable.recipients_measured}
             </div>
+            <div style={{ fontSize: 13, color: "var(--text-3)" }}>held nothing in the baseline window</div>
           </div>
         </div>
 
+        {postIncentivized && (
+          <p className="note" style={{ marginTop: 16 }}>
+            <strong>Incentives had not stopped.</strong> The next campaign on this opportunity
+            was already paying during the post window (from {utcDate(postIncentivized.start)}), so
+            this is capital that stayed while incentives continued — not yet what remains after they
+            stop.
+            {baselineIncentivized &&
+              " The baseline window was also paid for by the previous campaign, so the before/during comparison is between two incentivized periods."}
+          </p>
+        )}
+
+        {rows.length > 0 && (
+          <div className="table-wrap" style={{ marginTop: 16, maxHeight: "none" }}>
+            <table className="dt">
+              <thead>
+                <tr>
+                  <th scope="col">Recipient</th>
+                  <th scope="col">Share of cohort rewards</th>
+                  <th scope="col">During vs before</th>
+                  <th scope="col">Retained after</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.address}>
+                    <td className="mono">{shortAddress(row.address)}</td>
+                    <td>{percent(row.reward_share, 1)}</td>
+                    <td>
+                      {row.balance.during_vs_baseline
+                        ? `${bound === "exact" ? "" : "~"}${multiple(row.balance.during_vs_baseline, 2)}`
+                        : <span className="cell-null">absent before</span>}
+                    </td>
+                    <td>
+                      {row.balance.retained_vs_during
+                        ? `${bound === "exact" ? "" : "~"}${percent(row.balance.retained_vs_during, 1)}`
+                        : <span className="cell-null">—</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
         <p
           style={{
-            fontSize: 11.5,
+            fontSize: 13,
             color: "var(--text-3)",
             margin: "12px 0 0",
             lineHeight: 1.6,
-            maxWidth: "74ch",
+            maxWidth: "80ch",
           }}
         >
-          These are measurements against a baseline, not claims about cause.
-          Nothing here controls for what else happened in those intervals.
+          {cohortMethodNote(usable.method, usable.samples_per_window, usable.position)} These are
+          measurements against a baseline, not claims about cause.
           {usable.weighted_retention_trusts_merkl &&
-            " The aggregate is weighted by Merkl's reward amounts, so it describes that distribution and does not verify it."}
+            " The aggregate is weighted by Merkl's reward amounts."}
         </p>
       </div>
     </div>
   );
+}
+
+function horizonHours(report: { retention_horizon_seconds: number }): number {
+  return Math.round(report.retention_horizon_seconds / 3600);
 }

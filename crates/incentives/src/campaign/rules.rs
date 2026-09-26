@@ -36,9 +36,35 @@ pub struct ScoringRules {
     /// address verify mode takes from the opportunity. It selects *which*
     /// market to read; every number then comes off the chain.
     pub market_id: Option<String>,
+    /// The token the campaign names in `params.targetToken`, when it is a
+    /// well-formed address: the aToken for `AAVE_SUPPLY`, the collateral token
+    /// for `MORPHOCOLLATERAL`, the loan token for Morpho supply and borrow.
+    /// Like `market_id`, an identifier that selects what to read.
+    pub target_token: Option<String>,
+    /// Decimals Merkl publishes for the target, collateral and loan tokens.
+    /// Display metadata for a position's base units — never an input to a
+    /// computed figure, which stays in base units throughout.
+    pub target_decimals: Option<u8>,
+    pub collateral_decimals: Option<u8>,
+    pub loan_decimals: Option<u8>,
     /// Content id of the raw `params`. Recorded on every run so the first
     /// sighting of a new shape becomes a fixture rather than a silent change.
     pub params_digest: ContentId,
+}
+
+/// A token's decimals as Merkl publishes them: a string (`"18"`) in every
+/// campaign surveyed, accepted as a number too. Anything outside `u8`, or not
+/// an integer, is absent rather than coerced.
+fn decimals(value: &Value, key: &str) -> Option<u8> {
+    let field = value.get(key)?;
+    field
+        .as_u64()
+        .or_else(|| {
+            field
+                .as_str()
+                .and_then(|text| text.trim().parse::<u64>().ok())
+        })
+        .and_then(|n| u8::try_from(n).ok())
 }
 
 impl ScoringRules {
@@ -100,6 +126,14 @@ impl ScoringRules {
                 .and_then(Value::as_str)
                 .filter(|id| id.len() == 66 && id.starts_with("0x"))
                 .map(str::to_owned),
+            target_token: value
+                .get("targetToken")
+                .and_then(Value::as_str)
+                .filter(|address| address.parse::<alloy_primitives::Address>().is_ok())
+                .map(str::to_owned),
+            target_decimals: decimals(&value, "decimalsTargetToken"),
+            collateral_decimals: decimals(&value, "decimalsCollateralToken"),
+            loan_decimals: decimals(&value, "decimalsLoanToken"),
             params_digest: digest,
         }
     }
@@ -114,6 +148,10 @@ impl ScoringRules {
             distribution_method: None,
             distribution_mode: None,
             market_id: None,
+            target_token: None,
+            target_decimals: None,
+            collateral_decimals: None,
+            loan_decimals: None,
             params_digest,
         }
     }
@@ -279,6 +317,49 @@ mod tests {
             let raw = serde_json::value::RawValue::from_string(json).expect("raw");
             assert_eq!(ScoringRules::parse(Some(&raw)).market_id, None, "{bad}");
         }
+    }
+
+    #[test]
+    fn target_token_and_decimals_are_parsed_from_live_shapes() {
+        // AAVE_SUPPLY: targetToken is the aToken; decimals arrive as strings.
+        let raw = serde_json::value::RawValue::from_string(
+            r#"{"targetToken":"0x4F5923Fc5FD4a93352581b38B7cD26943012DECF",
+                "decimalsTargetToken":"18","symbolTargetToken":"aEthUSDe"}"#
+                .to_string(),
+        )
+        .expect("raw");
+        let rules = ScoringRules::parse(Some(&raw));
+        assert_eq!(
+            rules.target_token.as_deref(),
+            Some("0x4F5923Fc5FD4a93352581b38B7cD26943012DECF")
+        );
+        assert_eq!(rules.target_decimals, Some(18));
+
+        // Morpho: loan and collateral decimals differ (USDC 6, USDe 18).
+        let raw = serde_json::value::RawValue::from_string(
+            r#"{"decimalsLoanToken":"6","decimalsCollateralToken":18}"#.to_string(),
+        )
+        .expect("raw");
+        let rules = ScoringRules::parse(Some(&raw));
+        assert_eq!(rules.loan_decimals, Some(6));
+        assert_eq!(rules.collateral_decimals, Some(18));
+    }
+
+    #[test]
+    fn a_malformed_target_token_or_decimals_is_not_carried_forward() {
+        let raw = serde_json::value::RawValue::from_string(
+            r#"{"targetToken":"0x1234","decimalsTargetToken":"eighteen",
+                "decimalsLoanToken":"300"}"#
+                .to_string(),
+        )
+        .expect("raw");
+        let rules = ScoringRules::parse(Some(&raw));
+        assert_eq!(rules.target_token, None);
+        assert_eq!(rules.target_decimals, None);
+        assert_eq!(
+            rules.loan_decimals, None,
+            "300 does not fit a token's decimals"
+        );
     }
 
     #[test]

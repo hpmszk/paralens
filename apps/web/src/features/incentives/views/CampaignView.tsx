@@ -239,36 +239,38 @@ export function CampaignView({
                 question="What did the recipients do with the position?"
                 footer="Bands are read from leverage at the sampled blocks. Unread is not unlevered — a forwarded reward has no position at the recipient's own address."
               >
-                <table className="dt" style={{ fontSize: 12.5 }}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Band</th>
-                      <th scope="col">Addresses</th>
-                      <th scope="col">Reward share</th>
-                      <th scope="col">Equity</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bands.map((band) => (
-                      <tr key={band.kind}>
-                        <td style={{ textAlign: "left" }}>
-                          <span title={BANDS[band.kind].meaning}>
-                            {BANDS[band.kind].label}
-                          </span>
-                        </td>
-                        <td>{band.recipients}</td>
-                        <td>{percent(String(band.rewardShare), 1)}</td>
-                        <td>
-                          {band.capital > 0 ? (
-                            usd(String(band.capital))
-                          ) : (
-                            <span className="cell-null">—</span>
-                          )}
-                        </td>
+                <div className="table-scroll">
+                  <table className="dt" style={{ fontSize: 12.5 }}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Band</th>
+                        <th scope="col">Addresses</th>
+                        <th scope="col">Reward share</th>
+                        <th scope="col">Equity</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {bands.map((band) => (
+                        <tr key={band.kind}>
+                          <td style={{ textAlign: "left" }}>
+                            <span title={BANDS[band.kind].meaning}>
+                              {BANDS[band.kind].label}
+                            </span>
+                          </td>
+                          <td>{band.recipients}</td>
+                          <td>{percent(String(band.rewardShare), 1)}</td>
+                          <td>
+                            {band.capital > 0 ? (
+                              usd(String(band.capital))
+                            ) : (
+                              <span className="cell-null">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </ChartCard>
             </div>
           ) : (

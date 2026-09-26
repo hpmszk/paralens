@@ -103,7 +103,7 @@ export default async function ProgramReport({
           title="What the spend bought"
           note="The questions an incentive budget turns on, answered for each campaign."
         >
-          <ProgramFindings readings={readings} base={base} />
+          <ProgramFindings readings={readings} base={base} retention={view.retention ?? {}} />
         </Section>
       )}
 
