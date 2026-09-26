@@ -21,6 +21,13 @@ the expectation check and regardless of `pending`.
 | `base/morpho_usde_collateral` | 8453 | `MORPHOCOLLATERAL` | A real 5-address blacklist. Pins the refusal it forces: blacklisted capital sits inside the opportunity's TVL but outside the reward denominator, so gross — and everything downstream — is withheld. The only non-mainnet fixture. |
 | `ethereum/verify_share_mismatch` | 1 | `ERC20LOGPROCESSOR` | **Synthetic, verify mode.** Two holders sit on 1800 and 200 units for the whole window, so reconstructed shares are 0.9/0.1 while the reward list claims 0.5/0.5. Nothing explains the gap — plain `genericTimeWeighted` scoring, no blacklist, no health-factor hook, no forwarding, both I5 anchors pass — so both land in `Unexplained`, the only class that counts as a finding. If a future change lets any explanation swallow this, `findings` drops to 0 and the fixture fails. |
 | `ethereum/concurrent_campaign_overlap` | 1 | `AAVE_SUPPLY` | **Synthetic.** The flagship with its sibling stretched into genuine overlap. Pins the most dangerous quiet error in the design: concurrent campaigns each normalize shares to 1 over their own set while sharing one pool's TVL, so `share × TVL` inflates every position. Gross must be withheld. |
+| `base/wrong_chain_state_read` | 8453 | `MORPHOCOLLATERAL` | A Base campaign handed chain access that serves Ethereum. The state is deliberately **readable** — both recipients carry account rows and health factors at both sampled blocks — so a run that ignored the chain would report leverage, independent capital and an effective cost describing *Ethereum* positions as this Base campaign's capital, with correct lineage and a hash that re-derives. Concentration (from Merkl, chainless) must survive; risk (from chain state) must not. `refusal_reasons_absent: StateReadFailed` pins that the run refuses **before** issuing a read. |
+| `ethereum/vault_share_position` | 1 | `ERC20LOGPROCESSOR` | A vault-share campaign — the shape that was unmeasurable until 2026-09-24, worth **$25.5M/yr** live across two Sentora vaults. The recipient holds ERC-4626 shares; the *vault* holds the market position, so reading their Morpho position returned a confident zero. Pins that a zero-debt venue-scoped position yields an equity ratio of 1, an independent-capital figure and an effective cost, and that a position with no health factor stays out of the risk distribution rather than entering it as healthy. **Does not** pin reader selection — see the harness caveat below. |
+| `ethereum/venue_scoped_gross` | 1 | `MORPHOSUPPLY` | A Morpho campaign sharing its pool with a sibling. Pins that a **read** `CampaignVenue` position replaces the `share x TVL` estimate: it needs no denominator, so a shared pool stops costing the campaign its gross, and it is `Exact` rather than bounded. Converts to USD only via a Merkl-published price, with lineage to match; a whole-account reading (Aave, Dolomite) is never substituted because it describes the address, not the campaign position. `TvlScopeMismatch` is still raised — the refusal is about the estimate and remains true. |
+| `ethereum/aave_usde_retention_live` | 1 | `AAVE_SUPPLY` | **Real, cohort mode.** The flagship Ethena campaign (Sep 11–18 2026) recorded live with `incentives cohort --record` and replayed offline. The first cohort fixture over a real campaign and the first over a lending position: aEthUSDe `balanceOf` read at 8 points per window. 25 recipients holding 99.7% of rewards, reward-weighted retention **~0.916**. The next weekly campaign was paying from the post window's start, so `post_window_incentivized` is pinned true — this is capital that stayed *while incentives continued*. |
+| `base/morpho_usde_collateral_retention_live` | 8453 | `MORPHOCOLLATERAL` | **Real, cohort mode, Base.** Ethena's USDe collateral campaign on Morpho Blue (Sep 10–17 2026), recorded live. `position(market, holder).collateral` read from the singleton at 8 points per window; 25 recipients holding 99.9% of rewards, retention **~1.027**. Steady holders read exactly 1 (collateral earns nothing), which pins that the read is raw collateral rather than a priced value. Both the baseline and the post window were paid for by sibling campaigns, and both flags are pinned. |
+| `ethereum/cohort_lending_sampled` | 1 | `AAVE_SUPPLY` | **Synthetic, cohort mode.** The sampled-state method end to end: a farmer who exits 12h after the campaign is found by 2 of 8 post reads, so retained 0.25 and the reward-weighted aggregate is exactly **0.4375**. Pins `method: sampled_state`, `weighted_retention_bound: unknown`, and that no concurrent incentive is reported when no sibling overlaps. |
+| `ethereum/cohort_morpho_collateral_open` | 1 | `MORPHOCOLLATERAL` | **Synthetic, cohort mode.** The chain tip is 10h past the campaign end: retention is not final, the post window is provisional and **no aggregate is published**. A recipient with one failed read is refused rather than measured on seven, so `reward_share_measured` is 0.8, not 1. Siblings that overlap the baseline and the post window set both `*_window_incentivized` flags. |
 
 ## Pending (known-gap) fixtures
 
@@ -67,9 +74,6 @@ throughout. A took **75%** of the rewards.
 | `during_vs_baseline` | `none` — no ratio against a zero baseline | `1` |
 | `retained_vs_during` | `0` | `1` |
 | `absent_in_baseline` | **yes** | no |
-| `base/wrong_chain_state_read` | 8453 | `MORPHOCOLLATERAL` | A Base campaign handed chain access that serves Ethereum. The state is deliberately **readable** — both recipients carry account rows and health factors at both sampled blocks — so a run that ignored the chain would report leverage, independent capital and an effective cost describing *Ethereum* positions as this Base campaign's capital, with correct lineage and a hash that re-derives. Concentration (from Merkl, chainless) must survive; risk (from chain state) must not. `refusal_reasons_absent: StateReadFailed` pins that the run refuses **before** issuing a read. |
-| `ethereum/vault_share_position` | 1 | `ERC20LOGPROCESSOR` | A vault-share campaign — the shape that was unmeasurable until 2026-09-24, worth **$25.5M/yr** live across two Sentora vaults. The recipient holds ERC-4626 shares; the *vault* holds the market position, so reading their Morpho position returned a confident zero. Pins that a zero-debt venue-scoped position yields an equity ratio of 1, an independent-capital figure and an effective cost, and that a position with no health factor stays out of the risk distribution rather than entering it as healthy. **Does not** pin reader selection — see the harness caveat below. |
-| `ethereum/venue_scoped_gross` | 1 | `MORPHOSUPPLY` | A Morpho campaign sharing its pool with a sibling. Pins that a **read** `CampaignVenue` position replaces the `share x TVL` estimate: it needs no denominator, so a shared pool stops costing the campaign its gross, and it is `Exact` rather than bounded. Converts to USD only via a Merkl-published price, with lineage to match; a whole-account reading (Aave, Dolomite) is never substituted because it describes the address, not the campaign position. `TvlScopeMismatch` is still raised — the refusal is about the estimate and remains true. |
 
 **Reward-weighted retention: 0.25.** Three quarters of what this program paid
 for was gone within 48 hours. An unweighted mean reads 0.5 and understates it,
@@ -88,6 +92,31 @@ The fixture also pins two things that are easy to get wrong:
 
 None of this says the campaign *caused* A to enter or leave. It says A was
 absent before, present during, and gone after.
+
+### Lending positions: sampled state reads
+
+Transfer reconstruction cannot follow a lending position. An aToken's balance
+grows with the liquidity index and emits no `Transfer`, and Morpho collateral
+and supply live in the singleton's storage with no per-user token. Both venues
+do offer an exact point read, so for `AAVE_SUPPLY`, `MORPHOCOLLATERAL`,
+`MORPHOSUPPLY` and `MORPHOBORROW` cohort mode reads the position (the
+campaign's own `targetToken` or `market`, never priced) at the midpoints of
+eight equal slices of each window and takes each window's mean. The reads are
+exact; the mean between them is not, so the aggregate carries bound `Unknown`
+and renders with `~`. A recipient with any failed read is refused, never
+measured on the reads that happened to succeed.
+
+Merkl re-ups these programs weekly, so a post window is often paid for by the
+next campaign. `concurrent_incentives` lists every sibling on the same
+opportunity that strictly overlaps the baseline or post window, and reports
+must say "stayed while incentives continued" rather than "remained after they
+stopped" whenever one does. Both live fixtures pin this.
+
+Minting a real cohort fixture: `incentives cohort --campaign <id> --record <dir>`
+wraps the chain access, writes every read it made into `state.json` alongside
+`merkl.json`, and emits an `expected.json` from the run.
+`tests/cohort_recording.rs` pins that a recorded run replays to the identical
+`output_hash`.
 
 ## Reward-row aggregation
 
@@ -115,15 +144,18 @@ moved `recipients_total` from 380 to 352 and the top holder from an apparent
   in `positions::anchor` (pass, missed transfer, exact-vs-tolerance, rebasing,
   underflow, vacuous-truth), and end to end against mainnet via
   `incentives anchor`, but no frozen transfer log lives in this suite yet.
-- **Rebasing assets cannot be reconstructed from transfer logs at all.**
-  `aEthUSDe` — the flagship campaign's own token — accrues interest with no
-  `Transfer` event, so verify mode needs a share/index-based reconstruction for
-  aTokens. The anchor detects and refuses this today rather than reporting a
-  flat balance as fact.
-- **Cohort mode against a real campaign.** `ethereum/cohort_enter_and_exit`
-  exercises the full three-window path, but it is *synthetic*. No fixture yet
-  commits the frozen logs of a real campaign wide enough to span a baseline and
-  a 48h post horizon — that is a much wider log scan than verify mode needs.
+- **Rebasing assets in verify mode.** `aEthUSDe` accrues interest with no
+  `Transfer`, so *verify* mode still cannot rebuild it from logs and the anchor
+  refuses it. Cohort mode no longer depends on logs for it (sampled reads,
+  above); verify mode needs a share/index-based reconstruction.
+- **Transfer-reconstruction cohort mode against a real campaign.** Both real
+  cohort fixtures use sampled reads; the transfer path is still pinned only by
+  the synthetic `ethereum/cohort_enter_and_exit`, because a real token-holding
+  campaign's baseline-to-horizon log scan is far wider than verify mode needs.
+- **Unsupported lending types in cohort mode.** `AAVE_BORROW`,
+  `AAVE_NET_LENDING`, `AAVE_V4_*`, `EULER` and `DOLOMITE_*` are refused with a
+  reason: no surveyed campaign names the debt token, and a net position needs
+  both sides of one reserve.
 - **A Morpho reader fixture over frozen market state.** `morpho_blue`'s
   decoding is unit-tested against a real mainnet position read at block
   26038254 (collateral, shares, market totals, oracle price and lltv all taken
@@ -135,10 +167,13 @@ moved `recipients_total` from 380 to 352 and the top holder from an apparent
   green. Verified by deleting the ERC-4626 branch and watching
   `ethereum/vault_share_position` still pass. Selection is covered by
   `adapters::selection_tests`, decode math by each adapter's own tests; closing
-  the gap properly needs the harness to route through selection.
-- **Base.** Morpho Blue ships to Base at the same address and the reader
-  supports chain 8453, but no Base RPC is configured locally, so the Base
-  campaigns in this market remain unmeasured here. Until one is configured the
-  engine now says so plainly rather than reading Ethereum: `base/wrong_chain_state_read`
-  pins the refusal, and the `incentives` CLI refuses to start a run whose
-  `--chain` disagrees with the campaign's `computeChainId`.
+  the gap properly needs the harness to route through selection. The sampled
+  cohort fixtures share it: they serve recorded `position` values, so the
+  Morpho `role_assets` share conversion is covered by unit tests only.
+- **Base in derive mode.** Morpho Blue ships to Base at the same address and
+  cohort mode has measured a Base campaign live
+  (`base/morpho_usde_collateral_retention_live`), but no derive-mode Base
+  fixture exists yet. A run handed the wrong chain refuses rather than reading
+  it, in derive and cohort mode alike: `base/wrong_chain_state_read` pins both,
+  and the `incentives` CLI refuses to start a run whose `--chain` disagrees
+  with the campaign's `computeChainId`.

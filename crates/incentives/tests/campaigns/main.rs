@@ -139,10 +139,18 @@ async fn check_cohort_run(bundle: &FixtureBundle, expected: &Expected) -> Vec<St
     };
 
     let merkl = bundle.merkl_client();
+    let mut options =
+        paralens_incentives::run::cohort::CohortOptions::new(expected.campaign_id.clone());
+    if let Some(n) = want.top_recipients {
+        options.top_recipients = n;
+    }
+    if let Some(n) = want.window_samples {
+        options.window_samples = n;
+    }
     let report = paralens_incentives::run::cohort::execute(
         &merkl,
         &chain as &dyn ReconstructionAccess,
-        &paralens_incentives::run::cohort::CohortOptions::new(expected.campaign_id.clone()),
+        &options,
     )
     .await
     .unwrap_or_else(|error| panic!("{}: cohort failed: {error:#}", bundle.dir.display()));
@@ -240,11 +248,101 @@ async fn check_cohort_run(bundle: &FixtureBundle, expected: &Expected) -> Vec<St
         }
     }
 
+    if let Some(method) = &want.method {
+        let got = serde_json::to_value(report.method)
+            .ok()
+            .and_then(|value| value.as_str().map(str::to_owned))
+            .unwrap_or_default();
+        if &got != method {
+            errors.push(format!("cohort_run.method: expected {method}, got {got}"));
+        }
+    }
+    if let Some(n) = want.samples_per_window {
+        if report.samples_per_window != Some(n) {
+            errors.push(format!(
+                "cohort_run.samples_per_window: expected {n}, got {:?}",
+                report.samples_per_window
+            ));
+        }
+    }
+    if let Some(bound) = &want.weighted_retention_bound {
+        let got = format!("{:?}", report.weighted_retention_bound);
+        if &got != bound {
+            errors.push(format!(
+                "cohort_run.weighted_retention_bound: expected {bound}, got {got}"
+            ));
+        }
+    }
+    if let Some(value) = &want.reward_share_measured {
+        let got = report
+            .reward_share_measured
+            .clone()
+            .unwrap_or_else(|| "none".into());
+        if &got != value {
+            errors.push(format!(
+                "cohort_run.reward_share_measured: expected {value}, got {got}"
+            ));
+        }
+    }
+    let reasons: Vec<String> = report
+        .refusals
+        .iter()
+        .map(|refusal| format!("{:?}", refusal.reason))
+        .collect();
+    for reason in want.refusal_reasons.iter().flatten() {
+        if !reasons.contains(reason) {
+            errors.push(format!(
+                "cohort_run.refusal_reasons: expected {reason}, got {reasons:?}"
+            ));
+        }
+    }
+    for reason in want.refusal_reasons_absent.iter().flatten() {
+        if reasons.contains(reason) {
+            errors.push(format!(
+                "cohort_run.refusal_reasons_absent: {reason} must not appear, got {reasons:?}"
+            ));
+        }
+    }
+    for address in want.recipients_absent.iter().flatten() {
+        if report
+            .recipients
+            .iter()
+            .any(|row| row.address.eq_ignore_ascii_case(address))
+        {
+            errors.push(format!(
+                "cohort_run.recipients_absent: {address} must not have a measured row"
+            ));
+        }
+    }
+
+    for (label, want_flag, window) in [
+        (
+            "post_window_incentivized",
+            want.post_window_incentivized,
+            paralens_incentives::run::cohort::IncentivizedWindow::Post,
+        ),
+        (
+            "baseline_window_incentivized",
+            want.baseline_window_incentivized,
+            paralens_incentives::run::cohort::IncentivizedWindow::Baseline,
+        ),
+    ] {
+        if let Some(flag) = want_flag {
+            let got = report
+                .concurrent_incentives
+                .iter()
+                .any(|entry| entry.window == window);
+            if got != flag {
+                errors.push(format!("cohort_run.{label}: expected {flag}, got {got}"));
+            }
+        }
+    }
+
     // Determinism: a second run must seal to the same hash.
     let again = paralens_incentives::run::cohort::execute(
         &merkl,
         &chain as &dyn ReconstructionAccess,
-        &paralens_incentives::run::cohort::CohortOptions::new(expected.campaign_id.clone()),
+        &options,
     )
     .await
     .unwrap_or_else(|error| panic!("{}: cohort replay failed: {error:#}", bundle.dir.display()));

@@ -23,6 +23,7 @@ pub mod hypersync;
 pub mod morpho_blue;
 pub mod rpc;
 pub mod uniswap_v4;
+pub mod venue;
 
 use alloy_primitives::Address;
 use async_trait::async_trait;
@@ -264,6 +265,13 @@ impl crate::run::verify::ReconstructionAccess for LiveChainAccess {
     ) -> Result<Vec<rpc::LogEntry>, AdapterError> {
         crate::positions::erc20::fetch_transfer_logs(&self.rpc, token, holder, from_block, to_block)
             .await
+    }
+
+    fn venue_reader(
+        &self,
+        position: &crate::positions::venue::VenuePosition,
+    ) -> Result<Box<dyn crate::positions::venue::VenuePositionReader + '_>, AdapterError> {
+        venue::live_venue_reader(&self.rpc, position)
     }
 }
 

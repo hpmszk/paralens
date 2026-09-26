@@ -1,0 +1,2044 @@
+{
+  "campaign": {
+    "amount": "341609000000000000000000",
+    "campaignId": "0xfd6130cfeeb6840a661314eab84c7d6d62307f4d86e6be41f05fcf748ff3d87c",
+    "computeChainId": 8453,
+    "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+    "dailyRewards": 0,
+    "distributionChainId": 8453,
+    "endTimestamp": 1789657200,
+    "opportunityId": "15882969063492504801",
+    "params": {
+      "LLTV": "915000000000000000",
+      "blacklist": [
+        "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+        "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+        "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+        "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+        "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+      ],
+      "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+      "computeScoreParameters": {
+        "computeMethod": "genericTimeWeighted"
+      },
+      "decimalsCollateralToken": 18,
+      "decimalsLoanToken": 6,
+      "decimalsRewardToken": 18,
+      "decimalsTargetToken": 18,
+      "distributionMethodParameters": {
+        "distributionMethod": "MAX_APR",
+        "distributionSettings": {
+          "apr": "0.0475",
+          "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+          "rewardTokenPricing": true,
+          "targetTokenPricing": true
+        }
+      },
+      "duration": 604800,
+      "forwarders": [],
+      "forwardingEnabled": true,
+      "forwardingList": [],
+      "hooks": [],
+      "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+      "symbolCollateralToken": "USDe",
+      "symbolLoanToken": "USDC",
+      "symbolRewardToken": "USDe",
+      "symbolTargetToken": "USDe",
+      "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+      "whitelist": []
+    },
+    "rewardToken": {
+      "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+      "decimals": 18,
+      "price": 0.9996735948679886,
+      "symbol": "USDe"
+    },
+    "startTimestamp": 1789052400,
+    "type": "MORPHOCOLLATERAL"
+  },
+  "opportunity": {
+    "apr": 5,
+    "chainId": 8453,
+    "dailyRewards": 53429.01087215002,
+    "id": "15882969063492504801",
+    "identifier": "0x54cf9Be57FDfa6457a660991907434ff9d295c46",
+    "name": "Deposit USDe as collateral on USDe/USDC 91.5%",
+    "nativeApr": null,
+    "status": "LIVE",
+    "tvl": 390031779.3666951,
+    "type": "MORPHOCOLLATERAL"
+  },
+  "rewards": {
+    "complete": true,
+    "rows": [
+      {
+        "amount": "110929135482609400793257",
+        "claimed": "110929135482609400793257",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x7bee8D37FBA61a6251a08b957d502C56E2A50FAb",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "55822254709357641728630",
+        "claimed": "55822254709357641728630",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x502D222e8e4DaEF69032f55F0c1A999EFFd78fB3",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "24217023973063371720544",
+        "claimed": "24217023973063371720544",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xB4fb31E7B1471A8e52dD1e962A281a732EaD59c1",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "20997017044482758631813",
+        "claimed": "15617301842814992882094",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xF078969E55caBF9AE3f26afeB5EC627B4430f19E",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "20137240588380041681260",
+        "claimed": "20137240588380041681260",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x8986F93988D415ABFb7B9bb700ccd3580C2F5298",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "18518826885676017622612",
+        "claimed": "18518826885676017622612",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xA3745F219Cd6f78644d0e7E818d78De97566Ca03",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "16086903670890166244484",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "end_campaign",
+        "recipient": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "13588895597875015649309",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xae0a739c3724bB5Cd2bDCF73764c87a5A6eC21a3",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "13027495157856743074971",
+        "claimed": "13027495157856743074971",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xAF9B98D2AcDe5f13EaEAeB0101273cDfA86dCC95",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "11502317380519639536023",
+        "claimed": "11502317380519639536023",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x086eb9C2B14dD657ae77D07dF9115A2F946CE327",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "11413226315699976577739",
+        "claimed": "11413226315699976577739",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x102407F67415dCc4068370625Ca27F24bB2A03d5",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "9614521125125513698459",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xC08811884eDcCa4B8B6bCbCf0437Cc315792ff0f",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "5419191110528714830738",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xa427DEf3f920F718A89e5ab473c79C065ab10Ef4",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "2033937516242124150116",
+        "claimed": "2033937516242124150116",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x5AFE2414f865CbC5fF4E25979996c5B1252e0002",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "1832534036925856185898",
+        "claimed": "1832534036925856185898",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x7dCDb4ad4017F848879d17370aa6F32564E5Cd08",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "1747864010722444520449",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x8933850c117bAf7B6423fBB996b4EfA23B67f64a",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "945314861069297024178",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xBBaCb7F97BA96aa90E5603CFb47EaE09517C8731",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "911183310051415478573",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x87384eb93e1096210c58049706a9e2bBF8355055",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "696344161599629856199",
+        "claimed": "696344161599629856199",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x8A7aCA357C2bebf89cf807B4421c584357535313",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "411835245886530553197",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xa765A629f11f538F6d67e3fDF799BaEd1506017d",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "396073762801688439150",
+        "claimed": "396073762801688439150",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x0892f890C8d5E790FB900B5e1891fFbA32A2dd89",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "339543490587234858873",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x60753E8622a6CFEA1Df449A9625a9778BB922b72",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "332635549515406323133",
+        "claimed": "332635549515406323133",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x46ef4E0c99AF23Ae475b9e2DA926d4Def32D2B18",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "179317584657317068838",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x8661f478C6cCd6FAe875084917f763e9c9cf20C6",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "97605458940033047073",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xdf9E6BeaC070699B262dF28bB7B0bCd7EFf33D95",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "91523083326721286540",
+        "claimed": "52907973756703941145",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xf70Fe54C6523C6A8bbd05A93542536DE02d6ED88",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "86118519806171771623",
+        "claimed": "71912395783403526705",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xC20e318fe1830DE929bB8eE57F6209a89F0ab00F",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "83677306174846220576",
+        "claimed": "54352078698043074033",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xa1C3e710Aa8eBE5B292167A87d5a2a6B06a85Db2",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "46422289425130538255",
+        "claimed": "46422289425130538255",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x919213759c10d486064eC719325dD21CC03f0A5A",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "33174222593003180596",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x85c220D2ddb6578571a56DA980971f2C8b91897a",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "16411385244124282803",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xaDBAfAE28C3041ECb74456cd7fB9097bD1287308",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "15153078974029680205",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x065963DF68Ab6f33aa9470f333B83661Aa060f20",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "8762337783298505947",
+        "claimed": "8762337783298505947",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xb32B84494df2B99Cae50683a4273cCE4a21429bf",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "7081241035552157617",
+        "claimed": "5858839188351600633",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x02d906A46252C18cFd86d90e3fb26a90de909C4a",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "6938142842660601284",
+        "claimed": "5740446848351108704",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x984b82f1a31fE76db264a9ba56464b66783346d1",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "1822714768942579539",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x8f22fF5D44E83D8Af974107Fe6858561fB78fa2c",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "1164047518851092324",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x248cD37DBC7F63e4142aA2c7f07b42e2DcEc5EF2",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "1126568300242781418",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xDc19CE3bd78b8752a1df932FD93A272D9193C486",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "957676946813034499",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xFa83821214892F9e63b24F563F806C01be009F52",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "924330485514308079",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xE1487515598FFF439ED81F3681b563FF253f2E6c",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "921197848636601214",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xb6e33AEA205f31c18C2DccBF3324535228ca1DD5",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "921098402839238930",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x7627040f4f8C8d971D9E16c10150E4A079843B56",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "920783177748038052",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xA1371fDc0d91F969185d17FA17cB10704FE36749",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "916781856805727069",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xc7B2C4321456Ef4ed8e29EB116212C6e08Bf378d",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "915280713570934011",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xF047c4744113c19AB4AFc46728714DD1803fDf1e",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "915007979455616034",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x8C1435544E932FBBC5a623f2Be31837B31Ac5C18",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "914790320694703152",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x85410FaE93272d94f2A1f9E8bd5b14dc400C0e4F",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "914525165449172262",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xcBFd2E5D0D64092CA56E0f95E8b74c8d52950330",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "526865490004887759",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x9E6415B1F92b07392BA6F1cbDa52955d9040A029",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "484036334341468587",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x584cBc4Df461bDE4cd49cE385C7254905C837C0B",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "460204951131075198",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xa5fE8e49Ae3c4D19e4F75c389abCd98376750EC9",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "374387643198669424",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x7F72e8cB08Ec39283fc3c4ee8C48cdd00781944F",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "94961581628633085",
+        "claimed": "94961581628633085",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x03E351cBd15cf270dDEf185C106644Cf77A4262E",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "91094822412660318",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x39c01b678594873850Fa04F098881aE6dcE11173",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "45620220436919888",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x4640C9247ac1ce602Be63318620abdB090BE80A7",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "22729287318595571",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x25EbcCbfFEC426182df379D5c3ce409275D0572f",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "20487945434244825",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x595e78B34eD2046d94A3EA0a6C2eDc090013fB3f",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "19134976455479298",
+        "claimed": "19134976455479298",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xc468315a2df54f9c076bD5Cfe5002BA211F74CA6",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "4488272288129918",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x235e28483037D02800A12a454FC48F207A4BE3F7",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "3644757420091160",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xd8dd2706eF4EF9cd0fB7F54a1C5413Aedd93121f",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "3615245630605293",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x0a46316ea3da63c934e5e6D0062077A6905B4E19",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "3464871945787353",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x7b0C401B874A25DFfEBD23a32bC1D51D2E8a5f3C",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "2764013597281252",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x4bE5680F55E8A1C04EE630287bd7C85963b8eD71",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "1717819076405755",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x0027eC57ECE4Bf94d34860a1AD6FC0Cdc9D318fa",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "1372034305597720",
+        "claimed": "1218116384454444",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x2156f29D64f81701B58877129006E8b1964149B6",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "1184669220828265",
+        "claimed": "1184669220828265",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x0057BD83a142Da84B6404616C683e21e7Dd6fA5f",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "1135073135498550",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x0000000000caE1B98776a7563203DAfe9bD3e73c",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "903044446953049",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xfeed46c11F57B7126a773EeC6ae9cA7aE1C03C9a",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "901543026847133",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x2ff3170eFA9ED3FAA29C8c5aE2feD1D9b2D742A8",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "637832548515809",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x723d93Df6881fBa4A8eBeb1368132C4b210d6723",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "182878553994327",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0xCD982867D43fB200063005B1f73B8F2a4e17d228",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "12080886845096",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x39DAE54f1B3e1cC3e94f19AbCeD7Cf60378A3Bdd",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "8630264988235",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x5a7479DE987141860cC801F87526322e1ce32A08",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      },
+      {
+        "amount": "2226207649587",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MorphoCollateral_0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "recipient": "0x38ecC349143f107126094e37D20CF14589adcEEF",
+        "rewardTokenAddress": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2"
+      }
+    ]
+  },
+  "root": {
+    "end_of_dispute_period": 1790402400,
+    "root": "0xcbc4533d03c929aebf042358dff3219ee832a5b74746764ac881d34038a26a3d"
+  },
+  "siblings": [
+    {
+      "amount": "383686000000000000000000",
+      "campaignId": "0x819be6158cd015ed8223151bb6ea70a9aff05f8db5a598f3b65b814eed318dd6",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 53429.01087215002,
+      "distributionChainId": 8453,
+      "endTimestamp": 1790899200,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.05",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "lastOverrideTimestamp": 1790218363,
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1790294400,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "11169000000000000000000",
+      "campaignId": "0x0035596b0cbe9c9711a9f3a7836cebd7f32c27e6d8a6e59fd0d74bf8e5308958",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1790294400,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "DUTCH_AUCTION",
+          "distributionSettings": {
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"
+          }
+        },
+        "duration": 77014,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "lastOverrideTimestamp": 1790218363,
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1790217386,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "296875000000000000000000",
+      "campaignId": "0x15974056ca8f96c516098f6be85216cf723b16d52b3b6905b682d6b51f49e8e0",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1790294400,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.0475",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 558000,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "lastOverrideTimestamp": 1790218363,
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1789736400,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "341609000000000000000000",
+      "campaignId": "0xf56e2c0b4162209220a951a9ff5f52b7e75623fb992ca87b491c46c7710d2798",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1789052400,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.0475",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1788447600,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "345205000000000000000000",
+      "campaignId": "0xe893290ac40a22a775ccc82bc3099ab7b0bd311cb7876aa0d4e427b25a0f3685",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1788447600,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.0475",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1787842800,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "345205000000000000000000",
+      "campaignId": "0xfc6d7b52e8e52f84c9d0824793dc8b69300477cf600a2faa917016ff4b58568e",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1787842800,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1787238000,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "345205000000000000000000",
+      "campaignId": "0x24811b66b0c715c3bb97430bc8c992d42e14868d9085009d11384447e424a9e9",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1787238000,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1786633200,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "280500000000000000000000",
+      "campaignId": "0xfc2e6800667f07c98120b6efce065d1c18463f12b191d71fdd236a8e12e10eb7",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1786633200,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1786028400,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "259615000000000000000000",
+      "campaignId": "0x945166281cd830d904884daff707722ea02a95dda5b37797adccc8eb15a996fc",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1786028400,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1785423600,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "489615000000000000000000",
+      "campaignId": "0x84f8cb5728e7a833070a1fbdf491276490ac14fd7e23441e98b25e1dcd5630f7",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1785423600,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1784818800,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "259615000000000000000000",
+      "campaignId": "0x010f6ecf883bd2ae3046582e0b299e1d9b0deca5764852feb4cb3742323b9acb",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1784818800,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "resolvedToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1784214000,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "237980000000000000000000",
+      "campaignId": "0x13a09fb36dc3c1656d0b8a17dae96118791cc78185829d1ca6d623f0185e8820",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1784214000,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1783609200,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "195000000000000000000000",
+      "campaignId": "0xcb98ba3b3c4da96e320a572d6e31dcfc80254c589d23ac02cc3b8ee21218d6db",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1783609200,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1783004400,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "173076000000000000000000",
+      "campaignId": "0x5b2eae90dbf647bbe1437d16cd453461d740fa21eb0229b23a81f1e88225df74",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1783004400,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1782399600,
+      "type": "MORPHOCOLLATERAL"
+    },
+    {
+      "amount": "134247000000000000000000",
+      "campaignId": "0x0397205b69bd85fa553679687f2fce69b896307b26d64abe8d2229f93f72eff4",
+      "computeChainId": 8453,
+      "creatorAddress": "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468",
+      "dailyRewards": 0,
+      "distributionChainId": 8453,
+      "endTimestamp": 1782399600,
+      "opportunityId": "15882969063492504801",
+      "params": {
+        "LLTV": "915000000000000000",
+        "blacklist": [
+          "0x53E82ABbb12638F09d9e624578ccB666217a765e",
+          "0x2DC70fb75b88d2eB4715bc06E1595E6D97c34DFF",
+          "0x2C24B57e2CCd1f273045Af6A5f632504C432374F",
+          "0x6d4f9f9f8f0155509ecd6Ac6c544fF27999845CC",
+          "0x2536f2Ef78B0DF34299CaD6e59300F8f83fE1Ec4"
+        ],
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "decimalsCollateralToken": 18,
+        "decimalsLoanToken": 6,
+        "decimalsRewardToken": 18,
+        "decimalsTargetToken": 18,
+        "distributionMethodParameters": {
+          "distributionMethod": "MAX_APR",
+          "distributionSettings": {
+            "apr": "0.045",
+            "rewardTokenPricing": true,
+            "targetTokenPricing": true
+          }
+        },
+        "duration": 604800,
+        "forwarders": [],
+        "forwardingEnabled": true,
+        "forwardingList": [],
+        "hooks": [],
+        "lastOverrideTimestamp": 1781953343,
+        "loanToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "symbolCollateralToken": "USDe",
+        "symbolLoanToken": "USDC",
+        "symbolRewardToken": "USDe",
+        "symbolTargetToken": "USDe",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "whitelist": []
+      },
+      "rewardToken": {
+        "address": "0x6Ff492Ec3BB2af03EAB5a5765383c3451BF744E2",
+        "decimals": 18,
+        "price": 0.9996735948679886,
+        "symbol": "USDe"
+      },
+      "startTimestamp": 1781794800,
+      "type": "MORPHOCOLLATERAL"
+    }
+  ],
+  "tvl_records": [
+    {
+      "avg": 389622773.04722816,
+      "timestamp": "1790380800",
+      "total": 390031779.3666951
+    },
+    {
+      "avg": 374601292.2812781,
+      "timestamp": "1790294400",
+      "total": 389222803.19613606
+    },
+    {
+      "avg": 368467227.7086464,
+      "timestamp": "1790208000",
+      "total": 368460671.2436235
+    },
+    {
+      "avg": 368922390.43645966,
+      "timestamp": "1790121600",
+      "total": 368471928.6381895
+    },
+    {
+      "avg": 368291242.1836373,
+      "timestamp": "1790035200",
+      "total": 368970569.607052
+    },
+    {
+      "avg": 366516496.96204656,
+      "timestamp": "1789948800",
+      "total": 366677305.5203029
+    },
+    {
+      "avg": 365478534.6342776,
+      "timestamp": "1789862400",
+      "total": 365654602.0306843
+    },
+    {
+      "avg": 361151577.1567209,
+      "timestamp": "1789776000",
+      "total": 364797229.4516161
+    },
+    {
+      "avg": 367967567.0016419,
+      "timestamp": "1789689600",
+      "total": 360630357.0689203
+    },
+    {
+      "avg": 368425080.1801888,
+      "timestamp": "1789603200",
+      "total": 369357794.576058
+    },
+    {
+      "avg": 367038236.32979053,
+      "timestamp": "1789516800",
+      "total": 367895445.8266139
+    },
+    {
+      "avg": 363485138.9905608,
+      "timestamp": "1789430400",
+      "total": 365627874.0233045
+    },
+    {
+      "avg": 357274765.55445427,
+      "timestamp": "1789344000",
+      "total": 363041138.0243722
+    },
+    {
+      "avg": 351921298.82341856,
+      "timestamp": "1789257600",
+      "total": 352058600.4844516
+    },
+    {
+      "avg": 351310315.9685797,
+      "timestamp": "1789171200",
+      "total": 351732655.84699494
+    },
+    {
+      "avg": 349052849.94454485,
+      "timestamp": "1789084800",
+      "total": 350760418.0892486
+    },
+    {
+      "avg": 345860878.2800645,
+      "timestamp": "1788998400",
+      "total": 345049148.32623595
+    },
+    {
+      "avg": 343788663.2885621,
+      "timestamp": "1788912000",
+      "total": 345044031.38467395
+    },
+    {
+      "avg": 342170362.0828712,
+      "timestamp": "1788825600",
+      "total": 342835776.77681553
+    },
+    {
+      "avg": 341887516.99940187,
+      "timestamp": "1788739200",
+      "total": 341230939.23376125
+    },
+    {
+      "avg": 342132807.13822824,
+      "timestamp": "1788652800",
+      "total": 342164231.0032005
+    },
+    {
+      "avg": 343105133.74490726,
+      "timestamp": "1788566400",
+      "total": 341803710.7099562
+    },
+    {
+      "avg": 345042803.4342255,
+      "timestamp": "1788480000",
+      "total": 344255821.47218
+    },
+    {
+      "avg": 345272299.6827325,
+      "timestamp": "1788393600",
+      "total": 345846732.1778653
+    },
+    {
+      "avg": 345623041.0752896,
+      "timestamp": "1788307200",
+      "total": 344700347.9674947
+    },
+    {
+      "avg": 344169231.92427063,
+      "timestamp": "1788220800",
+      "total": 344322692.7885374
+    },
+    {
+      "avg": 341693374.0796007,
+      "timestamp": "1788134400",
+      "total": 342312542.116021
+    },
+    {
+      "avg": 341245192.81605464,
+      "timestamp": "1788048000",
+      "total": 341149122.04139537
+    },
+    {
+      "avg": 339890699.40465647,
+      "timestamp": "1787961600",
+      "total": 341287028.38238716
+    },
+    {
+      "avg": 335547133.4595907,
+      "timestamp": "1787875200",
+      "total": 335832107.97309756
+    },
+    {
+      "avg": 325565822.11732054,
+      "timestamp": "1787788800",
+      "total": 327347162.93314904
+    },
+    {
+      "avg": 331118317.6446628,
+      "timestamp": "1787702400",
+      "total": 331164376.2932414
+    },
+    {
+      "avg": 332380652.31771934,
+      "timestamp": "1787616000",
+      "total": 331115155.00552255
+    },
+    {
+      "avg": 338447283.3678067,
+      "timestamp": "1787529600",
+      "total": 333456191.0400062
+    },
+    {
+      "avg": 341472561.5962747,
+      "timestamp": "1787443200",
+      "total": 341488103.54839444
+    },
+    {
+      "avg": 337629375.18424016,
+      "timestamp": "1787356800",
+      "total": 341447593.43635833
+    },
+    {
+      "avg": 333417583.2114813,
+      "timestamp": "1787270400",
+      "total": 333961002.1022928
+    },
+    {
+      "avg": 337232841.04843855,
+      "timestamp": "1787184000",
+      "total": 337232841.04843855
+    },
+    {
+      "avg": 354830447.4727792,
+      "timestamp": "1787097600",
+      "total": 354830447.4727792
+    },
+    {
+      "avg": 357678800.96026343,
+      "timestamp": "1787011200",
+      "total": 357678800.96026343
+    },
+    {
+      "avg": 355375433.97523004,
+      "timestamp": "1786924800",
+      "total": 355375433.97523004
+    },
+    {
+      "avg": 355312782.97242314,
+      "timestamp": "1786838400",
+      "total": 355312782.97242314
+    },
+    {
+      "avg": 355350495.64498734,
+      "timestamp": "1786752000",
+      "total": 355350495.64498734
+    },
+    {
+      "avg": 355339717.5541384,
+      "timestamp": "1786665600",
+      "total": 355339717.5541384
+    },
+    {
+      "avg": 353253062.6831266,
+      "timestamp": "1786579200",
+      "total": 353253062.6831266
+    },
+    {
+      "avg": 351097043.7017963,
+      "timestamp": "1786492800",
+      "total": 351097043.7017963
+    },
+    {
+      "avg": 343332763.8994044,
+      "timestamp": "1786406400",
+      "total": 343332763.8994044
+    },
+    {
+      "avg": 342589264.0704101,
+      "timestamp": "1786320000",
+      "total": 342589264.0704101
+    },
+    {
+      "avg": 338252060.28919834,
+      "timestamp": "1786233600",
+      "total": 338252060.28919834
+    },
+    {
+      "avg": 335582783.26046467,
+      "timestamp": "1786147200",
+      "total": 335582783.26046467
+    },
+    {
+      "avg": 330448506.22424126,
+      "timestamp": "1786060800",
+      "total": 330448506.22424126
+    },
+    {
+      "avg": 327123686.4130148,
+      "timestamp": "1785974400",
+      "total": 327123686.4130148
+    },
+    {
+      "avg": 304851711.6264234,
+      "timestamp": "1785888000",
+      "total": 304851711.6264234
+    },
+    {
+      "avg": 278897391.398873,
+      "timestamp": "1785801600",
+      "total": 278897391.398873
+    },
+    {
+      "avg": 273430620.01735586,
+      "timestamp": "1785715200",
+      "total": 273430620.01735586
+    },
+    {
+      "avg": 275306432.18377095,
+      "timestamp": "1785628800",
+      "total": 275306432.18377095
+    },
+    {
+      "avg": 275334683.42990893,
+      "timestamp": "1785542400",
+      "total": 275334683.42990893
+    },
+    {
+      "avg": 273987639.817463,
+      "timestamp": "1785456000",
+      "total": 273987639.817463
+    },
+    {
+      "avg": 269192807.721666,
+      "timestamp": "1785369600",
+      "total": 269192807.721666
+    },
+    {
+      "avg": 268409952.08069465,
+      "timestamp": "1785283200",
+      "total": 268409952.08069465
+    },
+    {
+      "avg": 265433987.4458468,
+      "timestamp": "1785196800",
+      "total": 265433987.4458468
+    },
+    {
+      "avg": 262458293.53547725,
+      "timestamp": "1785110400",
+      "total": 262458293.53547725
+    },
+    {
+      "avg": 257315670.5850315,
+      "timestamp": "1785024000",
+      "total": 257315670.5850315
+    },
+    {
+      "avg": 256723325.69951645,
+      "timestamp": "1784937600",
+      "total": 256723325.69951645
+    },
+    {
+      "avg": 254588521.16748968,
+      "timestamp": "1784851200",
+      "total": 254588521.16748968
+    },
+    {
+      "avg": 237308368.58849332,
+      "timestamp": "1784764800",
+      "total": 237308368.58849332
+    },
+    {
+      "avg": 239461511.7096396,
+      "timestamp": "1784678400",
+      "total": 239461511.7096396
+    },
+    {
+      "avg": 241916542.81684428,
+      "timestamp": "1784592000",
+      "total": 241916542.81684428
+    },
+    {
+      "avg": 241799251.90348667,
+      "timestamp": "1784505600",
+      "total": 241799251.90348667
+    },
+    {
+      "avg": 251223743.4899027,
+      "timestamp": "1784419200",
+      "total": 251223743.4899027
+    },
+    {
+      "avg": 251296248.0706019,
+      "timestamp": "1784332800",
+      "total": 251296248.0706019
+    },
+    {
+      "avg": 250991154.6178525,
+      "timestamp": "1784246400",
+      "total": 250991154.6178525
+    },
+    {
+      "avg": 247833229.9791623,
+      "timestamp": "1784160000",
+      "total": 247833229.9791623
+    },
+    {
+      "avg": 243248193.8518941,
+      "timestamp": "1784073600",
+      "total": 243248193.8518941
+    },
+    {
+      "avg": 244428877.08703557,
+      "timestamp": "1783987200",
+      "total": 244428877.08703557
+    },
+    {
+      "avg": 240903836.00673032,
+      "timestamp": "1783900800",
+      "total": 240903836.00673032
+    },
+    {
+      "avg": 234168602.88405624,
+      "timestamp": "1783814400",
+      "total": 234168602.88405624
+    },
+    {
+      "avg": 234193151.593138,
+      "timestamp": "1783728000",
+      "total": 234193151.593138
+    },
+    {
+      "avg": 234145545.40529543,
+      "timestamp": "1783641600",
+      "total": 234145545.40529543
+    },
+    {
+      "avg": 233010841.84609523,
+      "timestamp": "1783555200",
+      "total": 233010841.84609523
+    },
+    {
+      "avg": 206209689.24961308,
+      "timestamp": "1783468800",
+      "total": 206209689.24961308
+    },
+    {
+      "avg": 207457842.32539392,
+      "timestamp": "1783382400",
+      "total": 207457842.32539392
+    },
+    {
+      "avg": 197726145.1638472,
+      "timestamp": "1783296000",
+      "total": 197726145.1638472
+    },
+    {
+      "avg": 197271440.7084218,
+      "timestamp": "1783209600",
+      "total": 197271440.7084218
+    },
+    {
+      "avg": 196437936.5308025,
+      "timestamp": "1783123200",
+      "total": 196437936.5308025
+    },
+    {
+      "avg": 196738528.171703,
+      "timestamp": "1783036800",
+      "total": 196738528.171703
+    },
+    {
+      "avg": 196351054.76736715,
+      "timestamp": "1782950400",
+      "total": 196351054.76736715
+    },
+    {
+      "avg": 191319460.08143872,
+      "timestamp": "1782864000",
+      "total": 191319460.08143872
+    },
+    {
+      "avg": 191600252.95570996,
+      "timestamp": "1782777600",
+      "total": 191600252.95570996
+    },
+    {
+      "avg": 193183239.01689225,
+      "timestamp": "1782691200",
+      "total": 193183239.01689225
+    },
+    {
+      "avg": 186812672.48017344,
+      "timestamp": "1782604800",
+      "total": 186812672.48017344
+    },
+    {
+      "avg": 181027606.5035435,
+      "timestamp": "1782518400",
+      "total": 181027606.5035435
+    },
+    {
+      "avg": 177357839.56104666,
+      "timestamp": "1782432000",
+      "total": 177357839.56104666
+    },
+    {
+      "avg": 176359157.24348602,
+      "timestamp": "1782345600",
+      "total": 176359157.24348602
+    },
+    {
+      "avg": 168555897.86309332,
+      "timestamp": "1782259200",
+      "total": 168555897.86309332
+    },
+    {
+      "avg": 167157406.14121228,
+      "timestamp": "1782172800",
+      "total": 167157406.14121228
+    },
+    {
+      "avg": 159495811.86864328,
+      "timestamp": "1782086400",
+      "total": 159495811.86864328
+    },
+    {
+      "avg": 158688461.95434105,
+      "timestamp": "1782000000",
+      "total": 158688461.95434105
+    },
+    {
+      "avg": 157872755.74839854,
+      "timestamp": "1781913600",
+      "total": 157872755.74839854
+    },
+    {
+      "avg": 155810383.4625941,
+      "timestamp": "1781827200",
+      "total": 155810383.4625941
+    }
+  ]
+}

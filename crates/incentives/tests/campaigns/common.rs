@@ -72,6 +72,10 @@ pub struct CohortExpected {
 /// What a cohort run should produce.
 #[derive(Debug, serde::Deserialize)]
 pub struct CohortRunExpected {
+    /// Run options the fixture was recorded with. Default to the engine's own
+    /// defaults; a fixture recorded by the CLI (`--top 25`) must say so.
+    pub top_recipients: Option<usize>,
+    pub window_samples: Option<usize>,
     pub recipients_measured: Option<usize>,
     pub absent_in_baseline: Option<usize>,
     pub retention_is_final: Option<bool>,
@@ -82,6 +86,25 @@ pub struct CohortRunExpected {
     /// Per-address `post / during`.
     pub retained_vs_during: Option<std::collections::BTreeMap<String, String>>,
     pub all_anchors_verified: Option<bool>,
+    /// `transfer_reconstruction` or `sampled_state`.
+    pub method: Option<String>,
+    pub samples_per_window: Option<usize>,
+    /// Bound on `weighted_retention`, by `Debug` name (`Exact`, `Unknown`, …).
+    pub weighted_retention_bound: Option<String>,
+    /// Share of the program's total rewards the measured cohort holds.
+    pub reward_share_measured: Option<String>,
+    /// Cohort refusal reasons that must appear, by `Debug` name.
+    pub refusal_reasons: Option<Vec<String>>,
+    /// Cohort refusal reasons that must NOT appear.
+    pub refusal_reasons_absent: Option<Vec<String>>,
+    /// Addresses that must be absent from the measured rows — a recipient whose
+    /// reads failed is refused, never reported with a partial mean.
+    pub recipients_absent: Option<Vec<String>>,
+    /// Whether a sibling campaign paid during the post window — retention is
+    /// then "while incentives continued", not "after they stopped".
+    pub post_window_incentivized: Option<bool>,
+    /// Whether a sibling campaign paid during the baseline window.
+    pub baseline_window_incentivized: Option<bool>,
 }
 
 /// What a verify run should produce.

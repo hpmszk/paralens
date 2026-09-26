@@ -59,7 +59,7 @@ mod program;
 const USAGE: &str = "usage:\n  \
     incentives report --campaign <id> [--chain 1] [--out DIR] [--top 25] [--samples 5]\n  \
     incentives verify --campaign <id> [--chain 1] [--out DIR] [--top 10] [--samples 4]\n  \
-    incentives cohort --campaign <id> [--chain 1] [--top 10] [--samples 4]\n  \
+    incentives cohort --campaign <id> [--chain 1] [--top 25] [--samples 4] [--window-samples 8] [--record DIR]\n  \
     incentives replay --run <run_id> [--out DIR]\n  \
     incentives record --campaign <id> --dir <fixture dir> [--chain 1]\n  \
     incentives anchor --token <addr> --holder <addr> --from <block> --to <block> \
@@ -98,6 +98,10 @@ struct Args {
     holder: Option<String>,
     from_block: Option<u64>,
     to_block: Option<u64>,
+    /// Point reads per window when a cohort run samples lending positions.
+    window_samples: usize,
+    /// Freeze a cohort run into a fixture directory.
+    record_dir: Option<PathBuf>,
 }
 
 fn parse_args() -> anyhow::Result<Args> {
@@ -128,6 +132,8 @@ fn parse_args() -> anyhow::Result<Args> {
     let mut holder = None;
     let mut from_block = None;
     let mut to_block = None;
+    let mut window_samples = paralens_incentives::run::cohort::DEFAULT_WINDOW_SAMPLES;
+    let mut record_dir = None;
 
     while let Some(arg) = it.next() {
         match arg.as_str() {
@@ -145,6 +151,16 @@ fn parse_args() -> anyhow::Result<Args> {
             "--holder" => holder = Some(it.next().context("--holder needs a value")?),
             "--from" => from_block = Some(it.next().context("--from needs a value")?.parse()?),
             "--to" => to_block = Some(it.next().context("--to needs a value")?.parse()?),
+            "--window-samples" => {
+                window_samples = it
+                    .next()
+                    .context("--window-samples needs a value")?
+                    .parse()?;
+                anyhow::ensure!(window_samples > 0, "--window-samples must be at least 1");
+            }
+            "--record" => {
+                record_dir = Some(PathBuf::from(it.next().context("--record needs a value")?));
+            }
             "-h" | "--help" => {
                 eprintln!("{USAGE}");
                 std::process::exit(0);
@@ -186,6 +202,8 @@ fn parse_args() -> anyhow::Result<Args> {
         holder,
         from_block,
         to_block,
+        window_samples,
+        record_dir,
     })
 }
 
@@ -695,13 +713,31 @@ async fn replay(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
 async fn record(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
     let campaign_id = args.campaign.clone().expect("checked in parse_args");
     let dir = args.fixture_dir.clone().expect("checked in parse_args");
-    std::fs::create_dir_all(&dir).context("create fixture dir")?;
 
     let archive = Archive::open(root).context("open snapshot archive")?;
     let merkl = HttpMerklClient::new(Some(archive));
 
+    write_merkl_fixture(&merkl, &campaign_id, &dir).await?;
+    eprintln!(
+        "[record] add state.json by hand (frozen eth_call reads) and expected.json, \
+         then review before committing — or record a cohort run with \
+         `incentives cohort --campaign <id> --record <dir>`, which writes both"
+    );
+    Ok(())
+}
+
+/// Freeze a campaign's Merkl responses into `<dir>/merkl.json`, root included:
+/// cohort and verify runs pin their windows to the root's accrual cutoff, so a
+/// fixture without it cannot replay them.
+async fn write_merkl_fixture(
+    merkl: &HttpMerklClient,
+    campaign_id: &str,
+    dir: &std::path::Path,
+) -> anyhow::Result<()> {
+    std::fs::create_dir_all(dir).context("create fixture dir")?;
+
     eprintln!("[record] fetching {campaign_id}");
-    let campaign = merkl.campaign_by_id(&campaign_id).await?.value;
+    let campaign = merkl.campaign_by_id(campaign_id).await?.value;
     let opportunity = merkl.opportunity(&campaign.opportunity_id).await?.value;
     let siblings = merkl
         .campaigns_for_opportunity(&campaign.opportunity_id)
@@ -712,15 +748,20 @@ async fn record(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
         .rewards(campaign.distribution_chain_id, &campaign.campaign_id)
         .await?
         .value;
+    let root = merkl.live_root(campaign.distribution_chain_id).await?.value;
 
     // Re-serialize through `Value` so the fixture is the typed projection this
     // crate actually consumes, not whatever extra fields the API returned.
     let fixture = serde_json::json!({
-        "campaign": raw_campaign(&campaign_id, &siblings)?,
+        "root": {
+            "root": root.root,
+            "end_of_dispute_period": root.end_of_dispute_period,
+        },
+        "campaign": raw_campaign(campaign_id, &siblings)?,
         "opportunity": serde_json::to_value(RawOpportunity::from(&opportunity))?,
         "siblings": siblings
             .iter()
-            .filter(|row| !row.campaign_id.eq_ignore_ascii_case(&campaign_id))
+            .filter(|row| !row.campaign_id.eq_ignore_ascii_case(campaign_id))
             .map(RawCampaign::from)
             .collect::<Vec<_>>(),
         "tvl_records": tvl
@@ -747,11 +788,50 @@ async fn record(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
     let path = dir.join("merkl.json");
     std::fs::write(&path, serde_json::to_vec_pretty(&fixture)?).context("write merkl.json")?;
     eprintln!("[record] wrote {}", path.display());
-    eprintln!(
-        "[record] add state.json by hand (frozen eth_call reads) and expected.json, \
-         then review before committing"
-    );
     Ok(())
+}
+
+/// A pre-filled `expected.json` pinning what a recorded cohort run produced.
+/// Every value comes from the run; `notes` is left for the reviewer, because a
+/// fixture's reason for existing is not something a run can state.
+fn expected_from_cohort(
+    report: &paralens_incentives::run::cohort::CohortReport,
+) -> serde_json::Value {
+    let ratio = |value: &Option<String>| value.clone().unwrap_or_else(|| "none".into());
+    let mut refusal_reasons: Vec<String> = report
+        .refusals
+        .iter()
+        .map(|refusal| format!("{:?}", refusal.reason))
+        .collect();
+    refusal_reasons.sort();
+    refusal_reasons.dedup();
+    serde_json::json!({
+        "campaign_id": report.campaign_id,
+        "category": "cohort",
+        "notes": "TODO: why this fixture exists and what it pins — write before committing.",
+        "cohort_run": {
+            "method": report.method,
+            "samples_per_window": report.samples_per_window,
+            "recipients_measured": report.recipients_measured,
+            "absent_in_baseline": report.absent_in_baseline,
+            "retention_is_final": report.retention_is_final,
+            "weighted_retention": ratio(&report.weighted_retention),
+            "weighted_retention_bound": format!("{:?}", report.weighted_retention_bound),
+            "reward_share_measured": ratio(&report.reward_share_measured),
+            "during_vs_baseline": report.recipients.iter()
+                .map(|row| (row.address.clone(), ratio(&row.balance.during_vs_baseline)))
+                .collect::<std::collections::BTreeMap<_, _>>(),
+            "retained_vs_during": report.recipients.iter()
+                .map(|row| (row.address.clone(), ratio(&row.balance.retained_vs_during)))
+                .collect::<std::collections::BTreeMap<_, _>>(),
+            "all_anchors_verified": report.recipients.iter().all(|row| row.anchor_verified),
+            "post_window_incentivized": report.post_window_incentivized(),
+            "baseline_window_incentivized": report.concurrent_incentives.iter().any(|entry| {
+                entry.window == paralens_incentives::run::cohort::IncentivizedWindow::Baseline
+            }),
+            "refusal_reasons": refusal_reasons,
+        }
+    })
 }
 
 // --- fixture serialization helpers -----------------------------------------
@@ -892,26 +972,77 @@ async fn cohort_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
         .await
         .map_err(|error| anyhow::anyhow!("{error}. {}", configuration_hint(compute_chain)))?;
 
-    // Same access as verify: HyperSync for the range scan, RPC for point reads.
-    // Cohort spans three windows rather than one, so the scan is wider still.
-    let hypersync = HyperSyncProvider::from_env(ChainId::from_u64(compute_chain), None)
-        .context("HyperSync is required for cohort — set ENVIO_API_TOKEN")?;
-    let chain = HyperSyncReconstruction::new(hypersync, rpc, 1);
+    // Transfer reconstruction needs HyperSync for the range scan; sampled
+    // lending positions need only the RPC's point reads. Without HyperSync the
+    // run still measures lending campaigns and refuses token reconstruction
+    // with a state-read refusal rather than failing to start.
+    let hypersync_chain;
+    let rpc_chain;
+    let live: &dyn paralens_incentives::run::verify::ReconstructionAccess =
+        match HyperSyncProvider::from_env(ChainId::from_u64(compute_chain), None) {
+            Ok(hypersync) => {
+                hypersync_chain = HyperSyncReconstruction::new(hypersync, rpc, 1);
+                &hypersync_chain
+            }
+            Err(error) => {
+                eprintln!(
+                    "[cohort] HyperSync unavailable ({error}); point reads only — \
+                     lending campaigns are measured, token reconstruction is not"
+                );
+                rpc_chain = LiveChainAccess::new(rpc, None, 1, None);
+                &rpc_chain
+            }
+        };
+    let recorder = args
+        .record_dir
+        .as_ref()
+        .map(|_| paralens_incentives::fixture::RecordingAccess::new(live));
+    let chain: &dyn paralens_incentives::run::verify::ReconstructionAccess = match &recorder {
+        Some(recorder) => recorder,
+        None => live,
+    };
 
-    eprintln!("[cohort] reconstructing {campaign} across baseline/campaign/post");
+    eprintln!("[cohort] measuring {campaign} across baseline/campaign/post");
     let report = run_cohort(
         &merkl,
-        &chain,
+        chain,
         &CohortOptions {
-            campaign_id: campaign,
+            campaign_id: campaign.clone(),
             top_recipients: args.top_recipients,
             samples: args.samples,
+            window_samples: args.window_samples,
         },
     )
     .await
     .context("cohort campaign")?;
 
+    if let (Some(recorder), Some(dir)) = (&recorder, &args.record_dir) {
+        write_merkl_fixture(&merkl, &campaign, dir).await?;
+        std::fs::write(
+            dir.join("state.json"),
+            serde_json::to_vec_pretty(&recorder.state_json())?,
+        )
+        .context("write state.json")?;
+        std::fs::write(
+            dir.join("expected.json"),
+            serde_json::to_vec_pretty(&expected_from_cohort(&report))?,
+        )
+        .context("write expected.json")?;
+        eprintln!(
+            "[cohort] recorded fixture in {} — review expected.json and write its notes before committing",
+            dir.display()
+        );
+    }
+
     println!("Cohort behavior — {}", report.campaign_id);
+    match (&report.method, &report.position) {
+        (paralens_incentives::run::cohort::CohortMethod::SampledState, Some(position)) => println!(
+            "  method               sampled state — {} read at {} points per window",
+            position.describe(),
+            report.samples_per_window.unwrap_or_default()
+        ),
+        _ => println!("  method               transfer reconstruction (anchored)"),
+    }
     println!(
         "  baseline             {} → {}",
         report.windows.baseline.start, report.windows.baseline.end
@@ -931,12 +1062,37 @@ async fn cohort_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
         println!("  nothing reconstructed — this run establishes no behavior at all");
     } else {
         println!(
-            "  recipients           {} reconstructed, {} held nothing in the baseline",
+            "  recipients           {} measured, {} held nothing in the baseline",
             report.recipients_measured, report.absent_in_baseline
         );
+        if let Some(share) = &report.reward_share_measured {
+            println!("  coverage             measured recipients hold {share} of all rewards");
+        }
+        for entry in &report.concurrent_incentives {
+            let window = match entry.window {
+                paralens_incentives::run::cohort::IncentivizedWindow::Baseline => "baseline",
+                paralens_incentives::run::cohort::IncentivizedWindow::Post => "post",
+            };
+            println!(
+                "  incentives continued campaign {} paid during the {window} window ({} → {})",
+                entry.campaign_id, entry.start, entry.end
+            );
+        }
+        if report.post_window_incentivized() {
+            println!(
+                "  note                 the post window was itself incentivized: retention here is \
+                 capital that stayed WHILE incentives continued, not after they stopped"
+            );
+        }
+        let bound = match report.weighted_retention_bound {
+            paralens_incentives::trust::Bound::Unknown => "~",
+            paralens_incentives::trust::Bound::Lower => ">=",
+            paralens_incentives::trust::Bound::Upper => "<=",
+            paralens_incentives::trust::Bound::Exact => "",
+        };
         match &report.weighted_retention {
             Some(value) => println!(
-                "  weighted retention   {value} of campaign-period exposure still held at \
+                "  weighted retention   {bound}{value} of campaign-period exposure still held at \
                  the horizon (reward-weighted)"
             ),
             None => println!(

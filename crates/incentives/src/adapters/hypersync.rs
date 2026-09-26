@@ -144,4 +144,12 @@ impl ReconstructionAccess for HyperSyncReconstruction {
             })
             .collect())
     }
+
+    /// Point reads go to the RPC, as `balance_of` does; HyperSync serves logs.
+    fn venue_reader(
+        &self,
+        position: &crate::positions::venue::VenuePosition,
+    ) -> Result<Box<dyn crate::positions::venue::VenuePositionReader + '_>, AdapterError> {
+        crate::adapters::venue::live_venue_reader(&self.rpc, position)
+    }
 }
