@@ -10,7 +10,7 @@ export function HeroSection() {
             Without ambiguity.
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl font-sans">
-            One transaction. One result.
+            What your incentives actually bought.
           </p>
         </div>
       </HeroModel>

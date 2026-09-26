@@ -18,7 +18,7 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Paralens",
-  description: "Onchain data, without ambiguity.",
+  description: "Onchain data, without ambiguity. What your incentives actually bought.",
   icons: {
     icon: "/favicon.svg",
   },

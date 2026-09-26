@@ -1,18 +1,12 @@
 const PRODUCTS = [
   {
-    label: "Transaction intelligence",
-    title: "What a transaction actually did.",
-    body: "Reconstructs any EVM transaction from its trace and classifies what happened — swap, MEV bundle, lending, liquidation, bridge — with attribution and transaction-local economics.",
-    links: [
-      { href: "/txn", label: "Transaction explorer" },
-      { href: "/docs", label: "API docs" },
-    ],
-  },
-  {
     label: "Incentive efficiency",
     title: "What your incentive spend bought.",
     body: "Measures the equity underneath every rewarded position, the leverage on top of it, and what each dollar of rewards cost per dollar of real capital — against every other program, from chain state.",
-    links: [{ href: "/products/incentives", label: "How it works" }],
+    links: [
+      { href: "/products/incentives", label: "How it works" },
+      { href: "/products/incentives#request", label: "Request your report" },
+    ],
   },
 ] as const;
 
@@ -25,9 +19,9 @@ export function ProductsSection() {
       <div className="max-w-6xl w-full mx-auto">
         <p className="text-label mb-4">Products</p>
         <h2 className="text-3xl md:text-5xl font-heading mb-12">
-          One engine. Two questions it answers.
+          Incentive programs, measured from chain state.
         </h2>
-        <div className="grid md:grid-cols-2 gap-px bg-border border border-border">
+        <div className="grid gap-px bg-border border border-border max-w-3xl">
           {PRODUCTS.map((product) => (
             <article key={product.label} className="bg-background p-8 flex flex-col gap-5">
               <p className="text-label">{product.label}</p>

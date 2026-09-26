@@ -5,8 +5,8 @@ One Next.js 16 app for everything a browser sees:
 | Where | What | Root layout |
 |---|---|---|
 | `paralens.ai/` | landing, products, `/products/incentives` | `(site)` — Tailwind 4 |
-| `/txn`, `/tx/[hash]` | transaction explorer (beta, waitlist-gated) | `(site)` |
-| `/docs` | Mintlify, proxied (`next.config.ts`) | — |
+| `/txn`, `/tx/[hash]` | transaction explorer (beta, waitlist-gated; not linked from the site) | `(site)` |
+| `/docs` | Mintlify, proxied (`next.config.ts`; not linked from the site) | — |
 | `/incentives/*` | operator explorer over every sealed run | `(incentives)` — plain CSS |
 | `<slug>.paralens.ai` → `/p/[program]` | a sponsor's program report, opened by share link | `(incentives)` |
 

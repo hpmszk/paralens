@@ -53,7 +53,9 @@ export default function IncentivesProductPage() {
           ))}
         </ol>
 
-        <h2 className="text-2xl md:text-3xl font-heading mb-3">Get your program&rsquo;s report</h2>
+        <h2 id="request" className="text-2xl md:text-3xl font-heading mb-3 scroll-mt-28">
+          Get your program&rsquo;s report
+        </h2>
         <p className="text-muted-foreground mb-6 max-w-3xl">
           Reports are private: each program gets its own link, readable only by the people it is
           sent to.
