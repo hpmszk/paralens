@@ -19,6 +19,28 @@
   min-height: 100vh;
   background: var(--ds-bg);
   color: var(--ds-text);
+  font-family: var(--ds-font-sans);
+  letter-spacing: normal;
+}
+
+/*
+ * The landing site's base layer sets headings in Clash Display at weight 200
+ * and its Tailwind theme maps `font-mono` to JetBrains Mono. Inside the
+ * explorer both are Geist. Kept in the same layers, and more specific, so a
+ * utility class on the element still wins.
+ */
+@layer base {
+  .pl-dashboard :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--ds-font-sans);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .pl-dashboard .font-mono {
+    font-family: var(--ds-font-mono);
+  }
 }
 
 .card {

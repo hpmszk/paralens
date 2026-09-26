@@ -77,7 +77,7 @@ export function ProgramFindings({ readings, base }: { readings: RunSummary[]; ba
                   <span className="n">{percent(c.top_n_share, 1)}</span>.
                 </>
               ) : (
-                <span className="quiet">Withheld: no concentration figure for this reading.</span>
+                <span className="quiet">Not available for this campaign.</span>
               )}
             </Row>
           );

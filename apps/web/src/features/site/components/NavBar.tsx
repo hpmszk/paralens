@@ -1,49 +1,50 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
 
-const LINKS = [
-  { href: "/#products", label: "Products" },
-  { href: "/products/incentives", label: "Incentive efficiency" },
-  { href: "/txn", label: "Transaction explorer" },
-  { href: "/docs", label: "Docs" },
+/*
+ * The original paralens.ai navbar (Paralens-frontend), with the product links.
+ * `/docs` is Mintlify behind a rewrite, so it stays a plain anchor: a
+ * `next/link` would make the router prefetch another site's bundle.
+ */
+const ITEMS = [
+  { href: "/products", label: "Products", wide: true },
+  { href: "/products/incentives", label: "Incentive efficiency", wide: true },
+  { href: "/txn", label: "Transaction explorer", wide: false },
 ] as const;
 
-const NAV_LINK =
-  "rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
+/** Below `sm` only: narrower buttons so two fit beside the logo on a phone. */
+const COMPACT = "min-w-0 px-4 sm:min-w-[8.75rem] sm:px-6";
 
 export function NavBar() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md backdrop-saturate-150">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-6">
-        <Link href="/" aria-label="Paralens home" className="shrink-0">
-          <Logo size={24} />
-        </Link>
+    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between gap-3 px-5 py-5 text-foreground sm:px-8">
+      <Link href="/" className="flex items-center" aria-label="Paralens home">
+        <img
+          src="/paralens-logo.jpg"
+          alt="Paralens"
+          className="h-9 w-auto max-w-[min(44vw,9rem)] object-contain object-left"
+        />
+      </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
-          {LINKS.map((link) =>
-            // /docs is Mintlify behind a rewrite, not a Next page: a plain
-            // anchor, so the router does not prefetch another site's bundle.
-            link.href.startsWith("/docs") ? (
-              <a key={link.href} href={link.href} className={NAV_LINK}>
-                {link.label}
-              </a>
-            ) : (
-              <Link key={link.href} href={link.href} className={NAV_LINK}>
-                {link.label}
-              </Link>
-            ),
-          )}
-        </div>
-
-        <div className="ml-auto flex items-center gap-2">
-          <a href="/docs" className="btn btn-secondary btn-sm md:hidden">
-            Docs
-          </a>
-          <Link href="/txn" className="btn btn-primary btn-sm">
-            Try it
+      <div className="flex items-center gap-3">
+        {ITEMS.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            // Four buttons do not fit a phone; the two product pages are
+            // still reachable from Products.
+            className={item.wide ? "btn-ghost-outline hidden md:inline-flex" : `btn-ghost-outline ${COMPACT}`}
+          >
+            {item.label}
           </Link>
-        </div>
-      </nav>
-    </header>
+        ))}
+        <a
+          href="/docs"
+          className={`btn-ghost-outline ${COMPACT}`}
+          aria-label="Open ParaLens API documentation"
+        >
+          Docs
+        </a>
+      </div>
+    </nav>
   );
 }

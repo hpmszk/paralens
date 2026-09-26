@@ -1,2 +1,5 @@
 @import "../../features/site/site.css";
+/* The transaction explorer runs on the shared Geist tokens, scoped to its
+   `.pl-dashboard` wrapper; the landing site keeps its own brand system. */
+@import "../../styles/geist.css";
 @import "../../features/txn/dashboard.css";
