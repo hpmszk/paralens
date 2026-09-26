@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { AnalysisWindow, CohortResponse } from "@/features/incentives/lib/types";
 import { percent, usd, utcDate } from "@/features/incentives/lib/format";
 import { DATA } from "./primitives";
+import { postWindow } from "@/features/incentives/lib/retention";
 
 /**
  * Baseline → campaign → post, as three measured quantities.
@@ -29,6 +30,16 @@ export function WindowStrip({
 
   if (!usable) {
     const horizonHours = Math.round(cohorts.retention_horizon_seconds / 3600);
+    // The post window's state comes from the calendar, not from whether a
+    // measurement exists: a campaign that ended a week ago has a closed post
+    // window even if nobody has measured it.
+    const post = postWindow(campaignWindow.end, cohorts.retention_horizon_seconds);
+    const postState =
+      post.phase === "not_begun"
+        ? "not yet begun"
+        : post.phase === "open"
+          ? `open until ${utcDate(post.closes)}`
+          : `closed ${utcDate(post.closes)}`;
     return (
       <div className="card">
         <div className="card-body">
@@ -43,7 +54,7 @@ export function WindowStrip({
             {[
               { label: "Baseline", state: "before the campaign" },
               { label: "Campaign", state: `${utcDate(campaignWindow.start)} → ${utcDate(campaignWindow.end)}` },
-              { label: "Post", state: "not yet begun" },
+              { label: "Post", state: postState },
             ].map((phase, index) => (
               <div
                 key={phase.label}
@@ -52,8 +63,8 @@ export function WindowStrip({
                   background: index === 1 ? "var(--surface-2)" : "transparent",
                   border: "1px solid var(--border)",
                   borderRadius: 4,
-                  opacity: index === 2 ? 0.45 : 1,
-                  borderStyle: index === 2 ? "dashed" : "solid",
+                  opacity: index === 2 && post.phase === "not_begun" ? 0.45 : 1,
+                  borderStyle: index === 2 && post.phase !== "closed" ? "dashed" : "solid",
                 }}
               >
                 <div
@@ -84,21 +95,29 @@ export function WindowStrip({
             <strong style={{ color: "var(--text)" }}>
               Retention is not measured for this campaign yet.
             </strong>{" "}
-            {operator ? (
+            {post.phase === "closed" ? (
               <>
-                {cohorts.unavailable_because ??
-                  "No final cohort run exists for this campaign."}{" "}
-                Retention is read {horizonHours} hours after a campaign ends;
-                this one&rsquo;s analysis window still runs to the chain tip,
-                so a retained-capital figure would move with every block.
+                The post-campaign window closed on {utcDate(post.closes)}; the
+                comparison of each recipient&rsquo;s capital during the campaign
+                with their capital afterwards has not been produced for this
+                campaign.
+              </>
+            ) : post.phase === "open" ? (
+              <>
+                The post-campaign window closes on {utcDate(post.closes)}.
+                Retention compares each recipient&rsquo;s capital during the
+                campaign with their capital over the {horizonHours} hours after
+                it ends, and is measured once that window has closed.
               </>
             ) : (
               <>
-                It compares each recipient&rsquo;s capital during the campaign
-                with a window that opens {horizonHours} hours after it ends.
-                Until that window has closed, a retained-capital figure would
-                keep moving, so none is shown.
+                Retention compares each recipient&rsquo;s capital during the
+                campaign with their capital over the {horizonHours} hours after
+                it ends, and is measured once that window has closed.
               </>
+            )}
+            {operator && cohorts.unavailable_because && (
+              <> {cohorts.unavailable_because}</>
             )}
           </p>
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { RunSummary } from "@/features/incentives/lib/types";
-import { boundPrefix, multiple, percent, usd } from "@/features/incentives/lib/format";
+import { boundPrefix, multiple, percent, usd, utcDate } from "@/features/incentives/lib/format";
+import { postWindow, RETENTION_HORIZON_SECONDS } from "@/features/incentives/lib/retention";
 
 /**
  * The questions a sponsor's incentive manager asks, answered per opportunity.
@@ -118,19 +119,25 @@ export function ProgramFindings({ readings, base }: { readings: RunSummary[]; ba
         })}
       </Question>
 
-      <Question title="What remains after incentives stop?">
-        <div className="finding-row" style={{ gridTemplateColumns: "1fr" }}>
-          <div className="finding-answer">
-            <span className="n">Not measured yet.</span>{" "}
-            <span className="quiet">
-              Retention compares each recipient&rsquo;s capital during a campaign against a post
-              window that opens once the campaign has ended and a 48-hour horizon has passed. No
-              post window has closed for these campaigns, so a retained-capital figure would move
-              with every block and is not drawn. It is the next measurement this report adds:
-              what the spend bought, after the incentive is gone.
-            </span>
-          </div>
-        </div>
+      <Question
+        title="What remains after incentives stop?"
+        foot={`Retention compares each recipient's capital during a campaign with their capital over the ${RETENTION_HORIZON_SECONDS / 3600} hours after it ends. It is the measurement that separates capital a campaign bought from capital it rented.`}
+      >
+        {readings.map((run) => {
+          const post = postWindow(run.window.end);
+          return (
+            <Row key={run.run_id} subject={subject(run)}>
+              <span className="n">Not measured yet.</span>{" "}
+              <span className="quiet">
+                {post.phase === "closed"
+                  ? `The post-campaign window closed on ${utcDate(post.closes)}; retention for this campaign has not been produced.`
+                  : post.phase === "open"
+                    ? `The post-campaign window closes on ${utcDate(post.closes)}.`
+                    : "The campaign has not ended."}
+              </span>
+            </Row>
+          );
+        })}
       </Question>
     </div>
   );
