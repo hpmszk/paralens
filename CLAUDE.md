@@ -213,9 +213,10 @@ Two rules the UI exists to uphold, and which a change here must not erode:
   number's place, because a campaign with no cost figure is a finding about the
   campaign rather than a gap in the layout.
 - **A measurement that does not exist is not drawn.** Retention needs a post
-  window, which needs the campaign to have ended plus the 48-hour horizon. Every
-  campaign currently in the store is clamped to the chain tip, so the
-  persistence views state that instead of drawing a flat line.
+  window, which needs the campaign to have ended plus the 48-hour horizon. Until
+  a final cohort run exists the views say whether that window is still open or
+  closed-but-unmeasured (from the calendar, `lib/retention.ts`) instead of
+  drawing a flat line.
 
 Two projections are computed **on read** rather than sealed:
 `CampaignReport::summarize` (the list form) and
@@ -256,6 +257,22 @@ absence.
 Cohort runs persist through `CohortStore`, implemented on the same two backends
 as `RunStore`. Their run id is the content id of `(campaign, chain, windows)`,
 so a later post window is a new run rather than a replacement.
+
+**Cohort mode has two methods, chosen by campaign type** (`run/cohort.rs`).
+Token-holding campaigns (`ERC20LOGPROCESSOR`) are rebuilt exactly from
+`Transfer` logs and anchored. Lending positions cannot be — an aToken accrues
+interest with no `Transfer`, Morpho collateral has no token — so `AAVE_SUPPLY`
+and `MORPHO{COLLATERAL,SUPPLY,BORROW}` are **read** (`positions::venue`) at the
+midpoints of 8 slices per window, and the aggregate carries bound `Unknown`
+(rendered `~`). Every other type is refused with a reason, never approximated.
+A cohort run also records `concurrent_incentives`: Merkl re-ups weekly, so a
+post window is usually paid for by the next campaign, and any report of it must
+say capital "stayed while incentives continued", not "remained after they
+stopped". New fields are `serde(default)` + skip-when-default in the hash view,
+so cohort runs sealed before them still verify. The API cites one run per
+campaign (`citable_cohort`: newest final run with a measurement) in
+`ProgramView.retention`. Mint a real fixture with
+`incentives cohort --campaign <id> --record <dir>`.
 
 Run ordering is by `RunSummary::stored_at`, which the **store** fills, not
 `seal`. A run id is a content id of the pinned inputs, and reruns of one campaign

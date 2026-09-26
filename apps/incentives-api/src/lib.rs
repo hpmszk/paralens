@@ -386,6 +386,10 @@ struct ProgramView {
     open: Vec<RunSummary>,
     /// The field. Other programs are anonymized for a sponsor's scope.
     benchmark: Benchmark,
+    /// Per reading's campaign id, the cohort run the report may cite for
+    /// retention: the newest final one that measured anything. Absent for a
+    /// campaign with no citable run.
+    retention: BTreeMap<String, paralens_incentives::run::cohort::RetentionSummary>,
 }
 
 impl From<StoredCohort> for CohortEntry {
@@ -706,8 +710,22 @@ async fn get_program(
         rollup.effective_cost_of_capital.as_ref(),
     );
 
+    let mut retention = BTreeMap::new();
+    for reading in &selection.readings {
+        let campaign_id = &reading.campaign.campaign_id;
+        let stored = state
+            .cohorts
+            .cohorts_for_campaign(campaign_id)
+            .await
+            .map_err(|error| ApiError::backend(error.to_string()))?;
+        if let Some(report) = paralens_incentives::run::cohort::citable_cohort(&stored) {
+            retention.insert(campaign_id.clone(), report.retention_summary());
+        }
+    }
+
     Ok(Json(ProgramView {
         program: program.info(),
+        retention,
         readings: selection.readings.into_iter().cloned().collect(),
         open: selection.open.into_iter().cloned().collect(),
         rollup,
