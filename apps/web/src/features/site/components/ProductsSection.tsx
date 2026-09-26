@@ -4,7 +4,7 @@ const PRODUCTS = [
     title: "What a transaction actually did.",
     body: "Reconstructs any EVM transaction from its trace and classifies what happened — swap, MEV bundle, lending, liquidation, bridge — with attribution and transaction-local economics.",
     links: [
-      { href: "/txn", label: "Try it" },
+      { href: "/txn", label: "Transaction explorer" },
       { href: "/docs", label: "API docs" },
     ],
   },
