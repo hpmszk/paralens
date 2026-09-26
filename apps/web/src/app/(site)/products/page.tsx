@@ -6,7 +6,7 @@ import { StickyFooter } from "@/features/site/components/StickyFooter";
 export const metadata: Metadata = {
   title: "Products — Paralens",
   description:
-    "Transaction intelligence and incentive efficiency, from one onchain classification engine.",
+    "Incentive efficiency: what a DeFi incentive program bought, measured from chain state.",
 };
 
 export default function ProductsPage() {
