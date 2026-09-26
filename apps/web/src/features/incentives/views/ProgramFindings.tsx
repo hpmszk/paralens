@@ -1,6 +1,13 @@
 import Link from "next/link";
-import type { RunSummary } from "@/features/incentives/lib/types";
-import { boundPrefix, multiple, percent, usd, utcDate } from "@/features/incentives/lib/format";
+import type { RetentionSummary, RunSummary } from "@/features/incentives/lib/types";
+import {
+  boundPrefix,
+  multiple,
+  percent,
+  positionLabel,
+  usd,
+  utcDate,
+} from "@/features/incentives/lib/format";
 import { postWindow, RETENTION_HORIZON_SECONDS } from "@/features/incentives/lib/retention";
 
 /**
@@ -15,7 +22,16 @@ import { postWindow, RETENTION_HORIZON_SECONDS } from "@/features/incentives/lib
  * risk, coverage — so this view formats and never computes. A reading that
  * withheld a field says so in the row rather than dropping out of the card.
  */
-export function ProgramFindings({ readings, base }: { readings: RunSummary[]; base: string }) {
+export function ProgramFindings({
+  readings,
+  base,
+  retention,
+}: {
+  readings: RunSummary[];
+  base: string;
+  /** Citable retention per campaign id, from the API. */
+  retention: Record<string, RetentionSummary>;
+}) {
   const subject = (run: RunSummary) => (
     <div className="finding-subject">
       <Link href={`${base}/campaigns/${encodeURIComponent(run.campaign.campaign_id)}`}>
@@ -121,9 +137,37 @@ export function ProgramFindings({ readings, base }: { readings: RunSummary[]; ba
 
       <Question
         title="What remains after incentives stop?"
-        foot={`Retention compares each recipient's capital during a campaign with their capital over the ${RETENTION_HORIZON_SECONDS / 3600} hours after it ends. It is the measurement that separates capital a campaign bought from capital it rented.`}
+        foot={`Retention compares each recipient's position during a campaign with their position over the ${RETENTION_HORIZON_SECONDS / 3600} hours after it ends, read on chain in the position's own units. It separates capital a campaign bought from capital it rented — but only once incentives have actually stopped.`}
       >
         {readings.map((run) => {
+          const cited = retention[run.campaign.campaign_id];
+          if (cited?.weighted_retention) {
+            const next = cited.concurrent_incentives.find((entry) => entry.window === "post");
+            return (
+              <Row key={run.run_id} subject={subject(run)}>
+                <span className="n">
+                  {boundPrefix(cited.bound)}
+                  {percent(cited.weighted_retention, 1)}
+                </span>{" "}
+                of the {positionLabel(cited.position)} held during the campaign was still there{" "}
+                {Math.round(cited.retention_horizon_seconds / 3600)} hours after it ended
+                (reward-weighted across the {cited.recipients_measured} largest recipients
+                {cited.reward_share_measured
+                  ? `, ${percent(cited.reward_share_measured, 1)} of rewards`
+                  : ""}
+                ).{" "}
+                {next ? (
+                  <span className="quiet">
+                    Incentives had not stopped: the next campaign on this opportunity was already
+                    paying from {utcDate(next.start)}, so this is capital that stayed while
+                    incentives continued.
+                  </span>
+                ) : (
+                  <span className="quiet">No other campaign was paying during those hours.</span>
+                )}
+              </Row>
+            );
+          }
           const post = postWindow(run.window.end);
           return (
             <Row key={run.run_id} subject={subject(run)}>

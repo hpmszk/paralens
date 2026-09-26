@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { api, ApiUnavailable } from "@/features/incentives/lib/api";
 import type { CampaignGroup } from "@/features/incentives/lib/types";
-import { utcDate } from "@/features/incentives/lib/format";
+import { boundPrefix, percent, utcDate } from "@/features/incentives/lib/format";
 import { TopBar } from "@/features/incentives/components/shell/TopBar";
 import { EmptyState, Note, PageHeader, Section } from "@/features/incentives/components/ui/Card";
 
@@ -119,10 +119,11 @@ export default async function CohortsPage() {
                       }}
                     >
                       <span className="code">incentives cohort --campaign …</span>{" "}
-                      reconstructs each recipient&rsquo;s balance across all three
-                      windows from transfer logs, anchored against independent
-                      chain reads. It currently supports token-holding campaigns;
-                      rebasing positions need a reader that does not exist yet.
+                      measures each recipient across all three windows. Token-holding
+                      campaigns are rebuilt from transfer logs and anchored against
+                      independent chain reads; Aave supply and Morpho collateral,
+                      supply and borrow positions are read on chain at evenly spaced
+                      points in each window.
                     </p>
                   </div>
                 </div>
@@ -165,6 +166,35 @@ export default async function CohortsPage() {
                         ? ` · ${entry.cohorts!.unavailable_because}`
                         : ""}
                     </p>
+                    {(() => {
+                      const cited = entry.cohorts!.runs.find(
+                        (run) =>
+                          run.retention_is_final &&
+                          run.recipients_measured > 0 &&
+                          run.weighted_retention,
+                      );
+                      if (!cited?.weighted_retention) return null;
+                      const continued = (cited.concurrent_incentives ?? []).some(
+                        (item) => item.window === "post",
+                      );
+                      return (
+                        <p style={{ fontSize: 14, margin: "8px 0 0" }}>
+                          <span className="num" style={{ fontWeight: 600 }}>
+                            <span className="bound-mark">
+                              {boundPrefix(cited.weighted_retention_bound ?? "exact")}
+                            </span>
+                            {percent(cited.weighted_retention, 1)}
+                          </span>{" "}
+                          retained
+                          {continued && (
+                            <span style={{ color: "var(--text-3)" }}>
+                              {" "}
+                              · incentives continued through the post window
+                            </span>
+                          )}
+                        </p>
+                      );
+                    })()}
                   </div>
                 </div>
               ))}

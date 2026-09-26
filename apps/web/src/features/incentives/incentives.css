@@ -672,6 +672,11 @@ select.input option {
   max-height: 640px;
 }
 
+/* A table inside a card scrolls within the card rather than widening the page. */
+.table-scroll {
+  overflow-x: auto;
+}
+
 table.dt {
   width: 100%;
   border-collapse: separate;
