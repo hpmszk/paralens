@@ -32,7 +32,7 @@
 use rust_decimal::Decimal;
 
 use crate::economics::efficiency::MIN_COVERAGE_FOR_EFFICIENCY;
-use crate::report::artifact::{Coverage, RecipientRow};
+use crate::report::artifact::{Coverage, MetricRow, RecipientRow};
 use crate::trust::Bound;
 
 /// The capital structure behind a campaign's measured positions.
@@ -62,6 +62,20 @@ pub struct CapitalComposition {
     pub equity_at_risk: Option<String>,
     /// `equity_at_risk / equity`.
     pub equity_at_risk_share: Option<String>,
+    /// Annualized spend per dollar of **gross** position, as a rate.
+    ///
+    /// The effective cost of capital divides spend by equity, which answers
+    /// "what did independent capital cost?". A sponsor that set out to buy
+    /// position — a campaign titled "looping required" — asks the other
+    /// question, and without this figure the report can only answer the one
+    /// they did not ask. Both use the same coverage-scaled spend, so the pair
+    /// always satisfies `cost_per_position × expansion_multiple = cost`.
+    /// `None` when the run published no spend.
+    #[serde(default)]
+    pub cost_per_position: Option<String>,
+    /// Bound on `cost_per_position`: spend's bound over gross's, flipped.
+    #[serde(default = "unknown_bound")]
+    pub cost_per_position_bound: Bound,
     /// The bound these figures carry.
     ///
     /// Driven by `independent_capital`, which is structurally an upper bound —
@@ -85,6 +99,7 @@ pub fn capital_composition(
     recipients: &[RecipientRow],
     coverage: &Coverage,
     thin_threshold: Decimal,
+    annualized_spend: Option<&MetricRow>,
 ) -> Option<CapitalComposition> {
     let measured_share = Decimal::from_str_exact(&coverage.reward_share_measured).ok()?;
     let floor = Decimal::from_str_exact(MIN_COVERAGE_FOR_EFFICIENCY).ok()?;
@@ -160,6 +175,19 @@ pub fn capital_composition(
         (None, None)
     };
 
+    // Same scaling as `effective_cost_of_capital`: the spend that bought the
+    // measured cohort, not the whole campaign's.
+    let (cost_per_position, cost_per_position_bound) = annualized_spend
+        .and_then(|row| Some((row.decimal()?, row.bound)))
+        .and_then(|(spend, bound)| {
+            let rate = (spend * measured_share).checked_div(gross)?;
+            Some((
+                Some(rate.round_dp(6).normalize().to_string()),
+                Bound::ratio(bound, gross_bound),
+            ))
+        })
+        .unwrap_or((None, Bound::Unknown));
+
     Some(CapitalComposition {
         recipients: counted,
         gross: gross.round_dp(2).normalize().to_string(),
@@ -170,9 +198,15 @@ pub fn capital_composition(
             .map(|value| value.round_dp(4).normalize().to_string()),
         equity_at_risk: at_risk,
         equity_at_risk_share: at_risk_share,
+        cost_per_position,
+        cost_per_position_bound,
         equity_bound,
         borrowed_bound,
     })
+}
+
+fn unknown_bound() -> Bound {
+    Bound::Unknown
 }
 
 #[cfg(test)]
@@ -231,7 +265,7 @@ mod tests {
     fn an_unlevered_cohort_borrowed_nothing_and_expanded_by_one() {
         let rows = vec![row("1000", "1000", None), row("500", "500", None)];
         let composition =
-            capital_composition(&rows, &coverage("1"), dec("1.05")).expect("composition");
+            capital_composition(&rows, &coverage("1"), dec("1.05"), None).expect("composition");
         assert_eq!(composition.gross, "1500");
         assert_eq!(composition.equity, "1500");
         assert_eq!(composition.borrowed, "0");
@@ -246,7 +280,7 @@ mod tests {
         // the capital underneath it.
         let rows = vec![row("600000000", "65000000", None)];
         let composition =
-            capital_composition(&rows, &coverage("0.997"), dec("1.05")).expect("composition");
+            capital_composition(&rows, &coverage("0.997"), dec("1.05"), None).expect("composition");
         let expansion = dec(composition.expansion_multiple.as_deref().expect("multiple"));
         assert!(expansion > dec("9") && expansion < dec("10"), "{expansion}");
         let borrowed = dec(&composition.borrowed_share);
@@ -260,7 +294,7 @@ mod tests {
             row("1000", "300", Some("2.5")),
         ];
         let composition =
-            capital_composition(&rows, &coverage("1"), dec("1.05")).expect("composition");
+            capital_composition(&rows, &coverage("1"), dec("1.05"), None).expect("composition");
         assert_eq!(composition.equity_at_risk.as_deref(), Some("100"));
         assert_eq!(composition.equity_at_risk_share.as_deref(), Some("0.25"));
     }
@@ -271,7 +305,7 @@ mod tests {
         // all, and "0 equity at risk" would read as an all-clear.
         let rows = vec![row("1000", "500", None)];
         let composition =
-            capital_composition(&rows, &coverage("1"), dec("1.05")).expect("composition");
+            capital_composition(&rows, &coverage("1"), dec("1.05"), None).expect("composition");
         assert_eq!(composition.equity_at_risk, None);
         assert_eq!(composition.equity_at_risk_share, None);
     }
@@ -281,9 +315,9 @@ mod tests {
         // Same bar, same reason: rewards are concentrated enough that a small
         // slice describes the tail rather than the program.
         let rows = vec![row("1000", "100", None)];
-        assert!(capital_composition(&rows, &coverage("0.051"), dec("1.05")).is_none());
-        assert!(capital_composition(&rows, &coverage("0"), dec("1.05")).is_none());
-        assert!(capital_composition(&rows, &coverage("0.51"), dec("1.05")).is_some());
+        assert!(capital_composition(&rows, &coverage("0.051"), dec("1.05"), None).is_none());
+        assert!(capital_composition(&rows, &coverage("0"), dec("1.05"), None).is_none());
+        assert!(capital_composition(&rows, &coverage("0.51"), dec("1.05"), None).is_some());
     }
 
     #[test]
@@ -297,7 +331,7 @@ mod tests {
 
         let rows = vec![row("1000", "500", None), gross_only, equity_only];
         let composition =
-            capital_composition(&rows, &coverage("1"), dec("1.05")).expect("composition");
+            capital_composition(&rows, &coverage("1"), dec("1.05"), None).expect("composition");
         assert_eq!(composition.recipients, 1);
         assert_eq!(composition.gross, "1000");
         assert_eq!(composition.equity, "500");
@@ -309,7 +343,7 @@ mod tests {
         // be borrowed out of view, so the real recursion can only be greater.
         let rows = vec![row_bounded("1000", "500", None, Bound::Exact, Bound::Upper)];
         let composition =
-            capital_composition(&rows, &coverage("1"), dec("1.05")).expect("composition");
+            capital_composition(&rows, &coverage("1"), dec("1.05"), None).expect("composition");
         assert_eq!(composition.equity_bound, Bound::Upper);
         assert_eq!(composition.borrowed_bound, Bound::Lower);
     }
@@ -318,13 +352,40 @@ mod tests {
     fn non_positive_equity_refuses_the_multiple_rather_than_dividing() {
         let rows = vec![row("1000", "0", None)];
         let composition =
-            capital_composition(&rows, &coverage("1"), dec("1.05")).expect("composition");
+            capital_composition(&rows, &coverage("1"), dec("1.05"), None).expect("composition");
         assert_eq!(composition.expansion_multiple, None);
         assert_eq!(composition.borrowed_share, "1");
     }
 
     #[test]
     fn a_cohort_with_nothing_readable_is_no_composition_at_all() {
-        assert!(capital_composition(&[], &coverage("1"), dec("1.05")).is_none());
+        assert!(capital_composition(&[], &coverage("1"), dec("1.05"), None).is_none());
+    }
+
+    #[test]
+    fn cost_per_position_uses_the_same_scaled_spend_as_the_equity_cost() {
+        // The flagship Aave shape: ~$627.6M of position on ~$63.3M of equity,
+        // $24.9M/yr spend, 99.7% coverage. Per dollar of equity that is
+        // ~39.2%; per dollar of position it must be the same spend over gross.
+        let rows = vec![row_bounded("627.6", "63.3", None, Bound::Lower, Bound::Upper)];
+        let spend = MetricRow::from_derived(Derived::exact(dec("24.9"), Lineage::chain_state(1, 1)));
+        let c = capital_composition(&rows, &coverage("0.997"), dec("1.05"), Some(&spend))
+            .expect("composition");
+        let rate = dec(c.cost_per_position.as_deref().expect("rate"));
+        assert_eq!(rate, (dec("24.9") * dec("0.997") / dec("627.6")).round_dp(6));
+        // A lower-bounded gross in the denominator makes the rate a ceiling.
+        assert_eq!(c.cost_per_position_bound, Bound::Upper);
+        // cost_per_position × expansion = spend·coverage / equity.
+        let expansion = dec(c.expansion_multiple.as_deref().expect("multiple"));
+        let equity_cost = dec("24.9") * dec("0.997") / dec("63.3");
+        assert!((rate * expansion - equity_cost).abs() < dec("0.0001"));
+    }
+
+    #[test]
+    fn no_spend_means_no_cost_per_position() {
+        let rows = vec![row("100", "10", None)];
+        let c = capital_composition(&rows, &coverage("1"), dec("1.05"), None).expect("composition");
+        assert_eq!(c.cost_per_position, None);
+        assert_eq!(c.cost_per_position_bound, Bound::Unknown);
     }
 }
