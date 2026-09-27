@@ -86,9 +86,12 @@ export function Distribution({
   const maxCount = Math.max(...binned.map((bin) => bin.count), 1);
   // 2px surface gap between adjacent bars, per the mark spec.
   const barWidth = w / bins - 2;
-  const belowCount = binned
-    .filter((bin) => bin.belowThreshold)
-    .reduce((sum, bin) => sum + bin.count, 0);
+  // Counted from the values, not the bars: a bar straddling the threshold is
+  // shaded by its midpoint, and counting bars would disagree with the footer.
+  const belowCount =
+    threshold == null
+      ? 0
+      : values.filter((value) => Number.isFinite(value) && value < threshold).length;
 
   return (
     <div className="chart-holder" ref={tip.ref}>
