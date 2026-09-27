@@ -64,13 +64,20 @@ export function CampaignView({
       ? (Number(cost.value) * 100) / Number(advertised)
       : null;
 
+  // The reciprocal of the published cost, so the two can never disagree. Cost
+  // scales spend by coverage to match the measured cohort; dividing capital by
+  // the unscaled spend described a different population.
   const capitalPerDollar =
-    spend && capital && Number(spend.value) > 0
-      ? Number(capital.value) / Number(spend.value)
-      : null;
+    cost && Number(cost.value) > 0 ? 1 / Number(cost.value) : null;
 
   const bands = tallyBands(run.recipients);
+  // The sealed risk block is the one figure both this page and the program
+  // overview read; recomputing it here divided by all rewards rather than the
+  // measured ones and disagreed with the overview.
   const exposure = liquidationExposure(run.recipients, THIN);
+  const thinShare = risk?.thin_reward_share ?? String(exposure.thinRewardShare);
+  const thinCount = risk?.thin ?? exposure.thin;
+  const thinMeasured = risk?.measured ?? exposure.measured;
 
   const leverageValues = run.recipients
     .filter((row) => row.leverage != null)
@@ -222,6 +229,14 @@ export function CampaignView({
                       bound={composition.borrowed_bound}
                       context="$1 of equity presents as this much position"
                     />
+                    {composition.cost_per_position && (
+                      <Metric
+                        label="Cost per dollar of position"
+                        value={percent(composition.cost_per_position, 2)}
+                        bound={composition.cost_per_position_bound ?? "unknown"}
+                        context="the same spend over the gross position, not the equity"
+                      />
+                    )}
                     <Metric
                       label="Debt-financed"
                       value={percent(composition.borrowed_share, 1)}
@@ -354,10 +369,9 @@ export function CampaignView({
                 exposure.medianBuffer != null ? (
                   <>
                     Median liquidation buffer{" "}
-                    {exposure.medianBuffer.toFixed(1)}% · {exposure.thin} of{" "}
-                    {exposure.measured} measured positions below {THIN}, holding{" "}
-                    {percent(String(exposure.thinRewardShare), 1)} of the
-                    measured reward weight
+                    {exposure.medianBuffer.toFixed(1)}% · {thinCount} of{" "}
+                    {thinMeasured} measured positions below {THIN}, holding{" "}
+                    {percent(thinShare, 1)} of the measured reward weight
                   </>
                 ) : undefined
               }
@@ -435,7 +449,7 @@ export function CampaignView({
                     composition.equity_at_risk,
                   )} of equity, lowest health factor ${healthFactor(
                     risk?.min_health_factor ?? null,
-                  )}. A small adverse move reaches it all at once.`}
+                  )}. A small move in collateral price against debt reaches it all at once — for a stablecoin loop, a depeg rather than a market move.`}
                 />
               )}
               {concentration && (
