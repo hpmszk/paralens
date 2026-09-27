@@ -304,6 +304,7 @@ impl CampaignReport {
                 &self.recipients,
                 &self.coverage,
                 Decimal::from_str_exact(crate::cohort::THIN_HEALTH_FACTOR).unwrap_or(Decimal::ONE),
+                self.metrics.get(crate::economics::rollup::SPEND),
             ),
             refusal_reasons,
             refusal_count: self.refusals.len(),
