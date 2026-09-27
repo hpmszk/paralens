@@ -67,6 +67,18 @@ export function ProgramFindings({
                     {multiple(c.expansion_multiple, 2)}
                   </span>{" "}
                   of position.
+                  {c.cost_per_position && (
+                    <>
+                      {" "}
+                      The spend cost{" "}
+                      <span className="n">
+                        {boundPrefix(c.cost_per_position_bound ?? "unknown")}
+                        {percent(c.cost_per_position, 1)}
+                      </span>{" "}
+                      a year per dollar of position; the cost of capital divides the same spend
+                      by equity alone.
+                    </>
+                  )}
                 </>
               ) : (
                 <span className="quiet">
