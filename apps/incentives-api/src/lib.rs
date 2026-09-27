@@ -465,7 +465,12 @@ async fn get_run(
     };
     let thin = rust_decimal::Decimal::from_str_exact(THIN_HEALTH_FACTOR)
         .unwrap_or(rust_decimal::Decimal::ONE);
-    let composition = capital_composition(&report.recipients, &report.coverage, thin);
+    let composition = capital_composition(
+        &report.recipients,
+        &report.coverage,
+        thin,
+        report.metrics.get(paralens_incentives::economics::rollup::SPEND),
+    );
 
     Ok(Json(RunDetail {
         report,
