@@ -150,6 +150,9 @@ export interface CapitalComposition {
   expansion_multiple: string | null;
   equity_at_risk: string | null;
   equity_at_risk_share: string | null;
+  /** Coverage-scaled spend per dollar of gross position. `cost_per_position × expansion_multiple = cost`. */
+  cost_per_position?: string | null;
+  cost_per_position_bound?: Bound;
   equity_bound: Bound;
   borrowed_bound: Bound;
 }
