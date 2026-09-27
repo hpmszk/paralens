@@ -517,6 +517,8 @@ mod tests {
                     expansion_multiple: None,
                     equity_at_risk: None,
                     equity_at_risk_share: None,
+                    cost_per_position: None,
+                    cost_per_position_bound: Bound::Unknown,
                     equity_bound: Bound::Upper,
                     borrowed_bound: bound,
                 }),
