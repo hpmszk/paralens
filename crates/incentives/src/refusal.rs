@@ -8,6 +8,10 @@
 //!
 //! The discipline this encodes: a partial answer with an honest gap is correct;
 //! a complete answer containing a guess is not.
+//!
+//! The shape ([`Refusal`]) is the verification kernel's; the vocabulary — what
+//! an incentive measurement can be refused for, and about what — is this
+//! crate's. Constructors live on [`IncentiveRefusals`].
 
 /// What a refusal is about — the subject whose metric is being withheld.
 #[derive(
@@ -87,36 +91,45 @@ pub enum RefusalReason {
 }
 
 /// One withheld metric, with the reason and enough detail to act on it.
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Refusal {
-    pub reason: RefusalReason,
-    pub subject: Option<Subject>,
-    pub details: Option<String>,
+pub type Refusal = paralens_verify::Refusal<RefusalReason, Subject>;
+
+/// The incentive-specific refusals, each with its fixed explanation.
+pub trait IncentiveRefusals: Sized {
+    /// Too few measured recipients for a program-level figure.
+    fn insufficient_cohort(campaign_id: impl Into<String>, measured: usize, minimum: usize)
+        -> Self;
+
+    fn unsupported_campaign_type(campaign_id: impl Into<String>, kind: &str) -> Self;
+
+    fn non_monotonic_scoring(campaign_id: impl Into<String>, detail: impl Into<String>) -> Self;
+
+    fn tvl_scope_mismatch(campaign_id: impl Into<String>, overlapping: usize) -> Self;
+
+    fn reward_set_incomplete(campaign_id: impl Into<String>, observed: usize) -> Self;
+
+    fn eligibility_list_present(
+        campaign_id: impl Into<String>,
+        blacklist: usize,
+        whitelist: usize,
+    ) -> Self;
+
+    fn forwarded_position(address: impl Into<String>) -> Self;
+
+    fn equity_non_positive(address: impl Into<String>) -> Self;
+
+    fn unknown_chain(chain_id: u64, protocol: &str) -> Self;
+
+    fn state_read_failed(address: impl Into<String>, detail: impl Into<String>) -> Self;
 }
 
-impl Refusal {
-    /// A refusal with no fixed message — the caller supplies the specifics.
-    #[must_use]
-    pub fn new(
-        reason: RefusalReason,
-        subject: Option<Subject>,
-        details: impl Into<String>,
-    ) -> Self {
-        Self {
-            reason,
-            subject,
-            details: Some(details.into()),
-        }
-    }
-
+impl IncentiveRefusals for Refusal {
     /// Too few measured recipients for a program-level figure.
-    #[must_use]
-    pub fn insufficient_cohort(
+    fn insufficient_cohort(
         campaign_id: impl Into<String>,
         measured: usize,
         minimum: usize,
     ) -> Self {
-        Self::new(
+        Refusal::new(
             RefusalReason::InsufficientCohort,
             Some(Subject::Campaign {
                 campaign_id: campaign_id.into(),
@@ -128,9 +141,8 @@ impl Refusal {
         )
     }
 
-    #[must_use]
-    pub fn unsupported_campaign_type(campaign_id: impl Into<String>, kind: &str) -> Self {
-        Self::new(
+    fn unsupported_campaign_type(campaign_id: impl Into<String>, kind: &str) -> Self {
+        Refusal::new(
             RefusalReason::UnsupportedCampaignType,
             Some(Subject::Campaign {
                 campaign_id: campaign_id.into(),
@@ -139,12 +151,8 @@ impl Refusal {
         )
     }
 
-    #[must_use]
-    pub fn non_monotonic_scoring(
-        campaign_id: impl Into<String>,
-        detail: impl Into<String>,
-    ) -> Self {
-        Self::new(
+    fn non_monotonic_scoring(campaign_id: impl Into<String>, detail: impl Into<String>) -> Self {
+        Refusal::new(
             RefusalReason::NonMonotonicScoring,
             Some(Subject::Campaign {
                 campaign_id: campaign_id.into(),
@@ -156,9 +164,8 @@ impl Refusal {
         )
     }
 
-    #[must_use]
-    pub fn tvl_scope_mismatch(campaign_id: impl Into<String>, overlapping: usize) -> Self {
-        Self::new(
+    fn tvl_scope_mismatch(campaign_id: impl Into<String>, overlapping: usize) -> Self {
+        Refusal::new(
             RefusalReason::TvlScopeMismatch,
             Some(Subject::Campaign {
                 campaign_id: campaign_id.into(),
@@ -170,9 +177,8 @@ impl Refusal {
         )
     }
 
-    #[must_use]
-    pub fn reward_set_incomplete(campaign_id: impl Into<String>, observed: usize) -> Self {
-        Self::new(
+    fn reward_set_incomplete(campaign_id: impl Into<String>, observed: usize) -> Self {
+        Refusal::new(
             RefusalReason::RewardSetIncomplete,
             Some(Subject::Campaign {
                 campaign_id: campaign_id.into(),
@@ -181,13 +187,12 @@ impl Refusal {
         )
     }
 
-    #[must_use]
-    pub fn eligibility_list_present(
+    fn eligibility_list_present(
         campaign_id: impl Into<String>,
         blacklist: usize,
         whitelist: usize,
     ) -> Self {
-        Self::new(
+        Refusal::new(
             RefusalReason::EligibilityListPresent,
             Some(Subject::Campaign {
                 campaign_id: campaign_id.into(),
@@ -198,9 +203,8 @@ impl Refusal {
         )
     }
 
-    #[must_use]
-    pub fn forwarded_position(address: impl Into<String>) -> Self {
-        Self::new(
+    fn forwarded_position(address: impl Into<String>) -> Self {
+        Refusal::new(
             RefusalReason::ForwardedPosition,
             Some(Subject::Recipient {
                 address: address.into(),
@@ -209,9 +213,8 @@ impl Refusal {
         )
     }
 
-    #[must_use]
-    pub fn equity_non_positive(address: impl Into<String>) -> Self {
-        Self::new(
+    fn equity_non_positive(address: impl Into<String>) -> Self {
+        Refusal::new(
             RefusalReason::EquityNonPositive,
             Some(Subject::Recipient {
                 address: address.into(),
@@ -220,33 +223,22 @@ impl Refusal {
         )
     }
 
-    #[must_use]
-    pub fn unknown_chain(chain_id: u64, protocol: &str) -> Self {
-        Self::new(
+    fn unknown_chain(chain_id: u64, protocol: &str) -> Self {
+        Refusal::new(
             RefusalReason::UnknownChain,
             Some(Subject::Chain { chain_id }),
             format!("no {protocol} deployment configured for chain {chain_id}"),
         )
     }
 
-    #[must_use]
-    pub fn state_read_failed(address: impl Into<String>, detail: impl Into<String>) -> Self {
-        Self::new(
+    fn state_read_failed(address: impl Into<String>, detail: impl Into<String>) -> Self {
+        Refusal::new(
             RefusalReason::StateReadFailed,
             Some(Subject::Recipient {
                 address: address.into(),
             }),
             detail,
         )
-    }
-
-    /// One-line rendering for reports: `Reason: details`.
-    #[must_use]
-    pub fn display_line(&self) -> String {
-        match &self.details {
-            Some(details) => format!("{:?}: {details}", self.reason),
-            None => format!("{:?}", self.reason),
-        }
     }
 }
 
