@@ -8,6 +8,7 @@ license.workspace = true
 # (POST /analyze → TxReport). Bin name is kept as `server` for deploy configs.
 [dependencies]
 paralens = { path = "../../crates/core", package = "paralens-core" }
+paralens-verify = { path = "../../crates/verify" }
 
 anyhow = "1.0"
 async-trait = "0.1"
