@@ -1,18 +1,15 @@
-error[E0277]: the trait bound `Verify: TrustsMerkl` is not satisfied
+error[E0308]: mismatched types
  --> tests/trust/ui/verify_cannot_trust.rs:9:32
   |
 9 |     let _derived = claim.trust(&token);
-  |                          ----- ^^^^^^ the trait `TrustsMerkl` is not implemented for `Verify`
+  |                          ----- ^^^^^^ expected `&ModeToken<Derive>`, found `&ModeToken<Verify>`
   |                          |
-  |                          required by a bound introduced by this call
+  |                          arguments to this method are incorrect
   |
-help: the trait `TrustsMerkl` is implemented for `Derive`
- --> src/trust.rs
+  = note: expected reference `&ModeToken<Derive>`
+             found reference `&ModeToken<Verify>`
+note: method defined here
+ --> $WORKSPACE/crates/verify/src/trust.rs
   |
-  | impl TrustsMerkl for Derive {}
-  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-note: required by a bound in `Claimed::<T>::trust`
- --> src/trust.rs
-  |
-  |     pub fn trust<M: TrustsMerkl>(self, _capability: &ModeToken<M>) -> Derived<T> {
-  |                     ^^^^^^^^^^^ required by this bound in `Claimed::<T>::trust`
+  |     pub fn trust(self, _authority: &C::Authority) -> Derived<T> {
+  |            ^^^^^
