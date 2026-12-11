@@ -9,17 +9,9 @@
 //! run record, and labelled [`Finality::Provisional`] when it stops short of the
 //! campaign's declared end.
 
-/// Whether the window covers the campaign's whole declared span.
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum Finality {
-    /// The campaign has ended and observations cover it.
-    Final,
-    /// The window stops short of the campaign's end; figures will move.
-    Provisional,
-}
+/// Whether the window covers the campaign's whole declared span — the
+/// kernel's [`Finality`], re-exported so existing paths keep working.
+pub use paralens_verify::Finality;
 
 /// The interval a run's figures describe.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
