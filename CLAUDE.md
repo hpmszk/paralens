@@ -14,11 +14,13 @@ for the contributor-facing version of the corpus workflow below.
 ## Workspace layout (modular monorepo)
 
 A Cargo workspace with a **virtual root** (no root package). Dependencies point
-downward only: **wallet → core**; the app crates sit on top. The boundary is
+downward only: **wallet → core**, **incentives → core + verify**; the app crates
+sit on top, and `paralens-verify` sits at the bottom with no ParaLens deps. The boundary is
 enforced by the crate graph.
 
 | Crate | Path | Package / lib | Role |
 |-------|------|---------------|------|
+| verify | `crates/verify/` | `paralens-verify` / `paralens_verify` | the verification kernel: content ids + canonical JSON (`determinism`), `Claimed<T, C>` vs `Derived<T>` with `Bound` + `Lineage` (`trust`), `Refusal<R, S>`, the `Sealed` contract, `Finality`, I10 `chain` check. Product-agnostic: no chain, RPC or storage code |
 | core | `crates/core/` | `paralens-core` / `paralens` | transaction engine L0–L6 + registry + enrichment + pricing + datastore + tx-level presentation (`tx_report`, `economic`, `labels`). Keeps `wallet_query` (HyperSync query builders the L0 provider needs) and `profile`. |
 | wallet | `crates/wallet/` | `paralens-wallet` | wallet layer: `position_accounting` (FIFO PnL + haircuts), `reconciliation`, `persistence`, wallet `presentation` (`report`, `intel_row`, `registry_candidates`) |
 | cli | `apps/cli/` | `paralens-cli` | bins: `paralens`, `fetch_wallet`, `reconcile`, `chain_worker`, `incentives` |
@@ -128,6 +130,7 @@ manifest. Flip `pending` off in the commit that closes the gap.
 ```bash
 cargo test --workspace                              # full suite across all crates
 cargo test -p paralens-core --test corpus -- --nocapture   # the corpus (offline)
+PARALENS_STORED_RUNS_DIR="$PWD/.paralens_data" cargo test -p paralens-incentives --test stored_runs_replay -- --nocapture  # every stored run/cohort/verify artifact must still verify
 cargo run --bin paralens -- <tx_hash>               # analyze one tx (diagnostic dump)
 cargo run --bin paralens -- --dump-fixture <dir> <tx_hash>  # mint a fixture
 cargo run --bin fetch_wallet -- --report <dir> <address>    # wallet bundle
@@ -167,6 +170,40 @@ Rust services from `deploy/docker/*.Dockerfile` with `deploy/railway/*.json`; on
 GitHub Actions workflow (`ci.yml`) gates both, with `ci-ok` as the single
 required check. No deploy is scripted in Actions — the hosts' Git integrations
 deploy, and Railway waits for CI.
+
+## The verification kernel (`crates/verify`)
+
+ParaLens sells **measurements**: a value with its `Bound`, its `Lineage`, its
+pins and its refusals, sealed so anyone can re-hash it. The kernel holds the
+types that make that structural; products add their own vocabulary on top.
+
+- **Claimants own their unlock key.** `Claimed<T, C>` turns into `Derived<T>`
+  only via `trust(&C::Authority)`, and `C`'s single `Claimant` impl lives with
+  `C`. Merkl's authority is `ModeToken<Derive>`, mintable only inside
+  `paralens-incentives`, so verify mode cannot trust Merkl and no other crate
+  can add a way in. Compile-fail tests pin this in both crates.
+- **Wire formats are frozen.** `Source::TrustedClaim` serializes as
+  `{"kind":"trusted_<claimant>"}`, byte-identical to the old `trusted_merkl`
+  variant; `Source` variant order is the lineage sort order. Changing either
+  orphans every sealed run. `trust::tests::source_wire_format_is_unchanged`
+  pins the bytes.
+- **One hash view per artifact.** Implement `Sealed` (`hash_view`,
+  `output_hash`); `seal` and `verify_hash` both go through it. An earlier
+  layout is admitted only via `matches_legacy_seal` and only when provably
+  content-preserving (`CampaignReport` admits pre-cohort-section runs).
+- **Exact float parsing is on** (`serde_json/float_roundtrip`, via the
+  kernel): without it, stored artifacts holding `f64` failed to re-verify.
+- **Before changing anything that serializes into a hash**, run the
+  stored-runs replay check above against a real store. Fixtures re-seal from
+  scratch and cannot catch it.
+- **Transaction reports are sealed too.** `TxReport.seal` pins the L0 input
+  id (content id of `(tx, trace)` as served), engine version, registry
+  snapshot and price snapshot, and hashes the whole report minus
+  `output_hash`. The corpus runner checks every fixture's report verifies
+  **and** that a second, independent analysis reproduces the hash, so any
+  nondeterminism in L1–L6 fails the corpus.
+- **The tx API enforces I10 at startup.** `server` asks each RPC for
+  `eth_chainId` and refuses to start if it differs from `PARALENS_CHAIN`.
 
 ## The run explorer (`apps/web` + `apps/incentives-api`)
 
