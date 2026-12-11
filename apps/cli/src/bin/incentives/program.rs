@@ -10,23 +10,25 @@ use std::path::Path;
 
 use anyhow::Context;
 use paralens_incentives::campaign::window::Finality;
-use paralens_incentives::program::Program;
+use paralens_incentives::program::{Audience, Program};
 use paralens_incentives::report::artifact::RunSummary;
 use paralens_incentives::store::file::FileRunStore;
 use paralens_incentives::store::pg::PgRunStore;
-use paralens_incentives::store::{CohortStore, ProgramStore, RunStore};
+use paralens_incentives::store::{CohortStore, ProgramStore, RunStore, VerifyStore};
 
 pub const USAGE: &str = "usage:\n  \
     incentives program opportunities\n  \
-    incentives program add <slug> --name <name> --opportunity <id> [--opportunity <id> ...]\n  \
-    incentives program set <slug> [--name <name>] [--opportunity <id> ...]\n  \
+    incentives program add <slug> --name <name> --opportunity <id> [--opportunity <id> ...] [--audience sponsor|platform]\n  \
+    incentives program set <slug> [--name <name>] [--opportunity <id> ...] [--audience sponsor|platform]\n  \
     incentives program rotate-key <slug>\n  \
     incentives program list\n  \
     incentives program remove <slug>\n  \
     incentives push --to pg\n\n\
     A program is served at https://<slug>.$PARALENS_PUBLIC_DOMAIN (default paralens.ai)\n\
     and opened with the share key printed by `add` and `rotate-key`. The key is\n\
-    shown once; only its hash is stored.";
+    shown once; only its hash is stored.\n\n\
+    --audience platform writes the link for the distributor the campaigns run on\n\
+    (Merkl): a view across the opportunities that never names a sponsor.";
 
 trait Store: RunStore + CohortStore + ProgramStore {}
 impl<T: RunStore + CohortStore + ProgramStore> Store for T {}
@@ -57,6 +59,7 @@ struct Flags {
     name: Option<String>,
     opportunities: Vec<String>,
     to: Option<String>,
+    audience: Option<Audience>,
 }
 
 fn flags(args: impl Iterator<Item = String>) -> anyhow::Result<Flags> {
@@ -65,6 +68,7 @@ fn flags(args: impl Iterator<Item = String>) -> anyhow::Result<Flags> {
         name: None,
         opportunities: Vec::new(),
         to: None,
+        audience: None,
     };
     let mut args = args.peekable();
     while let Some(arg) = args.next() {
@@ -74,6 +78,13 @@ fn flags(args: impl Iterator<Item = String>) -> anyhow::Result<Flags> {
                 .opportunities
                 .push(args.next().context("--opportunity needs a value")?),
             "--to" => parsed.to = Some(args.next().context("--to needs a value")?),
+            "--audience" => {
+                parsed.audience = Some(match args.next().as_deref() {
+                    Some("sponsor") => Audience::Sponsor,
+                    Some("platform") => Audience::Platform,
+                    _ => anyhow::bail!("--audience is sponsor or platform"),
+                });
+            }
             "-h" | "--help" => {
                 eprintln!("{USAGE}");
                 std::process::exit(0);
@@ -106,9 +117,10 @@ pub async fn program(mut args: impl Iterator<Item = String>, root: &Path) -> any
         "list" => {
             for program in store.list_programs().await? {
                 println!(
-                    "{:<16} {:<24} {}",
+                    "{:<16} {:<24} {:<9} {}",
                     program.slug,
                     program.name,
+                    format!("{:?}", program.audience).to_lowercase(),
                     program.opportunity_ids.join(", ")
                 );
             }
@@ -120,7 +132,8 @@ pub async fn program(mut args: impl Iterator<Item = String>, root: &Path) -> any
                 "program {slug} exists; use `program set` or `program rotate-key`"
             );
             let name = flags.name.clone().context("--name is required")?;
-            let (program, key) = Program::create(&slug, &name, flags.opportunities.clone())?;
+            let (mut program, key) = Program::create(&slug, &name, flags.opportunities.clone())?;
+            program.audience = flags.audience.unwrap_or_default();
             store.put_program(&program).await?;
             report_membership(&program, &store.list_runs().await?);
             println!("\n{}", share_url(&program.slug, &key));
@@ -138,6 +151,9 @@ pub async fn program(mut args: impl Iterator<Item = String>, root: &Path) -> any
             }
             if !flags.opportunities.is_empty() {
                 program.set_opportunities(flags.opportunities.clone())?;
+            }
+            if let Some(audience) = flags.audience {
+                program.audience = audience;
             }
             store.put_program(&program).await?;
             report_membership(&program, &store.list_runs().await?);
@@ -218,7 +234,7 @@ fn report_membership(program: &Program, runs: &[RunSummary]) {
     }
 }
 
-/// `incentives push --to pg`: copy every run, cohort run and program from the
+/// `incentives push --to pg`: copy every run, cohort run, verify run and program from the
 /// file store under `PARALENS_DATA_DIR` into `DATABASE_URL`. Idempotent, since
 /// every store write replaces by id, and each run keeps the write time the file
 /// store recorded — the only chronology runs have.
@@ -248,14 +264,21 @@ pub async fn push(args: impl Iterator<Item = String>, root: &Path) -> anyhow::Re
             .import_cohort(&cohort.report, cohort.stored_at)
             .await?;
     }
+    // A verify run's identity is its content id, so a rerun against the same
+    // root is the same row; write time orders nothing a reader relies on.
+    let verifies = source.list_verifies().await?;
+    for verify in &verifies {
+        target.put_verify(&verify.report).await?;
+    }
     let programs = source.list_programs().await?;
     for program in &programs {
         target.put_program(program).await?;
     }
     eprintln!(
-        "[push] {} runs, {} cohort runs, {} programs",
+        "[push] {} runs, {} cohort runs, {} verify runs, {} programs",
         summaries.len(),
         cohorts.len(),
+        verifies.len(),
         programs.len()
     );
     Ok(())
