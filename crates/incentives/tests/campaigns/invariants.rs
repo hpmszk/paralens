@@ -16,6 +16,7 @@ use paralens_incentives::merkl::model::u256_to_decimal_scaled;
 use paralens_incentives::report::artifact::CampaignReport;
 
 use crate::common::FixtureBundle;
+use paralens_incentives::seal::Sealed;
 
 /// Tolerance for share-sum equality. Shares are exact decimals, but each is a
 /// division, so the sum carries at most rounding at the last place.
