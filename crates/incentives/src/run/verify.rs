@@ -2,8 +2,9 @@
 //!
 //! Rebuilds each recipient's time-weighted share from the event log and
 //! compares it against what Merkl claimed. **Merkl's numbers are never an
-//! input**: this module mints [`ModeToken<Verify>`], which does not satisfy
-//! [`crate::trust::TrustsMerkl`], so `claim.trust(...)` will not compile here.
+//! input**: this module mints [`ModeToken<Verify>`], and a Merkl claim can be
+//! unlocked only by `ModeToken<Derive>` (see [`crate::trust::Merkl`]), so
+//! `claim.trust(...)` will not compile here.
 //! The only route from a claim to a number is [`Claimed::compare`], which
 //! returns a comparison.
 //!
@@ -31,7 +32,9 @@ use crate::merkl::model::aggregate_rewards;
 use crate::positions::anchor::{verify as anchor_verify, AnchorObservation, AnchorReport};
 use crate::positions::erc20::changes_from_logs;
 use crate::positions::series::BalanceSeries;
+use crate::refusal::IncentiveRefusals;
 use crate::refusal::{Refusal, RefusalReason, Subject};
+use crate::seal::Sealed;
 use crate::trust::{Claimed, ModeToken, Verify};
 use crate::verify::divergence::{
     classify, default_tolerance, tolerance_for, DivergenceClass, DivergenceContext,
@@ -159,7 +162,7 @@ impl VerifyReport {
 }
 
 #[derive(serde::Serialize)]
-struct VerifyHashView<'a> {
+pub struct VerifyHashView<'a> {
     campaign_id: &'a str,
     chain_id: u64,
     recipients_claimed: usize,
@@ -472,22 +475,9 @@ fn seal(
         .iter()
         .filter(|row| row.derived_share.is_some())
         .count();
-    let view = VerifyHashView {
-        campaign_id: &campaign_id,
-        chain_id,
-        recipients_claimed,
-        recipients_measured,
-        window: &window,
-        merkl_root: &merkl_root,
-        accrual_cutoff,
-        tolerance: &tolerance,
-        recipients: &recipients,
-        refusals: &refusals,
-    };
-    let output_hash = content_id(&view)?.to_string();
     let run_id = content_id(&(&campaign_id, chain_id, &window, &merkl_root))?.to_string();
 
-    Ok(VerifyReport {
+    let mut report = VerifyReport {
         run_id,
         campaign_id,
         chain_id,
@@ -503,7 +493,32 @@ fn seal(
         recipients_measured,
         recipients,
         refusals,
-        output_hash,
+        output_hash: String::new(),
         wall_seconds: None,
-    })
+    };
+    report.output_hash = report.recompute_hash()?;
+    Ok(report)
+}
+
+impl Sealed for VerifyReport {
+    type HashView<'a> = VerifyHashView<'a>;
+
+    fn hash_view(&self) -> VerifyHashView<'_> {
+        VerifyHashView {
+            campaign_id: &self.campaign_id,
+            chain_id: self.chain_id,
+            recipients_claimed: self.recipients_claimed,
+            recipients_measured: self.recipients_measured,
+            window: &self.window,
+            merkl_root: &self.merkl_root,
+            accrual_cutoff: self.accrual_cutoff,
+            tolerance: &self.tolerance,
+            recipients: &self.recipients,
+            refusals: &self.refusals,
+        }
+    }
+
+    fn output_hash(&self) -> &str {
+        &self.output_hash
+    }
 }
