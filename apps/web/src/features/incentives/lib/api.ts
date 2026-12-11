@@ -3,6 +3,7 @@ import type {
   CampaignGroup,
   CohortResponse,
   Overview,
+  PlatformResponse,
   ProgramView,
   RunDetail,
   RunSummary,
@@ -86,6 +87,9 @@ function client(credentials?: ProgramCredentials) {
     /** Every campaign's cohort availability in one request. */
     allCohorts: () => get<Record<string, CohortResponse>>("/api/cohorts"),
     program: (slug: string) => get<ProgramView>(`/api/programs/${encodeURIComponent(slug)}`),
+    /** A platform program's view. 404 for a sponsor program, as for a wrong key. */
+    platform: (slug: string) =>
+      get<PlatformResponse>(`/api/programs/${encodeURIComponent(slug)}/platform`),
   };
 }
 
