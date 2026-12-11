@@ -1,4 +1,4 @@
-error[E0599]: no method named `into_inner` found for struct `Claimed<T>` in the current scope
+error[E0599]: no method named `into_inner` found for struct `paralens_verify::trust::Claimed<T, C>` in the current scope
  --> tests/trust/ui/claimed_has_no_into_inner.rs:8:26
   |
 8 |     let _escaped = claim.into_inner();
