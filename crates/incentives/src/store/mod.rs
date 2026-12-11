@@ -12,6 +12,7 @@ use async_trait::async_trait;
 use crate::program::Program;
 use crate::report::artifact::{CampaignReport, RunSummary};
 use crate::run::cohort::CohortReport;
+use crate::run::verify::VerifyReport;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StoreError {
@@ -75,6 +76,27 @@ pub trait CohortStore: Send + Sync {
     /// One scan. Asking per campaign meant re-scanning the whole store once per
     /// campaign to answer a question about all of them.
     async fn list_cohorts(&self) -> Result<Vec<StoredCohort>, StoreError>;
+}
+
+/// Persistence for verify runs: an independent reconstruction of a campaign's
+/// shares, compared against what the distributor claimed under one root.
+///
+/// Stored beside runs and cohorts for the same reason those are separate: a
+/// verify run answers a third question (*was the distribution computed as the
+/// rules say?*) and has its own identity. Idempotent on `run_id`.
+#[async_trait]
+pub trait VerifyStore: Send + Sync {
+    async fn put_verify(&self, report: &VerifyReport) -> Result<(), StoreError>;
+
+    /// Every stored verify run, newest write first.
+    async fn list_verifies(&self) -> Result<Vec<StoredVerify>, StoreError>;
+}
+
+/// A verify run with the store's own record of when it was written.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StoredVerify {
+    pub report: VerifyReport,
+    pub stored_at: Option<i64>,
 }
 
 /// Persistence for programs: which opportunities a sponsor's link reads.
