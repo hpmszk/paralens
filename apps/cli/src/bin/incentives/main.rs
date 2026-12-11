@@ -52,7 +52,7 @@ use paralens_incentives::report::render::render;
 use paralens_incentives::run::derive::{execute, ChainAccess, DeriveOptions};
 use paralens_incentives::store::file::FileRunStore;
 use paralens_incentives::store::pg::PgRunStore;
-use paralens_incentives::store::{CohortStore, RunStore};
+use paralens_incentives::store::{CohortStore, RunStore, VerifyStore};
 
 mod program;
 
@@ -233,6 +233,20 @@ async fn open_cohort_store(root: &PathBuf) -> anyhow::Result<Box<dyn CohortStore
     }
 }
 
+/// The verify half of the same store.
+async fn open_verify_store(root: &PathBuf) -> anyhow::Result<Box<dyn VerifyStore>> {
+    match PgRunStore::from_env().await? {
+        Some(store) => {
+            eprintln!("[store] postgres");
+            Ok(Box::new(store))
+        }
+        None => {
+            eprintln!("[store] files under {}", root.display());
+            Ok(Box::new(FileRunStore::open(root).context("open store")?))
+        }
+    }
+}
+
 async fn open_store(root: &PathBuf) -> anyhow::Result<Box<dyn RunStore>> {
     match PgRunStore::from_env().await? {
         Some(store) => {
@@ -298,7 +312,8 @@ async fn verify_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
     let chain = HyperSyncReconstruction::new(hypersync, rpc, 1);
 
     eprintln!("[verify] reconstructing {campaign} (logs via HyperSync)");
-    let report = run_verify(
+    let started = std::time::Instant::now();
+    let mut report = run_verify(
         &merkl,
         &chain,
         &VerifyOptions {
@@ -309,6 +324,7 @@ async fn verify_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
     )
     .await
     .context("verify campaign")?;
+    report.wall_seconds = Some(started.elapsed().as_secs());
 
     println!("Verification — {}", report.campaign_id);
     println!(
@@ -369,6 +385,16 @@ async fn verify_campaign(args: &Args, root: &PathBuf) -> anyhow::Result<()> {
     )
     .context("write verify artifact")?;
     eprintln!("[out] {}", path.display());
+
+    // Persisted like a cohort run, so a reader can cite it instead of a log.
+    // A run that established nothing is stored too: "nothing reconstructed"
+    // is itself the answer, and the reader distinguishes it from agreement.
+    let store = open_verify_store(root).await?;
+    store
+        .put_verify(&report)
+        .await
+        .map_err(|error| anyhow::anyhow!("persist verify run: {error}"))?;
+    eprintln!("[verify] stored {}", report.run_id);
 
     // Zero findings means something only when something was checked. A run that
     // reconstructed nobody has established nothing, and must not exit cleanly
