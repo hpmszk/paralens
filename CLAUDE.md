@@ -301,6 +301,21 @@ it. A wrong key, a missing key and an unknown program are the same 404.
 `apps/incentives-api/tests/scope.rs` asserts on raw bodies that program A's key
 surfaces nothing of B through any route — add a route, and it is covered.
 
+**Platform programs — what the distributor's link reads.** A program with
+`audience: platform` (`incentives program add merkl --audience platform …`)
+is served at `merkl.paralens.ai` by the same share-key mechanism, but it opens
+**only** `/api/programs/:slug/platform`: `RequestScope` answers every other
+route with the same 404 as a wrong key, and `PlatformScope` admits only the
+operator or a platform key. The view is `economics::platform::platform_view`,
+an on-read projection whose type carries no campaign id, opportunity id or
+name — rows are venue · chain — so sponsors stay unnamed by construction
+(`apps/incentives-api/tests/scope.rs` asserts it on raw bodies). It reads verify
+runs from `VerifyStore` (file + `incentive_verify_runs`), which `incentives
+verify` now writes along with `wall_seconds` (outside the hash view). A cohort
+run sealed before the concurrency check carries an empty
+`concurrent_incentives` that means "not checked", so the projection also looks
+for sibling campaigns in the listing and only ever says "none found".
+
 `economics::rollup` is the third on-read projection. It reads **one reading per
 opportunity — its latest final window** — because weekly campaigns' annualized
 spends are rates over consecutive windows and summing them doubles the rate.
