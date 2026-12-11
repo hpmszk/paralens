@@ -84,6 +84,11 @@ pub struct CapitalComposition {
     pub equity_bound: Bound,
     /// The bound on `borrowed`, `borrowed_share` and `expansion_multiple`.
     pub borrowed_bound: Bound,
+    /// The bound on `gross`, combined across the rows it sums. Readers that
+    /// show the headline position on its own need it; `borrowed_bound` already
+    /// folds it in with equity's.
+    #[serde(default = "unknown_bound")]
+    pub gross_bound: Bound,
 }
 
 /// Compute the capital composition of a run's measured cohort.
@@ -175,9 +180,14 @@ pub fn capital_composition(
         (None, None)
     };
 
-    // Same scaling as `effective_cost_of_capital`: the spend that bought the
-    // measured cohort, not the whole campaign's.
+    // Same scaling as `effective_cost_of_capital`, and the same cohort floor.
+    // The floor is not optional here: a rate divided by one readable balance
+    // sheet describes that address, and this shape was measured at 793% on
+    // $173K — a program that is not functioning, not a mispriced one. The
+    // equity cost refuses it in `run::derive`, so this must refuse it too, or
+    // the pair disagrees about whether the campaign can be priced at all.
     let (cost_per_position, cost_per_position_bound) = annualized_spend
+        .filter(|_| counted >= crate::economics::efficiency::MIN_MEASURED_RECIPIENTS)
         .and_then(|row| Some((row.decimal()?, row.bound)))
         .and_then(|(spend, bound)| {
             let rate = (spend * measured_share).checked_div(gross)?;
@@ -202,6 +212,7 @@ pub fn capital_composition(
         cost_per_position_bound,
         equity_bound,
         borrowed_bound,
+        gross_bound,
     })
 }
 
@@ -367,12 +378,22 @@ mod tests {
         // The flagship Aave shape: ~$627.6M of position on ~$63.3M of equity,
         // $24.9M/yr spend, 99.7% coverage. Per dollar of equity that is
         // ~39.2%; per dollar of position it must be the same spend over gross.
-        let rows = vec![row_bounded("627.6", "63.3", None, Bound::Lower, Bound::Upper)];
-        let spend = MetricRow::from_derived(Derived::exact(dec("24.9"), Lineage::chain_state(1, 1)));
+        // Split across three addresses: the cohort floor below is not a
+        // formality, and a one-row fixture would not reach the arithmetic.
+        let rows = vec![
+            row_bounded("209.2", "21.1", None, Bound::Lower, Bound::Upper),
+            row_bounded("209.2", "21.1", None, Bound::Lower, Bound::Upper),
+            row_bounded("209.2", "21.1", None, Bound::Lower, Bound::Upper),
+        ];
+        let spend =
+            MetricRow::from_derived(Derived::exact(dec("24.9"), Lineage::chain_state(1, 1)));
         let c = capital_composition(&rows, &coverage("0.997"), dec("1.05"), Some(&spend))
             .expect("composition");
         let rate = dec(c.cost_per_position.as_deref().expect("rate"));
-        assert_eq!(rate, (dec("24.9") * dec("0.997") / dec("627.6")).round_dp(6));
+        assert_eq!(
+            rate,
+            (dec("24.9") * dec("0.997") / dec("627.6")).round_dp(6)
+        );
         // A lower-bounded gross in the denominator makes the rate a ceiling.
         assert_eq!(c.cost_per_position_bound, Bound::Upper);
         // cost_per_position × expansion = spend·coverage / equity.
@@ -382,8 +403,53 @@ mod tests {
     }
 
     #[test]
+    fn a_cohort_below_the_floor_publishes_no_cost_per_position() {
+        // The live HYBOND shape: one readable address, 86.8% of the rewards, a
+        // $173K position. `effective_cost_of_capital` is refused there with
+        // `insufficient_cohort`; this rate divides the same spend by the same
+        // single balance sheet and must be refused with it, not published as
+        // 793%.
+        let one = vec![row("0.172544", "0.172544", None)];
+        let spend =
+            MetricRow::from_derived(Derived::exact(dec("1.368"), Lineage::chain_state(1, 1)));
+        let c = capital_composition(&one, &coverage("0.8675"), dec("1.05"), Some(&spend))
+            .expect("composition still describes the position it read");
+        assert_eq!(
+            c.cost_per_position, None,
+            "a rate from one balance sheet is a refusal, not a number"
+        );
+        assert_eq!(c.cost_per_position_bound, Bound::Unknown);
+
+        let two = vec![row("100", "10", None), row("200", "20", None)];
+        assert_eq!(
+            capital_composition(&two, &coverage("1"), dec("1.05"), Some(&spend))
+                .expect("composition")
+                .cost_per_position,
+            None,
+            "two is still below the floor of three"
+        );
+
+        let three = vec![
+            row("100", "10", None),
+            row("200", "20", None),
+            row("300", "30", None),
+        ];
+        assert!(
+            capital_composition(&three, &coverage("1"), dec("1.05"), Some(&spend))
+                .expect("composition")
+                .cost_per_position
+                .is_some(),
+            "at the floor the rate describes a cohort and is published"
+        );
+    }
+
+    #[test]
     fn no_spend_means_no_cost_per_position() {
-        let rows = vec![row("100", "10", None)];
+        let rows = vec![
+            row("100", "10", None),
+            row("200", "20", None),
+            row("300", "30", None),
+        ];
         let c = capital_composition(&rows, &coverage("1"), dec("1.05"), None).expect("composition");
         assert_eq!(c.cost_per_position, None);
         assert_eq!(c.cost_per_position_bound, Bound::Unknown);
