@@ -2,6 +2,7 @@
 
 use rust_decimal::Decimal;
 
+use crate::trust::MerklLineage;
 use crate::trust::{Bound, Derived, Lineage};
 
 /// How concentrated a campaign's rewards are across its recipients.
