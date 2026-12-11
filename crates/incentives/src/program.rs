@@ -55,6 +55,27 @@ pub enum ProgramError {
     Entropy(String),
 }
 
+/// Who a program's link is written for.
+///
+/// The access model is the same for both — a share key over a curated set of
+/// opportunities — but the reader is not. A sponsor asks what *their* spend
+/// bought. A platform (the distributor the campaigns run on) asks what the
+/// book as a whole shows about its engine and its sponsors' outcomes, so its
+/// view is written across opportunities and never names a sponsor.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Audience {
+    #[default]
+    Sponsor,
+    Platform,
+}
+
+impl Audience {
+    fn is_sponsor(&self) -> bool {
+        *self == Self::Sponsor
+    }
+}
+
 /// A sponsor's program, as stored.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Program {
@@ -64,6 +85,10 @@ pub struct Program {
     pub opportunity_ids: Vec<String>,
     /// `blake3:<hex>` of the share key. The key itself is never stored.
     pub key_hash: String,
+    /// Absent on every program stored before platforms existed, which were all
+    /// sponsors; skipped when default so their stored form is unchanged.
+    #[serde(default, skip_serializing_if = "Audience::is_sponsor")]
+    pub audience: Audience,
 }
 
 /// A program as a reader may see it: everything but the key hash.
@@ -72,6 +97,8 @@ pub struct ProgramInfo {
     pub slug: String,
     pub name: String,
     pub opportunity_ids: Vec<String>,
+    #[serde(default)]
+    pub audience: Audience,
 }
 
 impl Program {
@@ -96,6 +123,7 @@ impl Program {
             name: name.to_string(),
             opportunity_ids: Vec::new(),
             key_hash: String::new(),
+            audience: Audience::Sponsor,
         };
         program.set_opportunities(opportunity_ids)?;
         let key = program.rotate_key()?;
@@ -164,6 +192,7 @@ impl Program {
             slug: self.slug.clone(),
             name: self.name.clone(),
             opportunity_ids: self.opportunity_ids.clone(),
+            audience: self.audience,
         }
     }
 }
