@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import { ApiUnavailable } from "@/features/incentives/lib/api";
 import { programAccess } from "@/features/incentives/lib/program-access";
-import type { ProgramView, Rank } from "@/features/incentives/lib/types";
+import type { PlatformResponse, ProgramView, Rank } from "@/features/incentives/lib/types";
 import { multiple, percent, usd, utcDate } from "@/features/incentives/lib/format";
 import { MetricFromRow, MetricGroup } from "@/features/incentives/components/ui/Metric";
 import { Note, PageHeader, Section } from "@/features/incentives/components/ui/Card";
 import { BenchmarkChart } from "@/features/incentives/components/charts/BenchmarkChart";
 import { ReadingTable } from "@/features/incentives/components/tables/ReadingTable";
 import { ProgramFindings } from "@/features/incentives/views/ProgramFindings";
+import { PlatformReport } from "@/features/incentives/views/PlatformReport";
 
 export const dynamic = "force-dynamic";
 
@@ -26,12 +27,21 @@ export default async function ProgramReport({
   const { program: slug } = await params;
   const { client, base } = await programAccess(slug);
 
+  // A key opens exactly one of the two views: the API answers 404 to a
+  // sponsor key on the platform route and to a platform key on every other.
   let view: ProgramView;
   try {
     view = await client.program(slug);
   } catch (error) {
-    if (error instanceof ApiUnavailable && error.notFound) notFound();
-    throw error;
+    if (!(error instanceof ApiUnavailable && error.notFound)) throw error;
+    let platform: PlatformResponse;
+    try {
+      platform = await client.platform(slug);
+    } catch (inner) {
+      if (inner instanceof ApiUnavailable && inner.notFound) notFound();
+      throw inner;
+    }
+    return <PlatformReport data={platform} />;
   }
 
   const { program, rollup, readings, open, benchmark } = view;
