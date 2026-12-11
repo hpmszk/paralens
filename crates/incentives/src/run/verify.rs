@@ -135,6 +135,16 @@ pub struct VerifyReport {
     pub findings: usize,
     pub refusals: Vec<Refusal>,
     pub output_hash: String,
+    /// Wall-clock seconds the run took, as the caller measured it.
+    ///
+    /// Not an input and not in the hash view: it describes this execution, not
+    /// the claim being checked, and a replay of the same inputs must seal to
+    /// the same hash however long it ran. It is kept because whether a
+    /// reconstruction fits inside a distributor's dispute window is a property
+    /// of the running time, and that should be a recorded number rather than
+    /// an assertion.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wall_seconds: Option<u64>,
 }
 
 impl VerifyReport {
@@ -494,5 +504,6 @@ fn seal(
         recipients,
         refusals,
         output_hash,
+        wall_seconds: None,
     })
 }
