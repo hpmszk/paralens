@@ -1,4 +1,4 @@
-error[E0614]: type `Claimed<u32>` cannot be dereferenced
+error[E0614]: type `paralens_verify::trust::Claimed<u32, Merkl>` cannot be dereferenced
   --> tests/trust/ui/claimed_does_not_deref.rs:10:18
    |
 10 |     takes_number(*claim);
