@@ -14,7 +14,7 @@ use tower::ServiceExt;
 
 use paralens_incentives::campaign::window::{AnalysisWindow, Finality};
 use paralens_incentives::economics::equity::AccountScope;
-use paralens_incentives::program::Program;
+use paralens_incentives::program::{Audience, Program};
 use paralens_incentives::report::artifact::{
     CampaignReport, CampaignSummary, CohortSections, Coverage, MetricRow, RunPins, ADAPTER_VERSION,
     METRIC_VERSION,
@@ -77,6 +77,7 @@ fn report(campaign_id: &str, opportunity_id: &str, name: &str) -> CampaignReport
 struct Fixture {
     app: axum::Router,
     a_key: String,
+    platform_key: String,
     b_run: String,
     _dir: TempDir,
 }
@@ -106,10 +107,19 @@ async fn fixture(name: &str) -> Fixture {
         Program::create("bravo", "Bravo", vec!["op-bravo".into()]).expect("program b");
     store.put_program(&program_a).await.expect("put program a");
     store.put_program(&program_b).await.expect("put program b");
+    let (mut platform, platform_key) = Program::create(
+        "distributor",
+        "Distributor",
+        vec!["op-alpha".into(), "op-bravo".into()],
+    )
+    .expect("platform program");
+    platform.audience = Audience::Platform;
+    store.put_program(&platform).await.expect("put platform");
 
     Fixture {
         app: router(AppState::new(store, Some(SERVICE_KEY))),
         a_key,
+        platform_key,
         b_run: b.run_id,
         _dir: TempDir(dir),
     }
@@ -252,4 +262,96 @@ async fn the_operator_sees_every_program_named() {
     // The operator previews a program with the field named.
     let (_, body) = get(&f.app, "/api/programs/bravo", Some(SERVICE_KEY), None).await;
     assert!(body.contains("0xaaaacampaign"));
+}
+
+/// Every string that would tell a platform reader whose campaign a row is.
+const SPONSOR_IDENTITY: &[&str] = &[
+    "0xaaaacampaign",
+    "0xbbbbcampaign",
+    "Alpha Lending",
+    "Bravo Vault",
+    "op-alpha",
+    "op-bravo",
+];
+
+#[tokio::test]
+async fn a_platform_key_opens_its_view_and_nothing_that_names_a_sponsor() {
+    let f = fixture("platform").await;
+    let platform = Some(("distributor", f.platform_key.as_str()));
+
+    let (status, body) = get(
+        &f.app,
+        "/api/programs/distributor/platform",
+        Some(SERVICE_KEY),
+        platform,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    for leak in SPONSOR_IDENTITY {
+        assert!(!body.contains(leak), "platform view leaked {leak}: {body}");
+    }
+    let view: serde_json::Value = serde_json::from_str(&body).expect("json");
+    assert_eq!(view["view"]["rows"].as_array().map(Vec::len), Some(2));
+    assert_eq!(view["view"]["opportunities_total"], 2);
+    assert_eq!(
+        view["view"]["book"]["annualized_spend_usd"]["value"],
+        "2000"
+    );
+
+    // Every route that returns rows is closed to a platform key, including the
+    // ones that would otherwise admit its opportunities.
+    let b_run = format!("/api/runs/{}", f.b_run);
+    for route in LISTING_ROUTES.iter().copied().chain([
+        b_run.as_str(),
+        "/api/programs",
+        "/api/programs/distributor",
+    ]) {
+        let (status, body) = get(&f.app, route, Some(SERVICE_KEY), platform).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{route}: {body}");
+    }
+}
+
+#[tokio::test]
+async fn only_a_platform_program_has_a_platform_view() {
+    let f = fixture("platform-only").await;
+    let alpha = Some(("alpha", f.a_key.as_str()));
+    for route in [
+        "/api/programs/alpha/platform",
+        "/api/programs/distributor/platform",
+    ] {
+        let (status, _) = get(&f.app, route, Some(SERVICE_KEY), alpha).await;
+        assert_eq!(
+            status,
+            StatusCode::NOT_FOUND,
+            "a sponsor key opens no platform view: {route}"
+        );
+    }
+    let (status, _) = get(
+        &f.app,
+        "/api/programs/alpha/platform",
+        Some(SERVICE_KEY),
+        None,
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::NOT_FOUND,
+        "a sponsor program has no platform view"
+    );
+    let (status, body) = get(
+        &f.app,
+        "/api/programs/distributor/platform",
+        Some(SERVICE_KEY),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "the operator previews it: {body}");
+    for leak in SPONSOR_IDENTITY {
+        assert!(
+            !body.contains(leak),
+            "even the operator preview is the platform's view: {leak}"
+        );
+    }
+    let (status, _) = get(&f.app, "/api/programs/distributor/platform", None, None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
 }
