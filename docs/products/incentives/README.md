@@ -31,8 +31,10 @@ The verify experiment this document called for has since run: one Merkl campaign
 reconstructed independently, every divergence explained, 0 findings, in 3.5
 minutes, with an identical `output_hash` across runs**
 ([`system-design.md`](system-design.md) §8.2). Independence is compiler-enforced:
-`Verify` does not implement `TrustsMerkl`, so a Merkl claim physically cannot
-become a derivation input, and a `compile_fail` test pins it.
+a Merkl claim unlocks only with `ModeToken<Derive>`, which verify mode cannot
+mint, so a Merkl claim physically cannot become a derivation input, and
+`compile_fail` tests pin it (in `paralens-verify` for the mechanism, in
+`paralens-incentives` for Merkl).
 
 That answers feasibility — with three limits worth stating before any buyer
 conversation: it covered **one campaign class** (plain ERC-20 balance, plain
