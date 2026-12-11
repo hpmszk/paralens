@@ -58,14 +58,16 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 
 use paralens_incentives::cohort::THIN_HEALTH_FACTOR;
 use paralens_incentives::economics::composition::{capital_composition, CapitalComposition};
+use paralens_incentives::economics::platform::{platform_view, PlatformView};
 use paralens_incentives::economics::rollup::{
     benchmark, program_rollup, select_readings, Benchmark, ProgramRollup,
 };
-use paralens_incentives::program::{Program, ProgramInfo, Scope};
+use paralens_incentives::program::{Audience, Program, ProgramInfo, Scope};
 use paralens_incentives::report::artifact::{CampaignReport, RunSummary};
 use paralens_incentives::run::cohort::CohortReport;
 use paralens_incentives::store::{
     file::FileRunStore, pg::PgRunStore, CohortStore, ProgramStore, RunStore, StoredCohort,
+    VerifyStore,
 };
 
 /// How long a listing is reused before the store is re-read.
@@ -87,6 +89,7 @@ pub struct AppState {
     /// holding each handle avoids a downcast at every route.
     cohorts: Arc<dyn CohortStore>,
     programs: Arc<dyn ProgramStore>,
+    verifies: Arc<dyn VerifyStore>,
     listing: Arc<RwLock<CachedListing>>,
     /// blake3 of `INCENTIVES_API_KEY`, compared in constant time. `None` leaves
     /// `/api/*` open, which is for local development only.
@@ -97,11 +100,12 @@ impl AppState {
     /// A state over one backend that implements every store trait.
     pub fn new<S>(store: Arc<S>, service_key: Option<&str>) -> Self
     where
-        S: RunStore + CohortStore + ProgramStore + 'static,
+        S: RunStore + CohortStore + ProgramStore + VerifyStore + 'static,
     {
         Self {
             store: store.clone(),
             cohorts: store.clone(),
+            verifies: store.clone(),
             programs: store,
             listing: Arc::new(RwLock::new(None)),
             service_key: service_key
@@ -217,44 +221,80 @@ impl FromRequestParts<AppState> for RequestScope {
     type Rejection = ApiError;
 
     async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, ApiError> {
-        if let Some(expected) = &state.service_key {
-            let presented = parts
-                .headers
-                .get(header::AUTHORIZATION)
-                .and_then(|value| value.to_str().ok())
-                .and_then(|value| value.strip_prefix("Bearer "))
-                .map(|key| blake3::hash(key.trim().as_bytes()));
-            // `blake3::Hash` equality is constant-time.
-            if presented.as_ref() != Some(expected) {
-                return Err(ApiError::unauthorized());
-            }
+        let scope = resolve_scope(parts, state).await?;
+        // A platform key reads its own view and nothing else. Every other
+        // route returns sponsor-identifying rows, so to them a platform key is
+        // the same 404 as a wrong key.
+        if scope
+            .program()
+            .is_some_and(|program| program.audience == Audience::Platform)
+        {
+            return Err(ApiError::not_found("not found"));
         }
-
-        let header_text = |name: &str| {
-            parts
-                .headers
-                .get(name)
-                .and_then(|value| value.to_str().ok())
-                .map(str::trim)
-                .filter(|value| !value.is_empty())
-        };
-        let Some(slug) = header_text(PROGRAM_HEADER) else {
-            return Ok(Self(Scope::All));
-        };
-        // Same answer for an unknown program, a missing key and a wrong key.
-        let hidden = || ApiError::not_found("not found");
-        let key = header_text(SHARE_KEY_HEADER).ok_or_else(hidden)?;
-        let program = state
-            .programs
-            .load_program(slug)
-            .await
-            .map_err(|error| ApiError::backend(error.to_string()))?
-            .ok_or_else(hidden)?;
-        if !program.accepts(key) {
-            return Err(hidden());
-        }
-        Ok(Self(Scope::Program(program)))
+        Ok(Self(scope))
     }
+}
+
+/// The scope a platform view may be read under: the operator, or a program
+/// whose audience is the platform. Decided beside [`RequestScope`] so the two
+/// cannot drift: both resolve through [`resolve_scope`].
+struct PlatformScope(Scope);
+
+#[async_trait]
+impl FromRequestParts<AppState> for PlatformScope {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, ApiError> {
+        let scope = resolve_scope(parts, state).await?;
+        if scope
+            .program()
+            .is_some_and(|program| program.audience != Audience::Platform)
+        {
+            return Err(ApiError::not_found("not found"));
+        }
+        Ok(Self(scope))
+    }
+}
+
+/// Check the service bearer, then resolve an optional program + share key.
+async fn resolve_scope(parts: &Parts, state: &AppState) -> Result<Scope, ApiError> {
+    if let Some(expected) = &state.service_key {
+        let presented = parts
+            .headers
+            .get(header::AUTHORIZATION)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.strip_prefix("Bearer "))
+            .map(|key| blake3::hash(key.trim().as_bytes()));
+        // `blake3::Hash` equality is constant-time.
+        if presented.as_ref() != Some(expected) {
+            return Err(ApiError::unauthorized());
+        }
+    }
+
+    let header_text = |name: &str| {
+        parts
+            .headers
+            .get(name)
+            .and_then(|value| value.to_str().ok())
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+    };
+    let Some(slug) = header_text(PROGRAM_HEADER) else {
+        return Ok(Scope::All);
+    };
+    // Same answer for an unknown program, a missing key and a wrong key.
+    let hidden = || ApiError::not_found("not found");
+    let key = header_text(SHARE_KEY_HEADER).ok_or_else(hidden)?;
+    let program = state
+        .programs
+        .load_program(slug)
+        .await
+        .map_err(|error| ApiError::backend(error.to_string()))?
+        .ok_or_else(hidden)?;
+    if !program.accepts(key) {
+        return Err(hidden());
+    }
+    Ok(Scope::Program(program))
 }
 
 #[derive(Serialize)]
@@ -469,7 +509,9 @@ async fn get_run(
         &report.recipients,
         &report.coverage,
         thin,
-        report.metrics.get(paralens_incentives::economics::rollup::SPEND),
+        report
+            .metrics
+            .get(paralens_incentives::economics::rollup::SPEND),
     );
 
     Ok(Json(RunDetail {
@@ -738,6 +780,80 @@ async fn get_program(
     }))
 }
 
+/// A platform program's view: its identity and the projection across its
+/// opportunities. The program's own opportunity ids are omitted — they are the
+/// one field of [`ProgramInfo`] that would identify a sponsor.
+#[derive(Serialize)]
+struct PlatformResponse {
+    slug: String,
+    name: String,
+    view: PlatformView,
+}
+
+async fn get_platform(
+    State(state): State<AppState>,
+    PlatformScope(scope): PlatformScope,
+    Path(slug): Path<String>,
+) -> Result<Json<PlatformResponse>, ApiError> {
+    let program = match &scope {
+        Scope::Program(program) if program.slug == slug => program.clone(),
+        Scope::Program(_) => return Err(ApiError::not_found("not found")),
+        // The operator previews exactly what the platform's key opens.
+        Scope::All => state
+            .programs
+            .load_program(&slug)
+            .await
+            .map_err(|error| ApiError::backend(error.to_string()))?
+            .filter(|program| program.audience == Audience::Platform)
+            .ok_or_else(|| ApiError::not_found("not found"))?,
+    };
+    let reader = Scope::Program(program.clone());
+
+    let all = state.summaries().await?;
+    let listing: Vec<RunSummary> = all
+        .iter()
+        .filter(|run| reader.admits(run))
+        .cloned()
+        .collect();
+    let selection = select_readings(&listing, |_| true);
+
+    let mut reports = Vec::with_capacity(selection.readings.len());
+    for reading in &selection.readings {
+        if let Some(report) = state
+            .store
+            .load_run(&reading.run_id)
+            .await
+            .map_err(|error| ApiError::backend(error.to_string()))?
+        {
+            reports.push(report);
+        }
+    }
+
+    let cohorts: Vec<_> = state
+        .cohorts
+        .list_cohorts()
+        .await
+        .map_err(|error| ApiError::backend(error.to_string()))?
+        .into_iter()
+        .filter(|stored| reader.admits_campaign(&stored.report.campaign_id, &listing))
+        .collect();
+    let verifies: Vec<_> = state
+        .verifies
+        .list_verifies()
+        .await
+        .map_err(|error| ApiError::backend(error.to_string()))?
+        .into_iter()
+        .filter(|stored| reader.admits_campaign(&stored.report.campaign_id, &listing))
+        .collect();
+
+    let view = platform_view(&listing, &selection, &reports, &cohorts, &verifies);
+    Ok(Json(PlatformResponse {
+        slug: program.slug,
+        name: program.name,
+        view,
+    }))
+}
+
 /// Accept a run id with either the `blake3:` prefix or the filesystem-safe
 /// `blake3_` spelling the file store uses in its keys, so a caller can paste
 /// either form.
@@ -802,6 +918,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/campaigns/:campaign_id/cohorts", get(campaign_cohorts))
         .route("/api/programs", get(list_programs))
         .route("/api/programs/:slug", get(get_program))
+        .route("/api/programs/:slug/platform", get(get_platform))
         .layer(CompressionLayer::new())
         .layer(cors_layer())
         .with_state(state)
