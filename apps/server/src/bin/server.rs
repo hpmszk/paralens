@@ -160,6 +160,16 @@ async fn main() -> anyhow::Result<()> {
         .filter(|p| !p.trim().is_empty())
         .map(|p| Arc::new(p.trim().to_string()));
 
+    // Invariant I10: never serve a chain from an endpoint that reports a
+    // different one. `PARALENS_CHAIN` is a declaration; `eth_chainId` is a
+    // measurement. A mainnet URL under `PARALENS_CHAIN=base` would otherwise
+    // classify Ethereum transactions as Base ones, with valid-looking output.
+    let http = reqwest::Client::new();
+    verify_endpoint_chain(&http, "trace RPC", &quicknode_url, chain_id).await?;
+    if valuation_rpc_url != quicknode_url {
+        verify_endpoint_chain(&http, "valuation RPC", &valuation_rpc_url, chain_id).await?;
+    }
+
     let provider = Arc::new(ChainnodesProvider::new(&quicknode_url, chain_id)?);
 
     let state = AppState {
@@ -198,6 +208,65 @@ async fn main() -> anyhow::Result<()> {
     let listener = tokio::net::TcpListener::bind(addr).await?;
     axum::serve(listener, app).await?;
     Ok(())
+}
+
+/// Ask `url` which chain it serves and refuse to start if it is not `chain`.
+///
+/// # Errors
+/// When the endpoint cannot be asked, answers with something that is not a
+/// chain id, or serves a different chain. The URL is never echoed, since it
+/// usually carries an API key.
+async fn verify_endpoint_chain(
+    http: &reqwest::Client,
+    label: &str,
+    url: &str,
+    chain: ChainId,
+) -> anyhow::Result<()> {
+    let response: serde_json::Value = http
+        .post(url)
+        .json(
+            &serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}),
+        )
+        .send()
+        .await
+        .map_err(|error| {
+            anyhow::anyhow!(
+                "{label}: eth_chainId request failed: {}",
+                error_chain(&error.without_url())
+            )
+        })?
+        .json()
+        .await
+        .map_err(|error| {
+            anyhow::anyhow!(
+                "{label}: eth_chainId response unreadable: {}",
+                error.without_url()
+            )
+        })?;
+    let text = response
+        .get("result")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| anyhow::anyhow!("{label}: eth_chainId returned no result: {response}"))?;
+    let reported = paralens_verify::chain::parse_chain_id_hex(text)
+        .map_err(|text| anyhow::anyhow!("{label}: eth_chainId returned {text:?}"))?;
+    paralens_verify::chain::check_reported_chain(chain.as_u64(), reported).map_err(|mismatch| {
+        anyhow::anyhow!("{label}: {mismatch} (PARALENS_CHAIN={})", chain.slug())
+    })?;
+    eprintln!("[server] {label} serves chain {reported}, as configured");
+    Ok(())
+}
+
+/// A reqwest error with its causes, which is where the actual reason (DNS,
+/// TLS, refused connection) lives. Callers strip the URL first.
+fn error_chain(error: &(dyn std::error::Error + 'static)) -> String {
+    let mut text = error.to_string();
+    let mut source = error.source();
+    while let Some(cause) = source {
+        text.push_str(": ");
+        text.push_str(&cause.to_string());
+        source = cause.source();
+    }
+    text
 }
 
 async fn health() -> &'static str {
