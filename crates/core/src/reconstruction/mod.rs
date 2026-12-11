@@ -32,6 +32,7 @@ use attribution::{
     attribute_from_call_tree_with_context, reconcile_attributed_logs_to_receipt,
     validate_attribution, AttributedTransaction,
 };
+use trace_rpc::normalize::NormalizedCallFrame;
 use trace_rpc::synthesize_raw_traces;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,6 +47,11 @@ pub struct ReconstructionOutput {
     /// Reverted Morpho Blue liquidation call decoded from calldata, when the tx
     /// failed before emitting logs.
     pub reverted_morpho_liquidation: Option<crate::morpho::RevertedLiquidationCall>,
+    /// Content id of the L0 inputs exactly as the provider served them: the
+    /// transaction and its normalized trace, canonicalized. Everything from L1
+    /// to L6 is a pure function of these, so this id plus the engine version,
+    /// registry snapshot and price snapshot pins down a report completely.
+    pub input_id: String,
 }
 
 pub async fn process_transaction<P: ChainProvider>(
@@ -67,6 +73,20 @@ pub async fn process_transaction_full<P: ChainProvider>(
     process_raw_transaction(provider, raw).await
 }
 
+/// Content id of a transaction's L0 inputs, `(tx, trace)`, as served.
+///
+/// # Errors
+/// [`ReconstructionError::InputIdentity`] when the inputs cannot be
+/// canonicalized (they always can for well-formed provider output).
+pub fn l0_input_id(
+    raw: &RawTransaction,
+    trace: &NormalizedCallFrame,
+) -> Result<String, ReconstructionError> {
+    paralens_verify::content_id(&(raw, trace))
+        .map(|id| id.to_string())
+        .map_err(|error| ReconstructionError::InputIdentity(error.to_string()))
+}
+
 pub async fn process_raw_transaction<P: ChainProvider>(
     provider: &P,
     mut raw: RawTransaction,
@@ -83,6 +103,8 @@ pub async fn process_raw_transaction<P: ChainProvider>(
     let gas = GasAccounting::from_tx(raw.gas_used, raw.effective_gas_price, raw.base_fee);
 
     let root = provider.fetch_trace(raw.hash).await?;
+    // Identity of the inputs, taken before anything below rewrites them.
+    let input_id = l0_input_id(&raw, &root)?;
     raw.traces = synthesize_raw_traces(&root);
     let v4_currencies = movements::v4::resolve_currencies_from_call_tree(&root);
     let reverted_morpho_liquidation = matches!(outcome, ExecutionOutcome::Reverted { .. })
@@ -106,6 +128,7 @@ pub async fn process_raw_transaction<P: ChainProvider>(
             block_number: raw.block_number,
             v4_currencies,
             reverted_morpho_liquidation,
+            input_id,
         },
         attribution,
     ))
