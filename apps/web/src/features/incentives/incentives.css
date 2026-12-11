@@ -1115,3 +1115,133 @@ table.dt tbody tr[data-expanded="true"] td {
     padding: 0 16px;
   }
 }
+
+/* ============================================================ platform report
+ *
+ * The distributor's report. Neutral on purpose: the only coloured marks stay
+ * the data hue in charts; a capability callout is structure, not status.
+ */
+
+.callout {
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--text-3);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.callout strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ship {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.ship-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+
+.ship-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.ship-list strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cite {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--text-4);
+  text-underline-offset: 3px;
+}
+
+.cite:hover {
+  text-decoration-color: var(--text-2);
+}
+
+.flag-list,
+.detail-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.detail-list {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.flow {
+  display: grid;
+  gap: 12px;
+}
+
+.flow-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) auto minmax(0, 1.6fr) auto minmax(0, 1.4fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.flow-node {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+  background: var(--surface);
+}
+
+.flow-trigger {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.flow-output {
+  color: var(--text);
+}
+
+.flow-arrow {
+  align-self: center;
+  color: var(--text-4);
+}
+
+@media (max-width: 720px) {
+  .flow-lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow-arrow {
+    transform: rotate(90deg);
+    justify-self: start;
+    padding-left: 14px;
+  }
+}
