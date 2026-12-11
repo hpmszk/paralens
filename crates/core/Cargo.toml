@@ -13,6 +13,9 @@ name = "paralens"
 path = "src/lib.rs"
 
 [dependencies]
+# Content ids and the `Sealed` contract for `TxReport`. The kernel has no
+# ParaLens dependencies, so this keeps the graph pointing downward.
+paralens-verify = { path = "../verify" }
 anyhow = "1.0"
 async-trait = "0.1"
 log = "0.4"
