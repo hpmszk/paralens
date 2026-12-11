@@ -59,8 +59,11 @@ use crate::positions::anchor::{verify as anchor_verify, AnchorObservation};
 use crate::positions::erc20::changes_from_logs;
 use crate::positions::series::BalanceSeries;
 use crate::positions::venue::VenuePosition;
+use crate::refusal::IncentiveRefusals;
 use crate::refusal::{Refusal, RefusalReason, Subject};
 use crate::run::verify::ReconstructionAccess;
+use crate::seal::Sealed;
+use crate::trust::MerklLineage;
 use crate::trust::{Bound, Derive, Derived, ModeToken};
 
 /// How many recipients to reconstruct, largest reward first.
@@ -262,36 +265,10 @@ impl CohortReport {
             .iter()
             .any(|entry| entry.window == IncentivizedWindow::Post)
     }
-
-    /// Recompute the hash and compare it against the sealed one.
-    ///
-    /// # Errors
-    /// Returns [`CanonicalError`] when canonicalization fails.
-    pub fn verify_hash(&self) -> Result<bool, CanonicalError> {
-        let view = CohortHashView {
-            campaign_id: &self.campaign_id,
-            chain_id: self.chain_id,
-            windows: &self.windows,
-            retention_is_final: self.retention_is_final,
-            retention_horizon_seconds: self.retention_horizon_seconds,
-            recipients: &self.recipients,
-            recipients_measured: self.recipients_measured,
-            absent_in_baseline: self.absent_in_baseline,
-            weighted_retention: &self.weighted_retention,
-            weighted_retention_bound: self.weighted_retention_bound,
-            method: self.method,
-            samples_per_window: self.samples_per_window,
-            position: &self.position,
-            reward_share_measured: &self.reward_share_measured,
-            concurrent_incentives: &self.concurrent_incentives,
-            refusals: &self.refusals,
-        };
-        Ok(content_id(&view)?.to_string() == self.output_hash)
-    }
 }
 
 #[derive(serde::Serialize)]
-struct CohortHashView<'a> {
+pub struct CohortHashView<'a> {
     campaign_id: &'a str,
     chain_id: u64,
     windows: &'a CohortWindows,
@@ -1046,32 +1023,11 @@ fn seal(
         .count();
     let retention_is_final = windows.retention_is_final();
 
-    let view = CohortHashView {
-        campaign_id: &campaign_id,
-        chain_id,
-        windows: &windows,
-        retention_is_final,
-        retention_horizon_seconds: RETENTION_HORIZON_SECONDS,
-        recipients: &recipients,
-        recipients_measured,
-        absent_in_baseline,
-        weighted_retention: &weighted_retention,
-        weighted_retention_bound: extras.weighted_retention_bound,
-        method: extras.method,
-        samples_per_window: extras.samples_per_window,
-        position: &extras.position,
-        reward_share_measured: &extras.reward_share_measured,
-        concurrent_incentives: &extras.concurrent_incentives,
-        refusals: &refusals,
-    };
-    let output_hash = content_id(&view)
-        .map_err(|error: CanonicalError| anyhow::anyhow!("seal cohort report: {error}"))?
-        .to_string();
     let run_id = content_id(&(&campaign_id, chain_id, &windows))
         .map_err(|error: CanonicalError| anyhow::anyhow!("cohort run id: {error}"))?
         .to_string();
 
-    Ok(CohortReport {
+    let mut report = CohortReport {
         run_id,
         campaign_id,
         chain_id,
@@ -1090,8 +1046,41 @@ fn seal(
         reward_share_measured: extras.reward_share_measured,
         concurrent_incentives: extras.concurrent_incentives,
         refusals,
-        output_hash,
-    })
+        output_hash: String::new(),
+    };
+    report.output_hash = report
+        .recompute_hash()
+        .map_err(|error: CanonicalError| anyhow::anyhow!("seal cohort report: {error}"))?;
+    Ok(report)
+}
+
+impl Sealed for CohortReport {
+    type HashView<'a> = CohortHashView<'a>;
+
+    fn hash_view(&self) -> CohortHashView<'_> {
+        CohortHashView {
+            campaign_id: &self.campaign_id,
+            chain_id: self.chain_id,
+            windows: &self.windows,
+            retention_is_final: self.retention_is_final,
+            retention_horizon_seconds: self.retention_horizon_seconds,
+            recipients: &self.recipients,
+            recipients_measured: self.recipients_measured,
+            absent_in_baseline: self.absent_in_baseline,
+            weighted_retention: &self.weighted_retention,
+            weighted_retention_bound: self.weighted_retention_bound,
+            method: self.method,
+            samples_per_window: self.samples_per_window,
+            position: &self.position,
+            reward_share_measured: &self.reward_share_measured,
+            concurrent_incentives: &self.concurrent_incentives,
+            refusals: &self.refusals,
+        }
+    }
+
+    fn output_hash(&self) -> &str {
+        &self.output_hash
+    }
 }
 
 #[cfg(test)]
