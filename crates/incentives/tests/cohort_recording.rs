@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use paralens_incentives::fixture::{FixtureChainAccess, FixtureMerklClient, RecordingAccess};
 use paralens_incentives::run::cohort::{execute, CohortOptions, CohortReport};
 use paralens_incentives::run::verify::ReconstructionAccess;
+use paralens_incentives::seal::Sealed;
 
 fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
