@@ -22,6 +22,7 @@ license.workspace = true
 # a consumer rather than an owner.
 [dependencies]
 paralens = { path = "../core", package = "paralens-core" }
+paralens-verify = { path = "../verify" }
 
 anyhow = "1.0"
 async-trait = "0.1"
@@ -34,6 +35,9 @@ serde = { version = "1.0", features = ["derive"] }
 # number into `f64` before our code ever sees it. Do NOT reach for
 # `arbitrary_precision` — feature unification would change `Value`'s number
 # representation workspace-wide and alter every existing blake3 content id.
+#
+# Exact float parsing (`float_roundtrip`) comes from `paralens-verify`, which
+# needs it to re-verify sealed artifacts; feature unification applies it here.
 serde_json = { version = "1.0", features = ["raw_value"] }
 thiserror = "1.0"
 tokio = { version = "1", features = ["full"] }
@@ -69,3 +73,7 @@ path = "tests/pg_run_store.rs"
 [[test]]
 name = "compile_fail"
 path = "tests/compile_fail.rs"
+
+[[test]]
+name = "stored_runs_replay"
+path = "tests/stored_runs_replay.rs"
