@@ -20,4 +20,6 @@ pub enum ReconstructionError {
     FrameTraceLengthMismatch { frames: usize, traces: usize },
     #[error("frame/trace identity mismatch at frame_index={frame_index}")]
     FrameTraceIdentityMismatch { frame_index: usize },
+    #[error("L0 inputs could not be content-addressed: {0}")]
+    InputIdentity(String),
 }
