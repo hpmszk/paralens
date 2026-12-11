@@ -4,6 +4,7 @@ use serde_json::value::RawValue;
 use serde_json::Value;
 
 use crate::determinism::{content_id, ContentId};
+use crate::refusal::IncentiveRefusals;
 use crate::refusal::{Refusal, RefusalReason, Subject};
 
 /// Compute methods known to distribute strictly in proportion to time-weighted
