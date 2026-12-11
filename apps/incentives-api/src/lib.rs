@@ -65,6 +65,7 @@ use paralens_incentives::economics::rollup::{
 use paralens_incentives::program::{Audience, Program, ProgramInfo, Scope};
 use paralens_incentives::report::artifact::{CampaignReport, RunSummary};
 use paralens_incentives::run::cohort::CohortReport;
+use paralens_incentives::seal::Sealed;
 use paralens_incentives::store::{
     file::FileRunStore, pg::PgRunStore, CohortStore, ProgramStore, RunStore, StoredCohort,
     VerifyStore,
