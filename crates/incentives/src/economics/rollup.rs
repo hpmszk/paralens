@@ -521,6 +521,7 @@ mod tests {
                     cost_per_position_bound: Bound::Unknown,
                     equity_bound: Bound::Upper,
                     borrowed_bound: bound,
+                    gross_bound: Bound::Exact,
                 }),
             refusal_reasons: Vec::new(),
             refusal_count: 0,
