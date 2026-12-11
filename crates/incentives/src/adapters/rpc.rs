@@ -116,12 +116,11 @@ impl RpcClient {
     /// a transport error when it cannot be asked.
     pub async fn verify_chain(&self) -> Result<(), RpcError> {
         let reported = self.reported_chain_id().await?;
-        if reported == self.chain_id {
-            return Ok(());
-        }
-        Err(RpcError::ChainMismatch {
-            declared: self.chain_id,
-            reported,
+        paralens_verify::chain::check_reported_chain(self.chain_id, reported).map_err(|mismatch| {
+            RpcError::ChainMismatch {
+                declared: mismatch.declared,
+                reported: mismatch.reported,
+            }
         })
     }
 
