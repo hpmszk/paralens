@@ -6,11 +6,15 @@ use paralens::datastore::BlobStore;
 use crate::program::Program;
 use crate::report::artifact::{CampaignReport, RunSummary};
 use crate::run::cohort::CohortReport;
-use crate::store::{CohortStore, ProgramStore, RunStore, StoreError, StoredCohort};
+use crate::run::verify::VerifyReport;
+use crate::store::{
+    CohortStore, ProgramStore, RunStore, StoreError, StoredCohort, StoredVerify, VerifyStore,
+};
 
 const PREFIX: &str = "incentives/runs";
 const COHORT_PREFIX: &str = "incentives/cohorts";
 const PROGRAM_PREFIX: &str = "incentives/programs";
+const VERIFY_PREFIX: &str = "incentives/verify";
 
 #[derive(Debug, Clone)]
 pub struct FileRunStore {
@@ -225,5 +229,49 @@ impl ProgramStore for FileRunStore {
             .delete(key)
             .await
             .map_err(|error| StoreError::Backend(error.to_string()))
+    }
+}
+
+#[async_trait]
+impl VerifyStore for FileRunStore {
+    async fn put_verify(&self, report: &VerifyReport) -> Result<(), StoreError> {
+        let bytes = serde_json::to_vec_pretty(report)
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+        let key = format!("{VERIFY_PREFIX}/{}.json", report.run_id.replace(':', "_"));
+        self.blob
+            .put(key, bytes)
+            .await
+            .map_err(|error| StoreError::Backend(error.to_string()))
+    }
+
+    async fn list_verifies(&self) -> Result<Vec<StoredVerify>, StoreError> {
+        let keys = self
+            .blob
+            .list_with_modified(VERIFY_PREFIX)
+            .await
+            .map_err(|error| StoreError::Backend(error.to_string()))?;
+
+        let mut found = Vec::new();
+        for (key, modified) in keys {
+            if !key.ends_with(".json") {
+                continue;
+            }
+            let Some(bytes) = self
+                .blob
+                .get(&key)
+                .await
+                .map_err(|error| StoreError::Backend(error.to_string()))?
+            else {
+                continue;
+            };
+            let report: VerifyReport = serde_json::from_slice(&bytes)
+                .map_err(|error| StoreError::Backend(format!("{key}: {error}")))?;
+            found.push(StoredVerify {
+                report,
+                stored_at: Some(modified),
+            });
+        }
+        found.sort_by_key(|entry| std::cmp::Reverse(entry.stored_at));
+        Ok(found)
     }
 }
