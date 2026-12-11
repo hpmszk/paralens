@@ -1,0 +1,5 @@
+error[E0614]: type `Claimed<u32, Issuer>` cannot be dereferenced
+  --> tests/ui/claimed_does_not_deref.rs:16:18
+   |
+16 |     takes_number(*claim);
+   |                  ^^^^^^ can't be dereferenced
