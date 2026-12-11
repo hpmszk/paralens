@@ -11,6 +11,8 @@ use crate::cohort::{Concentration, RiskConcentration};
 use crate::determinism::{content_id, CanonicalError, ContentId};
 use crate::economics::equity::AccountScope;
 use crate::refusal::Refusal;
+use crate::seal::Sealed;
+use crate::trust::MerklLineage;
 use crate::trust::{Bound, Derived, Lineage};
 
 /// Metric layer version. Bumping it invalidates computed metrics without
@@ -213,7 +215,7 @@ pub struct RunSummary {
 /// fields explicitly, so adding a field to the report is a deliberate decision
 /// about whether it participates in identity.
 #[derive(serde::Serialize)]
-struct ReportHashView<'a> {
+pub struct ReportHashView<'a> {
     pins: &'a RunPins,
     campaign: &'a CampaignSummary,
     metrics: &'a BTreeMap<String, MetricRow>,
@@ -222,6 +224,18 @@ struct ReportHashView<'a> {
     // campaign with different concentration are different runs.
     concentration: &'a Option<Concentration>,
     risk: &'a Option<RiskConcentration>,
+    recipients: &'a [RecipientRow],
+    refusals: &'a [Refusal],
+}
+
+/// The hash view as it stood before the cohort sections were added. Used only
+/// to verify runs sealed then; nothing seals under it.
+#[derive(serde::Serialize)]
+struct LegacyReportHashView<'a> {
+    pins: &'a RunPins,
+    campaign: &'a CampaignSummary,
+    metrics: &'a BTreeMap<String, MetricRow>,
+    coverage: &'a Coverage,
     recipients: &'a [RecipientRow],
     refusals: &'a [Refusal],
 }
@@ -251,19 +265,7 @@ impl CampaignReport {
         refusals.sort_by_key(|refusal| (refusal.reason, format!("{:?}", refusal.subject)));
 
         let run_id = content_id(&pins)?.to_string();
-        let view = ReportHashView {
-            pins: &pins,
-            campaign: &campaign,
-            metrics: &metrics,
-            coverage: &coverage,
-            concentration: &concentration,
-            risk: &risk,
-            recipients: &recipients,
-            refusals: &refusals,
-        };
-        let output_hash = content_id(&view)?.to_string();
-
-        Ok(Self {
+        let mut report = Self {
             run_id,
             pins,
             campaign,
@@ -273,8 +275,10 @@ impl CampaignReport {
             risk,
             recipients,
             refusals,
-            output_hash,
-        })
+            output_hash: String::new(),
+        };
+        report.output_hash = report.recompute_hash()?;
+        Ok(report)
     }
 
     /// Project this run into its list form.
@@ -312,12 +316,20 @@ impl CampaignReport {
         }
     }
 
-    /// Recompute the hash and compare against the stored one.
-    ///
-    /// # Errors
-    /// Returns [`CanonicalError`] when canonicalization fails.
-    pub fn verify_hash(&self) -> Result<bool, CanonicalError> {
-        let view = ReportHashView {
+    /// Whether any reported metric was computed by trusting Merkl.
+    #[must_use]
+    pub fn trusts_merkl(&self) -> bool {
+        self.metrics
+            .values()
+            .any(|metric| metric.lineage.trusts_merkl())
+    }
+}
+
+impl Sealed for CampaignReport {
+    type HashView<'a> = ReportHashView<'a>;
+
+    fn hash_view(&self) -> ReportHashView<'_> {
+        ReportHashView {
             pins: &self.pins,
             campaign: &self.campaign,
             metrics: &self.metrics,
@@ -326,16 +338,32 @@ impl CampaignReport {
             risk: &self.risk,
             recipients: &self.recipients,
             refusals: &self.refusals,
-        };
-        Ok(content_id(&view)?.to_string() == self.output_hash)
+        }
     }
 
-    /// Whether any reported metric was computed by trusting Merkl.
-    #[must_use]
-    pub fn trusts_merkl(&self) -> bool {
-        self.metrics
-            .values()
-            .any(|metric| metric.lineage.trusts_merkl())
+    fn output_hash(&self) -> &str {
+        &self.output_hash
+    }
+
+    /// Runs sealed before the cohort sections existed (29dc88e) hashed a view
+    /// with no `concentration` or `risk` key at all, where today's view writes
+    /// `null`. For a report with neither section the two layouts describe
+    /// identical content, so either is a valid seal; a report that carries
+    /// either section can only have been sealed under the current layout and
+    /// gets no second chance.
+    fn matches_legacy_seal(&self) -> Result<bool, CanonicalError> {
+        if self.concentration.is_some() || self.risk.is_some() {
+            return Ok(false);
+        }
+        let legacy = LegacyReportHashView {
+            pins: &self.pins,
+            campaign: &self.campaign,
+            metrics: &self.metrics,
+            coverage: &self.coverage,
+            recipients: &self.recipients,
+            refusals: &self.refusals,
+        };
+        Ok(content_id(&legacy)?.to_string() == self.output_hash)
     }
 }
 
