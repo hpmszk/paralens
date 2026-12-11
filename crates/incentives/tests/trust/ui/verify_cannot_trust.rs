@@ -1,5 +1,5 @@
-// The load-bearing case: verify mode may not turn a claim into an input.
-// `Verify` does not implement `TrustsMerkl`, so this must not compile.
+// The load-bearing case: verify mode may not turn a Merkl claim into an input.
+// Merkl's authority is `ModeToken<Derive>`, so a verify-mode token is refused.
 use paralens_incentives::determinism::ContentId;
 use paralens_incentives::trust::{Claimed, ModeToken, Verify};
 
