@@ -13,6 +13,7 @@ use paralens_incentives::report::artifact::{
     CampaignReport, CampaignSummary, CohortSections, Coverage, RunPins, ADAPTER_VERSION,
     METRIC_VERSION,
 };
+use paralens_incentives::seal::Sealed;
 use paralens_incentives::store::pg::PgRunStore;
 use paralens_incentives::store::RunStore;
 
