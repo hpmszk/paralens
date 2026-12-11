@@ -7,7 +7,10 @@ use sqlx::{PgPool, Row};
 use crate::program::Program;
 use crate::report::artifact::{CampaignReport, RunSummary};
 use crate::run::cohort::CohortReport;
-use crate::store::{CohortStore, ProgramStore, RunStore, StoreError, StoredCohort};
+use crate::run::verify::VerifyReport;
+use crate::store::{
+    CohortStore, ProgramStore, RunStore, StoreError, StoredCohort, StoredVerify, VerifyStore,
+};
 
 /// Migrations table for this crate.
 ///
@@ -359,5 +362,63 @@ impl ProgramStore for PgRunStore {
             .await
             .map_err(|error| StoreError::Backend(error.to_string()))?;
         Ok(())
+    }
+}
+
+#[async_trait]
+impl VerifyStore for PgRunStore {
+    async fn put_verify(&self, report: &VerifyReport) -> Result<(), StoreError> {
+        let payload =
+            serde_json::to_value(report).map_err(|error| StoreError::Backend(error.to_string()))?;
+        sqlx::query(
+            r#"
+            INSERT INTO incentive_verify_runs
+                (run_id, campaign_id, chain_id, merkl_root, output_hash, findings, report)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            ON CONFLICT (run_id) DO UPDATE SET
+                campaign_id = EXCLUDED.campaign_id,
+                chain_id = EXCLUDED.chain_id,
+                merkl_root = EXCLUDED.merkl_root,
+                output_hash = EXCLUDED.output_hash,
+                findings = EXCLUDED.findings,
+                report = EXCLUDED.report,
+                updated_at = now()
+            "#,
+        )
+        .bind(&report.run_id)
+        .bind(&report.campaign_id)
+        .bind(report.chain_id as i64)
+        .bind(&report.merkl_root)
+        .bind(&report.output_hash)
+        .bind(report.findings as i64)
+        .bind(&payload)
+        .execute(&self.pool)
+        .await
+        .map_err(|error| StoreError::Backend(error.to_string()))?;
+        Ok(())
+    }
+
+    async fn list_verifies(&self) -> Result<Vec<StoredVerify>, StoreError> {
+        let rows = sqlx::query(
+            "SELECT report, EXTRACT(EPOCH FROM updated_at)::bigint AS stored_at \
+             FROM incentive_verify_runs ORDER BY updated_at DESC",
+        )
+        .fetch_all(&self.pool)
+        .await
+        .map_err(|error| StoreError::Backend(error.to_string()))?;
+
+        rows.into_iter()
+            .map(|row| {
+                let payload: serde_json::Value = row
+                    .try_get("report")
+                    .map_err(|error| StoreError::Backend(error.to_string()))?;
+                let report: VerifyReport = serde_json::from_value(payload)
+                    .map_err(|error| StoreError::Backend(error.to_string()))?;
+                Ok(StoredVerify {
+                    report,
+                    stored_at: row.try_get::<Option<i64>, _>("stored_at").ok().flatten(),
+                })
+            })
+            .collect()
     }
 }
