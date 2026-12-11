@@ -305,6 +305,41 @@ fn check_expectations(a: &TransactionAnalysis, spec: &Expected) -> Vec<String> {
     errs
 }
 
+/// Every report is sealed, verifies against its own hash, and an independent
+/// second analysis of the same inputs reproduces that hash bit for bit.
+///
+/// This is what lets a customer re-derive a report and compare hashes instead
+/// of trusting ours: any nondeterminism in L1–L6 (map iteration order, clock
+/// reads, float formatting) breaks it here, on every fixture, before it ships.
+async fn check_report_seal(
+    dir: &Path,
+    spec: &Expected,
+    analysis: &TransactionAnalysis,
+) -> Result<(), String> {
+    use paralens::presentation::tx_report::tx_report;
+    use paralens_verify::Sealed;
+
+    let registry = ethereum_registry();
+    let chain_id = chain_from_str(&spec.chain).as_u64();
+    let report = tx_report(analysis, chain_id, &registry);
+    let seal = report.seal.as_ref().ok_or("report carries no seal")?;
+    if !seal.input_id.starts_with("blake3:") {
+        return Err(format!("input id {:?} is not a content id", seal.input_id));
+    }
+    if report.verify_hash() != Ok(true) {
+        return Err("report does not verify against its own hash".into());
+    }
+    let again = tx_report(&analyze_fixture(dir, spec).await, chain_id, &registry);
+    if again.output_hash() != report.output_hash() {
+        return Err(format!(
+            "re-analysis is not reproducible: {} then {}",
+            report.output_hash(),
+            again.output_hash()
+        ));
+    }
+    Ok(())
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn corpus_classifies_and_holds_invariants() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -334,6 +369,9 @@ async fn corpus_classifies_and_holds_invariants() {
 
         // Invariants are non-negotiable, even for pending fixtures.
         invariants::assert_global_invariants(&analysis, &rel);
+        if let Err(error) = check_report_seal(dir, &spec, &analysis).await {
+            failures.push(format!("[FAIL] {rel}:\n    seal: {error}"));
+        }
 
         // `CORPUS_DUMP_POSITIONS=1` prints each fixture's position quantities,
         // which is how a new expectation gets written from verified output.
