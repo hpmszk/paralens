@@ -156,6 +156,18 @@ export type PipelineStats = {
   primitives: number;
 };
 
+/** Mirrors `TxSeal` in crates/core/src/presentation/tx_report.rs. */
+export type TxSeal = {
+  /** Content id of the transaction and trace the report was derived from. */
+  input_id: string;
+  /** `paralens-core` version that produced the report. */
+  engine: string;
+  registry_snapshot: string;
+  price_snapshot?: string;
+  /** Content id of the report minus this field; re-derive to check it. */
+  output_hash: string;
+};
+
 export type TxReport = {
   schema_version: number;
   chain: ChainInfo;
@@ -169,6 +181,8 @@ export type TxReport = {
   motifs: MotifRow[];
   attribution: AttributionInfo;
   pipeline_stats: PipelineStats;
+  /** Absent on reports produced before sealing (old cache entries). */
+  seal?: TxSeal;
 };
 
 export type ApiError = {
