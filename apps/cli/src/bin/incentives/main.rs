@@ -50,6 +50,7 @@ use paralens_incentives::merkl::archive::Archive;
 use paralens_incentives::merkl::client::{HttpMerklClient, MerklClient};
 use paralens_incentives::report::render::render;
 use paralens_incentives::run::derive::{execute, ChainAccess, DeriveOptions};
+use paralens_incentives::seal::Sealed;
 use paralens_incentives::store::file::FileRunStore;
 use paralens_incentives::store::pg::PgRunStore;
 use paralens_incentives::store::{CohortStore, RunStore, VerifyStore};
