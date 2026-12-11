@@ -13,6 +13,7 @@
 use std::collections::BTreeMap;
 
 use alloy_primitives::{Address, U256};
+use paralens_verify::Sealed;
 use serde::{Deserialize, Serialize};
 
 use crate::analysis::TransactionAnalysis;
@@ -61,6 +62,65 @@ pub struct TxReport {
     /// omitted from JSON when empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub morpho_actions: Vec<crate::morpho::MorphoActionRef>,
+    /// What this report was computed from, and the hash that binds it to
+    /// that. `None` only for reports produced before sealing existed (for
+    /// example, entries in an old `TX_REPORT_CACHE_DIR`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seal: Option<TxSeal>,
+}
+
+/// The pins of a [`TxReport`] and its content hash.
+///
+/// L1–L6 are pure functions of the L0 inputs, so a report is fully determined
+/// by `(inputs, engine, registry, prices)`. Anyone holding the same inputs and
+/// the same engine build can re-derive the report and must arrive at
+/// `output_hash`; `TxReport::verify_hash` checks a report against its own hash.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TxSeal {
+    /// Content id of `(tx, trace)` exactly as the provider served them.
+    pub input_id: String,
+    /// `paralens-core` version that produced the report.
+    pub engine: String,
+    /// Content id of the protocol registry snapshot used for attribution.
+    pub registry_snapshot: String,
+    /// Content id of the pinned prices, when the report was valued.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub price_snapshot: Option<String>,
+    /// Content id of the whole report with this field left out.
+    pub output_hash: String,
+}
+
+/// The bytes a [`TxReport`] seal covers: the full report, minus
+/// `seal.output_hash`. Covering every field rather than a hand-picked view
+/// means a field added later cannot escape the hash.
+pub struct TxReportHashView<'a>(&'a TxReport);
+
+impl Serialize for TxReportHashView<'_> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut value = serde_json::to_value(self.0).map_err(serde::ser::Error::custom)?;
+        if let Some(seal) = value
+            .get_mut("seal")
+            .and_then(serde_json::Value::as_object_mut)
+        {
+            seal.remove("output_hash");
+        }
+        value.serialize(serializer)
+    }
+}
+
+impl Sealed for TxReport {
+    type HashView<'a> = TxReportHashView<'a>;
+
+    fn hash_view(&self) -> TxReportHashView<'_> {
+        TxReportHashView(self)
+    }
+
+    /// Empty for an unsealed report, which therefore never verifies.
+    fn output_hash(&self) -> &str {
+        self.seal
+            .as_ref()
+            .map_or("", |seal| seal.output_hash.as_str())
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -444,7 +504,7 @@ pub fn tx_report(
         primitives: analysis.l3.primitives.len(),
     };
 
-    TxReport {
+    let mut report = TxReport {
         schema_version: TX_REPORT_SCHEMA_VERSION,
         chain,
         tx,
@@ -458,7 +518,21 @@ pub fn tx_report(
         attribution,
         pipeline_stats,
         morpho_actions: analysis.morpho_actions.clone(),
+        seal: Some(TxSeal {
+            input_id: analysis.reconstruction.input_id.clone(),
+            engine: env!("CARGO_PKG_VERSION").to_string(),
+            registry_snapshot: registry.snapshot().id.clone(),
+            price_snapshot: price_snapshot.map(|prices| prices.snapshot_id.clone()),
+            output_hash: String::new(),
+        }),
+    };
+    let output_hash = report
+        .recompute_hash()
+        .expect("a TxReport is plain data and always canonicalizes");
+    if let Some(seal) = report.seal.as_mut() {
+        seal.output_hash = output_hash;
     }
+    report
 }
 
 fn realized_pnl_report(
@@ -904,10 +978,46 @@ mod tests {
                 primitives: 0,
             },
             morpho_actions: Vec::new(),
+            seal: None,
         };
         let json = serde_json::to_string(&report).expect("serialize TxReport");
         assert!(json.contains("\"schema_version\":2"));
         let parsed: TxReport = serde_json::from_str(&json).expect("round-trip TxReport");
         assert_eq!(parsed.schema_version, TX_REPORT_SCHEMA_VERSION);
+
+        // An unsealed report (e.g. an old cache entry) never verifies.
+        assert_eq!(report.verify_hash(), Ok(false));
+        assert!(
+            !json.contains("\"seal\""),
+            "unsealed reports omit the field"
+        );
+
+        // Sealed: verifies, survives a JSON round trip, and any edit breaks it.
+        let mut sealed = report;
+        sealed.seal = Some(TxSeal {
+            input_id: "blake3:in".into(),
+            engine: "0.0.0".into(),
+            registry_snapshot: "blake3:reg".into(),
+            price_snapshot: None,
+            output_hash: String::new(),
+        });
+        let hash = sealed.recompute_hash().expect("hash");
+        sealed.seal.as_mut().expect("seal").output_hash = hash;
+        assert_eq!(sealed.verify_hash(), Ok(true));
+        let reread: TxReport =
+            serde_json::from_str(&serde_json::to_string(&sealed).expect("serialize"))
+                .expect("parse");
+        assert_eq!(reread.verify_hash(), Ok(true));
+
+        let mut tampered = sealed.clone();
+        tampered.classification.intent_kind = "Liquidation".into();
+        assert_eq!(tampered.verify_hash(), Ok(false));
+        let mut repinned = sealed;
+        repinned.seal.as_mut().expect("seal").input_id = "blake3:other".into();
+        assert_eq!(
+            repinned.verify_hash(),
+            Ok(false),
+            "pins are inside the hash"
+        );
     }
 }
