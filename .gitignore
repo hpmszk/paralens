@@ -8,8 +8,7 @@
 .env
 .env.local
 
-# Scratch space. Nothing here is a source of truth; the corpus under
-# crates/core/tests/corpus/ is.
+# Scratch space. Nothing here is a source of truth.
 /tmp
 
 # Generated report bundles

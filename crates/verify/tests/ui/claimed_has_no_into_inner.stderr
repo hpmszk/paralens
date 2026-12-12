@@ -1,0 +1,5 @@
+error[E0599]: no method named `into_inner` found for struct `Claimed<T, C>` in the current scope
+  --> tests/ui/claimed_has_no_into_inner.rs:14:26
+   |
+14 |     let _escaped = claim.into_inner();
+   |                          ^^^^^^^^^^ method not found in `Claimed<u32, Issuer>`

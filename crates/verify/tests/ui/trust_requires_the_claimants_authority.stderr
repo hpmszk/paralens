@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/trust_requires_the_claimants_authority.rs:17:32
+   |
+17 |     let _derived = claim.trust(&VerifyToken);
+   |                          ----- ^^^^^^^^^^^^ expected `&DeriveToken`, found `&VerifyToken`
+   |                          |
+   |                          arguments to this method are incorrect
+   |
+   = note: expected reference `&DeriveToken`
+              found reference `&VerifyToken`
+note: method defined here
+  --> src/trust.rs
+   |
+   |     pub fn trust(self, _authority: &C::Authority) -> Derived<T> {
+   |            ^^^^^

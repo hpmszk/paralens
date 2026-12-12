@@ -1,20 +1,14 @@
-# ParaLens — Cargo workspace (virtual root, no root package).
+# Cargo workspace (virtual root, no root package).
 #
-# Dependencies point downward only:  wallet → core.
-#   crates/core    paralens-core    transaction engine (L0→L6, registry, pricing)
-#   crates/wallet  paralens-wallet  wallet intelligence (position accounting, reconciliation, reports)
-#   crates/incentives paralens-incentives  incentive-program derivation (Merkl ingestion + economics)
-#   apps/cli       paralens-cli     binaries: paralens, fetch_wallet, reconcile, chain_worker, incentives
-#   apps/server    paralens-server  stateless HTTP API over the transaction engine
-#   apps/incentives-api paralens-incentives-api  read-only HTTP API over stored incentive runs
+#   crates/verify     paralens-verify     verification kernel: content ids, claimed/derived,
+#                                         bounds, lineage, refusals, seals, finality
+#   crates/chaindata  paralens-chaindata  chain data layer: providers, traces, Parquet storage
+#
+# Earlier projects live on archive/* branches; see README.md.
 [workspace]
 members = [
-    "crates/core",
-    "crates/wallet",
-    "crates/incentives",
-    "apps/cli",
-    "apps/incentives-api",
-    "apps/server",
+    "crates/verify",
+    "crates/chaindata",
 ]
 resolver = "2"
 

@@ -1,13 +1,7 @@
 name: CI
 
-# One workflow for the whole monorepo. `changes` decides which parts a push
-# touched; each part's jobs run only when needed; `ci-ok` always runs and is the
-# single required status check, so a PR that skips the web build (or the Rust
-# build) is never left waiting on a check that will not report.
-#
-# Deploys are not scripted here: Vercel (apps/web) and Railway (the two Rust
-# services) deploy from their Git integrations — previews on PRs, production on
-# main — and Railway waits for this workflow before deploying.
+# `ci-ok` is kept as the single required status check name, so branch
+# protection set up for the earlier projects keeps working.
 
 on:
   push:
@@ -23,130 +17,23 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  changes:
-    name: detect changes
-    runs-on: ubuntu-latest
-    outputs:
-      rust: ${{ steps.filter.outputs.rust }}
-      web: ${{ steps.filter.outputs.web }}
-      docker: ${{ steps.filter.outputs.docker }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            rust:
-              - 'crates/**'
-              - 'apps/cli/**'
-              - 'apps/server/**'
-              - 'apps/incentives-api/**'
-              - 'Cargo.toml'
-              - 'Cargo.lock'
-              - '.github/workflows/ci.yml'
-            web:
-              - 'apps/web/**'
-              - '.github/workflows/ci.yml'
-            docker:
-              - 'deploy/**'
-              - '.dockerignore'
-              - '.github/workflows/ci.yml'
-
   rust-test:
     name: rust · build + test
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-
-      - name: Build
-        run: cargo build --workspace --all-targets
-
-      # The corpus is hermetic — committed fixtures, no RPC, no credentials.
-      # It is the regression gate for classification behavior.
-      - name: Corpus (offline regression suite)
-        run: cargo test -p paralens-core --test corpus
-
-      - name: Test
-        run: cargo test --workspace
-
-      - name: Build services (release)
-        run: cargo build --release -p paralens-server -p paralens-incentives-api
-
-  rust-lint:
-    name: rust · fmt + clippy
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
+          components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
-
-      - name: Formatting
-        run: cargo fmt --all --check
-
-      # Advisory for now: the tree still carries pre-existing lint warnings.
-      # Do not add new ones; `-D warnings` goes on once the backlog is cleared.
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets
-
-  web:
-    name: web · lint + typecheck + build
-    needs: changes
-    if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/web
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: apps/web/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      # Every page reads the incentives API at request time, so the build
-      # needs no API, no keys and no network beyond npm.
-      - run: npm run build
-
-  docker:
-    name: docker · ${{ matrix.service }}
-    needs: changes
-    if: needs.changes.outputs.docker == 'true'
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        service: [server, incentives-api]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: deploy/docker/${{ matrix.service }}.Dockerfile
-          push: false
-          cache-from: type=gha,scope=${{ matrix.service }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
 
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [changes, rust-test, rust-lint, web, docker]
+    needs: [rust-test]
     runs-on: ubuntu-latest
     steps:
-      - name: Every job that ran passed
-        run: |
-          results='${{ toJSON(needs.*.result) }}'
-          echo "$results"
-          if echo "$results" | grep -Eq '"(failure|cancelled)"'; then
-            exit 1
-          fi
+      - run: test "${{ needs.rust-test.result }}" = "success"
