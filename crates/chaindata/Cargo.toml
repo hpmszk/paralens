@@ -16,7 +16,7 @@ path = "src/lib.rs"
 
 [dependencies]
 ahash = "0.8"
-alloy-primitives = { version = "0.8", features = ["serde"] }
+alloy-primitives = { version = "1.7", features = ["serde"] }
 anyhow = "1.0"
 arrow = "59.0.0"
 async-trait = "0.1"
