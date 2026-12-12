@@ -28,7 +28,7 @@ serde = { version = "1.0", features = ["derive"] }
 # with `f64` divergences failed to re-verify for exactly that reason. The
 # feature changes parsing only, never serialization, so no content id moves.
 serde_json = { version = "1.0", features = ["float_roundtrip"] }
-thiserror = "1.0"
+thiserror = "2.0"
 
 [dev-dependencies]
 trybuild = "1"
