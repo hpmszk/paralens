@@ -1,38 +1,70 @@
 # ParaLens — Engineering Guide (read this first)
 
-`main` was reset on 2026-12-12 for a new project. The direction is infrastructure that lets agents understand and act on on-chain risk: what happened, what an action will do, what could happen next. It starts from indexing raw chain data. **No specific problem has been chosen yet.** Don't build product features until one is, and don't assume one from the old projects.
+ParaLens is building **contract intelligence with evidence**: explain what any
+Ethereum or Base contract does, verified or not, with the bytecode and
+transactions that prove it. The design is the doc
+[Ethereum intelligence infrastructure: research and design](https://claude.ai/artifact/LijRQru557vsP6P7BVtXr6);
+`docs/ARCHITECTURE.md`, `docs/ROADMAP.md` and `docs/adr/` are its in-repo form.
+We are in **Phase 0**: no archive node, BigQuery plus RPC, and the labelled
+evaluation set comes first.
 
 ## Workspace
 
-A Cargo workspace with a virtual root. Dependencies point downward only, and `paralens-verify` depends on nothing in ParaLens.
+Cargo workspace, virtual root, dependencies point downward only. Shared
+versions live in `[workspace.dependencies]`; every crate inherits
+`[workspace.package]` and `[lints]`.
 
-| Crate | Path | Lib | Role |
-| --- | --- | --- | --- |
-| verify | `crates/verify/` | `paralens_verify` | Content ids and canonical JSON (`determinism`), `Claimed<T, C>` vs `Derived<T>` with `Bound` + `Lineage` (`trust`), `Refusal`, the `Sealed` contract, `Finality`, the chain-identity check (`chain`) |
-| chaindata | `crates/chaindata/` | `paralens_chaindata` | The `ChainProvider` seam (`ingestion`: HyperSync, Chainnodes/JSON-RPC, fixtures), call-trace clients and normalization (`trace_rpc`), Parquet storage on local disk or object storage (`datastore`), address-history query builders (`wallet_query`) |
+| Crate | Lib | Role |
+| --- | --- | --- |
+| `apps/cli` | bin `paralens` | `inspect`, `fetch-code`, `eval run`, `eval bless` |
+| `crates/eval` | `paralens_eval` | Label format (`labels`), scoring (`score`), the no-regression gate (`gate`) |
+| `crates/classify` | `paralens_classify` | Jobs. `rules` = `classify.rules`, exact bytecode rules, observed findings only |
+| `crates/bytecode` | `paralens_bytecode` | `disasm`, `metadata`, `selectors`, `interfaces`, `proxy`, `fingerprint`, `analyze` |
+| `crates/findings` | `paralens_findings` | `Finding`, `Family`, `Basis`, `Evidence`, `Producer`, `Confidence` |
+| `crates/chaindata` | `paralens_chaindata` | `ChainProvider` seam, HyperSync/JSON-RPC/fixtures, trace normalization, Parquet storage |
+| `crates/verify` | `paralens_verify` | Content ids, canonical JSON, chain identity (I10), seals, bounds, lineage |
 
-`chaindata/src/types.rs` holds the few engine types the data layer needed (`CallType`, `ExecutionFrame`, `BalanceDiff`, two known addresses). They were copied from the archived engine so the crate stands alone.
+## Rules (enforced in code; keep them that way)
 
-## Earlier projects are archived, not deleted
+- **Facts are immutable; labels are versioned jobs** (ADR 0001). No job writes
+  to fact tables. A change to any rule's output bumps `classify::rules::VERSION`.
+- **Findings state their basis, carry evidence, and never name people** (ADR 0002).
+  No free-text labels, no person/entity fields, no family that names intent or
+  guilt. The wire format is pinned by `findings::tests::wire_format_is_pinned`.
+- **Nothing ships that loses to the last version** (ADR 0003). If classifier
+  output changes, run `paralens eval run`, then `paralens eval bless` in the
+  same PR. Never edit `eval/baseline.json` by hand. Prefer abstaining to guessing.
+- **Labels are human work.** Do not invent labels or "fill in" the evaluation
+  set from what a classifier outputs; every label needs a note saying how the
+  labeller knows (`eval/README.md`).
+- **No hardware before Gate 1** (ADR 0004). Phase 0 code must not assume a local archive node.
+- **Chain identity (I10).** Read a chain only from an endpoint that reports that
+  chain's id (`eth_chainId`). The CLI's `rpc::Client::expect_chain` does this.
+- **Never print RPC URLs**: they embed API keys. Strip URLs from errors (`reqwest::Error::without_url`).
+- **Tests run offline.** No network or env vars in `cargo test`. Live checks
+  go through the CLI with `.env`.
+- **Verify-kernel wire formats are frozen** (`trust::tests::source_wire_format_is_unchanged`;
+  `serde_json/float_roundtrip` is load-bearing).
+- **Generated data stays out of the tree**: `tmp/` (scratch) and `.paralens_data/`
+  (raw-data cache) are gitignored. `eval/bytecode/` is the exception: it is the
+  pinned evaluation corpus and is committed.
 
-The transaction classification engine, wallet analytics, incentives (Merkl) measurement, protocol/PnL/smart-money, Tripwire, TIE and the paralens.ai site all live on `archive/*` branches. Each is pushed to GitHub, and the two most recent projects also have `failed/*` tags. `README.md` lists them.
+## CI/CD
 
-- Never merge an archive branch into `main`. To reuse something, copy the specific path with `git checkout archive/<branch> -- <path>` and make it compile here.
-- paralens.ai (Vercel `apps/web`, Railway's two Rust services) now deploys from `archive/live-site-2026-12`, not `main`. Site fixes go on that branch.
+- `scripts/ci-local.sh` runs exactly what CI runs.
+- `.github/workflows/ci.yml`: fmt, clippy `-D warnings`, tests, docs
+  (`RUSTDOCFLAGS=-D warnings`), cargo-deny (`deny.toml`), evaluation gate.
+  `ci-ok` is the single required check. Also runs weekly for new advisories.
+- `.github/workflows/release.yml`: tag `vX.Y.Z` (must equal `[workspace.package] version`)
+  reruns CI, builds the CLI for Linux x86_64 and macOS arm64, publishes a release with checksums.
+- Rust is pinned in `rust-toolchain.toml` (verify's compile-fail `.stderr`
+  snapshots depend on the exact compiler; bump and re-bless together).
+- Actions are pinned by commit SHA; Dependabot updates them and cargo deps weekly.
+- `deny.toml` license allow-list: add a license only after reading it. Advisory
+  exceptions need a reason and an exit plan.
 
-## Rules carried over
+## Earlier projects
 
-- **Tests run offline.** `cargo test --workspace` needs no network and no env vars. Anything live goes behind `.env` (copy `.env.example`).
-- **Verify-kernel wire formats are frozen.** `Source` variant order and `{"kind":"trusted_<claimant>"}` serialization are pinned by `trust::tests::source_wire_format_is_unchanged`. Exact float parsing (`serde_json/float_roundtrip`) is load-bearing.
-- **Chain identity (I10).** Read a chain only from an endpoint that reports that chain's id (`eth_chainId`). A declared chain is not a measured one.
-- **Generated data stays out of the tree.** Write to `tmp/` (scratch) or `.paralens_data/` (local raw-data cache), both gitignored.
-
-## Commands
-
-```bash
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-cargo fmt --all
-```
-
-CI (`.github/workflows/ci.yml`) runs fmt, clippy with `-D warnings`, and the tests. `ci-ok` is the single required check. Rust is pinned to 1.98.1 in `rust-toolchain.toml`: the verify crate's compile-fail `.stderr` snapshots depend on the exact compiler, so bump the pin and re-bless them together.
+All archived on `archive/*` branches (README lists them). Never merge one; copy
+paths with `git checkout archive/<branch> -- <path>`. paralens.ai deploys from
+`archive/live-site-2026-12`, not `main`.

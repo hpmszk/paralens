@@ -1,44 +1,78 @@
 # ParaLens
 
-A fresh start (2026-12-12). The goal: infrastructure that lets software agents act on-chain without guesswork. Before an agent sends a transaction or touches a protocol, it should be able to know what happened today, what that action will do, and what could happen next. Everything on a public chain can be read, so that risk can be computed rather than guessed.
+**Contract intelligence with evidence.** ParaLens explains what an Ethereum or
+Base contract does, including the 99% that are not verified, and shows the
+bytecode and transactions that prove it. Each answer says whether it is an
+observed fact or an inference, how confident it is, and which version of
+which classifier produced it.
 
-The specific problem is not chosen yet. The first step is the foundation every candidate problem needs: indexing the chain's raw data so it can be queried and measured.
+Design: [Ethereum intelligence infrastructure: research and design](https://claude.ai/artifact/LijRQru557vsP6P7BVtXr6) ·
+[Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/adr/)
 
-## What is here
+## Status: Phase 0, proving it
 
-| Crate | Package | Role |
-| --- | --- | --- |
-| `crates/chaindata` | `paralens-chaindata` | Chain data layer: the `ChainProvider` seam, HyperSync and JSON-RPC providers, call-trace normalization, and Parquet storage on disk or object storage |
-| `crates/verify` | `paralens-verify` | Verification kernel: content ids, canonical JSON, claimed vs derived values, bounds, lineage, refusals, seals, finality |
+The foundation is in place: the findings schema, bytecode analysis, a
+rules-based classifier (v0), and an evaluation gate that runs on every pull
+request. The labelled evaluation set is empty; filling it is the next job
+(see [`eval/README.md`](eval/README.md)). No archive node until Gate 1: a
+paying buyer and 90% measured precision.
 
-Both crates were carried over from earlier work because indexing and verifiable outputs apply to whatever comes next. Nothing else was.
+## Try it
 
 ```bash
-cargo test --workspace      # offline: no network, no credentials
-cp .env.example .env        # only needed for live chain data
+cp .env.example .env        # set ETH_RPC_URL (and BASE_RPC_URL for chain 8453)
+
+cargo run -p paralens -- inspect 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2   # WETH
+cargo run -p paralens -- inspect @runtime.hex                                 # any bytecode
+cargo run -p paralens -- eval run                                             # the gate
 ```
+
+`inspect` reads the contract at the latest block from an endpoint whose chain
+id has been checked, and prints the analysis (selectors, interfaces, proxy
+pattern, fingerprints) and any finding.
+
+## Workspace
+
+| Path | Package | Role |
+| --- | --- | --- |
+| `apps/cli` | `paralens` | The command line: `inspect`, `fetch-code`, `eval run`, `eval bless` |
+| `crates/findings` | `paralens-findings` | The findings schema: basis, evidence, producer, closed family vocabulary |
+| `crates/bytecode` | `paralens-bytecode` | Runtime bytecode analysis |
+| `crates/classify` | `paralens-classify` | Classification jobs; `classify.rules` v0 |
+| `crates/eval` | `paralens-eval` | Labelled set, scoring, the no-regression gate |
+| `crates/chaindata` | `paralens-chaindata` | Chain data layer: providers, traces, Parquet storage |
+| `crates/verify` | `paralens-verify` | Verification kernel: content ids, chain identity, seals |
+
+## Development
+
+```bash
+scripts/ci-local.sh         # everything CI runs, in the same order
+```
+
+CI runs formatting, clippy, tests, docs, a supply-chain check (cargo-deny)
+and the evaluation gate on every pull request; `ci-ok` is the required
+check. Tagging `vX.Y.Z` releases the CLI for Linux and macOS. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Earlier projects (archived, not deleted)
 
-Every earlier project is kept whole on its own branch, pushed to GitHub. `main` carries their history but not their code.
+Every earlier project is kept whole on its own branch. `main` carries their
+history but not their code.
 
 | Branch | What it holds |
 | --- | --- |
-| `archive/paralens-txn-engine` | Transaction classification engine (L0–L6), wallet analytics, tx API, paralens.ai site and docs. Tag `failed/txn-engine-2026-12-12` |
-| `archive/incentives` | Incentive measurement on Merkl: derive/verify/cohort runs, incentives API, sponsor reports. Same commit as above. Tag `failed/incentives-2026-12-12` |
-| `archive/live-site-2026-12` | Exactly what paralens.ai deploys today (GitHub `main` before the reset) |
-| `archive/protocol-pnl-smart-money` | Protocol intelligence, portfolio PnL and smart-money pipelines, before they were stripped |
-| `archive/tripwire-sentry` | Tripwire risk engine and the wallet sentry reports |
-| `archive/tie-strip` | Trading Intelligence Engine strip-down work |
-| `archive/strip-pnl-protocol` | The cleanup that removed protocol/PnL |
+| `archive/paralens-txn-engine` | Transaction classification engine (L0–L6), wallet analytics, tx API, docs. Tag `failed/txn-engine-2026-12-12` |
+| `archive/incentives` | Incentive measurement on Merkl. Same commit as above. Tag `failed/incentives-2026-12-12` |
+| `archive/live-site-2026-12` | What paralens.ai deploys from |
+| `archive/protocol-pnl-smart-money` | Protocol intelligence, portfolio PnL and smart-money pipelines |
+| `archive/tripwire-sentry` | Tripwire risk engine and wallet sentry reports |
+| `archive/tie-strip`, `archive/strip-pnl-protocol` | Trading Intelligence Engine and protocol/PnL cleanup work |
 | `archive/main-backup`, `archive/feature-*`, `archive/issue-34-l4-gas-payer` | Early baselines and small experiments |
 
-To bring something back, copy it from its branch deliberately:
-
-```bash
-git checkout archive/paralens-txn-engine -- <path>
-```
+To reuse something: `git checkout archive/<branch> -- <path>`. Never merge an archive branch.
 
 ## License
 
-Dual-licensed: AGPL-3.0-only, or a commercial license from the copyright holder. See [LICENSE](LICENSE) and [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md). Contributions need the [CLA](CLA.md).
+Dual-licensed: AGPL-3.0-only, or a commercial license from the copyright
+holder. See [LICENSE](LICENSE) and [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+Contributions need the [CLA](CLA.md).
