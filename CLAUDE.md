@@ -18,7 +18,7 @@ A Cargo workspace with a virtual root. Dependencies point downward only, and `pa
 The transaction classification engine, wallet analytics, incentives (Merkl) measurement, protocol/PnL/smart-money, Tripwire, TIE and the paralens.ai site all live on `archive/*` branches. Each is pushed to GitHub, and the two most recent projects also have `failed/*` tags. `README.md` lists them.
 
 - Never merge an archive branch into `main`. To reuse something, copy the specific path with `git checkout archive/<branch> -- <path>` and make it compile here.
-- GitHub `main` still serves paralens.ai: Vercel builds `apps/web` and Railway builds the two Rust services. Pushing this `main` takes the site down, so **do not push `main`** until the deploys are repointed (to `archive/live-site-2026-12`) or the owner decides to retire them.
+- paralens.ai (Vercel `apps/web`, Railway's two Rust services) now deploys from `archive/live-site-2026-12`, not `main`. Site fixes go on that branch.
 
 ## Rules carried over
 
@@ -35,4 +35,4 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
 ```
 
-CI (`.github/workflows/ci.yml`) runs fmt, clippy with `-D warnings`, and the tests. `ci-ok` is the single required check.
+CI (`.github/workflows/ci.yml`) runs fmt, clippy with `-D warnings`, and the tests. `ci-ok` is the single required check. Rust is pinned to 1.98.1 in `rust-toolchain.toml`: the verify crate's compile-fail `.stderr` snapshots depend on the exact compiler, so bump the pin and re-bless them together.
