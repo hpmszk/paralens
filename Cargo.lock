@@ -3802,6 +3802,7 @@ dependencies = [
  "hypersync-client",
  "log",
  "object_store",
+ "paralens-verify",
  "parquet 59.0.0",
  "phf",
  "proptest",
@@ -3833,6 +3834,7 @@ dependencies = [
  "hex",
  "log",
  "paralens-core",
+ "paralens-verify",
  "paralens-wallet",
  "reqwest 0.12.28",
  "rust_decimal",
@@ -3874,12 +3876,25 @@ dependencies = [
  "axum",
  "dotenvy",
  "paralens-core",
+ "paralens-verify",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
  "tokio",
  "tower-http",
  "tracing",
+]
+
+[[package]]
+name = "paralens-verify"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "trybuild",
 ]
 
 [[package]]
