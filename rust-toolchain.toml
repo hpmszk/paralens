@@ -1,0 +1,6 @@
+# Pinned because crates/verify/tests/ui/*.stderr snapshot exact compiler
+# diagnostics, which change between Rust releases. Bump this and re-bless the
+# snapshots together (TRYBUILD=overwrite cargo test -p paralens-verify --test compile_fail).
+[toolchain]
+channel = "1.98.1"
+components = ["clippy", "rustfmt"]
