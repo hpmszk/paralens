@@ -1,0 +1,57 @@
+# cargo-deny policy. CI runs `cargo deny check` on every PR and weekly, so a
+# newly published advisory fails the scheduled run even when nothing changed.
+
+[graph]
+all-features = true
+
+[advisories]
+# Vulnerabilities and yanked crates always fail. Unmaintained crates fail only
+# when they are direct dependencies of a workspace crate.
+unmaintained = "workspace"
+yanked = "deny"
+ignore = [
+    # capnp 0.23 via hypersync-client 1.x (crates/chaindata). The unsound APIs
+    # (constant::Reader::get, StructSchema::new) read schema constants compiled
+    # into the binary, not network input, and ParaLens never calls them. The
+    # fix needs hypersync-client 2.x, a major upgrade: remove this entry then.
+    { id = "RUSTSEC-2025-0143", reason = "fix requires hypersync-client 2.x; tracked in docs/ROADMAP.md" },
+]
+
+[licenses]
+# ParaLens is AGPL-3.0-only (or commercial). Every dependency must be under a
+# permissive license compatible with both. Add to this list only after reading
+# the license, and say why in the commit.
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0", # webpki-root-certs: Mozilla's CA list data
+    "ISC",
+    "MIT",
+    "MIT-0",
+    # File-level copyleft, compatible with AGPL-3.0. Used by hypersync-client
+    # and fastrlp; changes to those crates' own files would have to be shared.
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+# Workspace crates are AGPL and ours (publish = false), so they are not checked.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
