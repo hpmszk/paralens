@@ -16,8 +16,6 @@
 //! Interpretation of the data (what a transaction *means*) is not here; that
 //! was the archived engine's job.
 
-#![forbid(unsafe_code)]
-
 pub mod boundary;
 pub mod datastore;
 pub mod error;

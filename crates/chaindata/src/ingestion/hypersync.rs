@@ -12,7 +12,7 @@
 //! For the wallet flow, [`HyperSyncProvider::ingest_chunk`] preloads the in-memory
 //! index from a bulk `wallet_enrichment_query` stream so per-tx classification is
 //! served entirely from local data; single-tx callers fall back to a live
-//! per-hash query ([`HyperSyncProvider::live_fetch`]).
+//! per-hash query (`HyperSyncProvider::live_fetch`).
 
 use std::collections::HashMap;
 use std::sync::Arc;

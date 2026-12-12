@@ -1,0 +1,24 @@
+[package]
+name = "paralens-bytecode"
+description = "EVM runtime bytecode analysis: selectors, interfaces, proxies, metadata, fingerprints"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "paralens_bytecode"
+
+[dependencies]
+alloy-primitives.workspace = true
+hex.workspace = true
+paralens-verify.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
