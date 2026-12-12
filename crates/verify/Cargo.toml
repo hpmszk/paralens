@@ -1,8 +1,11 @@
 [package]
 name = "paralens-verify"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+publish.workspace = true
 
 # The verification kernel: what makes a ParaLens number a *measurement* rather
 # than an output. Content addressing, the claimed/derived trust boundary,
@@ -33,3 +36,6 @@ trybuild = "1"
 [[test]]
 name = "compile_fail"
 path = "tests/compile_fail.rs"
+
+[lints]
+workspace = true

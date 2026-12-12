@@ -1,0 +1,22 @@
+[package]
+name = "paralens-classify"
+description = "Contract classification jobs; v0 is exact rules over runtime bytecode"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "paralens_classify"
+
+[dependencies]
+paralens-bytecode.workspace = true
+paralens-findings.workspace = true
+
+[dev-dependencies]
+alloy-primitives.workspace = true
+
+[lints]
+workspace = true

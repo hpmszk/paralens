@@ -10,7 +10,7 @@
 //! so the rest of L1–L6 is agnostic to which provider produced the trace.
 //!
 //! Log re-attribution reuses the same heuristic the movement timeline already
-//! trusts ([`crate::log_host`]): each receipt log is
+//! trusts (`log_host`): each receipt log is
 //! hosted on the call frame whose callee address emitted it, windowed by
 //! execution order. Any log that fails to host (rare: e.g. emitted address with
 //! no matching callee) falls back to the root frame so the attributed-log count
@@ -31,7 +31,7 @@ use crate::types::V4_POOL_MANAGER;
 ///
 /// `to` is the *effective callee*: the called address for `call`, the created
 /// contract for `create`, the refund recipient for `suicide`. This matches the
-/// semantics [`crate::log_host::trace_callee`] and the
+/// semantics `log_host::trace_callee` and the
 /// attribution layer expect.
 #[derive(Debug, Clone)]
 pub struct FlatTrace {

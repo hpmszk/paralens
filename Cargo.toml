@@ -1,18 +1,58 @@
-# Cargo workspace (virtual root, no root package).
+# Cargo workspace (virtual root, no root package). Dependencies point downward:
 #
-#   crates/verify     paralens-verify     verification kernel: content ids, claimed/derived,
-#                                         bounds, lineage, refusals, seals, finality
+#   apps/cli          paralens            the `paralens` command line
+#   crates/eval       paralens-eval       labelled set, scoring, release gate
+#   crates/classify   paralens-classify   classification jobs (v0: exact bytecode rules)
+#   crates/bytecode   paralens-bytecode   runtime bytecode analysis
+#   crates/findings   paralens-findings   the findings schema every job writes
 #   crates/chaindata  paralens-chaindata  chain data layer: providers, traces, Parquet storage
+#   crates/verify     paralens-verify     verification kernel: content ids, bounds, lineage, seals
 #
-# Earlier projects live on archive/* branches; see README.md.
+# See docs/ARCHITECTURE.md. Earlier projects live on archive/* branches; see README.md.
 [workspace]
 members = [
-    "crates/verify",
+    "apps/cli",
+    "crates/bytecode",
     "crates/chaindata",
+    "crates/classify",
+    "crates/eval",
+    "crates/findings",
+    "crates/verify",
 ]
 resolver = "2"
 
 [workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.98"
 # Dual-licensed: AGPL-3.0-only for everyone, or a commercial license from the
 # copyright holder. See LICENSE and COMMERCIAL-LICENSE.md.
 license = "AGPL-3.0-only"
+repository = "https://github.com/hpmszk/paralens"
+publish = false
+
+[workspace.dependencies]
+paralens-bytecode = { path = "crates/bytecode" }
+paralens-chaindata = { path = "crates/chaindata" }
+paralens-classify = { path = "crates/classify" }
+paralens-eval = { path = "crates/eval" }
+paralens-findings = { path = "crates/findings" }
+paralens-verify = { path = "crates/verify" }
+
+alloy-primitives = { version = "0.8", features = ["serde"] }
+anyhow = "1.0"
+clap = { version = "4", features = ["derive", "env"] }
+hex = "0.4"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "1.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
