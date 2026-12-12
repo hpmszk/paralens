@@ -18,7 +18,7 @@ path = "src/lib.rs"
 ahash = "0.8"
 alloy-primitives = { version = "0.8", features = ["serde"] }
 anyhow = "1.0"
-arrow = "59.0.0"
+arrow = "60.2.0"
 async-trait = "0.1"
 blake3 = "1.5"
 bytes = "1.12.0"
