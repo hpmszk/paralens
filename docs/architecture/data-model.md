@@ -39,6 +39,11 @@ serving.json                                           which job versions the AP
   `contracts` partition written without trace coverage may be replaced by one
   written with it. The old content id is recorded in the new manifest's
   `inputs.supersedes`. This adds facts that were missing and changes none.
+- **Stale derived partitions.** Decoded tables, features and findings record
+  the content ids they were built from in `inputs`. If those inputs change
+  (only a coverage upgrade can do that), the derived partition is stale and
+  is replaced, recording `inputs.supersedes`. With the same inputs, different
+  output is refused: that is non-determinism, and the fix is a version bump.
 - A partition is written only when **every block in it is at or below the
   finalized block** reported by a chain-id-checked endpoint. Finalized
   partitions are never rewritten.

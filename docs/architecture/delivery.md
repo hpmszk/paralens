@@ -33,7 +33,12 @@ REST all see the same claims and the same evidence.
   1. Stored findings for the subject, from the job versions in `serving.json`.
   2. Otherwise, a live read: `eth_getCode` at `finalized` from a
      chain-id-checked RPC, then `classify.rules`, without storing the result.
-     The response states this in `producers` and in `as_of_block`.
+  - `code` is always read live at `finalized` when the chain has an RPC, so
+    top-level `as_of_block` is the block of that read. Each finding carries
+    its own `as_of_block` (for stored rules findings, the deployment block).
+  - Each `producers` entry says `source: "stored"` or `source: "live"`.
+  - With no RPC for the chain and no stored findings, the answer is 503
+    `no_source`; if the live read fails it is 502 `chain_unavailable`.
 
 ## REST
 
@@ -63,7 +68,7 @@ status codes. Unknown chains get 404, and a malformed address gets 400.
 | `get_feed` | `{chain_id, date}` | the feed for that day |
 
 **Transport rules enforced:**
-- `MCP-Protocol-Version` header must be present and equal `_meta["io.modelcontextprotocol/protocolVersion"]`.
+- `MCP-Protocol-Version` header must be present (else -32020) and, when the request carries `_meta["io.modelcontextprotocol/protocolVersion"]`, equal it.
 - `Mcp-Method` must equal the body's `method`, and `Mcp-Name` must equal `params.name` for `tools/call`. A mismatch returns 400 with error `-32020`.
 - Unsupported version: 400 with `-32022` and `data: {supported, requested}`.
 - Unknown method: 404 with `-32601`.

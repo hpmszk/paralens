@@ -61,9 +61,15 @@ For each partition:
 1. Run the job, sort its findings by subject, and serialize them as JSONL.
 2. If the output file does not exist, write it and its manifest (content id,
    row count, job, version, input partition content ids).
-3. If it exists, compare content ids. Equal means nothing to do. A difference is an
-   **error**: the job is non-deterministic, or its logic changed without
-   a version bump. This makes ADR 0001 a checked property rather than a convention.
+3. If it exists, compare content ids. Equal means nothing to do. A difference with
+   the **same inputs** is an **error**: the job is non-deterministic, or its
+   logic changed without a version bump. This makes ADR 0001 a checked
+   property rather than a convention.
+4. A difference with **different inputs** means the stored run is stale (an
+   upstream coverage upgrade added contracts). It is replaced, and the
+   manifest records `inputs.supersedes`. The first live run hit exactly this:
+   RPC-only facts gave 0 findings in 30 blocks; after HyperSync traces were
+   added, the same blocks gave 17.
 
 A replay from block 0 is the same command with `--from 0`.
 

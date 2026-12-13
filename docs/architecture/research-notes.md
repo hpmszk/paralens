@@ -14,6 +14,9 @@ in production.
 | The same endpoint rejects `trace_block` and `debug_traceBlockByNumber` (HTTP 400) | Live calls. Traces must come from HyperSync, BigQuery or a node we run |
 | `TRACE_RPC_URL` and `QUICKNODE_RPC_URL` in `.env` do not resolve | Live calls. Treat both as dead |
 | The Ethereum and Base endpoints answer `eth_getLogs` for one block but return HTTP 400 for ranges of 50+ blocks | Live calls. The RPC source therefore reads logs from block receipts, never from ranged `eth_getLogs` |
+| HyperSync returns traces only from `eth-traces.hypersync.xyz` and `base-traces.hypersync.xyz`; `eth.hypersync.xyz` returned 0 traces for 1,430 transactions at block 20,000,000 | Live backfills 2026-12-13. Traced: 8,472 (Eth, block 20,000,000), 37,854 (Eth, 26,621,760), 3,273 (Base, 69,903,850) traces for 10 blocks each; every transaction had its root trace. Envio [chains page](https://envio.dev/chains): traces are a paid add-on |
+| RPC and HyperSync produce byte-identical `blocks`, `transactions` and `logs` partitions | Same content ids for Ethereum `[26621760, 26621770)` from both sources |
+| The project's Ethereum RPC rate-limits bursts (HTTP 429) | Concurrency 8 tripped it; the limit cleared within seconds |
 
 ## Data sources
 

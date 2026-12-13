@@ -1,0 +1,31 @@
+# Thresholds from docs/architecture/operations.md. Block times: Ethereum 12 s,
+# Base 2 s, so 5 and 30 blocks are both one minute (Gate 2).
+groups:
+  - name: paralens
+    rules:
+      - alert: TipLagEthereum
+        expr: paralens_tip_lag_blocks{chain="1"} > 5
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "Ethereum follower is more than 5 blocks behind the head" }
+      - alert: TipLagBase
+        expr: paralens_tip_lag_blocks{chain="8453"} > 30
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "Base follower is more than 30 blocks behind the head" }
+      - alert: NoPartitionsWritten
+        expr: increase(paralens_partitions_written_total[2h]) == 0 and paralens_finalized_lag_blocks > 0
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { summary: "No immutable partition written for 2 hours while finalized advanced" }
+      - alert: DeepReorg
+        expr: paralens_reorg_depth > 3
+        labels: { severity: page }
+        annotations: { summary: "Reorg deeper than 3 blocks" }
+      - alert: SettlementFailures
+        expr: |
+          sum(rate(paralens_x402_settlements_total{outcome="failed"}[15m]))
+            / clamp_min(sum(rate(paralens_x402_settlements_total[15m])), 1e-9) > 0.10
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "More than 10% of x402 settlements failing" }

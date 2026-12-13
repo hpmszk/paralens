@@ -1,0 +1,66 @@
+# Phase 1 only (after Gate 1, ADR 0004): an Ethereum archive node on the
+# Hetzner box. Phase 0 never starts this file.
+#
+#   openssl rand -hex 32 > deploy/node/jwt.hex   # shared engine-API secret
+#   docker compose -f deploy/node/docker-compose.yml up -d
+#
+# Then point the follower at it: ETH_RPC_URL=http://<host>:8545 and run
+# `paralens extract follow --chain-id 1 --traces required`.
+#
+# Reth's default with no pruning flags is a full archive, which is what
+# trace_block over history needs. Flags below were written against the docs
+# for these versions; run `reth node --help` and `lighthouse bn --help` at
+# the pinned tags before the first sync.
+#
+# Base: this file runs no Base node. Base stays on HyperSync
+# (base-traces) and the hosted RPC until a separate decision on op-reth +
+# op-node.
+
+name: paralens-node
+
+services:
+  reth:
+    image: ghcr.io/paradigmxyz/reth:v2.12.1
+    restart: unless-stopped
+    command:
+      - node
+      - --chain=mainnet
+      - --datadir=/data
+      - --http
+      - --http.addr=0.0.0.0
+      - --http.api=eth,net,web3,trace,debug
+      - --authrpc.addr=0.0.0.0
+      - --authrpc.jwtsecret=/jwt/jwt.hex
+      - --metrics=0.0.0.0:9001
+    volumes:
+      - reth-data:/data
+      - ./jwt.hex:/jwt/jwt.hex:ro
+    ports:
+      - "127.0.0.1:8545:8545"
+      - "30303:30303/tcp"
+      - "30303:30303/udp"
+
+  lighthouse:
+    image: sigp/lighthouse:v8.3.3
+    restart: unless-stopped
+    command:
+      - lighthouse
+      - bn
+      - --network=mainnet
+      - --datadir=/data
+      - --execution-endpoint=http://reth:8551
+      - --execution-jwt=/jwt/jwt.hex
+      - --checkpoint-sync-url=https://mainnet.checkpoint.sigp.io
+      - --http
+      - --http-address=0.0.0.0
+    volumes:
+      - lighthouse-data:/data
+      - ./jwt.hex:/jwt/jwt.hex:ro
+    ports:
+      - "9000:9000/tcp"
+      - "9000:9000/udp"
+    depends_on: [reth]
+
+volumes:
+  reth-data:
+  lighthouse-data:

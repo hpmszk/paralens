@@ -347,18 +347,20 @@ pub async fn require_payment(
     }
     match settled {
         Ok(s) if s.success => {
-            state
-                .metrics
-                .inc("paralens_x402_settled_total", "Payments settled", &[]);
+            state.metrics.inc(
+                "paralens_x402_settlements_total",
+                "x402 settle outcomes",
+                &[("outcome", "settled")],
+            );
             let (mut parts, body) = resp.into_parts();
             parts.headers.insert("PAYMENT-RESPONSE", b64(&s));
             Response::from_parts(parts, body)
         }
         Ok(s) => {
             state.metrics.inc(
-                "paralens_x402_settle_failed_total",
-                "Settlements that failed; the body was withheld",
-                &[],
+                "paralens_x402_settlements_total",
+                "x402 settle outcomes",
+                &[("outcome", "failed")],
             );
             let mut r = payment_required(
                 &cfg,
@@ -374,9 +376,9 @@ pub async fn require_payment(
         }
         Err(e) => {
             state.metrics.inc(
-                "paralens_x402_settle_failed_total",
-                "Settlements that failed; the body was withheld",
-                &[],
+                "paralens_x402_settlements_total",
+                "x402 settle outcomes",
+                &[("outcome", "failed")],
             );
             tracing::warn!(error = %e, "x402 settle failed");
             let mut r = payment_required(&cfg, &path, Some("settlement failed".into()));

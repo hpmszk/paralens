@@ -8,7 +8,7 @@
 //! - [`columnar`]: one column definition per field, from which the Arrow
 //!   schema, the Parquet codec, the content id and the ClickHouse DDL all derive.
 //! - [`store`]: partitioned datasets, manifests and the provisional tip.
-//! - [`validate`]: the checks a batch must pass before it is written.
+//! - [`validate`](mod@validate): the checks a batch must pass before it is written.
 
 pub mod columnar;
 pub mod model;

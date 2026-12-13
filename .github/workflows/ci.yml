@@ -110,10 +110,63 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+  warehouse:
+    name: warehouse (ClickHouse)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      clickhouse:
+        image: clickhouse/clickhouse-server:26.8.63.7
+        env:
+          CLICKHOUSE_USER: paralens
+          CLICKHOUSE_PASSWORD: ci-only
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+        ports: ["8123:8123"]
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8123/ping"
+          --health-interval 5s --health-retries 20
+    env:
+      CLICKHOUSE_URL: http://localhost:8123
+      CLICKHOUSE_USER: paralens
+      CLICKHOUSE_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: test
+          save-if: "false"
+      # The loader against a real server: load once, reload is a no-op,
+      # changed content is refused, UInt256 views read decimals losslessly.
+      - run: cargo test --locked -p paralens-warehouse -- --ignored
+      # The generated schema for both chains is accepted as a whole.
+      - name: full schema applies
+        run: |
+          cargo run --locked -q -p paralens -- warehouse ddl --chain-id 1 --database ci_schema > ddl.sql
+          cargo run --locked -q -p paralens -- warehouse ddl --chain-id 8453 --database ci_schema >> ddl.sql
+          curl -sSf -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" "$CLICKHOUSE_URL/?query=CREATE%20DATABASE%20IF%20NOT%20EXISTS%20ci_schema"
+          awk 'BEGIN{RS=";\n\n"} NF {print > sprintf("stmt_%03d.sql", ++n)}' ddl.sql
+          for f in stmt_*.sql; do
+            curl -sSf -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @"$f" "$CLICKHOUSE_URL/" || { cat "$f"; exit 1; }
+          done
+          echo "$(ls stmt_*.sql | wc -l) statements applied"
+
+  image:
+    name: container image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -f deploy/Dockerfile -t paralens:ci .
+      - name: the image runs
+        run: |
+          docker run --rm paralens:ci --version
+          docker run --rm paralens:ci jobs list
+
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [fmt, clippy, test, docs, deny, eval]
+    needs: [fmt, clippy, test, docs, deny, eval, warehouse, image]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

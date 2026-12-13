@@ -35,13 +35,25 @@ pattern, fingerprints) and any finding.
 
 | Path | Package | Role |
 | --- | --- | --- |
-| `apps/cli` | `paralens` | The command line: `inspect`, `fetch-code`, `eval run`, `eval bless` |
+| `apps/cli` | `paralens` | The command line: `inspect`, `fetch-code`, `eval`, and the pipeline (`extract`, `decode`, `features`, `jobs`, `feed`, `warehouse`, `serve`, `x402`) |
+| `crates/facts` | `paralens-facts` | Immutable Parquet fact store: blocks, transactions, logs, traces, contracts |
+| `crates/extract` | `paralens-extract` | Sources (JSON-RPC, HyperSync, BigQuery, cryo), backfill, tip follower with reorg handling |
+| `crates/decode` | `paralens-decode` | Token transfers, approvals and proxy upgrades decoded from logs |
+| `crates/features` | `paralens-features` | Per-partition activity features and approved pulls |
+| `crates/jobs` | `paralens-jobs` | Versioned job runner, findings store, served-version index |
 | `crates/findings` | `paralens-findings` | The findings schema: basis, evidence, producer, closed family vocabulary |
 | `crates/bytecode` | `paralens-bytecode` | Runtime bytecode analysis |
-| `crates/classify` | `paralens-classify` | Classification jobs; `classify.rules` v0 |
+| `crates/classify` | `paralens-classify` | `classify.rules` (bytecode) and `classify.behaviour` (drainer signal) |
 | `crates/eval` | `paralens-eval` | Labelled set, scoring, the no-regression gate |
-| `crates/chaindata` | `paralens-chaindata` | Chain data layer: providers, traces, Parquet storage |
+| `crates/feed` | `paralens-feed` | The daily family feed |
+| `crates/warehouse` | `paralens-warehouse` | ClickHouse schema and load-once loader |
+| `crates/api` | `paralens-api` | REST, MCP and x402 over one explanation object |
+| `crates/telemetry` | `paralens-telemetry` | Prometheus metrics |
+| `crates/chaindata` | `paralens-chaindata` | Earlier chain data layer (providers, trace normalization) |
 | `crates/verify` | `paralens-verify` | Verification kernel: content ids, chain identity, seals |
+
+The architecture is in [docs/architecture/](docs/architecture/README.md);
+deployment files are in [deploy/](deploy/).
 
 ## Development
 
@@ -49,9 +61,10 @@ pattern, fingerprints) and any finding.
 scripts/ci-local.sh         # everything CI runs, in the same order
 ```
 
-CI runs formatting, clippy, tests, docs, a supply-chain check (cargo-deny)
-and the evaluation gate on every pull request; `ci-ok` is the required
-check. Tagging `vX.Y.Z` releases the CLI for Linux and macOS. See
+CI runs formatting, clippy, tests, docs, a supply-chain check (cargo-deny),
+the evaluation gate, the ClickHouse warehouse tests and a container build on
+every pull request; `ci-ok` is the required check. Tagging `vX.Y.Z` releases
+the CLI for Linux and macOS and pushes the image to GHCR. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Earlier projects (archived, not deleted)

@@ -9,7 +9,7 @@ Everything runs on a laptop or in CI.
 | Facts | HyperSync (with `ENVIO_API_TOKEN`) or the project RPC write Parquet to `.paralens_data/` |
 | Contract checks | Live `eth_getCode` |
 | Labels | Human work, see `eval/README.md` |
-| BigQuery | Optional. Needs `GOOGLE_CLOUD_PROJECT` and a token; every query is dry-run against `--max-bytes` first |
+| BigQuery | Optional, contracts only. Needs `BIGQUERY_PROJECT` and `BIGQUERY_ACCESS_TOKEN`; every query is dry-run against the byte cap first |
 
 ## Phase 1: Hetzner AX162 (after Gate 1, ADR 0004)
 
@@ -30,8 +30,18 @@ Everything runs on a laptop or in CI.
 are in `deploy/node/`, kept separate so Phase 0 never starts them.
 
 **Image.** `deploy/Dockerfile` is a multi-stage build that ends in a distroless
-image with the `paralens` binary. The release workflow pushes it to
-`ghcr.io/hpmszk/paralens:<version>`.
+(`nonroot`) image with the `paralens` binary, `serving.json` and the eval
+baseline. CI builds and runs it on every PR (`image` job). The release
+workflow pushes it to `ghcr.io/<owner>/<repo>:<version>` and `:latest` with
+plain `docker` commands (no extra third-party actions to pin).
+
+**Pinned images.** ClickHouse `26.8.63.7` (26.8 LTS), Prometheus `v3.5.0`,
+Reth `v2.12.1`, Lighthouse `v8.3.3`, `rust:1.98.1-slim-bookworm`,
+`gcr.io/distroless/cc-debian12:nonroot`. Each tag was checked to exist on its
+registry when written.
+
+**Base.** `deploy/node/` runs no Base node. Base stays on HyperSync
+(`base-traces`) and the hosted RPC until op-reth + op-node is decided.
 
 **Pre-merge history.** Reth syncs it from peers, or imports it from era/era1
 files when available. *Unconfirmed:* Reth's era import flags at our pinned
@@ -50,8 +60,13 @@ so it cannot drift from the Parquet files.
   an error. This is the same immutability rule as the fact store.
 - 256-bit values are loaded as `String` and exposed through `UInt256` views.
 
-CI runs the warehouse integration tests against a ClickHouse service container.
-Locally they skip unless `CLICKHOUSE_URL` is set (tests stay offline by default).
+CI runs the warehouse integration test against a ClickHouse service container
+(`warehouse` job), and applies the full generated schema for both chains.
+Locally the test is `#[ignore]`d (tests stay offline); run it with
+`CLICKHOUSE_URL=… cargo test -p paralens-warehouse -- --ignored`.
+
+Findings go to a `findings` table (`ReplacingMergeTree`, keyed by finding id);
+reloading them is safe and duplicates collapse on merge (query with `FINAL`).
 
 ## Observability
 
@@ -66,9 +81,11 @@ Every long-running process serves `/metrics`.
 | `paralens_partitions_written_total{chain,table}` | counter | immutable partitions written |
 | `paralens_source_errors_total{chain,source}` | counter | source call failures after retries |
 | `paralens_http_requests_total{route,status}` | counter | API requests |
-| `paralens_x402_settlements_total{outcome}` | counter | settle outcomes |
+| `paralens_x402_settlements_total{outcome}` | counter | settle outcomes (`settled`, `failed`) |
+| `paralens_x402_rejected_total` | counter | payments refused before or at verify |
+| `paralens_mcp_requests_total{method}` | counter | MCP requests |
 
-Logs are structured (`tracing`, JSON when `PARALENS_LOG_JSON=1`). They never
+Logs are structured (`tracing`, filter `PARALENS_LOG`, JSON when `PARALENS_LOG_FORMAT=json`). They never
 contain RPC URLs (which embed keys) or the contents of payment payloads.
 
 ## Alerts (Prometheus rules in `deploy/prometheus/alerts.yml`)

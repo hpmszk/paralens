@@ -16,8 +16,8 @@ fn coverage(&self) -> Coverage;                                 // which tables 
 | Source | Phase | Tables | Notes |
 | --- | --- | --- | --- |
 | `rpc` | 0+ | blocks, transactions (with receipts), logs; traces and contracts only if the endpoint traces | Uses `eth_getBlockByNumber` (full), `eth_getBlockReceipts`, then `trace_block` if available. Without traces, `contracts` holds receipt-level deployments and `coverage.traces = false`. Runtime code comes from `eth_getCode` at the deployment block. |
-| `hypersync` | 0+ | all five | Parity-style traces include create results with runtime `code`. Needs `ENVIO_API_TOKEN`. The Phase 0 bulk source. |
-| `bigquery` | 0 | all five (Ethereum) | Google Blockchain Analytics. Reads `INFORMATION_SCHEMA.COLUMNS` first and refuses if a column it maps is missing. Every query is **dry-run first**, and refused if `totalBytesProcessed` exceeds `--max-bytes`. Filters on `block_timestamp` so monthly partitions prune. Auth is a bearer token (`GOOGLE_OAUTH_ACCESS_TOKEN`, e.g. from `gcloud auth print-access-token`). |
+| `hypersync` | 0+ | all five | Parity-style traces include create results with runtime `code`. Needs `ENVIO_API_TOKEN`. The Phase 0 bulk source. **Traces come only from the `eth-traces` / `base-traces` endpoints** (a paid add-on); the plain endpoints answer trace queries with zero rows. Verified live on both chains (`research-notes.md`). |
+| `bigquery` | 0 | `contracts` only (Ethereum, ethereum-etl `crypto_ethereum`) | Reads `INFORMATION_SCHEMA.COLUMNS` first and refuses if a column it maps is missing. Every query is **dry-run first**, and refused if `totalBytesProcessed` exceeds the byte cap. Auth: `BIGQUERY_PROJECT` and a bearer token in `BIGQUERY_ACCESS_TOKEN` (`gcloud auth print-access-token`). Not run live: no credentials yet. |
 | `cryo` | 1 | all five | Imports a directory of cryo Parquet output (from our own Reth node). Maps cryo's columns (decimal-string values, `_`-joined trace addresses) and recomputes code hashes, which cryo appears to swap. |
 
 The design doc's Phase 1 node is Reth in archive mode with a consensus client
@@ -37,11 +37,19 @@ paralens extract backfill --chain-id 1 --source hypersync --from 21000000 --to 2
    - block numbers are contiguous;
    - each block's `parent_hash` equals the previous block's `block_hash`;
    - transaction and log counts match their blocks;
-   - every row's block hash belongs to the partition.
+   - every row's block hash belongs to the partition;
+   - with trace coverage, **every transaction has its root trace**. Parity
+     traces always carry one root frame per transaction, failed ones
+     included, so a source that returns fewer has returned an incomplete set.
+     Without this check an empty trace set would commit "no contracts were
+     created here" as an immutable fact (this happened in the first live run).
    
    Then write all five tables, each with a manifest.
 5. Partitions run concurrently, up to `--concurrency`. The rate limit is the
    source's: hosted RPCs throttle, and cryo's own README warns about this.
+   HTTP 429 is its own error: retried with `Retry-After` when sent, else a
+   1 s floor doubled per attempt (capped at 60 s). A burst at concurrency 8
+   tripped the project's Ethereum endpoint; 4 with backoff completed.
 
 ## Tip follower
 
