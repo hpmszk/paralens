@@ -17,6 +17,7 @@ pub mod op {
     pub const DUP1: u8 = 0x80;
     pub const DUP2: u8 = 0x81;
     pub const DELEGATECALL: u8 = 0xf4;
+    pub const INVALID: u8 = 0xfe;
 }
 
 /// One decoded instruction.

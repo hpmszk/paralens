@@ -16,7 +16,7 @@ use paralens_jobs::{FindingsIndex, ServedJob};
 use serde::{Deserialize, Serialize};
 
 /// Bump on any change to feed output.
-pub const FEED_VERSION: &str = "1";
+pub const FEED_VERSION: &str = "2";
 /// Example addresses listed per group.
 pub const MAX_EXAMPLES: usize = 5;
 
