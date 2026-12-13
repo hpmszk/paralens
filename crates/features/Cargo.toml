@@ -12,6 +12,13 @@ publish.workspace = true
 name = "paralens_features"
 
 [dependencies]
+alloy-primitives.workspace = true
+paralens-decode.workspace = true
+paralens-facts.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true

@@ -114,13 +114,28 @@ and skipped, never guessed.
 
 ## Features (features version 1)
 
+Per partition, rebuilt from facts and decoded tables (`crates/features`):
+
 | Table | Grain | Columns |
 | --- | --- | --- |
-| `contract_features` | contract | `address`, `deployed_block`, `deployer`, `factory`, `code_hash`, `skeleton`, `size`, `selector_count`, `interfaces`, `proxy`, `calls_in`, `unique_callers`, `approvals_received`, `pulls_after_approval`, `value_in`, `value_out`, `first_seen`, `last_seen` |
-| `address_features` | address | `address`, `first_seen`, `first_funder?`, `first_funding_tx?`, `contracts_deployed`, `txs_sent` |
+| `contract_activity` | called or approved address | `address`, `first_block`, `last_block`, `calls_in`, `unique_callers`, `approvals_received`, `approvers`, `approved_pulls`, `pulled_approvers`, `pull_recipients` |
+| `address_activity` | sending or funded address | `address`, `first_block`, `txs_sent`, `contracts_deployed`, `first_funder?`, `first_funding_tx?` |
+| `approved_pulls` | token transfer | `block_number`, `tx_hash`, `tx_index`, `log_index`, `batch_index`, `spender`, `token`, `standard`, `approver`, `recipient`, `caller`, `amount` |
 
-Features are aggregated per partition and merged associatively, so a full
-rebuild parallelizes over partitions.
+**Approved pull.** A token transfer counts as an approved pull when all of these hold:
+
+- it moved an approver's tokens;
+- the transaction called a spender the approver had approved earlier in the
+  same partition;
+- the transaction was sent by someone other than the approver;
+- the tokens went to an address that is neither the approver nor the spender.
+
+Approvals given before the partition starts are invisible to it, so the
+table undercounts; it never invents a pull.
+
+Static code features (selectors, interfaces, proxy, skeleton) are not
+stored. They are recomputed from `contracts.code`, which is cheap and keyed
+by code hash.
 
 ## Findings
 

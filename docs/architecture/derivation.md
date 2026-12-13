@@ -19,28 +19,36 @@ This reads `logs` partitions and writes `decoded/<chain>/<DECODER_VERSION>/…`
 paralens features build --chain-id 1 --from … --to …
 ```
 
-This reads facts and decoded tables per partition, builds partial aggregates,
-and merges them. A contract's code is analysed once, by `paralens-bytecode`,
-keyed by code hash. Two activity counters matter for behavioural jobs:
+This reads one partition's facts and decoded tables and writes
+`contract_activity`, `address_activity` and `approved_pulls` (columns in
+`data-model.md`).
 
-- `approvals_received`: approvals where the contract is the spender.
-- `pulls_after_approval`: token transfers that the contract moved out of an
-  approver's account in the same or a later block, where the contract was the
-  transaction's callee. This is the behavioural footprint of a drainer, and
-  also of every legitimate router, so it is a feature, not a verdict.
+`approved_pulls` is the behavioural footprint of a drainer. It is also the
+footprint of relayed and meta-transaction flows, so it is a feature for jobs
+to weigh, not a verdict.
 
 ## Jobs
 
 ```rust
 pub trait Job {
-    fn name(&self) -> &'static str;        // e.g. "classify.rules"
-    fn version(&self) -> &'static str;     // bump on any output change
-    fn run(&self, input: &PartitionInput) -> Result<Vec<Finding>>;
+    fn name(&self) -> &'static str;                   // e.g. "classify.rules"
+    fn version(&self) -> &'static str;                // bump on any output change
+    fn code_needed(&self, input: &JobInput) -> Vec<Address>;
+    fn run(&self, input: &JobInput) -> Vec<Finding>;
 }
 ```
 
-`PartitionInput` gives read access to one partition's facts, decoded tables
-and features. A job cannot write to them: the runner owns all writes.
+`JobInput` holds one partition's contracts, features and approved pulls,
+plus the runtime code the job asked for. A job cannot write; the runner owns
+all writes.
+
+**Code is read at the partition's last block, from a chain-checked endpoint.**
+Code at a finalized block never changes, so a job that reads it stays a pure
+function of its inputs.
+
+The obvious alternative, looking code up among the contracts already in the
+store, would make a job's output depend on how much history happens to be
+backfilled. That would break the rerun check below.
 
 ### Runner
 
@@ -53,8 +61,8 @@ For each partition:
 1. Run the job, sort its findings by subject, and serialize them as JSONL.
 2. If the output file does not exist, write it and its manifest (content id,
    row count, job, version, input partition content ids).
-3. If it exists, compare content ids. Equal means nothing to do. Different
-   means **error**: the job is non-deterministic, or its logic changed without
+3. If it exists, compare content ids. Equal means nothing to do. A difference is an
+   **error**: the job is non-deterministic, or its logic changed without
    a version bump. This makes ADR 0001 a checked property rather than a convention.
 
 A replay from block 0 is the same command with `--from 0`.
@@ -64,7 +72,7 @@ A replay from block 0 is the same command with `--from 0`.
 | Job | Version | Basis | What it does |
 | --- | --- | --- | --- |
 | `classify.rules` | 0.2.0 | observed | Exact structural rules over runtime bytecode: EIP-1167/1967 proxies, Safe proxies, ERC-20/721/1155, Uniswap V2/V3-style pools, Tornado-style ZK pools, Compound-style and Aave-style lending markets. Abstains otherwise. |
-| `classify.behaviour` | 0.1.0 | inferred | Flags `drainer` candidates from features: many distinct approvers whose tokens the contract later pulled to an account that is neither the approver nor the contract, with no standard interface. Confidence is fixed and documented as **uncalibrated** until the eval set holds enough drainer labels. |
+| `classify.behaviour` | 0.1.0 | inferred | Flags `drainer` when all of these hold: at least 3 distinct approvers had tokens pulled; the pulls went to at most 2 recipients; and the contract's code at the partition's last block implements no recognised interface and is not a proxy. Evidence: the code plus up to 5 pull transactions. Confidence is fixed at 0.5 and is **uncalibrated** until the eval set holds drainer labels. |
 
 ## Findings store
 
