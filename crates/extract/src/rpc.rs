@@ -66,6 +66,18 @@ impl JsonRpc {
             .await
             .map_err(|e| SourceError::Transport(format!("{method}: {}", e.without_url())))?;
         let status = resp.status();
+        if status.as_u16() == 429 {
+            let retry_after = resp
+                .headers()
+                .get("retry-after")
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.trim().parse::<u64>().ok())
+                .map(Duration::from_secs);
+            return Err(SourceError::RateLimited {
+                message: format!("{method}: HTTP 429"),
+                retry_after,
+            });
+        }
         if matches!(status.as_u16(), 400 | 404 | 405) {
             return Err(SourceError::Unsupported(format!("{method}: HTTP {status}")));
         }

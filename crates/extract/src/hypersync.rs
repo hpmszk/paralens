@@ -26,10 +26,16 @@ use crate::source::{Heads, Source, SourceError};
 
 /// Default HyperSync endpoint for a chain.
 #[must_use]
-pub fn default_url(chain_id: u64) -> Option<&'static str> {
-    match chain_id {
-        1 => Some("https://eth.hypersync.xyz"),
-        8453 => Some("https://base.hypersync.xyz"),
+/// HyperSync endpoint for a chain. Traces are served from separate
+/// `*-traces` endpoints (a paid add-on); the plain endpoints answer trace
+/// queries with no rows, which validation refuses (every transaction needs
+/// its root trace).
+pub fn default_url(chain_id: u64, traces: bool) -> Option<&'static str> {
+    match (chain_id, traces) {
+        (1, false) => Some("https://eth.hypersync.xyz"),
+        (1, true) => Some("https://eth-traces.hypersync.xyz"),
+        (8453, false) => Some("https://base.hypersync.xyz"),
+        (8453, true) => Some("https://base-traces.hypersync.xyz"),
         _ => None,
     }
 }
@@ -476,7 +482,40 @@ mod tests {
             trace_address: Some(vec![0]),
             ..HsTrace::default()
         };
-        let batch = convert(BlockRange::new(7, 8), true, &[block], &[tx], &[], &[create]).unwrap();
+        // The root frame: the transaction calling the factory 0xfa.
+        let root = HsTrace {
+            block_number: Some(7),
+            block_hash: Some(fh(7)),
+            transaction_hash: Some(fh(0xaa)),
+            transaction_position: Some(0),
+            type_: Some("call".into()),
+            call_type: Some("call".into()),
+            from: Some(fh(0xee)),
+            to: Some(fh(0xfa)),
+            subtraces: Some(1),
+            trace_address: Some(vec![]),
+            ..HsTrace::default()
+        };
+        // Without the root frame the batch is incomplete and must be refused.
+        let partial = convert(
+            BlockRange::new(7, 8),
+            true,
+            std::slice::from_ref(&block),
+            std::slice::from_ref(&tx),
+            &[],
+            std::slice::from_ref(&create),
+        )
+        .unwrap();
+        assert!(paralens_facts::validate(&partial).is_err());
+        let batch = convert(
+            BlockRange::new(7, 8),
+            true,
+            &[block],
+            &[tx],
+            &[],
+            &[root, create],
+        )
+        .unwrap();
         paralens_facts::validate(&batch).unwrap();
         assert_eq!(batch.blocks[0].tx_count, 1);
         assert_eq!(batch.transactions[0].status, Some(true));

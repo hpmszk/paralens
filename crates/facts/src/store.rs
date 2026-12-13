@@ -94,6 +94,16 @@ pub struct WriteMeta {
     pub inputs: BTreeMap<String, String>,
 }
 
+/// A manifest's inputs without the bookkeeping `supersedes` entry.
+#[must_use]
+pub fn own_inputs(inputs: &BTreeMap<String, String>) -> BTreeMap<&str, &str> {
+    inputs
+        .iter()
+        .filter(|(k, _)| k.as_str() != "supersedes")
+        .map(|(k, v)| (k.as_str(), v.as_str()))
+        .collect()
+}
+
 /// Did a write create the partition, or find identical rows already there?
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WriteOutcome {
@@ -211,7 +221,17 @@ impl Dataset {
     /// Write one partition of rows. Rows are written exactly as given (sort first).
     ///
     /// If the partition is already committed with the same content id this is
-    /// a no-op; with a different content id it is an error, never an overwrite.
+    /// a no-op; with a different content id it is an error, never an overwrite,
+    /// with two exceptions:
+    ///
+    /// - a coverage upgrade of `traces`/`contracts` (written without traces,
+    ///   completed by a source that has them);
+    /// - a derived partition (one whose `meta.inputs` names the content ids it
+    ///   was built from) whose inputs have changed since it was written. It is
+    ///   stale, not contradicted. With the same inputs, different rows are
+    ///   still a conflict: that is non-determinism.
+    ///
+    /// Both record the replaced content id as `inputs.supersedes`.
     ///
     /// # Errors
     /// Returns [`FactError::ImmutableConflict`] on different rows, or an I/O or encoding error.
@@ -239,7 +259,9 @@ impl Dataset {
             let upgrade = COVERAGE_DEPENDENT.contains(&R::TABLE)
                 && !existing.coverage.traces
                 && meta.coverage.traces;
-            if !upgrade {
+            let stale =
+                !meta.inputs.is_empty() && own_inputs(&existing.inputs) != own_inputs(&meta.inputs);
+            if !upgrade && !stale {
                 return Err(FactError::ImmutableConflict {
                     table: R::TABLE.into(),
                     range,

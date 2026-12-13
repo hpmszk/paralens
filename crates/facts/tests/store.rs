@@ -281,3 +281,34 @@ fn provisional_blocks_are_stored_by_number_and_hash() {
         .put_provisional(&chain(BlockRange::new(10, 12), 0))
         .is_err());
 }
+
+#[test]
+fn derived_partitions_are_replaced_only_when_their_inputs_change() {
+    use paralens_facts::store::WriteMeta;
+    let dir = tempfile::tempdir().unwrap();
+    let ds = paralens_facts::Dataset::new(dir.path().join("derived"));
+    let range = BlockRange::new(0, 4);
+    let a = chain(range, 0).blocks;
+    let b = chain(range, 7).blocks;
+    let meta = |input: &str| WriteMeta {
+        chain_id: 1,
+        source: "derived@1".into(),
+        inputs: [("contracts".to_string(), input.to_string())].into(),
+        ..WriteMeta::default()
+    };
+    assert!(matches!(
+        ds.write(range, &a, &meta("blake3:old")).unwrap(),
+        WriteOutcome::Written(_)
+    ));
+    // Same inputs, different rows: non-determinism, refused.
+    assert!(ds.write(range, &b, &meta("blake3:old")).is_err());
+    // New inputs (an upstream coverage upgrade): the partition was stale.
+    let WriteOutcome::Written(m) = ds.write(range, &b, &meta("blake3:new")).unwrap() else {
+        panic!("expected a replacement");
+    };
+    assert_eq!(m.inputs.get("supersedes"), Some(&rows_content_id(&a)));
+    // Raw facts (no inputs) keep the strict rule.
+    let raw = paralens_facts::Dataset::new(dir.path().join("raw"));
+    raw.write(range, &a, &WriteMeta::default()).unwrap();
+    assert!(raw.write(range, &b, &WriteMeta::default()).is_err());
+}

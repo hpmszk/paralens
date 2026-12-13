@@ -6,6 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use alloy_primitives::Address;
+use paralens_facts::store::own_inputs;
 use paralens_facts::BlockRange;
 use paralens_findings::Finding;
 use serde::{Deserialize, Serialize};
@@ -80,7 +81,7 @@ impl FindingsStore {
         chain_id: u64,
         range: BlockRange,
         findings: &[Finding],
-        inputs: BTreeMap<String, String>,
+        mut inputs: BTreeMap<String, String>,
     ) -> Result<RunOutcome, JobError> {
         let bytes = encode(findings)?;
         let content_id = format!("blake3:{}", blake3::hash(&bytes).to_hex());
@@ -95,13 +96,18 @@ impl FindingsStore {
                     content_id,
                 });
             }
-            return Err(JobError::NonDeterministic {
-                job: job.name().into(),
-                version: job.version().into(),
-                range,
-                stored: m.content_id,
-                new: content_id,
-            });
+            // Different inputs (an upstream coverage upgrade): the stored run
+            // is stale and is replaced. Same inputs, different output: a bug.
+            if own_inputs(&m.inputs) == own_inputs(&inputs) {
+                return Err(JobError::NonDeterministic {
+                    job: job.name().into(),
+                    version: job.version().into(),
+                    range,
+                    stored: m.content_id,
+                    new: content_id,
+                });
+            }
+            inputs.insert("supersedes".into(), m.content_id);
         }
         write_atomic(&dir.join(format!("{}.jsonl", stem(range))), &bytes)?;
         let manifest = FindingsManifest {

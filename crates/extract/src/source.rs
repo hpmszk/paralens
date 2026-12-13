@@ -16,9 +16,16 @@ pub struct Heads {
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum SourceError {
-    /// Network, rate limit or a temporarily missing block: worth retrying.
+    /// Network failure or a temporarily missing block: worth retrying.
     #[error("transport: {0}")]
     Transport(String),
+    /// The endpoint asked us to slow down (HTTP 429): retried with a longer
+    /// backoff, honouring `Retry-After` when the endpoint sends one.
+    #[error("rate limited: {message}")]
+    RateLimited {
+        message: String,
+        retry_after: Option<Duration>,
+    },
     /// Data changed between calls (a reorg raced the fetch): worth retrying.
     #[error("inconsistent: {0}")]
     Inconsistent(String),
@@ -35,7 +42,9 @@ impl SourceError {
     pub fn retryable(&self) -> bool {
         matches!(
             self,
-            SourceError::Transport(_) | SourceError::Inconsistent(_)
+            SourceError::Transport(_)
+                | SourceError::Inconsistent(_)
+                | SourceError::RateLimited { .. }
         )
     }
 }
@@ -78,6 +87,11 @@ pub async fn check_chain(source: &dyn Source, declared: u64) -> Result<(), Sourc
 ///
 /// # Errors
 /// Returns the last error.
+/// The shortest wait after a rate limit, doubled per attempt.
+pub const RATE_LIMIT_MIN_WAIT: Duration = Duration::from_secs(1);
+/// The longest single wait after a rate limit.
+pub const RATE_LIMIT_MAX_WAIT: Duration = Duration::from_secs(60);
+
 pub async fn with_retry<T, F, Fut>(
     attempts: u32,
     base: Duration,
@@ -92,7 +106,14 @@ where
         match f().await {
             Ok(v) => return Ok(v),
             Err(e) if e.retryable() && attempt + 1 < attempts => {
-                let wait = base * 2u32.saturating_pow(attempt);
+                let backoff = base * 2u32.saturating_pow(attempt);
+                let wait = match &e {
+                    SourceError::RateLimited { retry_after, .. } => retry_after
+                        .unwrap_or(backoff)
+                        .max(RATE_LIMIT_MIN_WAIT * 2u32.saturating_pow(attempt))
+                        .min(RATE_LIMIT_MAX_WAIT),
+                    _ => backoff,
+                };
                 tracing::warn!(error = %e, attempt, wait_ms = wait.as_millis() as u64, "retrying source call");
                 tokio::time::sleep(wait).await;
                 attempt += 1;
@@ -106,6 +127,34 @@ where
 mod tests {
     use super::*;
     use std::sync::atomic::{AtomicU32, Ordering};
+
+    #[tokio::test(start_paused = true)]
+    async fn rate_limits_back_off_longer_and_honour_retry_after() {
+        let calls = AtomicU32::new(0);
+        let started = tokio::time::Instant::now();
+        let out = with_retry(3, Duration::from_millis(1), || {
+            let n = calls.fetch_add(1, Ordering::SeqCst);
+            async move {
+                if n == 0 {
+                    Err(SourceError::RateLimited {
+                        message: "429".into(),
+                        retry_after: Some(Duration::from_secs(5)),
+                    })
+                } else if n == 1 {
+                    Err(SourceError::RateLimited {
+                        message: "429".into(),
+                        retry_after: None,
+                    })
+                } else {
+                    Ok(n)
+                }
+            }
+        })
+        .await;
+        assert_eq!(out.unwrap(), 2);
+        // 5 s (Retry-After) then 2 s (the floor doubled), not 1 ms + 2 ms.
+        assert_eq!(started.elapsed(), Duration::from_secs(7));
+    }
 
     #[tokio::test]
     async fn retries_transient_errors_only() {

@@ -12,6 +12,27 @@ publish.workspace = true
 name = "paralens_api"
 
 [dependencies]
+alloy-primitives.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+base64.workspace = true
+paralens-bytecode.workspace = true
+paralens-classify.workspace = true
+paralens-extract.workspace = true
+paralens-feed.workspace = true
+paralens-findings.workspace = true
+paralens-jobs.workspace = true
+paralens-telemetry.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tower.workspace = true
 
 [lints]
 workspace = true

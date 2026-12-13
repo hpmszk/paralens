@@ -18,15 +18,27 @@ anyhow.workspace = true
 clap.workspace = true
 dotenvy = "0.15"
 hex.workspace = true
+async-trait.workspace = true
+paralens-api.workspace = true
 paralens-bytecode.workspace = true
 paralens-classify.workspace = true
+paralens-decode.workspace = true
 paralens-eval.workspace = true
+paralens-extract.workspace = true
+paralens-facts.workspace = true
+paralens-features.workspace = true
+paralens-feed.workspace = true
 paralens-findings.workspace = true
+paralens-jobs.workspace = true
+paralens-telemetry.workspace = true
 paralens-verify.workspace = true
+paralens-warehouse.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tokio.workspace = true
+tokio = { workspace = true, features = ["signal", "time"] }
 
 [lints]
 workspace = true

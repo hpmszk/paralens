@@ -476,6 +476,9 @@ pub fn build_partition(
             meta.inputs.insert(name.into(), m.content_id);
         }
     }
+    if let Some(m) = facts.dataset().manifest("traces", range)? {
+        meta.inputs.insert("traces".into(), m.content_id);
+    }
     for name in ["token_transfers", "approvals"] {
         if let Some(m) = decoded.manifest(name, range)? {
             meta.inputs.insert(name.into(), m.content_id);

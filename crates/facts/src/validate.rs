@@ -28,7 +28,8 @@ fn fail(table: &'static str, block: u64, reason: impl Into<String>) -> Validatio
 /// parent hash is the previous block's hash, and every other row names a
 /// block hash from this batch. With `transactions` present: each block's
 /// transaction count matches. Contracts must carry `keccak256(code)`. Without
-/// trace coverage, the traces table must be empty.
+/// trace coverage, the traces table must be empty; with it, every
+/// transaction must have its root trace.
 ///
 /// # Errors
 /// Returns the first check that fails.
@@ -153,6 +154,33 @@ pub fn validate(batch: &FactBatch) -> Result<(), ValidationError> {
         }
         for t in &batch.traces {
             same_block("traces", t.block_number, t.block_hash)?;
+        }
+        // Parity-style traces carry one root frame per transaction, failed
+        // ones included. A traced batch missing any is incomplete: writing it
+        // would commit "no contracts were created here" as an immutable fact.
+        if batch.coverage.traces && batch.tables.contains(&Table::Transactions) {
+            let roots: BTreeSet<B256> = batch
+                .traces
+                .iter()
+                .filter(|t| t.trace_address.is_empty())
+                .filter_map(|t| t.tx_hash)
+                .collect();
+            if let Some(tx) = batch
+                .transactions
+                .iter()
+                .find(|tx| !roots.contains(&tx.tx_hash))
+            {
+                return Err(fail(
+                    "traces",
+                    tx.block_number,
+                    format!(
+                        "coverage claims traces but transaction {} has no root trace ({} of {} transactions traced)",
+                        tx.tx_hash,
+                        batch.transactions.iter().filter(|t| roots.contains(&t.tx_hash)).count(),
+                        batch.transactions.len()
+                    ),
+                ));
+            }
         }
     }
 

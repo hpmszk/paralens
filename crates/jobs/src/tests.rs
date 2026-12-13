@@ -200,3 +200,39 @@ fn jobs_are_found_by_name() {
     let served = Serving::current();
     assert_eq!(served.jobs.len(), 2);
 }
+
+#[tokio::test]
+async fn a_run_over_upgraded_inputs_replaces_the_stale_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let facts = FactStore::open(dir.path(), 1, Some(4)).unwrap();
+    facts
+        .write_batch(&partition_with_a_token(4), "test")
+        .unwrap();
+    let range = BlockRange::new(0, 4);
+    let store = FindingsStore::new(dir.path());
+    let inputs = |c: &str| [("contracts".to_string(), c.to_string())].into();
+    let job = Drifting(false);
+    store
+        .write(&job, 1, range, &[], inputs("blake3:old"))
+        .unwrap();
+    let input = JobInput {
+        chain_id: 1,
+        range,
+        contracts: facts.dataset().read(range).unwrap(),
+        activity: Vec::new(),
+        pulls: Vec::new(),
+        code: BTreeMap::new(),
+    };
+    let more = Drifting(true).run(&input);
+    // Same inputs: refused. New inputs: replaced.
+    assert!(matches!(
+        store.write(&job, 1, range, &more, inputs("blake3:old")),
+        Err(JobError::NonDeterministic { .. })
+    ));
+    assert!(matches!(
+        store
+            .write(&job, 1, range, &more, inputs("blake3:new"))
+            .unwrap(),
+        RunOutcome::Written { findings: 1, .. }
+    ));
+}
