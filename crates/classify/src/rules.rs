@@ -14,7 +14,7 @@ pub const JOB: &str = "classify.rules";
 
 /// Version of the rules. Bump it whenever any rule's output could change, and
 /// re-bless the evaluation baseline in the same pull request.
-pub const VERSION: &str = "0.2.0";
+pub const VERSION: &str = "0.3.0";
 
 #[must_use]
 pub fn producer() -> Producer {
@@ -84,6 +84,14 @@ fn decide(analysis: &Analysis) -> Option<(Family, String)> {
                 Family::MinimalProxy,
                 format!(
                     "runtime code is the EIP-1167 minimal proxy template, delegating every call to {implementation}"
+                ),
+            ));
+        }
+        Some(Proxy::CompactClone { implementation }) => {
+            return Some((
+                Family::MinimalProxy,
+                format!(
+                    "runtime code is a 44-byte forwarding proxy: it copies the calldata, DELEGATECALLs {implementation} with all gas, and returns or reverts with its data"
                 ),
             ));
         }

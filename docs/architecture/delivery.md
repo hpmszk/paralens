@@ -18,7 +18,7 @@ REST all see the same claims and the same evidence.
                          {"selector": "0x8da5cb5b", "signature": null}]},
   "findings": [ /* Finding objects, exactly as stored (ADR 0002) */ ],
   "summary": "Upgradeable proxy: reads the EIP-1967 implementation slot and delegates every call.",
-  "producers": [{"job": "classify.rules", "version": "0.2.0"}]
+  "producers": [{"job": "classify.rules", "version": "0.3.0"}]
 }
 ```
 

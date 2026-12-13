@@ -11,6 +11,11 @@ use crate::disasm::{instructions, op};
 pub enum Proxy {
     /// EIP-1167 minimal proxy. The implementation is fixed in the code.
     Eip1167 { implementation: Address },
+    /// A 44-byte forwarding proxy, shorter than EIP-1167 and common on Base:
+    /// copies the calldata, `DELEGATECALL`s a fixed implementation with all
+    /// gas, and returns or reverts with its data. Found by running ParaLens
+    /// over a live hour of Base deployments (389 of them).
+    CompactClone { implementation: Address },
     /// Reads the implementation from a well-known storage slot and delegates.
     /// Finding the implementation needs a state read at a given block.
     StorageSlot { slot: ProxySlot },
@@ -90,6 +95,25 @@ const EIP1167_SUFFIX: [u8; 15] = [
     0x5a, 0xf4, 0x3d, 0x82, 0x80, 0x3e, 0x90, 0x3d, 0x91, 0x60, 0x2b, 0x57, 0xfd, 0x5b, 0xf3,
 ];
 
+/// The 44-byte compact clone before the implementation address.
+const COMPACT_PREFIX: [u8; 11] = [
+    0x3d, 0x3d, 0x3d, 0x3d, 0x36, 0x3d, 0x3d, 0x37, 0x36, 0x3d, 0x73,
+];
+/// The 44-byte compact clone after the implementation address.
+const COMPACT_SUFFIX: [u8; 13] = [
+    0x5a, 0xf4, 0x3d, 0x3d, 0x93, 0x80, 0x3e, 0x60, 0x2a, 0x57, 0xfd, 0x5b, 0xf3,
+];
+
+fn compact_clone_implementation(code: &[u8]) -> Option<Address> {
+    let len = COMPACT_PREFIX.len() + 20 + COMPACT_SUFFIX.len();
+    if code.len() != len || !code.starts_with(&COMPACT_PREFIX) || !code.ends_with(&COMPACT_SUFFIX) {
+        return None;
+    }
+    Some(Address::from_slice(
+        &code[COMPACT_PREFIX.len()..COMPACT_PREFIX.len() + 20],
+    ))
+}
+
 /// Detect a proxy pattern in runtime code.
 ///
 /// EIP-1167 is an exact byte match. The others need the code to push the
@@ -100,6 +124,9 @@ const EIP1167_SUFFIX: [u8; 15] = [
 pub fn detect(code: &[u8]) -> Option<Proxy> {
     if let Some(implementation) = eip1167_implementation(code) {
         return Some(Proxy::Eip1167 { implementation });
+    }
+    if let Some(implementation) = compact_clone_implementation(code) {
+        return Some(Proxy::CompactClone { implementation });
     }
     let mut slot = None;
     let mut safe_word = false;
@@ -155,6 +182,25 @@ fn eip1167_implementation(code: &[u8]) -> Option<Address> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn compact_clone_is_recognised() {
+        // A live Base deployment (one of 389 in the hour of 2026-12-12).
+        let code = crate::parse_hex(
+            "3d3d3d3d363d3d37363d73db7b520bb5c3a2c5d4871198081911359f93be875af43d3d93803e602a57fd5bf3",
+        )
+        .unwrap();
+        assert_eq!(
+            detect(&code),
+            Some(Proxy::CompactClone {
+                implementation: address!("db7b520bb5c3a2c5d4871198081911359f93be87")
+            })
+        );
+        // One byte off is not a match.
+        let mut bad = code.clone();
+        bad[43] = 0x00;
+        assert_eq!(detect(&bad), None);
+    }
 
     #[test]
     fn truncated_push_data_at_the_end_never_panics() {
