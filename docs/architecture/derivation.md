@@ -34,9 +34,16 @@ pub trait Job {
     fn name(&self) -> &'static str;                   // e.g. "classify.rules"
     fn version(&self) -> &'static str;                // bump on any output change
     fn code_needed(&self, input: &JobInput) -> Vec<Address>;
+    fn needs_features(&self) -> bool;                 // runner refuses a partition without them
     fn run(&self, input: &JobInput) -> Vec<Finding>;
 }
 ```
+
+`classify.rules` asks for the implementation of every clone in the
+partition (one read per distinct implementation) and classifies the clone
+through it. `classify.behaviour` asks for its candidates' code. With no RPC
+configured, a job that needs code fails rather than reading empty code,
+which would silently change its output.
 
 `JobInput` holds one partition's contracts, features and approved pulls,
 plus the runtime code the job asked for. A job cannot write; the runner owns

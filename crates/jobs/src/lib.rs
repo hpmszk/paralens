@@ -87,14 +87,35 @@ pub trait Job: Send + Sync {
         Vec::new()
     }
 
+    /// Whether the job reads features (`activity`, `pulls`): the runner then
+    /// refuses a partition whose features were not built.
+    fn needs_features(&self) -> bool {
+        false
+    }
+
     /// Findings for this partition, in any order (the runner sorts them).
     fn run(&self, input: &JobInput) -> Vec<Finding>;
 }
 
 /// `classify.rules` over the contracts deployed in the partition, using
-/// the code recorded at deployment.
+/// the code recorded at deployment. A clone is classified through its
+/// implementation's code, read at the partition's last block.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct RulesJob;
+
+impl RulesJob {
+    fn implementations(input: &JobInput) -> std::collections::BTreeSet<Address> {
+        let mut seen = std::collections::BTreeSet::new();
+        input
+            .contracts
+            .iter()
+            .filter(|c| !c.code.is_empty() && seen.insert(c.code_hash))
+            .filter_map(|c| {
+                paralens_bytecode::proxy::detect(&c.code).and_then(|p| p.fixed_implementation())
+            })
+            .collect()
+    }
+}
 
 impl Job for RulesJob {
     fn name(&self) -> &'static str {
@@ -103,9 +124,18 @@ impl Job for RulesJob {
     fn version(&self) -> &'static str {
         paralens_classify::rules::VERSION
     }
+    fn code_needed(&self, input: &JobInput) -> Vec<Address> {
+        Self::implementations(input).into_iter().collect()
+    }
     fn run(&self, input: &JobInput) -> Vec<Finding> {
         let mut cache: BTreeMap<alloy_primitives::B256, paralens_bytecode::Analysis> =
             BTreeMap::new();
+        let implementations: BTreeMap<Address, paralens_bytecode::Analysis> = input
+            .code
+            .iter()
+            .filter(|(_, code)| !code.is_empty())
+            .map(|(a, code)| (*a, paralens_bytecode::analyze(code)))
+            .collect();
         input
             .contracts
             .iter()
@@ -116,14 +146,30 @@ impl Job for RulesJob {
                 let analysis = cache
                     .entry(c.code_hash)
                     .or_insert_with(|| paralens_bytecode::analyze(&c.code));
-                paralens_classify::rules::classify_analysis(
-                    Subject {
-                        chain_id: input.chain_id,
-                        address: c.address,
-                    },
-                    analysis,
-                    c.block_number,
-                )
+                let subject = Subject {
+                    chain_id: input.chain_id,
+                    address: c.address,
+                };
+                match analysis
+                    .proxy
+                    .and_then(|p| p.fixed_implementation())
+                    .and_then(|a| implementations.get(&a))
+                {
+                    // The implementation is read at the partition's last
+                    // block, so that is the finding's block too.
+                    Some(implementation) => paralens_classify::rules::classify_clone(
+                        subject,
+                        analysis,
+                        implementation,
+                        Some(c.factory),
+                        input.range.last(),
+                    ),
+                    None => paralens_classify::rules::classify_analysis(
+                        subject,
+                        analysis,
+                        c.block_number,
+                    ),
+                }
             })
             .collect()
     }
@@ -139,6 +185,9 @@ impl Job for BehaviourJob {
     }
     fn version(&self) -> &'static str {
         paralens_classify::behaviour::VERSION
+    }
+    fn needs_features(&self) -> bool {
+        true
     }
     fn code_needed(&self, input: &JobInput) -> Vec<Address> {
         input
@@ -226,7 +275,7 @@ pub async fn run_partition(
         code: BTreeMap::new(),
     };
     let needed = job.code_needed(&input);
-    if !needed.is_empty() && features.manifest("contract_activity", range)?.is_none() {
+    if job.needs_features() && features.manifest("contract_activity", range)?.is_none() {
         return Err(JobError::Store(format!(
             "{} needs features for {range}; run `paralens features build` first",
             job.name()

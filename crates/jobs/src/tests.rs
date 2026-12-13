@@ -179,8 +179,9 @@ async fn behaviour_job_needs_features() {
     facts
         .write_batch(&partition_with_a_token(4), "test")
         .unwrap();
-    // No features built: the behaviour job has no candidates and writes an empty run.
-    let out = run_partition(
+    // No features built: refuse, rather than store an empty run that reads
+    // as "checked, nothing found".
+    let err = run_partition(
         &BehaviourJob,
         &facts,
         dir.path(),
@@ -188,8 +189,19 @@ async fn behaviour_job_needs_features() {
         &StaticCode::default(),
     )
     .await
+    .unwrap_err();
+    assert!(err.to_string().contains("features build"), "{err}");
+    // The rules job reads no features and runs.
+    let out = run_partition(
+        &RulesJob,
+        &facts,
+        dir.path(),
+        BlockRange::new(0, 4),
+        &StaticCode::default(),
+    )
+    .await
     .unwrap();
-    assert!(matches!(out, RunOutcome::Written { findings: 0, .. }));
+    assert!(matches!(out, RunOutcome::Written { .. }));
 }
 
 #[test]
@@ -235,4 +247,66 @@ async fn a_run_over_upgraded_inputs_replaces_the_stale_one() {
             .unwrap(),
         RunOutcome::Written { findings: 1, .. }
     ));
+}
+
+#[tokio::test]
+async fn rules_job_classifies_a_clone_through_its_implementation() {
+    let dir = tempfile::tempdir().unwrap();
+    let facts = FactStore::open(dir.path(), 1, Some(4)).unwrap();
+    let implementation = Address::repeat_byte(0x1e);
+    let clone = Address::repeat_byte(0xc1);
+    let mut batch = partition_with_a_token(4);
+    let mut clone_code = paralens_bytecode::parse_hex("363d3d373d3d3d363d73").unwrap();
+    clone_code.extend(implementation.as_slice());
+    clone_code.extend(paralens_bytecode::parse_hex("5af43d82803e903d91602b57fd5bf3").unwrap());
+    let token = batch.contracts[0].clone();
+    batch.contracts.push(Contract::new(
+        token.block_number,
+        token.block_hash,
+        token.tx_index,
+        token.tx_hash,
+        vec![0],
+        clone,
+        token.deployer,
+        token.address,
+        clone_code.into(),
+        None,
+    ));
+    facts.write_batch(&batch, "test").unwrap();
+    let range = BlockRange::new(0, 4);
+
+    // The rules job asks for the implementation's code, and only that.
+    let code = StaticCode([(implementation, erc20_code())].into());
+    run_partition(&RulesJob, &facts, dir.path(), range, &code)
+        .await
+        .unwrap();
+    let index = FindingsIndex::load(dir.path(), &Serving::current(), &[1]).unwrap();
+    let f = &index.get(1, clone)[0];
+    assert_eq!(f.family(), Family::Erc20Token);
+    assert_eq!(
+        f.evidence().len(),
+        2,
+        "the clone's code and the implementation's"
+    );
+    assert_eq!(
+        f.as_of_block(),
+        range.last(),
+        "the implementation is read at the partition's last block"
+    );
+
+    // A code source that cannot answer fails the run instead of changing it.
+    struct Down;
+    #[async_trait]
+    impl CodeSource for Down {
+        async fn code_at(&self, _a: Address, _b: u64) -> Result<Bytes, String> {
+            Err("no rpc".into())
+        }
+    }
+    let other = tempfile::tempdir().unwrap();
+    let facts2 = FactStore::open(other.path(), 1, Some(4)).unwrap();
+    facts2.write_batch(&batch, "test").unwrap();
+    let err = run_partition(&RulesJob, &facts2, other.path(), range, &Down)
+        .await
+        .unwrap_err();
+    assert!(matches!(err, JobError::Code(_)), "{err}");
 }

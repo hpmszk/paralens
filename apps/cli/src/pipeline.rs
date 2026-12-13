@@ -469,6 +469,20 @@ pub fn features(cmd: FeaturesCommand) -> Result<()> {
     Ok(())
 }
 
+/// No RPC configured: a job that needs code fails instead of reading empty
+/// code, which would silently change its output.
+struct NoCode(u64);
+
+#[async_trait::async_trait]
+impl paralens_jobs::CodeSource for NoCode {
+    async fn code_at(&self, _address: Address, _block: u64) -> Result<Bytes, String> {
+        Err(format!(
+            "this job reads contract code; set the RPC URL for chain {} (ETH_RPC_URL or BASE_RPC_URL)",
+            self.0
+        ))
+    }
+}
+
 /// Code at finalized blocks from a chain-checked RPC.
 struct RpcCode(JsonRpc);
 
@@ -511,7 +525,7 @@ pub fn jobs(cmd: JobsCommand) -> Result<()> {
                             }
                             Box::new(RpcCode(rpc))
                         }
-                        Err(_) => Box::new(paralens_jobs::StaticCode::default()),
+                        Err(_) => Box::new(NoCode(data.chain_id)),
                     };
                 for p in parts {
                     let out = paralens_jobs::run_partition(

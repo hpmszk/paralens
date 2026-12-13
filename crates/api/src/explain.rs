@@ -17,6 +17,13 @@ pub trait LiveCode: Send + Sync {
     /// # Errors
     /// Returns a description without URLs.
     async fn finalized_code(&self, address: Address) -> Result<(u64, Bytes), String>;
+
+    /// Runtime code at `block` (for a clone's implementation, read at the
+    /// same block as the clone).
+    ///
+    /// # Errors
+    /// Returns a description without URLs.
+    async fn code_at(&self, address: Address, block: u64) -> Result<Bytes, String>;
 }
 
 /// [`LiveCode`] over JSON-RPC. Construct with [`RpcLive::connect`], which
@@ -51,6 +58,13 @@ impl LiveCode for RpcLive {
             .map_err(|e| e.to_string())?;
         Ok((heads.finalized, code))
     }
+
+    async fn code_at(&self, address: Address, block: u64) -> Result<Bytes, String> {
+        self.rpc
+            .code_at(address, block)
+            .await
+            .map_err(|e| e.to_string())
+    }
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -69,6 +83,15 @@ pub struct CodeView {
     pub interfaces: Vec<Interface>,
     pub functions: Vec<Function>,
     pub skeleton: String,
+    /// For a clone: the implementation it runs, read at the same block.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub implementation: Option<ImplementationView>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct ImplementationView {
+    pub address: Address,
+    pub code: Box<CodeView>,
 }
 
 impl CodeView {
@@ -89,6 +112,7 @@ impl CodeView {
                 })
                 .collect(),
             skeleton: a.fingerprint.skeleton.as_str().to_string(),
+            implementation: None,
         }
     }
 }
@@ -168,6 +192,15 @@ pub fn summarize(
             "No code at this address at block {}: an externally owned account, an undeployed address, or a contract that self-destructed.",
             as_of_block.unwrap_or_default()
         )),
+        Some(c) if c.implementation.is_some() && !findings.is_empty() => {
+            if let Some(i) = &c.implementation {
+                parts.push(format!(
+                    "The code is a clone: every call runs {}{}.",
+                    i.address,
+                    if i.code.size == 0 { ", which has no code at this block" } else { "" }
+                ));
+            }
+        }
         Some(c) if findings.is_empty() => {
             let known = c.functions.iter().filter(|f| f.signature.is_some()).count();
             parts.push(format!(
@@ -202,11 +235,24 @@ pub async fn explain(
     let mut code = None;
     let mut as_of_block = None;
     let mut analysis = None;
+    let mut implementation = None;
     if let Some(live) = live {
         match live.finalized_code(subject.address).await {
             Ok((block, bytes)) => {
                 let a = paralens_bytecode::analyze(&bytes);
-                code = Some(CodeView::of(&a));
+                let mut view = CodeView::of(&a);
+                // A clone runs its implementation: read that at the same block.
+                if let Some(address) = a.proxy.and_then(|p| p.fixed_implementation()) {
+                    if let Ok(impl_code) = live.code_at(address, block).await {
+                        let ia = paralens_bytecode::analyze(&impl_code);
+                        view.implementation = Some(ImplementationView {
+                            address,
+                            code: Box::new(CodeView::of(&ia)),
+                        });
+                        implementation = Some(ia);
+                    }
+                }
+                code = Some(view);
                 as_of_block = Some(block);
                 analysis = Some(a);
             }
@@ -215,8 +261,24 @@ pub async fn explain(
         }
     }
     let mut producers: Vec<ProducerView> = Vec::new();
-    let findings: Vec<Finding> = if stored.is_empty() {
-        let mut out = Vec::new();
+    let mut findings: Vec<Finding> = stored.to_vec();
+    for f in stored {
+        let p = ProducerView {
+            job: f.producer().job.clone(),
+            version: f.producer().version.clone(),
+            source: ProducerSource::Stored,
+        };
+        if !producers.contains(&p) {
+            producers.push(p);
+        }
+    }
+    // The structural rules always answer: live from the code when no stored
+    // rules finding covers this contract (say, one deployed before the store
+    // begins, or one only the behaviour job has flagged).
+    let rules_stored = stored
+        .iter()
+        .any(|f| f.producer().job == paralens_classify::rules::JOB);
+    if !rules_stored {
         if let (Some(a), Some(block)) = (&analysis, as_of_block) {
             producers.push(ProducerView {
                 job: paralens_classify::rules::JOB.into(),
@@ -224,24 +286,15 @@ pub async fn explain(
                 source: ProducerSource::Live,
             });
             if a.size > 0 {
-                out.extend(paralens_classify::rules::classify_analysis(
-                    subject, a, block,
-                ));
-            }
-        }
-        out
-    } else {
-        stored.to_vec()
-    };
-    if !stored.is_empty() {
-        for f in stored {
-            let p = ProducerView {
-                job: f.producer().job.clone(),
-                version: f.producer().version.clone(),
-                source: ProducerSource::Stored,
-            };
-            if !producers.contains(&p) {
-                producers.push(p);
+                let live_finding = match &implementation {
+                    Some(ia) => {
+                        // The creator is not known from code alone (it is in
+                        // the facts, which a live read does not consult).
+                        paralens_classify::rules::classify_clone(subject, a, ia, None, block)
+                    }
+                    None => paralens_classify::rules::classify_analysis(subject, a, block),
+                };
+                findings.splice(0..0, live_finding);
             }
         }
     }

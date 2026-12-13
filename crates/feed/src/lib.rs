@@ -16,7 +16,7 @@ use paralens_jobs::{FindingsIndex, ServedJob};
 use serde::{Deserialize, Serialize};
 
 /// Bump on any change to feed output.
-pub const FEED_VERSION: &str = "2";
+pub const FEED_VERSION: &str = "3";
 /// Example addresses listed per group.
 pub const MAX_EXAMPLES: usize = 5;
 
@@ -101,10 +101,15 @@ pub struct FamilyCount {
     pub contracts: u64,
 }
 
-/// Contracts deployed on the day that share a skeleton.
+/// Contracts deployed on the day that share a skeleton and, for clones,
+/// the implementation they delegate to: every clone has the same skeleton,
+/// so without it one group would hold every clone of every contract.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FeedGroup {
     pub skeleton: String,
+    /// The implementation every member delegates to (clones only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub implementation: Option<Address>,
     pub deployments: u64,
     /// Distinct runtime code hashes in the group.
     pub distinct_code: u64,
@@ -218,24 +223,29 @@ pub fn build(facts: &FactStore, index: &FindingsIndex, day: Day) -> Result<Feed,
         examples: Vec<Address>,
         members: Vec<Address>,
     }
-    let mut groups: BTreeMap<String, Acc> = BTreeMap::new();
-    let mut skeletons: BTreeMap<alloy_primitives::B256, String> = BTreeMap::new();
+    let mut groups: BTreeMap<(String, Option<Address>), Acc> = BTreeMap::new();
+    let mut skeletons: BTreeMap<alloy_primitives::B256, (String, Option<Address>)> =
+        BTreeMap::new();
     let mut empty_code = 0;
     for c in &contracts {
         if c.code.is_empty() {
             empty_code += 1;
             continue;
         }
-        let skeleton = skeletons
+        let key = skeletons
             .entry(c.code_hash)
             .or_insert_with(|| {
-                paralens_bytecode::Fingerprint::of(&c.code)
-                    .skeleton
-                    .as_str()
-                    .to_string()
+                (
+                    paralens_bytecode::Fingerprint::of(&c.code)
+                        .skeleton
+                        .as_str()
+                        .to_string(),
+                    paralens_bytecode::proxy::detect(&c.code)
+                        .and_then(|p| p.fixed_implementation()),
+                )
             })
             .clone();
-        let g = groups.entry(skeleton).or_insert_with(|| Acc {
+        let g = groups.entry(key).or_insert_with(|| Acc {
             deployments: 0,
             code: BTreeSet::new(),
             deployers: BTreeSet::new(),
@@ -253,7 +263,7 @@ pub fn build(facts: &FactStore, index: &FindingsIndex, day: Day) -> Result<Feed,
     }
     let mut out: Vec<FeedGroup> = groups
         .into_iter()
-        .map(|(skeleton, g)| {
+        .map(|((skeleton, implementation), g)| {
             let mut counts: BTreeMap<(String, String, String), BTreeSet<Address>> = BTreeMap::new();
             for a in &g.members {
                 for f in index.get(facts.chain_id(), *a) {
@@ -269,6 +279,7 @@ pub fn build(facts: &FactStore, index: &FindingsIndex, day: Day) -> Result<Feed,
             }
             FeedGroup {
                 skeleton,
+                implementation,
                 deployments: g.deployments,
                 distinct_code: g.code.len() as u64,
                 deployers: g.deployers.len() as u64,
@@ -290,6 +301,7 @@ pub fn build(facts: &FactStore, index: &FindingsIndex, day: Day) -> Result<Feed,
         b.deployments
             .cmp(&a.deployments)
             .then_with(|| a.skeleton.cmp(&b.skeleton))
+            .then_with(|| a.implementation.cmp(&b.implementation))
     });
     Ok(Feed {
         feed_version: FEED_VERSION.into(),
@@ -376,7 +388,8 @@ mod tests {
 
     /// Ten blocks, 12 h apart, starting at 2026-12-12 00:00 UTC: two per day.
     /// Every block deploys one contract; blocks 4 and 5 (2026-12-14) deploy
-    /// two copies of a template differing only in a pushed constant.
+    /// two copies of a template differing only in a pushed constant, and
+    /// blocks 6 and 7 (2026-12-15) two clones of different implementations.
     fn chain() -> Vec<FactBatch> {
         let t0 = Day::parse("2026-12-12").unwrap().start_unix();
         let mut out = Vec::new();
@@ -423,6 +436,15 @@ mod tests {
                 let constant = u8::try_from(n).unwrap();
                 let code = if (4..6).contains(&n) {
                     vec![0x60, constant, 0x60, 0x00, 0x55, 0x00]
+                } else if (6..8).contains(&n) {
+                    // 2026-12-15: two EIP-1167 clones of different implementations.
+                    let mut c = vec![0x36, 0x3d, 0x3d, 0x37, 0x3d, 0x3d, 0x3d, 0x36, 0x3d, 0x73];
+                    c.extend([constant; 20]);
+                    c.extend([
+                        0x5a, 0xf4, 0x3d, 0x82, 0x80, 0x3e, 0x90, 0x3d, 0x91, 0x60, 0x2b, 0x57,
+                        0xfd, 0x5b, 0xf3,
+                    ]);
+                    c
                 } else {
                     vec![0x60, constant, 0x00]
                 };
@@ -464,6 +486,45 @@ mod tests {
         let again = build(&store, &index, Day::parse("2026-12-14").unwrap()).unwrap();
         assert_eq!(write(dir.path(), &again).unwrap(), a);
         assert_eq!(read(dir.path(), 1, "2026-12-14").unwrap().unwrap(), feed);
+    }
+
+    #[test]
+    fn clones_group_by_their_implementation() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = FactStore::open(dir.path(), 1, Some(2)).unwrap();
+        for b in chain() {
+            store.write_batch(&b, "test").unwrap();
+        }
+        let feed = build(
+            &store,
+            &FindingsIndex::default(),
+            Day::parse("2026-12-15").unwrap(),
+        )
+        .unwrap();
+        assert_eq!(feed.deployments, 2);
+        assert_eq!(
+            feed.groups.len(),
+            2,
+            "same skeleton, different implementations"
+        );
+        assert_eq!(feed.groups[0].skeleton, feed.groups[1].skeleton);
+        let mut impls: Vec<_> = feed.groups.iter().map(|g| g.implementation).collect();
+        impls.sort();
+        assert_eq!(
+            impls,
+            vec![Some(Address::repeat_byte(6)), Some(Address::repeat_byte(7))]
+        );
+        // A group of non-clones carries no implementation, and the field is omitted.
+        let other = build(
+            &store,
+            &FindingsIndex::default(),
+            Day::parse("2026-12-14").unwrap(),
+        )
+        .unwrap();
+        assert_eq!(other.groups[0].implementation, None);
+        assert!(!serde_json::to_string(&other.groups[0])
+            .unwrap()
+            .contains("implementation"));
     }
 
     #[test]

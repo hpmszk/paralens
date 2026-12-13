@@ -31,6 +31,9 @@ impl LiveCode for FakeChain {
     async fn finalized_code(&self, _address: Address) -> Result<(u64, Bytes), String> {
         Ok((1234, self.0.clone()))
     }
+    async fn code_at(&self, _address: Address, _block: u64) -> Result<Bytes, String> {
+        Ok(erc20_code())
+    }
 }
 
 #[derive(Default)]
@@ -480,4 +483,72 @@ async fn stored_findings_are_served_side_by_side() {
         .iter()
         .all(|p| p["source"] == "stored"));
     assert!(b["summary"].as_str().unwrap().contains("confidence 50%"));
+}
+
+#[tokio::test]
+async fn a_clone_is_explained_through_its_implementation() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = state(dir.path());
+    let clone = paralens_bytecode::parse_hex(
+        "363d3d373d3d3d363d73bebebebebebebebebebebebebebebebebebebebe5af43d82803e903d91602b57fd5bf3",
+    )
+    .unwrap();
+    s.live.insert(1, Arc::new(FakeChain(Bytes::from(clone))));
+    let app = router(Arc::new(s));
+    let (status, _, b) = send(&app, get(TOKEN)).await;
+    assert_eq!(status, StatusCode::OK, "{b}");
+    assert_eq!(b["findings"][0]["family"], "erc20_token", "{b}");
+    assert_eq!(b["findings"][0]["evidence"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        b["code"]["implementation"]["address"],
+        "0xbebebebebebebebebebebebebebebebebebebebe"
+    );
+    assert!(b["summary"].as_str().unwrap().contains("clone"), "{b}");
+}
+
+#[tokio::test]
+async fn a_behaviour_finding_does_not_hide_the_structural_answer() {
+    use paralens_findings::{Basis, Evidence, Family, Finding, Producer};
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = state(dir.path());
+    let subject = Subject {
+        chain_id: 1,
+        address: Address::repeat_byte(0x70),
+    };
+    let analysis = paralens_bytecode::analyze(&erc20_code());
+    s.index.insert(
+        Finding::new(
+            subject,
+            Family::Drainer,
+            Basis::Inferred {
+                confidence: paralens_findings::Confidence::from_bp(5000).unwrap(),
+            },
+            vec![Evidence::Bytecode {
+                code_hash: analysis.code_hash,
+                detail: "x".into(),
+            }],
+            Producer {
+                job: "classify.behaviour".into(),
+                version: "0.1.0".into(),
+            },
+            20,
+        )
+        .unwrap(),
+    );
+    let app = router(Arc::new(s));
+    let (_, _, b) = send(&app, get(TOKEN)).await;
+    let families: Vec<&str> = b["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["family"].as_str().unwrap())
+        .collect();
+    assert_eq!(families, ["erc20_token", "drainer"], "{b}");
+    let sources: Vec<&str> = b["producers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["source"].as_str().unwrap())
+        .collect();
+    assert_eq!(sources, ["stored", "live"]);
 }

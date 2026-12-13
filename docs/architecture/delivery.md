@@ -18,7 +18,7 @@ REST all see the same claims and the same evidence.
                          {"selector": "0x8da5cb5b", "signature": null}]},
   "findings": [ /* Finding objects, exactly as stored (ADR 0002) */ ],
   "summary": "Upgradeable proxy: reads the EIP-1967 implementation slot and delegates every call.",
-  "producers": [{"job": "classify.rules", "version": "0.3.0"}]
+  "producers": [{"job": "classify.rules", "version": "0.4.0"}]
 }
 ```
 
@@ -31,11 +31,26 @@ REST all see the same claims and the same evidence.
   collisions are common.
 - **Where it comes from:**
   1. Stored findings for the subject, from the job versions in `serving.json`.
-  2. Otherwise, a live read: `eth_getCode` at `finalized` from a
-     chain-id-checked RPC, then `classify.rules`, without storing the result.
+  2. When no stored finding comes from `classify.rules`, a live read:
+     `eth_getCode` at `finalized` from a chain-id-checked RPC, then
+     `classify.rules`, without storing the result. A stored behaviour
+     finding never hides the structural answer.
   - `code` is always read live at `finalized` when the chain has an RPC, so
     top-level `as_of_block` is the block of that read. Each finding carries
-    its own `as_of_block` (for stored rules findings, the deployment block).
+    its own `as_of_block` (for stored rules findings, the deployment block,
+    or for a clone the partition's last block, where its implementation
+    was read).
+  - **Clones are explained through what they run.** When the code is an
+    EIP-1167 clone or the 44-byte forwarder, the implementation's code is
+    read at the same block and shown as `code.implementation`
+    (`{address, code}`). The clone gets the implementation's family, citing
+    both code hashes; when the implementation matches no rule, the clone
+    stays a `minimal_proxy`. So does a clone its own implementation created
+    (a contract that clones itself uses the clones as helpers: XEN batch
+    minters, 30,115 on Ethereum on 2026-12-12). The creator is in the facts,
+    so stored findings apply this; a live read cannot, and says the
+    implementation's family. Proxies that read the implementation from
+    storage are not followed yet: that needs a state read per block.
   - Each `producers` entry says `source: "stored"` or `source: "live"`.
   - With no RPC for the chain and no stored findings, the answer is 503
     `no_source`; if the live read fails it is 502 `chain_unavailable`.
@@ -150,7 +165,11 @@ paralens feed build --chain-id 8453 --date 2026-12-12
 
 1. Take every contract deployed in the day's blocks (UTC) from the `contracts`
    fact table. Day boundaries come from block timestamps.
-2. Group by **skeleton fingerprint** (opcodes with push data and metadata removed).
+2. Group by **skeleton fingerprint** (opcodes with push data and metadata
+   removed) and, for clones, by **implementation**: every clone has the same
+   skeleton, so without it one group would hold every clone of every
+   contract. Code that halts at its first instruction has one skeleton, so
+   data stored as code is one group, not one group per blob.
 3. For each group, report the count, the served finding families, the shared
    interfaces, the deployers and factories (addresses only, never names), and
    up to five example addresses with deployment transaction hashes as evidence.

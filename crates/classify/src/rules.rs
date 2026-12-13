@@ -14,7 +14,7 @@ pub const JOB: &str = "classify.rules";
 
 /// Version of the rules. Bump it whenever any rule's output could change, and
 /// re-bless the evaluation baseline in the same pull request.
-pub const VERSION: &str = "0.3.0";
+pub const VERSION: &str = "0.4.0";
 
 #[must_use]
 pub fn producer() -> Producer {
@@ -64,6 +64,81 @@ pub fn classify_analysis(
         code_hash: analysis.code_hash,
         detail,
     }];
+    Some(
+        Finding::new(
+            subject,
+            family,
+            Basis::Observed,
+            evidence,
+            producer(),
+            as_of_block,
+        )
+        .expect("rules always cite bytecode evidence with a detail"),
+    )
+}
+
+/// Classify a clone through the code it runs.
+///
+/// A clone (EIP-1167 or the compact forwarder) executes its implementation's
+/// code against its own storage, so it has the implementation's family. The
+/// finding cites both: the clone's code, which fixes the implementation, and
+/// the implementation's code at `as_of_block`, which shows the interface.
+/// Falls back to [`classify_analysis`] (a minimal proxy) when `clone` is not a
+/// clone of `implementation`, the implementation has no code, is itself a
+/// proxy, or matches no rule.
+///
+/// `created_by` is the address whose CREATE made the clone, when known. A
+/// contract that clones itself uses the clones as helpers (XEN batch minters
+/// on Ethereum: 30,115 in one day), not as instances of its interface, so
+/// such a clone stays a minimal proxy and the finding says who made it.
+#[must_use]
+pub fn classify_clone(
+    subject: Subject,
+    clone: &Analysis,
+    implementation: &Analysis,
+    created_by: Option<alloy_primitives::Address>,
+    as_of_block: u64,
+) -> Option<Finding> {
+    let fallback = || classify_analysis(subject, clone, as_of_block);
+    let Some(address) = clone.proxy.and_then(|p| p.fixed_implementation()) else {
+        return fallback();
+    };
+    if created_by == Some(address) {
+        let (family, detail) = decide(clone)?;
+        return Some(
+            Finding::new(
+                subject,
+                family,
+                Basis::Observed,
+                vec![Evidence::Bytecode {
+                    code_hash: clone.code_hash,
+                    detail: format!(
+                        "{detail}; {address} created it, so it is a helper that contract made for itself, not an instance of its interface"
+                    ),
+                }],
+                producer(),
+                as_of_block,
+            )
+            .expect("rules always cite bytecode evidence with a detail"),
+        );
+    }
+    if implementation.size == 0 || implementation.proxy.is_some() {
+        return fallback();
+    }
+    let Some((family, detail)) = decide(implementation) else {
+        return fallback();
+    };
+    let (_, clone_detail) = decide(clone)?;
+    let evidence = vec![
+        Evidence::Bytecode {
+            code_hash: clone.code_hash,
+            detail: clone_detail,
+        },
+        Evidence::Bytecode {
+            code_hash: implementation.code_hash,
+            detail: format!("the implementation {address}, whose code every call runs: {detail}"),
+        },
+    ];
     Some(
         Finding::new(
             subject,
@@ -213,6 +288,79 @@ mod tests {
         assert!(
             detail.contains("0xBEbeBeBEbeBebeBeBEBEbebEBeBeBebeBeBebebe"),
             "{detail}"
+        );
+    }
+
+    fn clone_of(implementation: &str) -> Vec<u8> {
+        paralens_bytecode::parse_hex(&format!(
+            "363d3d373d3d3d363d73{implementation}5af43d82803e903d91602b57fd5bf3"
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_clone_has_its_implementations_family_and_cites_both_codes() {
+        let clone = analyze(&clone_of("bebebebebebebebebebebebebebebebebebebebe"));
+        let token = analyze(&dispatcher(&[Interface::Erc20]));
+        let f = classify_clone(subject(), &clone, &token, None, 7).unwrap();
+        assert_eq!(f.family(), Family::Erc20Token);
+        assert_eq!(f.basis(), Basis::Observed);
+        assert_eq!(f.as_of_block(), 7);
+        let hashes: Vec<_> = f
+            .evidence()
+            .iter()
+            .map(|e| match e {
+                Evidence::Bytecode { code_hash, .. } => *code_hash,
+                Evidence::Transaction { .. } => panic!("rules cite bytecode"),
+            })
+            .collect();
+        assert_eq!(hashes, vec![clone.code_hash, token.code_hash]);
+        let Evidence::Bytecode { detail, .. } = &f.evidence()[1] else {
+            unreachable!()
+        };
+        assert!(
+            detail.contains("0xBEbeBeBEbeBebeBeBEBEbebEBeBeBebeBeBebebe"),
+            "{detail}"
+        );
+    }
+
+    #[test]
+    fn a_clone_its_implementation_made_is_a_helper_not_an_instance() {
+        let implementation = alloy_primitives::address!("bebebebebebebebebebebebebebebebebebebebe");
+        let clone = analyze(&clone_of("bebebebebebebebebebebebebebebebebebebebe"));
+        let nft = analyze(&dispatcher(&[Interface::Erc721]));
+        let f = classify_clone(subject(), &clone, &nft, Some(implementation), 1).unwrap();
+        assert_eq!(f.family(), Family::MinimalProxy);
+        assert_eq!(f.evidence().len(), 1);
+        let Evidence::Bytecode { detail, .. } = &f.evidence()[0] else {
+            unreachable!()
+        };
+        assert!(detail.contains("helper"), "{detail}");
+        // Made by a separate factory: an instance, with the implementation's family.
+        let other = alloy_primitives::address!("f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0");
+        let g = classify_clone(subject(), &clone, &nft, Some(other), 1).unwrap();
+        assert_eq!(g.family(), Family::Erc721Collection);
+    }
+
+    #[test]
+    fn a_clone_stays_a_minimal_proxy_when_the_implementation_says_nothing() {
+        let clone = analyze(&clone_of("bebebebebebebebebebebebebebebebebebebebe"));
+        let minimal = |impl_code: &[u8]| {
+            classify_clone(subject(), &clone, &analyze(impl_code), None, 1).map(|f| f.family())
+        };
+        // No code, no rule, or another proxy: keep what the clone's own code proves.
+        assert_eq!(minimal(&[]), Some(Family::MinimalProxy));
+        assert_eq!(minimal(&[0x60, 0x00, 0x00]), Some(Family::MinimalProxy));
+        assert_eq!(
+            minimal(&clone_of("abababababababababababababababababababab")),
+            Some(Family::MinimalProxy)
+        );
+        // Code that is not a clone is classified as itself.
+        let token = analyze(&dispatcher(&[Interface::Erc20]));
+        let not_clone = analyze(&dispatcher(&[Interface::Erc721]));
+        assert_eq!(
+            classify_clone(subject(), &not_clone, &token, None, 1).map(|f| f.family()),
+            Some(Family::Erc721Collection)
         );
     }
 

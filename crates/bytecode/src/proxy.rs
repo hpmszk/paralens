@@ -95,6 +95,20 @@ const EIP1167_SUFFIX: [u8; 15] = [
     0x5a, 0xf4, 0x3d, 0x82, 0x80, 0x3e, 0x90, 0x3d, 0x91, 0x60, 0x2b, 0x57, 0xfd, 0x5b, 0xf3,
 ];
 
+impl Proxy {
+    /// The implementation a clone delegates to, when the code fixes it.
+    /// `None` for proxies that read it from storage, where it can change.
+    #[must_use]
+    pub fn fixed_implementation(&self) -> Option<Address> {
+        match self {
+            Proxy::Eip1167 { implementation } | Proxy::CompactClone { implementation } => {
+                Some(*implementation)
+            }
+            Proxy::StorageSlot { .. } | Proxy::Safe => None,
+        }
+    }
+}
+
 /// The 44-byte compact clone before the implementation address.
 const COMPACT_PREFIX: [u8; 11] = [
     0x3d, 0x3d, 0x3d, 0x3d, 0x36, 0x3d, 0x3d, 0x37, 0x36, 0x3d, 0x73,
