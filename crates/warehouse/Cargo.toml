@@ -1,0 +1,17 @@
+[package]
+name = "paralens-warehouse"
+description = "ClickHouse DDL and Parquet loader"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "paralens_warehouse"
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,29 @@
+[package]
+name = "paralens-facts"
+description = "Immutable fact store: row model, Parquet codec, partitions, finality"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "paralens_facts"
+
+[dependencies]
+alloy-primitives.workspace = true
+arrow.workspace = true
+blake3.workspace = true
+bytes.workspace = true
+paralens-verify.workspace = true
+parquet.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

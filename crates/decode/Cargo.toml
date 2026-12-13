@@ -1,0 +1,17 @@
+[package]
+name = "paralens-decode"
+description = "Decoded facts: token transfers, approvals, proxy upgrades"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "paralens_decode"
+
+[dependencies]
+
+[lints]
+workspace = true

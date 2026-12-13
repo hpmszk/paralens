@@ -28,12 +28,17 @@ serving.json                                           which job versions the AP
 
 - `<start>` and `<end>` are zero-padded to 12 digits: start inclusive, end exclusive.
 - A partition holds every block in `[start, end)`. The default width is
-  10,000 blocks, which is about 1.4 days on Ethereum and about 5.5 hours on Base.
+  1,000 blocks (cryo's default chunk): about 3.3 hours on Ethereum and 33
+  minutes on Base.
 - The width is recorded in `layout.json` the first time a chain is written,
   and every later write must match it, so partitions never overlap or shift.
 
 ## Finality and immutability
 
+- **Coverage upgrade.** The one permitted replacement: a `traces` or
+  `contracts` partition written without trace coverage may be replaced by one
+  written with it. The old content id is recorded in the new manifest's
+  `inputs.supersedes`. This adds facts that were missing and changes none.
 - A partition is written only when **every block in it is at or below the
   finalized block** reported by a chain-id-checked endpoint. Finalized
   partitions are never rewritten.
@@ -81,9 +86,15 @@ that needs factory deployments checks this flag.
 | `transactions` | `block_number, tx_index` | `block_number`, `block_hash`, `tx_index`, `tx_hash`, `from`, `to?`, `value`, `input`, `nonce`, `gas_limit`, `gas_price?`, `tx_type`, `status?`, `gas_used?`, `contract_address?` |
 | `logs` | `block_number, log_index` | `block_number`, `block_hash`, `tx_index`, `tx_hash`, `log_index`, `address`, `topic0?`…`topic3?`, `data` |
 | `traces` | `block_number, tx_index, trace_address` | `block_number`, `block_hash`, `tx_index?`, `tx_hash?`, `trace_address` (List<UInt32>), `subtraces`, `kind` (call, create, selfdestruct, reward), `call_type?` (call, delegatecall, staticcall, callcode, create, create2), `from?`, `to?`, `value`, `input?`, `output?`, `gas_used?`, `error?` |
-| `contracts` | `block_number, tx_index, trace_address` | `block_number`, `block_hash`, `tx_index`, `tx_hash`, `trace_address`, `address`, `deployer` (tx sender), `factory` (creating account), `code` (runtime), `code_hash` (keccak of `code`), `init_code_hash?`, `create_kind` (create, create2, unknown) |
+| `contracts` | `block_number, tx_index, trace_address` | `block_number`, `block_hash`, `tx_index`, `tx_hash`, `trace_address`, `address`, `deployer` (tx sender), `factory` (creating account), `code` (runtime), `code_hash` (keccak of `code`), `init_code_hash?` |
 
 In `traces`, `to` is the callee, or the created contract for `kind = create`.
+
+Every raw column is one that every source reports identically, so the same
+fact encodes the same way whichever source wrote it, and mixing sources
+across partitions is safe. That is why `contracts` has no CREATE/CREATE2
+column: RPC traces carry `creationMethod` only sometimes, and HyperSync and
+BigQuery never do.
 
 Columns and types are defined once, in `crates/facts/src/schema.rs`. The
 ClickHouse DDL is generated from the same definitions

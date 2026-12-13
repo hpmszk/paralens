@@ -1,23 +1,41 @@
 # Cargo workspace (virtual root, no root package). Dependencies point downward:
 #
-#   apps/cli          paralens            the `paralens` command line
-#   crates/eval       paralens-eval       labelled set, scoring, release gate
-#   crates/classify   paralens-classify   classification jobs (v0: exact bytecode rules)
-#   crates/bytecode   paralens-bytecode   runtime bytecode analysis
-#   crates/findings   paralens-findings   the findings schema every job writes
-#   crates/chaindata  paralens-chaindata  chain data layer: providers, traces, Parquet storage
-#   crates/verify     paralens-verify     verification kernel: content ids, bounds, lineage, seals
+#   apps/cli           paralens             the `paralens` command line
+#   crates/api         paralens-api         REST, MCP and x402 delivery
+#   crates/feed        paralens-feed        daily family feed
+#   crates/warehouse   paralens-warehouse   ClickHouse DDL and loader
+#   crates/jobs        paralens-jobs        job runner and findings store
+#   crates/eval        paralens-eval        labelled set, scoring, release gate
+#   crates/classify    paralens-classify    classification jobs (rules, behaviour)
+#   crates/features    paralens-features    per-contract and per-address features
+#   crates/decode      paralens-decode      decoded facts: transfers, approvals, upgrades
+#   crates/extract     paralens-extract     sources, backfill, tip follower
+#   crates/facts       paralens-facts       immutable fact store (Parquet)
+#   crates/telemetry   paralens-telemetry   Prometheus metrics
+#   crates/bytecode    paralens-bytecode    runtime bytecode analysis
+#   crates/findings    paralens-findings    the findings schema every job writes
+#   crates/chaindata   paralens-chaindata   earlier chain data layer (wallet-scoped providers)
+#   crates/verify      paralens-verify      verification kernel: content ids, bounds, lineage, seals
 #
-# See docs/ARCHITECTURE.md. Earlier projects live on archive/* branches; see README.md.
+# See docs/ARCHITECTURE.md and docs/architecture/. Earlier projects live on archive/* branches; see README.md.
 [workspace]
 members = [
     "apps/cli",
+    "crates/api",
     "crates/bytecode",
     "crates/chaindata",
     "crates/classify",
+    "crates/decode",
     "crates/eval",
+    "crates/extract",
+    "crates/facts",
+    "crates/features",
+    "crates/feed",
     "crates/findings",
+    "crates/jobs",
+    "crates/telemetry",
     "crates/verify",
+    "crates/warehouse",
 ]
 resolver = "2"
 
@@ -32,15 +50,37 @@ repository = "https://github.com/hpmszk/paralens"
 publish = false
 
 [workspace.dependencies]
+paralens-api = { path = "crates/api" }
 paralens-bytecode = { path = "crates/bytecode" }
 paralens-chaindata = { path = "crates/chaindata" }
 paralens-classify = { path = "crates/classify" }
+paralens-decode = { path = "crates/decode" }
 paralens-eval = { path = "crates/eval" }
+paralens-extract = { path = "crates/extract" }
+paralens-facts = { path = "crates/facts" }
+paralens-features = { path = "crates/features" }
+paralens-feed = { path = "crates/feed" }
 paralens-findings = { path = "crates/findings" }
+paralens-jobs = { path = "crates/jobs" }
+paralens-telemetry = { path = "crates/telemetry" }
 paralens-verify = { path = "crates/verify" }
+paralens-warehouse = { path = "crates/warehouse" }
 
 alloy-primitives = { version = "0.8", features = ["serde"] }
 anyhow = "1.0"
+arrow = "59"
+async-trait = "0.1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
+base64 = "0.22"
+blake3 = "1.5"
+bytes = "1"
+futures = "0.3"
+hypersync-client = "1.4"
+parquet = "59"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 clap = { version = "4", features = ["derive", "env"] }
 hex = "0.4"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
