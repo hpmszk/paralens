@@ -50,13 +50,14 @@ Commit the label and its bytecode file together. CI fails if a label has no stor
 | --- | --- |
 | `erc20_token` | Fungible token implementing ERC-20 |
 | `erc721_collection` | NFT collection implementing ERC-721 |
+| `erc1155_collection` | Multi-token contract implementing ERC-1155 |
 | `minimal_proxy` | Runtime code is the EIP-1167 clone template |
 | `upgradeable_proxy` | Proxy whose implementation is read from storage (EIP-1967 or another scheme) |
 | `dex_pool` | AMM pool holding reserves and executing swaps |
 | `dex_router` | Router or aggregator that routes swaps across pools |
 | `lending_market` | Deposit, borrow and liquidate against collateral |
 | `zk_privacy_pool` | Commitments, nullifiers and an on-chain proof verifier |
-| `smart_wallet` | Multisig or smart account holding funds for its owners |
+| `smart_wallet` | Multisig or smart account holding funds for its owners (a Safe proxy is labelled `smart_wallet`, not `upgradeable_proxy`) |
 | `drainer` | Built to pull approved assets from users who interact with it |
 | `honeypot` | Lets users buy or deposit but blocks selling or withdrawing |
 | `unknown` | None of the above, or not sure |

@@ -1,6 +1,11 @@
-//! `classify.rules`: exact rules over runtime bytecode.
+//! `classify.rules`: exact structural rules over runtime bytecode.
+//!
+//! Every rule names a family only when the cited bytes prove the structure:
+//! a proxy template or slot, or a dispatcher that compares against every
+//! selector of an interface. Rules are tried in order, most specific first,
+//! because interfaces overlap: a Uniswap V2 pair is also an ERC-20 LP token,
+//! and a Compound market is also an ERC-20.
 
-use paralens_bytecode::proxy::Eip1967Slot;
 use paralens_bytecode::{analyze, Analysis, Interface, Proxy};
 use paralens_findings::{Basis, Evidence, Family, Finding, Producer, Subject};
 
@@ -9,7 +14,7 @@ pub const JOB: &str = "classify.rules";
 
 /// Version of the rules. Bump it whenever any rule's output could change, and
 /// re-bless the evaluation baseline in the same pull request.
-pub const VERSION: &str = "0.1.0";
+pub const VERSION: &str = "0.2.0";
 
 #[must_use]
 pub fn producer() -> Producer {
@@ -18,6 +23,22 @@ pub fn producer() -> Producer {
         version: VERSION.into(),
     }
 }
+
+/// Interface rules, most specific first. The first interface the contract
+/// fully implements decides its family.
+const INTERFACE_RULES: &[(Interface, Family)] = &[
+    (Interface::Safe, Family::SmartWallet),
+    (Interface::TornadoPool, Family::ZkPrivacyPool),
+    (Interface::UniswapV3Pool, Family::DexPool),
+    (Interface::UniswapV2Pair, Family::DexPool),
+    (Interface::UniswapV2Router, Family::DexRouter),
+    (Interface::UniswapV3Router, Family::DexRouter),
+    (Interface::AaveV3Pool, Family::LendingMarket),
+    (Interface::CompoundMarket, Family::LendingMarket),
+    (Interface::Erc1155, Family::Erc1155Collection),
+    (Interface::Erc721, Family::Erc721Collection),
+    (Interface::Erc20, Family::Erc20Token),
+];
 
 /// Classify one contract's runtime code, read at `as_of_block`.
 ///
@@ -28,8 +49,17 @@ pub fn classify(subject: Subject, code: &[u8], as_of_block: u64) -> Option<Findi
     if code.is_empty() {
         return None;
     }
-    let analysis = analyze(code);
-    let (family, detail) = decide(&analysis)?;
+    classify_analysis(subject, &analyze(code), as_of_block)
+}
+
+/// Classify from an existing analysis (the job runner analyses each code hash once).
+#[must_use]
+pub fn classify_analysis(
+    subject: Subject,
+    analysis: &Analysis,
+    as_of_block: u64,
+) -> Option<Finding> {
+    let (family, detail) = decide(analysis)?;
     let evidence = vec![Evidence::Bytecode {
         code_hash: analysis.code_hash,
         detail,
@@ -47,8 +77,6 @@ pub fn classify(subject: Subject, code: &[u8], as_of_block: u64) -> Option<Findi
     )
 }
 
-/// The rule table. Order matters: a proxy dispatches nothing itself, so proxy
-/// rules come before interface rules.
 fn decide(analysis: &Analysis) -> Option<(Family, String)> {
     match analysis.proxy {
         Some(Proxy::Eip1167 { implementation }) => {
@@ -59,32 +87,28 @@ fn decide(analysis: &Analysis) -> Option<(Family, String)> {
                 ),
             ));
         }
-        Some(Proxy::Eip1967 { slot }) => {
-            let which = match slot {
-                Eip1967Slot::Implementation => "implementation",
-                Eip1967Slot::Beacon => "beacon",
-            };
+        Some(Proxy::Safe) => {
+            return Some((
+                Family::SmartWallet,
+                "runtime code is a Safe proxy: it answers masterCopy() from storage slot 0 and delegates every other call".into(),
+            ));
+        }
+        Some(Proxy::StorageSlot { slot }) => {
             return Some((
                 Family::UpgradeableProxy,
                 format!(
-                    "runtime code reads the EIP-1967 {which} slot ({}) and uses DELEGATECALL",
+                    "runtime code reads the {} ({}) and uses DELEGATECALL",
+                    slot.description(),
                     slot.slot()
                 ),
             ));
         }
         None => {}
     }
-    let has = |i: Interface| analysis.interfaces.contains(&i);
-    if has(Interface::Erc721) {
-        return Some((
-            Family::Erc721Collection,
-            interface_detail(Interface::Erc721),
-        ));
-    }
-    if has(Interface::Erc20) {
-        return Some((Family::Erc20Token, interface_detail(Interface::Erc20)));
-    }
-    None
+    INTERFACE_RULES
+        .iter()
+        .find(|(interface, _)| analysis.interfaces.contains(interface))
+        .map(|(interface, family)| (*family, interface_detail(*interface)))
 }
 
 fn interface_detail(interface: Interface) -> String {
@@ -95,10 +119,7 @@ fn interface_detail(interface: Interface) -> String {
         .collect();
     format!(
         "dispatcher compares call data against every {} selector: {}",
-        match interface {
-            Interface::Erc20 => "ERC-20",
-            Interface::Erc721 => "ERC-721",
-        },
+        interface.display_name(),
         selectors.join(", ")
     )
 }
@@ -121,21 +142,27 @@ mod tests {
         }
     }
 
-    fn dispatcher(interface: Interface) -> Vec<u8> {
+    fn dispatcher(interfaces: &[Interface]) -> Vec<u8> {
         let mut code = vec![PUSH1, 0x00, 0x35, PUSH1, 0xe0, 0x1c];
-        for sel in interface.selectors() {
-            code.push(DUP1);
-            code.push(PUSH4);
-            code.extend(sel.0);
-            code.extend([EQ, PUSH1, 0x10, JUMPI]);
+        for interface in interfaces {
+            for sel in interface.selectors() {
+                code.push(DUP1);
+                code.push(PUSH4);
+                code.extend(sel.0);
+                code.extend([EQ, PUSH1, 0x10, JUMPI]);
+            }
         }
         code.push(0x00);
         code
     }
 
+    fn family_of(interfaces: &[Interface]) -> Option<Family> {
+        classify(subject(), &dispatcher(interfaces), 1).map(|f| f.family())
+    }
+
     #[test]
     fn a_complete_erc20_dispatcher_is_a_token() {
-        let finding = classify(subject(), &dispatcher(Interface::Erc20), 100).unwrap();
+        let finding = classify(subject(), &dispatcher(&[Interface::Erc20]), 100).unwrap();
         assert_eq!(finding.family(), Family::Erc20Token);
         assert_eq!(finding.basis(), Basis::Observed);
         assert_eq!(finding.producer(), &producer());
@@ -143,9 +170,25 @@ mod tests {
     }
 
     #[test]
-    fn erc721_wins_over_shared_selectors() {
-        let finding = classify(subject(), &dispatcher(Interface::Erc721), 1).unwrap();
-        assert_eq!(finding.family(), Family::Erc721Collection);
+    fn specific_families_win_over_token_interfaces() {
+        // An LP token: ERC-20 plus the pair functions.
+        assert_eq!(
+            family_of(&[Interface::Erc20, Interface::UniswapV2Pair]),
+            Some(Family::DexPool)
+        );
+        // A cToken is an ERC-20 too.
+        assert_eq!(
+            family_of(&[Interface::Erc20, Interface::CompoundMarket]),
+            Some(Family::LendingMarket)
+        );
+        assert_eq!(
+            family_of(&[Interface::Erc721]),
+            Some(Family::Erc721Collection)
+        );
+        assert_eq!(
+            family_of(&[Interface::TornadoPool]),
+            Some(Family::ZkPrivacyPool)
+        );
     }
 
     #[test]
@@ -169,5 +212,14 @@ mod tests {
     fn abstains_without_a_rule_and_on_empty_code() {
         assert_eq!(classify(subject(), &[0x60, 0x00, 0x00], 1), None);
         assert_eq!(classify(subject(), &[], 1), None);
+        // A partial interface is not enough.
+        let partial = Interface::UniswapV2Pair.selectors()[..4].to_vec();
+        let mut code = vec![];
+        for sel in partial {
+            code.push(PUSH4);
+            code.extend(sel.0);
+            code.push(EQ);
+        }
+        assert_eq!(classify(subject(), &code, 1), None);
     }
 }

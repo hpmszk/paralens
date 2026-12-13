@@ -46,29 +46,53 @@ impl<'de> Deserialize<'de> for Selector {
 
 /// Selectors the dispatcher compares call data against.
 ///
-/// Matches the two shapes solc emits: `PUSH4 sel EQ` (legacy code generator)
-/// and `PUSH4 sel DUP2 EQ` (optimizer and via-IR). `PUSH4` constants used with
-/// `GT`/`LT` are binary-search pivots, not functions, and are skipped. A
-/// linear sweep can also pick up a `PUSH4 … EQ` that is not in the dispatcher,
-/// so treat the result as what the code compares against, not a verified ABI.
+/// Matches the shapes solc emits:
+///
+/// - `PUSH4 sel EQ` (legacy code generator) and `PUSH4 sel DUP2 EQ` (optimizer
+///   and via-IR), anywhere in the code.
+/// - Selectors with leading zero bytes, which the optimizer pushes with a
+///   shorter `PUSH1`..`PUSH3` (for example `PUSH3 0xfdd58e` for ERC-1155
+///   `balanceOf(address,uint256)`, `0x00fdd58e`). Short pushes are common
+///   outside dispatchers, so these count only in the full dispatcher shape:
+///   `DUP1 PUSHn sel EQ PUSHm dest JUMPI` or `PUSHn sel DUP2 EQ PUSHm dest JUMPI`.
+///
+/// `PUSH4` constants used with `GT`/`LT` are binary-search pivots, not
+/// functions, and are skipped. A linear sweep can also pick up a `PUSH4 … EQ`
+/// that is not in the dispatcher, so treat the result as what the code
+/// compares against, not a verified ABI.
 #[must_use]
 pub fn dispatcher_selectors(code: &[u8]) -> Vec<Selector> {
     let ins: Vec<Instruction<'_>> = instructions(code).collect();
+    let opcode = |i: usize| ins.get(i).map(|n| n.opcode);
+    let is_push = |i: usize| opcode(i).is_some_and(|o| (op::PUSH1..=op::PUSH32).contains(&o));
     let mut found = BTreeSet::new();
     for (i, cur) in ins.iter().enumerate() {
-        if cur.opcode != op::PUSH4 || cur.data.len() != 4 {
-            continue;
+        let width = match cur.opcode {
+            o if (op::PUSH1..=op::PUSH4).contains(&o) => usize::from(o - op::PUSH1 + 1),
+            _ => continue,
+        };
+        if cur.data.len() != width {
+            continue; // truncated push at the end of the code
         }
-        let next = ins.get(i + 1).map(|n| n.opcode);
-        let after = ins.get(i + 2).map(|n| n.opcode);
-        let compared = next == Some(op::EQ) || (next == Some(op::DUP2) && after == Some(op::EQ));
-        if compared {
-            found.insert(Selector([
-                cur.data[0],
-                cur.data[1],
-                cur.data[2],
-                cur.data[3],
-            ]));
+        // Index of the EQ, if the push is compared at all.
+        let eq_at = if opcode(i + 1) == Some(op::EQ) {
+            i + 1
+        } else if opcode(i + 1) == Some(op::DUP2) && opcode(i + 2) == Some(op::EQ) {
+            i + 2
+        } else {
+            continue;
+        };
+        let accepted = if width == 4 {
+            true
+        } else {
+            // A short push is a selector only inside a dispatcher branch.
+            let duplicated_selector = eq_at == i + 2 || (i > 0 && opcode(i - 1) == Some(op::DUP1));
+            duplicated_selector && is_push(eq_at + 1) && opcode(eq_at + 2) == Some(op::JUMPI)
+        };
+        if accepted {
+            let mut sel = [0u8; 4];
+            sel[4 - width..].copy_from_slice(cur.data);
+            found.insert(Selector(sel));
         }
     }
     found.into_iter().collect()
@@ -121,6 +145,54 @@ mod tests {
         // PUSH5 whose data happens to contain 0x63 (PUSH4) and 0x14 (EQ).
         let code = [0x64, 0x63, 0x01, 0x02, 0x03, 0x04, 0x14];
         assert!(dispatcher_selectors(&code).is_empty());
+    }
+
+    #[test]
+    fn finds_selectors_with_leading_zero_bytes_in_dispatcher_branches() {
+        // DUP1 PUSH3 0xfdd58e EQ PUSH2 0x01de JUMPI, as in a deployed ERC-1155.
+        let code = [
+            op::DUP1,
+            0x62,
+            0xfd,
+            0xd5,
+            0x8e,
+            op::EQ,
+            0x61,
+            0x01,
+            0xde,
+            op::JUMPI,
+        ];
+        assert_eq!(
+            dispatcher_selectors(&code),
+            vec![Selector::of("balanceOf(address,uint256)")]
+        );
+        // Optimizer shape with a short push.
+        let code = [
+            0x62,
+            0xa7,
+            0x18,
+            0xa9,
+            op::DUP2,
+            op::EQ,
+            0x61,
+            0x01,
+            0x00,
+            op::JUMPI,
+        ];
+        assert_eq!(
+            dispatcher_selectors(&code),
+            vec![Selector::of(
+                "liquidationCall(address,address,address,uint256,bool)"
+            )]
+        );
+    }
+
+    #[test]
+    fn short_pushes_outside_a_dispatcher_branch_are_not_selectors() {
+        // PUSH1 0x20 EQ: a length check, not a function.
+        assert!(dispatcher_selectors(&[op::PUSH1, 0x20, op::EQ]).is_empty());
+        // Compared and duplicated, but not followed by a jump.
+        assert!(dispatcher_selectors(&[op::DUP1, op::PUSH1, 0x20, op::EQ, op::STOP]).is_empty());
     }
 
     #[test]

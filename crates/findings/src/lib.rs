@@ -35,6 +35,8 @@ pub enum Family {
     Erc20Token,
     /// Non-fungible token collection implementing the ERC-721 interface.
     Erc721Collection,
+    /// Multi-token contract implementing the ERC-1155 interface.
+    Erc1155Collection,
     /// EIP-1167 minimal proxy (clone) delegating to a fixed implementation.
     MinimalProxy,
     /// Upgradeable proxy using EIP-1967 storage slots.
@@ -60,9 +62,10 @@ pub enum Family {
 
 impl Family {
     /// Every family, in declaration order.
-    pub const ALL: [Family; 12] = [
+    pub const ALL: [Family; 13] = [
         Family::Erc20Token,
         Family::Erc721Collection,
+        Family::Erc1155Collection,
         Family::MinimalProxy,
         Family::UpgradeableProxy,
         Family::DexPool,
@@ -81,6 +84,7 @@ impl Family {
         match self {
             Family::Erc20Token => "erc20_token",
             Family::Erc721Collection => "erc721_collection",
+            Family::Erc1155Collection => "erc1155_collection",
             Family::MinimalProxy => "minimal_proxy",
             Family::UpgradeableProxy => "upgradeable_proxy",
             Family::DexPool => "dex_pool",
