@@ -117,7 +117,9 @@ pub fn detect(code: &[u8]) -> Option<Proxy> {
                         slot = Some(found);
                     }
                 }
-                if ins.data[..4] == SAFE_MASTER_COPY_SELECTOR
+                // Push data is shorter than 32 bytes when the code ends mid-push.
+                if ins.data.len() == 32
+                    && ins.data[..4] == SAFE_MASTER_COPY_SELECTOR
                     && ins.data[4..].iter().all(|b| *b == 0)
                 {
                     safe_word = true;
@@ -153,6 +155,20 @@ fn eip1167_implementation(code: &[u8]) -> Option<Address> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn truncated_push_data_at_the_end_never_panics() {
+        // Found on Base: code ending in a bare PUSH32 (and partial pushes).
+        for tail in [
+            vec![op::PUSH32],
+            vec![op::PUSH32, 0xa6, 0x19],
+            vec![op::PUSH4, 0xa6],
+        ] {
+            let mut code = vec![op::SLOAD, op::DELEGATECALL];
+            code.extend(tail);
+            assert_eq!(detect(&code), None);
+        }
+    }
     use super::*;
     use crate::selectors::Selector;
     use alloy_primitives::{address, keccak256, U256};
