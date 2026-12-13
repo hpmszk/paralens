@@ -275,10 +275,22 @@ impl ClickHouse {
         body: Vec<u8>,
         settings: &[(&str, &str)],
     ) -> Result<String, WarehouseError> {
-        let mut req = self
-            .http
-            .post(format!("{}/", self.url))
-            .query(&[("query", query)]);
+        // A statement with no data goes in the body (ClickHouse refuses a
+        // POST without Content-Length); with data, the statement is the
+        // `query` parameter and the data is the body.
+        let (mut req, body) = if body.is_empty() {
+            (
+                self.http.post(format!("{}/", self.url)),
+                query.as_bytes().to_vec(),
+            )
+        } else {
+            (
+                self.http
+                    .post(format!("{}/", self.url))
+                    .query(&[("query", query)]),
+                body,
+            )
+        };
         for (k, v) in settings {
             req = req.query(&[(k, v)]);
         }
