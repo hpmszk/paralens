@@ -12,6 +12,19 @@ publish.workspace = true
 name = "paralens_warehouse"
 
 [dependencies]
+paralens-decode.workspace = true
+paralens-facts.workspace = true
+paralens-features.workspace = true
+paralens-findings.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+alloy-primitives.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true
