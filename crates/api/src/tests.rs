@@ -552,3 +552,26 @@ async fn a_behaviour_finding_does_not_hide_the_structural_answer() {
         .collect();
     assert_eq!(sources, ["stored", "live"]);
 }
+
+#[test]
+fn the_summary_says_what_the_code_can_do_and_that_access_is_unchecked() {
+    let mut code = erc20_code().to_vec();
+    code.pop();
+    for sig in ["pause()", "mint(address,uint256)"] {
+        code.extend([0x80, 0x63]);
+        code.extend(paralens_bytecode::Selector::of(sig).0);
+        code.extend([0x14, 0x61, 0x01, 0x00, 0x57]);
+    }
+    code.push(0x00);
+    let subject = paralens_findings::Subject {
+        chain_id: 1,
+        address: alloy_primitives::Address::repeat_byte(0x11),
+    };
+    let finding = paralens_classify::rules::classify(subject, &code, 5).unwrap();
+    let summary = explain::summarize(&[finding], None, Some(5));
+    assert!(summary.starts_with("ERC-20 token"), "{summary}");
+    assert!(
+        summary.contains("Its code can mint new supply, can be paused (entry points in the code; who may call them is not checked)."),
+        "{summary}"
+    );
+}

@@ -46,6 +46,37 @@ pub struct Analysis {
     /// The proxy pattern, if the code is a recognised proxy.
     pub proxy: Option<Proxy>,
     pub fingerprint: Fingerprint,
+    /// The opcode at byte 0 when it ends execution at once (`STOP` or
+    /// `INVALID`): such code is data, not a program.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub halts_at_entry: Option<u8>,
+    /// Instructions worth reporting, found anywhere outside push data and the
+    /// metadata tail. Present in the code; whether they are reachable is not checked.
+    #[serde(default)]
+    pub instructions: NotableInstructions,
+}
+
+/// Instructions whose presence changes what a contract can do.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NotableInstructions {
+    pub create: bool,
+    pub create2: bool,
+    pub selfdestruct: bool,
+}
+
+impl NotableInstructions {
+    fn of(code: &[u8]) -> Self {
+        let mut found = Self::default();
+        for ins in disasm::instructions(code) {
+            match ins.opcode {
+                disasm::op::CREATE => found.create = true,
+                disasm::op::CREATE2 => found.create2 = true,
+                disasm::op::SELFDESTRUCT => found.selfdestruct = true,
+                _ => {}
+            }
+        }
+        found
+    }
 }
 
 /// Analyze runtime bytecode.
@@ -60,6 +91,11 @@ pub fn analyze(code: &[u8]) -> Analysis {
         interfaces: interfaces::implemented(&selectors),
         proxy: proxy::detect(code),
         fingerprint: Fingerprint::of(code),
+        halts_at_entry: code
+            .first()
+            .copied()
+            .filter(|b| *b == disasm::op::STOP || *b == disasm::op::INVALID),
+        instructions: NotableInstructions::of(split.code),
         selectors,
     }
 }
@@ -116,6 +152,23 @@ mod tests {
         assert_eq!(analysis.proxy, None);
         assert_eq!(analysis.size, code.len());
         assert_eq!(analysis.code_hash, keccak256(&code));
+    }
+
+    #[test]
+    fn data_and_notable_instructions_are_reported() {
+        let blob = analyze(&[0x00, 0xf0, 0xff]);
+        assert_eq!(blob.halts_at_entry, Some(0x00));
+        let program = analyze(&[0x60, 0xff, 0xf5, 0x00]); // PUSH1 0xff CREATE2 STOP
+        assert_eq!(program.halts_at_entry, None);
+        assert_eq!(
+            program.instructions,
+            NotableInstructions {
+                create: false,
+                create2: true,
+                selfdestruct: false
+            },
+            "0xff inside push data is not SELFDESTRUCT"
+        );
     }
 
     #[test]

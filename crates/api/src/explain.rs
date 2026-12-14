@@ -5,7 +5,7 @@ use alloy_primitives::{Address, Bytes, B256};
 use async_trait::async_trait;
 use paralens_bytecode::{Analysis, Interface, Proxy};
 use paralens_extract::rpc::JsonRpc;
-use paralens_findings::{Basis, Family, Finding, Subject};
+use paralens_findings::{Basis, Capability, Family, Finding, Subject};
 use serde::Serialize;
 
 /// Chains ParaLens covers.
@@ -160,6 +160,31 @@ fn family_phrase(f: Family) -> &'static str {
         Family::Drainer => "possible drainer",
         Family::Honeypot => "possible honeypot",
         Family::Unknown => "unclassified contract",
+        Family::TokenizedVault => "ERC-4626 tokenized vault",
+        Family::Timelock => "timelock",
+        Family::Governance => "on-chain governor",
+        Family::PriceFeed => "price feed",
+        Family::EntryPoint => "ERC-4337 entry point",
+        Family::WalletModule => "smart-wallet module",
+        Family::DepositForwarder => "deposit forwarder",
+        Family::Escrow => "hashed-timelock escrow",
+        Family::DataStore => "data store (code that is data, not a program)",
+        Family::DelegatedAccount => "EIP-7702 delegated account",
+    }
+}
+
+fn capability_phrase(c: Capability) -> &'static str {
+    match c {
+        Capability::HasOwner => "has a single owner",
+        Capability::RoleAccess => "grants roles",
+        Capability::Mint => "can mint new supply",
+        Capability::Pause => "can be paused",
+        Capability::Blocklist => "can blocklist addresses",
+        Capability::Upgrade => "can replace its code",
+        Capability::FlashLoan => "offers flash loans",
+        Capability::Permit => "accepts approvals by signature",
+        Capability::SelfDestruct => "contains SELFDESTRUCT",
+        Capability::DeploysContracts => "can deploy contracts",
     }
 }
 
@@ -186,6 +211,17 @@ pub fn summarize(
             f.producer().version,
             f.as_of_block()
         ));
+        if !f.capabilities().is_empty() {
+            let caps: Vec<&str> = f
+                .capabilities()
+                .iter()
+                .map(|c| capability_phrase(*c))
+                .collect();
+            parts.push(format!(
+                "Its code {} (entry points in the code; who may call them is not checked).",
+                caps.join(", ")
+            ));
+        }
     }
     match code {
         Some(c) if c.size == 0 => parts.push(format!(

@@ -85,7 +85,7 @@ A replay from block 0 is the same command with `--from 0`.
 | Job | Version | Basis | What it does |
 | --- | --- | --- | --- |
 | `classify.rules` | 0.2.0 | observed | Exact structural rules over runtime bytecode: EIP-1167/1967 proxies, Safe proxies, ERC-20/721/1155, Uniswap V2/V3-style pools, Tornado-style ZK pools, Compound-style and Aave-style lending markets. Abstains otherwise. |
-| `classify.behaviour` | 0.1.0 | inferred | Flags `drainer` when all of these hold: at least 3 distinct approvers had tokens pulled; the pulls went to at most 2 recipients; and the contract's code at the partition's last block implements no recognised interface and is not a proxy. Evidence: the code plus up to 5 pull transactions. Confidence is fixed at 0.5 and is **uncalibrated** until the eval set holds drainer labels. |
+| `classify.behaviour` | 0.1.1 | inferred | Flags `drainer` when all of these hold: at least 3 distinct approvers had tokens pulled; the pulls went to at most 2 recipients; and the contract's code at the partition's last block implements no recognised interface and is not a proxy (0.1.1: the same rule over the larger interface set of rules 0.5.0). Evidence: the code plus up to 5 pull transactions. Confidence is fixed at 0.5 and is **uncalibrated** until the eval set holds drainer labels. |
 
 ## Findings store
 

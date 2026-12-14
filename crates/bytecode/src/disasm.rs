@@ -16,8 +16,11 @@ pub mod op {
     pub const PUSH32: u8 = 0x7f;
     pub const DUP1: u8 = 0x80;
     pub const DUP2: u8 = 0x81;
+    pub const CREATE: u8 = 0xf0;
     pub const DELEGATECALL: u8 = 0xf4;
+    pub const CREATE2: u8 = 0xf5;
     pub const INVALID: u8 = 0xfe;
+    pub const SELFDESTRUCT: u8 = 0xff;
 }
 
 /// One decoded instruction.

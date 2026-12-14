@@ -204,7 +204,13 @@ pub fn create_support_tables(db: &str) -> Vec<String> {
             quote(db)
         ),
         format!(
-            "CREATE TABLE IF NOT EXISTS {}.`findings` (\n    `finding_id` String,\n    `chain_id` UInt64,\n    `address` String,\n    `family` String,\n    `basis` String,\n    `confidence_bp` Nullable(UInt16),\n    `job` String,\n    `version` String,\n    `as_of_block` UInt64,\n    `evidence` String\n) ENGINE = ReplacingMergeTree\nORDER BY (`chain_id`, `address`, `job`, `version`, `finding_id`)",
+            "CREATE TABLE IF NOT EXISTS {}.`findings` (\n    `finding_id` String,\n    `chain_id` UInt64,\n    `address` String,\n    `family` String,\n    `basis` String,\n    `confidence_bp` Nullable(UInt16),\n    `job` String,\n    `version` String,\n    `as_of_block` UInt64,\n    `evidence` String,\n    `capabilities` Array(String)\n) ENGINE = ReplacingMergeTree\nORDER BY (`chain_id`, `address`, `job`, `version`, `finding_id`)",
+            quote(db)
+        ),
+        // Tables made before capabilities existed gain the column; a no-op
+        // on new ones.
+        format!(
+            "ALTER TABLE {}.`findings` ADD COLUMN IF NOT EXISTS `capabilities` Array(String)",
             quote(db)
         ),
     ]
@@ -450,6 +456,7 @@ impl ClickHouse {
                 "version": f.producer().version,
                 "as_of_block": f.as_of_block(),
                 "evidence": serde_json::to_string(f.evidence()).unwrap_or_default(),
+                "capabilities": f.capabilities().iter().map(|c| c.as_str()).collect::<Vec<_>>(),
             });
             body.extend(serde_json::to_vec(&row).unwrap_or_default());
             body.push(b'\n');
@@ -512,6 +519,7 @@ mod tests {
             views, 6,
             "blocks, transactions, traces, token_transfers, approvals, approved_pulls"
         );
-        assert_eq!(ddl("db", 1).len(), 3 + tables().len() + views);
+        // database, load ledger, findings and its capabilities column
+        assert_eq!(ddl("db", 1).len(), 4 + tables().len() + views);
     }
 }

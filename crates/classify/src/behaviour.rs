@@ -24,7 +24,7 @@ use paralens_features::{ApprovedPull, ContractActivity};
 use paralens_findings::{Basis, Confidence, Evidence, Family, Finding, Producer, Subject};
 
 pub const JOB: &str = "classify.behaviour";
-pub const VERSION: &str = "0.1.0";
+pub const VERSION: &str = "0.1.1";
 
 pub const MIN_PULLED_APPROVERS: u64 = 3;
 pub const MAX_RECIPIENTS: u64 = 2;

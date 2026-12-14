@@ -25,9 +25,15 @@ use serde::{Deserialize, Serialize};
 
 /// What a contract is, in the closed vocabulary findings and labels share.
 ///
-/// This is the draft family list from the design doc (ADR 0002). Adding a
-/// family is a schema change: add it here, describe it in `eval/README.md`,
-/// and label examples of it before any classifier may emit it.
+/// Adding a family is a schema change: add it here, describe it in
+/// `eval/README.md`, and label examples of it before any classifier may emit
+/// it. New families go at the end so existing wire names never move.
+///
+/// Families answer one question each, set by [`Family::dimension`]: what the
+/// code **is** ([`Dimension::Code`], observed from bytecode) or what the
+/// contract was seen **doing** ([`Dimension::Behaviour`], inferred from
+/// transactions). What a contract can do, such as minting or pausing, is not a
+/// family: it is a [`Capability`] on the finding (ADR 0006).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Family {
@@ -58,11 +64,48 @@ pub enum Family {
     /// The family is not known. A finding with this family must still describe
     /// observed behaviour in its evidence.
     Unknown,
+    /// ERC-4626 tokenized vault: shares in exchange for a deposited asset.
+    TokenizedVault,
+    /// Executes queued calls only after a fixed delay (OpenZeppelin or
+    /// Compound-style timelock).
+    Timelock,
+    /// On-chain governor: proposals, votes and their execution.
+    Governance,
+    /// Price feed answering Chainlink-style `latestRoundData()`. Says what
+    /// the interface is, not who publishes the prices.
+    PriceFeed,
+    /// ERC-4337 entry point that validates and runs user operations.
+    EntryPoint,
+    /// Zodiac-style module or modifier that executes transactions through a
+    /// smart wallet (its avatar) under its own rules.
+    WalletModule,
+    /// Deposit address that forwards what it receives to a fixed parent
+    /// (`parentAddress()`, `flush()`).
+    DepositForwarder,
+    /// Hashed-timelock escrow: funds released to whoever shows the secret
+    /// before a deadline, otherwise returned.
+    Escrow,
+    /// Code that halts at its first byte: the bytes are data (for example
+    /// SSTORE2 storage), not a program.
+    DataStore,
+    /// An account carrying an EIP-7702 delegation: its code is `0xef0100`
+    /// followed by the address whose code it runs.
+    DelegatedAccount,
+}
+
+/// Which question a family answers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Dimension {
+    /// What the code is: a structure anyone can check in the bytes.
+    Code,
+    /// What the contract was seen doing in transactions.
+    Behaviour,
 }
 
 impl Family {
     /// Every family, in declaration order.
-    pub const ALL: [Family; 13] = [
+    pub const ALL: [Family; 23] = [
         Family::Erc20Token,
         Family::Erc721Collection,
         Family::Erc1155Collection,
@@ -76,6 +119,16 @@ impl Family {
         Family::Drainer,
         Family::Honeypot,
         Family::Unknown,
+        Family::TokenizedVault,
+        Family::Timelock,
+        Family::Governance,
+        Family::PriceFeed,
+        Family::EntryPoint,
+        Family::WalletModule,
+        Family::DepositForwarder,
+        Family::Escrow,
+        Family::DataStore,
+        Family::DelegatedAccount,
     ];
 
     /// The wire name (`snake_case`), as used in JSON and in label files.
@@ -95,6 +148,27 @@ impl Family {
             Family::Drainer => "drainer",
             Family::Honeypot => "honeypot",
             Family::Unknown => "unknown",
+            Family::TokenizedVault => "tokenized_vault",
+            Family::Timelock => "timelock",
+            Family::Governance => "governance",
+            Family::PriceFeed => "price_feed",
+            Family::EntryPoint => "entry_point",
+            Family::WalletModule => "wallet_module",
+            Family::DepositForwarder => "deposit_forwarder",
+            Family::Escrow => "escrow",
+            Family::DataStore => "data_store",
+            Family::DelegatedAccount => "delegated_account",
+        }
+    }
+
+    /// Whether this family describes the code or observed behaviour. A
+    /// contract can have one of each: an ERC-20 token that also behaves as a
+    /// honeypot.
+    #[must_use]
+    pub fn dimension(self) -> Dimension {
+        match self {
+            Family::Drainer | Family::Honeypot => Dimension::Behaviour,
+            _ => Dimension::Code,
         }
     }
 }
@@ -197,6 +271,77 @@ impl Evidence {
     }
 }
 
+/// Something the code can do, observed in the bytecode: an entry point in the
+/// dispatcher or an instruction in the code.
+///
+/// A capability says the mechanism exists, not who may use it or whether
+/// anyone has. "Has a `pause()` entry point" is checkable in the bytes; "the
+/// owner can freeze your funds" would also need the access check and the
+/// owner, which is later work. Capabilities are the risk-relevant half of the
+/// taxonomy that needs no claim about intent (ADR 0006).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Capability {
+    /// A single owner address with `owner()` and `transferOwnership(address)`.
+    HasOwner,
+    /// Role-based access control: `hasRole` and `grantRole`.
+    RoleAccess,
+    /// A mint entry point: new supply can be created after deployment.
+    Mint,
+    /// A `pause()` entry point.
+    Pause,
+    /// An entry point that adds an address to a blocklist.
+    Blocklist,
+    /// An entry point that replaces the code it runs (`upgradeTo`, `upgradeToAndCall`).
+    Upgrade,
+    /// A flash-loan entry point (ERC-3156, Aave, Balancer or Uniswap V3 `flash`).
+    FlashLoan,
+    /// EIP-2612 `permit`: approvals by signature.
+    Permit,
+    /// The code contains a `SELFDESTRUCT` instruction.
+    SelfDestruct,
+    /// The code contains a `CREATE` or `CREATE2` instruction.
+    DeploysContracts,
+}
+
+impl Capability {
+    pub const ALL: [Capability; 10] = [
+        Capability::HasOwner,
+        Capability::RoleAccess,
+        Capability::Mint,
+        Capability::Pause,
+        Capability::Blocklist,
+        Capability::Upgrade,
+        Capability::FlashLoan,
+        Capability::Permit,
+        Capability::SelfDestruct,
+        Capability::DeploysContracts,
+    ];
+
+    /// The wire name (`snake_case`).
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Capability::HasOwner => "has_owner",
+            Capability::RoleAccess => "role_access",
+            Capability::Mint => "mint",
+            Capability::Pause => "pause",
+            Capability::Blocklist => "blocklist",
+            Capability::Upgrade => "upgrade",
+            Capability::FlashLoan => "flash_loan",
+            Capability::Permit => "permit",
+            Capability::SelfDestruct => "self_destruct",
+            Capability::DeploysContracts => "deploys_contracts",
+        }
+    }
+}
+
+impl std::fmt::Display for Capability {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 /// The job and version that produced a finding.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Producer {
@@ -213,6 +358,10 @@ pub struct Producer {
 pub struct Finding {
     subject: Subject,
     family: Family,
+    /// What the code can do, sorted and without repeats. Omitted from the wire
+    /// when empty, so findings without capabilities keep their ids.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    capabilities: Vec<Capability>,
     #[serde(flatten)]
     basis: Basis,
     evidence: Vec<Evidence>,
@@ -226,6 +375,8 @@ pub struct Finding {
 struct FindingWire {
     subject: Subject,
     family: Family,
+    #[serde(default)]
+    capabilities: Vec<Capability>,
     #[serde(flatten)]
     basis: Basis,
     evidence: Vec<Evidence>,
@@ -243,7 +394,8 @@ impl TryFrom<FindingWire> for Finding {
             w.evidence,
             w.producer,
             w.as_of_block,
-        )
+        )?
+        .with_capabilities(w.capabilities)
     }
 }
 
@@ -273,11 +425,37 @@ impl Finding {
         Ok(Self {
             subject,
             family,
+            capabilities: Vec::new(),
             basis,
             evidence,
             producer,
             as_of_block,
         })
+    }
+
+    /// Attach what the code can do. Sorted and deduplicated, so the same set
+    /// always has the same id.
+    ///
+    /// # Errors
+    /// [`FindingError::CapabilitiesWithoutBytecode`] when the finding cites no
+    /// bytecode: capabilities are read from code, so the code must be cited.
+    pub fn with_capabilities(
+        mut self,
+        capabilities: impl IntoIterator<Item = Capability>,
+    ) -> Result<Self, FindingError> {
+        let mut capabilities: Vec<Capability> = capabilities.into_iter().collect();
+        capabilities.sort_unstable();
+        capabilities.dedup();
+        if !capabilities.is_empty()
+            && !self
+                .evidence
+                .iter()
+                .any(|e| matches!(e, Evidence::Bytecode { .. }))
+        {
+            return Err(FindingError::CapabilitiesWithoutBytecode);
+        }
+        self.capabilities = capabilities;
+        Ok(self)
     }
 
     /// Content id of this finding's canonical JSON.
@@ -297,6 +475,10 @@ impl Finding {
     #[must_use]
     pub fn family(&self) -> Family {
         self.family
+    }
+    #[must_use]
+    pub fn capabilities(&self) -> &[Capability] {
+        &self.capabilities
     }
     #[must_use]
     pub fn basis(&self) -> Basis {
@@ -324,6 +506,8 @@ pub enum FindingError {
     EmptyDetail,
     #[error("a finding must name the job and version that produced it")]
     MissingProducer,
+    #[error("capabilities are read from code, so the finding must cite bytecode")]
+    CapabilitiesWithoutBytecode,
     #[error("confidence must be 1..=10000 basis points, got {0}")]
     ConfidenceOutOfRange(u16),
 }
@@ -482,6 +666,66 @@ mod tests {
                 "as_of_block": 21000000
             })
         );
+    }
+
+    /// Capabilities are additive on the wire: present only when non-empty,
+    /// sorted, and the rest of the finding is unchanged.
+    #[test]
+    fn capabilities_wire_format_is_pinned() {
+        let finding = observed()
+            .with_capabilities([Capability::Pause, Capability::HasOwner, Capability::Pause])
+            .unwrap();
+        let json = serde_json::to_value(&finding).unwrap();
+        assert_eq!(
+            json["capabilities"],
+            serde_json::json!(["has_owner", "pause"])
+        );
+        let mut without = json.clone();
+        without.as_object_mut().unwrap().remove("capabilities");
+        assert_eq!(without, serde_json::to_value(observed()).unwrap());
+        let back: Finding = serde_json::from_value(json).unwrap();
+        assert_eq!(back, finding);
+        assert_ne!(finding.id(), observed().id());
+    }
+
+    #[test]
+    fn capabilities_need_bytecode_evidence() {
+        let tx_only = Finding::new(
+            subject(),
+            Family::Unknown,
+            Basis::Observed,
+            vec![Evidence::Transaction {
+                tx_hash: B256::ZERO,
+                block_number: 1,
+                detail: "pulled tokens".into(),
+            }],
+            producer(),
+            1,
+        )
+        .unwrap();
+        assert_eq!(
+            tx_only.with_capabilities([Capability::Mint]).unwrap_err(),
+            FindingError::CapabilitiesWithoutBytecode
+        );
+    }
+
+    #[test]
+    fn behaviour_families_are_the_only_inferred_dimension() {
+        let behaviour: Vec<_> = Family::ALL
+            .into_iter()
+            .filter(|f| f.dimension() == Dimension::Behaviour)
+            .collect();
+        assert_eq!(behaviour, vec![Family::Drainer, Family::Honeypot]);
+    }
+
+    #[test]
+    fn capability_names_round_trip() {
+        for c in Capability::ALL {
+            assert_eq!(
+                serde_json::to_value(c).unwrap(),
+                serde_json::Value::String(c.as_str().into())
+            );
+        }
     }
 
     #[test]

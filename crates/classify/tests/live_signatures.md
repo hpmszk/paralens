@@ -44,3 +44,32 @@ The first run found two scanner bugs, both fixed and covered by unit tests:
 Re-run after changing a rule: build the CLI and `paralens inspect <address> --chain-id <id>`
 for each row. The Safe rows were found from recent `execTransaction` (`0x6a761202`) calls,
 so different Safes will turn up on a re-run.
+
+## classify.rules 0.5.0 (2026-12-14)
+
+New families, the UUPS fix and capabilities, run with `paralens inspect` on the
+reference contracts and on the implementations behind the most common clones
+that 0.4.0 left as bare proxies (the clone counts are from the 2026-12-12 run).
+Also checked: `0x4ce0918164918f452f625cefc2eec2d20d3298be` (the account that
+deployed 6,597 blobs that day) is `delegated_account`, and one of its blobs,
+`0x0002c76f5083b60d6bf94bf7b0c2e0da33bcc447`, is `data_store`.
+
+| Chain | Contract | Address | Expected | Result | Capabilities |
+| --- | --- | --- | --- | --- | --- |
+| 1 | sDAI (ERC-4626) | `0x83F20F44975D03b1b09e64809B757c47f942BEeA` | `tokenized_vault` | `tokenized_vault` ✓ | permit |
+| 1 | ENS TimelockController | `0xFe89cc7aBB2C4183683ab71653C4cdc9B02D44b7` | `timelock` | `timelock` ✓ | role_access |
+| 1 | Uniswap governance Timelock (Compound-style) | `0x1a9C8182C09F50C8318d769245beA52c32BE35BC` | `timelock` | `timelock` ✓ | - |
+| 1 | ENS Governor | `0x323A76393544d5ecca80cd6ef2A560C6a395b7E3` | `governance` | `governance` ✓ | - |
+| 1 | Chainlink ETH/USD feed proxy | `0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419` | `price_feed` | `price_feed` ✓ | has_owner |
+| 1 | ERC-4337 EntryPoint v0.7 | `0x0000000071727De22E5E9d8BAf0edAc6f37da032` | `entry_point` | `entry_point` ✓ | - |
+| 8453 | Coinbase Smart Wallet implementation (UUPS) | `0x000100abaad02f1cfC8Bbe32bD5a564817339E72` | `smart_wallet` | `smart_wallet` ✓ | upgrade |
+| 8453 | Zodiac Roles implementation (3,736 Base clones) | `0x9646fDAD06d3e24444381f44362a3B0eB343D337` | `wallet_module` | `wallet_module` ✓ | has_owner |
+| 8453 | ERC-4337 v0.7 account implementation (155 Base clones) | `0x2053b3655ce1D95281B6D0594922BBef02a86b32` | `smart_wallet` | `smart_wallet` ✓ | deploys_contracts |
+| 1 | Deposit forwarder implementation (728 clones) | `0xd5fE1C1F216B775dFd30638fA7164D41321ef79B` | `deposit_forwarder` | `deposit_forwarder` ✓ | - |
+| 1 | Deposit forwarder implementation (106 clones) | `0x059FFAFdC6eF594230dE44F824E2bD0A51CA5dED` | `deposit_forwarder` | `deposit_forwarder` ✓ | - |
+| 1 | Cross-chain escrow implementation (86 clones) | `0x30476B0bF2F73f78a75488742920dA7fF76C0CA0` | `escrow` | `escrow` ✓ | - |
+| 1 | USDC proxy (ZeppelinOS slot), unchanged | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | `upgradeable_proxy` | `upgradeable_proxy` ✓ | upgrade |
+| 1 | Aave V3 Pool proxy, unchanged | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` | `upgradeable_proxy` | `upgradeable_proxy` ✓ | upgrade |
+| 1 | Aave V3 Pool implementation | `0x4295fe69b3e978eb511e4558b4407ad871612fcb` | `lending_market` | `lending_market` ✓ | flash_loan |
+| 1 | WETH9, unchanged | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` | `erc20_token` | `erc20_token` ✓ | - |
+| 1 | USDC implementation (FiatToken) | `0x43506849D7C04F9138D1A2050bbF3A0c054402dd` | `erc20_token` | `erc20_token` ✓ | has_owner, mint, pause, blocklist, permit |

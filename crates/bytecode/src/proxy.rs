@@ -22,6 +22,11 @@ pub enum Proxy {
     /// Safe (Gnosis Safe) proxy: implementation in storage slot 0, answers
     /// `masterCopy()` itself and delegates everything else.
     Safe,
+    /// EIP-7702 delegation designator: the code is exactly `0xef0100` and the
+    /// address whose code the account runs. The account is usually an
+    /// externally owned account that signed the delegation; its key can still
+    /// sign transactions, so it is not followed like a clone.
+    Eip7702Delegation { delegate: Address },
 }
 
 /// Which well-known slot a storage-slot proxy reads.
@@ -104,9 +109,19 @@ impl Proxy {
             Proxy::Eip1167 { implementation } | Proxy::CompactClone { implementation } => {
                 Some(*implementation)
             }
-            Proxy::StorageSlot { .. } | Proxy::Safe => None,
+            Proxy::StorageSlot { .. } | Proxy::Safe | Proxy::Eip7702Delegation { .. } => None,
         }
     }
+}
+
+/// The EIP-7702 delegation designator prefix.
+pub const EIP7702_PREFIX: [u8; 3] = [0xef, 0x01, 0x00];
+
+/// The delegate of an EIP-7702 delegated account, when `code` is exactly the
+/// 23-byte designator.
+#[must_use]
+pub fn eip7702_delegate(code: &[u8]) -> Option<Address> {
+    (code.len() == 23 && code[..3] == EIP7702_PREFIX).then(|| Address::from_slice(&code[3..]))
 }
 
 /// The 44-byte compact clone before the implementation address.
@@ -136,6 +151,9 @@ fn compact_clone_implementation(code: &[u8]) -> Option<Address> {
 /// this as what the code does, not as proof of upgradeability.
 #[must_use]
 pub fn detect(code: &[u8]) -> Option<Proxy> {
+    if let Some(delegate) = eip7702_delegate(code) {
+        return Some(Proxy::Eip7702Delegation { delegate });
+    }
     if let Some(implementation) = eip1167_implementation(code) {
         return Some(Proxy::Eip1167 { implementation });
     }
@@ -312,5 +330,20 @@ mod tests {
         code.extend(EIP1967_IMPLEMENTATION_SLOT.as_slice());
         code.push(op::SLOAD);
         assert_eq!(detect(&code), None);
+    }
+
+    #[test]
+    fn eip7702_designator_is_a_delegation() {
+        let mut code = EIP7702_PREFIX.to_vec();
+        code.extend([0x63; 20]);
+        assert_eq!(
+            detect(&code),
+            Some(Proxy::Eip7702Delegation {
+                delegate: Address::repeat_byte(0x63)
+            })
+        );
+        assert_eq!(detect(&code).unwrap().fixed_implementation(), None);
+        code.push(0);
+        assert_eq!(eip7702_delegate(&code), None, "exactly 23 bytes");
     }
 }
