@@ -1,6 +1,6 @@
 # Delivery: REST, MCP, x402, daily feed
 
-One service, `paralens serve` (`apps/cli` → `crates/api`), with three front
+One service, `paralens serve` (`apps/cli` → `crates/platform/api`), with three front
 doors onto the same read model. All three return the same explanation object,
 so an agent paying over x402, an agent calling MCP, and a dashboard calling
 REST all see the same claims and the same evidence.

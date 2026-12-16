@@ -1,0 +1,32 @@
+{
+  "campaign_id": "0xcohort0000000000000000000000000000000000000000000000000000000003",
+  "category": "cohort",
+  "notes": "Synthetic. Sampled-state cohort mode on a Morpho Blue collateral campaign (params.market, role collateral), with the chain tip only ten hours past the campaign end. Pins three things. (1) The 48h horizon has not run, so retention_is_final is false, the post window is provisional (2000-38000) and NO aggregate retention is published \u2014 a figure that moves by the hour is worse than none. Per-recipient ratios are still reported: A (50%, absent before, 2000 during, 2000 after) retained 1; B (30%, 100 before, 300 during, 0 after) had during_vs_baseline 3 and retained 0. (2) C's read at one campaign sample is missing from the frozen state: C is refused with StateReadFailed and left out entirely, never reported as a mean over seven reads. (3) reward_share_measured is 0.8 \u2014 the measured cohort (A + B) against the WHOLE reward set, including the refused C \u2014 so a retention figure is never read as covering recipients it did not measure. (4) The program re-ups weekly: a previous epoch (0-1000) paid through the whole baseline and the next (2000-3000) pays into the post window, both abutting \u2014 Merkl's real shape. Both windows are therefore marked incentivized, so any retention read from this post window describes capital that stayed WHILE incentives continued, not after they stopped. Siblings that only abut the CAMPAIGN window must not trip derive mode's concurrency refusal (they do not overlap it).",
+  "cohort_run": {
+    "method": "sampled_state",
+    "samples_per_window": 8,
+    "recipients_measured": 2,
+    "absent_in_baseline": 1,
+    "retention_is_final": false,
+    "weighted_retention": "none",
+    "weighted_retention_bound": "Unknown",
+    "reward_share_measured": "0.8",
+    "during_vs_baseline": {
+      "0x000000000000000000000000000000000000000a": "none",
+      "0x000000000000000000000000000000000000000b": "3"
+    },
+    "retained_vs_during": {
+      "0x000000000000000000000000000000000000000a": "1",
+      "0x000000000000000000000000000000000000000b": "0"
+    },
+    "refusal_reasons": [
+      "StateReadFailed",
+      "InsufficientFinality"
+    ],
+    "recipients_absent": [
+      "0x000000000000000000000000000000000000000c"
+    ],
+    "post_window_incentivized": true,
+    "baseline_window_incentivized": true
+  }
+}

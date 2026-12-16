@@ -7,11 +7,11 @@ contracts the code implements.
 | Document | Covers | Code |
 | --- | --- | --- |
 | [research-notes.md](research-notes.md) | Facts the design depends on, sources, and what is unconfirmed | — |
-| [data-model.md](data-model.md) | Storage layout, fact/decoded/feature schemas, finality, manifests | `crates/facts`, `crates/decode`, `crates/features` |
-| [extraction.md](extraction.md) | Sources (RPC, HyperSync, BigQuery, cryo), backfill, tip follower and reorgs | `crates/extract` |
-| [derivation.md](derivation.md) | Decoders, features, the job runner, the findings store | `crates/decode`, `crates/features`, `crates/jobs`, `crates/classify` |
-| [delivery.md](delivery.md) | Explanation object, REST, MCP 2026-07-28, x402 v2, daily feed | `crates/api`, `crates/feed` |
-| [operations.md](operations.md) | Phase 0/1 deployment, ClickHouse, metrics, alerts | `crates/warehouse`, `deploy/` |
+| [data-model.md](data-model.md) | Storage layout, fact/decoded/feature schemas, finality, manifests | `crates/platform/facts`, `crates/platform/decode`, `crates/platform/features` |
+| [extraction.md](extraction.md) | Sources (RPC, HyperSync, BigQuery, cryo), backfill, tip follower and reorgs | `crates/platform/extract` |
+| [derivation.md](derivation.md) | Decoders, features, the job runner, the findings store | `crates/platform/decode`, `crates/platform/features`, `crates/platform/jobs`, `crates/contract/classify` |
+| [delivery.md](delivery.md) | Explanation object, REST, MCP 2026-07-28, x402 v2, daily feed | `crates/platform/api`, `crates/contract/feed` |
+| [operations.md](operations.md) | Phase 0/1 deployment, ClickHouse, metrics, alerts | `crates/platform/warehouse`, `deploy/` |
 
 ```
  sources ──▶ extract ──▶ facts (Parquet, immutable) ──▶ decode ──▶ features

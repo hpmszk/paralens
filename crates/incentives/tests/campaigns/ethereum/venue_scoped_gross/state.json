@@ -1,0 +1,130 @@
+{
+ "chain_id": 1,
+ "blocks": [
+  {
+   "timestamp": 1789689600,
+   "block": 100
+  },
+  {
+   "timestamp": 1789992000,
+   "block": 150
+  },
+  {
+   "timestamp": 1790294400,
+   "block": 200
+  }
+ ],
+ "accounts": [
+  {
+   "address": "0x00000000000000000000000000000000000000aa",
+   "block": 100,
+   "gross": "600000",
+   "debt": "0",
+   "scope": "campaign_venue",
+   "denomination": {
+    "kind": "loan_token",
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "decimals": 6
+   }
+  },
+  {
+   "address": "0x00000000000000000000000000000000000000aa",
+   "block": 150,
+   "gross": "600000",
+   "debt": "0",
+   "scope": "campaign_venue",
+   "denomination": {
+    "kind": "loan_token",
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "decimals": 6
+   }
+  },
+  {
+   "address": "0x00000000000000000000000000000000000000aa",
+   "block": 200,
+   "gross": "600000",
+   "debt": "0",
+   "scope": "campaign_venue",
+   "denomination": {
+    "kind": "loan_token",
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "decimals": 6
+   }
+  },
+  {
+   "address": "0x00000000000000000000000000000000000000bb",
+   "block": 100,
+   "gross": "400000",
+   "debt": "0",
+   "scope": "campaign_venue",
+   "denomination": {
+    "kind": "loan_token",
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "decimals": 6
+   }
+  },
+  {
+   "address": "0x00000000000000000000000000000000000000bb",
+   "block": 150,
+   "gross": "400000",
+   "debt": "0",
+   "scope": "campaign_venue",
+   "denomination": {
+    "kind": "loan_token",
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "decimals": 6
+   }
+  },
+  {
+   "address": "0x00000000000000000000000000000000000000bb",
+   "block": 200,
+   "gross": "400000",
+   "debt": "0",
+   "scope": "campaign_venue",
+   "denomination": {
+    "kind": "loan_token",
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "decimals": 6
+   }
+  },
+  {
+   "address": "0x00000000000000000000000000000000000000cc",
+   "block": 100,
+   "gross": "200000",
+   "debt": "0",
+   "scope": "campaign_venue",
+   "denomination": {
+    "kind": "loan_token",
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "decimals": 6
+   }
+  },
+  {
+   "address": "0x00000000000000000000000000000000000000cc",
+   "block": 150,
+   "gross": "200000",
+   "debt": "0",
+   "scope": "campaign_venue",
+   "denomination": {
+    "kind": "loan_token",
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "decimals": 6
+   }
+  },
+  {
+   "address": "0x00000000000000000000000000000000000000cc",
+   "block": 200,
+   "gross": "200000",
+   "debt": "0",
+   "scope": "campaign_venue",
+   "denomination": {
+    "kind": "loan_token",
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "decimals": 6
+   }
+  }
+ ],
+ "holdings": [],
+ "balances": [],
+ "transfers": []
+}

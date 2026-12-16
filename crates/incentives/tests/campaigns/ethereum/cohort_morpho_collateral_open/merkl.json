@@ -1,0 +1,172 @@
+{
+  "root": {
+    "root": "0xcohortroot",
+    "end_of_dispute_period": 2000
+  },
+  "campaign": {
+    "campaignId": "0xcohort0000000000000000000000000000000000000000000000000000000003",
+    "computeChainId": 1,
+    "distributionChainId": 1,
+    "type": "MORPHOCOLLATERAL",
+    "opportunityId": "op-morphocollateral",
+    "amount": "1000000000000000000000",
+    "startTimestamp": 1000,
+    "endTimestamp": 2000,
+    "dailyRewards": 86.4,
+    "creatorAddress": "0x00000000000000000000000000000000000000ff",
+    "rewardToken": {
+      "address": "0x0000000000000000000000000000000000000001",
+      "symbol": "TEST",
+      "decimals": 18,
+      "price": 1.0
+    },
+    "params": {
+      "blacklist": [],
+      "whitelist": [],
+      "hooks": [],
+      "forwardingEnabled": false,
+      "computeScoreParameters": {
+        "computeMethod": "genericTimeWeighted"
+      },
+      "distributionMethodParameters": {
+        "distributionSettings": {}
+      },
+      "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+      "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+      "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+      "loanToken": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "decimalsCollateralToken": "18",
+      "decimalsLoanToken": "6",
+      "LLTV": "915000000000000000"
+    }
+  },
+  "opportunity": {
+    "id": "op-morphocollateral",
+    "chainId": 1,
+    "type": "MORPHOCOLLATERAL",
+    "identifier": "0x54cf9Be57FDfa6457a660991907434ff9d295c46",
+    "name": "Synthetic Morpho collateral cohort",
+    "status": "PAST",
+    "tvl": 2000.0,
+    "apr": 10.0,
+    "nativeApr": 0.0,
+    "dailyRewards": 86.4
+  },
+  "siblings": [
+    {
+      "campaignId": "0xcohort0000000000000000000000000000000000000000000000000000000004",
+      "computeChainId": 1,
+      "distributionChainId": 1,
+      "type": "MORPHOCOLLATERAL",
+      "opportunityId": "op-morphocollateral",
+      "amount": "1000000000000000000000",
+      "startTimestamp": 0,
+      "endTimestamp": 1000,
+      "dailyRewards": 86.4,
+      "creatorAddress": "0x00000000000000000000000000000000000000ff",
+      "rewardToken": {
+        "address": "0x0000000000000000000000000000000000000001",
+        "symbol": "TEST",
+        "decimals": 18,
+        "price": 1.0
+      },
+      "params": {
+        "blacklist": [],
+        "whitelist": [],
+        "hooks": [],
+        "forwardingEnabled": false,
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "distributionMethodParameters": {
+          "distributionSettings": {}
+        },
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "loanToken": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "decimalsCollateralToken": "18",
+        "decimalsLoanToken": "6",
+        "LLTV": "915000000000000000"
+      }
+    },
+    {
+      "campaignId": "0xcohort0000000000000000000000000000000000000000000000000000000005",
+      "computeChainId": 1,
+      "distributionChainId": 1,
+      "type": "MORPHOCOLLATERAL",
+      "opportunityId": "op-morphocollateral",
+      "amount": "1000000000000000000000",
+      "startTimestamp": 2000,
+      "endTimestamp": 3000,
+      "dailyRewards": 86.4,
+      "creatorAddress": "0x00000000000000000000000000000000000000ff",
+      "rewardToken": {
+        "address": "0x0000000000000000000000000000000000000001",
+        "symbol": "TEST",
+        "decimals": 18,
+        "price": 1.0
+      },
+      "params": {
+        "blacklist": [],
+        "whitelist": [],
+        "hooks": [],
+        "forwardingEnabled": false,
+        "computeScoreParameters": {
+          "computeMethod": "genericTimeWeighted"
+        },
+        "distributionMethodParameters": {
+          "distributionSettings": {}
+        },
+        "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "collateralToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "targetToken": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "loanToken": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "decimalsCollateralToken": "18",
+        "decimalsLoanToken": "6",
+        "LLTV": "915000000000000000"
+      }
+    }
+  ],
+  "tvl_records": [
+    {
+      "timestamp": "1000",
+      "total": 1000.0,
+      "avg": 1000.0
+    },
+    {
+      "timestamp": "2000",
+      "total": 2000.0,
+      "avg": 2000.0
+    }
+  ],
+  "rewards": {
+    "complete": true,
+    "rows": [
+      {
+        "recipient": "0x000000000000000000000000000000000000000a",
+        "amount": "500000000000000000000",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "SYNTHETIC",
+        "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+      },
+      {
+        "recipient": "0x000000000000000000000000000000000000000b",
+        "amount": "300000000000000000000",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "SYNTHETIC",
+        "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+      },
+      {
+        "recipient": "0x000000000000000000000000000000000000000c",
+        "amount": "200000000000000000000",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "SYNTHETIC",
+        "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+      }
+    ]
+  }
+}

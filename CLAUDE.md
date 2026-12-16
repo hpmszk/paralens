@@ -10,28 +10,33 @@ evaluation set comes first.
 
 ## Workspace
 
-Cargo workspace, virtual root, dependencies point downward only. Shared
+Cargo workspace, virtual root, dependencies point downward only. Crates are
+grouped by domain: `crates/txn`, `crates/wallet`, `crates/contract/*`,
+`crates/incentives`, `crates/platform/*`, `crates/kernel/*`. Shared
 versions live in `[workspace.dependencies]`; every crate inherits
 `[workspace.package]` and `[lints]`.
 
 | Crate | Lib | Role |
 | --- | --- | --- |
 | `apps/cli` | bin `paralens` | `inspect`, `fetch-code`, `eval`, and the pipeline: `extract`, `decode`, `features`, `jobs`, `feed`, `warehouse`, `serve`, `x402` |
-| `crates/api` | `paralens_api` | One explanation object behind REST, MCP (2026-07-28) and x402 v2 |
-| `crates/feed` | `paralens_feed` | Daily family feed: a UTC day's deployments grouped by skeleton |
-| `crates/warehouse` | `paralens_warehouse` | ClickHouse DDL from the Parquet column lists; load-once loader |
-| `crates/jobs` | `paralens_jobs` | `Job` trait, runner with the rerun check, findings store, `serving.json` index |
-| `crates/features` | `paralens_features` | `contract_activity`, `address_activity`, `approved_pulls` |
-| `crates/decode` | `paralens_decode` | Token transfers, approvals, proxy upgrades from logs |
-| `crates/extract` | `paralens_extract` | Sources (RPC, HyperSync, BigQuery, cryo), backfill, tip follower |
-| `crates/facts` | `paralens_facts` | Immutable Parquet fact store, validation, manifests |
-| `crates/telemetry` | `paralens_telemetry` | Prometheus registry and `/metrics` |
-| `crates/eval` | `paralens_eval` | Label format (`labels`), scoring (`score`), the no-regression gate (`gate`) |
-| `crates/classify` | `paralens_classify` | `rules` = `classify.rules` (bytecode, observed only); `behaviour` = `classify.behaviour` (drainer, inferred, uncalibrated) |
-| `crates/bytecode` | `paralens_bytecode` | `disasm`, `metadata`, `selectors`, `interfaces`, `proxy`, `fingerprint`, `analyze` |
-| `crates/findings` | `paralens_findings` | `Finding`, `Family`, `Basis`, `Evidence`, `Producer`, `Confidence` |
-| `crates/chaindata` | `paralens_chaindata` | `ChainProvider` seam, HyperSync/JSON-RPC/fixtures, trace normalization, Parquet storage |
-| `crates/verify` | `paralens_verify` | Content ids, canonical JSON, chain identity (I10), seals, bounds, lineage |
+| `crates/txn` | `paralens_txn` | Transaction intelligence: the L0–L6 engine (from `archive/paralens-txn-engine`) |
+| `crates/wallet` | `paralens_wallet` | Wallet intelligence: positions, PnL, reconciliation, reports |
+| `crates/incentives` | `paralens_incentives` | Incentive intelligence: Merkl ingestion and program economics |
+| `crates/platform/api` | `paralens_api` | One explanation object behind REST, MCP (2026-07-28) and x402 v2 |
+| `crates/contract/feed` | `paralens_feed` | Daily family feed: a UTC day's deployments grouped by skeleton |
+| `crates/platform/warehouse` | `paralens_warehouse` | ClickHouse DDL from the Parquet column lists; load-once loader |
+| `crates/platform/jobs` | `paralens_jobs` | `Job` trait, runner with the rerun check, findings store, `serving.json` index |
+| `crates/platform/features` | `paralens_features` | `contract_activity`, `address_activity`, `approved_pulls` |
+| `crates/platform/decode` | `paralens_decode` | Token transfers, approvals, proxy upgrades from logs |
+| `crates/platform/extract` | `paralens_extract` | Sources (RPC, HyperSync, BigQuery, cryo), backfill, tip follower |
+| `crates/platform/facts` | `paralens_facts` | Immutable Parquet fact store, validation, manifests |
+| `crates/platform/telemetry` | `paralens_telemetry` | Prometheus registry and `/metrics` |
+| `crates/contract/eval` | `paralens_eval` | Label format (`labels`), scoring (`score`), the no-regression gate (`gate`) |
+| `crates/contract/classify` | `paralens_classify` | `rules` = `classify.rules` (bytecode, observed only); `behaviour` = `classify.behaviour` (drainer, inferred, uncalibrated) |
+| `crates/contract/bytecode` | `paralens_bytecode` | `disasm`, `metadata`, `selectors`, `interfaces`, `proxy`, `fingerprint`, `analyze` |
+| `crates/contract/findings` | `paralens_findings` | `Finding`, `Family`, `Basis`, `Evidence`, `Producer`, `Confidence` |
+| `crates/kernel/chaindata` | `paralens_chaindata` | `ChainProvider` seam, HyperSync/JSON-RPC/fixtures, trace normalization, Parquet storage |
+| `crates/kernel/verify` | `paralens_verify` | Content ids, canonical JSON, chain identity (I10), seals, bounds, lineage |
 
 ## Rules (enforced in code; keep them that way)
 
@@ -74,6 +79,7 @@ versions live in `[workspace.dependencies]`; every crate inherits
 
 ## Earlier projects
 
-All archived on `archive/*` branches (README lists them). Never merge one; copy
-paths with `git checkout archive/<branch> -- <path>`. paralens.ai deploys from
+All archived on `archive/*` branches (README lists them). Their reusable engines
+are already crates here (`txn`, `wallet`, `incentives`). Never merge an archive
+branch; copy paths with `git checkout archive/<branch> -- <path>`. paralens.ai deploys from
 `archive/live-site-2026-12`, not `main`.

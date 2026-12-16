@@ -1,0 +1,142 @@
+//! DeFi, exchange, arbitrage, and lending rule registrations.
+#![allow(dead_code)]
+
+use crate::l4_meaning::MotifKind;
+use crate::l5_composition::grammar;
+use crate::l5_composition::intent::IntentKind;
+use crate::l5_composition::rule::{arbitrage_fragments, GrammarRule, LegacyRule, SingleMotifRule};
+
+pub(crate) fn exchange_rules() -> Vec<Box<dyn GrammarRule>> {
+    vec![
+        Box::new(LegacyRule::new(
+            "swap_with_transfers",
+            grammar::rule_swap_with_transfers,
+        )),
+        Box::new(LegacyRule::new("swap", grammar::rule_swap)),
+        Box::new(LegacyRule::new(
+            "exchange_route",
+            grammar::rule_exchange_route,
+        )),
+        Box::new(LegacyRule::new(
+            "structural_exchange_only",
+            grammar::rule_structural_exchange_only,
+        )),
+        Box::new(LegacyRule::with_fragments(
+            "arbitrage",
+            grammar::rule_arbitrage,
+            arbitrage_fragments,
+        )),
+        Box::new(LegacyRule::with_fragments(
+            "arbitrage_from_convergence_or_cycle",
+            grammar::rule_arbitrage_from_convergence_or_cycle,
+            arbitrage_fragments,
+        )),
+        Box::new(LegacyRule::with_fragments(
+            "arbitrage_from_cycle_and_route",
+            grammar::rule_arbitrage_from_cycle_and_route,
+            arbitrage_fragments,
+        )),
+        Box::new(LegacyRule::new(
+            "aggregated_swap_or_arbitrage",
+            grammar::rule_aggregated_swap_or_arbitrage,
+        )),
+        Box::new(LegacyRule::new(
+            "aggregated_swap_with_transfers",
+            grammar::rule_aggregated_swap_with_transfers,
+        )),
+        Box::new(LegacyRule::new(
+            "aggregated_swap",
+            grammar::rule_aggregated_swap,
+        )),
+        Box::new(LegacyRule::new(
+            "cyclic_exchange",
+            grammar::rule_cyclic_exchange,
+        )),
+    ]
+}
+
+pub(crate) fn compound_rules() -> Vec<Box<dyn GrammarRule>> {
+    vec![
+        Box::new(LegacyRule::new(
+            "liquidation_with_swap",
+            grammar::rule_liquidation_with_swap,
+        )),
+        Box::new(LegacyRule::new(
+            "leveraged_position_open",
+            grammar::rule_leveraged_position_open,
+        )),
+        Box::new(LegacyRule::new(
+            "leveraged_position_close",
+            grammar::rule_leveraged_position_close,
+        )),
+        Box::new(LegacyRule::new(
+            "lending_deposit_with_transfers",
+            grammar::rule_lending_deposit_with_transfers,
+        )),
+        Box::new(LegacyRule::new(
+            "repay_with_transfers",
+            grammar::rule_repay_with_transfers,
+        )),
+        Box::new(LegacyRule::new(
+            "loan_refinanced_with_transfers",
+            grammar::rule_loan_refinanced_with_transfers,
+        )),
+        Box::new(LegacyRule::new(
+            "liquidity_provision_with_transfers",
+            grammar::rule_liquidity_provision_with_transfers,
+        )),
+        Box::new(LegacyRule::new(
+            "liquidity_removal_with_transfers",
+            grammar::rule_liquidity_removal_with_transfers,
+        )),
+        Box::new(LegacyRule::new(
+            "liquidity_removal_with_exchange",
+            grammar::rule_liquidity_removal_with_exchange,
+        )),
+    ]
+}
+
+pub(crate) fn singleton_rules() -> Vec<Box<dyn GrammarRule>> {
+    vec![
+        Box::new(SingleMotifRule::new(
+            "liquidity_add",
+            MotifKind::LiquidityAdd,
+            IntentKind::LiquidityProvision,
+        )),
+        Box::new(SingleMotifRule::new(
+            "liquidity_remove",
+            MotifKind::LiquidityRemove,
+            IntentKind::LiquidityRemoval,
+        )),
+        Box::new(SingleMotifRule::new(
+            "lending_deposit",
+            MotifKind::LendingDeposit,
+            IntentKind::LendingDeposit,
+        )),
+        Box::new(SingleMotifRule::new(
+            "lending_withdraw",
+            MotifKind::LendingWithdraw,
+            IntentKind::LendingWithdraw,
+        )),
+        Box::new(SingleMotifRule::new(
+            "loan_refinanced",
+            MotifKind::LoanRefinanced,
+            IntentKind::LoanRefinanced,
+        )),
+        Box::new(SingleMotifRule::new(
+            "borrow",
+            MotifKind::Borrow,
+            IntentKind::Borrow,
+        )),
+        Box::new(SingleMotifRule::new(
+            "repay",
+            MotifKind::Repay,
+            IntentKind::Repay,
+        )),
+        Box::new(SingleMotifRule::new(
+            "liquidate",
+            MotifKind::Liquidate,
+            IntentKind::Liquidation,
+        )),
+    ]
+}

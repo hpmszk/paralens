@@ -1,0 +1,18 @@
+{
+  "actor_ne_signer": false,
+  "category": "lending",
+  "chain": "ethereum",
+  "flagged_actor": false,
+  "intent_kind": "Borrow",
+  "notes": "Aave V3 borrow of 1,000 USDC (reserve from topic1, onBehalf from topic2). The counterpart to aave_v3_supply_weth and the one fixture in the corpus where the GENERIC attach_quantities path actually fires \u2014 measured: 1 of 10 lending deltas. That made it the case that caught the venue bug: apply_totals used to skip any delta whose quantities were already filled, so this debt arrived with venue=None and the wallet ledger would have keyed it under B256::ZERO alongside every other venue-less position. Venue and quantity are now assigned independently, because only a typed protocol pass can know the venue. Pins both the debt quantity and the Aave pool venue.",
+  "primary_motifs": [
+    "Borrow",
+    "LinearTransfer",
+    "LinearTransfer"
+  ],
+  "tx_hash": "0x2cf37de7b7a0003d4224db95525d3efeadc078e190509c1c65327d1c1d60d33b",
+  "position_debt_net": {
+    "DebtPosition": "1000000000"
+  },
+  "position_venue": "0x00000000000000000000000087870bca3f3fd6335c3f4ce8392d69350b4fa4e2"
+}

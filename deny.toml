@@ -10,7 +10,7 @@ all-features = true
 unmaintained = "workspace"
 yanked = "deny"
 ignore = [
-    # capnp 0.23 via hypersync-client 1.x (crates/chaindata). The unsound APIs
+    # capnp 0.23 via hypersync-client 1.x (crates/kernel/chaindata). The unsound APIs
     # (constant::Reader::get, StructSchema::new) read schema constants compiled
     # into the binary, not network input, and ParaLens never calls them. The
     # fix needs hypersync-client 2.x, a major upgrade: remove this entry then.

@@ -1,0 +1,16 @@
+error[E0603]: tuple struct constructor `CosmeticTagReader` is private
+ --> tests/enrichment/ui/hint_opacity_grammar.rs:5:60
+  |
+5 |     let _ = hints.for_cosmetic_tags(paralens_txn::profile::CosmeticTagReader(()));
+  |                                                            ^^^^^^^^^^^^^^^^^ private tuple struct constructor
+  |
+ ::: src/profile/mod.rs
+  |
+  | pub struct CosmeticTagReader(());
+  |                              -- a constructor is private if any of the fields is private
+  |
+note: the tuple struct constructor `CosmeticTagReader` is defined here
+ --> src/profile/mod.rs
+  |
+  | pub struct CosmeticTagReader(());
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

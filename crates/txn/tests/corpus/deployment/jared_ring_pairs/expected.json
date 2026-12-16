@@ -1,0 +1,11 @@
+{
+  "tx_hash": "0x356ffba4ae1b847bf3244d147c8496c2dac691e1198ae91eca46625be3e2a7d6",
+  "chain": "ethereum",
+  "category": "deployment",
+  "intent_kind": "ContractDeployment",
+  "primary_motifs": [],
+  "actor_ne_signer": false,
+  "flagged_actor": true,
+  "pending": false,
+  "notes": "Jared exploiter (flagged) calls a contract that CREATE2-deploys 2 Ring Protocol pairs, zero value movement. Pins Overhaul #13: internal CREATE/CREATE2 frames classify as ContractDeployment (not NonEconomic) even when tx.to is set; actor = signer."
+}

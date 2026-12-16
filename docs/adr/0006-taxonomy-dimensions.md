@@ -47,7 +47,7 @@ contracts, and relationships between entities.
 
 3. **A family only with a detector and data behind it.** Ten families were
    added in rules 0.5.0. Each has an exact rule and was checked against public
-   reference contracts (`crates/classify/tests/live_signatures.md`):
+   reference contracts (`crates/contract/classify/tests/live_signatures.md`):
    - Found in the 2026-12-12 data: `wallet_module`, `deposit_forwarder`,
      `escrow`, `data_store`, `delegated_account`.
    - Standard interfaces people ask about: `tokenized_vault` (ERC-4626),

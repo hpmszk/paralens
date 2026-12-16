@@ -101,9 +101,9 @@ across partitions is safe. That is why `contracts` has no CREATE/CREATE2
 column: RPC traces carry `creationMethod` only sometimes, and HyperSync and
 BigQuery never do.
 
-Columns and types are defined once, in `crates/facts/src/schema.rs`. The
+Columns and types are defined once, in `crates/platform/facts/src/schema.rs`. The
 ClickHouse DDL is generated from the same definitions
-(`crates/warehouse/src/ddl.rs`), so the two cannot drift.
+(`crates/platform/warehouse/src/ddl.rs`), so the two cannot drift.
 
 ## Decoded tables (decoder version 1)
 
@@ -119,7 +119,7 @@ and skipped, never guessed.
 
 ## Features (features version 1)
 
-Per partition, rebuilt from facts and decoded tables (`crates/features`):
+Per partition, rebuilt from facts and decoded tables (`crates/platform/features`):
 
 | Table | Grain | Columns |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ by code hash.
 
 ## Findings
 
-The schema is in ADR 0002 (`crates/findings`). Findings are written as
+The schema is in ADR 0002 (`crates/contract/findings`). Findings are written as
 JSONL, one partition per job version.
 
 A rerun of the same job version over the same partition must produce the same

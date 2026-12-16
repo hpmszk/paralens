@@ -23,6 +23,6 @@ flows, and attribution needs off-chain data the incumbents own.
 
 ## Consequences
 
-- Contract intelligence (`crates/bytecode`, `crates/classify`) comes before
+- Contract intelligence (`crates/contract/bytecode`, `crates/contract/classify`) comes before
   address profiling and flow tracing.
 - Pricing follows the market: x402 pay-per-call for agents, a monthly plan for teams.

@@ -1,0 +1,15 @@
+{
+  "campaign_id": "0xvenue00000000000000000000000000000000000000000000000000000000001",
+  "category": "lending",
+  "recipients_total": 3,
+  "metrics_present": [
+    "independent_capital_usd",
+    "effective_cost_of_capital"
+  ],
+  "refusal_reasons": [
+    "TvlScopeMismatch"
+  ],
+  "recipient_gross_bound": "Exact",
+  "pending": false,
+  "notes": "A Morpho market campaign whose pool is shared with a concurrent sibling. Pins the 2026-09-24 change that prefers a position which was READ over one estimated from `share x TVL`.\n\nBefore it, `tvl_scope_mismatch` suppressed gross outright for every campaign in a shared pool \u2014 correctly, because the pool's TVL belongs to no single campaign, so the share estimate has no valid denominator. But a `CampaignVenue`-scoped reading already IS the campaign position, measured at the sampled block. It needs no denominator at all, so a pool shared by four campaigns stops being a problem, and it is exact rather than bounded.\n\nThe reading arrives denominated in the venue's own loan token, not USD, so it converts only when Merkl publishes a price for that token \u2014 Merkl is trusted for the price and the lineage records it. A venue reading with no published price still falls back to the share estimate, and a whole-account reading (Aave, Dolomite) is never substituted because it describes the address rather than the campaign position.\n\nThe sibling is retained so `TvlScopeMismatch` is still raised: the refusal is about the share estimate and remains true. What changed is that it no longer costs the campaign its gross.\n\nThree recipients, not two: `MIN_MEASURED_RECIPIENTS` requires three measured positions before a cost figure is published, so the ratio describes a population rather than one balance sheet. The third is scaffolding for that floor."
+}

@@ -26,7 +26,7 @@ summary page, and uploads the full report as an artifact.
 
 ## Changing the classifier
 
-1. Change the rules in `crates/classify` and bump `rules::VERSION`.
+1. Change the rules in `crates/contract/classify` and bump `rules::VERSION`.
 2. `cargo run -p paralens -- eval run` to see what moved.
 3. If it is better, `cargo run -p paralens -- eval bless` and commit
    `eval/baseline.json` in the same PR, so the review shows the old and new predictions.

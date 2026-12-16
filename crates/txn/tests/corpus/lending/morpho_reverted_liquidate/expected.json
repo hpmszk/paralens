@@ -1,0 +1,9 @@
+{
+  "category": "lending",
+  "chain": "ethereum",
+  "intent_kind": "TransactionReverted",
+  "notes": "Synthetic hermetic reverted Morpho Blue liquidate() call with full calldata. Pins reverted_morpho_liquidation decode from calldata because reverted calls emit no logs.",
+  "pending": false,
+  "reverted_morpho_liquidation": true,
+  "tx_hash": "0xabababababababababababababababababababababababababababababababab"
+}

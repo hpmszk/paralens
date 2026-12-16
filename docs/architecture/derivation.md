@@ -102,6 +102,6 @@ A replay from block 0 is the same command with `--from 0`.
 
 ## Evaluation
 
-The gate in `crates/eval` is unchanged (ADR 0003). The job runner and the
+The gate in `crates/contract/eval` is unchanged (ADR 0003). The job runner and the
 gate use the same classifier code path, so the score CI reports is the score
 of what ships.

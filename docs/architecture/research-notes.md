@@ -27,7 +27,7 @@ in production.
 - Every table is partitioned **monthly on `block_timestamp`**. Filter on it, or a query scans all history.
 - Addresses are stored lowercase.
 - Base lives in a different project: `base-data-pdp.base_mainnet`. Its tables are not documented.
-- *Unconfirmed:* per-column names and types. The docs only list them in the BigQuery console. The BigQuery source therefore reads `INFORMATION_SCHEMA.COLUMNS` and refuses to run if an expected column is missing (`crates/extract/src/bigquery.rs`).
+- *Unconfirmed:* per-column names and types. The docs only list them in the BigQuery console. The BigQuery source therefore reads `INFORMATION_SCHEMA.COLUMNS` and refuses to run if an expected column is missing (`crates/platform/extract/src/bigquery.rs`).
 
 **cryo** ([README](https://github.com/paradigmxyz/cryo), dataset sources in `crates/freeze/src/datasets/`)
 
@@ -94,7 +94,7 @@ Choosing a facilitator: the x402.org facilitator is testnet-only. Production fac
 
 Interface selectors are computed from their canonical signatures, never typed
 as hex. Each family rule was run against 22 deployed contracts on Ethereum and
-Base (`crates/classify/tests/live_signatures.md`). That run found two scanner
+Base (`crates/contract/classify/tests/live_signatures.md`). That run found two scanner
 bugs, now fixed:
 
 - Selectors with a leading zero byte are pushed with `PUSH3`.

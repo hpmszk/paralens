@@ -1,0 +1,11 @@
+{
+  "tx_hash": "0x464c8431499634cddc9c2aad20190448ba3a7ffb93d537089f154086cb6b09da",
+  "chain": "ethereum",
+  "category": "interaction",
+  "intent_kind": "ContractInteraction",
+  "primary_motifs": [],
+  "actor_ne_signer": false,
+  "flagged_actor": true,
+  "pending": false,
+  "notes": "Jared exploiter (flagged) calls a contract that churns 44 pools and nets only 0.000001 dust per token (received-only). Pins Overhaul #13: multi-venue receive-only calls classify as ContractInteraction (not NonEconomic/UnknownComplexFlow); actor = signer, not a pool."
+}

@@ -1,0 +1,104 @@
+[package]
+name = "paralens-txn"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Transaction intelligence: the L0 to L6 engine. It reconstructs a transaction
+# from its trace and logs (L1 evidence, L2 value-flow ledger, L3 structure),
+# then says what it means (L4 motifs, L5 composition, L6 economic outcome),
+# with the registry, enrichment, pricing and the datastore it reads from.
+#
+# Reuse: `paralens_txn::analysis` is the entry point. `paralens-wallet` builds on
+# it; `paralens-incentives` uses only its HyperSync provider and blob store.
+[lib]
+name = "paralens_txn"
+path = "src/lib.rs"
+
+[dependencies]
+paralens-verify.workspace = true
+
+ahash = "0.8"
+alloy-primitives.workspace = true
+anyhow.workspace = true
+arrow.workspace = true
+async-trait.workspace = true
+blake3.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+hypersync-client.workspace = true
+log = "0.4"
+object_store = { version = "0.14", features = ["aws"] }
+parquet.workspace = true
+phf = { version = "0.11", features = ["macros"] }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml = "0.9"
+thiserror.workspace = true
+tiny-keccak = { version = "2", features = ["keccak"] }
+tokio = { workspace = true, features = ["full"] }
+tracing.workspace = true
+
+[dev-dependencies]
+proptest = "1.5"
+trybuild = "1"
+
+[lints]
+workspace = true
+
+[[test]]
+name = "enrichment"
+path = "tests/enrichment/main.rs"
+
+[[test]]
+name = "reconstruction"
+path = "tests/reconstruction/main.rs"
+
+[[test]]
+name = "compile_fail"
+path = "tests/compile_fail.rs"
+
+[[test]]
+name = "l2_tvfg"
+path = "tests/l2_tvfg/main.rs"
+
+[[test]]
+name = "l3_scope"
+path = "tests/l3_scope/main.rs"
+
+[[test]]
+name = "l3_primitives"
+path = "tests/l3_primitives/main.rs"
+
+[[test]]
+name = "registry"
+path = "tests/registry/main.rs"
+
+[[test]]
+name = "l4_motif"
+path = "tests/l4_motif/main.rs"
+
+[[test]]
+name = "golden"
+path = "tests/golden/main.rs"
+
+[[test]]
+name = "corpus"
+path = "tests/corpus/main.rs"
+
+[[test]]
+name = "morpho_actions"
+path = "tests/morpho_actions/main.rs"
+
+[[test]]
+name = "l5_composition"
+path = "tests/l5_composition.rs"
+
+[[test]]
+name = "value_flow"
+path = "tests/value_flow/main.rs"
