@@ -12,10 +12,9 @@
 	# Operational data stays on the host: curl 127.0.0.1:8080/metrics there.
 	@internal path /metrics /metrics/*
 	respond @internal 404
-	reverse_proxy 127.0.0.1:8080 {
-		# Pass the real client address for the per-IP limit.
-		header_up X-Forwarded-For {remote_host}
-	}
+	# Caddy sets X-Forwarded-For to the real peer (no trusted_proxies), which
+	# the API honours because the connection comes from loopback.
+	reverse_proxy 127.0.0.1:8080
 }
 
 __HOSTS__ {

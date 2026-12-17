@@ -36,7 +36,12 @@ docker save "paralens:$TAG" | gzip -1 | ssh "$HOST" 'gunzip | sudo docker load'
 
 # Served data: the findings named in deploy/api/serving.json, and feeds.
 ssh "$HOST" 'sudo mkdir -p /opt/paralens/data/findings /opt/paralens/data/feeds /opt/paralens/data/payments'
-for job in $(python3 -c 'import json;print(" ".join(f"{j[\"job\"]}/{j[\"version\"]}" for j in json.load(open("deploy/api/serving.json"))["jobs"]))'); do
+jobs=$(python3 - <<'PY'
+import json
+print(" ".join(j["job"] + "/" + j["version"] for j in json.load(open("deploy/api/serving.json"))["jobs"]))
+PY
+)
+for job in $jobs; do
   ssh "$HOST" "sudo mkdir -p /opt/paralens/data/findings/$job"
   rsync -az --delete --rsync-path="sudo rsync" ".paralens_data/findings/$job/" "$HOST:/opt/paralens/data/findings/$job/"
 done
