@@ -1,8 +1,11 @@
 //! Delivery: REST, MCP and x402 over one read model
 //! (`docs/architecture/delivery.md`).
 
+pub mod discovery;
 pub mod explain;
 pub mod mcp;
+pub mod pricing;
+pub mod transactions;
 pub mod x402;
 
 use std::collections::{BTreeMap, HashMap};
@@ -24,7 +27,12 @@ use paralens_telemetry::Registry;
 use serde_json::json;
 
 pub use explain::{Explanation, LiveCode, RpcLive, CHAINS};
-pub use x402::{Facilitator, HttpFacilitator, X402Config};
+pub use transactions::{TxAnalyzer, TxError};
+pub use x402::{Facilitator, HttpFacilitator, PaymentOption, Payments, X402Config};
+
+/// The id of one request, echoed in `x-request-id` and in the payment ledger.
+#[derive(Debug, Clone)]
+pub struct RequestId(pub String);
 
 /// Everything the server reads. Built once at startup; the index is reloaded
 /// by restarting (a new job version is a deploy, by design).
@@ -38,9 +46,18 @@ pub struct AppState {
     pub metrics: Registry,
     pub x402: Option<X402Config>,
     pub facilitator: Option<Arc<dyn Facilitator>>,
+    /// Replay protection and the payment ledger.
+    pub payments: Payments,
+    /// Transaction analysis per chain.
+    pub tx: BTreeMap<u64, Arc<dyn TxAnalyzer>>,
+    /// Bounds concurrent transaction analyses (each is a full trace).
+    pub tx_slots: Arc<tokio::sync::Semaphore>,
     pub allowed_origins: Vec<String>,
-    /// Requests per minute per IP on free routes; 0 disables the limit.
+    /// Requests per minute per IP; 0 disables the limit.
     pub rate_limit_per_minute: u32,
+    /// Take the client address from `X-Forwarded-For` when the connection
+    /// comes from a loopback or private address (a local reverse proxy).
+    pub trust_forwarded: bool,
     limiter: Mutex<HashMap<IpAddr, (Instant, u32)>>,
 }
 
@@ -55,8 +72,12 @@ impl AppState {
             metrics,
             x402: None,
             facilitator: None,
+            payments: Payments::default(),
+            tx: BTreeMap::new(),
+            tx_slots: Arc::new(tokio::sync::Semaphore::new(4)),
             allowed_origins: Vec::new(),
             rate_limit_per_minute: 60,
+            trust_forwarded: false,
             limiter: Mutex::new(HashMap::new()),
         }
     }
@@ -216,15 +237,120 @@ async fn healthz() -> &'static str {
     "ok"
 }
 
+/// Ready when at least one chain can be read and, if payments are on, a
+/// facilitator is configured.
+async fn readyz(State(state): State<Arc<AppState>>) -> Response {
+    let chains: Vec<u64> = state.live.keys().copied().collect();
+    let tx: Vec<u64> = state.tx.keys().copied().collect();
+    let payments = state.x402.is_some() && state.facilitator.is_some();
+    let ready = !chains.is_empty();
+    let status = if ready {
+        StatusCode::OK
+    } else {
+        StatusCode::SERVICE_UNAVAILABLE
+    };
+    (
+        status,
+        Json(json!({
+            "ready": ready,
+            "contract_chains": chains,
+            "transaction_chains": tx,
+            "payments": payments,
+            "tx_slots_free": state.tx_slots.available_permits(),
+        })),
+    )
+        .into_response()
+}
+
+#[derive(serde::Deserialize)]
+struct BatchRequest {
+    chain_id: u64,
+    addresses: Vec<String>,
+}
+
+async fn batch(
+    State(state): State<Arc<AppState>>,
+    body: axum::body::Bytes,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    let req: BatchRequest = serde_json::from_slice(&body).map_err(|_| {
+        api_error(
+            StatusCode::BAD_REQUEST,
+            "invalid_request",
+            "body must be {\"chain_id\": integer, \"addresses\": [address, ...]}",
+        )
+    })?;
+    let max = pricing::EXPLAIN_CONTRACTS_BATCH.max_units as usize;
+    if req.addresses.is_empty() || req.addresses.len() > max {
+        return Err(api_error(
+            StatusCode::BAD_REQUEST,
+            "invalid_request",
+            format!("addresses must hold 1 to {max} entries"),
+        ));
+    }
+    check_chain(req.chain_id)?;
+    let mut results = Vec::with_capacity(req.addresses.len());
+    let mut ok = 0usize;
+    for address in &req.addresses {
+        match explain_for(&state, req.chain_id, address).await {
+            Ok(e) => {
+                ok += 1;
+                results.push(json!({"address": address, "ok": true, "explanation": e}));
+            }
+            Err(e) => results.push(json!({
+                "address": address,
+                "ok": false,
+                "error": {"code": e.code, "message": e.message},
+            })),
+        }
+    }
+    if ok == 0 {
+        // Nothing useful: fail the request so it is not charged.
+        return Err(api_error(
+            StatusCode::BAD_GATEWAY,
+            "batch_failed",
+            "no address in the batch could be explained; nothing was charged",
+        ));
+    }
+    Ok(Json(json!({
+        "chain_id": req.chain_id,
+        "requested": req.addresses.len(),
+        "explained": ok,
+        "results": results,
+    })))
+}
+
 async fn metrics(State(state): State<Arc<AppState>>) -> Response {
     paralens_telemetry::response(&state.metrics)
 }
 
-async fn rate_limit(State(state): State<Arc<AppState>>, req: Request, next: Next) -> Response {
-    let ip = req
+fn is_local(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => v4.is_loopback() || v4.is_private(),
+        IpAddr::V6(v6) => v6.is_loopback() || (v6.segments()[0] & 0xfe00) == 0xfc00,
+    }
+}
+
+/// The client address: the peer, or the proxy's `X-Forwarded-For` when the
+/// peer is a trusted local proxy.
+fn client_ip(state: &AppState, req: &Request) -> Option<IpAddr> {
+    let peer = req
         .extensions()
         .get::<ConnectInfo<SocketAddr>>()
-        .map(|c| c.0.ip());
+        .map(|c| c.0.ip())?;
+    if state.trust_forwarded && is_local(peer) {
+        let forwarded = req
+            .headers()
+            .get("x-forwarded-for")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.split(',').next())
+            .and_then(|v| v.trim().parse().ok());
+        return forwarded.or(Some(peer));
+    }
+    Some(peer)
+}
+
+async fn rate_limit(State(state): State<Arc<AppState>>, req: Request, next: Next) -> Response {
+    let ip = client_ip(&state, &req);
     if let Some(ip) = ip {
         if !state.allow(ip) {
             return error(
@@ -251,11 +377,40 @@ async fn count(State(state): State<Arc<AppState>>, req: Request, next: Next) -> 
     resp
 }
 
+async fn request_id(mut req: Request, next: Next) -> Response {
+    static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let n = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let id = format!("req_{nanos:x}{n:04x}");
+    req.extensions_mut().insert(RequestId(id.clone()));
+    let mut resp = next.run(req).await;
+    if let Ok(v) = axum::http::HeaderValue::from_str(&id) {
+        resp.headers_mut().insert("x-request-id", v);
+    }
+    resp
+}
+
+async fn not_found() -> Response {
+    error(
+        StatusCode::NOT_FOUND,
+        "not_found",
+        "no such route; GET / lists every route",
+    )
+}
+
 /// The service. Serve with `into_make_service_with_connect_info::<SocketAddr>()`
 /// so the per-IP limit applies.
 pub fn router(state: Arc<AppState>) -> Router {
+    use pricing::{ANALYZE_TRANSACTION, EXPLAIN_CONTRACT, EXPLAIN_CONTRACTS_BATCH};
     let paid = Router::new()
-        .route("/v1/contracts/{chain}/{address}", get(contract))
+        .route(EXPLAIN_CONTRACT.route, get(contract))
+        .route(
+            ANALYZE_TRANSACTION.route,
+            get(transactions::get_transaction),
+        )
+        .route(EXPLAIN_CONTRACTS_BATCH.route, post(batch))
         .route_layer(axum::middleware::from_fn_with_state(
             state.clone(),
             x402::require_payment,
@@ -268,17 +423,21 @@ pub fn router(state: Arc<AppState>) -> Router {
             post(mcp::post)
                 .get(mcp::not_allowed)
                 .delete(mcp::not_allowed),
-        )
-        .route_layer(axum::middleware::from_fn_with_state(
-            state.clone(),
-            rate_limit,
-        ));
+        );
     Router::new()
         .merge(paid)
         .merge(free)
+        .merge(discovery::routes())
+        .route_layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            rate_limit,
+        ))
         .route("/healthz", get(healthz))
+        .route("/readyz", get(readyz))
         .route("/metrics", get(metrics))
+        .fallback(not_found)
         .layer(axum::middleware::from_fn_with_state(state.clone(), count))
+        .layer(axum::middleware::from_fn(request_id))
         .with_state(state)
 }
 

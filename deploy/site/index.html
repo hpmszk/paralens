@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParaLens: on-chain intelligence for agents</title>
+<meta name="description" content="Explains what an EVM contract is and what a transaction did, with evidence. Pay per request with x402. No account, no API key.">
+<link rel="alternate" type="text/markdown" href="https://api.paralens.ai/AGENTS.md" title="Instructions for agents">
+<style>
+  :root { --bg:#0b0d10; --fg:#e8eaed; --mute:#9aa0a6; --line:#23272e; --accent:#7cc4ff; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif }
+  main { max-width:720px; margin:0 auto; padding:72px 24px 96px }
+  h1 { font-size:28px; letter-spacing:-.01em; margin:0 0 8px }
+  .lede { color:var(--mute); margin:0 0 40px; font-size:18px }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--mute); margin:40px 0 12px; font-weight:600 }
+  table { width:100%; border-collapse:collapse; font-size:15px }
+  td { padding:10px 0; border-top:1px solid var(--line); vertical-align:top }
+  td:last-child { text-align:right; white-space:nowrap; color:var(--mute) }
+  code { font:14px ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--accent) }
+  pre { background:#12151a; border:1px solid var(--line); border-radius:6px; padding:16px; overflow-x:auto; font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace }
+  a { color:var(--accent); text-decoration:none } a:hover { text-decoration:underline }
+  ul { padding-left:18px } li { margin:4px 0 }
+  footer { margin-top:56px; color:var(--mute); font-size:14px }
+</style>
+</head>
+<body>
+<main>
+  <h1>ParaLens</h1>
+  <p class="lede">On-chain intelligence for agents. It explains what an EVM contract is and what a transaction did, with the evidence for each claim. Pay per request with x402. You don't need an account or an API key.</p>
+
+  <h2>Operations</h2>
+  <table>
+    <tr><td><code>GET /v1/contracts/{chain}/{address}</code><br>What a contract is and can do, from its bytecode. Works for unverified contracts.</td><td>$0.01</td></tr>
+    <tr><td><code>GET /v1/transactions/{chain}/{hash}</code><br>What a transaction did: movements, steps, intent and fees, from the full call trace.</td><td>$0.02</td></tr>
+    <tr><td><code>POST /v1/contracts/batch</code><br>Up to 25 contracts in one call.</td><td>$0.008 / address</td></tr>
+  </table>
+  <p style="color:var(--mute);font-size:14px">Chains: Ethereum (1) and Base (8453). You pay in USDC on Base. You are charged only for successful responses.</p>
+
+  <h2>For agents</h2>
+  <ul>
+    <li><a href="https://api.paralens.ai/AGENTS.md">AGENTS.md</a>: discover, pay, call, read results</li>
+    <li><a href="https://api.paralens.ai/v1/capabilities">Capabilities</a> and <a href="https://api.paralens.ai/v1/pricing">pricing</a> (JSON)</li>
+    <li><a href="https://api.paralens.ai/openapi.json">OpenAPI 3.1</a>, plus MCP at <code>https://api.paralens.ai/mcp</code></li>
+  </ul>
+
+  <h2>Try it</h2>
+<pre>curl -i https://api.paralens.ai/v1/contracts/8453/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+# 402 Payment Required: the body lists what to pay, then any x402 client retries with PAYMENT-SIGNATURE</pre>
+
+  <footer>Findings state their basis and never name people. <a href="https://github.com/hpmszk/paralens">Source</a></footer>
+</main>
+</body>
+</html>

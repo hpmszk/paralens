@@ -35,7 +35,8 @@ use crate::reconstruction::trace_rpc::{
     FlatTrace, GethTraceClient, NormalizedCallFrame, ProviderId,
 };
 use crate::wallet_query::{
-    chain_enrichment_query, transaction_by_hash_query, wallet_enrichment_query,
+    chain_enrichment_query, transaction_by_hash_query, transaction_by_hash_query_from,
+    wallet_enrichment_query,
 };
 
 /// Built L0 inputs for one transaction, ready to serve without further I/O.
@@ -50,9 +51,52 @@ pub struct HyperSyncProvider {
     /// Optional Geth client (e.g. QuickNode) used solely for `prestateTracer`.
     geth_prestate: Option<GethTraceClient>,
     cache: Arc<RwLock<HashMap<B256, Arc<TxEnrichment>>>>,
+    /// Block of the transactions this provider will be asked for, when known:
+    /// the live fetch then reads one block instead of scanning the chain.
+    block_hint: Option<u64>,
 }
 
 impl HyperSyncProvider {
+    /// A provider for one chain with an explicit endpoint and token, and no
+    /// prestate client (`fetch_prestate_diff` returns `Ok(None)`).
+    pub fn new(
+        chain_id: ChainId,
+        url: &str,
+        api_token: String,
+    ) -> Result<Self, ReconstructionError> {
+        let client = Client::builder()
+            .url(url)
+            .api_token(api_token)
+            .build()
+            .map_err(|err| ReconstructionError::Provider(format!("hypersync client: {err}")))?;
+        Ok(Self {
+            chain_id,
+            client: Some(Arc::new(client)),
+            geth_prestate: None,
+            cache: Arc::new(RwLock::new(HashMap::new())),
+            block_hint: None,
+        })
+    }
+
+    /// Restrict live single-transaction fetches to `block`.
+    #[must_use]
+    pub fn with_block_hint(mut self, block: Option<u64>) -> Self {
+        self.block_hint = block;
+        self
+    }
+
+    /// The endpoint's chain id, for the chain-identity check (I10).
+    pub async fn endpoint_chain_id(&self) -> Result<u64, ReconstructionError> {
+        let client = self
+            .client
+            .as_ref()
+            .ok_or_else(|| ReconstructionError::Provider("no HyperSync client".into()))?;
+        client
+            .get_chain_id()
+            .await
+            .map_err(|err| ReconstructionError::Provider(format!("hypersync chain id: {err}")))
+    }
+
     /// Build from environment: `HYPERSYNC_URL` + `ENVIO_API_TOKEN` for data, and
     /// (if configured) a Geth trace URL for prestate balance diffs.
     ///
@@ -88,6 +132,7 @@ impl HyperSyncProvider {
             client: Some(Arc::new(client)),
             geth_prestate,
             cache: Arc::new(RwLock::new(HashMap::new())),
+            block_hint: None,
         })
     }
 
@@ -99,6 +144,7 @@ impl HyperSyncProvider {
             client: None,
             geth_prestate: None,
             cache: Arc::new(RwLock::new(HashMap::new())),
+            block_hint: None,
         }
     }
 
@@ -462,8 +508,12 @@ impl HyperSyncProvider {
                 "transaction {tx_hash:#x} not preloaded and HyperSync client unavailable"
             ))
         })?;
-        let query = transaction_by_hash_query(&format!("{tx_hash:#x}"))
-            .map_err(|err| ReconstructionError::Provider(format!("hypersync query: {err}")))?;
+        let hash = format!("{tx_hash:#x}");
+        let query = match self.block_hint {
+            Some(b) => transaction_by_hash_query_from(&hash, b, Some(b + 1)),
+            None => transaction_by_hash_query(&hash),
+        }
+        .map_err(|err| ReconstructionError::Provider(format!("hypersync query: {err}")))?;
         let response = client
             .collect(query, StreamConfig::default())
             .await

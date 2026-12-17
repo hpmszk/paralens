@@ -1,0 +1,32 @@
+# The public API on one small VM, behind the host's Caddy (TLS, routing).
+#
+#   /opt/paralens/.env          secrets, mode 600, never in the image or repo
+#   /opt/paralens/data          findings (read) and payments/ledger.jsonl (write)
+#
+# Deployed by scripts/deploy-api.sh.
+
+name: paralens
+
+services:
+  api:
+    image: paralens:${PARALENS_TAG:-current}
+    restart: unless-stopped
+    env_file: /opt/paralens/.env
+    environment:
+      PARALENS_DATA_DIR: /data
+      PARALENS_LOG_FORMAT: json
+      PARALENS_ADDR: 0.0.0.0:8080
+    command: ["serve", "--serving", "/app/serving.prod.json", "--trust-proxy"]
+    volumes:
+      - /opt/paralens/data:/data
+      - /opt/paralens/serving.json:/app/serving.prod.json:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    mem_limit: 400m
+    cpus: 0.9
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

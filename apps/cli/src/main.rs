@@ -4,6 +4,7 @@
 mod pipeline;
 mod rpc;
 mod store;
+mod txn;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

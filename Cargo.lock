@@ -3514,6 +3514,7 @@ dependencies = [
  "paralens-findings",
  "paralens-jobs",
  "paralens-telemetry",
+ "paralens-txn",
  "paralens-verify",
  "paralens-warehouse",
  "reqwest 0.12.28",

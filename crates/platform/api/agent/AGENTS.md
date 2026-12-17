@@ -1,0 +1,75 @@
+# ParaLens for agents
+
+ParaLens answers two questions about EVM chains, with the evidence for each claim:
+
+- **What is this contract, and what can it do?** It works for unverified contracts, because it reads the bytecode.
+- **What did this transaction do?** It covers value movements, execution steps, intent, protocols touched and fees, all from the full call trace.
+
+You pay per request with [x402](https://www.x402.org/). There is no account, no API key and no subscription.
+
+Base URL: `https://api.paralens.ai`
+
+## 1. Check before you pay (free)
+
+| Request | What you learn |
+| --- | --- |
+| `GET /` | Service descriptor and links |
+| `GET /v1/capabilities` | Operations, inputs, outputs, and per-chain status (`supported`, `partial`, `unavailable`, `unsupported`) |
+| `GET /v1/pricing` | Prices, payment networks, the `payTo` address |
+| `GET /openapi.json` | OpenAPI 3.1 |
+| `GET /.well-known/x402` | Every paid resource with its x402 `accepts` |
+
+Only call an operation on a chain whose status in `/v1/capabilities` is `supported` or `partial`.
+
+## 2. Paid operations
+
+| Operation | Request | Price |
+| --- | --- | --- |
+| `explain_contract` | `GET /v1/contracts/{chain}/{address}` | $0.01 per request |
+| `analyze_transaction` | `GET /v1/transactions/{chain}/{hash}` | $0.02 per request |
+| `explain_contracts_batch` | `POST /v1/contracts/batch` with `{"chain_id": 8453, "addresses": [...]}` (1 to 25) | $0.008 per address |
+
+The chains are `1` (Ethereum) and `8453` (Base). You are charged only when the response is 2xx.
+
+## 3. Paying with x402 v2
+
+1. Call the operation with no payment. You get `402`. The body, which is also base64 in the `PAYMENT-REQUIRED` header, is a `PaymentRequired`: `accepts[]` lists one entry per network, each with the `scheme` (`exact`), `network` (CAIP-2), `amount` (USDC atomic units, 6 decimals), `asset`, `payTo`, `maxTimeoutSeconds` and `extra` (the EIP-712 domain `name` and `version`).
+2. Pick one entry and sign an EIP-3009 `transferWithAuthorization` for exactly `amount` to `payTo`, valid for `maxTimeoutSeconds`.
+3. Retry the same request with the header `PAYMENT-SIGNATURE: base64(PaymentPayload)`. `accepted` must be the entry you chose, unchanged.
+4. On `200`, the `PAYMENT-RESPONSE` header (base64 JSON) holds the settlement: `success`, `transaction`, `network` and `payer`.
+
+Any x402 v2 client does this for you. One example is `@x402/fetch` (`wrapFetchWithPayment`).
+
+Each signed authorization is single-use. If you present it again you get `402` with `error: "payment_already_used"`, so sign a new one for every request.
+
+## 4. Errors
+
+Every error is JSON: `{"error": {"code": "...", "message": "..."}}`.
+Every response carries `x-request-id`; quote it when reporting a problem.
+
+| Status | Codes | What to do |
+| --- | --- | --- |
+| 400 | `invalid_address`, `invalid_tx_hash`, `invalid_request`, `invalid_payment` | Fix the input. Nothing was charged. |
+| 402 | `error` field, e.g. `insufficient_funds`, `invalid_network`, `payment_already_used`, `payment_in_progress` | Sign a new payment from the `accepts` in this response. |
+| 404 | `unknown_chain`, `unsupported_chain`, `tx_not_found`, `not_found` | Check `/v1/capabilities`. Do not retry the same input. |
+| 429 | `rate_limited` | Wait 60 seconds. |
+| 502 | `chain_unavailable`, `facilitator_unavailable`, `batch_failed` | Retry later. Nothing was charged. |
+| 503 | `busy`, `no_source` | Retry after a few seconds. Nothing was charged. |
+| 504 | `analysis_timeout` | Retry once later. Nothing was charged. |
+
+## 5. Reading results
+
+- **Contract findings** carry a `basis`. `observed` means read from bytecode; `inferred` means from behaviour, with a `confidence`. Evidence points to code offsets, selectors and blocks you can check on chain. Findings never name people.
+- **Transaction reports** come in `{chain_id, tx_hash, block_number, report, meta}`. `meta.basis` says which fields are observed facts, which are deterministic rule output, which are heuristic labels and which are derived USD values. `meta.limitations` lists what the report cannot tell you. `report.seal.output_hash` binds the report to its inputs.
+- **Heuristic labels** (`classification.intent_kind`, for example "Arbitrage" or "Liquidation") come with a `confidence`. Read it before you act on a label.
+
+## 6. MCP
+
+`POST /mcp` speaks MCP 2026-07-28 over stateless Streamable HTTP. Its tools are `explain_contract`, `analyze_transaction` and `get_feed`. When payments are on, a paid tool called without payment returns `isError: true`, with the `PaymentRequired` in `structuredContent`. Retry with the `PaymentPayload` in `params._meta["x402/payment"]`; the settlement comes back in `result._meta["x402/payment-response"]`.
+
+## 7. What ParaLens does not do (yet)
+
+- Wallet history, PnL or portfolio endpoints.
+- Arbitrum, Optimism, Polygon or any non-EVM chain. They are not tested, so they are not served.
+- Pending (mempool) transactions.
+- Naming the people or organisations behind addresses. ParaLens never does this.

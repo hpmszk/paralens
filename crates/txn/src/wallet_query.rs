@@ -201,8 +201,19 @@ pub fn protocol_activity_query(
 }
 
 pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
-    Ok(Query::new()
-        .from_block(0)
+    transaction_by_hash_query_from(tx_hash, 0, None)
+}
+
+/// [`transaction_by_hash_query`] restricted to `[from_block, to_block_excl)`.
+/// With the block known (from `eth_getTransactionByHash`), HyperSync reads one
+/// block instead of scanning the chain.
+pub fn transaction_by_hash_query_from(
+    tx_hash: &str,
+    from_block: u64,
+    to_block_excl: Option<u64>,
+) -> anyhow::Result<Query> {
+    let query = Query::new()
+        .from_block(from_block)
         .where_transactions(TransactionFilter::all().and_hash([tx_hash])?)
         .join_mode(JoinMode::JoinAll)
         .select_block_fields([
@@ -216,7 +227,11 @@ pub fn transaction_by_hash_query(tx_hash: &str) -> anyhow::Result<Query> {
         ])
         .select_transaction_fields(full_transaction_fields())
         .select_log_fields(full_log_fields())
-        .select_trace_fields(full_trace_fields()))
+        .select_trace_fields(full_trace_fields());
+    Ok(match to_block_excl {
+        Some(to) => query.to_block_excl(to),
+        None => query,
+    })
 }
 
 /// Chain-wide tx index: hash + block metadata for **every** transaction in a

@@ -212,7 +212,10 @@ async fn mcp_discover_list_and_call() {
         .iter()
         .map(|t| t["name"].as_str().unwrap())
         .collect();
-    assert_eq!(names, ["explain_contract", "get_feed"]);
+    assert_eq!(
+        names,
+        ["explain_contract", "analyze_transaction", "get_feed"]
+    );
 
     let call = json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"_meta":meta(),"name":"explain_contract","arguments":{"chain_id":1,"address":"0x7070707070707070707070707070707070707070"}}});
     let (s, _, b) = send(&app, mcp(&call, "tools/call", Some("explain_contract"))).await;
@@ -302,11 +305,19 @@ async fn mcp_transport_rules() {
 
 fn paid_state(dir: &std::path::Path, f: FakeFacilitator) -> (Arc<AppState>, Arc<FakeFacilitator>) {
     let mut s = state(dir);
-    let cfg = X402Config::base_mainnet(Address::repeat_byte(0x11), "10000", "https://api.example");
+    let cfg = X402Config::base_mainnet(Address::repeat_byte(0x11), "https://api.example");
     s.x402 = Some(cfg);
     let f = Arc::new(f);
     s.facilitator = Some(f.clone());
     (Arc::new(s), f)
+}
+
+fn contract_req(st: &AppState) -> x402::Requirements {
+    st.x402
+        .as_ref()
+        .unwrap()
+        .accepts_for(&pricing::EXPLAIN_CONTRACT, 1)
+        .remove(0)
 }
 
 fn paid_request(path: &str, payload: &Value) -> HttpRequest<Body> {
@@ -352,7 +363,7 @@ async fn x402_requires_verifies_serves_then_settles() {
         "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
     );
 
-    let req = st.x402.as_ref().unwrap().requirements();
+    let req = contract_req(&st);
     let (s, h, b) = send(&app, paid_request(TOKEN, &x402::good_payload(&req))).await;
     assert_eq!(s, StatusCode::OK, "{b}");
     assert_eq!(b["findings"][0]["family"], "erc20_token");
@@ -386,7 +397,7 @@ async fn x402_never_charges_for_failures() {
         },
     );
     let app = router(st.clone());
-    let mut payload = x402::good_payload(&st.x402.as_ref().unwrap().requirements());
+    let mut payload = x402::good_payload(&contract_req(&st));
     payload["accepted"]["amount"] = json!("1");
     let (s, _, b) = send(&app, paid_request(TOKEN, &payload)).await;
     assert_eq!(s, StatusCode::PAYMENT_REQUIRED);
@@ -394,7 +405,7 @@ async fn x402_never_charges_for_failures() {
     assert_eq!(fac.verifies.load(Ordering::SeqCst), 0);
 
     // A failed response (bad address) is not settled.
-    let good = x402::good_payload(&st.x402.as_ref().unwrap().requirements());
+    let good = x402::good_payload(&contract_req(&st));
     let (s, _, _) = send(&app, paid_request("/v1/contracts/1/0x70", &good)).await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
     assert_eq!(fac.settles.load(Ordering::SeqCst), 0);
@@ -573,5 +584,377 @@ fn the_summary_says_what_the_code_can_do_and_that_access_is_unchecked() {
     assert!(
         summary.contains("Its code can mint new supply, can be paused (entry points in the code; who may call them is not checked)."),
         "{summary}"
+    );
+}
+
+struct FakeTx {
+    calls: AtomicUsize,
+    registry: bool,
+}
+
+#[async_trait]
+impl TxAnalyzer for FakeTx {
+    async fn analyze(&self, hash: alloy_primitives::B256) -> Result<Value, TxError> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        if hash == alloy_primitives::B256::ZERO {
+            return Err(TxError::NotFound);
+        }
+        Ok(json!({
+            "tx": {"hash": format!("{hash}"), "block_number": 21_000_000},
+            "classification": {"intent_kind": "Swap", "confidence": "High"},
+        }))
+    }
+    fn engine(&self) -> String {
+        "fake 0".into()
+    }
+    fn protocol_registry(&self) -> bool {
+        self.registry
+    }
+}
+
+const TX: &str =
+    "/v1/transactions/1/0x1111111111111111111111111111111111111111111111111111111111111111";
+
+fn tx_state(dir: &std::path::Path) -> AppState {
+    let mut s = state(dir);
+    s.tx.insert(
+        1,
+        Arc::new(FakeTx {
+            calls: AtomicUsize::new(0),
+            registry: true,
+        }),
+    );
+    s.tx.insert(
+        8453,
+        Arc::new(FakeTx {
+            calls: AtomicUsize::new(0),
+            registry: false,
+        }),
+    );
+    s
+}
+
+#[tokio::test]
+async fn transactions_are_analyzed_with_provenance() {
+    let dir = tempfile::tempdir().unwrap();
+    let app = router(Arc::new(tx_state(dir.path())));
+    let (s, h, b) = send(&app, get(TX)).await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    assert!(h.get("x-request-id").is_some());
+    assert_eq!(b["chain_id"], 1);
+    assert_eq!(b["block_number"], 21_000_000);
+    assert_eq!(b["report"]["classification"]["intent_kind"], "Swap");
+    assert_eq!(b["meta"]["engine"], "fake 0");
+    assert!(b["meta"]["basis"]["heuristic"].is_string());
+    assert!(b["meta"]["analyzed_at"].as_str().unwrap().ends_with('Z'));
+
+    // Base has no protocol registry: the limitation is stated.
+    let (_, _, b) = send(
+        &app,
+        get("/v1/transactions/8453/0x1111111111111111111111111111111111111111111111111111111111111111"),
+    )
+    .await;
+    assert!(b["meta"]["limitations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|l| l.as_str().unwrap().contains("Named protocol attribution")));
+
+    for (path, status, code) in [
+        ("/v1/transactions/1/0x12", StatusCode::BAD_REQUEST, "invalid_tx_hash"),
+        (
+            "/v1/transactions/10/0x1111111111111111111111111111111111111111111111111111111111111111",
+            StatusCode::NOT_FOUND,
+            "unsupported_chain",
+        ),
+        (
+            "/v1/transactions/1/0x0000000000000000000000000000000000000000000000000000000000000000",
+            StatusCode::NOT_FOUND,
+            "tx_not_found",
+        ),
+        ("/v2/nothing", StatusCode::NOT_FOUND, "not_found"),
+    ] {
+        let (s, _, b) = send(&app, get(path)).await;
+        assert_eq!((s, b["error"]["code"].as_str()), (status, Some(code)), "{path}");
+    }
+}
+
+#[tokio::test]
+async fn transaction_analysis_costs_its_own_price_and_failures_are_free() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = tx_state(dir.path());
+    s.x402 = Some(X402Config::base_mainnet(
+        Address::repeat_byte(0x11),
+        "https://api.example",
+    ));
+    let fac = Arc::new(FakeFacilitator {
+        valid: true,
+        settle_ok: true,
+        ..Default::default()
+    });
+    s.facilitator = Some(fac.clone());
+    let st = Arc::new(s);
+    let app = router(st.clone());
+
+    let (s, _, b) = send(&app, get(TX)).await;
+    assert_eq!(s, StatusCode::PAYMENT_REQUIRED);
+    assert_eq!(b["accepts"][0]["amount"], "20000");
+    assert_eq!(b["accepts"][0]["maxTimeoutSeconds"], 180);
+
+    // The contract price does not buy a transaction analysis.
+    let cheap = x402::good_payload(&contract_req(&st));
+    let (s, _, b) = send(&app, paid_request(TX, &cheap)).await;
+    assert_eq!(s, StatusCode::PAYMENT_REQUIRED);
+    assert!(b["error"].as_str().unwrap().contains("amount"), "{b}");
+
+    let req = st
+        .x402
+        .as_ref()
+        .unwrap()
+        .accepts_for(&pricing::ANALYZE_TRANSACTION, 1)
+        .remove(0);
+    let missing =
+        "/v1/transactions/1/0x0000000000000000000000000000000000000000000000000000000000000000";
+    let (s, _, _) = send(&app, paid_request(missing, &x402::good_payload(&req))).await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
+    assert_eq!(
+        fac.settles.load(Ordering::SeqCst),
+        0,
+        "a 404 is not charged"
+    );
+
+    // The authorization freed by the failure buys the real analysis.
+    let (s, h, _) = send(&app, paid_request(TX, &x402::good_payload(&req))).await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(h.get("PAYMENT-RESPONSE").is_some());
+    assert_eq!(fac.settles.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn a_settled_payment_cannot_be_replayed() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = state(dir.path());
+    s.x402 = Some(X402Config::base_mainnet(
+        Address::repeat_byte(0x11),
+        "https://api.example",
+    ));
+    s.payments = Payments::open(dir.path().join("payments/ledger.jsonl")).unwrap();
+    let fac = Arc::new(FakeFacilitator {
+        valid: true,
+        settle_ok: true,
+        ..Default::default()
+    });
+    s.facilitator = Some(fac.clone());
+    let st = Arc::new(s);
+    let app = router(st.clone());
+    let p = x402::good_payload(&contract_req(&st));
+    let (s, _, _) = send(&app, paid_request(TOKEN, &p)).await;
+    assert_eq!(s, StatusCode::OK);
+    let (s, _, b) = send(&app, paid_request(TOKEN, &p)).await;
+    assert_eq!(
+        (s, b["error"].as_str()),
+        (StatusCode::PAYMENT_REQUIRED, Some("payment_already_used"))
+    );
+    assert_eq!(
+        fac.verifies.load(Ordering::SeqCst),
+        1,
+        "a replay never reaches the facilitator"
+    );
+
+    let ledger = std::fs::read_to_string(dir.path().join("payments/ledger.jsonl")).unwrap();
+    let outcomes: Vec<String> = ledger
+        .lines()
+        .map(|l| {
+            serde_json::from_str::<Value>(l).unwrap()["outcome"]
+                .as_str()
+                .unwrap()
+                .to_string()
+        })
+        .collect();
+    assert_eq!(outcomes, ["settled", "replay_rejected"]);
+    assert_eq!(
+        st.metrics.get(
+            "paralens_x402_revenue_atomic_total",
+            &[("product", "explain_contract"), ("network", "eip155:8453")]
+        ),
+        Some(10_000.0)
+    );
+}
+
+#[tokio::test]
+async fn batches_are_priced_per_address() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = state(dir.path());
+    s.x402 = Some(X402Config::base_mainnet(
+        Address::repeat_byte(0x11),
+        "https://api.example",
+    ));
+    let fac = Arc::new(FakeFacilitator {
+        valid: true,
+        settle_ok: true,
+        ..Default::default()
+    });
+    s.facilitator = Some(fac.clone());
+    let st = Arc::new(s);
+    let app = router(st.clone());
+    let a = "0x7070707070707070707070707070707070707070";
+    let body = json!({"chain_id": 1, "addresses": [a, a, a]}).to_string();
+    let post = |extra: Option<String>| {
+        let mut b =
+            HttpRequest::post("/v1/contracts/batch").header("content-type", "application/json");
+        if let Some(h) = extra {
+            b = b.header("PAYMENT-SIGNATURE", h);
+        }
+        b.body(Body::from(body.clone())).unwrap()
+    };
+    let (s, _, b) = send(&app, post(None)).await;
+    assert_eq!(s, StatusCode::PAYMENT_REQUIRED);
+    assert_eq!(b["accepts"][0]["amount"], "24000");
+
+    let req = st
+        .x402
+        .as_ref()
+        .unwrap()
+        .accepts_for(&pricing::EXPLAIN_CONTRACTS_BATCH, 3)
+        .remove(0);
+    let header =
+        base64::engine::general_purpose::STANDARD.encode(x402::good_payload(&req).to_string());
+    let (s, _, b) = send(&app, post(Some(header))).await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    assert_eq!(b["explained"], 3);
+
+    let bad = HttpRequest::post("/v1/contracts/batch")
+        .body(Body::from(r#"{"chain_id":1,"addresses":["0x1"]}"#))
+        .unwrap();
+    let (s, _, b) = send(&app, bad).await;
+    assert_eq!(
+        (s, b["error"]["code"].as_str()),
+        (StatusCode::BAD_REQUEST, Some("invalid_request"))
+    );
+}
+
+#[tokio::test]
+async fn discovery_matches_what_is_charged() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = tx_state(dir.path());
+    s.x402 = Some(X402Config::base_mainnet(
+        Address::repeat_byte(0x11),
+        "https://api.example",
+    ));
+    s.facilitator = Some(Arc::new(FakeFacilitator::default()));
+    let app = router(Arc::new(s));
+
+    let (s, _, root) = send(&app, get("/")).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(root["links"]["openapi"], "https://api.example/openapi.json");
+    assert_eq!(root["payments"]["networks"][0]["network"], "eip155:8453");
+
+    let (_, _, pricing_doc) = send(&app, get("/v1/pricing")).await;
+    let (_, _, required) = send(&app, get(TX)).await;
+    let row = pricing_doc["operations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["operation"] == "analyze_transaction")
+        .unwrap()
+        .clone();
+    assert_eq!(row["unit_price_atomic"], required["accepts"][0]["amount"]);
+
+    let (_, _, caps) = send(&app, get("/v1/capabilities")).await;
+    let chains = caps["chains"].as_array().unwrap();
+    let base = chains.iter().find(|c| c["chain_id"] == 8453).unwrap();
+    assert_eq!(
+        base["operations"]["analyze_transaction"]["status"],
+        "partial"
+    );
+    let arb = chains.iter().find(|c| c["chain_id"] == 42161).unwrap();
+    assert_eq!(arb["supported"], false);
+
+    let (s, _, wk) = send(&app, get("/.well-known/x402")).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(
+        wk["resources"].as_array().unwrap().len(),
+        pricing::PRODUCTS.len()
+    );
+
+    let resp = app.clone().oneshot(get("/AGENTS.md")).await.unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    assert!(resp.headers()["content-type"]
+        .to_str()
+        .unwrap()
+        .starts_with("text/markdown"));
+
+    let (s, _, oa) = send(&app, get("/openapi.json")).await;
+    assert_eq!((s, oa["openapi"].as_str()), (StatusCode::OK, Some("3.1.0")));
+}
+
+#[tokio::test]
+async fn mcp_tools_take_x402_in_meta() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = tx_state(dir.path());
+    s.x402 = Some(X402Config::base_mainnet(
+        Address::repeat_byte(0x11),
+        "https://api.example",
+    ));
+    let fac = Arc::new(FakeFacilitator {
+        valid: true,
+        settle_ok: true,
+        ..Default::default()
+    });
+    s.facilitator = Some(fac.clone());
+    let st = Arc::new(s);
+    let app = router(st.clone());
+    let hash = "0x1111111111111111111111111111111111111111111111111111111111111111";
+
+    let call = json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"_meta":meta(),"name":"analyze_transaction","arguments":{"chain_id":1,"tx_hash":hash}}});
+    let (_, _, b) = send(&app, mcp(&call, "tools/call", Some("analyze_transaction"))).await;
+    assert_eq!(b["result"]["isError"], true);
+    let required = &b["result"]["structuredContent"];
+    assert_eq!(required["x402Version"], 2);
+    assert_eq!(required["accepts"][0]["amount"], "20000");
+    assert_eq!(
+        required["extensions"]["bazaar"]["info"]["input"]["type"],
+        "mcp"
+    );
+
+    let req: x402::Requirements = serde_json::from_value(required["accepts"][0].clone()).unwrap();
+    let mut m = meta();
+    m["x402/payment"] = x402::good_payload(&req);
+    let call = json!({"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"_meta":m,"name":"analyze_transaction","arguments":{"chain_id":1,"tx_hash":hash}}});
+    let (_, _, b) = send(&app, mcp(&call, "tools/call", Some("analyze_transaction"))).await;
+    assert_eq!(b["result"]["isError"], false, "{b}");
+    assert_eq!(
+        b["result"]["structuredContent"]["report"]["classification"]["intent_kind"],
+        "Swap"
+    );
+    assert_eq!(
+        b["result"]["_meta"]["x402/payment-response"]["transaction"],
+        "0xabc"
+    );
+    assert_eq!(fac.settles.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn the_limit_is_per_client_behind_a_local_proxy() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = state(dir.path());
+    s.rate_limit_per_minute = 1;
+    s.trust_forwarded = true;
+    let app = router(Arc::new(s));
+    let from = |client: &str| {
+        let mut r = HttpRequest::get("/v1/pricing")
+            .header("x-forwarded-for", client)
+            .body(Body::empty())
+            .unwrap();
+        r.extensions_mut().insert(axum::extract::ConnectInfo(
+            "127.0.0.1:9999".parse::<std::net::SocketAddr>().unwrap(),
+        ));
+        r
+    };
+    assert_eq!(send(&app, from("203.0.113.1")).await.0, StatusCode::OK);
+    assert_eq!(send(&app, from("203.0.113.2")).await.0, StatusCode::OK);
+    assert_eq!(
+        send(&app, from("203.0.113.1")).await.0,
+        StatusCode::TOO_MANY_REQUESTS
     );
 }

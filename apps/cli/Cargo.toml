@@ -31,6 +31,7 @@ paralens-feed.workspace = true
 paralens-findings.workspace = true
 paralens-jobs.workspace = true
 paralens-telemetry.workspace = true
+paralens-txn.workspace = true
 paralens-verify.workspace = true
 paralens-warehouse.workspace = true
 tracing.workspace = true
@@ -38,7 +39,7 @@ tracing-subscriber.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tokio = { workspace = true, features = ["signal", "time"] }
+tokio = { workspace = true, features = ["signal", "time", "sync", "macros"] }
 
 [lints]
 workspace = true

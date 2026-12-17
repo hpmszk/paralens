@@ -225,6 +225,15 @@ pub struct ServeArgs {
     /// Free-route requests per minute per IP (0 = unlimited).
     #[arg(long, env = "PARALENS_RATE_LIMIT", default_value_t = 60)]
     pub rate_limit: u32,
+    /// Concurrent transaction analyses (each one is a full trace).
+    #[arg(long, env = "PARALENS_TX_CONCURRENCY", default_value_t = 4)]
+    pub tx_concurrency: usize,
+    /// Trust X-Forwarded-For from a local reverse proxy for the per-IP limit.
+    #[arg(long, env = "PARALENS_TRUST_PROXY")]
+    pub trust_proxy: bool,
+    /// Serve paid routes without x402 (development only).
+    #[arg(long, env = "PARALENS_ALLOW_UNPAID")]
+    pub allow_unpaid: bool,
 }
 
 #[derive(Subcommand)]
@@ -232,6 +241,11 @@ pub enum X402Command {
     /// Check the facilitator supports the configured network and the asset's
     /// EIP-712 domain on chain matches what the server will advertise.
     Check,
+    /// Revenue, outcomes and payers from the payment ledger.
+    Report {
+        #[arg(long, default_value = ".paralens_data/payments/ledger.jsonl")]
+        ledger: PathBuf,
+    },
 }
 
 pub fn init_tracing() {
@@ -647,105 +661,253 @@ async fn token_domain(rpc: &JsonRpc, asset: Address) -> Result<(String, String)>
     Ok((out.remove(0), out.remove(0)))
 }
 
+/// Read an asset's EIP-712 domain on `chain`, checking the endpoint's chain id.
+async fn asset_domain(chain: u64, asset: Address) -> Result<(String, String)> {
+    let url = match rpc_url(chain, None) {
+        Ok(u) => u,
+        // Base Sepolia has a public endpoint; it carries no key.
+        Err(_) if chain == 84532 => "https://sepolia.base.org".to_string(),
+        Err(e) => return Err(e),
+    };
+    let rpc = JsonRpc::new(url);
+    let reported = rpc.chain_id().await?;
+    if reported != chain {
+        bail!("RPC for x402 reports chain {reported}, expected {chain}");
+    }
+    token_domain(&rpc, asset).await
+}
+
 /// x402 settings from the environment. `None` when PARALENS_X402_PAY_TO is unset.
+///
+/// - `PARALENS_X402_PAY_TO`: the address that receives USDC (no key is ever held here)
+/// - `PARALENS_X402_NETWORKS`: comma-separated CAIP-2 ids (default `eip155:8453`)
+/// - `PARALENS_X402_FACILITATOR_URL`, `PARALENS_X402_FACILITATOR_AUTH`
+/// - `PARALENS_PUBLIC_URL`: e.g. `https://api.paralens.ai`
 async fn x402_from_env(
 ) -> Result<Option<(paralens_api::X402Config, Arc<paralens_api::HttpFacilitator>)>> {
+    use paralens_api::x402::{BASE_MAINNET, BASE_SEPOLIA};
+    use paralens_api::PaymentOption;
     let Ok(pay_to) = std::env::var("PARALENS_X402_PAY_TO") else {
         return Ok(None);
     };
     let pay_to: Address = pay_to
         .parse()
         .context("PARALENS_X402_PAY_TO is not an address")?;
-    let price = std::env::var("PARALENS_X402_PRICE_ATOMIC")
-        .unwrap_or_else(|_| paralens_api::x402::DEFAULT_PRICE_ATOMIC.into());
-    if price.is_empty() || !price.bytes().all(|b| b.is_ascii_digit()) {
-        bail!("PARALENS_X402_PRICE_ATOMIC must be a whole number of atomic units");
-    }
     let public = std::env::var("PARALENS_PUBLIC_URL")
         .context("PARALENS_PUBLIC_URL is required with x402")?;
     let facilitator = std::env::var("PARALENS_X402_FACILITATOR_URL")
         .context("PARALENS_X402_FACILITATOR_URL is required with x402 (no default)")?;
     let auth = std::env::var("PARALENS_X402_FACILITATOR_AUTH").ok();
-    let network = std::env::var("PARALENS_X402_NETWORK")
-        .unwrap_or_else(|_| paralens_api::x402::BASE_MAINNET.into());
-    let mut cfg = paralens_api::X402Config::base_mainnet(pay_to, &price, &public);
-    let chain = match network.as_str() {
-        paralens_api::x402::BASE_MAINNET => 8453,
-        paralens_api::x402::BASE_SEPOLIA => {
-            cfg.network = network.clone();
-            cfg.asset = paralens_api::x402::BASE_SEPOLIA_USDC;
-            84532
-        }
-        other => {
-            bail!("PARALENS_X402_NETWORK {other} is not supported (eip155:8453, eip155:84532)")
-        }
-    };
-    // The EIP-712 domain the client signs over must be the token's own.
-    match rpc_url(chain, None) {
-        Ok(url) => {
-            let rpc = JsonRpc::new(url);
-            let reported = rpc.chain_id().await?;
-            if reported != chain {
-                bail!("RPC for x402 reports chain {reported}, expected {chain}");
+    let networks = std::env::var("PARALENS_X402_NETWORKS")
+        .or_else(|_| std::env::var("PARALENS_X402_NETWORK"))
+        .unwrap_or_else(|_| BASE_MAINNET.into());
+    let mut options = Vec::new();
+    for network in networks.split(',').map(str::trim).filter(|n| !n.is_empty()) {
+        // The EIP-712 domain the client signs over must be the token's own.
+        let option = match network {
+            BASE_MAINNET => {
+                let mut o = PaymentOption::base_mainnet();
+                match asset_domain(8453, o.asset).await {
+                    Ok((name, version)) => {
+                        if name != o.domain_name || version != o.domain_version {
+                            bail!(
+                                "Base USDC reports domain ({name}, {version}), expected ({}, {})",
+                                o.domain_name,
+                                o.domain_version
+                            );
+                        }
+                        (o.domain_name, o.domain_version) = (name, version);
+                    }
+                    Err(_) => tracing::warn!(
+                        "no Base RPC: advertising the USDC domain verified in research-notes.md"
+                    ),
+                }
+                o
             }
-            let (name, version) = token_domain(&rpc, cfg.asset).await?;
-            if chain == 8453 && (name != cfg.domain_name || version != cfg.domain_version) {
-                bail!(
-                    "Base USDC reports domain ({name}, {version}), expected ({}, {})",
-                    cfg.domain_name,
-                    cfg.domain_version
-                );
+            BASE_SEPOLIA => {
+                let probe = PaymentOption::base_sepolia("", "");
+                let (name, version) = asset_domain(84532, probe.asset)
+                    .await
+                    .context("the testnet USDC domain must be read on chain before serving")?;
+                PaymentOption::base_sepolia(&name, &version)
             }
-            cfg.domain_name = name;
-            cfg.domain_version = version;
-        }
-        Err(_) if chain == 8453 => {
-            tracing::warn!("no Base RPC: advertising the USDC domain verified in research-notes.md")
-        }
-        Err(e) => {
-            return Err(e.context("the testnet USDC domain must be read on chain before serving"))
-        }
+            other => bail!(
+                "PARALENS_X402_NETWORKS: {other} is not supported ({BASE_MAINNET}, {BASE_SEPOLIA})"
+            ),
+        };
+        options.push(option);
+    }
+    if options.is_empty() {
+        bail!("PARALENS_X402_NETWORKS names no network");
     }
     Ok(Some((
-        cfg,
+        paralens_api::X402Config::new(options, pay_to, &public),
         Arc::new(paralens_api::HttpFacilitator::new(&facilitator, auth)),
     )))
 }
 
 pub fn x402(cmd: X402Command) -> Result<()> {
-    let X402Command::Check = cmd;
+    if let X402Command::Report { ledger } = cmd {
+        return x402_report(&ledger);
+    }
     multi_thread()?.block_on(async {
         let (cfg, facilitator) = x402_from_env()
             .await?
             .context("PARALENS_X402_PAY_TO is not set")?;
-        println!(
-            "asset {} domain ({}, {}) on {}",
-            cfg.asset, cfg.domain_name, cfg.domain_version, cfg.network
-        );
         let supported = facilitator.supported().await.map_err(anyhow::Error::msg)?;
         let kinds = supported
             .get("kinds")
             .and_then(|k| k.as_array())
             .cloned()
             .unwrap_or_default();
-        let ok = kinds.iter().any(|k| {
-            k.get("scheme").and_then(|s| s.as_str()) == Some("exact")
-                && k.get("network").and_then(|n| n.as_str()) == Some(cfg.network.as_str())
-                && k.get("x402Version")
-                    .and_then(serde_json::Value::as_u64)
-                    .unwrap_or(2)
-                    == 2
-        });
-        if ok {
-            println!("facilitator supports exact on {}", cfg.network);
+        let mut missing = Vec::new();
+        for o in &cfg.options {
+            println!(
+                "asset {} domain ({}, {}) on {}",
+                o.asset, o.domain_name, o.domain_version, o.network
+            );
+            let ok = kinds.iter().any(|k| {
+                k.get("scheme").and_then(|s| s.as_str()) == Some("exact")
+                    && k.get("network").and_then(|n| n.as_str()) == Some(o.network.as_str())
+                    && k.get("x402Version")
+                        .and_then(serde_json::Value::as_u64)
+                        .unwrap_or(2)
+                        == 2
+            });
+            if ok {
+                println!("facilitator supports exact on {}", o.network);
+            } else {
+                missing.push(o.network.clone());
+            }
+        }
+        if missing.is_empty() {
             Ok(())
         } else {
             bail!(
                 "the facilitator does not list x402 v2 exact on {}",
-                cfg.network
+                missing.join(", ")
             )
         }
     })
+}
+
+/// Revenue and outcomes from the payment ledger.
+fn x402_report(ledger: &Path) -> Result<()> {
+    use std::collections::BTreeMap;
+    let text =
+        std::fs::read_to_string(ledger).with_context(|| format!("reading {}", ledger.display()))?;
+    let mut outcomes: BTreeMap<String, u64> = BTreeMap::new();
+    let mut revenue: BTreeMap<(String, String), (u64, u128)> = BTreeMap::new();
+    let mut payers: BTreeMap<String, (u64, u128)> = BTreeMap::new();
+    for line in text.lines() {
+        let Ok(e) = serde_json::from_str::<paralens_api::x402::LedgerEntry>(line) else {
+            continue;
+        };
+        *outcomes.entry(e.outcome.clone()).or_default() += 1;
+        if e.outcome == "settled" {
+            let amount: u128 = e.amount_atomic.parse().unwrap_or(0);
+            let r = revenue
+                .entry((e.product.clone(), e.network.clone()))
+                .or_default();
+            r.0 += 1;
+            r.1 += amount;
+            let p = payers
+                .entry(e.payer.clone().unwrap_or_default())
+                .or_default();
+            p.0 += 1;
+            p.1 += amount;
+        }
+    }
+    let usd = |atomic: u128| format!("{:.6}", atomic as f64 / 1e6);
+    println!("outcomes");
+    for (k, v) in &outcomes {
+        println!("  {k:<16} {v}");
+    }
+    println!("revenue (settled)");
+    let (mut n, mut total) = (0u64, 0u128);
+    for ((product, network), (count, amount)) in &revenue {
+        println!(
+            "  {product:<26} {network:<14} {count:>6} payments  ${}",
+            usd(*amount)
+        );
+        n += count;
+        total += amount;
+    }
+    if n > 0 {
+        println!(
+            "  total {n} payments, ${}, average ${}",
+            usd(total),
+            usd(total / u128::from(n))
+        );
+    }
+    println!("payers: {}", payers.len());
+    let mut top: Vec<_> = payers.into_iter().collect();
+    top.sort_by_key(|a| std::cmp::Reverse(a.1 .1));
+    for (payer, (count, amount)) in top.into_iter().take(10) {
+        println!("  {payer} {count:>6} payments  ${}", usd(amount));
+    }
+    Ok(())
+}
+
+/// Transaction analysis per chain. Traces come from `TRACE_RPC_URL` (1) /
+/// `TRACE_RPC_URL_BASE` (8453) when set, else from HyperSync with
+/// `ENVIO_API_TOKEN`. Every source is checked to report its chain id (I10).
+async fn tx_analyzers() -> Result<Vec<(u64, Arc<dyn paralens_api::TxAnalyzer>)>> {
+    use crate::txn::{EngineTx, TraceSource};
+    let registry = crate::txn::registry()?;
+    let mut out: Vec<(u64, Arc<dyn paralens_api::TxAnalyzer>)> = Vec::new();
+    for (chain, var, hypersync) in [
+        (1u64, "TRACE_RPC_URL", "https://eth-traces.hypersync.xyz"),
+        (
+            8453u64,
+            "TRACE_RPC_URL_BASE",
+            "https://base-traces.hypersync.xyz",
+        ),
+    ] {
+        let source = if let Some(url) = std::env::var(var).ok().filter(|u| !u.trim().is_empty()) {
+            let reported = JsonRpc::new(url.clone())
+                .chain_id()
+                .await
+                .with_context(|| format!("{var}: eth_chainId"))?;
+            if reported != chain {
+                bail!("{var} reports chain {reported}, expected {chain}");
+            }
+            TraceSource::Geth(url)
+        } else if let (Ok(token), Ok(rpc)) =
+            (std::env::var("ENVIO_API_TOKEN"), rpc_url(chain, None))
+        {
+            let probe = paralens_txn::reconstruction::ingestion::HyperSyncProvider::new(
+                paralens_txn::ChainId::from_u64(chain),
+                hypersync,
+                token.clone(),
+            )?;
+            let reported = probe.endpoint_chain_id().await?;
+            if reported != chain {
+                bail!("HyperSync reports chain {reported}, expected {chain}");
+            }
+            let rpc = JsonRpc::new(rpc);
+            if rpc.chain_id().await? != chain {
+                bail!("the chain {chain} RPC reports another chain");
+            }
+            TraceSource::HyperSync {
+                url: hypersync.to_string(),
+                token,
+                rpc,
+            }
+        } else {
+            continue;
+        };
+        let price = if chain == 1 {
+            rpc_url(1, None).ok()
+        } else {
+            None
+        };
+        out.push((
+            chain,
+            Arc::new(EngineTx::new(source, chain, registry.clone(), price)),
+        ));
+    }
+    Ok(out)
 }
 
 pub fn serve(args: ServeArgs) -> Result<()> {
@@ -757,6 +919,8 @@ pub fn serve(args: ServeArgs) -> Result<()> {
     let mut state = paralens_api::AppState::new(args.data_dir.clone(), index, Registry::new());
     state.eval = eval;
     state.rate_limit_per_minute = args.rate_limit;
+    state.trust_forwarded = args.trust_proxy;
+    state.tx_slots = Arc::new(tokio::sync::Semaphore::new(args.tx_concurrency.max(1)));
     state.allowed_origins = args
         .allowed_origins
         .split(',')
@@ -774,16 +938,31 @@ pub fn serve(args: ServeArgs) -> Result<()> {
                 eprintln!("live code reads on chain {chain}");
             }
         }
+        for (chain, analyzer) in tx_analyzers().await? {
+            state.tx.insert(chain, analyzer);
+            eprintln!("transaction analysis on chain {chain}");
+        }
         if let Some((cfg, facilitator)) = x402_from_env().await? {
-            eprintln!(
-                "x402: {} atomic units of {} on {}",
-                cfg.amount, cfg.asset, cfg.network
-            );
+            for o in &cfg.options {
+                eprintln!("x402: {} on {}", o.asset, o.network);
+            }
+            state.payments =
+                paralens_api::Payments::open(args.data_dir.join("payments/ledger.jsonl"))?;
             state.x402 = Some(cfg);
             state.facilitator = Some(facilitator);
+        } else if !args.allow_unpaid {
+            bail!("x402 is not configured (PARALENS_X402_PAY_TO); pass --allow-unpaid to serve paid routes for free (development only)");
+        } else {
+            eprintln!("WARNING: x402 is off; paid routes are free");
         }
         let shutdown = async {
-            let _ = tokio::signal::ctrl_c().await;
+            let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+                .expect("SIGTERM handler");
+            tokio::select! {
+                _ = tokio::signal::ctrl_c() => {},
+                _ = term.recv() => {},
+            }
+            tracing::info!("shutting down");
         };
         paralens_api::serve(args.addr, Arc::new(state), shutdown).await?;
         Ok(())

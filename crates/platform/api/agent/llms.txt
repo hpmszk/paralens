@@ -1,0 +1,16 @@
+# ParaLens
+
+> On-chain intelligence for agents. Explains what an Ethereum or Base contract is and can do (unverified contracts included) and what a transaction did, with evidence for each claim. Pay per request with x402 v2 (USDC); no account or API key.
+
+## Start here
+- [AGENTS.md](https://api.paralens.ai/AGENTS.md): how to discover, pay for and call ParaLens
+- [Capabilities](https://api.paralens.ai/v1/capabilities): operations, chains and limitations, as JSON
+- [Pricing](https://api.paralens.ai/v1/pricing): prices and payment networks, as JSON
+- [OpenAPI](https://api.paralens.ai/openapi.json): OpenAPI 3.1
+- [x402 resources](https://api.paralens.ai/.well-known/x402): paid resources with their payment requirements
+
+## Operations
+- explain_contract: GET /v1/contracts/{chain}/{address}, $0.01
+- analyze_transaction: GET /v1/transactions/{chain}/{hash}, $0.02
+- explain_contracts_batch: POST /v1/contracts/batch, $0.008 per address
+- MCP: POST /mcp (Streamable HTTP, protocol 2026-07-28)
