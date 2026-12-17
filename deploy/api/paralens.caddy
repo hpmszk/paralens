@@ -9,6 +9,9 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 	}
+	# Operational data stays on the host: curl 127.0.0.1:8080/metrics there.
+	@internal path /metrics /metrics/*
+	respond @internal 404
 	reverse_proxy 127.0.0.1:8080 {
 		# Pass the real client address for the per-IP limit.
 		header_up X-Forwarded-For {remote_host}
