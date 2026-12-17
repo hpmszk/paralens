@@ -34,7 +34,17 @@
 | Unknown tx | 404 `tx_not_found` |
 | `paralens x402 check` with the x402.org facilitator, Base Sepolia | Supports `exact` v2; USDC domain read on chain: ("USDC", "2") |
 | Official client `@x402/fetch` 2.34.0 + `@x402/evm`, local server, Base Sepolia, unfunded throwaway payer | Client parsed the 402, signed, server accepted the payload, **facilitator verified the signature** and rejected for `invalid_exact_evm_insufficient_balance`; ledger line written; nothing served |
-| Memory with 58,932 findings loaded | 107 MB RSS |
+| Memory with 58,932 findings loaded (local) | 107 MB RSS |
+| **Production** `https://api.129-225-114-72.sslip.io` (VM, image `44f0fd5fcdb5`) | Let's Encrypt certificate (expires 2027-03-17); 58,919 findings served; 77 MB of the 400 MB limit; VM has 455 MB available |
+| Production: Uniswap v4 swap on Ethereum | 200 in 3.7 s, "Swap", engine `paralens-txn 0.1.0 (hypersync)` |
+| Production: contract explanation (Permit2), unsupported chain | 200; 404 `unsupported_chain` |
+| Production: `/metrics` through Caddy | 404 (host only) |
+| Production: per-client limit (20/min) | Requests 21 and 22 returned 429 |
+| Production: process killed (SIGKILL from host) | Docker restarted it (restarts=1); healthy within 8 s. Docker is enabled at boot |
+
+## Deployed
+
+- `https://api.129-225-114-72.sslip.io`: the interim public host, until `api.paralens.ai` points at the VM. Payments are off (`PARALENS_ALLOW_UNPAID=true`) until a `payTo` address is configured; the per-client limit is 20/min and at most 2 analyses run at once.
 
 ## Not done yet
 
