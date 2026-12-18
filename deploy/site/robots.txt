@@ -1,0 +1,6 @@
+# Agents and crawlers are welcome. The API documents itself at
+# https://api.paralens.ai/llms.txt and https://api.paralens.ai/AGENTS.md
+User-agent: *
+Allow: /
+
+Sitemap: https://paralens.ai/sitemap.xml

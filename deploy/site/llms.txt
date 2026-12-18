@@ -1,0 +1,11 @@
+# ParaLens
+
+> Contract and transaction intelligence with evidence for Ethereum and Base: what a contract does (verified or not) and what a transaction did, with the bytecode and traces that prove it. Built for agents; paid per call with x402.
+
+## For agents
+
+- [API guide (llms.txt)](https://api.paralens.ai/llms.txt): routes, prices, payment flow
+- [AGENTS.md](https://api.paralens.ai/AGENTS.md): how to call the API and the MCP server
+- [OpenAPI 3.1](https://api.paralens.ai/openapi.json)
+- [MCP server](https://api.paralens.ai/mcp): streamable HTTP, tools explain_contract, analyze_transaction, get_feed
+- [Pricing](https://api.paralens.ai/v1/pricing) and [capabilities](https://api.paralens.ai/v1/capabilities)

@@ -92,6 +92,11 @@
       "host": "rsend",
       "type": "CNAME",
       "value": "rsend-apne1.forge.rmta.net."
+    },
+    {
+      "host": "@",
+      "type": "TXT",
+      "value": "v=MCPv1; k=ed25519; p=GlCD3U6Fxv6DqojSRN1kovNpUNuuLIGBF2KzOLITF+E="
     }
   ],
   "rollback_nameservers": [
