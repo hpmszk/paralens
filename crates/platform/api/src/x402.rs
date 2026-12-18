@@ -297,7 +297,7 @@ impl PayAiKey {
         let der = base64::engine::general_purpose::STANDARD
             .decode(secret)
             .map_err(|_| "PayAI API key secret is not base64".to_string())?;
-        let pair = ring::signature::Ed25519KeyPair::from_pkcs8(&der)
+        let pair = ring::signature::Ed25519KeyPair::from_pkcs8_maybe_unchecked(&der)
             .map_err(|_| "PayAI API key secret is not an Ed25519 PKCS#8 key".to_string())?;
         Ok(Self {
             id: id.to_string(),
@@ -1304,6 +1304,20 @@ mod tests {
         let id = uuid_v4().unwrap();
         assert_eq!(id.len(), 36);
         assert_eq!(id.as_bytes()[14], b'4');
+        // PayAI issues PKCS#8 v1 keys (no embedded public key); those must parse too.
+        let v1 = [
+            vec![
+                0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22,
+                0x04, 0x20,
+            ],
+            vec![7u8; 32],
+        ]
+        .concat();
+        assert!(PayAiKey::new(
+            "key-7",
+            &base64::engine::general_purpose::STANDARD.encode(&v1)
+        )
+        .is_ok());
         assert!(PayAiKey::new("", &secret).is_err());
         assert!(PayAiKey::new("key-7", "not-a-key").is_err());
     }

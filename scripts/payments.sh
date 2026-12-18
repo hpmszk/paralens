@@ -73,7 +73,7 @@ case ${1:-status} in
       facilitator_default=""
     fi
     {
-      for k in "${KEYS[@]}"; do v=$(get "$k"); [[ -n $v ]] && printf '%s=%s\n' "$k" "$v"; done
+      for k in "${KEYS[@]}"; do v=$(get "$k" || true); [[ -n $v ]] && printf '%s=%s\n' "$k" "$v"; done
       [[ -n $(get PARALENS_X402_NETWORKS) ]] || echo "PARALENS_X402_NETWORKS=eip155:8453"
       [[ -n $(get PARALENS_X402_FACILITATOR_URL) ]] || { [[ -n $facilitator_default ]] && echo "PARALENS_X402_FACILITATOR_URL=$facilitator_default"; }
       echo "PARALENS_X402_FACILITATOR_AUTH="
