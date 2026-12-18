@@ -8,14 +8,17 @@
 #   scripts/payments.sh status what the live API advertises
 #
 # Needs in .env: PARALENS_X402_PAY_TO (the address that receives USDC; this
-# server never holds a key for it), CDP_API_KEY_ID and CDP_API_KEY_SECRET (a
-# Coinbase CDP Ed25519 API key). Optional: PARALENS_X402_NETWORKS (default
-# eip155:8453, Base mainnet). Values travel over ssh stdin and are never printed.
+# server never holds a key for it). Facilitator: PayAI by default (no account
+# for the first 1,000 settlements); set PARALENS_X402_FACILITATOR_URL to use
+# another, or CDP_API_KEY_ID + CDP_API_KEY_SECRET for Coinbase's. Optional:
+# PARALENS_X402_NETWORKS (default eip155:8453, Base mainnet). Values travel
+# over ssh stdin and are never printed.
+PAYAI_FACILITATOR=https://facilitator.payai.network
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HOST=${PARALENS_HOST:-vmae}
 API=${API_URL:-https://api.paralens.ai}
-KEYS=(PARALENS_X402_PAY_TO CDP_API_KEY_ID CDP_API_KEY_SECRET PARALENS_X402_NETWORKS)
+KEYS=(PARALENS_X402_PAY_TO PARALENS_X402_FACILITATOR_URL PAYAI_API_KEY_ID PAYAI_API_KEY_SECRET CDP_API_KEY_ID CDP_API_KEY_SECRET PARALENS_X402_NETWORKS)
 
 get() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
 
@@ -60,13 +63,19 @@ status() {
 
 case ${1:-status} in
   on)
-    for k in PARALENS_X402_PAY_TO CDP_API_KEY_ID CDP_API_KEY_SECRET; do
-      [[ -n $(get "$k") ]] || { echo "set $k in .env first" >&2; exit 1; }
-    done
+    [[ -n $(get PARALENS_X402_PAY_TO) ]] || { echo "set PARALENS_X402_PAY_TO in .env first" >&2; exit 1; }
+    if [[ -n $(get CDP_API_KEY_ID) && -n $(get PAYAI_API_KEY_ID) ]]; then
+      echo "set CDP or PayAI keys, not both" >&2; exit 1
+    fi
+    if [[ -z $(get CDP_API_KEY_ID) && -z $(get PARALENS_X402_FACILITATOR_URL) ]]; then
+      facilitator_default=$PAYAI_FACILITATOR
+    else
+      facilitator_default=""
+    fi
     {
-      for k in "${KEYS[@]}"; do v=$(get "$k"); [[ -n $v ]] && printf '%s=%s\n' "$k" "$v"; done
+      for k in "${KEYS[@]}"; do v=$(get "$k" || true); [[ -n $v ]] && printf '%s=%s\n' "$k" "$v"; done
       [[ -n $(get PARALENS_X402_NETWORKS) ]] || echo "PARALENS_X402_NETWORKS=eip155:8453"
-      echo "PARALENS_X402_FACILITATOR_URL="
+      [[ -n $(get PARALENS_X402_FACILITATOR_URL) ]] || { [[ -n $facilitator_default ]] && echo "PARALENS_X402_FACILITATOR_URL=$facilitator_default"; }
       echo "PARALENS_X402_FACILITATOR_AUTH="
     } | remote_env
     # Check with the new settings before the live server uses them.

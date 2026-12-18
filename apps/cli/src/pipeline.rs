@@ -679,16 +679,18 @@ async fn asset_domain(chain: u64, asset: Address) -> Result<(String, String)> {
 
 /// Coinbase's hosted facilitator (Base mainnet among others).
 const CDP_FACILITATOR: &str = "https://api.cdp.coinbase.com/platform/v2/x402";
+/// PayAI's facilitator: no account for the first 1,000 settlements.
+const PAYAI_FACILITATOR: &str = "https://facilitator.payai.network";
 
 /// x402 settings from the environment. `None` when PARALENS_X402_PAY_TO is unset.
 ///
 /// - `PARALENS_X402_PAY_TO`: the address that receives USDC (no key is ever held here)
 /// - `PARALENS_X402_NETWORKS`: comma-separated CAIP-2 ids (default `eip155:8453`)
-/// - `CDP_API_KEY_ID`, `CDP_API_KEY_SECRET`: a Coinbase CDP Ed25519 key; each
-///   facilitator request then carries a fresh signed JWT, and the facilitator
-///   defaults to CDP's
-/// - `PARALENS_X402_FACILITATOR_URL` (required without CDP), and optionally
-///   `PARALENS_X402_FACILITATOR_AUTH`, a fixed `Authorization` value
+/// - `PAYAI_API_KEY_ID`, `PAYAI_API_KEY_SECRET`: a PayAI key (optional; the
+///   facilitator is free for the first 1,000 settlements without one)
+/// - `CDP_API_KEY_ID`, `CDP_API_KEY_SECRET`: a Coinbase CDP Ed25519 key
+/// - `PARALENS_X402_FACILITATOR_URL`: defaults to PayAI, or to CDP with CDP keys;
+///   `PARALENS_X402_FACILITATOR_AUTH`: a fixed `Authorization` value for another
 /// - `PARALENS_PUBLIC_URL`: e.g. `https://api.paralens.ai`
 async fn x402_from_env(
 ) -> Result<Option<(paralens_api::X402Config, Arc<paralens_api::HttpFacilitator>)>> {
@@ -711,16 +713,32 @@ async fn x402_from_env(
         (None, None) => None,
         _ => bail!("set both CDP_API_KEY_ID and CDP_API_KEY_SECRET, or neither"),
     };
-    let facilitator = match (nonempty("PARALENS_X402_FACILITATOR_URL"), &cdp) {
-        (Some(url), _) => url,
-        (None, Some(_)) => CDP_FACILITATOR.to_string(),
-        (None, None) => bail!("PARALENS_X402_FACILITATOR_URL is required with x402 (no default)"),
+    let payai = match (
+        nonempty("PAYAI_API_KEY_ID"),
+        nonempty("PAYAI_API_KEY_SECRET"),
+    ) {
+        (Some(id), Some(secret)) => Some(
+            paralens_api::PayAiKey::new(&id, &secret)
+                .map_err(|e| anyhow::anyhow!("PayAI API key: {e}"))?,
+        ),
+        (None, None) => None,
+        _ => bail!("set both PAYAI_API_KEY_ID and PAYAI_API_KEY_SECRET, or neither"),
     };
-    let auth = match (cdp, nonempty("PARALENS_X402_FACILITATOR_AUTH")) {
-        (Some(key), None) => paralens_api::FacilitatorAuth::Cdp(key),
-        (Some(_), Some(_)) => bail!("CDP keys and PARALENS_X402_FACILITATOR_AUTH are exclusive"),
-        (None, Some(v)) => paralens_api::FacilitatorAuth::Static(v),
-        (None, None) => paralens_api::FacilitatorAuth::None,
+    if cdp.is_some() && payai.is_some() {
+        bail!("set CDP or PayAI keys, not both");
+    }
+    let facilitator = match (nonempty("PARALENS_X402_FACILITATOR_URL"), &cdp, &payai) {
+        (Some(url), _, _) => url,
+        (None, Some(_), _) => CDP_FACILITATOR.to_string(),
+        (None, None, Some(_)) => PAYAI_FACILITATOR.to_string(),
+        (None, None, None) => PAYAI_FACILITATOR.to_string(),
+    };
+    let auth = match (cdp, payai, nonempty("PARALENS_X402_FACILITATOR_AUTH")) {
+        (Some(key), None, None) => paralens_api::FacilitatorAuth::Cdp(key),
+        (None, Some(key), None) => paralens_api::FacilitatorAuth::PayAi(key),
+        (None, None, Some(v)) => paralens_api::FacilitatorAuth::Static(v),
+        (None, None, None) => paralens_api::FacilitatorAuth::None,
+        _ => bail!("facilitator keys and PARALENS_X402_FACILITATOR_AUTH are exclusive"),
     };
     let networks = std::env::var("PARALENS_X402_NETWORKS")
         .or_else(|_| std::env::var("PARALENS_X402_NETWORK"))
