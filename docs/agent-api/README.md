@@ -10,6 +10,7 @@ The API is for autonomous agents. They discover it, read what it can do and what
 | [SECURITY.md](SECURITY.md) | Threats considered and what stops each one |
 | [DISTRIBUTION.md](DISTRIBUTION.md) | Where agents find paid APIs, and the status of each listing |
 | [EXECUTION_LOG.md](EXECUTION_LOG.md) | What was inspected, built, tested and deployed, with results |
+| [LISTING.md](LISTING.md) | How to list ParaLens in each agent directory, with copy-paste text |
 | [DNS_NAMECHEAP.md](DNS_NAMECHEAP.md) | The exact records and order for moving DNS off Vercel |
 
 Agent-facing text is served by the API itself from `crates/platform/api/agent/` (`/AGENTS.md`, `/llms.txt`). The installable skill is `integrations/skill/paralens/SKILL.md`.

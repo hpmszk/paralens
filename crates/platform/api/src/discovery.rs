@@ -359,6 +359,28 @@ fn error_response(desc: &str) -> Value {
     json!({"description": desc, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}})
 }
 
+/// Decimal USD with six places, as x402scan's `x-payment-info` expects
+/// (`10000` atomic USDC is `"0.010000"`).
+fn usd_decimal(atomic: u64) -> String {
+    format!("{}.{:06}", atomic / 1_000_000, atomic % 1_000_000)
+}
+
+/// `x-payment-info`: the price agents and directories read from OpenAPI. A
+/// per-unit product is dynamic between one unit and its maximum.
+fn payment_info(p: &Product) -> Value {
+    let price = if p.max_units > 1 {
+        json!({
+            "mode": "dynamic",
+            "currency": "USD",
+            "min": usd_decimal(p.unit_price_atomic),
+            "max": usd_decimal(p.unit_price_atomic * u64::from(p.max_units)),
+        })
+    } else {
+        json!({"mode": "fixed", "currency": "USD", "amount": usd_decimal(p.unit_price_atomic)})
+    };
+    json!({"price": price, "protocols": [{"x402": {}}]})
+}
+
 fn operation(p: &Product) -> Value {
     let mut op = json!({
         "operationId": p.id,
@@ -366,6 +388,7 @@ fn operation(p: &Product) -> Value {
         "x-price-usd": pricing::usd(p.unit_price_atomic),
         "x-price-unit": p.unit,
         "x-payment": "x402 v2 exact; send PAYMENT-SIGNATURE after a 402",
+        "x-payment-info": payment_info(p),
         "parameters": path_params(p),
         "responses": {
             "200": {"description": "The result. PAYMENT-RESPONSE carries the settlement.", "headers": {"PAYMENT-RESPONSE": {"schema": {"type": "string"}, "description": "base64 JSON SettlementResponse"}}, "content": {"application/json": {"schema": {"type": "object"}}}},
@@ -437,6 +460,7 @@ pub fn openapi(base: &str) -> Value {
             "title": "ParaLens API",
             "version": env!("CARGO_PKG_VERSION"),
             "description": "On-chain intelligence for agents, paid per request with x402. Start at GET / or /AGENTS.md.",
+            "x-guidance": "Explain what an Ethereum (chain 1) or Base (chain 8453) contract does, verified or not: GET /v1/contracts/{chain}/{address}. Explain what a transaction did from its full call trace: GET /v1/transactions/{chain}/{hash}. Up to 25 contracts at once: POST /v1/contracts/batch with {\"chain_id\", \"addresses\"}. Each paid call first answers 402 with x402 v2 requirements (USDC on Base); retry with PAYMENT-SIGNATURE. Invalid input, unknown chains and upstream failures are never charged. Every finding states its basis (observed or inferred, with confidence) and carries checkable evidence. Free: GET /v1/capabilities, /v1/pricing, /v1/feed/{chain}/{date}. MCP: POST /mcp.",
         },
         "servers": [{"url": base}],
         "paths": paths,
@@ -480,6 +504,32 @@ mod tests {
             let op = &doc["paths"][p.route][p.method.as_str().to_ascii_lowercase()];
             assert_eq!(op["operationId"], p.id);
             assert_eq!(op["x-price-usd"], pricing::usd(p.unit_price_atomic));
+            assert_eq!(op["x-payment-info"]["protocols"], json!([{"x402": {}}]));
+            assert!(op["responses"]["402"].is_object());
         }
+        assert!(doc["info"]["x-guidance"]
+            .as_str()
+            .is_some_and(|g| g.len() > 100));
+    }
+
+    #[test]
+    fn openapi_prices_match_what_is_charged() {
+        let doc = openapi("https://api.example");
+        let info = |p: &Product| {
+            doc["paths"][p.route][p.method.as_str().to_ascii_lowercase()]["x-payment-info"]["price"]
+                .clone()
+        };
+        assert_eq!(
+            info(&pricing::EXPLAIN_CONTRACT),
+            json!({"mode": "fixed", "currency": "USD", "amount": "0.010000"})
+        );
+        assert_eq!(
+            info(&pricing::ANALYZE_TRANSACTION),
+            json!({"mode": "fixed", "currency": "USD", "amount": "0.020000"})
+        );
+        assert_eq!(
+            info(&pricing::EXPLAIN_CONTRACTS_BATCH),
+            json!({"mode": "dynamic", "currency": "USD", "min": "0.008000", "max": "0.200000"})
+        );
     }
 }
