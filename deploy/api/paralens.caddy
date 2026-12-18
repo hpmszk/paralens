@@ -1,0 +1,22 @@
+# ParaLens. Installed into /opt/infra/proxy/sites/ by scripts/deploy-api.sh.
+(paralens_api) {
+	encode zstd gzip
+	request_body {
+		max_size 64KB
+	}
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+	}
+	# Operational data stays on the host: curl 127.0.0.1:8080/metrics there.
+	@internal path /metrics /metrics/*
+	respond @internal 404
+	# Caddy sets X-Forwarded-For to the real peer (no trusted_proxies), which
+	# the API honours because the connection comes from loopback.
+	reverse_proxy 127.0.0.1:8080
+}
+
+__HOSTS__ {
+	import paralens_api
+}

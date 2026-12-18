@@ -29,3 +29,6 @@ labels.csv
 *.venv/
 __pycache__/
 *.pyc
+
+# Engine-API secret for deploy/node
+deploy/node/jwt.hex

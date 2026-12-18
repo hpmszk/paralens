@@ -1,7 +1,10 @@
-//! `paralens`: inspect contracts and run the evaluation gate.
+//! `paralens`: the pipeline (extract → decode → features → jobs → feed →
+//! warehouse), the server, contract inspection and the evaluation gate.
 
+mod pipeline;
 mod rpc;
 mod store;
+mod txn;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -46,6 +49,45 @@ enum Command {
     Eval {
         #[command(subcommand)]
         command: EvalCommand,
+    },
+    /// Fill and follow the immutable fact store.
+    Extract {
+        #[command(subcommand)]
+        command: pipeline::ExtractCommand,
+    },
+    /// Decode token transfers, approvals and proxy upgrades from stored logs.
+    Decode {
+        #[command(flatten)]
+        data: pipeline::DataArgs,
+        #[command(flatten)]
+        range: pipeline::RangeArgs,
+    },
+    /// Feature tables.
+    Features {
+        #[command(subcommand)]
+        command: pipeline::FeaturesCommand,
+    },
+    /// Versioned jobs and the findings store.
+    Jobs {
+        #[command(subcommand)]
+        command: pipeline::JobsCommand,
+    },
+    /// The daily family feed.
+    Feed {
+        #[command(subcommand)]
+        command: pipeline::FeedCommand,
+    },
+    /// ClickHouse.
+    Warehouse {
+        #[command(subcommand)]
+        command: pipeline::WarehouseCommand,
+    },
+    /// Serve REST, MCP and (when configured) x402.
+    Serve(pipeline::ServeArgs),
+    /// x402 configuration checks.
+    X402 {
+        #[command(subcommand)]
+        command: pipeline::X402Command,
     },
 }
 
@@ -92,6 +134,7 @@ enum EvalCommand {
 
 fn main() -> ExitCode {
     let _ = dotenvy::dotenv();
+    pipeline::init_tracing();
     match run(Cli::parse()) {
         Ok(code) => code,
         Err(err) => {
@@ -120,6 +163,16 @@ fn run(cli: Cli) -> Result<ExitCode> {
         Command::Eval {
             command: EvalCommand::Bless { paths },
         } => eval_bless(&paths),
+        Command::Extract { command } => pipeline::extract(command).map(|()| ExitCode::SUCCESS),
+        Command::Decode { data, range } => {
+            pipeline::decode(&data, &range).map(|()| ExitCode::SUCCESS)
+        }
+        Command::Features { command } => pipeline::features(command).map(|()| ExitCode::SUCCESS),
+        Command::Jobs { command } => pipeline::jobs(command).map(|()| ExitCode::SUCCESS),
+        Command::Feed { command } => pipeline::feed(command).map(|()| ExitCode::SUCCESS),
+        Command::Warehouse { command } => pipeline::warehouse(command).map(|()| ExitCode::SUCCESS),
+        Command::Serve(args) => pipeline::serve(args).map(|()| ExitCode::SUCCESS),
+        Command::X402 { command } => pipeline::x402(command).map(|()| ExitCode::SUCCESS),
     }
 }
 

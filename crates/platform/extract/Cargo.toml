@@ -1,0 +1,37 @@
+[package]
+name = "paralens-extract"
+description = "Chain sources, backfill and the tip follower"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "paralens_extract"
+
+[dependencies]
+alloy-primitives.workspace = true
+arrow.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hypersync-client.workspace = true
+paralens-facts.workspace = true
+paralens-telemetry.workspace = true
+paralens-verify.workspace = true
+parquet.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["time", "sync"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time", "sync", "test-util"] }
+
+[lints]
+workspace = true

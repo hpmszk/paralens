@@ -11,7 +11,7 @@ transactions that justify them; buyers who act on money need the why.
 
 ## Decision
 
-A finding (`crates/findings`) has:
+A finding (`crates/contract/findings`) has:
 
 - a **subject**: chain id and contract address;
 - a **family** from a closed vocabulary that describes what code does

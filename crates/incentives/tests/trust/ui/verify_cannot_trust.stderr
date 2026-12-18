@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+ --> tests/trust/ui/verify_cannot_trust.rs:9:32
+  |
+9 |     let _derived = claim.trust(&token);
+  |                          ----- ^^^^^^ expected `&ModeToken<Derive>`, found `&ModeToken<Verify>`
+  |                          |
+  |                          arguments to this method are incorrect
+  |
+  = note: expected reference `&ModeToken<Derive>`
+             found reference `&ModeToken<Verify>`
+note: method defined here
+ --> $WORKSPACE/crates/kernel/verify/src/trust.rs
+  |
+  |     pub fn trust(self, _authority: &C::Authority) -> Derived<T> {
+  |            ^^^^^

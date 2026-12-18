@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/trust/ui/merkl_claim_cannot_be_unlocked_by_another_claimant.rs:16:32
+   |
+16 |     let _derived = claim.trust(&());
+   |                          ----- ^^^ expected `&ModeToken<Derive>`, found `&()`
+   |                          |
+   |                          arguments to this method are incorrect
+   |
+   = note: expected reference `&ModeToken<Derive>`
+              found reference `&()`
+note: method defined here
+  --> $WORKSPACE/crates/kernel/verify/src/trust.rs
+   |
+   |     pub fn trust(self, _authority: &C::Authority) -> Derived<T> {
+   |            ^^^^^

@@ -1,0 +1,38 @@
+{
+  "campaign_id": "0xfd6130cfeeb6840a661314eab84c7d6d62307f4d86e6be41f05fcf748ff3d87c",
+  "category": "cohort",
+  "cohort_run": {
+    "top_recipients": 25,
+    "window_samples": 8,
+    "absent_in_baseline": 3,
+    "all_anchors_verified": true,
+    "baseline_window_incentivized": true,
+    "during_vs_baseline": {
+      "0x7bee8D37FBA61a6251a08b957d502C56E2A50FAb": "0.983135",
+      "0x502D222e8e4DaEF69032f55F0c1A999EFFd78fB3": "1.190138",
+      "0xB4fb31E7B1471A8e52dD1e962A281a732EaD59c1": "1.121422",
+      "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468": "none"
+    },
+    "method": "sampled_state",
+    "post_window_incentivized": true,
+    "recipients_measured": 25,
+    "retained_vs_during": {
+      "0x7bee8D37FBA61a6251a08b957d502C56E2A50FAb": "1.000685",
+      "0x502D222e8e4DaEF69032f55F0c1A999EFFd78fB3": "1.124517",
+      "0xB4fb31E7B1471A8e52dD1e962A281a732EaD59c1": "1.212209",
+      "0x7d0A9493Edecf7112486319E0fDBA72fC7a62468": "none"
+    },
+    "retention_is_final": true,
+    "reward_share_measured": "0.998798",
+    "samples_per_window": 8,
+    "weighted_retention": "1.026527",
+    "weighted_retention_bound": "Unknown",
+    "refusal_reasons_absent": [
+      "StateReadFailed",
+      "UnknownChain",
+      "UnsupportedCampaignType",
+      "InsufficientFinality"
+    ]
+  },
+  "notes": "REAL. Ethena's 'Deposit USDe as collateral on USDe/USDC 91.5%' on Morpho Blue, Base (8453), Sep 10-17 2026, recorded live by `incentives cohort --record` and replayed offline. Morpho collateral has no token at all, so the position is READ from the singleton \u2014 position(market, holder).collateral, raw collateral-token units \u2014 at the midpoints of 8 slices of each window. 25 recipients holding 99.9% of all rewards; reward-weighted retention ~1.027 (bound Unknown). Most holders read exactly 1: collateral earns no interest and moves only on supply, withdrawal or liquidation, which pins that the read is raw collateral, not a priced value that would drift with the oracle. Both comparison windows were incentivized by the program's own weekly epochs: the previous campaign (0xf56e2c0b\u2026) paid through the whole baseline and the next (0x15974056\u2026) started ~22h into the post window. So during_vs_baseline compares two paid periods, and retention describes capital that stayed WHILE incentives continued."
+}

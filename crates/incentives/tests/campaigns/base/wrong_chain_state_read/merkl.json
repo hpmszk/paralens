@@ -1,0 +1,89 @@
+{
+  "root": {
+    "root": "0xchainroot",
+    "end_of_dispute_period": 2000
+  },
+  "campaign": {
+    "campaignId": "0xcha10000000000000000000000000000000000000000000000000000000001",
+    "computeChainId": 8453,
+    "distributionChainId": 8453,
+    "type": "MORPHOCOLLATERAL",
+    "opportunityId": "op-wrong-chain",
+    "amount": "1000000000000000000000",
+    "startTimestamp": 1000,
+    "endTimestamp": 2000,
+    "dailyRewards": 86.4,
+    "creatorAddress": "0x00000000000000000000000000000000000000ff",
+    "rewardToken": {
+      "address": "0x0000000000000000000000000000000000000001",
+      "symbol": "TEST",
+      "decimals": 18,
+      "price": 1.0
+    },
+    "params": {
+      "blacklist": [],
+      "whitelist": [],
+      "hooks": [],
+      "forwardingEnabled": false,
+      "market": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+      "computeScoreParameters": {
+        "computeMethod": "genericTimeWeighted"
+      },
+      "distributionMethodParameters": {
+        "distributionMethod": "FIX_APR",
+        "distributionSettings": {}
+      }
+    }
+  },
+  "opportunity": {
+    "id": "op-wrong-chain",
+    "chainId": 8453,
+    "type": "MORPHOCOLLATERAL",
+    "identifier": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+    "name": "Deposit on a Base market",
+    "status": "LIVE",
+    "tvl": 1000000.0,
+    "apr": 4.75,
+    "nativeApr": 0.5,
+    "dailyRewards": 86.4,
+    "tokens": []
+  },
+  "rewards": {
+    "complete": true,
+    "rows": [
+      {
+        "recipient": "0x00000000000000000000000000000000000000aa",
+        "amount": "700000000000000000000",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MORPHOCOLLATERAL_0x54cf9be5",
+        "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+      },
+      {
+        "recipient": "0x00000000000000000000000000000000000000bb",
+        "amount": "300000000000000000000",
+        "claimed": "0",
+        "pending": "0",
+        "reason": "MORPHOCOLLATERAL_0x54cf9be5",
+        "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+      }
+    ]
+  },
+  "tvl_records": [
+    {
+      "timestamp": "1000",
+      "total": 1000000.0,
+      "avg": 1000000.0
+    },
+    {
+      "timestamp": "1500",
+      "total": 1000000.0,
+      "avg": 1000000.0
+    },
+    {
+      "timestamp": "2000",
+      "total": 1000000.0,
+      "avg": 1000000.0
+    }
+  ]
+}

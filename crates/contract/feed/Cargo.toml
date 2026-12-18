@@ -1,0 +1,29 @@
+[package]
+name = "paralens-feed"
+description = "Daily family feed of new deployments"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "paralens_feed"
+
+[dependencies]
+alloy-primitives.workspace = true
+paralens-bytecode.workspace = true
+paralens-facts.workspace = true
+paralens-findings.workspace = true
+paralens-jobs.workspace = true
+paralens-verify.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -27,13 +27,13 @@ operation, not an exceptional one.
 
 | Layer | Crate | State |
 | --- | --- | --- |
-| Verification kernel | `crates/verify` | Done. Content ids, canonical JSON, chain-identity check (I10), seals, bounds. |
-| Sources and extraction | `crates/chaindata` | Providers (HyperSync, JSON-RPC, fixtures), trace normalization, Parquet storage. No archive node, no tip follower yet. |
+| Verification kernel | `crates/kernel/verify` | Done. Content ids, canonical JSON, chain-identity check (I10), seals, bounds. |
+| Sources and extraction | `crates/kernel/chaindata` | Providers (HyperSync, JSON-RPC, fixtures), trace normalization, Parquet storage. No archive node, no tip follower yet. |
 | Fact store | — | Not started. Phase 1. |
-| Contract analysis | `crates/bytecode` | Disassembly, metadata split, dispatcher selectors, ERC-20/721 interfaces, EIP-1167/1967 proxies, exact and skeleton fingerprints. |
-| Jobs | `crates/classify` | `classify.rules` v0.1.0: exact structural rules, observed findings only, abstains otherwise. Flow tracer and address profiler not started. |
-| Evaluation gate | `crates/eval`, `eval/` | Label format, scoring, no-regression gate, run in CI on every PR. Label set is empty. |
-| Findings | `crates/findings` | Schema done and pinned by a wire-format test. No store yet. |
+| Contract analysis | `crates/contract/bytecode` | Disassembly, metadata split, dispatcher selectors, ERC-20/721 interfaces, EIP-1167/1967 proxies, exact and skeleton fingerprints. |
+| Jobs | `crates/contract/classify` | `classify.rules` 0.5.0: exact structural rules (23 families, 10 capabilities, clones followed to their implementation), observed findings only. `classify.behaviour` 0.1.1: drainer check, inferred and uncalibrated. Flow tracer and address profiler not started. |
+| Evaluation gate | `crates/contract/eval`, `eval/` | Label format, scoring, no-regression gate, run in CI on every PR. Label set is empty. |
+| Findings | `crates/contract/findings` | Schema done and pinned by a wire-format test. No store yet. |
 | Delivery | `apps/cli` | `paralens` CLI only. API, MCP and x402 are Phase 2. |
 
 ## Rules the code enforces
@@ -44,6 +44,7 @@ operation, not an exceptional one.
   Checked on construction and on deserialization.
 - **Contracts and behaviour, never people.** Claims come from the closed
   `Family` vocabulary; there is no free-text label anywhere in the schema.
+  What the code can do is a closed `Capability` list, never a judgement (ADR 0006).
 - **Every finding names its producer and version**, and its `as_of_block`.
 - **A declared chain is not a measured one (I10).** Anything that reads a chain
   first checks `eth_chainId`.

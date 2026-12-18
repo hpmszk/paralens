@@ -1,0 +1,10 @@
+{
+  "name": "paralens-x402-client-example",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@x402/evm": "2.34.0",
+    "@x402/fetch": "2.34.0",
+    "viem": "2.58.14"
+  }
+}

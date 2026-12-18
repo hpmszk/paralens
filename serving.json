@@ -1,0 +1,6 @@
+{
+  "jobs": [
+    {"job": "classify.rules", "version": "0.5.0"},
+    {"job": "classify.behaviour", "version": "0.1.1"}
+  ]
+}

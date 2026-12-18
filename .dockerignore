@@ -1,0 +1,7 @@
+target
+tmp
+.paralens_data
+.env
+.env.*
+.git
+**/*.log

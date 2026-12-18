@@ -50,19 +50,41 @@ Commit the label and its bytecode file together. CI fails if a label has no stor
 | --- | --- |
 | `erc20_token` | Fungible token implementing ERC-20 |
 | `erc721_collection` | NFT collection implementing ERC-721 |
+| `erc1155_collection` | Multi-token contract implementing ERC-1155 |
 | `minimal_proxy` | Runtime code is the EIP-1167 clone template |
 | `upgradeable_proxy` | Proxy whose implementation is read from storage (EIP-1967 or another scheme) |
 | `dex_pool` | AMM pool holding reserves and executing swaps |
 | `dex_router` | Router or aggregator that routes swaps across pools |
 | `lending_market` | Deposit, borrow and liquidate against collateral |
 | `zk_privacy_pool` | Commitments, nullifiers and an on-chain proof verifier |
-| `smart_wallet` | Multisig or smart account holding funds for its owners |
+| `smart_wallet` | Multisig or smart account holding funds for its owners (a Safe proxy is labelled `smart_wallet`, not `upgradeable_proxy`) |
 | `drainer` | Built to pull approved assets from users who interact with it |
 | `honeypot` | Lets users buy or deposit but blocks selling or withdrawing |
+| `tokenized_vault` | ERC-4626 vault: shares for a deposited asset |
+| `timelock` | Runs queued calls only after a delay (OpenZeppelin or Compound-style) |
+| `governance` | On-chain governor: proposals and votes |
+| `price_feed` | Answers Chainlink-style `latestRoundData()` (the interface, not who publishes) |
+| `entry_point` | ERC-4337 entry point |
+| `wallet_module` | Zodiac-style module or modifier acting through a smart wallet |
+| `deposit_forwarder` | Deposit address that forwards what it receives to a parent |
+| `escrow` | Hashed-timelock escrow (released with a secret before a deadline) |
+| `data_store` | Code that halts at byte 0: the bytes are data, not a program |
+| `delegated_account` | Account whose code is an EIP-7702 delegation designator |
 | `unknown` | None of the above, or not sure |
 
-A proxy is labelled as a proxy, not as what its implementation does; label
-the implementation separately. Adding a family is a schema change (see
+An upgradeable proxy is labelled `upgradeable_proxy`: its implementation can
+change, so label the implementation separately. A clone (EIP-1167 or the
+44-byte forwarder) runs one fixed implementation forever, so it is labelled as
+what that implementation does (a clone of a token is `erc20_token`), except a
+clone its own implementation created, which is a helper and stays
+`minimal_proxy`. This matches `classify.rules` 0.4.0 and later.
+
+`drainer` and `honeypot` describe behaviour, not code (`Family::dimension`).
+A contract can be both an `erc20_token` and a honeypot, but a subject has one
+label: until labels carry both dimensions (open in ADR 0006), label the code.
+
+Capabilities (`has_owner`, `mint`, `pause`, `blocklist`, …) are not labelled:
+they are read from the bytes and say only that an entry point exists. Adding a family is a schema change (see
 `docs/adr/0002-findings-schema.md`).
 
 ## Targets

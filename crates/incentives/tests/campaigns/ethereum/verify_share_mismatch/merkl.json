@@ -1,0 +1,85 @@
+{
+ "root": {
+  "root": "0xsyntheticroot",
+  "end_of_dispute_period": 2000
+ },
+ "campaign": {
+  "campaignId": "0xverify0000000000000000000000000000000000000000000000000000000001",
+  "computeChainId": 1,
+  "distributionChainId": 1,
+  "type": "ERC20LOGPROCESSOR",
+  "opportunityId": "op-verify",
+  "amount": "1000000000000000000000",
+  "startTimestamp": 1000,
+  "endTimestamp": 2000,
+  "dailyRewards": 86.4,
+  "creatorAddress": "0x00000000000000000000000000000000000000ff",
+  "rewardToken": {
+   "address": "0x0000000000000000000000000000000000000001",
+   "symbol": "TEST",
+   "decimals": 18,
+   "price": 1.0
+  },
+  "params": {
+   "blacklist": [],
+   "whitelist": [],
+   "hooks": [],
+   "forwardingEnabled": false,
+   "computeScoreParameters": {
+    "computeMethod": "genericTimeWeighted"
+   },
+   "distributionMethodParameters": {
+    "distributionMethod": "MAX_APR",
+    "distributionSettings": {
+     "apr": "0.1"
+    }
+   }
+  }
+ },
+ "opportunity": {
+  "id": "op-verify",
+  "chainId": 1,
+  "type": "ERC20LOGPROCESSOR",
+  "identifier": "0x0000000000000000000000000000000000000001",
+  "name": "Synthetic verify fixture",
+  "status": "LIVE",
+  "tvl": 2000.0,
+  "apr": 10.0,
+  "nativeApr": 0.0,
+  "dailyRewards": 86.4
+ },
+ "siblings": [],
+ "tvl_records": [
+  {
+   "timestamp": "1000",
+   "total": 2000.0,
+   "avg": 2000.0
+  },
+  {
+   "timestamp": "2000",
+   "total": 2000.0,
+   "avg": 2000.0
+  }
+ ],
+ "rewards": {
+  "complete": true,
+  "rows": [
+   {
+    "recipient": "0x000000000000000000000000000000000000000a",
+    "amount": "500000000000000000000",
+    "claimed": "0",
+    "pending": "0",
+    "reason": "ERC20_0x0000000000000000000000000000000000000001",
+    "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+   },
+   {
+    "recipient": "0x000000000000000000000000000000000000000b",
+    "amount": "500000000000000000000",
+    "claimed": "0",
+    "pending": "0",
+    "reason": "ERC20_0x0000000000000000000000000000000000000001",
+    "rewardTokenAddress": "0x0000000000000000000000000000000000000001"
+   }
+  ]
+ }
+}

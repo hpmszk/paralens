@@ -1,0 +1,16 @@
+{
+  "actor_ne_signer": false,
+  "category": "lending",
+  "chain": "ethereum",
+  "flagged_actor": false,
+  "intent_kind": "LendingDeposit",
+  "primary_motifs": [
+    "LendingDeposit",
+    "LinearTransfer"
+  ],
+  "tx_hash": "0x08aefaafb659a540bca620022a0f2084940049a177b2f10420cc0f3a40d1d080",
+  "position_asset_net": {
+    "LendingPosition": "9641590000000000000000"
+  },
+  "notes": "Plain Morpho Blue Supply of DAI (caller == onBehalf). Pins the fix for the asset-less lending event: Morpho's Supply(id, caller, onBehalf, assets, shares) has no asset field, so the LendingDeposit motif's actor must still bind from onBehalf (topic3). Before the fix the actor was None, the same-actor deposit rule dropped the funding LinearTransfer, and the tx degraded to Batch."
+}

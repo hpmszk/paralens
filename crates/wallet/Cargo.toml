@@ -1,0 +1,50 @@
+[package]
+name = "paralens-wallet"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Wallet intelligence: position accounting and PnL, reconciliation against
+# on-chain balances, persistence, and wallet reports. Built on the
+# transaction engine (`paralens-txn`) and nothing else from ParaLens.
+[lib]
+name = "paralens_wallet"
+path = "src/lib.rs"
+
+[dependencies]
+paralens-txn.workspace = true
+
+alloy-primitives.workspace = true
+anyhow.workspace = true
+async-trait.workspace = true
+blake3.workspace = true
+hex.workspace = true
+log = "0.4"
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["full"] }
+tracing.workspace = true
+
+[dev-dependencies]
+proptest = "1.5"
+
+[lints]
+workspace = true
+
+[[test]]
+name = "reconciliation"
+path = "tests/reconciliation/main.rs"
+
+[[test]]
+name = "wallet_corpus"
+path = "tests/wallet_corpus/main.rs"
+
+[[test]]
+name = "pg_position_store"
+path = "tests/pg_position_store.rs"

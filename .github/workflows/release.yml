@@ -2,8 +2,9 @@ name: Release
 
 # Pushing a tag `vX.Y.Z` that matches the workspace version runs the full CI,
 # builds the `paralens` CLI for Linux and macOS, and publishes a GitHub
-# release with checksums. Running it by hand (workflow_dispatch) builds the
-# same binaries as a dry run and publishes nothing.
+# release with checksums, and pushes the container image to
+# ghcr.io/<owner>/<repo>:<version>. Running it by hand (workflow_dispatch)
+# builds the same binaries and image as a dry run and publishes nothing.
 
 on:
   push:
@@ -82,6 +83,40 @@ jobs:
           path: paralens-v*.tar.gz*
           if-no-files-found: error
           retention-days: 14
+
+  image:
+    name: container image (ghcr.io)
+    needs: [version, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: build
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build -f deploy/Dockerfile \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            --label org.opencontainers.image.version="$VERSION" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            -t "$image:$VERSION" -t "$image:latest" .
+          docker run --rm "$image:$VERSION" --version
+      # Tags push; a manual run only builds.
+      - name: push
+        if: github.ref_type == 'tag'
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker push "$image:$VERSION"
+          docker push "$image:latest"
 
   publish:
     name: publish GitHub release

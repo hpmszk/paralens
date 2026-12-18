@@ -1,0 +1,72 @@
+[package]
+name = "paralens-incentives"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Incentive-program intelligence: Merkl ingestion with a content-addressed
+# snapshot archive, protocol state readers, and derived program economics
+# (efficiency, leverage, independent capital). Positions are rebuilt from
+# ERC-20 Transfer logs. From `paralens-txn` it uses only the HyperSync
+# provider, the transfer-log query and the blob store.
+[lib]
+name = "paralens_incentives"
+path = "src/lib.rs"
+
+[dependencies]
+paralens-txn.workspace = true
+paralens-verify.workspace = true
+
+alloy-primitives.workspace = true
+anyhow.workspace = true
+async-trait.workspace = true
+blake3.workspace = true
+getrandom = "0.2"
+hex.workspace = true
+log = "0.4"
+reqwest.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+# `raw_value` is load-bearing: JSON numbers are captured as raw text and parsed
+# into `Decimal`. Do NOT enable `arbitrary_precision`: feature unification would
+# change `Value`'s number representation workspace-wide and move every content id.
+serde_json = { workspace = true, features = ["raw_value"] }
+sqlx.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["full"] }
+
+[dev-dependencies]
+trybuild = "1"
+# The Postgres test checks this crate's migrations leave the wallet layer's
+# migration state intact; it is `#[ignore]`d and never runs in CI.
+paralens-wallet.workspace = true
+
+[lints]
+workspace = true
+
+[[test]]
+name = "campaigns"
+path = "tests/campaigns/main.rs"
+
+[[test]]
+name = "file_run_store"
+path = "tests/file_run_store.rs"
+
+[[test]]
+name = "cohort_recording"
+path = "tests/cohort_recording.rs"
+
+[[test]]
+name = "pg_run_store"
+path = "tests/pg_run_store.rs"
+
+[[test]]
+name = "compile_fail"
+path = "tests/compile_fail.rs"
+
+[[test]]
+name = "stored_runs_replay"
+path = "tests/stored_runs_replay.rs"

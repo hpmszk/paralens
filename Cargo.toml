@@ -1,23 +1,34 @@
-# Cargo workspace (virtual root, no root package). Dependencies point downward:
+# Cargo workspace (virtual root, no root package). Dependencies point downward.
+# Crates are grouped by domain; see README.md for the full table.
 #
-#   apps/cli          paralens            the `paralens` command line
-#   crates/eval       paralens-eval       labelled set, scoring, release gate
-#   crates/classify   paralens-classify   classification jobs (v0: exact bytecode rules)
-#   crates/bytecode   paralens-bytecode   runtime bytecode analysis
-#   crates/findings   paralens-findings   the findings schema every job writes
-#   crates/chaindata  paralens-chaindata  chain data layer: providers, traces, Parquet storage
-#   crates/verify     paralens-verify     verification kernel: content ids, bounds, lineage, seals
-#
-# See docs/ARCHITECTURE.md. Earlier projects live on archive/* branches; see README.md.
+#   crates/txn          paralens-txn          transaction intelligence (L0-L6 engine)
+#   crates/wallet       paralens-wallet       wallet intelligence (positions, PnL, reconciliation)
+#   crates/contract/*   bytecode, classify, findings, eval, feed: smart contract intelligence
+#   crates/incentives   paralens-incentives   incentive intelligence (Merkl, program economics)
+#   crates/platform/*   facts, extract, decode, features, jobs, warehouse, api, telemetry
+#   crates/kernel/*     verify, chaindata: the bottom of the graph
+#   apps/cli            paralens              the command line
 [workspace]
 members = [
     "apps/cli",
-    "crates/bytecode",
-    "crates/chaindata",
-    "crates/classify",
-    "crates/eval",
-    "crates/findings",
-    "crates/verify",
+    "crates/platform/api",
+    "crates/contract/bytecode",
+    "crates/kernel/chaindata",
+    "crates/contract/classify",
+    "crates/platform/decode",
+    "crates/contract/eval",
+    "crates/platform/extract",
+    "crates/platform/facts",
+    "crates/platform/features",
+    "crates/contract/feed",
+    "crates/contract/findings",
+    "crates/platform/jobs",
+    "crates/platform/telemetry",
+    "crates/kernel/verify",
+    "crates/platform/warehouse",
+    "crates/txn",
+    "crates/wallet",
+    "crates/incentives",
 ]
 resolver = "2"
 
@@ -32,17 +43,45 @@ repository = "https://github.com/hpmszk/paralens"
 publish = false
 
 [workspace.dependencies]
-paralens-bytecode = { path = "crates/bytecode" }
-paralens-chaindata = { path = "crates/chaindata" }
-paralens-classify = { path = "crates/classify" }
-paralens-eval = { path = "crates/eval" }
-paralens-findings = { path = "crates/findings" }
-paralens-verify = { path = "crates/verify" }
+paralens-api = { path = "crates/platform/api" }
+paralens-bytecode = { path = "crates/contract/bytecode" }
+paralens-chaindata = { path = "crates/kernel/chaindata" }
+paralens-classify = { path = "crates/contract/classify" }
+paralens-decode = { path = "crates/platform/decode" }
+paralens-eval = { path = "crates/contract/eval" }
+paralens-extract = { path = "crates/platform/extract" }
+paralens-facts = { path = "crates/platform/facts" }
+paralens-features = { path = "crates/platform/features" }
+paralens-feed = { path = "crates/contract/feed" }
+paralens-findings = { path = "crates/contract/findings" }
+paralens-jobs = { path = "crates/platform/jobs" }
+paralens-telemetry = { path = "crates/platform/telemetry" }
+paralens-verify = { path = "crates/kernel/verify" }
+paralens-txn = { path = "crates/txn" }
+paralens-wallet = { path = "crates/wallet" }
+paralens-incentives = { path = "crates/incentives" }
+paralens-warehouse = { path = "crates/platform/warehouse" }
 
 alloy-primitives = { version = "0.8", features = ["serde"] }
 anyhow = "1.0"
+arrow = "59"
+async-trait = "0.1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query", "matched-path"] }
+base64 = "0.22"
+blake3 = "1.5"
+bytes = "1"
+futures = "0.3"
+hypersync-client = "1.4"
+parquet = "59"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 clap = { version = "4", features = ["derive", "env"] }
 hex = "0.4"
+ring = "0.17"
+rust_decimal = { version = "1", default-features = false, features = ["serde", "std"] }
+sqlx = { version = "0.9", features = ["runtime-tokio", "tls-rustls", "postgres", "json", "migrate"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

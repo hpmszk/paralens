@@ -1,0 +1,103 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: paralens
+    folder: ParaLens
+    interval: 1m
+    rules:
+      - uid: api-down
+        title: "API is down"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 900, to: 0}
+            datasourceUid: vm
+            model: {refId: A, expr: "max(up{job=\"paralens-api\"})", instant: true}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: lt, params: [1]}}]}
+        noDataState: Alerting
+        execErrState: Error
+        for: 2m
+        annotations: {summary: "The API stopped answering its metrics scrape."}
+        labels: {severity: critical}
+      - uid: api-5xx
+        title: "API server errors"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 900, to: 0}
+            datasourceUid: vm
+            model: {refId: A, expr: "sum(increase(paralens_client_requests_total{class=\"5xx\"}[10m]))", instant: true}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [5]}}]}
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations: {summary: "More than 5 server errors in 10 minutes."}
+        labels: {severity: warning}
+      - uid: facilitator-errors
+        title: "x402 facilitator errors"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 900, to: 0}
+            datasourceUid: vm
+            model: {refId: A, expr: "sum(increase(paralens_x402_facilitator_errors_total[15m])) or vector(0)", instant: true}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [0]}}]}
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations: {summary: "Verify or settle calls to the facilitator are failing: paid calls may be refused."}
+        labels: {severity: critical}
+      - uid: memory-high
+        title: "VM memory nearly full"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 900, to: 0}
+            datasourceUid: vm
+            model: {refId: A, expr: "100 * (1 - max(node_memory_MemAvailable_bytes) / max(node_memory_MemTotal_bytes))", instant: true}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [92]}}]}
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations: {summary: "Available memory under 8% for 10 minutes."}
+        labels: {severity: warning}
+      - uid: disk-high
+        title: "VM disk nearly full"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 900, to: 0}
+            datasourceUid: vm
+            model: {refId: A, expr: "100 * (1 - max(node_filesystem_avail_bytes{mountpoint=\"/\"}) / max(node_filesystem_size_bytes{mountpoint=\"/\"}))", instant: true}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [85]}}]}
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations: {summary: "Root filesystem over 85% used."}
+        labels: {severity: warning}
+      - uid: target-down
+        title: "A metrics target is down"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 900, to: 0}
+            datasourceUid: vm
+            model: {refId: A, expr: "count(up == 0) or vector(0)", instant: true}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [0]}}]}
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations: {summary: "One of the scrape targets (api, caddy, node, cadvisor, victoriametrics) is not answering."}
+        labels: {severity: warning}

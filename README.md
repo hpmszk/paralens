@@ -9,6 +9,19 @@ which classifier produced it.
 Design: [Ethereum intelligence infrastructure: research and design](https://claude.ai/artifact/LijRQru557vsP6P7BVtXr6) ·
 [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/adr/)
 
+## Use it (agents)
+
+The API is live at **https://api.paralens.ai**, paid per call with
+[x402](https://www.x402.org/) (USDC on Base).
+
+| For | Where |
+| --- | --- |
+| Any MCP client | `https://api.paralens.ai/mcp` (streamable HTTP; tools `explain_contract`, `analyze_transaction`, `get_feed`) |
+| REST + x402 | [OpenAPI](https://api.paralens.ai/openapi.json), [pricing](https://api.paralens.ai/v1/pricing), [capabilities](https://api.paralens.ai/v1/capabilities) |
+| Agent docs | [AGENTS.md](https://api.paralens.ai/AGENTS.md), [llms.txt](https://api.paralens.ai/llms.txt), [Agent Skill](integrations/skill/paralens/SKILL.md) |
+| Example paying client | [integrations/examples/x402-client](integrations/examples/x402-client) |
+| Operating it | [docs/agent-api/](docs/agent-api/README.md) |
+
 ## Status: Phase 0, proving it
 
 The foundation is in place: the findings schema, bytecode analysis, a
@@ -33,15 +46,46 @@ pattern, fingerprints) and any finding.
 
 ## Workspace
 
-| Path | Package | Role |
+ParaLens is a set of reusable crates grouped by what they know about. Each one
+is a library that other projects can depend on by path or by git.
+
+| Folder | Package | Role |
 | --- | --- | --- |
-| `apps/cli` | `paralens` | The command line: `inspect`, `fetch-code`, `eval run`, `eval bless` |
-| `crates/findings` | `paralens-findings` | The findings schema: basis, evidence, producer, closed family vocabulary |
-| `crates/bytecode` | `paralens-bytecode` | Runtime bytecode analysis |
-| `crates/classify` | `paralens-classify` | Classification jobs; `classify.rules` v0 |
-| `crates/eval` | `paralens-eval` | Labelled set, scoring, the no-regression gate |
-| `crates/chaindata` | `paralens-chaindata` | Chain data layer: providers, traces, Parquet storage |
-| `crates/verify` | `paralens-verify` | Verification kernel: content ids, chain identity, seals |
+| **Transaction intelligence** | | |
+| `crates/txn` | `paralens-txn` | The L0 to L6 engine: what moved in a transaction and what it means ([README](crates/txn/README.md)) |
+| **Wallet intelligence** | | |
+| `crates/wallet` | `paralens-wallet` | Position accounting and PnL, reconciliation, wallet reports ([README](crates/wallet/README.md)) |
+| **Smart contract intelligence** | | |
+| `crates/contract/bytecode` | `paralens-bytecode` | Runtime bytecode analysis: selectors, interfaces, proxies, fingerprints |
+| `crates/contract/classify` | `paralens-classify` | `classify.rules` (bytecode) and `classify.behaviour` (drainer signal) |
+| `crates/contract/findings` | `paralens-findings` | The findings schema: basis, evidence, producer, closed family vocabulary |
+| `crates/contract/eval` | `paralens-eval` | Labelled set, scoring, the no-regression gate |
+| `crates/contract/feed` | `paralens-feed` | The daily family feed |
+| **Incentive intelligence** | | |
+| `crates/incentives` | `paralens-incentives` | Merkl ingestion, positions from transfer logs, program economics ([README](crates/incentives/README.md)) |
+| **Data platform** | | |
+| `crates/platform/facts` | `paralens-facts` | Immutable Parquet fact store: blocks, transactions, logs, traces, contracts |
+| `crates/platform/extract` | `paralens-extract` | Sources (JSON-RPC, HyperSync, BigQuery, cryo), backfill, tip follower |
+| `crates/platform/decode` | `paralens-decode` | Token transfers, approvals and proxy upgrades decoded from logs |
+| `crates/platform/features` | `paralens-features` | Per-partition activity features and approved pulls |
+| `crates/platform/jobs` | `paralens-jobs` | Versioned job runner, findings store, served-version index |
+| `crates/platform/warehouse` | `paralens-warehouse` | ClickHouse schema and load-once loader |
+| `crates/platform/api` | `paralens-api` | REST, MCP and x402 over one explanation object |
+| `crates/platform/telemetry` | `paralens-telemetry` | Prometheus metrics |
+| **Kernel** | | |
+| `crates/kernel/verify` | `paralens-verify` | Verification kernel: content ids, chain identity, bounds, lineage, seals |
+| `crates/kernel/chaindata` | `paralens-chaindata` | Chain data providers and trace normalization |
+| `apps/cli` | `paralens` | The command line: `inspect`, `fetch-code`, `eval`, and the pipeline |
+
+Using a crate from another project:
+
+```toml
+[dependencies]
+paralens-txn = { git = "https://github.com/hpmszk/paralens" }
+```
+
+The architecture is in [docs/architecture/](docs/architecture/README.md);
+deployment files are in [deploy/](deploy/).
 
 ## Development
 
@@ -49,21 +93,22 @@ pattern, fingerprints) and any finding.
 scripts/ci-local.sh         # everything CI runs, in the same order
 ```
 
-CI runs formatting, clippy, tests, docs, a supply-chain check (cargo-deny)
-and the evaluation gate on every pull request; `ci-ok` is the required
-check. Tagging `vX.Y.Z` releases the CLI for Linux and macOS. See
+CI runs formatting, clippy, tests, docs, a supply-chain check (cargo-deny),
+the evaluation gate, the ClickHouse warehouse tests and a container build on
+every pull request; `ci-ok` is the required check. Tagging `vX.Y.Z` releases
+the CLI for Linux and macOS and pushes the image to GHCR. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Earlier projects (archived, not deleted)
 
-Every earlier project is kept whole on its own branch. `main` carries their
-history but not their code.
+Every earlier project is kept whole on its own branch. The reusable engines
+from them are crates in this workspace; the rest stays on the branch.
 
 | Branch | What it holds |
 | --- | --- |
-| `archive/paralens-txn-engine` | Transaction classification engine (L0–L6), wallet analytics, tx API, docs. Tag `failed/txn-engine-2026-12-12` |
-| `archive/incentives` | Incentive measurement on Merkl. Same commit as above. Tag `failed/incentives-2026-12-12` |
-| `archive/live-site-2026-12` | What paralens.ai deploys from |
+| `archive/paralens-txn-engine` | The engine's apps (HTTP server, CLI binaries, web) and docs. Its crates now live in `crates/txn`, `crates/wallet` and `crates/incentives`. Tag `failed/txn-engine-2026-12-12` |
+| `archive/incentives` | Same commit as above, kept for the incentives decision record. Tag `failed/incentives-2026-12-12` |
+| `archive/live-site-2026-12` | The old Next.js site (Vercel, retired 2026-12-18; paralens.ai is now a static page from `deploy/site`) |
 | `archive/protocol-pnl-smart-money` | Protocol intelligence, portfolio PnL and smart-money pipelines |
 | `archive/tripwire-sentry` | Tripwire risk engine and wallet sentry reports |
 | `archive/tie-strip`, `archive/strip-pnl-protocol` | Trading Intelligence Engine and protocol/PnL cleanup work |
