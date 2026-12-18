@@ -81,5 +81,14 @@ versions live in `[workspace.dependencies]`; every crate inherits
 
 All archived on `archive/*` branches (README lists them). Their reusable engines
 are already crates here (`txn`, `wallet`, `incentives`). Never merge an archive
-branch; copy paths with `git checkout archive/<branch> -- <path>`. paralens.ai deploys from
-`archive/live-site-2026-12`, not `main`.
+branch; copy paths with `git checkout archive/<branch> -- <path>`.
+
+## Production
+
+One OCI VM serves everything from `main`, no Vercel or Railway:
+`api.paralens.ai` (the API, x402), `paralens.ai` (static `deploy/site`, `www`
+redirects), `analytics.paralens.ai` (Grafana, login). DNS is code on Namecheap
+(`deploy/dns/`, `scripts/dns.py`). Runbook: `docs/agent-api/OPERATIONS.md`.
+Deploy with `scripts/deploy-api.sh` and `scripts/deploy-analytics.sh`;
+payments with `scripts/payments.sh`. Secrets live only in `.env` and
+`/opt/*/.env` on the VM; never commit or print them.

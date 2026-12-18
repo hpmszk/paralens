@@ -9,6 +9,19 @@ which classifier produced it.
 Design: [Ethereum intelligence infrastructure: research and design](https://claude.ai/artifact/LijRQru557vsP6P7BVtXr6) ·
 [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/adr/)
 
+## Use it (agents)
+
+The API is live at **https://api.paralens.ai**, paid per call with
+[x402](https://www.x402.org/) (USDC on Base).
+
+| For | Where |
+| --- | --- |
+| Any MCP client | `https://api.paralens.ai/mcp` (streamable HTTP; tools `explain_contract`, `analyze_transaction`, `get_feed`) |
+| REST + x402 | [OpenAPI](https://api.paralens.ai/openapi.json), [pricing](https://api.paralens.ai/v1/pricing), [capabilities](https://api.paralens.ai/v1/capabilities) |
+| Agent docs | [AGENTS.md](https://api.paralens.ai/AGENTS.md), [llms.txt](https://api.paralens.ai/llms.txt), [Agent Skill](integrations/skill/paralens/SKILL.md) |
+| Example paying client | [integrations/examples/x402-client](integrations/examples/x402-client) |
+| Operating it | [docs/agent-api/](docs/agent-api/README.md) |
+
 ## Status: Phase 0, proving it
 
 The foundation is in place: the findings schema, bytecode analysis, a
@@ -95,7 +108,7 @@ from them are crates in this workspace; the rest stays on the branch.
 | --- | --- |
 | `archive/paralens-txn-engine` | The engine's apps (HTTP server, CLI binaries, web) and docs. Its crates now live in `crates/txn`, `crates/wallet` and `crates/incentives`. Tag `failed/txn-engine-2026-12-12` |
 | `archive/incentives` | Same commit as above, kept for the incentives decision record. Tag `failed/incentives-2026-12-12` |
-| `archive/live-site-2026-12` | What paralens.ai deploys from |
+| `archive/live-site-2026-12` | The old Next.js site (Vercel, retired 2026-12-18; paralens.ai is now a static page from `deploy/site`) |
 | `archive/protocol-pnl-smart-money` | Protocol intelligence, portfolio PnL and smart-money pipelines |
 | `archive/tripwire-sentry` | Tripwire risk engine and wallet sentry reports |
 | `archive/tie-strip`, `archive/strip-pnl-protocol` | Trading Intelligence Engine and protocol/PnL cleanup work |
