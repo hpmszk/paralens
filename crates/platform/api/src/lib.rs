@@ -1,6 +1,7 @@
 //! Delivery: REST, MCP and x402 over one read model
 //! (`docs/architecture/delivery.md`).
 
+pub mod analytics;
 pub mod discovery;
 pub mod explain;
 pub mod mcp;
@@ -28,7 +29,9 @@ use serde_json::json;
 
 pub use explain::{Explanation, LiveCode, RpcLive, CHAINS};
 pub use transactions::{TxAnalyzer, TxError};
-pub use x402::{Facilitator, HttpFacilitator, PaymentOption, Payments, X402Config};
+pub use x402::{
+    CdpKey, Facilitator, FacilitatorAuth, HttpFacilitator, PaymentOption, Payments, X402Config,
+};
 
 /// The id of one request, echoed in `x-request-id` and in the payment ledger.
 #[derive(Debug, Clone)]
@@ -59,6 +62,7 @@ pub struct AppState {
     /// comes from a loopback or private address (a local reverse proxy).
     pub trust_forwarded: bool,
     limiter: Mutex<HashMap<IpAddr, (Instant, u32)>>,
+    unique: analytics::UniqueClients,
 }
 
 impl AppState {
@@ -79,6 +83,7 @@ impl AppState {
             rate_limit_per_minute: 60,
             trust_forwarded: false,
             limiter: Mutex::new(HashMap::new()),
+            unique: analytics::UniqueClients::default(),
         }
     }
 
@@ -368,12 +373,70 @@ async fn count(State(state): State<Arc<AppState>>, req: Request, next: Next) -> 
         .extensions()
         .get::<axum::extract::MatchedPath>()
         .map_or_else(|| "unmatched".to_string(), |p| p.as_str().to_string());
+    let client = analytics::client_family(
+        req.headers()
+            .get(axum::http::header::USER_AGENT)
+            .and_then(|v| v.to_str().ok()),
+    );
+    let ip = client_ip(&state, &req);
+    let started = Instant::now();
     let resp = next.run(req).await;
-    state.metrics.inc(
+    let secs = started.elapsed().as_secs_f64();
+    let status = resp.status();
+    let class = match status.as_u16() {
+        100..=199 => "1xx",
+        200..=299 => "2xx",
+        300..=399 => "3xx",
+        402 => "402",
+        400..=499 => "4xx",
+        _ => "5xx",
+    };
+    let m = &state.metrics;
+    m.inc(
         "paralens_http_requests_total",
         "HTTP requests by route and status",
-        &[("route", &route), ("status", resp.status().as_str())],
+        &[("route", &route), ("status", status.as_str())],
     );
+    m.inc(
+        "paralens_client_requests_total",
+        "HTTP requests by client family (from the User-Agent) and status class",
+        &[("client", client), ("route", &route), ("class", class)],
+    );
+    for le in analytics::LATENCY_BUCKETS {
+        if secs <= *le {
+            m.inc(
+                "paralens_http_request_duration_seconds_bucket",
+                "Request latency histogram buckets",
+                &[("route", &route), ("le", &le.to_string())],
+            );
+        }
+    }
+    m.inc(
+        "paralens_http_request_duration_seconds_bucket",
+        "Request latency histogram buckets",
+        &[("route", &route), ("le", "+Inf")],
+    );
+    m.inc_by(
+        "paralens_http_request_duration_seconds_sum",
+        "Total request latency",
+        &[("route", &route)],
+        secs,
+    );
+    m.inc(
+        "paralens_http_request_duration_seconds_count",
+        "Requests timed",
+        &[("route", &route)],
+    );
+    if let Some(ip) = ip {
+        let n = state.unique.record(ip, analytics::utc_day());
+        #[allow(clippy::cast_precision_loss)]
+        m.set(
+            "paralens_unique_clients_today",
+            "Distinct client addresses seen this UTC day (keyed hashes, never stored)",
+            &[],
+            n as f64,
+        );
+    }
     resp
 }
 

@@ -314,10 +314,27 @@ pub async fn post(
     if id.is_none() {
         return StatusCode::ACCEPTED.into_response();
     }
+    let tool = if method == "tools/call" {
+        const TOOLS: [&str; 3] = ["explain_contract", "analyze_transaction", "get_feed"];
+        let name = params
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        TOOLS.into_iter().find(|t| *t == name).unwrap_or("unknown")
+    } else {
+        ""
+    };
     state.metrics.inc(
         "paralens_mcp_requests_total",
-        "MCP requests by method",
-        &[("method", &sanitize(method))],
+        "MCP requests by method, tool and client family",
+        &[
+            ("method", &sanitize(method)),
+            ("tool", tool),
+            (
+                "client",
+                crate::analytics::client_family(header(&headers, "user-agent")),
+            ),
+        ],
     );
 
     match method {

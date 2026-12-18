@@ -677,11 +677,18 @@ async fn asset_domain(chain: u64, asset: Address) -> Result<(String, String)> {
     token_domain(&rpc, asset).await
 }
 
+/// Coinbase's hosted facilitator (Base mainnet among others).
+const CDP_FACILITATOR: &str = "https://api.cdp.coinbase.com/platform/v2/x402";
+
 /// x402 settings from the environment. `None` when PARALENS_X402_PAY_TO is unset.
 ///
 /// - `PARALENS_X402_PAY_TO`: the address that receives USDC (no key is ever held here)
 /// - `PARALENS_X402_NETWORKS`: comma-separated CAIP-2 ids (default `eip155:8453`)
-/// - `PARALENS_X402_FACILITATOR_URL`, `PARALENS_X402_FACILITATOR_AUTH`
+/// - `CDP_API_KEY_ID`, `CDP_API_KEY_SECRET`: a Coinbase CDP Ed25519 key; each
+///   facilitator request then carries a fresh signed JWT, and the facilitator
+///   defaults to CDP's
+/// - `PARALENS_X402_FACILITATOR_URL` (required without CDP), and optionally
+///   `PARALENS_X402_FACILITATOR_AUTH`, a fixed `Authorization` value
 /// - `PARALENS_PUBLIC_URL`: e.g. `https://api.paralens.ai`
 async fn x402_from_env(
 ) -> Result<Option<(paralens_api::X402Config, Arc<paralens_api::HttpFacilitator>)>> {
@@ -695,9 +702,26 @@ async fn x402_from_env(
         .context("PARALENS_X402_PAY_TO is not an address")?;
     let public = std::env::var("PARALENS_PUBLIC_URL")
         .context("PARALENS_PUBLIC_URL is required with x402")?;
-    let facilitator = std::env::var("PARALENS_X402_FACILITATOR_URL")
-        .context("PARALENS_X402_FACILITATOR_URL is required with x402 (no default)")?;
-    let auth = std::env::var("PARALENS_X402_FACILITATOR_AUTH").ok();
+    let nonempty = |k: &str| std::env::var(k).ok().filter(|v| !v.trim().is_empty());
+    let cdp = match (nonempty("CDP_API_KEY_ID"), nonempty("CDP_API_KEY_SECRET")) {
+        (Some(id), Some(secret)) => Some(
+            paralens_api::CdpKey::new(&id, &secret)
+                .map_err(|e| anyhow::anyhow!("CDP API key: {e}"))?,
+        ),
+        (None, None) => None,
+        _ => bail!("set both CDP_API_KEY_ID and CDP_API_KEY_SECRET, or neither"),
+    };
+    let facilitator = match (nonempty("PARALENS_X402_FACILITATOR_URL"), &cdp) {
+        (Some(url), _) => url,
+        (None, Some(_)) => CDP_FACILITATOR.to_string(),
+        (None, None) => bail!("PARALENS_X402_FACILITATOR_URL is required with x402 (no default)"),
+    };
+    let auth = match (cdp, nonempty("PARALENS_X402_FACILITATOR_AUTH")) {
+        (Some(key), None) => paralens_api::FacilitatorAuth::Cdp(key),
+        (Some(_), Some(_)) => bail!("CDP keys and PARALENS_X402_FACILITATOR_AUTH are exclusive"),
+        (None, Some(v)) => paralens_api::FacilitatorAuth::Static(v),
+        (None, None) => paralens_api::FacilitatorAuth::None,
+    };
     let networks = std::env::var("PARALENS_X402_NETWORKS")
         .or_else(|_| std::env::var("PARALENS_X402_NETWORK"))
         .unwrap_or_else(|_| BASE_MAINNET.into());

@@ -958,3 +958,46 @@ async fn the_limit_is_per_client_behind_a_local_proxy() {
         StatusCode::TOO_MANY_REQUESTS
     );
 }
+
+#[tokio::test]
+async fn traffic_is_counted_by_client_family_without_addresses() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = state(dir.path());
+    s.trust_forwarded = true;
+    let s = Arc::new(s);
+    let app = router(s.clone());
+    let from = |client: &str, ua: &str| {
+        let mut r = HttpRequest::get("/v1/pricing")
+            .header("x-forwarded-for", client)
+            .header("user-agent", ua)
+            .body(Body::empty())
+            .unwrap();
+        r.extensions_mut().insert(axum::extract::ConnectInfo(
+            "127.0.0.1:9999".parse::<std::net::SocketAddr>().unwrap(),
+        ));
+        r
+    };
+    send(&app, from("203.0.113.1", "Claude-User/1.0")).await;
+    send(&app, from("203.0.113.1", "Claude-User/1.0")).await;
+    send(&app, from("203.0.113.2", "curl/8.7.1")).await;
+    let m = &s.metrics;
+    let labels = |c| [("client", c), ("route", "/v1/pricing"), ("class", "2xx")];
+    assert_eq!(
+        m.get("paralens_client_requests_total", &labels("claude")),
+        Some(2.0)
+    );
+    assert_eq!(
+        m.get("paralens_client_requests_total", &labels("curl")),
+        Some(1.0)
+    );
+    assert_eq!(m.get("paralens_unique_clients_today", &[]), Some(2.0));
+    assert_eq!(
+        m.get(
+            "paralens_http_request_duration_seconds_count",
+            &[("route", "/v1/pricing")]
+        ),
+        Some(3.0)
+    );
+    let text = m.render();
+    assert!(!text.contains("203.0.113"), "addresses never reach metrics");
+}

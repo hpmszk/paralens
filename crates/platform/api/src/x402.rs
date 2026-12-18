@@ -201,16 +201,123 @@ pub trait Facilitator: Send + Sync {
     ) -> Result<SettleResponse, String>;
 }
 
+/// How requests to the facilitator authenticate.
+pub enum FacilitatorAuth {
+    /// No `Authorization` header (the public x402.org testnet facilitator).
+    None,
+    /// A fixed `Authorization` header value.
+    Static(String),
+    /// Coinbase CDP: a fresh EdDSA-signed JWT per request, bound to its
+    /// method and path, valid for two minutes.
+    Cdp(CdpKey),
+}
+
+/// A CDP Ed25519 API key.
+pub struct CdpKey {
+    id: String,
+    pair: ring::signature::Ed25519KeyPair,
+}
+
+impl CdpKey {
+    /// From the key id and its secret as CDP issues it: base64 of 64 bytes,
+    /// the 32-byte seed followed by the public key.
+    ///
+    /// # Errors
+    /// The secret is not a base64 Ed25519 key (CDP's legacy ECDSA PEM keys are
+    /// not supported: create an Ed25519 key instead), or its public half does
+    /// not match the seed.
+    pub fn new(id: &str, secret: &str) -> Result<Self, String> {
+        use base64::Engine as _;
+        if secret.contains("BEGIN EC PRIVATE KEY") {
+            return Err("CDP ECDSA keys are not supported; create an Ed25519 API key".into());
+        }
+        let raw = base64::engine::general_purpose::STANDARD
+            .decode(secret.trim())
+            .map_err(|_| "CDP API key secret is not base64".to_string())?;
+        if raw.len() != 64 {
+            return Err("CDP API key secret is not a 64-byte Ed25519 key".into());
+        }
+        let pair =
+            ring::signature::Ed25519KeyPair::from_seed_and_public_key(&raw[..32], &raw[32..])
+                .map_err(|_| {
+                    "CDP API key secret: public key does not match the seed".to_string()
+                })?;
+        if id.trim().is_empty() {
+            return Err("CDP API key id is empty".into());
+        }
+        Ok(Self {
+            id: id.trim().to_string(),
+            pair,
+        })
+    }
+
+    /// A JWT for one request. `uri` is `"METHOD host/path"`, without scheme.
+    fn jwt(&self, uri: &str, now: u64, nonce: &str) -> String {
+        use base64::Engine as _;
+        let b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD;
+        let header = json!({"alg": "EdDSA", "kid": self.id, "typ": "JWT", "nonce": nonce});
+        let claims = json!({
+            "sub": self.id,
+            "iss": "cdp",
+            "aud": ["cdp_service"],
+            "nbf": now,
+            "exp": now + 120,
+            "uri": uri,
+        });
+        let signing_input = format!(
+            "{}.{}",
+            b64.encode(header.to_string()),
+            b64.encode(claims.to_string())
+        );
+        let sig = self.pair.sign(signing_input.as_bytes());
+        format!("{signing_input}.{}", b64.encode(sig.as_ref()))
+    }
+}
+
+impl FacilitatorAuth {
+    fn header(&self, method: &str, url: &str) -> Result<Option<String>, String> {
+        match self {
+            Self::None => Ok(None),
+            Self::Static(v) => Ok(Some(v.clone())),
+            Self::Cdp(key) => {
+                let host_path = url
+                    .split_once("://")
+                    .map_or(url, |(_, rest)| rest)
+                    .split(['?', '#'])
+                    .next()
+                    .unwrap_or_default();
+                let now = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_err(|_| "system clock before 1970".to_string())?
+                    .as_secs();
+                let mut nonce = [0u8; 16];
+                ring::rand::SecureRandom::fill(&ring::rand::SystemRandom::new(), &mut nonce)
+                    .map_err(|_| "no randomness for the JWT nonce".to_string())?;
+                let jwt = key.jwt(&format!("{method} {host_path}"), now, &hex_lower(&nonce));
+                Ok(Some(format!("Bearer {jwt}")))
+            }
+        }
+    }
+}
+
+fn hex_lower(bytes: &[u8]) -> String {
+    use std::fmt::Write as _;
+    bytes.iter().fold(String::new(), |mut s, b| {
+        let _ = write!(s, "{b:02x}");
+        s
+    })
+}
+
 /// A facilitator over HTTP.
 pub struct HttpFacilitator {
     http: reqwest::Client,
     base: String,
-    auth: Option<String>,
+    auth: FacilitatorAuth,
 }
 
 impl HttpFacilitator {
     #[must_use]
-    pub fn new(base: &str, auth: Option<String>) -> Self {
+    pub fn new(base: &str, auth: FacilitatorAuth) -> Self {
         Self {
             http: reqwest::Client::builder()
                 .timeout(Duration::from_secs(30))
@@ -229,8 +336,9 @@ impl HttpFacilitator {
     ) -> Result<T, String> {
         let body =
             json!({"x402Version": VERSION, "paymentPayload": payload, "paymentRequirements": req});
-        let mut r = self.http.post(format!("{}/{path}", self.base)).json(&body);
-        if let Some(a) = &self.auth {
+        let url = format!("{}/{path}", self.base);
+        let mut r = self.http.post(&url).json(&body);
+        if let Some(a) = self.auth.header("POST", &url)? {
             r = r.header("Authorization", a);
         }
         let resp = r.send().await.map_err(|e| e.without_url().to_string())?;
@@ -243,13 +351,18 @@ impl HttpFacilitator {
     /// `GET /supported`.
     ///
     /// # Errors
-    /// Transport or parse failure.
+    /// Transport or parse failure, or a non-success status.
     pub async fn supported(&self) -> Result<Value, String> {
-        let mut r = self.http.get(format!("{}/supported", self.base));
-        if let Some(a) = &self.auth {
+        let url = format!("{}/supported", self.base);
+        let mut r = self.http.get(&url);
+        if let Some(a) = self.auth.header("GET", &url)? {
             r = r.header("Authorization", a);
         }
         let resp = r.send().await.map_err(|e| e.without_url().to_string())?;
+        let status = resp.status();
+        if !status.is_success() {
+            return Err(format!("facilitator supported: HTTP {status}"));
+        }
         resp.json().await.map_err(|e| e.without_url().to_string())
     }
 }
@@ -1018,6 +1131,75 @@ mod tests {
         assert!(select(&p, &accepts)
             .unwrap_err()
             .starts_with("invalid_network"));
+    }
+
+    #[test]
+    fn cdp_jwts_are_signed_and_bound_to_the_request() {
+        use base64::Engine as _;
+        let b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD;
+        let seed = [7u8; 32];
+        let pair = ring::signature::Ed25519KeyPair::from_seed_unchecked(&seed).unwrap();
+        let public = ring::signature::KeyPair::public_key(&pair)
+            .as_ref()
+            .to_vec();
+        let secret =
+            base64::engine::general_purpose::STANDARD.encode([&seed[..], &public[..]].concat());
+        let key = CdpKey::new("key-id", &secret).unwrap();
+
+        let jwt = key.jwt(
+            "POST api.cdp.coinbase.com/platform/v2/x402/verify",
+            1_000,
+            "ab",
+        );
+        let parts: Vec<&str> = jwt.split('.').collect();
+        let header: Value = serde_json::from_slice(&b64.decode(parts[0]).unwrap()).unwrap();
+        let claims: Value = serde_json::from_slice(&b64.decode(parts[1]).unwrap()).unwrap();
+        assert_eq!(
+            header,
+            json!({"alg": "EdDSA", "kid": "key-id", "typ": "JWT", "nonce": "ab"})
+        );
+        assert_eq!(claims["sub"], "key-id");
+        assert_eq!(claims["iss"], "cdp");
+        assert_eq!(claims["exp"], 1_120);
+        assert_eq!(
+            claims["uri"],
+            "POST api.cdp.coinbase.com/platform/v2/x402/verify"
+        );
+        let verifier = ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, &public);
+        let signed = format!("{}.{}", parts[0], parts[1]);
+        verifier
+            .verify(signed.as_bytes(), &b64.decode(parts[2]).unwrap())
+            .unwrap();
+
+        let auth = FacilitatorAuth::Cdp(key);
+        let h = auth
+            .header(
+                "GET",
+                "https://api.cdp.coinbase.com/platform/v2/x402/supported",
+            )
+            .unwrap()
+            .unwrap();
+        let claims: Value = serde_json::from_slice(
+            &b64.decode(h.trim_start_matches("Bearer ").split('.').nth(1).unwrap())
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            claims["uri"],
+            "GET api.cdp.coinbase.com/platform/v2/x402/supported"
+        );
+    }
+
+    #[test]
+    fn bad_cdp_secrets_are_refused() {
+        assert!(CdpKey::new("id", "-----BEGIN EC PRIVATE KEY-----").is_err());
+        assert!(CdpKey::new("id", "not base64!").is_err());
+        assert!(CdpKey::new("id", "AAAA").is_err());
+        let mismatched = {
+            use base64::Engine as _;
+            base64::engine::general_purpose::STANDARD.encode([1u8; 64])
+        };
+        assert!(CdpKey::new("id", &mismatched).is_err());
     }
 
     #[test]
