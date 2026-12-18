@@ -58,7 +58,7 @@
 
 Kept: VM `vmae-micro` and `vmae-vcn`, the `paralens-api` and `infra-proxy` containers, paralens.ai on Namecheap.
 
-- Vercel: projects `web` and `bee-boyz-louch-pad` deleted; domain `paralens.ai` removed. `poolstrade.dev` moved to Namecheap BasicDNS with no records through the API; its removal from Vercel waits for resolver caches (NS TTL 3 h).
+- Vercel: projects `web` and `bee-boyz-louch-pad` deleted; domain `paralens.ai` removed. `poolstrade.dev` moved to Namecheap BasicDNS with no records through the API; then removed from Vercel. Vercel now holds no projects and no domains.
 - OCI: API Gateway API `api`, bucket `apps-backups` (empty), networks `apps-vcn` and `lens-van` with their subnets and gateways deleted. Only the VM's own resources remain.
 - VM: 9 unused images and `/opt/vmae`, `/opt/infra/projects`, `/opt/infra/backups` removed (disk 12 GB → 7.7 GB used).
 - GitHub: environments `Preview`, `Production`, `stunning-presence / production` and `/ staging` deleted from hpmszk/paralens.
