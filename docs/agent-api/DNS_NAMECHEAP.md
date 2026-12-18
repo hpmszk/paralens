@@ -1,8 +1,43 @@
-# Moving paralens.ai DNS from Vercel to Namecheap BasicDNS
+# paralens.ai DNS on Namecheap BasicDNS (DNS as code)
 
-Prepared 2026-12-18 from the live Vercel zone (`vercel dns ls` and `dig @ns1.vercel-dns.com`, which matched).
+The zone is defined in [`deploy/dns/paralens.ai.json`](../../deploy/dns/paralens.ai.json)
+and applied through the Namecheap API by [`scripts/dns.py`](../../scripts/dns.py).
+[`scripts/cutover.sh`](../../scripts/cutover.sh) points the VM at the real hostnames.
+Nothing here needs the Namecheap web UI except the one-time API setup.
 
-## Records to create (Namecheap → Domain List → paralens.ai → Advanced DNS)
+## One-time setup (owner)
+
+1. Namecheap → Profile → Tools → Business & Dev Tools → **Namecheap API Access** → ON.
+   Namecheap gates production API access on account requirements; if the toggle
+   is refused, its page says to contact support.
+2. In the same panel, whitelist the VM's IPv4 **129.225.114.72**. All API calls go
+   out from the VM over ssh, so this one address is enough.
+3. Put `NAMECHEAP_API_USER` (the account username) and `NAMECHEAP_API_KEY` in `.env`.
+
+## Commands
+
+```bash
+scripts/dns.py plan      # difference between the zone file and Namecheap
+scripts/dns.py apply     # switch to BasicDNS if needed, set every record, verify
+scripts/dns.py verify    # authoritative + 1.1.1.1 + 8.8.8.8 answer every record
+scripts/dns.py rollback  # nameservers back to Vercel
+scripts/cutover.sh       # wait for DNS, set the public URL, deploy, check HTTPS
+```
+
+`setHosts` replaces the whole zone, so the zone file is the full truth: a record
+missing from it is deleted on `apply`. Edit the file, run `plan`, then `apply`.
+
+## State on 2026-12-18
+
+- Nameservers are already Namecheap (`dns1/dns2.registrar-servers.com`).
+- Web records and CAA are live; the cutover ran: `https://api.paralens.ai` and
+  `https://paralens.ai` serve from the VM, `www` redirects to the apex.
+- Mail records are **incomplete**: only the Resend MX (priority 9) exists. Zoho MX,
+  SPF, the Zoho verification, DMARC, Resend DKIM and the `send`/`rsend` CNAMEs are
+  missing until `scripts/dns.py apply` runs.
+
+## Record reference (copied from the Vercel zone on 2026-12-18)
+
 
 TTL: Automatic. Type TXT values **without** quotes.
 
@@ -53,26 +88,3 @@ The apex MX with priority 9 (Resend inbound) ranks ahead of Zoho (10/20/50), so 
 | `marketing` A | Service deleted on 2026-12-17 |
 | `@` and `*` ALIAS to Vercel | Site leaves Vercel; `<slug>.paralens.ai` share links end |
 | CAA `pki.goog` | Only needed for Vercel/Google-issued certificates |
-
-## Order
-
-1. Namecheap → Domain → **Nameservers: Namecheap BasicDNS** → save.
-2. Advanced DNS → set **Mail Settings: Custom MX** → add every record above. Mail servers retry for days, so a gap of a few minutes loses nothing.
-3. Check propagation (each command must print the VM address or the mail values):
-
-   ```bash
-   dig +short NS paralens.ai
-   dig +short A api.paralens.ai
-   dig +short MX paralens.ai
-   ```
-
-4. When `api.paralens.ai` resolves to `129.225.114.72`, run the cutover:
-
-   ```bash
-   PARALENS_API_HOSTS="api.paralens.ai api.129-225-114-72.sslip.io" \
-   PARALENS_SITE_HOSTS="paralens.ai www.paralens.ai" SKIP_BUILD=1 scripts/deploy-api.sh
-   ```
-
-   Set `PARALENS_PUBLIC_URL=https://api.paralens.ai` in `/opt/paralens/.env` first.
-
-5. Remove the domain and project from Vercel only after steps 3–4 pass.
