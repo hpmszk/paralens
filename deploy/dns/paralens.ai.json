@@ -1,0 +1,27 @@
+{
+  "domain": "paralens.ai",
+  "ttl": 1800,
+  "email_type": "MX",
+  "records": [
+    {"host": "@", "type": "A", "value": "129.225.114.72"},
+    {"host": "www", "type": "A", "value": "129.225.114.72"},
+    {"host": "api", "type": "A", "value": "129.225.114.72"},
+
+    {"host": "@", "type": "CAA", "value": "0 issue \"letsencrypt.org\""},
+    {"host": "@", "type": "CAA", "value": "0 issue \"sectigo.com\""},
+
+    {"host": "@", "type": "MX", "value": "mx.zoho.com.", "pref": 10},
+    {"host": "@", "type": "MX", "value": "mx2.zoho.com.", "pref": 20},
+    {"host": "@", "type": "MX", "value": "mx3.zoho.com.", "pref": 50},
+    {"host": "@", "type": "MX", "value": "receive-apne1.forge.rmta.net.", "pref": 9},
+    {"host": "resend", "type": "MX", "value": "receive-apne1.forge.rmta.net.", "pref": 9},
+
+    {"host": "@", "type": "TXT", "value": "v=spf1 include:zoho.com ~all"},
+    {"host": "@", "type": "TXT", "value": "zoho-verification=zb51335508.zmverify.zoho.com"},
+    {"host": "_dmarc", "type": "TXT", "value": "v=DMARC1; p=quarantine; rua=mailto:admin@paralens.ai; adkim=r; aspf=r"},
+    {"host": "resend._domainkey", "type": "TXT", "value": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDeZcYpmtjYxbxV3qbnMdDcNX+hRC+7tLnA/6BfUgSV1qrXz6uxdqSVE60ByFYhqfylPmk3CEvL2Y5TKf+JfjQ7UXPOhv5m6B52qdYdXUwdkbkrH+EGbmuTUxfZuqmPs2RspBdrMfVYPjtJKzo80sEePLvxqqgphrIkJfv9pibMNQIDAQAB"},
+    {"host": "send", "type": "CNAME", "value": "send.forge.rmta.net."},
+    {"host": "rsend", "type": "CNAME", "value": "rsend-apne1.forge.rmta.net."}
+  ],
+  "rollback_nameservers": ["ns1.vercel-dns.com", "ns2.vercel-dns.com"]
+}
