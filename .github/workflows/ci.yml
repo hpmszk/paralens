@@ -144,10 +144,11 @@ jobs:
         run: |
           cargo run --locked -q -p paralens -- warehouse ddl --chain-id 1 --database ci_schema > ddl.sql
           cargo run --locked -q -p paralens -- warehouse ddl --chain-id 8453 --database ci_schema >> ddl.sql
-          curl -sSf -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" "$CLICKHOUSE_URL/?query=CREATE%20DATABASE%20IF%20NOT%20EXISTS%20ci_schema"
+          # POST: ClickHouse runs GET requests read-only.
+          curl -sS --fail-with-body -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary "CREATE DATABASE IF NOT EXISTS ci_schema" "$CLICKHOUSE_URL/"
           awk 'BEGIN{RS=";\n\n"} NF {print > sprintf("stmt_%03d.sql", ++n)}' ddl.sql
           for f in stmt_*.sql; do
-            curl -sSf -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @"$f" "$CLICKHOUSE_URL/" || { cat "$f"; exit 1; }
+            curl -sS --fail-with-body -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @"$f" "$CLICKHOUSE_URL/" || { cat "$f"; exit 1; }
           done
           echo "$(ls stmt_*.sql | wc -l) statements applied"
 
