@@ -34,7 +34,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "time() - max(node_boot_time_seconds)",
+     "expr": "(time() - max(node_boot_time_seconds)) or vector(0)",
      "instant": true
     }
    ],
@@ -85,7 +85,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))",
+     "expr": "(100 * (1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))) or vector(0)",
      "instant": true
     }
    ],
@@ -145,7 +145,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "100 * (1 - max(node_memory_MemAvailable_bytes) / max(node_memory_MemTotal_bytes))",
+     "expr": "(100 * (1 - max(node_memory_MemAvailable_bytes) / max(node_memory_MemTotal_bytes))) or vector(0)",
      "instant": true
     }
    ],
@@ -205,7 +205,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "max(node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes)",
+     "expr": "(max(node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes)) or vector(0)",
      "instant": true
     }
    ],
@@ -256,7 +256,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "100 * (1 - max(node_filesystem_avail_bytes{mountpoint=\"/\"}) / max(node_filesystem_size_bytes{mountpoint=\"/\"}))",
+     "expr": "(100 * (1 - max(node_filesystem_avail_bytes{mountpoint=\"/\"}) / max(node_filesystem_size_bytes{mountpoint=\"/\"}))) or vector(0)",
      "instant": true
     }
    ],
@@ -316,7 +316,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "max(node_load1)",
+     "expr": "(max(node_load1)) or vector(0)",
      "instant": true
     }
    ],
@@ -933,7 +933,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(up)",
+     "expr": "(sum(up)) or vector(0)",
      "instant": true
     }
    ],
@@ -1090,7 +1090,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "max(vm_cache_entries{type=\"storage/hour_metric_ids\"})",
+     "expr": "(max(vm_cache_entries{type=\"storage/hour_metric_ids\"})) or vector(0)",
      "instant": true
     }
    ],

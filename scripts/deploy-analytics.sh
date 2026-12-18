@@ -26,6 +26,9 @@ rsync -az --delete --rsync-path="sudo rsync" --exclude gen_dashboards.py \
 printf 'GF_SECURITY_ADMIN_USER=admin\nGF_SECURITY_ADMIN_PASSWORD=%s\n' "$pw" |
   ssh "$HOST" 'sudo install -m 600 -o root -g root /dev/stdin /opt/analytics/.env'
 
+# Grafana reads provisioning (dashboards, alert rules) only at start, so it
+# is restarted on every deploy below.
+
 # Caddy: per-host HTTP metrics on the admin endpoint (localhost:2019/metrics),
 # and the analytics site. Validate before reloading.
 ssh "$HOST" 'sudo python3 - <<PY
@@ -51,7 +54,7 @@ $ANALYTICS_HOST {
 CADDY
 ssh "$HOST" 'sudo docker exec infra-proxy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || { echo "caddy config invalid" >&2; exit 1; }; sudo docker exec infra-proxy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile'
 
-ssh "$HOST" 'cd /opt/analytics/stack && sudo docker compose pull -q && sudo docker compose up -d --remove-orphans' 2>&1 | grep -vE '^\s*$' | tail -6
+ssh "$HOST" 'cd /opt/analytics/stack && sudo docker compose pull -q && sudo docker compose up -d --remove-orphans && sudo docker compose restart grafana' 2>&1 | grep -vE '^\s*$' | tail -6
 
 for i in $(seq 1 40); do
   code=$(curl -s -o /dev/null -w '%{http_code}' -m 10 "https://$ANALYTICS_HOST/api/health" || true)

@@ -42,7 +42,7 @@ class Board:
         if decimals is not None:
             fd["decimals"] = decimals
         self._add({"type": "stat", "title": title, "description": desc,
-                   "targets": [{"refId": "A", "expr": expr, "instant": True}],
+                   "targets": [{"refId": "A", "expr": expr if "up{" in expr or "or vector" in expr else f"({expr}) or vector(0)", "instant": True}],
                    "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value",
                                "graphMode": "none", "textMode": "value"},
                    "fieldConfig": {"defaults": fd, "overrides": []}}, w, 4)
