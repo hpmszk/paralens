@@ -49,7 +49,7 @@
 ## Not done yet
 
 - A funded paid call: the throwaway payer needs Base Sepolia USDC (the Circle faucet needs a human).
-- DNS for `api.paralens.ai`: needs a DNS host decision (OCI DNS needs a paid upgrade of the tenancy).
+- DNS: owner chose Namecheap BasicDNS (2026-12-18). Records and order in DNS_NAMECHEAP.md; the nameserver switch and record entry are the owner's (no Namecheap access here).
 - Mainnet payments: need the owner's `payTo` address and CDP facilitator keys.
 - Listings: none submitted (see DISTRIBUTION.md).
 - Wallet intelligence endpoints, Arbitrum, Optimism, Polygon: not built or tested, and declared unsupported in `/v1/capabilities`.

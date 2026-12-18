@@ -6,12 +6,15 @@
 #   scripts/deploy-api.sh env FILE      install FILE as /opt/paralens/.env (mode 600)
 #
 # PARALENS_HOST       ssh host (default vmae)
-# PARALENS_API_HOSTS  public hostnames for Caddy, space-separated
+# PARALENS_API_HOSTS  public API hostnames for Caddy, space-separated
 #                     (default api.paralens.ai)
+# PARALENS_SITE_HOSTS static site hostnames; the first is canonical, the rest
+#                     redirect to it (default: none, site not served)
 set -euo pipefail
 
 HOST=${PARALENS_HOST:-vmae}
 HOSTS=${PARALENS_API_HOSTS:-api.paralens.ai}
+SITE_HOSTS=${PARALENS_SITE_HOSTS:-}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
@@ -52,8 +55,17 @@ fi
 ssh "$HOST" 'sudo chown -R 65532:65532 /opt/paralens/data'
 
 rsync -az --rsync-path="sudo rsync" deploy/api/compose.yaml deploy/api/serving.json "$HOST:/opt/paralens/"
-sed "s|__HOSTS__|$HOSTS|" deploy/api/paralens.caddy | ssh "$HOST" 'sudo tee /opt/infra/proxy/sites/paralens.caddy >/dev/null'
-if [[ -d deploy/site ]]; then
+{
+  sed "s|__HOSTS__|${HOSTS// /, }|" deploy/api/paralens.caddy
+  if [[ -n $SITE_HOSTS ]]; then
+    read -r canonical others <<<"$SITE_HOSTS"
+    printf '\n%s {\n\tencode zstd gzip\n\theader -Server\n\troot * /etc/caddy/sites/paralens-site\n\tfile_server\n}\n' "$canonical"
+    for h in $others; do
+      printf '\n%s {\n\tredir https://%s{uri} permanent\n}\n' "$h" "$canonical"
+    done
+  fi
+} | ssh "$HOST" 'sudo tee /opt/infra/proxy/sites/paralens.caddy >/dev/null'
+if [[ -n $SITE_HOSTS ]]; then
   rsync -az --delete --rsync-path="sudo rsync" deploy/site/ "$HOST:/opt/infra/proxy/sites/paralens-site/"
 fi
 
