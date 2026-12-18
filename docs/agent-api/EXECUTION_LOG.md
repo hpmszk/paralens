@@ -53,3 +53,14 @@
 - Mainnet payments: need the owner's `payTo` address and CDP facilitator keys.
 - Listings: none submitted (see DISTRIBUTION.md).
 - Wallet intelligence endpoints, Arbitrum, Optimism, Polygon: not built or tested, and declared unsupported in `/v1/capabilities`.
+
+## Cleanup (2026-12-18, owner-approved: "Delete all 11")
+
+Kept: VM `vmae-micro` and `vmae-vcn`, the `paralens-api` and `infra-proxy` containers, paralens.ai on Namecheap.
+
+- Vercel: projects `web` and `bee-boyz-louch-pad` deleted; domain `paralens.ai` removed. `poolstrade.dev` moved to Namecheap BasicDNS with no records through the API; its removal from Vercel waits for resolver caches (NS TTL 3 h).
+- OCI: API Gateway API `api`, bucket `apps-backups` (empty), networks `apps-vcn` and `lens-van` with their subnets and gateways deleted. Only the VM's own resources remain.
+- VM: 9 unused images and `/opt/vmae`, `/opt/infra/projects`, `/opt/infra/backups` removed (disk 12 GB → 7.7 GB used).
+- GitHub: environments `Preview`, `Production`, `stunning-presence / production` and `/ staging` deleted from hpmszk/paralens.
+- Not reachable from here: the Railway project behind the old `api` record (no Railway CLI or token).
+- Afterwards: `/healthz`, `/v1/capabilities`, the MCP `tools/list`, `https://paralens.ai` (200), `www` (301) and `dns.py verify` all pass.
