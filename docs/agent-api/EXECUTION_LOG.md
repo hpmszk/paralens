@@ -64,3 +64,13 @@ Kept: VM `vmae-micro` and `vmae-vcn`, the `paralens-api` and `infra-proxy` conta
 - GitHub: environments `Preview`, `Production`, `stunning-presence / production` and `/ staging` deleted from hpmszk/paralens.
 - Not reachable from here: the Railway project behind the old `api` record (no Railway CLI or token).
 - Afterwards: `/healthz`, `/v1/capabilities`, the MCP `tools/list`, `https://paralens.ai` (200), `www` (301) and `dns.py verify` all pass.
+
+## Analytics, mainnet readiness, distribution (2026-12-18)
+
+- Found that CDP's facilitator needs a fresh EdDSA JWT per request; the server only sent a fixed header, so mainnet payments would have failed. Implemented `FacilitatorAuth::Cdp` (ring Ed25519, already in the tree), tested offline (signature verified against the public key, uri binding, bad secrets refused) and live (a well-formed unknown key reaches CDP and gets HTTP 401).
+- Traffic analytics in the API: client family per request (fixed list), latency histograms, MCP tool/client labels, daily unique clients from per-day keyed hashes. Router test proves no address reaches the metrics.
+- https://analytics.paralens.ai: Grafana 13.0.2 + VictoriaMetrics v1.158.0 + node-exporter v1.13.1 + cAdvisor v0.61.1, localhost-only behind Caddy, login required (anonymous request → 302 to login; API without credentials → 401). 2 dashboards, 54 panel queries all run; 6 alert rules load and evaluate healthy. 5/5 scrape targets up; VM memory available 447 MB with everything running.
+- Fixed: the Caddy container had been reading a stale Caddyfile (single-file bind mount kept an old inode); recreated the proxy (a few seconds' blip), validated first. Fixed: Grafana redirect loop from `enforce_domain` behind the proxy.
+- DNS via API: `analytics` A record and the MCP Registry TXT record; `dns.py verify` clean.
+- MCP Registry: domain proof verified; publish waits for payments to be live.
+- Site: robots.txt, sitemap.xml, llms.txt.

@@ -5,10 +5,17 @@
 One OCI VM (`vmae`, `VM.Standard.E2.1.Micro`, 1 OCPU, 1 GB, ap-hyderabad-1).
 
 ```
-internet :443 ── Caddy (infra-proxy, auto TLS) ── 127.0.0.1:8080 ── paralens api (docker, 400 MB limit)
-                                                                    ├─ /opt/paralens/data (findings ro, payments/ledger.jsonl rw)
-                                                                    └─ /opt/paralens/.env (secrets, 600 root)
+internet :443 ── Caddy (infra-proxy, auto TLS)
+                 ├─ api.paralens.ai       → 127.0.0.1:8080  paralens api (docker, 400 MB limit)
+                 │                                          ├─ /opt/paralens/data (findings ro, payments/ledger.jsonl rw)
+                 │                                          └─ /opt/paralens/.env (secrets, 600 root)
+                 ├─ paralens.ai (www → 301) static site, /opt/infra/proxy/sites/paralens-site
+                 └─ analytics.paralens.ai → 127.0.0.1:3000  Grafana (login required)
+                                            VictoriaMetrics 127.0.0.1:8428 ← scrapes every 30 s:
+                                            api :8080/metrics, Caddy :2019/metrics, node-exporter :9100, cAdvisor :8081
 ```
+
+DNS is code: `deploy/dns/paralens.ai.json`, applied by `scripts/dns.py` (see DNS_NAMECHEAP.md).
 
 The API reads chains from Alchemy (`ETH_RPC_URL`, `BASE_RPC_URL`) and traces from Envio HyperSync (`ENVIO_API_TOKEN`). If `TRACE_RPC_URL` / `TRACE_RPC_URL_BASE` are set, it uses a `debug_traceTransaction` endpoint instead, which also gives prestate balance diffs. Every source must report the expected `eth_chainId` or the server does not start (I10).
 
@@ -39,6 +46,34 @@ ssh vmae 'cd /opt/paralens && sudo PARALENS_TAG=<tag> docker compose up -d'
 | Logs (JSON, rotated 5 × 10 MB) | `ssh vmae 'sudo docker logs --tail 100 paralens-api-1'` |
 | Metrics (host only, blocked at Caddy) | `ssh vmae 'curl -s 127.0.0.1:8080/metrics'` |
 | Payments | `ssh vmae 'sudo cat /opt/paralens/data/payments/ledger.jsonl' > ledger.jsonl && paralens x402 report --ledger ledger.jsonl` |
+
+## Analytics (https://analytics.paralens.ai)
+
+Login `admin`; the password is `GRAFANA_ADMIN_PASSWORD` in your local `.env` (also in `/opt/analytics/.env`, mode 600). Sign-up and anonymous access are off.
+
+| Dashboard | Shows |
+| --- | --- |
+| ParaLens — agent traffic & revenue (home) | Requests, unique clients/day, agent requests, 402 challenges, paid calls, revenue; requests by client family (Claude, OpenAI, Cursor, MCP clients, x402 clients, frameworks, runtimes); MCP tools by client; top routes; status classes; p50/p95 latency; x402 funnel, revenue by product, payment problems; Caddy requests per host |
+| ParaLens — server & containers | Uptime, CPU, memory, swap, disk, load, network, disk I/O, pressure; per-container memory/CPU/limit; scrape health; API restarts |
+
+Client family comes from the User-Agent, sorted into a fixed list (`crates/platform/api/src/analytics.rs`), so metric series stay bounded. Unique clients are counted from per-day keyed hashes of IPs; no address is stored or exported.
+
+Alert rules (Grafana → Alerting): API down, server errors, x402 facilitator errors, memory > 92 %, disk > 85 %, a scrape target down. **Notifications need a contact point** (SMTP or a webhook) configured in Grafana; until then alerts show in the UI only.
+
+```bash
+scripts/deploy-analytics.sh                # deploy/update the stack, Caddy site, dashboards, alert rules
+python3 deploy/analytics/gen_dashboards.py # regenerate dashboards after editing the generator
+```
+
+Retention 400 days (VictoriaMetrics volume `paralens-analytics_vm-data`). Memory limits: VictoriaMetrics 160 MB, Grafana 220 MB, cAdvisor 100 MB, node-exporter 40 MB.
+
+## Payments
+
+```bash
+scripts/payments.sh status   # what the live API advertises
+scripts/payments.sh on       # copy PAY_TO + CDP key from .env, check the facilitator, require payment
+scripts/payments.sh off      # serve unpaid again
+```
 
 ## Restart behaviour
 

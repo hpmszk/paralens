@@ -1,18 +1,21 @@
 # Distribution: where agents find ParaLens
 
-Checked 2026-12-17. **Nothing has been submitted yet.** Every listing is public and is submitted only with the owner's approval. Most need `api.paralens.ai` live over HTTPS first.
+Updated 2026-12-18. Every listing is public and goes out only with the owner's approval (given 2026-12-18: "list this everywhere").
 
-| Channel | Real and active? | How listing works | Prepared | Status | Blocked on |
-| --- | --- | --- | --- | --- | --- |
-| CDP x402 Bazaar / Agentic Market | Yes | Automatic: a public 402 route with `extensions.bazaar`, then one paid call settled through the **CDP facilitator on Base mainnet** | 402 bodies carry `extensions.bazaar` (`x402::bazaar`) | Not listed | Mainnet: `payTo` + CDP API key, and DNS |
-| Official MCP Registry | Yes (preview, API v0.1) | `mcp-publisher login` then `publish`; remote-only `server.json` | `integrations/mcp/server.json` (namespace `ai.paralens/*`, which needs domain proof for paralens.ai) | Not published | DNS (domain proof), owner's login |
-| mcp.so | Yes | Web form at https://mcp.so/submit, reviewed | Server URL and repo | Not submitted | Owner approval, DNS |
-| Glama | Yes | "Add Server" on https://glama.ai/mcp/servers; requirements not visible without an account | | Not submitted | Owner account |
-| Smithery | Site live (now part of Arcade); its MCP proxy shut down 2026-10-31 | No publishing path found | | Skipped | |
-| PulseMCP | Live, **submissions paused**; it points to the Official MCP Registry | | | Skipped | |
-| x402.org ecosystem page | `/ecosystem` returns 404 | Unknown | | Not possible yet | |
-| Agent Skills | Spec live (agentskills.io); no public directory found | Ship the skill in the repo; validate with `skills-ref validate` | `integrations/skill/paralens/SKILL.md` | In repo, not pushed | Owner push |
-| GitHub | Yes | Public repository docs | `docs/agent-api/`, `integrations/` | Local branch `feat/agent-api` | Owner push |
+| Channel | How listing works | Status | What it waits on |
+| --- | --- | --- | --- |
+| Self-discovery on our own hosts | `api.paralens.ai`: `/`, `/llms.txt`, `/AGENTS.md`, `/openapi.json`, `/.well-known/x402`, `/v1/capabilities`, `/v1/pricing`, MCP at `/mcp`. `paralens.ai`: `robots.txt` (allow all), `sitemap.xml`, `llms.txt` pointing at the API | **Live** | |
+| Official MCP Registry (feeds PulseMCP and other aggregators) | `scripts/publish-mcp-registry.sh`: DNS-authenticated (`ai.paralens/*`, TXT `v=MCPv1; k=ed25519; …` on the apex, key in `~/.config/paralens/mcp-registry.key.hex`) | Domain proof **verified** (`mcp-publisher login dns` succeeded); `server.json` validates against the registry | Payments live (the listing says "paid per call via x402") |
+| CDP x402 Bazaar / Agentic Market | Automatic: the first payment the CDP facilitator settles for a route indexes it. 402 bodies carry `extensions.bazaar` | Ready | Payments live, then **one real paid call per route**, made by the owner (Claude does not move funds): `integrations/examples/x402-client` |
+| mcp.so | Web form at https://mcp.so/submit, reviewed | Not submitted | Owner's account (sign-in required) |
+| Glama | "Add Server" on https://glama.ai/mcp/servers | Not submitted | Owner's account |
+| Smithery | Its MCP proxy shut down 2026-10-31; no publishing path found | Skipped | |
+| PulseMCP | Submissions paused; it ingests the Official MCP Registry | Covered by the registry | |
+| x402.org ecosystem page | `/ecosystem` returns 404 | Not possible yet | |
+| Agent Skills | `integrations/skill/paralens/SKILL.md`; no public directory found | In repo | Push of `feat/agent-api` |
+| GitHub | `docs/agent-api/`, `integrations/` | Local branch | Owner push |
+
+Traffic from every channel shows on https://analytics.paralens.ai (client family per request, MCP tool use, x402 funnel and revenue).
 
 ## Framework compatibility (documentation-level, not separate integrations)
 
