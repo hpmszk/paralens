@@ -32,9 +32,10 @@ missing from it is deleted on `apply`. Edit the file, run `plan`, then `apply`.
 - Nameservers are already Namecheap (`dns1/dns2.registrar-servers.com`).
 - Web records and CAA are live; the cutover ran: `https://api.paralens.ai` and
   `https://paralens.ai` serve from the VM, `www` redirects to the apex.
-- Mail records are **incomplete**: only the Resend MX (priority 9) exists. Zoho MX,
-  SPF, the Zoho verification, DMARC, Resend DKIM and the `send`/`rsend` CNAMEs are
-  missing until `scripts/dns.py apply` runs.
+- Mail records restored by `scripts/dns.py apply`: all 16 records answer on the
+  authoritative server, 1.1.1.1 and 8.8.8.8 (`verify`: 48/48).
+- The live API returns `<host>` elements in lowercase, unlike the docs example (`<Host>`);
+  the script accepts both.
 
 ## Record reference (copied from the Vercel zone on 2026-12-18)
 

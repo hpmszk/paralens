@@ -179,7 +179,9 @@ def get_hosts(nc: Namecheap, domain: str) -> tuple[bool, list[dict]]:
             "pref": int(h.get("MXPref") or 10),
             "ttl": h.get("TTL"),
         }
-        for h in res.iter("Host")
+        # The docs show <Host>; the live API sends <host>.
+        for h in res
+        if h.tag.lower() == "host"
     ]
     return res.get("IsUsingOurDNS") == "true", hosts
 

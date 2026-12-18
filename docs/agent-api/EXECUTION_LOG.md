@@ -49,7 +49,7 @@
 ## Not done yet
 
 - A funded paid call: the throwaway payer needs Base Sepolia USDC (the Circle faucet needs a human).
-- DNS (2026-12-18): Namecheap BasicDNS is live. Zone as code in deploy/dns/paralens.ai.json, applied by scripts/dns.py through the Namecheap API (called from the VM, the whitelisted IP). scripts/cutover.sh ran: https://api.paralens.ai (200, links use it), https://paralens.ai (200), www → 301. Mail records incomplete (only Resend MX) until the owner enables the API key and `dns.py apply` runs.
+- DNS (2026-12-18): Namecheap BasicDNS is live. Zone as code in deploy/dns/paralens.ai.json, applied by scripts/dns.py through the Namecheap API (called from the VM, the whitelisted IP). scripts/cutover.sh ran: https://api.paralens.ai (200, links use it), https://paralens.ai (200), www → 301. Mail records restored via `dns.py apply` once the owner added the API key; `verify` 48/48 (authoritative, 1.1.1.1, 8.8.8.8).
 - Mainnet payments: need the owner's `payTo` address and CDP facilitator keys.
 - Listings: none submitted (see DISTRIBUTION.md).
 - Wallet intelligence endpoints, Arbitrum, Optimism, Polygon: not built or tested, and declared unsupported in `/v1/capabilities`.
