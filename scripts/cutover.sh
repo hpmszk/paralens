@@ -30,7 +30,8 @@ echo "public URL: https://$API"
 PARALENS_API_HOSTS="$API $INTERIM" PARALENS_SITE_HOSTS="$SITE" SKIP_BUILD=${SKIP_BUILD:-1} scripts/deploy-api.sh
 
 # The image is recreated only when its tag changes; restart so the new .env applies.
-ssh "$HOST" 'cd /opt/paralens && sudo docker compose up -d --force-recreate >/dev/null 2>&1'
+tag=$(ssh "$HOST" "sudo docker inspect -f '{{.Config.Image}}' paralens-api-1" | cut -d: -f2)
+ssh "$HOST" "cd /opt/paralens && sudo PARALENS_TAG=$tag docker compose up -d --force-recreate" 2>&1 | grep -v -E 'Network|Container' || true
 
 check() { # url expected-status
   for i in $(seq 1 30); do
