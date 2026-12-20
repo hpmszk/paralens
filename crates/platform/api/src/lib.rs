@@ -30,7 +30,8 @@ use serde_json::json;
 pub use explain::{Explanation, LiveCode, RpcLive, CHAINS};
 pub use transactions::{TxAnalyzer, TxError};
 pub use x402::{
-    CdpKey, Facilitator, FacilitatorAuth, HttpFacilitator, PaymentOption, Payments, X402Config,
+    CdpKey, Facilitator, FacilitatorAuth, HttpFacilitator, PayAiKey, PaymentOption, Payments,
+    X402Config,
 };
 
 /// The id of one request, echoed in `x-request-id` and in the payment ledger.

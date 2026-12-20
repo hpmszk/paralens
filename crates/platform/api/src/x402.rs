@@ -210,6 +210,8 @@ pub enum FacilitatorAuth {
     /// Coinbase CDP: a fresh EdDSA-signed JWT per request, bound to its
     /// method and path, valid for two minutes.
     Cdp(CdpKey),
+    /// PayAI: a fresh EdDSA-signed JWT per request (`iss` `payai-merchant`).
+    PayAi(PayAiKey),
 }
 
 /// A CDP Ed25519 API key.
@@ -274,11 +276,87 @@ impl CdpKey {
     }
 }
 
+/// A PayAI API key: the id, and the Ed25519 private key as base64 PKCS#8 DER
+/// (an optional `payai_sk_` prefix is removed).
+pub struct PayAiKey {
+    id: String,
+    pair: ring::signature::Ed25519KeyPair,
+}
+
+impl PayAiKey {
+    /// # Errors
+    /// The id is empty, or the secret is not a base64 Ed25519 PKCS#8 key.
+    pub fn new(id: &str, secret: &str) -> Result<Self, String> {
+        use base64::Engine as _;
+        let id = id.trim();
+        if id.is_empty() {
+            return Err("PayAI API key id is empty".into());
+        }
+        let secret = secret.trim();
+        let secret = secret.strip_prefix("payai_sk_").unwrap_or(secret);
+        let der = base64::engine::general_purpose::STANDARD
+            .decode(secret)
+            .map_err(|_| "PayAI API key secret is not base64".to_string())?;
+        let pair = ring::signature::Ed25519KeyPair::from_pkcs8_maybe_unchecked(&der)
+            .map_err(|_| "PayAI API key secret is not an Ed25519 PKCS#8 key".to_string())?;
+        Ok(Self {
+            id: id.to_string(),
+            pair,
+        })
+    }
+
+    /// A token valid for two minutes, as PayAI's authentication page specifies.
+    fn jwt(&self, now: u64, jti: &str) -> String {
+        use base64::Engine as _;
+        let b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD;
+        let header = json!({"alg": "EdDSA", "typ": "JWT", "kid": self.id});
+        let payload = json!({
+            "sub": self.id,
+            "iss": "payai-merchant",
+            "iat": now,
+            "exp": now + 120,
+            "jti": jti,
+        });
+        let signing_input = format!(
+            "{}.{}",
+            b64.encode(header.to_string()),
+            b64.encode(payload.to_string())
+        );
+        let sig = self.pair.sign(signing_input.as_bytes());
+        format!("{signing_input}.{}", b64.encode(sig.as_ref()))
+    }
+}
+
+/// A random RFC 4122 version-4 UUID.
+fn uuid_v4() -> Result<String, String> {
+    let mut b = [0u8; 16];
+    ring::rand::SecureRandom::fill(&ring::rand::SystemRandom::new(), &mut b)
+        .map_err(|_| "no randomness for the JWT id".to_string())?;
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    let h = hex_lower(&b);
+    Ok(format!(
+        "{}-{}-{}-{}-{}",
+        &h[0..8],
+        &h[8..12],
+        &h[12..16],
+        &h[16..20],
+        &h[20..32]
+    ))
+}
+
 impl FacilitatorAuth {
     fn header(&self, method: &str, url: &str) -> Result<Option<String>, String> {
         match self {
             Self::None => Ok(None),
             Self::Static(v) => Ok(Some(v.clone())),
+            Self::PayAi(key) => {
+                let now = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_err(|_| "system clock before 1970".to_string())?
+                    .as_secs();
+                Ok(Some(format!("Bearer {}", key.jwt(now, &uuid_v4()?))))
+            }
             Self::Cdp(key) => {
                 let host_path = url
                     .split_once("://")
@@ -1188,6 +1266,60 @@ mod tests {
             claims["uri"],
             "GET api.cdp.coinbase.com/platform/v2/x402/supported"
         );
+    }
+
+    #[test]
+    fn payai_jwts_are_signed_per_the_protocol() {
+        use base64::Engine as _;
+        let b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD;
+        let rng = ring::rand::SystemRandom::new();
+        let pkcs8 = ring::signature::Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+        let secret = base64::engine::general_purpose::STANDARD.encode(pkcs8.as_ref());
+        let key = PayAiKey::new("key-7", &format!("payai_sk_{secret}")).unwrap();
+        let pair = ring::signature::Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap();
+        let public = ring::signature::KeyPair::public_key(&pair)
+            .as_ref()
+            .to_vec();
+
+        let jwt = key.jwt(1_709_700_000, "550e8400-e29b-41d4-a716-446655440000");
+        let parts: Vec<&str> = jwt.split('.').collect();
+        let header: Value = serde_json::from_slice(&b64.decode(parts[0]).unwrap()).unwrap();
+        let claims: Value = serde_json::from_slice(&b64.decode(parts[1]).unwrap()).unwrap();
+        assert_eq!(
+            header,
+            json!({"alg": "EdDSA", "typ": "JWT", "kid": "key-7"})
+        );
+        assert_eq!(claims["sub"], "key-7");
+        assert_eq!(claims["iss"], "payai-merchant");
+        assert_eq!(claims["iat"], 1_709_700_000);
+        assert_eq!(claims["exp"], 1_709_700_120);
+        let verifier = ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, &public);
+        verifier
+            .verify(
+                format!("{}.{}", parts[0], parts[1]).as_bytes(),
+                &b64.decode(parts[2]).unwrap(),
+            )
+            .unwrap();
+
+        let id = uuid_v4().unwrap();
+        assert_eq!(id.len(), 36);
+        assert_eq!(id.as_bytes()[14], b'4');
+        // PayAI issues PKCS#8 v1 keys (no embedded public key); those must parse too.
+        let v1 = [
+            vec![
+                0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22,
+                0x04, 0x20,
+            ],
+            vec![7u8; 32],
+        ]
+        .concat();
+        assert!(PayAiKey::new(
+            "key-7",
+            &base64::engine::general_purpose::STANDARD.encode(&v1)
+        )
+        .is_ok());
+        assert!(PayAiKey::new("", &secret).is_err());
+        assert!(PayAiKey::new("key-7", "not-a-key").is_err());
     }
 
     #[test]
