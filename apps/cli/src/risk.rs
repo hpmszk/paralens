@@ -9,6 +9,7 @@ mod watch;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use anyhow::{anyhow, bail, Context, Result};
@@ -103,6 +104,10 @@ struct Info {
 /// How far behind the pace may fall before the unused part is lost. Without it,
 /// a recorder that waited out an outage would then send a burst.
 const MAX_CREDIT: Duration = Duration::from_secs(2);
+
+/// Requests the venue has refused for coming too fast. The pace should keep
+/// this at zero, but the allowance is per IP address, and that can be shared.
+static REFUSED: AtomicU64 = AtomicU64::new(0);
 
 impl Info {
     fn new() -> Self {
@@ -247,7 +252,7 @@ impl Info {
 
 async fn post<T: DeserializeOwned>(http: reqwest::Client, body: Value) -> Result<T> {
     let kind = body["type"].as_str().unwrap_or("info").to_owned();
-    for attempt in 1..=5u64 {
+    for attempt in 0..5u32 {
         let response = http
             .post(INFO_URL)
             .timeout(Duration::from_secs(30))
@@ -257,7 +262,8 @@ async fn post<T: DeserializeOwned>(http: reqwest::Client, body: Value) -> Result
             .map_err(|e| anyhow!("{kind}: {}", e.without_url()))?;
         let status = response.status();
         if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
-            tokio::time::sleep(Duration::from_secs(10 * attempt)).await;
+            REFUSED.fetch_add(1, Ordering::Relaxed);
+            tokio::time::sleep(Duration::from_secs(1 << attempt)).await;
             continue;
         }
         if !status.is_success() {

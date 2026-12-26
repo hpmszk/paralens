@@ -177,7 +177,14 @@ pub enum Record {
     /// The recorder started. Alerts still open before this line were cut off.
     Started { time: u64 },
     /// Proof the recorder was alive, and how many accounts it followed.
-    Alive { time: u64, accounts: usize },
+    Alive {
+        time: u64,
+        accounts: usize,
+        /// Requests the venue refused since the recorder started.
+        refused: u64,
+    },
+    /// No marks arrived between `from` and `time`, so nothing could be called.
+    Blind { from: u64, time: u64 },
     Alert {
         time: u64,
         account: String,
@@ -487,6 +494,8 @@ pub struct Score {
     pub first_record: Option<u64>,
     pub last_record: Option<u64>,
     pub starts: usize,
+    /// Time without marks while running. Time stopped is not counted here.
+    pub blind_seconds: u64,
     /// Most accounts followed at once.
     pub most_accounts: usize,
     pub alerts: usize,
@@ -524,6 +533,7 @@ pub fn score(records: &[Record]) -> Score {
         let time = match record {
             Record::Started { time }
             | Record::Alive { time, .. }
+            | Record::Blind { time, .. }
             | Record::Alert { time, .. }
             | Record::Crossed { time, .. }
             | Record::Confirmed { time, .. }
@@ -539,6 +549,7 @@ pub fn score(records: &[Record]) -> Score {
                 confirmed.clear();
             }
             Record::Alive { accounts, .. } => out.most_accounts = out.most_accounts.max(*accounts),
+            Record::Blind { from, .. } => out.blind_seconds += time.saturating_sub(*from) / 1000,
             Record::Alert { account, .. } => {
                 out.alerts += 1;
                 alerted.insert(account);

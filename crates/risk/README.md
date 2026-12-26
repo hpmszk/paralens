@@ -121,7 +121,7 @@ maintenance, as a share of position size. For each pool of collateral it logs:
   **false alarm** if it was not within five minutes of being confirmed.
 
 Hyperliquid's own liquidation price is never read. The log is append-only, and
-restarts and outages show in it.
+restarts and gaps of over a minute without prices show in it.
 
 **Pass bar, written on 2026-12-26 before any score was read.** Over 14 days:
 

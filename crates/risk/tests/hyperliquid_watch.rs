@@ -161,6 +161,22 @@ fn one_liquidation_in_parts_counts_once() {
     assert_eq!(score(&log).liquidations, 1);
 }
 
+#[test]
+fn time_without_prices_is_reported() {
+    let log = [
+        Record::Started { time: 0 },
+        Record::Blind {
+            from: 10_000,
+            time: 100_000,
+        },
+        Record::Blind {
+            from: 200_000,
+            time: 270_000,
+        },
+    ];
+    assert_eq!(score(&log).blind_seconds, 160);
+}
+
 /// The buffer must agree with the figures checked in experiment 1: at the
 /// venue's own marks, it is positive for every account the venue leaves open.
 #[test]

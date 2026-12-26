@@ -27,6 +27,8 @@ use super::{now_ms, read, sample, write, Info};
 const FOLLOWED: [&str; 2] = ["", "xyz"];
 /// How often every followed account is re-valued.
 const MARKS_EVERY: Duration = Duration::from_secs(10);
+/// A longer gap between marks than this goes in the log.
+const BLIND_AFTER_MS: u64 = 60_000;
 /// Accounts further from liquidation than this are not worth the requests.
 const KEEP_BUFFER: f64 = 0.20;
 const RULES_EVERY: Duration = Duration::from_secs(3600);
@@ -72,6 +74,7 @@ struct Watcher {
     rounds: u64,
     candidates: BTreeSet<String>,
     rejected: BTreeSet<String>,
+    marks_at: Option<u64>,
 }
 
 impl Watcher {
@@ -113,7 +116,13 @@ impl Watcher {
                 }
             }
         }
-        let records = self.tracker.update_marks(now_ms()?, marks);
+        let now = now_ms()?;
+        if let Some(from) = self.marks_at.replace(now) {
+            if now.saturating_sub(from) > BLIND_AFTER_MS {
+                self.record(&[Record::Blind { from, time: now }])?;
+            }
+        }
+        let records = self.tracker.update_marks(now, marks);
         self.record(&records)
     }
 
@@ -325,6 +334,7 @@ pub async fn watch(args: WatchArgs) -> Result<()> {
             BTreeSet::new()
         },
         rejected: BTreeSet::new(),
+        marks_at: None,
     };
     watcher.load_rules().await?;
     watcher.load_marks().await?;
@@ -362,7 +372,7 @@ pub async fn watch(args: WatchArgs) -> Result<()> {
         };
         if let Err(error) = step {
             // The venue will be unreachable at times over two weeks. Say so, and
-            // go on: the log's `alive` lines show how long it lasted.
+            // go on: a `blind` line in the log shows how long it lasted.
             tracing::warn!("{error:#}");
             tokio::time::sleep(Duration::from_secs(1)).await;
         }
@@ -376,6 +386,7 @@ fn save(watcher: &mut Watcher, resume: &Path) -> Result<()> {
     watcher.record(&[Record::Alive {
         time: now_ms()?,
         accounts,
+        refused: super::REFUSED.load(Ordering::Relaxed),
     }])?;
     let addresses: BTreeSet<&String> = watcher.tracker.addresses().collect();
     write(resume, &addresses)
