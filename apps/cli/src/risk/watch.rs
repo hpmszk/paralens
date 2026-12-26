@@ -411,7 +411,12 @@ fn save(watcher: &mut Watcher, resume: &Path) -> Result<()> {
         accounts,
         refused: super::REFUSED.load(Ordering::Relaxed),
     }])?;
-    let addresses: BTreeSet<&String> = watcher.tracker.addresses().collect();
+    // Candidates too: just after a restart, the accounts to resume with are there.
+    let addresses: BTreeSet<&String> = watcher
+        .tracker
+        .addresses()
+        .chain(&watcher.candidates)
+        .collect();
     write(resume, &addresses)
 }
 
