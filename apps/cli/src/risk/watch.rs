@@ -150,35 +150,34 @@ impl Watcher {
         self.rejected.insert(address.to_owned());
     }
 
+    async fn mode(&mut self, address: &str) -> Result<AccountMode> {
+        if let Some(mode) = self.modes.get(address) {
+            return Ok(*mode);
+        }
+        let body = json!({"type": "userAbstraction", "user": address});
+        let mode = self.info.get(body, 20).await?;
+        self.modes.insert(address.to_owned(), mode);
+        Ok(mode)
+    }
+
     async fn refresh(&mut self, address: &str) -> Result<()> {
         let waiting = self.tracker.last_read(address).is_some_and(|(_, w)| w);
         let followed: Vec<String> = FOLLOWED.map(str::to_owned).to_vec();
         // A call about to be judged is checked on the whole account.
-        let exchanges = if waiting || !self.tracker.follows(address) {
+        let exchanges = if waiting {
             self.exchanges.clone()
         } else {
             followed
         };
-        let mode = match self.modes.get(address) {
-            Some(mode) => *mode,
-            None => {
-                let body = json!({"type": "userAbstraction", "user": address});
-                let mode = self.info.get(body, 20).await?;
-                self.modes.insert(address.to_owned(), mode);
-                mode
-            }
-        };
+        let mode = self.mode(address).await?;
         let read_at = now_ms()?;
         let account = self.info.state(address, mode, &exchanges).await?;
         self.apply(address, read_at, &account).await
     }
 
     async fn apply(&mut self, address: &str, read_at: u64, account: &AccountCapture) -> Result<()> {
-        let elsewhere = account.perp.iter().any(|(name, state)| {
-            !FOLLOWED.contains(&name.as_str()) && !state.asset_positions.is_empty()
-        });
         let fresh = match pools(account, &self.markets) {
-            Ok(fresh) if !elsewhere => fresh,
+            Ok(fresh) if !holds_elsewhere(account) => fresh,
             _ => {
                 let records = self.tracker.drop_account(now_ms()?, address);
                 self.record(&records)?;
@@ -251,20 +250,44 @@ impl Watcher {
             }
             return Ok(());
         };
-        // A cheap look first: most accounts hold nothing, or far more collateral
-        // than their positions could lose.
+        // Cheapest question first, because most accounts fail one: is it near
+        // liquidation, does it hold positions on unfollowed exchanges, and only
+        // then how its collateral is pooled, which costs the most to ask.
+        let read_at = now_ms()?;
         let followed = FOLLOWED.map(str::to_owned);
-        let glance = self
+        let mut account = self
             .info
             .state(&address, AccountMode::Default, &followed)
             .await?;
-        if may_be_close(&glance) {
-            self.refresh(&address).await
-        } else {
+        if !may_be_close(&account) {
             self.reject(&address);
-            Ok(())
+            return Ok(());
         }
+        let others: Vec<String> = self
+            .exchanges
+            .iter()
+            .filter(|name| !followed.contains(name))
+            .cloned()
+            .collect();
+        let elsewhere = self
+            .info
+            .state(&address, AccountMode::Default, &others)
+            .await?;
+        account.perp.extend(elsewhere.perp);
+        if holds_elsewhere(&account) {
+            self.reject(&address);
+            return Ok(());
+        }
+        account.mode = self.mode(&address).await?;
+        self.apply(&address, read_at, &account).await
     }
+}
+
+/// Whether the account has positions on an exchange whose marks are not read.
+fn holds_elsewhere(account: &AccountCapture) -> bool {
+    account.perp.iter().any(|(name, state)| {
+        !FOLLOWED.contains(&name.as_str()) && !state.asset_positions.is_empty()
+    })
 }
 
 /// Whether the account could be within [`KEEP_BUFFER`] of liquidation, counting
