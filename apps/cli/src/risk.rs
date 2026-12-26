@@ -99,38 +99,18 @@ impl Info {
         }
     }
 
-    async fn get<T: DeserializeOwned>(&mut self, body: Value, weight: u64) -> Result<T> {
-        let kind = body["type"].as_str().unwrap_or("info").to_owned();
+    /// Wait until `weight` more requests fit the pace, and count them.
+    async fn pace(&mut self, weight: u64) {
         let due = Duration::from_millis(self.spent * 60_000 / WEIGHT_PER_MINUTE);
         if let Some(wait) = due.checked_sub(self.started.elapsed()) {
             tokio::time::sleep(wait).await;
         }
-        for attempt in 1..=5u64 {
-            self.spent += weight;
-            let response = self
-                .http
-                .post(INFO_URL)
-                .timeout(Duration::from_secs(30))
-                .json(&body)
-                .send()
-                .await
-                .map_err(|e| anyhow!("{kind}: {}", e.without_url()))?;
-            let status = response.status();
-            if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
-                tokio::time::sleep(Duration::from_secs(10 * attempt)).await;
-                continue;
-            }
-            if !status.is_success() {
-                bail!("{kind}: HTTP {status}");
-            }
-            let body = response
-                .bytes()
-                .await
-                .map_err(|e| anyhow!("{kind}: {}", e.without_url()))?;
-            return serde_json::from_slice(&body)
-                .with_context(|| format!("{kind}: unexpected response"));
-        }
-        bail!("{kind}: still rate limited after 5 attempts")
+        self.spent += weight;
+    }
+
+    async fn get<T: DeserializeOwned>(&mut self, body: Value, weight: u64) -> Result<T> {
+        self.pace(weight).await;
+        post(self.http.clone(), body).await
     }
 
     /// The main exchange (`""`) and every builder-deployed one.
@@ -155,22 +135,25 @@ impl Info {
         let mode = self
             .get(json!({"type": "userAbstraction", "user": address}), 20)
             .await?;
+        // Read together: a unified account's figures span every exchange, and
+        // marks move between requests sent one after another.
+        self.pace(2 * (exchanges.len() as u64 + 1)).await;
+        let spot = tokio::spawn(post(
+            self.http.clone(),
+            json!({"type": "spotClearinghouseState", "user": address}),
+        ));
+        let states: Vec<_> = exchanges
+            .iter()
+            .map(|name| {
+                let body = json!({"type": "clearinghouseState", "user": address, "dex": name});
+                (name, tokio::spawn(post(self.http.clone(), body)))
+            })
+            .collect();
         let mut perp = BTreeMap::new();
-        for name in exchanges {
-            let state = self
-                .get(
-                    json!({"type": "clearinghouseState", "user": address, "dex": name}),
-                    2,
-                )
-                .await?;
-            perp.insert(name.clone(), state);
+        for (name, state) in states {
+            perp.insert(name.clone(), state.await??);
         }
-        let spot = self
-            .get(
-                json!({"type": "spotClearinghouseState", "user": address}),
-                2,
-            )
-            .await?;
+        let spot = spot.await??;
         Ok(AccountCapture {
             id: address.to_owned(),
             mode,
@@ -237,6 +220,34 @@ impl Info {
         }
         serde_json::from_value(Value::Array(all)).with_context(|| kind.to_owned())
     }
+}
+
+async fn post<T: DeserializeOwned>(http: reqwest::Client, body: Value) -> Result<T> {
+    let kind = body["type"].as_str().unwrap_or("info").to_owned();
+    for attempt in 1..=5u64 {
+        let response = http
+            .post(INFO_URL)
+            .timeout(Duration::from_secs(30))
+            .json(&body)
+            .send()
+            .await
+            .map_err(|e| anyhow!("{kind}: {}", e.without_url()))?;
+        let status = response.status();
+        if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+            tokio::time::sleep(Duration::from_secs(10 * attempt)).await;
+            continue;
+        }
+        if !status.is_success() {
+            bail!("{kind}: HTTP {status}");
+        }
+        let bytes = response
+            .bytes()
+            .await
+            .map_err(|e| anyhow!("{kind}: {}", e.without_url()))?;
+        return serde_json::from_slice(&bytes)
+            .with_context(|| format!("{kind}: unexpected response"));
+    }
+    bail!("{kind}: still rate limited after 5 attempts")
 }
 
 pub fn run(command: RiskCommand) -> Result<()> {
@@ -448,11 +459,21 @@ async fn liquidated(
         );
     }
     eprintln!("{} liquidated accounts not excluded", found.len());
+    let mut unreadable = 0usize;
     for (index, address) in found.iter().enumerate() {
-        let history = info.history(address).await?;
-        write(&out_dir.join(format!("{index:04}.json")), &history)?;
+        match info.history(address).await {
+            Ok(history) => write(&out_dir.join(format!("{index:04}.json")), &history)?,
+            Err(error) => {
+                unreadable += 1;
+                eprintln!("history skipped: {error:#}");
+            }
+        }
     }
-    println!("wrote {} histories to {}", found.len(), out_dir.display());
+    println!(
+        "wrote {} histories ({unreadable} unreadable) to {}",
+        found.len() - unreadable,
+        out_dir.display()
+    );
     Ok(())
 }
 
