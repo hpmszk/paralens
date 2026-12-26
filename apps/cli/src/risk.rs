@@ -253,7 +253,7 @@ impl Info {
 
 async fn post<T: DeserializeOwned>(http: reqwest::Client, body: Value) -> Result<T> {
     let kind = body["type"].as_str().unwrap_or("info").to_owned();
-    for attempt in 0..5u32 {
+    for attempt in 0..7u32 {
         let response = http
             .post(INFO_URL)
             .timeout(Duration::from_secs(30))
@@ -264,7 +264,7 @@ async fn post<T: DeserializeOwned>(http: reqwest::Client, body: Value) -> Result
         let status = response.status();
         if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
             REFUSED.fetch_add(1, Ordering::Relaxed);
-            tokio::time::sleep(Duration::from_secs(1 << attempt)).await;
+            tokio::time::sleep(Duration::from_millis(250 << attempt)).await;
             continue;
         }
         if !status.is_success() {
@@ -277,7 +277,7 @@ async fn post<T: DeserializeOwned>(http: reqwest::Client, body: Value) -> Result
         return serde_json::from_slice(&bytes)
             .with_context(|| format!("{kind}: unexpected response"));
     }
-    bail!("{kind}: still rate limited after 5 attempts")
+    bail!("{kind}: still rate limited after 7 attempts")
 }
 
 pub fn run(command: RiskCommand) -> Result<()> {
