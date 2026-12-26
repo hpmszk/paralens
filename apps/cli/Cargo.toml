@@ -30,6 +30,7 @@ paralens-features.workspace = true
 paralens-feed.workspace = true
 paralens-findings.workspace = true
 paralens-jobs.workspace = true
+paralens-risk.workspace = true
 paralens-telemetry.workspace = true
 paralens-txn.workspace = true
 paralens-verify.workspace = true

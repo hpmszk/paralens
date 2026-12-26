@@ -5,6 +5,7 @@
 #   crates/wallet       paralens-wallet       wallet intelligence (positions, PnL, reconciliation)
 #   crates/contract/*   bytecode, classify, findings, eval, feed: smart contract intelligence
 #   crates/incentives   paralens-incentives   incentive intelligence (Merkl, program economics)
+#   crates/risk         paralens-risk         risk intelligence (margin, liquidation prices, venue adapters)
 #   crates/platform/*   facts, extract, decode, features, jobs, warehouse, api, telemetry
 #   crates/kernel/*     verify, chaindata: the bottom of the graph
 #   apps/cli            paralens              the command line
@@ -29,6 +30,7 @@ members = [
     "crates/txn",
     "crates/wallet",
     "crates/incentives",
+    "crates/risk",
 ]
 resolver = "2"
 
@@ -60,6 +62,7 @@ paralens-verify = { path = "crates/kernel/verify" }
 paralens-txn = { path = "crates/txn" }
 paralens-wallet = { path = "crates/wallet" }
 paralens-incentives = { path = "crates/incentives" }
+paralens-risk = { path = "crates/risk" }
 paralens-warehouse = { path = "crates/platform/warehouse" }
 
 alloy-primitives = { version = "0.8", features = ["serde"] }

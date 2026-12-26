@@ -3513,6 +3513,7 @@ dependencies = [
  "paralens-feed",
  "paralens-findings",
  "paralens-jobs",
+ "paralens-risk",
  "paralens-telemetry",
  "paralens-txn",
  "paralens-verify",
@@ -3740,6 +3741,17 @@ dependencies = [
  "tempfile",
  "thiserror 1.0.69",
  "tokio",
+]
+
+[[package]]
+name = "paralens-risk"
+version = "0.1.0"
+dependencies = [
+ "paralens-verify",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
 ]
 
 [[package]]

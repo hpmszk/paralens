@@ -1,0 +1,22 @@
+[package]
+name = "paralens-risk"
+description = "Risk intelligence: maintenance margin and liquidation prices, re-derived and compared with what a venue reports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "paralens_risk"
+
+[dependencies]
+paralens-verify.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true
