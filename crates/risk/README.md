@@ -134,6 +134,26 @@ restarts and gaps of over a minute without prices show in it.
 Missing the second or third bar without an explanation the rules can absorb
 means the engine is not ready to sell as a warning.
 
+**Pilot, 2026-12-26.** A shakedown, not a result. The last of the pilot runs took
+one hour, with one restart, and followed up to 267 accounts:
+
+| Measure | Count |
+| --- | --- |
+| Accounts that raised an alert | 13 |
+| Alerts closed by the owner in time | 2 |
+| Crossings called | 0 |
+| Liquidations | 0 |
+
+So the calls themselves are untested on live data; only the unit tests cover a
+crossing, a confirmation and a false alarm. The pilots changed how accounts and
+prices are read (requests, then the live stream). The thresholds, the grace
+period and the pass bar are as first written. About 2% of requests were refused
+at random, below the documented limit, most likely because the test machine
+shares its IP address.
+
+Whether 14 days bring 100 liquidations is not known. If they do not, the run
+goes on until they do; the other two bars stay.
+
 **What this will not show.** Only accounts seen trading on the main exchange or
 `xyz` are followed. A new position on another exchange is noticed at the next
 full read, which every crossing gets before it is judged.
