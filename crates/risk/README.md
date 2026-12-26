@@ -110,7 +110,7 @@ outcome is known, so it can be wrong in both directions.
 
 **Method.** `paralens risk watch` finds accounts through the live trade stream,
 follows
-those within 20% of liquidation, and re-values them every 10 seconds at the
+those within 20% of liquidation, and re-values them every 2 seconds at the
 venue's mark prices. The distance to liquidation is the equity left above
 maintenance, as a share of position size. For each pool of collateral it logs:
 
@@ -135,8 +135,9 @@ restarts and gaps of over a minute without prices show in it.
 Missing the second or third bar without an explanation the rules can absorb
 means the engine is not ready to sell as a warning.
 
-**What this will not show.** Only accounts seen trading are followed, only on
-the main exchange and `xyz`, and only while they hold positions nowhere else.
+**What this will not show.** Only accounts seen trading on the main exchange or
+`xyz` are followed. A new position on another exchange is noticed at the next
+full read, which every crossing gets before it is judged.
 Portfolio-margin accounts are refused. A price that jumps past the last 1%
 between two readings gives no alert, and counts against the engine.
 

@@ -15,27 +15,25 @@ use std::time::{Duration, Instant};
 use anyhow::{bail, Context, Result};
 use paralens_risk::hyperliquid::rules::Markets;
 use paralens_risk::hyperliquid::watch::{
-    pools, score, Marks, Record, SeenLiquidation, Tracker, ALERT_BUFFER, CLEAR_BUFFER,
+    pools, score, Record, SeenLiquidation, Tracker, ALERT_BUFFER, CLEAR_BUFFER,
 };
 use paralens_risk::hyperliquid::wire::{AccountCapture, AccountMode, Meta};
 use serde_json::{json, Value};
 
-use super::stream::Traders;
+use super::stream::{Stream, Topics};
 use super::{now_ms, read, write, Info};
 
-/// Exchanges whose marks are fetched: the main one and the largest
-/// builder-deployed one. Accounts with positions elsewhere are not followed.
-const FOLLOWED: [&str; 2] = ["", "xyz"];
-/// How often every followed account is re-valued.
-const MARKS_EVERY: Duration = Duration::from_secs(10);
+/// Exchanges whose trades show who to look at: the main one and the largest
+/// builder-deployed one. Every read of an account includes them.
+const BUSIEST: [&str; 2] = ["", "xyz"];
+/// How often to work out whose state is too old.
+const QUEUE_EVERY: Duration = Duration::from_secs(5);
 /// A longer gap between marks than this goes in the log.
 const BLIND_AFTER_MS: u64 = 60_000;
 /// Accounts further from liquidation than this are not worth the requests.
 const KEEP_BUFFER: f64 = 0.20;
 const RULES_EVERY: Duration = Duration::from_secs(3600);
 const ALIVE_EVERY: Duration = Duration::from_secs(600);
-/// Accounts waiting to be looked at. More trade than can be read.
-const MAX_CANDIDATES: usize = 5_000;
 /// Addresses looked at and not followed are not looked at again until this many
 /// have piled up, which takes some hours.
 const MAX_REJECTED: usize = 50_000;
@@ -74,9 +72,9 @@ struct Watcher {
     modes: BTreeMap<String, AccountMode>,
     /// Accounts an earlier run followed, still to be read.
     resume: Vec<String>,
-    /// Accounts seen trading, still to be looked at.
-    candidates: BTreeSet<String>,
-    traders: Traders,
+    stream: Stream,
+    /// Exchanges each account held positions on when last read in full.
+    held: BTreeMap<String, Vec<String>>,
     rejected: BTreeSet<String>,
     marks_at: Option<u64>,
 }
@@ -95,38 +93,34 @@ impl Watcher {
         let exchanges: BTreeMap<String, Meta> = self.info.exchanges().await?;
         self.markets = Markets::new(exchanges.values());
         self.exchanges = exchanges.keys().cloned().collect();
-        let markets: Vec<String> = exchanges
-            .iter()
-            .filter(|(name, _)| FOLLOWED.contains(&name.as_str()))
-            .flat_map(|(_, meta)| &meta.universe)
-            .filter(|market| !market.is_delisted)
-            .map(|market| market.name.clone())
-            .collect();
-        self.traders.follow(markets);
+        let open = |wanted: &dyn Fn(&str) -> bool| -> Vec<String> {
+            exchanges
+                .iter()
+                .filter(|(name, _)| wanted(name))
+                .flat_map(|(_, meta)| &meta.universe)
+                .filter(|market| !market.is_delisted)
+                .map(|market| market.name.clone())
+                .collect()
+        };
+        self.stream.follow(Topics {
+            marks: open(&|_| true),
+            trades: open(&|name| BUSIEST.contains(&name)),
+        });
         Ok(())
     }
 
-    async fn load_marks(&mut self) -> Result<()> {
-        let mut marks = Marks::new();
-        for exchange in FOLLOWED {
-            let (meta, contexts): (Meta, Vec<Value>) = self
-                .info
-                .get(json!({"type": "metaAndAssetCtxs", "dex": exchange}), 20)
-                .await?;
-            for (market, context) in meta.universe.iter().zip(&contexts) {
-                if let Some(mark) = context["markPx"].as_str().and_then(|px| px.parse().ok()) {
-                    marks.insert(market.name.clone(), mark);
+    /// Judge every followed account at the prices that have arrived.
+    fn judge(&mut self) -> Result<()> {
+        while let Some((now, marks)) = self.stream.next_marks() {
+            if let Some(from) = self.marks_at.replace(now) {
+                if now.saturating_sub(from) > BLIND_AFTER_MS {
+                    self.record(&[Record::Blind { from, time: now }])?;
                 }
             }
+            let records = self.tracker.update_marks(now, marks);
+            self.record(&records)?;
         }
-        let now = now_ms()?;
-        if let Some(from) = self.marks_at.replace(now) {
-            if now.saturating_sub(from) > BLIND_AFTER_MS {
-                self.record(&[Record::Blind { from, time: now }])?;
-            }
-        }
-        let records = self.tracker.update_marks(now, marks);
-        self.record(&records)
+        Ok(())
     }
 
     /// Accounts whose state is too old for how close they are, closest first.
@@ -150,6 +144,7 @@ impl Watcher {
             self.rejected.clear();
         }
         self.modes.remove(address);
+        self.held.remove(address);
         self.rejected.insert(address.to_owned());
     }
 
@@ -165,12 +160,10 @@ impl Watcher {
 
     async fn refresh(&mut self, address: &str) -> Result<()> {
         let waiting = self.tracker.last_read(address).is_some_and(|(_, w)| w);
-        let followed: Vec<String> = FOLLOWED.map(str::to_owned).to_vec();
         // A call about to be judged is checked on the whole account.
-        let exchanges = if waiting {
-            self.exchanges.clone()
-        } else {
-            followed
+        let exchanges = match self.held.get(address) {
+            Some(held) if !waiting => held.clone(),
+            _ => self.exchanges.clone(),
         };
         let mode = self.mode(address).await?;
         let read_at = now_ms()?;
@@ -179,19 +172,29 @@ impl Watcher {
     }
 
     async fn apply(&mut self, address: &str, read_at: u64, account: &AccountCapture) -> Result<()> {
-        let fresh = match pools(account, &self.markets) {
-            Ok(fresh) if !holds_elsewhere(account) => fresh,
-            _ => {
-                let records = self.tracker.drop_account(now_ms()?, address);
-                self.record(&records)?;
-                self.reject(address);
-                return Ok(());
-            }
+        let Ok(fresh) = pools(account, &self.markets) else {
+            let records = self.tracker.drop_account(now_ms()?, address);
+            self.record(&records)?;
+            self.reject(address);
+            return Ok(());
         };
         let liquidations = match self.tracker.needs_fills(address, &fresh) {
             Some(since) => self.liquidations(address, since).await?,
             None => Vec::new(),
         };
+        if account.perp.len() == self.exchanges.len() {
+            let held = account
+                .perp
+                .iter()
+                .filter(|(name, state)| {
+                    BUSIEST.contains(&name.as_str()) || !state.asset_positions.is_empty()
+                })
+                .map(|(name, _)| name.clone())
+                .collect();
+            self.held.insert(address.to_owned(), held);
+        }
+        // Prices that came while reading are judged on what was known then.
+        self.judge()?;
         let records =
             self.tracker
                 .update_account(now_ms()?, read_at, address, fresh, &liquidations);
@@ -233,26 +236,22 @@ impl Watcher {
 
     /// Look for one more account to follow.
     async fn discover(&mut self) -> Result<()> {
-        for user in self.traders.seen() {
-            if self.candidates.len() < MAX_CANDIDATES
-                && !self.tracker.follows(&user)
-                && !self.rejected.contains(&user)
-            {
-                self.candidates.insert(user);
-            }
-        }
-        let Some(address) = self.resume.pop().or_else(|| self.candidates.pop_first()) else {
+        let trader = || {
+            self.stream.next_trader(|trader| {
+                !self.tracker.follows(trader) && !self.rejected.contains(trader)
+            })
+        };
+        let Some(address) = self.resume.pop().or_else(trader) else {
             tokio::time::sleep(Duration::from_millis(200)).await;
             return Ok(());
         };
         // Cheapest question first, because most accounts fail one: is it near
-        // liquidation, does it hold positions on unfollowed exchanges, and only
-        // then how its collateral is pooled, which costs the most to ask.
+        // liquidation, and only then the rest of it.
         let read_at = now_ms()?;
-        let followed = FOLLOWED.map(str::to_owned);
+        let busiest = BUSIEST.map(str::to_owned);
         let mut account = self
             .info
-            .state(&address, AccountMode::Default, &followed)
+            .state(&address, AccountMode::Default, &busiest)
             .await?;
         if !may_be_close(&account) {
             self.reject(&address);
@@ -261,28 +260,17 @@ impl Watcher {
         let others: Vec<String> = self
             .exchanges
             .iter()
-            .filter(|name| !followed.contains(name))
+            .filter(|name| !busiest.contains(name))
             .cloned()
             .collect();
-        let elsewhere = self
+        let rest = self
             .info
             .state(&address, AccountMode::Default, &others)
             .await?;
-        account.perp.extend(elsewhere.perp);
-        if holds_elsewhere(&account) {
-            self.reject(&address);
-            return Ok(());
-        }
+        account.perp.extend(rest.perp);
         account.mode = self.mode(&address).await?;
         self.apply(&address, read_at, &account).await
     }
-}
-
-/// Whether the account has positions on an exchange whose marks are not read.
-fn holds_elsewhere(account: &AccountCapture) -> bool {
-    account.perp.iter().any(|(name, state)| {
-        !FOLLOWED.contains(&name.as_str()) && !state.asset_positions.is_empty()
-    })
 }
 
 /// Whether the account could be within [`KEEP_BUFFER`] of liquidation, counting
@@ -349,13 +337,12 @@ pub async fn watch(args: WatchArgs) -> Result<()> {
         } else {
             Vec::new()
         },
-        candidates: BTreeSet::new(),
-        traders: Traders::default(),
+        stream: Stream::default(),
+        held: BTreeMap::new(),
         rejected: BTreeSet::new(),
         marks_at: None,
     };
     watcher.load_rules().await?;
-    watcher.load_marks().await?;
     watcher.record(&[Record::Started { time: now_ms()? }])?;
 
     let stop = stop_flag()?;
@@ -363,20 +350,24 @@ pub async fn watch(args: WatchArgs) -> Result<()> {
     let limit = args
         .hours
         .map(|hours| Duration::from_secs_f64(hours * 3600.0));
-    let (mut marks_at, mut rules_at) = (Instant::now(), Instant::now());
+    let (mut queued_at, mut rules_at) = (Instant::now(), Instant::now());
     let mut alive_at: Option<Instant> = None;
     let mut queue: Vec<String> = Vec::new();
     while !stop.load(Ordering::Relaxed) && limit.is_none_or(|limit| started.elapsed() < limit) {
+        watcher.judge()?;
         if alive_at.is_none_or(|at| at.elapsed() >= ALIVE_EVERY) {
             alive_at = Some(Instant::now());
             save(&mut watcher, &resume)?;
         }
-        let step = if marks_at.elapsed() >= MARKS_EVERY {
-            marks_at = Instant::now();
-            let result = watcher.load_marks().await;
+        if queued_at.elapsed() >= QUEUE_EVERY {
+            queued_at = Instant::now();
             queue = watcher.due(now_ms()?);
             queue.reverse();
-            result
+        }
+        let step = if watcher.marks_at.is_none() {
+            // Nothing can be judged before the first prices.
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            Ok(())
         } else if let Some(address) = queue.pop() {
             watcher.refresh(&address).await
         } else if rules_at.elapsed() >= RULES_EVERY {
