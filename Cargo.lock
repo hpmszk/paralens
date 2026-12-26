@@ -3519,6 +3519,7 @@ dependencies = [
  "paralens-verify",
  "paralens-warehouse",
  "reqwest 0.12.28",
+ "rust_decimal",
  "serde",
  "serde_json",
  "tokio",

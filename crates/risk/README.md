@@ -100,8 +100,44 @@ accounts used while building the replay, two were well past the price: 5.6%
 
 **What this does not show.** This looks back at accounts already known to have
 been liquidated. It does not measure false alarms: accounts that crossed the
-price and were *not* liquidated. That needs a forward test. Old margin limits
+price and were *not* liquidated. That needs a forward test (experiment 3). Old margin limits
 are not published, so events are judged on today's.
+
+## Experiment 3: call liquidations before they happen
+
+The first two experiments look back. This one writes each call down before the
+outcome is known, so it can be wrong in both directions.
+
+**Method.** `paralens risk watch` finds accounts through recent trades, follows
+those within 20% of liquidation, and re-values them every 10 seconds at the
+venue's mark prices. The distance to liquidation is the equity left above
+maintenance, as a share of position size. For each pool of collateral it logs:
+
+- **alert**: the distance fell to 1%. Re-arms above 2%.
+- **crossed**: at the latest mark, our rules say the account is liquidatable.
+- **confirmed**: a fresh read of the account, taken after the crossing, still
+  says so.
+- then what happened: **liquidated**, taken from Hyperliquid's fill record, or
+  **false alarm** if it was not within five minutes of being confirmed.
+
+Hyperliquid's own liquidation price is never read. The log is append-only, and
+restarts and outages show in it.
+
+**Pass bar, written on 2026-12-26 before any score was read.** Over 14 days:
+
+| Measure | Bar |
+| --- | --- |
+| Liquidations with an alert beforehand | at least 100 |
+| Share of liquidations of followed positions that had an alert | at least 90% |
+| Share of confirmed crossings that were false alarms | at most 5% |
+
+Missing the second or third bar without an explanation the rules can absorb
+means the engine is not ready to sell as a warning.
+
+**What this will not show.** Only accounts seen trading are followed, only on
+the main exchange and `xyz`, and only while they hold positions nowhere else.
+Portfolio-margin accounts are refused. A price that jumps past the last 1%
+between two readings gives no alert, and counts against the engine.
 
 ## Reproduce
 
@@ -111,8 +147,11 @@ paralens risk capture --out tmp/risk/a.json
 paralens risk check tmp/risk/a.json        # offline
 paralens risk liquidated tmp/risk/a.json --out-dir tmp/risk/histories
 paralens risk replay tmp/risk/histories --capture tmp/risk/a.json   # offline
+paralens risk watch --hours 1              # live; stop and restart freely
+paralens risk score tmp/risk/watch         # offline, counts only
 ```
 
-**Captures join addresses to liquidation prices.** That is the information the
+**Captures and `watch` logs join addresses to how close they are to
+liquidation.** That is the information the
 original problem is about. They belong in `tmp/`; never commit or publish one.
 `tests/fixtures` holds eight real accounts with their addresses removed.

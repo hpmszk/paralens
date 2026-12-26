@@ -5,6 +5,8 @@
 //! Captures hold addresses next to their positions. They are scratch data:
 //! write them under `tmp/`, and never commit one.
 
+mod watch;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -14,7 +16,7 @@ use clap::Subcommand;
 use paralens_risk::hyperliquid::history::{replay, AccountHistory, HistoryRefusal};
 use paralens_risk::hyperliquid::rules::Markets;
 use paralens_risk::hyperliquid::snapshot::{check, Summary};
-use paralens_risk::hyperliquid::wire::{AccountCapture, Capture, Meta};
+use paralens_risk::hyperliquid::wire::{AccountCapture, AccountMode, Capture, Meta};
 use paralens_risk::hyperliquid::INFO_URL;
 use paralens_verify::content_id;
 use paralens_verify::determinism::content_id_bytes;
@@ -70,6 +72,14 @@ pub enum RiskCommand {
         #[arg(long, default_value = "tmp/risk/histories")]
         out_dir: PathBuf,
     },
+    /// Follow live accounts and write down each liquidation call before its
+    /// outcome is known. Safe to stop and restart.
+    Watch(watch::WatchArgs),
+    /// Score a `watch` log. Prints counts only, never an address. Offline.
+    Score {
+        #[arg(default_value = "tmp/risk/watch")]
+        dir: PathBuf,
+    },
     /// Rebuild balances from saved histories and compare past liquidations
     /// with the derived thresholds. Offline.
     Replay {
@@ -86,26 +96,31 @@ pub enum RiskCommand {
 /// A client that paces itself to the venue's rate limit.
 struct Info {
     http: reqwest::Client,
-    started: Instant,
-    spent: u64,
+    /// When the next request may go out.
+    next: Instant,
 }
+
+/// How far behind the pace may fall before the unused part is lost. Without it,
+/// a recorder that waited out an outage would then send a burst.
+const MAX_CREDIT: Duration = Duration::from_secs(2);
 
 impl Info {
     fn new() -> Self {
         Self {
             http: reqwest::Client::new(),
-            started: Instant::now(),
-            spent: 0,
+            next: Instant::now(),
         }
     }
 
     /// Wait until `weight` more requests fit the pace, and count them.
     async fn pace(&mut self, weight: u64) {
-        let due = Duration::from_millis(self.spent * 60_000 / WEIGHT_PER_MINUTE);
-        if let Some(wait) = due.checked_sub(self.started.elapsed()) {
-            tokio::time::sleep(wait).await;
+        let now = Instant::now();
+        if self.next > now {
+            tokio::time::sleep(self.next - now).await;
         }
-        self.spent += weight;
+        let earliest = now.checked_sub(MAX_CREDIT).unwrap_or(now);
+        self.next =
+            self.next.max(earliest) + Duration::from_millis(weight * 60_000 / WEIGHT_PER_MINUTE);
     }
 
     async fn get<T: DeserializeOwned>(&mut self, body: Value, weight: u64) -> Result<T> {
@@ -135,8 +150,17 @@ impl Info {
         let mode = self
             .get(json!({"type": "userAbstraction", "user": address}), 20)
             .await?;
-        // Read together: a unified account's figures span every exchange, and
-        // marks move between requests sent one after another.
+        self.state(address, mode, exchanges).await
+    }
+
+    /// Positions and balances, read together: a unified account's figures span
+    /// every exchange, and marks move between requests sent one after another.
+    async fn state(
+        &mut self,
+        address: &str,
+        mode: AccountMode,
+        exchanges: &[String],
+    ) -> Result<AccountCapture> {
         self.pace(2 * (exchanges.len() as u64 + 1)).await;
         let spot = tokio::spawn(post(
             self.http.clone(),
@@ -153,12 +177,11 @@ impl Info {
         for (name, state) in states {
             perp.insert(name.clone(), state.await??);
         }
-        let spot = spot.await??;
         Ok(AccountCapture {
             id: address.to_owned(),
             mode,
             perp,
-            spot,
+            spot: spot.await??,
         })
     }
 
@@ -270,6 +293,8 @@ pub fn run(command: RiskCommand) -> Result<()> {
             exclude,
             out_dir,
         } => crate::runtime()?.block_on(liquidated(&capture, search, exclude.as_deref(), &out_dir)),
+        RiskCommand::Watch(args) => crate::runtime()?.block_on(watch::watch(args)),
+        RiskCommand::Score { dir } => watch::print_score(&dir),
         RiskCommand::Replay {
             histories,
             capture,

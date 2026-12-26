@@ -6,10 +6,13 @@
 //!   with the one Hyperliquid reports.
 //! * [`history`]: rebuild an account's balance from its public history, and ask
 //!   whether past liquidations happened where the rules say they should.
+//! * [`watch`]: follow live accounts, call liquidations before they happen, and
+//!   score the calls.
 
 pub mod history;
 pub mod rules;
 pub mod snapshot;
+pub mod watch;
 pub mod wire;
 
 use paralens_verify::{Claimant, ContentId, Lineage};
