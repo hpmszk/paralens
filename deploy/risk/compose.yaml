@@ -1,0 +1,26 @@
+# The liquidation forward test (crates/risk/README.md, experiment 3).
+#
+#   /opt/paralens-risk/data     events.jsonl and accounts.json. Joins addresses
+#                               to how close they are to liquidation: private.
+#
+# Publishes no port and holds no secret. Deployed by scripts/deploy-risk.sh.
+
+name: paralens-risk
+
+services:
+  recorder:
+    image: paralens-risk:${PARALENS_TAG:-current}
+    restart: unless-stopped
+    environment:
+      PARALENS_LOG_FORMAT: json
+    command: ["risk", "watch", "--dir", "/data"]
+    volumes:
+      - /opt/paralens-risk/data:/data
+    mem_limit: 96m
+    cpus: 0.25
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
