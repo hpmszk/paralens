@@ -63,6 +63,8 @@ is a library that other projects can depend on by path or by git.
 | `crates/contract/feed` | `paralens-feed` | The daily family feed |
 | **Incentive intelligence** | | |
 | `crates/incentives` | `paralens-incentives` | Merkl ingestion, positions from transfer logs, program economics ([README](crates/incentives/README.md)) |
+| **Risk intelligence** | | |
+| `crates/risk` | `paralens-risk` | Maintenance margin and liquidation prices re-derived and checked against the venue; Hyperliquid first ([README](crates/risk/README.md)) |
 | **Data platform** | | |
 | `crates/platform/facts` | `paralens-facts` | Immutable Parquet fact store: blocks, transactions, logs, traces, contracts |
 | `crates/platform/extract` | `paralens-extract` | Sources (JSON-RPC, HyperSync, BigQuery, cryo), backfill, tip follower |

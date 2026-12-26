@@ -2,6 +2,7 @@
 //! warehouse), the server, contract inspection and the evaluation gate.
 
 mod pipeline;
+mod risk;
 mod rpc;
 mod store;
 mod txn;
@@ -84,6 +85,11 @@ enum Command {
     },
     /// Serve REST, MCP and (when configured) x402.
     Serve(pipeline::ServeArgs),
+    /// Re-derive liquidation risk on Hyperliquid and compare it with the venue.
+    Risk {
+        #[command(subcommand)]
+        command: risk::RiskCommand,
+    },
     /// x402 configuration checks.
     X402 {
         #[command(subcommand)]
@@ -172,6 +178,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
         Command::Feed { command } => pipeline::feed(command).map(|()| ExitCode::SUCCESS),
         Command::Warehouse { command } => pipeline::warehouse(command).map(|()| ExitCode::SUCCESS),
         Command::Serve(args) => pipeline::serve(args).map(|()| ExitCode::SUCCESS),
+        Command::Risk { command } => risk::run(command).map(|()| ExitCode::SUCCESS),
         Command::X402 { command } => pipeline::x402(command).map(|()| ExitCode::SUCCESS),
     }
 }

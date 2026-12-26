@@ -1,0 +1,2834 @@
+{
+ "taken_at_ms": 0,
+ "exchanges": {
+  "": {
+   "universe": [
+    {
+     "name": "BTC",
+     "maxLeverage": 40,
+     "marginTableId": 56
+    },
+    {
+     "name": "ETH",
+     "maxLeverage": 25,
+     "marginTableId": 55
+    },
+    {
+     "name": "ATOM",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "SOL",
+     "maxLeverage": 20,
+     "marginTableId": 54
+    },
+    {
+     "name": "AVAX",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "BNB",
+     "maxLeverage": 10,
+     "marginTableId": 51
+    },
+    {
+     "name": "APE",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "OP",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "LTC",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "ARB",
+     "maxLeverage": 10,
+     "marginTableId": 51
+    },
+    {
+     "name": "DOGE",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "INJ",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "SUI",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "kPEPE",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "CRV",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "LDO",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "LINK",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "STX",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "CFX",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "XRP",
+     "maxLeverage": 20,
+     "marginTableId": 53
+    },
+    {
+     "name": "BCH",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "APT",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "AAVE",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "WLD",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "TRX",
+     "maxLeverage": 10,
+     "marginTableId": 51
+    },
+    {
+     "name": "kSHIB",
+     "maxLeverage": 10,
+     "marginTableId": 51
+    },
+    {
+     "name": "UNI",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "SEI",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "RUNE",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "ZRO",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "DOT",
+     "maxLeverage": 10,
+     "marginTableId": 51
+    },
+    {
+     "name": "KAS",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "TIA",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "ADA",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "MINA",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "PENDLE",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "FET",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "NEAR",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "MEME",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "FIL",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "PYTH",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "kBONK",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "JUP",
+     "maxLeverage": 10,
+     "marginTableId": 51
+    },
+    {
+     "name": "kLUNC",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "GALA",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "JTO",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "WIF",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "ONDO",
+     "maxLeverage": 10,
+     "marginTableId": 51
+    },
+    {
+     "name": "ZETA",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "W",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "STRK",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "TAO",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "ETHFI",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "ENA",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "MNT",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "TNSR",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "HBAR",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "EIGEN",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "ZK",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "RENDER",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "POL",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "GRASS",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "PURR",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "XLM",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "SAND",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "ALGO",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "HYPE",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "VIRTUAL",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "PENGU",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "USUAL",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "FARTCOIN",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "GRIFFAIN",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "SPX",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "MORPHO",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "TRUMP",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "VVV",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "BERA",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "KAITO",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "NIL",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "PAXG",
+     "maxLeverage": 10,
+     "marginTableId": 51
+    },
+    {
+     "name": "INIT",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "RESOLV",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "PUMP",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "XPL",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "WLFI",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "SKY",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "ASTER",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "2Z",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "ZEC",
+     "maxLeverage": 10,
+     "marginTableId": 52
+    },
+    {
+     "name": "MON",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "MET",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "MEGA",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "CC",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "ICP",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "AERO",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "FOGO",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "LIT",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "XMR",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "DASH",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "CHIP",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "GRAM",
+     "maxLeverage": 5,
+     "marginTableId": 5
+    },
+    {
+     "name": "CASHCAT",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "PONS",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "USELESS",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    },
+    {
+     "name": "XTEN",
+     "maxLeverage": 3,
+     "marginTableId": 3
+    }
+   ],
+   "marginTables": [
+    [
+     51,
+     {
+      "marginTiers": [
+       {
+        "lowerBound": "0.0",
+        "maxLeverage": 10
+       },
+       {
+        "lowerBound": "3000000.0",
+        "maxLeverage": 5
+       }
+      ]
+     }
+    ],
+    [
+     52,
+     {
+      "marginTiers": [
+       {
+        "lowerBound": "0.0",
+        "maxLeverage": 10
+       },
+       {
+        "lowerBound": "20000000.0",
+        "maxLeverage": 5
+       }
+      ]
+     }
+    ],
+    [
+     53,
+     {
+      "marginTiers": [
+       {
+        "lowerBound": "0.0",
+        "maxLeverage": 20
+       },
+       {
+        "lowerBound": "40000000.0",
+        "maxLeverage": 10
+       }
+      ]
+     }
+    ],
+    [
+     54,
+     {
+      "marginTiers": [
+       {
+        "lowerBound": "0.0",
+        "maxLeverage": 20
+       },
+       {
+        "lowerBound": "70000000.0",
+        "maxLeverage": 10
+       }
+      ]
+     }
+    ],
+    [
+     55,
+     {
+      "marginTiers": [
+       {
+        "lowerBound": "0.0",
+        "maxLeverage": 25
+       },
+       {
+        "lowerBound": "100000000.0",
+        "maxLeverage": 15
+       }
+      ]
+     }
+    ],
+    [
+     56,
+     {
+      "marginTiers": [
+       {
+        "lowerBound": "0.0",
+        "maxLeverage": 40
+       },
+       {
+        "lowerBound": "150000000.0",
+        "maxLeverage": 20
+       }
+      ]
+     }
+    ]
+   ],
+   "collateralToken": 0
+  },
+  "xyz": {
+   "universe": [
+    {
+     "name": "xyz:MSTR",
+     "maxLeverage": 10,
+     "marginTableId": 10
+    }
+   ],
+   "marginTables": [],
+   "collateralToken": 0
+  }
+ },
+ "accounts": [
+  {
+   "id": "account-01",
+   "mode": "disabled",
+   "perp": {
+    "": {
+     "crossMarginSummary": {
+      "accountValue": "284.77314",
+      "totalRawUsd": "229.528335"
+     },
+     "crossMaintenanceMarginUsed": "9.207467",
+     "time": 0,
+     "assetPositions": [
+      {
+       "position": {
+        "coin": "PURR",
+        "szi": "735.0",
+        "positionValue": "55.244805",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "spot": {
+    "balances": []
+   }
+  },
+  {
+   "id": "account-02",
+   "mode": "default",
+   "perp": {
+    "": {
+     "crossMarginSummary": {
+      "accountValue": "1525.070681",
+      "totalRawUsd": "1525.070681"
+     },
+     "crossMaintenanceMarginUsed": "0.0",
+     "time": 0,
+     "assetPositions": [
+      {
+       "position": {
+        "coin": "FARTCOIN",
+        "szi": "47413.1",
+        "positionValue": "3189.479237",
+        "liquidationPx": "0.0598807114",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "isolated",
+         "rawUsd": "-2555.217141"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "spot": {
+    "balances": []
+   }
+  },
+  {
+   "id": "account-03",
+   "mode": "disabled",
+   "perp": {
+    "": {
+     "crossMarginSummary": {
+      "accountValue": "6520427.7494350001",
+      "totalRawUsd": "2113844.4212870002"
+     },
+     "crossMaintenanceMarginUsed": "224770.787072",
+     "time": 0,
+     "assetPositions": [
+      {
+       "position": {
+        "coin": "SOL",
+        "szi": "23699.82",
+        "positionValue": "1416419.7423",
+        "liquidationPx": null,
+        "maxLeverage": 20,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "BNB",
+        "szi": "1314.046",
+        "positionValue": "607522.88718",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "HYPE",
+        "szi": "-5772.08",
+        "positionValue": "398521.142232",
+        "liquidationPx": "1107.8129402071",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ZEC",
+        "szi": "3486.17",
+        "positionValue": "2781161.8409000002",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "spot": {
+    "balances": []
+   }
+  },
+  {
+   "id": "account-04",
+   "mode": "disabled",
+   "perp": {
+    "": {
+     "crossMarginSummary": {
+      "accountValue": "5398966.1148619996",
+      "totalRawUsd": "-4352649.3971659997"
+     },
+     "crossMaintenanceMarginUsed": "391535.475219",
+     "time": 0,
+     "assetPositions": [
+      {
+       "position": {
+        "coin": "BTC",
+        "szi": "52.6248",
+        "positionValue": "2574036.8424",
+        "liquidationPx": null,
+        "maxLeverage": 40,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ETH",
+        "szi": "1172.2876",
+        "positionValue": "1825720.7082400001",
+        "liquidationPx": null,
+        "maxLeverage": 25,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "SOL",
+        "szi": "49374.82",
+        "positionValue": "2950886.1173",
+        "liquidationPx": null,
+        "maxLeverage": 20,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "AVAX",
+        "szi": "-128.39",
+        "positionValue": "738.88445",
+        "liquidationPx": "37150.2488201128",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "OP",
+        "szi": "2242.6",
+        "positionValue": "144.468292",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "DOGE",
+        "szi": "349708.0",
+        "positionValue": "17199.688564",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "INJ",
+        "szi": "-86.5",
+        "positionValue": "448.2084",
+        "liquidationPx": "52631.8830150604",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "SUI",
+        "szi": "-400.0",
+        "positionValue": "230.58",
+        "liquidationPx": "11923.0303539119",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "kPEPE",
+        "szi": "2611000.0",
+        "positionValue": "10125.458",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "CRV",
+        "szi": "376.5",
+        "positionValue": "52.028535",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "LDO",
+        "szi": "3230.6",
+        "positionValue": "707.404482",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "LINK",
+        "szi": "7088.2",
+        "positionValue": "55227.7103",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "CFX",
+        "szi": "10378.0",
+        "positionValue": "311.173952",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "XRP",
+        "szi": "-303810.0",
+        "positionValue": "243783.2202",
+        "liquidationPx": "16.8825298878",
+        "maxLeverage": 20,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "BCH",
+        "szi": "-1.669",
+        "positionValue": "306.96248",
+        "liquidationPx": "2857572.5129087847",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "APT",
+        "szi": "-567.75",
+        "positionValue": "196.725375",
+        "liquidationPx": "8400.137889809",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "AAVE",
+        "szi": "-418.44",
+        "positionValue": "39040.452",
+        "liquidationPx": "11490.3499033667",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "WLD",
+        "szi": "614287.4",
+        "positionValue": "159346.15156",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "TRX",
+        "szi": "-5919.0",
+        "positionValue": "1693.89942",
+        "liquidationPx": "792.39571089",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "UNI",
+        "szi": "-72857.0",
+        "positionValue": "320825.7995",
+        "liquidationPx": "69.8602380151",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ZRO",
+        "szi": "-12739.7",
+        "positionValue": "7996.072705",
+        "liquidationPx": "357.9523650563",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "DOT",
+        "szi": "378.0",
+        "positionValue": "205.99866",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "TIA",
+        "szi": "-29304.4",
+        "positionValue": "7211.81284",
+        "liquidationPx": "155.588289992",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ADA",
+        "szi": "4605.0",
+        "positionValue": "588.74925",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "MINA",
+        "szi": "539.0",
+        "positionValue": "19.834122",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "FET",
+        "szi": "-922.0",
+        "positionValue": "73.89369",
+        "liquidationPx": "4937.4008309032",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "NEAR",
+        "szi": "-145741.8",
+        "positionValue": "329493.06144",
+        "liquidationPx": "34.9829261269",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "FIL",
+        "szi": "2127.5",
+        "positionValue": "927.568725",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "JUP",
+        "szi": "-468.0",
+        "positionValue": "92.39256",
+        "liquidationPx": "10018.5074821892",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "JTO",
+        "szi": "357.0",
+        "positionValue": "60.98988",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ONDO",
+        "szi": "-2780.0",
+        "positionValue": "431.8174",
+        "liquidationPx": "1686.6854309722",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ETHFI",
+        "szi": "335.7",
+        "positionValue": "119.566269",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "TNSR",
+        "szi": "3344.2",
+        "positionValue": "42.63855",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "EIGEN",
+        "szi": "-4122.82",
+        "positionValue": "289.834246",
+        "liquidationPx": "1104.2198074736",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ZK",
+        "szi": "95017.0",
+        "positionValue": "581.218989",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "GRASS",
+        "szi": "1707.8",
+        "positionValue": "530.903786",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "SAND",
+        "szi": "25684.0",
+        "positionValue": "740.08446",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "HYPE",
+        "szi": "1557.11",
+        "positionValue": "107540.24504",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "FARTCOIN",
+        "szi": "-4010.8",
+        "positionValue": "269.766408",
+        "liquidationPx": "1189.1022559022",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "GRIFFAIN",
+        "szi": "29934.0",
+        "positionValue": "260.755074",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "TRUMP",
+        "szi": "-102.5",
+        "positionValue": "77.355725",
+        "liquidationPx": "46527.4040711173",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "VVV",
+        "szi": "-297.9",
+        "positionValue": "9741.6279",
+        "liquidationPx": "14440.5002796518",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "NIL",
+        "szi": "8684.0",
+        "positionValue": "305.190496",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "RESOLV",
+        "szi": "5618435.0",
+        "positionValue": "43700.18743",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "PUMP",
+        "szi": "22182671.0",
+        "positionValue": "69520.490914",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "XPL",
+        "szi": "-6033655.0",
+        "positionValue": "147758.177295",
+        "liquidationPx": "0.778958666",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ASTER",
+        "szi": "-8230.0",
+        "positionValue": "3288.9549",
+        "liquidationPx": "553.5235270113",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ZEC",
+        "szi": "3613.01",
+        "positionValue": "2881158.6943999999",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "MON",
+        "szi": "1361.0",
+        "positionValue": "12.00402",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "MET",
+        "szi": "-10330.0",
+        "positionValue": "1663.4399",
+        "liquidationPx": "415.6579714722",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "CC",
+        "szi": "2326.0",
+        "positionValue": "211.542722",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ICP",
+        "szi": "671.4",
+        "positionValue": "958.02066",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "AERO",
+        "szi": "-203.0",
+        "positionValue": "84.042",
+        "liquidationPx": "21143.6820069374",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "LIT",
+        "szi": "2867.0",
+        "positionValue": "7558.8455",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "XMR",
+        "szi": "383.56",
+        "positionValue": "155533.58",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "GRAM",
+        "szi": "2933.0",
+        "positionValue": "2116.48213",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "CASHCAT",
+        "szi": "-259809.0",
+        "positionValue": "12429.002751",
+        "liquidationPx": "0.4951080922",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "isolated",
+         "rawUsd": "150072.461395"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "PONS",
+        "szi": "6176.0",
+        "positionValue": "821.16096",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "USELESS",
+        "szi": "622.0",
+        "positionValue": "79.9892",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "spot": {
+    "balances": []
+   }
+  },
+  {
+   "id": "account-05",
+   "mode": "unifiedAccount",
+   "perp": {
+    "": {
+     "crossMarginSummary": {
+      "accountValue": "20.598974",
+      "totalRawUsd": "-40.847038"
+     },
+     "crossMaintenanceMarginUsed": "10.241002",
+     "time": 0,
+     "assetPositions": [
+      {
+       "position": {
+        "coin": "MINA",
+        "szi": "1671.0",
+        "positionValue": "61.446012",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "spot": {
+    "balances": [
+     {
+      "coin": "USDC",
+      "token": 0,
+      "total": "346.034585"
+     }
+    ],
+    "tokenToAvailableAfterMaintenance": [
+     [
+      0,
+      "335.793583"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "account-06",
+   "mode": "unifiedAccount",
+   "perp": {
+    "": {
+     "crossMarginSummary": {
+      "accountValue": "2453.010261",
+      "totalRawUsd": "2453.010261"
+     },
+     "crossMaintenanceMarginUsed": "0.0",
+     "time": 0,
+     "assetPositions": [
+      {
+       "position": {
+        "coin": "USUAL",
+        "szi": "7075.1",
+        "positionValue": "70.963253",
+        "liquidationPx": "0.0000027829",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "isolated",
+         "rawUsd": "-0.016408"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "spot": {
+    "balances": [
+     {
+      "coin": "USDC",
+      "token": 0,
+      "total": "15593.989607"
+     }
+    ],
+    "tokenToAvailableAfterMaintenance": [
+     [
+      0,
+      "15523.042762"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "account-07",
+   "mode": "unifiedAccount",
+   "perp": {
+    "": {
+     "crossMarginSummary": {
+      "accountValue": "97.436073",
+      "totalRawUsd": "-393.322119"
+     },
+     "crossMaintenanceMarginUsed": "49.075819",
+     "time": 0,
+     "assetPositions": [
+      {
+       "position": {
+        "coin": "PENGU",
+        "szi": "149076.0",
+        "positionValue": "490.758192",
+        "liquidationPx": "0.0029311419",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      }
+     ]
+    },
+    "xyz": {
+     "crossMarginSummary": {
+      "accountValue": "0.0",
+      "totalRawUsd": "0.0"
+     },
+     "crossMaintenanceMarginUsed": "0.0",
+     "time": 0,
+     "assetPositions": [
+      {
+       "position": {
+        "coin": "xyz:MSTR",
+        "szi": "4.543",
+        "positionValue": "295.535779",
+        "liquidationPx": "56.201691208",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "isolated",
+         "rawUsd": "-242.558069"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "spot": {
+    "balances": [
+     {
+      "coin": "USDC",
+      "token": 0,
+      "total": "150.469281"
+     }
+    ],
+    "tokenToAvailableAfterMaintenance": [
+     [
+      0,
+      "48.415752"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "account-08",
+   "mode": "portfolioMargin",
+   "perp": {
+    "": {
+     "crossMarginSummary": {
+      "accountValue": "49279.864675",
+      "totalRawUsd": "47391.502597"
+     },
+     "crossMaintenanceMarginUsed": "12916.072554",
+     "time": 0,
+     "assetPositions": [
+      {
+       "position": {
+        "coin": "BTC",
+        "szi": "0.04007",
+        "positionValue": "1959.78363",
+        "liquidationPx": null,
+        "maxLeverage": 40,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ETH",
+        "szi": "1.8915",
+        "positionValue": "2944.87635",
+        "liquidationPx": null,
+        "maxLeverage": 25,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ATOM",
+        "szi": "-987.88",
+        "positionValue": "937.00418",
+        "liquidationPx": "63.9037828444",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "SOL",
+        "szi": "22.32",
+        "positionValue": "1333.5084",
+        "liquidationPx": null,
+        "maxLeverage": 20,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "AVAX",
+        "szi": "105.61",
+        "positionValue": "608.609308",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "BNB",
+        "szi": "4.434",
+        "positionValue": "2050.5033",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "APE",
+        "szi": "-34926.0",
+        "positionValue": "1737.91776",
+        "liquidationPx": "1.8304467324",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "OP",
+        "szi": "-22592.3",
+        "positionValue": "1455.395966",
+        "liquidationPx": "2.8172280282",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "LTC",
+        "szi": "-22.35",
+        "positionValue": "929.91645",
+        "liquidationPx": "2956.7658919783",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ARB",
+        "szi": "15388.6",
+        "positionValue": "1639.039786",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "DOGE",
+        "szi": "14145.0",
+        "positionValue": "695.382345",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "INJ",
+        "szi": "12.8",
+        "positionValue": "66.30912",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "SUI",
+        "szi": "4280.8",
+        "positionValue": "2467.23908",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "kPEPE",
+        "szi": "-1091903.0",
+        "positionValue": "4233.307931",
+        "liquidationPx": "0.0635469535",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "CRV",
+        "szi": "-18181.8",
+        "positionValue": "2515.270212",
+        "liquidationPx": "3.7218026514",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "LDO",
+        "szi": "-4378.6",
+        "positionValue": "957.512248",
+        "liquidationPx": "14.4223672095",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "LINK",
+        "szi": "120.0",
+        "positionValue": "935.196",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "STX",
+        "szi": "5631.5",
+        "positionValue": "1040.92646",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "XRP",
+        "szi": "1812.0",
+        "positionValue": "1452.60792",
+        "liquidationPx": null,
+        "maxLeverage": 20,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "BCH",
+        "szi": "0.416",
+        "positionValue": "76.49824",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "APT",
+        "szi": "2415.03",
+        "positionValue": "836.324889",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "AAVE",
+        "szi": "3.75",
+        "positionValue": "349.78125",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "WLD",
+        "szi": "-17951.4",
+        "positionValue": "4658.3883",
+        "liquidationPx": "3.8889551531",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "TRX",
+        "szi": "17864.0",
+        "positionValue": "5112.31952",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "kSHIB",
+        "szi": "27718.0",
+        "positionValue": "87.644316",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "UNI",
+        "szi": "-207.7",
+        "positionValue": "914.2954",
+        "liquidationPx": "318.0938692161",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "SEI",
+        "szi": "200.0",
+        "positionValue": "6.1332",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "RUNE",
+        "szi": "-1759.6",
+        "positionValue": "846.332408",
+        "liquidationPx": "35.8255269514",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ZRO",
+        "szi": "7026.5",
+        "positionValue": "4408.84769",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "DOT",
+        "szi": "1049.7",
+        "positionValue": "571.845069",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "KAS",
+        "szi": "-80015.0",
+        "positionValue": "1933.082385",
+        "liquidationPx": "0.7570018559",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "TIA",
+        "szi": "-389.7",
+        "positionValue": "95.889582",
+        "liquidationPx": "159.8361673035",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ADA",
+        "szi": "6566.0",
+        "positionValue": "839.66008",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "PENDLE",
+        "szi": "-1361.0",
+        "positionValue": "1295.45424",
+        "liquidationPx": "46.6478464779",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "FET",
+        "szi": "23121.0",
+        "positionValue": "1853.679933",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "NEAR",
+        "szi": "2361.4",
+        "positionValue": "5328.73524",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "MEME",
+        "szi": "-42264.0",
+        "positionValue": "15.553152",
+        "liquidationPx": "1.3877998832",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "FIL",
+        "szi": "-2554.5",
+        "positionValue": "1112.68911",
+        "liquidationPx": "24.7817396463",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "PYTH",
+        "szi": "7176.0",
+        "positionValue": "295.249344",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "kBONK",
+        "szi": "6238.0",
+        "positionValue": "12.28886",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "JUP",
+        "szi": "5442.0",
+        "positionValue": "1073.21682",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "kLUNC",
+        "szi": "9682.0",
+        "positionValue": "349.065146",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "GALA",
+        "szi": "362456.0",
+        "positionValue": "321.136016",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "WIF",
+        "szi": "13967.0",
+        "positionValue": "1590.8413",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ONDO",
+        "szi": "-5332.0",
+        "positionValue": "828.16624",
+        "liquidationPx": "12.3747125799",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ZETA",
+        "szi": "-15550.8",
+        "positionValue": "353.936208",
+        "liquidationPx": "3.7935255627",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "W",
+        "szi": "24673.4",
+        "positionValue": "160.3771",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "STRK",
+        "szi": "-175397.3",
+        "positionValue": "10983.378926",
+        "liquidationPx": "0.4171993739",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "TAO",
+        "szi": "-13.99",
+        "positionValue": "2400.1244",
+        "liquidationPx": "4617.0399725778",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ETHFI",
+        "szi": "6228.4",
+        "positionValue": "2217.372684",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ENA",
+        "szi": "-24874.0",
+        "positionValue": "3192.08042",
+        "liquidationPx": "2.7476835915",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "MNT",
+        "szi": "22089.0",
+        "positionValue": "4371.4131",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "HBAR",
+        "szi": "-4861.0",
+        "positionValue": "227.985761",
+        "liquidationPx": "12.8410307709",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "EIGEN",
+        "szi": "-6825.63",
+        "positionValue": "479.841789",
+        "liquidationPx": "9.1818786844",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ZK",
+        "szi": "18608.0",
+        "positionValue": "113.899568",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "RENDER",
+        "szi": "874.4",
+        "positionValue": "901.567608",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "POL",
+        "szi": "-31036.0",
+        "positionValue": "1753.68918",
+        "liquidationPx": "2.0603800102",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "GRASS",
+        "szi": "-3377.8",
+        "positionValue": "1050.056686",
+        "liquidationPx": "17.6708146717",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "PURR",
+        "szi": "-2312.0",
+        "positionValue": "173.790728",
+        "liquidationPx": "25.4378078894",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "XLM",
+        "szi": "2384.0",
+        "positionValue": "274.37456",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ALGO",
+        "szi": "-18540.0",
+        "positionValue": "1983.4092",
+        "liquidationPx": "3.4614710904",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "HYPE",
+        "szi": "15.43",
+        "positionValue": "1065.37978",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "VIRTUAL",
+        "szi": "-3718.7",
+        "positionValue": "1204.077873",
+        "liquidationPx": "17.0479852338",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "PENGU",
+        "szi": "560108.0",
+        "positionValue": "1843.875536",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "FARTCOIN",
+        "szi": "-19559.3",
+        "positionValue": "1314.971739",
+        "liquidationPx": "3.246907433",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "SPX",
+        "szi": "-2560.3",
+        "positionValue": "678.351485",
+        "liquidationPx": "24.5559568414",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "MORPHO",
+        "szi": "-2618.7",
+        "positionValue": "4084.229268",
+        "liquidationPx": "25.3089296535",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "TRUMP",
+        "szi": "-1095.4",
+        "positionValue": "825.646796",
+        "liquidationPx": "60.233200686",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "VVV",
+        "szi": "31.3",
+        "positionValue": "1022.7901",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "BERA",
+        "szi": "-2997.6",
+        "positionValue": "204.166536",
+        "liquidationPx": "20.8154628209",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "KAITO",
+        "szi": "798.0",
+        "positionValue": "88.64184",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "PAXG",
+        "szi": "0.374",
+        "positionValue": "1350.8506",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "INIT",
+        "szi": "538.0",
+        "positionValue": "122.45418",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "PUMP",
+        "szi": "-146558.0",
+        "positionValue": "458.140308",
+        "liquidationPx": "0.4476858414",
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "XPL",
+        "szi": "96936.0",
+        "positionValue": "2372.314728",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "WLFI",
+        "szi": "332573.0",
+        "positionValue": "2199.970395",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "SKY",
+        "szi": "-33975.0",
+        "positionValue": "1471.695075",
+        "liquidationPx": "1.7692455096",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ASTER",
+        "szi": "1922.0",
+        "positionValue": "767.91588",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "2Z",
+        "szi": "-130146.0",
+        "positionValue": "1864.99218",
+        "liquidationPx": "0.4648887656",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ZEC",
+        "szi": "6.69",
+        "positionValue": "5337.6834",
+        "liquidationPx": null,
+        "maxLeverage": 10,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "MON",
+        "szi": "-385711.0",
+        "positionValue": "3389.242557",
+        "liquidationPx": "0.1700275786",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "MET",
+        "szi": "1371.0",
+        "positionValue": "220.52535",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "MEGA",
+        "szi": "-20300.0",
+        "positionValue": "754.6728",
+        "liquidationPx": "2.925768173",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "CC",
+        "szi": "1426.0",
+        "positionValue": "129.92286",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "ICP",
+        "szi": "63.0",
+        "positionValue": "89.8884",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "AERO",
+        "szi": "-8589.0",
+        "positionValue": "3541.58826",
+        "liquidationPx": "7.2394934652",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "FOGO",
+        "szi": "-14067.0",
+        "positionValue": "21.269304",
+        "liquidationPx": "4.1700213561",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "LIT",
+        "szi": "-886.0",
+        "positionValue": "2335.5846",
+        "liquidationPx": "72.8305298153",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "XMR",
+        "szi": "18.415",
+        "positionValue": "7447.7626",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "DASH",
+        "szi": "-28.64",
+        "positionValue": "856.6224",
+        "liquidationPx": "2201.4276262697",
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "CHIP",
+        "szi": "4705.0",
+        "positionValue": "91.592235",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "GRAM",
+        "szi": "1230.0",
+        "positionValue": "886.5963",
+        "liquidationPx": null,
+        "maxLeverage": 5,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "CASHCAT",
+        "szi": "31504.0",
+        "positionValue": "1508.285504",
+        "liquidationPx": null,
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "PONS",
+        "szi": "-1399.0",
+        "positionValue": "186.012439",
+        "liquidationPx": "42.0474864556",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "USELESS",
+        "szi": "-19636.0",
+        "positionValue": "2524.60052",
+        "liquidationPx": "3.1148411913",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      },
+      {
+       "position": {
+        "coin": "XTEN",
+        "szi": "-1278.0",
+        "positionValue": "224.00784",
+        "liquidationPx": "46.058238617",
+        "maxLeverage": 3,
+        "leverage": {
+         "type": "cross"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "spot": {
+    "balances": [
+     {
+      "coin": "USDC",
+      "token": 0,
+      "total": "81327.56376868"
+     }
+    ],
+    "tokenToAvailableAfterMaintenance": [
+     [
+      0,
+      "68411.49128537"
+     ]
+    ]
+   }
+  }
+ ]
+}

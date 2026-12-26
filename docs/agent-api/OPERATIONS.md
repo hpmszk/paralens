@@ -75,6 +75,16 @@ scripts/payments.sh on       # copy PAY_TO + CDP key from .env, check the facili
 scripts/payments.sh off      # serve unpaid again
 ```
 
+## Liquidation forward test
+
+```bash
+scripts/deploy-risk.sh         # start, or resume after a new build
+scripts/deploy-risk.sh score   # counts so far, no addresses
+scripts/deploy-risk.sh stop    # stop; the log stays
+```
+
+Its own compose project (`paralens-risk`), limited to 96 MB and a quarter of the CPU. No port, no secret. It uses up to 1,000 of the 1,200 request weight a minute Hyperliquid allows per IP address, so nothing else on the VM should call Hyperliquid while it runs. `/opt/paralens-risk/data/events.jsonl` joins addresses to how close they are to liquidation: do not publish it.
+
 ## Restart behaviour
 
 - Docker's `restart: unless-stopped` restarts the API on crash and on VM reboot (Docker is enabled under systemd).
