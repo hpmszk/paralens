@@ -109,9 +109,8 @@ The first two experiments look back. This one writes each call down before the
 outcome is known, so it can be wrong in both directions.
 
 **Method.** `paralens risk watch` finds accounts through the live trade stream,
-follows
-those within 20% of liquidation, and re-values them every 2 seconds at the
-venue's mark prices. The distance to liquidation is the equity left above
+follows those within 20% of liquidation, and re-values them every 2 seconds at
+the venue's mark prices. The distance to liquidation is the equity left above
 maintenance, as a share of position size. For each pool of collateral it logs:
 
 - **alert**: the distance fell to 1%. Re-arms above 2%.
