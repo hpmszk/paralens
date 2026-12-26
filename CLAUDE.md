@@ -12,16 +12,17 @@ evaluation set comes first.
 
 Cargo workspace, virtual root, dependencies point downward only. Crates are
 grouped by domain: `crates/txn`, `crates/wallet`, `crates/contract/*`,
-`crates/incentives`, `crates/platform/*`, `crates/kernel/*`. Shared
+`crates/incentives`, `crates/risk`, `crates/platform/*`, `crates/kernel/*`. Shared
 versions live in `[workspace.dependencies]`; every crate inherits
 `[workspace.package]` and `[lints]`.
 
 | Crate | Lib | Role |
 | --- | --- | --- |
-| `apps/cli` | bin `paralens` | `inspect`, `fetch-code`, `eval`, and the pipeline: `extract`, `decode`, `features`, `jobs`, `feed`, `warehouse`, `serve`, `x402` |
+| `apps/cli` | bin `paralens` | `inspect`, `fetch-code`, `eval`, and the pipeline: `extract`, `decode`, `features`, `jobs`, `feed`, `warehouse`, `serve`, `x402`; `risk` (Hyperliquid) |
 | `crates/txn` | `paralens_txn` | Transaction intelligence: the L0–L6 engine (from `archive/paralens-txn-engine`) |
 | `crates/wallet` | `paralens_wallet` | Wallet intelligence: positions, PnL, reconciliation, reports |
 | `crates/incentives` | `paralens_incentives` | Incentive intelligence: Merkl ingestion and program economics |
+| `crates/risk` | `paralens_risk` | Risk intelligence: margin rules, liquidation prices, Hyperliquid adapter; the venue's figures are `Claimed`, never inputs |
 | `crates/platform/api` | `paralens_api` | One explanation object behind REST, MCP (2026-07-28) and x402 v2 |
 | `crates/contract/feed` | `paralens_feed` | Daily family feed: a UTC day's deployments grouped by skeleton |
 | `crates/platform/warehouse` | `paralens_warehouse` | ClickHouse DDL from the Parquet column lists; load-once loader |

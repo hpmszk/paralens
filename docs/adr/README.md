@@ -12,6 +12,7 @@ that supersedes it and mark the old one `Superseded by NNNN`.
 | [0004](0004-gated-spending.md) | No hardware before Gate 1 | Accepted |
 | [0005](0005-first-wedge.md) | First product: evidence-backed explanations of unverified contracts | Accepted |
 | [0006](0006-taxonomy-dimensions.md) | A finding answers what the code is, what it can do, and what it did | Accepted |
+| [0007](0007-risk-engine-experiment.md) | Test an independent liquidation-risk engine before choosing the next product | Proposed |
 
 Template:
 

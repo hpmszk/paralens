@@ -104,7 +104,9 @@ pub struct SpotState {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SpotBalance {
     pub coin: String,
-    pub token: u32,
+    /// Absent for outcome tokens, which are never collateral.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub token: Option<u32>,
     pub total: Decimal,
 }
 

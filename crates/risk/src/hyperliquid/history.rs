@@ -306,7 +306,7 @@ pub fn replay(history: &AccountHistory, markets: &Markets) -> Result<Replay, His
         .spot
         .balances
         .iter()
-        .filter(|balance| balance.token == USDC)
+        .filter(|balance| balance.token == Some(USDC))
         .map(|balance| balance.total)
         .sum();
     if history.mode == AccountMode::Default {

@@ -17,6 +17,8 @@ const SAME: f64 = 1e-5;
 /// Dollar figures are reported to six decimals, so tiny ones can differ by more
 /// than [`SAME`] through rounding alone.
 const SAME_USD: f64 = 1e-4;
+/// Prices are reported to ten decimals, which is coarse for a price near zero.
+const SAME_PRICE: f64 = 1e-10;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -32,18 +34,19 @@ pub enum Figure {
 }
 
 impl Figure {
-    fn is_usd(self) -> bool {
-        matches!(
-            self,
-            Self::CrossMaintenance | Self::AvailableAfterMaintenance
-        )
+    /// How far apart two equal figures can be once reported.
+    fn rounding(self) -> f64 {
+        match self {
+            Self::LiquidationPriceCross | Self::LiquidationPriceIsolated => SAME_PRICE,
+            Self::CrossMaintenance | Self::AvailableAfterMaintenance => SAME_USD,
+        }
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Agreement {
-    /// Within a tenth of a basis point, or six-decimal rounding.
+    /// Within a tenth of a basis point, or the rounding of the reported figure.
     Same,
     /// Both say there is no liquidation price.
     BothNone,
@@ -117,7 +120,7 @@ fn compare(
             let divergence = claim.compare(derived);
             let error = divergence.delta.abs();
             let relative = error / divergence.claimed.abs();
-            let agreement = if relative <= SAME || (figure.is_usd() && error <= SAME_USD) {
+            let agreement = if relative <= SAME || error <= figure.rounding() {
                 Agreement::Same
             } else if relative <= 1e-4 {
                 Agreement::Within1Bp
@@ -283,7 +286,9 @@ pub fn check(account: &AccountCapture, markets: &Markets, snapshot: &ContentId) 
         .then(|| {
             let mut available: BTreeMap<u32, Decimal> = BTreeMap::new();
             for balance in &account.spot.balances {
-                *available.entry(balance.token).or_default() += balance.total;
+                if let Some(token) = balance.token {
+                    *available.entry(token).or_default() += balance.total;
+                }
             }
             for (token, equity) in &isolated_equity {
                 *available.entry(*token).or_default() -= *equity;

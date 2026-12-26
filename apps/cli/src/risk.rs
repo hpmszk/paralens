@@ -123,10 +123,12 @@ impl Info {
             if !status.is_success() {
                 bail!("{kind}: HTTP {status}");
             }
-            return response
-                .json()
+            let body = response
+                .bytes()
                 .await
-                .map_err(|e| anyhow!("{kind}: {}", e.without_url()));
+                .map_err(|e| anyhow!("{kind}: {}", e.without_url()))?;
+            return serde_json::from_slice(&body)
+                .with_context(|| format!("{kind}: unexpected response"));
         }
         bail!("{kind}: still rate limited after 5 attempts")
     }
@@ -358,8 +360,17 @@ async fn capture(
     eprintln!("{} active accounts not excluded", active.len());
     let names: Vec<String> = exchanges.keys().cloned().collect();
     let mut accounts = Vec::new();
+    // One unreadable account must not lose a long capture. It is reported, so
+    // a gap in the sample is never silent.
+    let mut unreadable = 0usize;
     for address in sample(active, seed, count) {
-        accounts.push(info.account(&address, &names).await?);
+        match info.account(&address, &names).await {
+            Ok(account) => accounts.push(account),
+            Err(error) => {
+                unreadable += 1;
+                eprintln!("account skipped: {error:#}");
+            }
+        }
     }
     let capture = Capture {
         taken_at_ms: now_ms()?,
@@ -368,7 +379,7 @@ async fn capture(
     };
     write(out, &capture)?;
     println!(
-        "wrote {} accounts to {}",
+        "wrote {} accounts ({unreadable} unreadable) to {}",
         capture.accounts.len(),
         out.display()
     );
