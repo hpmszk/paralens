@@ -5,6 +5,7 @@
 //! Captures hold addresses next to their positions. They are scratch data:
 //! write them under `tmp/`, and never commit one.
 
+mod stream;
 mod watch;
 
 use std::collections::{BTreeMap, BTreeSet};

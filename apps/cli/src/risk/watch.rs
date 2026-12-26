@@ -20,7 +20,8 @@ use paralens_risk::hyperliquid::watch::{
 use paralens_risk::hyperliquid::wire::{AccountCapture, AccountMode, Meta};
 use serde_json::{json, Value};
 
-use super::{now_ms, read, sample, write, Info};
+use super::stream::Traders;
+use super::{now_ms, read, write, Info};
 
 /// Exchanges whose marks are fetched: the main one and the largest
 /// builder-deployed one. Accounts with positions elsewhere are not followed.
@@ -33,6 +34,8 @@ const BLIND_AFTER_MS: u64 = 60_000;
 const KEEP_BUFFER: f64 = 0.20;
 const RULES_EVERY: Duration = Duration::from_secs(3600);
 const ALIVE_EVERY: Duration = Duration::from_secs(600);
+/// Accounts waiting to be looked at. More trade than can be read.
+const MAX_CANDIDATES: usize = 5_000;
 /// Addresses looked at and not followed are not looked at again until this many
 /// have piled up, which takes some hours.
 const MAX_REJECTED: usize = 50_000;
@@ -69,10 +72,11 @@ struct Watcher {
     exchanges: Vec<String>,
     markets: Markets,
     modes: BTreeMap<String, AccountMode>,
-    /// Markets still to look for traders in, this round.
-    round: Vec<String>,
-    rounds: u64,
+    /// Accounts an earlier run followed, still to be read.
+    resume: Vec<String>,
+    /// Accounts seen trading, still to be looked at.
     candidates: BTreeSet<String>,
+    traders: Traders,
     rejected: BTreeSet<String>,
     marks_at: Option<u64>,
 }
@@ -91,15 +95,14 @@ impl Watcher {
         let exchanges: BTreeMap<String, Meta> = self.info.exchanges().await?;
         self.markets = Markets::new(exchanges.values());
         self.exchanges = exchanges.keys().cloned().collect();
-        let open: BTreeSet<String> = exchanges
+        let markets: Vec<String> = exchanges
             .iter()
             .filter(|(name, _)| FOLLOWED.contains(&name.as_str()))
             .flat_map(|(_, meta)| &meta.universe)
             .filter(|market| !market.is_delisted)
             .map(|market| market.name.clone())
             .collect();
-        self.rounds += 1;
-        self.round = sample(open, self.rounds, usize::MAX);
+        self.traders.follow(markets);
         Ok(())
     }
 
@@ -230,24 +233,16 @@ impl Watcher {
 
     /// Look for one more account to follow.
     async fn discover(&mut self) -> Result<()> {
-        let Some(address) = self.candidates.pop_first() else {
-            let Some(market) = self.round.pop() else {
-                return self.load_rules().await;
-            };
-            let trades: Vec<Value> = self
-                .info
-                .get(json!({"type": "recentTrades", "coin": market}), 21)
-                .await?;
-            for user in trades
-                .iter()
-                .filter_map(|trade| trade["users"].as_array())
-                .flatten()
-                .filter_map(Value::as_str)
+        for user in self.traders.seen() {
+            if self.candidates.len() < MAX_CANDIDATES
+                && !self.tracker.follows(&user)
+                && !self.rejected.contains(&user)
             {
-                if !self.tracker.follows(user) && !self.rejected.contains(user) {
-                    self.candidates.insert(user.to_owned());
-                }
+                self.candidates.insert(user);
             }
+        }
+        let Some(address) = self.resume.pop().or_else(|| self.candidates.pop_first()) else {
+            tokio::time::sleep(Duration::from_millis(200)).await;
             return Ok(());
         };
         // Cheapest question first, because most accounts fail one: is it near
@@ -349,13 +344,13 @@ pub async fn watch(args: WatchArgs) -> Result<()> {
         exchanges: Vec::new(),
         markets: Markets::default(),
         modes: BTreeMap::new(),
-        round: Vec::new(),
-        rounds: now_ms()?,
-        candidates: if resume.exists() {
+        resume: if resume.exists() {
             read(&resume)?
         } else {
-            BTreeSet::new()
+            Vec::new()
         },
+        candidates: BTreeSet::new(),
+        traders: Traders::default(),
         rejected: BTreeSet::new(),
         marks_at: None,
     };
@@ -411,12 +406,8 @@ fn save(watcher: &mut Watcher, resume: &Path) -> Result<()> {
         accounts,
         refused: super::REFUSED.load(Ordering::Relaxed),
     }])?;
-    // Candidates too: just after a restart, the accounts to resume with are there.
-    let addresses: BTreeSet<&String> = watcher
-        .tracker
-        .addresses()
-        .chain(&watcher.candidates)
-        .collect();
+    // Just after a restart, some are still to be read again.
+    let addresses: BTreeSet<&String> = watcher.tracker.addresses().chain(&watcher.resume).collect();
     write(resume, &addresses)
 }
 
