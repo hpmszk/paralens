@@ -1,6 +1,6 @@
 ---
 name: paralens
-description: Explain what an Ethereum or Base smart contract is and can do (unverified contracts included), or what an on-chain transaction did (swaps, transfers, liquidity, lending, liquidations, fees), with evidence. Use when a task needs to understand a contract address or a transaction hash on chain 1 or 8453. Paid per request with x402 (USDC); no API key.
+description: Explain what an Ethereum or Base smart contract is and can do (unverified contracts included), what an on-chain transaction did (swaps, transfers, liquidity, lending, liquidations, fees), or whether an address about to be paid is a planted lookalike (address poisoning), with evidence. Use when a task needs to understand a contract address a transaction hash on chain 1 or 8453, or before sending a payment to an address. The address check is free; the rest is paid per request with x402 (USDC on Base). No API key.
 ---
 
 # ParaLens
@@ -18,9 +18,14 @@ ParaLens is a paid HTTP API at `https://api.paralens.ai`. It returns structured 
 | --- | --- |
 | What a contract is / can do | `GET /v1/contracts/{chain}/{address}` |
 | What a transaction did | `GET /v1/transactions/{chain}/{hash}` |
+| Is this recipient a fake (free, Ethereum) | `GET /v1/recipients/1/{wallet}/{recipient}` |
 | Many contracts | `POST /v1/contracts/batch` with `{"chain_id": 1, "addresses": [...]}` (up to 25) |
 
-Payment is x402 v2. The first call returns `402` with `accepts[]`. Use an x402 client to sign an EIP-3009 USDC authorization for one entry and retry with `PAYMENT-SIGNATURE`. In JavaScript, `@x402/fetch` does both steps. Sign a new payment for every request: a payment that was already used is refused.
+Payment is x402 v2. The first call returns `402` with `accepts[]`. Use an x402 client to sign an EIP-3009 USDC authorization for one entry and retry with `PAYMENT-SIGNATURE`. The ParaLens clients do both steps inside a spending cap: `npm install https://paralens.ai/sdk/paralens-0.1.0.tgz` or `pip install "paralens[pay] @ https://paralens.ai/sdk/paralens-0.1.0-py3-none-any.whl"`. Any x402 v2 client, such as `@x402/fetch`, works too. Sign a new payment for every request: a payment that was already used is refused.
+
+## Checking a recipient
+
+Run the free check before any USDT or USDC payment on Ethereum. `planted_twin` or `lookalike`: stop and tell the user. `not_flagged` is not proof that the address is right. `503 stale_data` is not a clean result.
 
 ## Reading the result
 

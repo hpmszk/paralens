@@ -16,7 +16,10 @@ The API is live at **https://api.paralens.ai**, paid per call with
 
 | For | Where |
 | --- | --- |
-| Any MCP client | `https://api.paralens.ai/mcp` (streamable HTTP; tools `explain_contract`, `analyze_transaction`, `get_feed`) |
+| Any MCP client | `https://api.paralens.ai/mcp` (streamable HTTP; tools `explain_contract`, `analyze_transaction`, and the free `check_recipient`, `get_feed`) |
+| JavaScript | `npm install https://paralens.ai/sdk/paralens-0.1.0.tgz` ([docs](integrations/js/README.md)) |
+| Python | `pip install "paralens[pay] @ https://paralens.ai/sdk/paralens-0.1.0-py3-none-any.whl"` ([docs](integrations/python/README.md)) |
+| Chat apps that can't pay | `npx -y https://paralens.ai/sdk/paralens-0.1.0.tgz mcp`, a local MCP bridge with a spending cap |
 | REST + x402 | [OpenAPI](https://api.paralens.ai/openapi.json), [pricing](https://api.paralens.ai/v1/pricing), [capabilities](https://api.paralens.ai/v1/capabilities) |
 | Agent docs | [AGENTS.md](https://api.paralens.ai/AGENTS.md), [llms.txt](https://api.paralens.ai/llms.txt), [Agent Skill](integrations/skill/paralens/SKILL.md) |
 | Example paying client | [integrations/examples/x402-client](integrations/examples/x402-client) |

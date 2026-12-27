@@ -61,6 +61,17 @@ pip install "paralens[pay] @ https://paralens.ai/sdk/paralens-0.1.0-py3-none-any
 
 Each signed authorization is single-use. If you present it again you get `402` with `error: "payment_already_used"`, so sign a new one for every request.
 
+### If you have no wallet on Base yet
+
+Payments settle in USDC on Base Mainnet, chain `8453`, network `eip155:8453`, token `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. You sign a message and the facilitator sends the transaction, so you need USDC but no ETH for gas. Base's own guides cover the rest:
+
+- [Set up an agent on Base](https://www.base.org/skill.md)
+- [Get funds](https://docs.base.org/get-started/get-funds.md)
+- [Connect to Base](https://docs.base.org/get-started/connect-to-base.md)
+- [Base AGENTS.md](https://www.base.org/AGENTS.md)
+
+Keep only what you are ready to spend in the paying wallet, and set a spending cap in your client.
+
 ## 4. Errors
 
 Every error is JSON: `{"error": {"code": "...", "message": "..."}}`.

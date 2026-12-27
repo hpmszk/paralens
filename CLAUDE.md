@@ -23,7 +23,7 @@ versions live in `[workspace.dependencies]`; every crate inherits
 | `crates/twins` | `paralens_twins` | Address poisoning: lookalike addresses planted after a payment; `paralens twins follow` publishes it live |
 | `crates/wallet` | `paralens_wallet` | Wallet intelligence: positions, PnL, reconciliation, reports |
 | `crates/incentives` | `paralens_incentives` | Incentive intelligence: Merkl ingestion and program economics |
-| `crates/platform/api` | `paralens_api` | One explanation object behind REST, MCP (2026-07-28) and x402 v2 |
+| `crates/platform/api` | `paralens_api` | One explanation object behind REST, MCP (2025-03-26 to 2026-07-28) and x402 v2; free `check_recipient`. Clients: `integrations/js`, `integrations/python`, published by `scripts/build-sdk.sh` |
 | `crates/contract/feed` | `paralens_feed` | Daily family feed: a UTC day's deployments grouped by skeleton |
 | `crates/platform/warehouse` | `paralens_warehouse` | ClickHouse DDL from the Parquet column lists; load-once loader |
 | `crates/platform/jobs` | `paralens_jobs` | `Job` trait, runner with the rerun check, findings store, `serving.json` index |
