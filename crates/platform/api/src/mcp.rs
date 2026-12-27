@@ -1,4 +1,5 @@
-//! MCP, protocol 2026-07-28, stateless Streamable HTTP (`POST /mcp`).
+//! MCP over stateless Streamable HTTP (`POST /mcp`): protocol 2026-07-28, and
+//! the `initialize`-based versions before it that most clients still speak.
 
 use std::sync::Arc;
 
@@ -13,7 +14,12 @@ use crate::x402::{self, Charge, PayError};
 use crate::{AppState, RequestId};
 
 pub const PROTOCOL_VERSION: &str = "2026-07-28";
+/// Versions that open with `initialize`, newest first. No session is needed:
+/// every tool is a single request and response.
+pub const LEGACY_VERSIONS: [&str; 3] = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const META_VERSION: &str = "io.modelcontextprotocol/protocolVersion";
+
+const INSTRUCTIONS: &str = "ParaLens explains Ethereum (chain 1) and Base (chain 8453) contracts, verified or not, and analyzes transactions from their full call trace. Every finding states its basis (observed, or inferred with a confidence) and carries evidence you can check on chain. Findings never name people. check_recipient is free and tells whether an address about to be paid is a planted lookalike. Paid tools use x402: call without payment to get the PaymentRequired in structuredContent, then retry with the PaymentPayload in params._meta[\"x402/payment\"].";
 
 const HEADER_MISMATCH: i64 = -32020;
 const UNSUPPORTED_VERSION: i64 = -32022;
@@ -87,6 +93,22 @@ pub fn tools() -> Value {
             "annotations": {"readOnlyHint": true, "openWorldHint": true}
         },
         {
+            "name": "check_recipient",
+            "title": "Check an address before paying it",
+            "description": crate::recipients::DESCRIPTION,
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "chain_id": {"type": "integer", "enum": [1]},
+                    "wallet": {"type": "string", "pattern": "^0x[0-9a-fA-F]{40}$", "description": "The wallet that is about to pay"},
+                    "recipient": {"type": "string", "pattern": "^0x[0-9a-fA-F]{40}$", "description": "The address it is about to pay"}
+                },
+                "required": ["chain_id", "wallet", "recipient"],
+                "additionalProperties": false
+            },
+            "annotations": {"readOnlyHint": true, "openWorldHint": true}
+        },
+        {
             "name": "get_feed",
             "title": "Daily family feed",
             "description": "One UTC day's newly deployed contracts on a chain, grouped by code shape, with the findings for each group.",
@@ -151,7 +173,12 @@ fn payment_required_result(state: &AppState, product: &Product, error: Option<&s
         "resultType": "complete",
         "isError": true,
         "structuredContent": body,
-        "content": [{"type": "text", "text": body.to_string()}],
+        "content": [
+            {"type": "text", "text": body.to_string()},
+            {"type": "text", "text": format!(
+                "{} costs ${} in USDC on Base, and this client did not attach an x402 payment. Nothing was charged. To pay from any MCP client, run the ParaLens bridge: https://paralens.ai/#install. check_recipient is free.",
+                product.id, pricing::usd(product.unit_price_atomic))},
+        ],
     })
 }
 
@@ -257,29 +284,36 @@ pub async fn post(
     let params = msg.get("params").cloned().unwrap_or(Value::Null);
     let rid = id.clone().unwrap_or(Value::Null);
 
-    let Some(version) = header(&headers, "mcp-protocol-version") else {
-        return rpc_error(
-            StatusCode::BAD_REQUEST,
-            &rid,
-            HEADER_MISMATCH,
-            "missing MCP-Protocol-Version header",
-            None,
-        );
+    let meta_version = params
+        .get("_meta")
+        .and_then(|m| m.get(META_VERSION))
+        .and_then(Value::as_str);
+    let version = match header(&headers, "mcp-protocol-version") {
+        Some(v) => v,
+        // `initialize` carries its version in the body, and 2025-03-26 clients
+        // never send the header.
+        None if meta_version.is_none() => LEGACY_VERSIONS[2],
+        None => {
+            return rpc_error(
+                StatusCode::BAD_REQUEST,
+                &rid,
+                HEADER_MISMATCH,
+                "missing MCP-Protocol-Version header",
+                None,
+            )
+        }
     };
-    if version != PROTOCOL_VERSION {
+    let legacy = LEGACY_VERSIONS.contains(&version) || method == "initialize";
+    if !legacy && version != PROTOCOL_VERSION {
         return rpc_error(
             StatusCode::BAD_REQUEST,
             &rid,
             UNSUPPORTED_VERSION,
             "unsupported protocol version",
-            Some(json!({"supported": [PROTOCOL_VERSION], "requested": version})),
+            Some(json!({"supported": supported_versions(), "requested": version})),
         );
     }
-    if let Some(meta) = params
-        .get("_meta")
-        .and_then(|m| m.get(META_VERSION))
-        .and_then(Value::as_str)
-    {
+    if let Some(meta) = meta_version {
         if meta != version {
             return rpc_error(
                 StatusCode::BAD_REQUEST,
@@ -290,7 +324,7 @@ pub async fn post(
             );
         }
     }
-    if header(&headers, "mcp-method") != Some(method) {
+    if !legacy && header(&headers, "mcp-method") != Some(method) {
         return rpc_error(
             StatusCode::BAD_REQUEST,
             &rid,
@@ -299,7 +333,7 @@ pub async fn post(
             None,
         );
     }
-    if method == "tools/call" {
+    if !legacy && method == "tools/call" {
         let name = params.get("name").and_then(Value::as_str);
         if name.is_none() || header(&headers, "mcp-name") != name {
             return rpc_error(
@@ -315,7 +349,12 @@ pub async fn post(
         return StatusCode::ACCEPTED.into_response();
     }
     let tool = if method == "tools/call" {
-        const TOOLS: [&str; 3] = ["explain_contract", "analyze_transaction", "get_feed"];
+        const TOOLS: [&str; 4] = [
+            "explain_contract",
+            "analyze_transaction",
+            "check_recipient",
+            "get_feed",
+        ];
         let name = params
             .get("name")
             .and_then(Value::as_str)
@@ -338,14 +377,30 @@ pub async fn post(
     );
 
     match method {
+        "initialize" => {
+            let asked = params.get("protocolVersion").and_then(Value::as_str);
+            let agreed = LEGACY_VERSIONS
+                .into_iter()
+                .find(|v| Some(*v) == asked)
+                .unwrap_or(LEGACY_VERSIONS[0]);
+            result(
+                &rid,
+                json!({
+                    "protocolVersion": agreed,
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "paralens", "title": "ParaLens", "version": env!("CARGO_PKG_VERSION")},
+                    "instructions": INSTRUCTIONS,
+                }),
+            )
+        }
         "server/discover" => result(
             &rid,
             json!({
                 "resultType": "complete",
-                "supportedVersions": [PROTOCOL_VERSION],
+                "supportedVersions": supported_versions(),
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "paralens", "version": env!("CARGO_PKG_VERSION")},
-                "instructions": "ParaLens explains Ethereum (chain 1) and Base (chain 8453) contracts, verified or not, and analyzes transactions from their full call trace. Every finding states its basis (observed, or inferred with a confidence) and carries evidence you can check on chain. Findings never name people. Paid tools use x402: call without payment to get the PaymentRequired in structuredContent, then retry with the PaymentPayload in params._meta[\"x402/payment\"].",
+                "instructions": INSTRUCTIONS,
                 "ttlMs": 3_600_000,
                 "cacheScope": "public"
             }),
@@ -415,6 +470,24 @@ pub async fn post(
                     .await;
                     result(&rid, out)
                 }
+                "check_recipient" => {
+                    let text = |k: &str| args.get(k).and_then(Value::as_str);
+                    let (Some(chain), Some(wallet), Some(recipient)) =
+                        (chain, text("wallet"), text("recipient"))
+                    else {
+                        return rpc_error(
+                            StatusCode::OK,
+                            &rid,
+                            INVALID_PARAMS,
+                            "chain_id, wallet and recipient are required",
+                            None,
+                        );
+                    };
+                    let out = crate::recipients::check(&state, chain, wallet, recipient)
+                        .await
+                        .map_err(|e| format!("{}: {}", e.code, e.message));
+                    result(&rid, tool_result(out))
+                }
                 "get_feed" => {
                     let (Some(chain), Some(date)) =
                         (chain, args.get("date").and_then(Value::as_str))
@@ -442,14 +515,26 @@ pub async fn post(
             }
         }
         "ping" => result(&rid, json!({"resultType": "complete"})),
+        // Before 2026-07-28 an HTTP 404 means "session expired", so clients
+        // would reconnect instead of reading the error.
         _ => rpc_error(
-            StatusCode::NOT_FOUND,
+            if legacy {
+                StatusCode::OK
+            } else {
+                StatusCode::NOT_FOUND
+            },
             &rid,
             METHOD_NOT_FOUND,
             "method not found",
             None,
         ),
     }
+}
+
+fn supported_versions() -> Vec<&'static str> {
+    std::iter::once(PROTOCOL_VERSION)
+        .chain(LEGACY_VERSIONS)
+        .collect()
 }
 
 fn sanitize(s: &str) -> String {

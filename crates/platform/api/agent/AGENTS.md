@@ -1,11 +1,12 @@
 # ParaLens for agents
 
-ParaLens answers two questions about EVM chains, with the evidence for each claim:
+ParaLens answers three questions about EVM chains, with the evidence for each claim:
 
 - **What is this contract, and what can it do?** It works for unverified contracts, because it reads the bytecode.
 - **What did this transaction do?** It covers value movements, execution steps, intent, protocols touched and fees, all from the full call trace.
+- **Is the address I am about to pay a fake?** It finds lookalike addresses that bots plant in a wallet's history (address poisoning). This one is free.
 
-You pay per request with [x402](https://www.x402.org/). There is no account, no API key and no subscription.
+You pay for the first two per request with [x402](https://www.x402.org/). There is no account, no API key and no subscription.
 
 Base URL: `https://api.paralens.ai`
 
@@ -31,6 +32,19 @@ Only call an operation on a chain whose status in `/v1/capabilities` is `support
 
 The chains are `1` (Ethereum) and `8453` (Base). You are charged only when the response is 2xx.
 
+### Free: check an address before paying it
+
+`GET /v1/recipients/{chain}/{wallet}/{recipient}` with chain `1`, the wallet that is about to pay, and the address it is about to pay.
+
+| `verdict` | Meaning | What to do |
+| --- | --- | --- |
+| `planted_twin` | A bot planted this address in the wallet's history to imitate one it paid | Do not pay it |
+| `lookalike` | Same first 3 and last 4 characters as an address the wallet paid, but a different address | Stop and compare the full address |
+| `genuine_but_copied` | The wallet really paid this address, and lookalikes of it exist | Compare the full address, then pay |
+| `not_flagged` | Nothing matches in the window covered | Not proof that the address is right |
+
+It covers USDT and USDC payments of $1 or more on Ethereum over the last 24 hours. If the data is out of date you get `503 stale_data`: do not treat that as a clean result.
+
 ## 3. Paying with x402 v2
 
 1. Call the operation with no payment. You get `402`. The body, which is also base64 in the `PAYMENT-REQUIRED` header, is a `PaymentRequired`: `accepts[]` lists one entry per network, each with the `scheme` (`exact`), `network` (CAIP-2), `amount` (USDC atomic units, 6 decimals), `asset`, `payTo`, `maxTimeoutSeconds` and `extra` (the EIP-712 domain `name` and `version`).
@@ -38,7 +52,12 @@ The chains are `1` (Ethereum) and `8453` (Base). You are charged only when the r
 3. Retry the same request with the header `PAYMENT-SIGNATURE: base64(PaymentPayload)`. `accepted` must be the entry you chose, unchanged.
 4. On `200`, the `PAYMENT-RESPONSE` header (base64 JSON) holds the settlement: `success`, `transaction`, `network` and `payer`.
 
-Any x402 v2 client does this for you. One example is `@x402/fetch` (`wrapFetchWithPayment`).
+Any x402 v2 client does this for you. One example is `@x402/fetch` (`wrapFetchWithPayment`). ParaLens also has its own small clients with a spending cap:
+
+```bash
+npm install https://paralens.ai/sdk/paralens-0.1.0.tgz
+pip install "paralens[pay] @ https://paralens.ai/sdk/paralens-0.1.0-py3-none-any.whl"
+```
 
 Each signed authorization is single-use. If you present it again you get `402` with `error: "payment_already_used"`, so sign a new one for every request.
 
@@ -54,7 +73,7 @@ Every response carries `x-request-id`; quote it when reporting a problem.
 | 404 | `unknown_chain`, `unsupported_chain`, `tx_not_found`, `not_found` | Check `/v1/capabilities`. Do not retry the same input. |
 | 429 | `rate_limited` | Wait 60 seconds. |
 | 502 | `chain_unavailable`, `facilitator_unavailable`, `batch_failed` | Retry later. Nothing was charged. |
-| 503 | `busy`, `no_source` | Retry after a few seconds. Nothing was charged. |
+| 503 | `busy`, `no_source`, `stale_data` | Retry after a few seconds (`stale_data`: a few minutes). Nothing was charged. |
 | 504 | `analysis_timeout` | Retry once later. Nothing was charged. |
 
 ## 5. Reading results
@@ -65,7 +84,9 @@ Every response carries `x-request-id`; quote it when reporting a problem.
 
 ## 6. MCP
 
-`POST /mcp` speaks MCP 2026-07-28 over stateless Streamable HTTP. Its tools are `explain_contract`, `analyze_transaction` and `get_feed`. When payments are on, a paid tool called without payment returns `isError: true`, with the `PaymentRequired` in `structuredContent`. Retry with the `PaymentPayload` in `params._meta["x402/payment"]`; the settlement comes back in `result._meta["x402/payment-response"]`.
+`POST /mcp` speaks MCP over stateless Streamable HTTP: 2026-07-28, and 2025-11-25, 2025-06-18 and 2025-03-26 for clients that open with `initialize`. Its tools are `explain_contract`, `analyze_transaction`, and the free `check_recipient` and `get_feed`. When payments are on, a paid tool called without payment returns `isError: true`, with the `PaymentRequired` in `structuredContent`. Retry with the `PaymentPayload` in `params._meta["x402/payment"]`; the settlement comes back in `result._meta["x402/payment-response"]`.
+
+Most chat apps cannot attach a payment. For those, run the local bridge, which pays from a wallet you choose and stops at a spending cap: `npx -y https://paralens.ai/sdk/paralens-0.1.0.tgz mcp`.
 
 ## 7. What ParaLens does not do (yet)
 

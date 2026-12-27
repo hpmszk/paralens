@@ -222,6 +222,9 @@ pub struct ServeArgs {
     /// Comma-separated Origins allowed on /mcp.
     #[arg(long, env = "PARALENS_ALLOWED_ORIGINS", default_value = "")]
     pub allowed_origins: String,
+    /// Directory `paralens twins follow` writes; turns on `check_recipient`.
+    #[arg(long, env = "PARALENS_TWINS_DIR")]
+    pub twins_dir: Option<PathBuf>,
     /// Free-route requests per minute per IP (0 = unlimited).
     #[arg(long, env = "PARALENS_RATE_LIMIT", default_value_t = 60)]
     pub rate_limit: u32,
@@ -989,6 +992,7 @@ pub fn serve(args: ServeArgs) -> Result<()> {
     state.eval = eval;
     state.rate_limit_per_minute = args.rate_limit;
     state.trust_forwarded = args.trust_proxy;
+    state.twins_dir.clone_from(&args.twins_dir);
     state.tx_slots = Arc::new(tokio::sync::Semaphore::new(args.tx_concurrency.max(1)));
     state.allowed_origins = args
         .allowed_origins

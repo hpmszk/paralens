@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paralens"
+version = "0.1.0"
+description = "Client for the ParaLens API: explain contracts and transactions on Ethereum and Base, and check an address before paying it. Pays per call with x402, inside a spending cap."
+readme = "README.md"
+license = "AGPL-3.0-only"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+pay = ["eth-account>=0.13"]
+
+[project.scripts]
+paralens = "paralens.__main__:main"
+
+[project.urls]
+Homepage = "https://paralens.ai"
+Source = "https://github.com/hpmszk/paralens"
+
+[tool.setuptools]
+packages = ["paralens"]
+
+[tool.setuptools.package-data]
+paralens = ["py.typed"]

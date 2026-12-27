@@ -15,6 +15,7 @@ use axum::{Json, Router};
 use serde_json::{json, Value};
 
 use crate::pricing::{self, Product, PRODUCTS};
+use crate::recipients;
 use crate::AppState;
 
 pub const AGENTS_MD: &str = include_str!("../agent/AGENTS.md");
@@ -113,6 +114,14 @@ pub fn chains(state: &AppState) -> Value {
                     }
                     (p.id.to_string(), v)
                 })
+                .chain(std::iter::once((
+                    "check_recipient".to_string(),
+                    json!({"status": match (c.id, &state.twins_dir) {
+                        (1, Some(_)) => "supported",
+                        (1, None) => "unavailable",
+                        _ => "unsupported",
+                    }}),
+                )))
                 .collect();
             let any = ops
                 .values()
@@ -207,6 +216,7 @@ async fn root(State(state): State<Arc<AppState>>) -> Json<Value> {
             "description": p.description,
         })).collect::<Vec<_>>(),
         "free": [
+            {"id": "check_recipient", "method": "GET", "path": recipients::ROUTE, "description": recipients::DESCRIPTION},
             {"method": "GET", "path": "/v1/feed/{chain}/{date}", "description": "Daily family feed of newly deployed contracts, when the pipeline has produced one"},
             {"method": "POST", "path": "/mcp", "description": "MCP (Streamable HTTP, stateless); paid tools take x402 in _meta"},
         ],
@@ -229,6 +239,23 @@ async fn capabilities(State(state): State<Arc<AppState>>) -> Json<Value> {
             "max_units": p.max_units,
             "processing": processing(p),
         })).collect::<Vec<_>>(),
+        "free_operations": [{
+            "id": "check_recipient",
+            "method": "GET",
+            "path": recipients::ROUTE,
+            "description": recipients::DESCRIPTION,
+            "input": {
+                "chain": {"in": "path", "type": "integer", "enum": [1]},
+                "wallet": {"in": "path", "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$"},
+                "recipient": {"in": "path", "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$"},
+            },
+            "output": {
+                "verdict": "planted_twin | genuine_but_copied | lookalike | not_flagged",
+                "evidence": "[{twin, imitates, real_payment, forged_transfer}]",
+                "coverage": "block and time the answer is good for",
+            },
+            "price_usd": "0",
+        }],
         "not_supported": [
             "Wallet history, PnL and portfolio endpoints: the engine exists but is not served yet.",
             "Arbitrum, Optimism, Polygon and non-EVM chains: not tested, so not served.",
@@ -454,18 +481,39 @@ pub fn openapi(base: &str) -> Value {
             {"name": "date", "in": "path", "required": true, "schema": {"type": "string", "format": "date"}}
         ], "responses": {"200": {"description": "Feed"}, "404": error_response("No feed for that day")}}}),
     );
+    let address = |name: &str, what: &str| json!({"name": name, "in": "path", "required": true, "description": what, "schema": {"type": "string", "pattern": "^0x[0-9a-fA-F]{40}$"}});
+    paths.insert(
+        recipients::ROUTE.into(),
+        json!({"get": {"operationId": "check_recipient", "summary": recipients::DESCRIPTION, "parameters": [
+            {"name": "chain", "in": "path", "required": true, "schema": {"type": "integer", "enum": [1]}},
+            address("wallet", "The wallet that is about to pay"),
+            address("recipient", "The address it is about to pay"),
+        ], "responses": {
+            "200": {"description": "The verdict with its evidence", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RecipientCheck"}}}},
+            "400": error_response("Invalid address"),
+            "404": error_response("Chain not covered"),
+            "429": error_response("Rate limited"),
+            "503": error_response("Data is not up to date; not a clean result"),
+        }}}),
+    );
     json!({
         "openapi": "3.1.0",
         "info": {
             "title": "ParaLens API",
             "version": env!("CARGO_PKG_VERSION"),
             "description": "On-chain intelligence for agents, paid per request with x402. Start at GET / or /AGENTS.md.",
-            "x-guidance": "Explain what an Ethereum (chain 1) or Base (chain 8453) contract does, verified or not: GET /v1/contracts/{chain}/{address}. Explain what a transaction did from its full call trace: GET /v1/transactions/{chain}/{hash}. Up to 25 contracts at once: POST /v1/contracts/batch with {\"chain_id\", \"addresses\"}. Each paid call first answers 402 with x402 v2 requirements (USDC on Base); retry with PAYMENT-SIGNATURE. Invalid input, unknown chains and upstream failures are never charged. Every finding states its basis (observed or inferred, with confidence) and carries checkable evidence. Free: GET /v1/capabilities, /v1/pricing, /v1/feed/{chain}/{date}. MCP: POST /mcp.",
+            "x-guidance": "Explain what an Ethereum (chain 1) or Base (chain 8453) contract does, verified or not: GET /v1/contracts/{chain}/{address}. Explain what a transaction did from its full call trace: GET /v1/transactions/{chain}/{hash}. Up to 25 contracts at once: POST /v1/contracts/batch with {\"chain_id\", \"addresses\"}. Each paid call first answers 402 with x402 v2 requirements (USDC on Base); retry with PAYMENT-SIGNATURE. Invalid input, unknown chains and upstream failures are never charged. Every finding states its basis (observed or inferred, with confidence) and carries checkable evidence. Free: GET /v1/recipients/1/{wallet}/{recipient} tells whether an address about to be paid is a planted lookalike (address poisoning); also GET /v1/capabilities, /v1/pricing, /v1/feed/{chain}/{date}. MCP: POST /mcp.",
         },
         "servers": [{"url": base}],
         "paths": paths,
         "components": {"schemas": {
             "Error": {"type": "object", "required": ["error"], "properties": {"error": {"type": "object", "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}}}}},
+            "RecipientCheck": {"type": "object", "required": ["verdict", "summary", "coverage"], "properties": {
+                "verdict": {"enum": ["planted_twin", "genuine_but_copied", "lookalike", "not_flagged"]},
+                "summary": {"type": "string"},
+                "evidence": {"type": "array", "items": {"type": "object"}},
+                "coverage": {"type": "object"},
+            }},
             "PaymentRequired": {"type": "object", "required": ["x402Version", "resource", "accepts"], "properties": {
                 "x402Version": {"const": 2},
                 "error": {"type": "string"},
@@ -495,6 +543,7 @@ mod tests {
                 p.route
             );
         }
+        assert!(AGENTS_MD.contains(recipients::ROUTE));
     }
 
     #[test]
