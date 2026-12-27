@@ -4,6 +4,7 @@
 mod pipeline;
 mod rpc;
 mod store;
+mod twins;
 mod txn;
 
 use std::collections::BTreeMap;
@@ -81,6 +82,11 @@ enum Command {
     Warehouse {
         #[command(subcommand)]
         command: pipeline::WarehouseCommand,
+    },
+    /// Address poisoning: lookalike addresses planted after a payment.
+    Twins {
+        #[command(subcommand)]
+        command: twins::TwinsCommand,
     },
     /// Serve REST, MCP and (when configured) x402.
     Serve(pipeline::ServeArgs),
@@ -171,6 +177,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
         Command::Jobs { command } => pipeline::jobs(command).map(|()| ExitCode::SUCCESS),
         Command::Feed { command } => pipeline::feed(command).map(|()| ExitCode::SUCCESS),
         Command::Warehouse { command } => pipeline::warehouse(command).map(|()| ExitCode::SUCCESS),
+        Command::Twins { command } => twins::run(command).map(|()| ExitCode::SUCCESS),
         Command::Serve(args) => pipeline::serve(args).map(|()| ExitCode::SUCCESS),
         Command::X402 { command } => pipeline::x402(command).map(|()| ExitCode::SUCCESS),
     }

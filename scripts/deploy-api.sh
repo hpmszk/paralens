@@ -53,13 +53,30 @@ if [[ -d .paralens_data/feeds ]]; then
 fi
 # The image runs as distroless nonroot (uid 65532); it writes payments/ only.
 ssh "$HOST" 'sudo chown -R 65532:65532 /opt/paralens/data'
+# The twins follower writes here; Caddy reads it.
+ssh "$HOST" 'sudo mkdir -p /opt/infra/proxy/sites/paralens-twins && sudo chown 65532:65532 /opt/infra/proxy/sites/paralens-twins'
 
 rsync -az --rsync-path="sudo rsync" deploy/api/compose.yaml deploy/api/serving.json "$HOST:/opt/paralens/"
 {
   sed "s|__HOSTS__|${HOSTS// /, }|" deploy/api/paralens.caddy
   if [[ -n $SITE_HOSTS ]]; then
     read -r canonical others <<<"$SITE_HOSTS"
-    printf '\n%s {\n\tencode zstd gzip\n\theader -Server\n\troot * /etc/caddy/sites/paralens-site\n\tfile_server\n}\n' "$canonical"
+    cat <<CADDY
+
+$canonical {
+	encode zstd gzip
+	header -Server
+	handle_path /twins/data/* {
+		root * /etc/caddy/sites/paralens-twins
+		header Cache-Control "public, max-age=3"
+		file_server
+	}
+	handle {
+		root * /etc/caddy/sites/paralens-site
+		file_server
+	}
+}
+CADDY
     for h in $others; do
       printf '\n%s {\n\tredir https://%s{uri} permanent\n}\n' "$h" "$canonical"
     done

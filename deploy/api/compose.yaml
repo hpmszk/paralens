@@ -30,3 +30,25 @@ services:
       options:
         max-size: "10m"
         max-file: "5"
+
+  # Address poisoning, live: rewrites static JSON once per block. Caddy serves
+  # it at paralens.ai/twins/data/, so page traffic never reaches this process.
+  # It needs no secrets, so it does not get the API's .env.
+  twins:
+    image: paralens:${PARALENS_TAG:-current}
+    restart: unless-stopped
+    environment:
+      PARALENS_LOG_FORMAT: json
+      PARALENS_TWINS_OUT: /out
+      TWINS_RPC_URLS: https://eth.drpc.org,https://rpc.mevblocker.io
+      MALLOC_ARENA_MAX: "2"
+    command: ["twins", "follow", "--step", "5", "--concurrency", "2"]
+    volumes:
+      - /opt/infra/proxy/sites/paralens-twins:/out
+    mem_limit: 320m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

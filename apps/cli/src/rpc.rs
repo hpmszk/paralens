@@ -3,7 +3,7 @@
 //! Endpoint URLs usually embed an API key, so no error from here ever
 //! includes the URL.
 
-use alloy_primitives::Address;
+use alloy_primitives::{Address, B256};
 use anyhow::{anyhow, bail, Context, Result};
 use paralens_verify::chain::{check_reported_chain, parse_chain_id_hex};
 use serde_json::{json, Value};
@@ -64,6 +64,69 @@ impl Client {
         let text = self.call_str("eth_blockNumber", json!([])).await?;
         u64::from_str_radix(text.trim_start_matches("0x"), 16)
             .context("eth_blockNumber: not a hex number")
+    }
+
+    /// Raw logs with `topic0` in `from..=to`, as the node returned them.
+    pub async fn transfer_logs(&self, from: u64, to: u64, topic0: &str) -> Result<Vec<Value>> {
+        let filter = json!([{
+            "fromBlock": format!("{from:#x}"), "toBlock": format!("{to:#x}"), "topics": [topic0],
+        }]);
+        match self.call("eth_getLogs", filter).await? {
+            Value::Array(logs) => Ok(logs),
+            _ => bail!("eth_getLogs: result is not an array"),
+        }
+    }
+
+    /// A block's timestamp, and whether its bloom filter says it has any logs.
+    pub async fn block_header(&self, block: u64) -> Result<(u64, bool)> {
+        let header = self
+            .call(
+                "eth_getBlockByNumber",
+                json!([format!("{block:#x}"), false]),
+            )
+            .await?;
+        let time = header["timestamp"]
+            .as_str()
+            .with_context(|| format!("block {block}: not available yet"))?;
+        let bloom = header["logsBloom"].as_str().unwrap_or("0x");
+        Ok((
+            u64::from_str_radix(time.trim_start_matches("0x"), 16).context("bad timestamp")?,
+            bloom.trim_start_matches("0x").bytes().any(|b| b != b'0'),
+        ))
+    }
+
+    /// Runtime code size of each address at the head, in one call.
+    ///
+    /// The call runs a small init program that loops over the addresses
+    /// appended to it and returns `extcodesize` for each.
+    pub async fn code_sizes(&self, addresses: &[Address]) -> Result<Vec<u64>> {
+        const PROGRAM: &str =
+            "602960205b813814602157601482600c395f513b815260200190601401906004565b602090036020f3";
+        let mut data = format!("0x{PROGRAM}");
+        for address in addresses {
+            data.push_str(&hex::encode(address));
+        }
+        let text = self
+            .call_str("eth_call", json!([{ "data": data }, "latest"]))
+            .await?;
+        let bytes = hex::decode(text.trim_start_matches("0x")).context("eth_call: not hex")?;
+        if bytes.len() != addresses.len() * 32 {
+            bail!("eth_call: expected {} code sizes", addresses.len());
+        }
+        Ok(bytes
+            .as_chunks::<32>()
+            .0
+            .iter()
+            .map(|word| word[24..].iter().fold(0, |n, b| n << 8 | u64::from(*b)))
+            .collect())
+    }
+
+    /// Who signed a transaction and what it called.
+    pub async fn sender_and_target(&self, tx: B256) -> Result<(Address, Option<Address>)> {
+        let found = self.call("eth_getTransactionByHash", json!([tx])).await?;
+        let from = found["from"].as_str().context("transaction not found")?;
+        let to = found["to"].as_str().map(str::parse).transpose()?;
+        Ok((from.parse()?, to))
     }
 
     pub async fn code_at(&self, address: Address, block: u64) -> Result<Vec<u8>> {

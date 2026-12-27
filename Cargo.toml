@@ -2,6 +2,7 @@
 # Crates are grouped by domain; see README.md for the full table.
 #
 #   crates/txn          paralens-txn          transaction intelligence (L0-L6 engine)
+#   crates/twins        paralens-twins        address poisoning (lookalike addresses after a payment)
 #   crates/wallet       paralens-wallet       wallet intelligence (positions, PnL, reconciliation)
 #   crates/contract/*   bytecode, classify, findings, eval, feed: smart contract intelligence
 #   crates/incentives   paralens-incentives   incentive intelligence (Merkl, program economics)
@@ -26,6 +27,7 @@ members = [
     "crates/platform/telemetry",
     "crates/kernel/verify",
     "crates/platform/warehouse",
+    "crates/twins",
     "crates/txn",
     "crates/wallet",
     "crates/incentives",
@@ -57,6 +59,7 @@ paralens-findings = { path = "crates/contract/findings" }
 paralens-jobs = { path = "crates/platform/jobs" }
 paralens-telemetry = { path = "crates/platform/telemetry" }
 paralens-verify = { path = "crates/kernel/verify" }
+paralens-twins = { path = "crates/twins" }
 paralens-txn = { path = "crates/txn" }
 paralens-wallet = { path = "crates/wallet" }
 paralens-incentives = { path = "crates/incentives" }

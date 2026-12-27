@@ -67,6 +67,15 @@ python3 deploy/analytics/gen_dashboards.py # regenerate dashboards after editing
 
 Retention 400 days (VictoriaMetrics volume `paralens-analytics_vm-data`). Memory limits: VictoriaMetrics 160 MB, Grafana 220 MB, cAdvisor 100 MB, node-exporter 40 MB.
 
+## Evil Twins (paralens.ai/twins)
+
+The `twins` container follows Ethereum and rewrites static JSON once per block in `/opt/infra/proxy/sites/paralens-twins`; Caddy serves it at `/twins/data/`. Page traffic never reaches the process or the API.
+
+- A restart replays 24 hours before it updates again. Until then the page shows the last files and says "Paused".
+- It reads keyless public endpoints (`TWINS_RPC_URLS` in `deploy/api/compose.yaml`), so it can't use up the paid API's RPC quota.
+- `losses.json` survives restarts. Everything else is rebuilt.
+- Check: `curl -s https://paralens.ai/twins/data/live.json | head -c 200`, or `sudo docker logs --tail 20 paralens-twins-1`.
+
 ## Payments
 
 ```bash
