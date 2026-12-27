@@ -6,6 +6,7 @@ pub mod discovery;
 pub mod explain;
 pub mod mcp;
 pub mod pricing;
+pub mod recipients;
 pub mod transactions;
 pub mod x402;
 
@@ -57,6 +58,8 @@ pub struct AppState {
     /// Bounds concurrent transaction analyses (each is a full trace).
     pub tx_slots: Arc<tokio::sync::Semaphore>,
     pub allowed_origins: Vec<String>,
+    /// Where `paralens twins follow` writes; `None` turns `check_recipient` off.
+    pub twins_dir: Option<PathBuf>,
     /// Requests per minute per IP; 0 disables the limit.
     pub rate_limit_per_minute: u32,
     /// Take the client address from `X-Forwarded-For` when the connection
@@ -81,6 +84,7 @@ impl AppState {
             tx: BTreeMap::new(),
             tx_slots: Arc::new(tokio::sync::Semaphore::new(4)),
             allowed_origins: Vec::new(),
+            twins_dir: None,
             rate_limit_per_minute: 60,
             trust_forwarded: false,
             limiter: Mutex::new(HashMap::new()),
@@ -123,11 +127,21 @@ impl IntoResponse for ApiError {
 /// A JSON error response.
 #[must_use]
 pub fn error(status: StatusCode, code: &str, message: &str) -> Response {
-    (
+    let mut res = (
         status,
         Json(json!({"error": {"code": code, "message": message}})),
     )
-        .into_response()
+        .into_response();
+    if matches!(
+        status,
+        StatusCode::SERVICE_UNAVAILABLE | StatusCode::GATEWAY_TIMEOUT
+    ) {
+        res.headers_mut().insert(
+            axum::http::header::RETRY_AFTER,
+            axum::http::HeaderValue::from_static("30"),
+        );
+    }
+    res
 }
 
 fn api_error(status: StatusCode, code: &'static str, message: impl Into<String>) -> ApiError {
@@ -441,6 +455,41 @@ async fn count(State(state): State<Arc<AppState>>, req: Request, next: Next) -> 
     resp
 }
 
+/// Lets web pages call the API: it has no cookies or sessions to protect, and
+/// payment is a signature the caller sends on purpose. `/mcp` keeps its own
+/// Origin check, and `/metrics` stays closed.
+async fn cors(req: Request, next: Next) -> Response {
+    use axum::http::{HeaderValue, Method};
+    let path = req.uri().path();
+    let open = path != "/mcp" && path != "/metrics";
+    let preflight = req.method() == Method::OPTIONS;
+    let mut resp = if open && preflight {
+        StatusCode::NO_CONTENT.into_response()
+    } else {
+        next.run(req).await
+    };
+    if open {
+        let h = resp.headers_mut();
+        let mut set = |k: &'static str, v: &'static str| {
+            h.insert(k, HeaderValue::from_static(v));
+        };
+        set("access-control-allow-origin", "*");
+        set(
+            "access-control-expose-headers",
+            "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-Request-Id",
+        );
+        if preflight {
+            set("access-control-allow-methods", "GET, POST, OPTIONS");
+            set(
+                "access-control-allow-headers",
+                "Content-Type, PAYMENT-SIGNATURE, Access-Control-Expose-Headers",
+            );
+            set("access-control-max-age", "86400");
+        }
+    }
+    resp
+}
+
 async fn request_id(mut req: Request, next: Next) -> Response {
     static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let nanos = std::time::SystemTime::now()
@@ -482,6 +531,7 @@ pub fn router(state: Arc<AppState>) -> Router {
     let free = Router::new()
         .route("/v1/feed/{chain}/{date}", get(feed))
         .route("/v1/eval", get(eval))
+        .route(recipients::ROUTE, get(recipients::get))
         .route(
             "/mcp",
             post(mcp::post)
@@ -501,6 +551,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/metrics", get(metrics))
         .fallback(not_found)
         .layer(axum::middleware::from_fn_with_state(state.clone(), count))
+        .layer(axum::middleware::from_fn(cors))
         .layer(axum::middleware::from_fn(request_id))
         .with_state(state)
 }

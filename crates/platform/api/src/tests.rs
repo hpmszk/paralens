@@ -190,10 +190,7 @@ async fn mcp_discover_list_and_call() {
     )
     .await;
     assert_eq!(s, StatusCode::OK);
-    assert_eq!(
-        b["result"]["supportedVersions"],
-        json!([mcp::PROTOCOL_VERSION])
-    );
+    assert_eq!(b["result"]["supportedVersions"][0], mcp::PROTOCOL_VERSION);
     assert_eq!(b["result"]["resultType"], "complete");
     assert!(b["result"]["ttlMs"].is_number() && b["result"]["cacheScope"] == "public");
 
@@ -214,7 +211,12 @@ async fn mcp_discover_list_and_call() {
         .collect();
     assert_eq!(
         names,
-        ["explain_contract", "analyze_transaction", "get_feed"]
+        [
+            "explain_contract",
+            "analyze_transaction",
+            "check_recipient",
+            "get_feed"
+        ]
     );
 
     let call = json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"_meta":meta(),"name":"explain_contract","arguments":{"chain_id":1,"address":"0x7070707070707070707070707070707070707070"}}});
@@ -258,16 +260,13 @@ async fn mcp_transport_rules() {
     // Unsupported version.
     let mut req = mcp(&list, "tools/list", None);
     req.headers_mut()
-        .insert("MCP-Protocol-Version", "2025-06-18".parse().unwrap());
+        .insert("MCP-Protocol-Version", "2024-01-01".parse().unwrap());
     let (s, _, b) = send(&app, req).await;
     assert_eq!(
         (s, b["error"]["code"].as_i64()),
         (StatusCode::BAD_REQUEST, Some(-32022))
     );
-    assert_eq!(
-        b["error"]["data"]["supported"],
-        json!([mcp::PROTOCOL_VERSION])
-    );
+    assert_eq!(b["error"]["data"]["supported"][0], mcp::PROTOCOL_VERSION);
     // _meta disagreeing with the header.
     let bad = json!({"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2025-11-25"}}});
     let (s, _, b) = send(&app, mcp(&bad, "tools/list", None)).await;
@@ -1000,4 +999,104 @@ async fn traffic_is_counted_by_client_family_without_addresses() {
     );
     let text = m.render();
     assert!(!text.contains("203.0.113"), "addresses never reach metrics");
+}
+
+/// A client that speaks an `initialize`-based version, as most still do.
+#[tokio::test]
+async fn mcp_serves_clients_from_before_2026_07() {
+    let dir = tempfile::tempdir().unwrap();
+    crate::recipients::tests::publish(dir.path(), 30);
+    let mut s = tx_state(dir.path());
+    s.twins_dir = Some(dir.path().to_path_buf());
+    s.x402 = Some(X402Config::base_mainnet(
+        Address::repeat_byte(0x11),
+        "https://api.example",
+    ));
+    s.facilitator = Some(Arc::new(FakeFacilitator::default()));
+    let app = router(Arc::new(s));
+    let post = |body: Value, version: Option<&str>| {
+        let mut b = HttpRequest::post("/mcp").header("content-type", "application/json");
+        if let Some(v) = version {
+            b = b.header("MCP-Protocol-Version", v);
+        }
+        b.body(Body::from(body.to_string())).unwrap()
+    };
+    for asked in mcp::LEGACY_VERSIONS {
+        let init = json!({"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":asked,"capabilities":{},"clientInfo":{"name":"t","version":"1"}}});
+        let (st, _, b) = send(&app, post(init, None)).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(b["result"]["protocolVersion"], asked);
+        assert!(b["result"]["capabilities"]["tools"].is_object());
+    }
+    // An unknown version is answered with one we do speak.
+    let init = json!({"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2024-11-05"}});
+    let (_, _, b) = send(&app, post(init, None)).await;
+    assert_eq!(b["result"]["protocolVersion"], mcp::LEGACY_VERSIONS[0]);
+
+    let v = Some("2025-06-18");
+    let ready = json!({"jsonrpc":"2.0","method":"notifications/initialized"});
+    let (st, _, _) = send(&app, post(ready, v)).await;
+    assert_eq!(st, StatusCode::ACCEPTED);
+    let list = json!({"jsonrpc":"2.0","id":1,"method":"tools/list"});
+    let (_, _, b) = send(&app, post(list, v)).await;
+    assert_eq!(b["result"]["tools"].as_array().unwrap().len(), 4);
+
+    // The free tool answers without a payment; a paid one says what it costs.
+    use crate::recipients::tests::{TWIN, WALLET};
+    let call = json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"check_recipient","arguments":{"chain_id":1,"wallet":WALLET,"recipient":TWIN}}});
+    let (_, _, b) = send(&app, post(call, v)).await;
+    assert_eq!(b["result"]["structuredContent"]["verdict"], "planted_twin");
+    let call = json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"explain_contract","arguments":{"chain_id":1,"address":TWIN}}});
+    let (_, _, b) = send(&app, post(call, v)).await;
+    assert_eq!(b["result"]["isError"], true);
+    assert_eq!(b["result"]["structuredContent"]["x402Version"], 2);
+    assert!(b["result"]["content"][1]["text"]
+        .as_str()
+        .unwrap()
+        .contains("$0.01"));
+
+    // An unknown method must not look like an expired session (HTTP 404).
+    let (st, _, b) = send(
+        &app,
+        post(json!({"jsonrpc":"2.0","id":4,"method":"resources/list"}), v),
+    )
+    .await;
+    assert_eq!(
+        (st, b["error"]["code"].as_i64()),
+        (StatusCode::OK, Some(-32601))
+    );
+}
+
+#[tokio::test]
+async fn web_pages_can_call_the_api_but_not_mcp_or_metrics() {
+    let dir = tempfile::tempdir().unwrap();
+    let (st, _) = paid_state(dir.path(), FakeFacilitator::default());
+    let app = router(st);
+    let preflight = |path: &str| {
+        HttpRequest::options(path)
+            .header("origin", "https://somewhere.example")
+            .header("access-control-request-method", "GET")
+            .header("access-control-request-headers", "payment-signature")
+            .body(Body::empty())
+            .unwrap()
+    };
+    let (s, h, _) = send(&app, preflight(TOKEN)).await;
+    assert_eq!(s, StatusCode::NO_CONTENT);
+    assert_eq!(h["access-control-allow-origin"], "*");
+    assert!(h["access-control-allow-headers"]
+        .to_str()
+        .unwrap()
+        .contains("PAYMENT-SIGNATURE"));
+    // The 402 itself must be readable, with its payment terms.
+    let (s, h, _) = send(&app, get(TOKEN)).await;
+    assert_eq!(s, StatusCode::PAYMENT_REQUIRED);
+    assert_eq!(h["access-control-allow-origin"], "*");
+    assert!(h["access-control-expose-headers"]
+        .to_str()
+        .unwrap()
+        .contains("PAYMENT-REQUIRED"));
+    for closed in ["/mcp", "/metrics"] {
+        let (_, h, _) = send(&app, preflight(closed)).await;
+        assert!(h.get("access-control-allow-origin").is_none(), "{closed}");
+    }
 }

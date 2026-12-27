@@ -110,6 +110,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+  clients:
+    name: JavaScript and Python clients
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci --ignore-scripts && npm test
+        working-directory: integrations/js
+      - run: python3 -m venv /tmp/venv && /tmp/venv/bin/pip -q install ".[pay]" && /tmp/venv/bin/python -m unittest discover -s tests
+        working-directory: integrations/python
+      # What paralens.ai serves is what this source builds.
+      - run: (cd deploy/site/sdk && sha256sum -c SHA256SUMS)
+
   warehouse:
     name: warehouse (ClickHouse)
     runs-on: ubuntu-latest
@@ -167,7 +180,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [fmt, clippy, test, docs, deny, eval, warehouse, image]
+    needs: [fmt, clippy, test, docs, deny, eval, clients, warehouse, image]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

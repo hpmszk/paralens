@@ -16,10 +16,12 @@ services:
       PARALENS_DATA_DIR: /data
       PARALENS_LOG_FORMAT: json
       PARALENS_ADDR: 0.0.0.0:8080
+      PARALENS_TWINS_DIR: /twins
     command: ["serve", "--serving", "/app/serving.prod.json", "--trust-proxy"]
     volumes:
       - /opt/paralens/data:/data
       - /opt/paralens/serving.json:/app/serving.prod.json:ro
+      - /opt/infra/proxy/sites/paralens-twins:/twins:ro
     ports:
       - "127.0.0.1:8080:8080"
     mem_limit: 400m

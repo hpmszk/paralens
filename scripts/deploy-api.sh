@@ -71,6 +71,8 @@ $canonical {
 		header Cache-Control "public, max-age=3"
 		file_server
 	}
+	redir /AGENTS.md https://api.paralens.ai/AGENTS.md
+	header /sdk/* Access-Control-Allow-Origin *
 	handle {
 		root * /etc/caddy/sites/paralens-site
 		file_server

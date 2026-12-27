@@ -23,7 +23,9 @@ crates/platform/api/src/
   x402.rs          402 / verify / settle, replay claims, payment ledger, Bazaar metadata
   transactions.rs  TxAnalyzer seam + GET /v1/transactions (no engine dependency)
   discovery.rs     /, /v1/capabilities, /v1/pricing, /openapi.json, /.well-known/x402
-  mcp.rs           MCP 2026-07-28; paid tools take x402 in _meta
+  recipients.rs    free check_recipient, read from the Evil Twins follower's files
+  mcp.rs           MCP 2025-03-26 to 2026-07-28; paid tools take x402 in _meta
+integrations/js, integrations/python   clients, built by scripts/build-sdk.sh
 apps/cli/src/txn.rs  the paralens_txn engine behind TxAnalyzer (geth traces or HyperSync)
 deploy/api/          compose file, Caddy site, production serving list
 scripts/deploy-api.sh

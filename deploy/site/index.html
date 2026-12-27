@@ -3,54 +3,282 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ParaLens: on-chain intelligence for agents</title>
-<meta name="description" content="Explains what an EVM contract is and what a transaction did, with evidence. Pay per request with x402. No account, no API key.">
+<title>ParaLens: what a contract does, what a transaction did, who is faking an address</title>
+<meta name="description" content="An API for Ethereum and Base that explains contracts and transactions and catches fake recipient addresses, with the evidence for every answer. Pay per call in USDC. No account, no API key.">
+<meta property="og:title" content="ParaLens: ask the chain, get the evidence">
+<meta property="og:description" content="Explain any contract or transaction on Ethereum and Base, and check an address before you pay it. Pay per call, no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://paralens.ai/">
+<meta property="og:image" content="https://paralens.ai/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="text/markdown" href="https://api.paralens.ai/AGENTS.md" title="Instructions for agents">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-  :root { --bg:#0b0d10; --fg:#e8eaed; --mute:#9aa0a6; --line:#23272e; --accent:#7cc4ff; }
-  * { box-sizing:border-box }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif }
-  main { max-width:720px; margin:0 auto; padding:72px 24px 96px }
-  h1 { font-size:28px; letter-spacing:-.01em; margin:0 0 8px }
-  .lede { color:var(--mute); margin:0 0 40px; font-size:18px }
-  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--mute); margin:40px 0 12px; font-weight:600 }
-  table { width:100%; border-collapse:collapse; font-size:15px }
-  td { padding:10px 0; border-top:1px solid var(--line); vertical-align:top }
-  td:last-child { text-align:right; white-space:nowrap; color:var(--mute) }
-  code { font:14px ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--accent) }
-  pre { background:#12151a; border:1px solid var(--line); border-radius:6px; padding:16px; overflow-x:auto; font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace }
-  a { color:var(--accent); text-decoration:none } a:hover { text-decoration:underline }
-  ul { padding-left:18px } li { margin:4px 0 }
-  footer { margin-top:56px; color:var(--mute); font-size:14px }
+:root{color-scheme:light;--paper:#f4f1ea;--card:#fff;--ink:#141414;--soft:#5b574e;--line:#d8d3c7;--deep:#121214;--pale:#f2efe8;--dim:#a19d94;--twin:#ff4d5e;--real:#00ffc8;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,7.2vw,92px);max-width:13ch}h2{font-size:clamp(32px,4.6vw,54px)}
+h3{font-size:19px;line-height:1.3;margin:0 0 6px}
+p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(52px,7vw,100px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.dark{background:var(--deep);color:var(--pale)}.dark .sub{color:var(--dim)}
+.sub{color:var(--soft);margin-top:14px;font-size:clamp(17px,1.8vw,20px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:15px;flex-wrap:wrap}
+header>a{text-decoration:none;font-weight:600;font-size:17px}
+nav{display:flex;gap:22px;align-items:center}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.live{font-family:var(--mono);font-size:14px;display:flex;align-items:center;gap:8px;text-decoration:none}
+.live i{width:9px;height:9px;border-radius:50%;background:#b9b3a6}.live.on i{background:#00b88f}.live.bad i{background:var(--twin)}
+.top h1{margin-top:clamp(40px,6vw,76px)}
+:focus-visible{outline:3px solid #00a385;outline-offset:3px}
+#console{background:var(--deep);color:var(--pale);border-radius:14px;margin-top:clamp(32px,4vw,52px);overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap}
+.tabs button{font:600 16px/1.3 Inter,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);padding:18px 22px;min-height:48px;cursor:pointer;text-align:left}
+.tabs button:hover{color:var(--pale)}.tabs [aria-selected=true]{color:var(--pale);border-color:var(--real)}
+#console .tabs{background:#1d1d21}
+.pane{padding:clamp(20px,3vw,34px)}
+.ask{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#req{font:500 clamp(12px,1.35vw,15px)/1.6 var(--mono);overflow-wrap:anywhere;flex:1 1 420px;color:var(--dim)}#req b{color:var(--pale);font-weight:600}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:8px;padding:12px 22px;min-height:48px;background:var(--real);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:#7dffe2}.btn:disabled{opacity:.6;cursor:wait}
+#out{border-top:1px solid #34343a;margin-top:24px;padding-top:24px;min-height:300px}
+#out .st{font:500 14px/1.6 var(--mono);color:var(--dim)}#out .st b{color:var(--real);font-weight:600}
+#out .say{font:600 clamp(19px,2.1vw,26px)/1.35 "Inter Tight",Inter,sans-serif;margin:14px 0 18px;max-width:44ch}
+#out dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 24px;margin:0;font-size:15px}
+#out dt{color:var(--dim)}#out dd{margin:0;font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+#out dd.fake{user-select:none;-webkit-user-select:none}#out mark{background:var(--real);color:var(--ink)}#out .fake mark{background:var(--twin)}
+#out .more{margin-top:20px;font-size:15px;color:var(--dim)}
+.ops{margin-top:36px;border-top:1px solid #34343a}
+.op{display:grid;grid-template-columns:1.25fr 1.5fr auto;gap:8px 36px;padding:24px 0;border-bottom:1px solid #34343a;align-items:baseline}
+.op p{color:var(--dim);font-size:16px}.op code{font:500 13px/1.5 var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.op b{font:800 26px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}.op b small{font:500 14px Inter,sans-serif;letter-spacing:0;color:var(--dim)}
+#install .tabs{margin-top:28px;border-bottom:1px solid var(--line)}
+#install .tabs button{color:var(--soft);padding:14px 18px 12px}#install .tabs button:first-child{padding-left:0}#install .tabs [aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.code{position:relative;margin-top:22px}
+pre{margin:0;background:var(--deep);color:var(--pale);border-radius:12px;padding:26px;overflow-x:auto;font:500 14px/1.7 var(--mono)}
+.copy{position:absolute;top:12px;right:12px;font:600 14px Inter,sans-serif;background:#2b2b30;color:var(--pale);border:0;border-radius:6px;padding:8px 14px;min-height:36px;cursor:pointer}.copy:hover{background:#3a3a41}
+.note{font-size:15px;color:var(--soft);margin-top:14px}
+#twins{background:var(--twin);color:#1b0508}#twins .sub{color:#3d0a12}
+#twins .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:36px 0}
+#twins .nums b{display:block;font:800 clamp(34px,4.8vw,62px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:8px}
+#twins .btn{background:var(--ink);color:var(--paper)}#twins .btn:hover{background:#333}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:36px 48px;margin-top:36px}.cols p{color:var(--soft);font-size:16px}
+.cols code{font:500 14px/1.6 var(--mono);overflow-wrap:anywhere}
+footer{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:64px;padding-top:22px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+@media(max-width:760px){nav a:not(.live){display:none}.op{grid-template-columns:1fr auto}.op p{grid-column:1/-1;grid-row:2}.cols{grid-template-columns:1fr}#twins .nums{grid-template-columns:1fr;gap:22px}#console .tabs button{flex:1 1 100%;padding:14px 20px;border-bottom:0;border-left:3px solid transparent}#console .tabs [aria-selected=true]{border-color:var(--real)}#out dl{grid-template-columns:1fr;gap:2px}#out dd{margin-bottom:10px}pre{padding:58px 18px 22px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<main>
-  <h1>ParaLens</h1>
-  <p class="lede">On-chain intelligence for agents. It explains what an EVM contract is and what a transaction did, with the evidence for each claim. Pay per request with x402. You don't need an account or an API key.</p>
+<section class="band top"><div class="in">
+  <header><a href="/">ParaLens</a><nav><a href="#prices">APIs and prices</a><a href="#install">Install</a><a href="#proof">Check us</a><a class="live" id="live" href="https://api.paralens.ai/readyz"><i></i><span>Checking the API</span></a></nav></header>
+  <h1>Ask the chain. Get the evidence.</h1>
+  <p class="sub">An API for Ethereum and Base. It explains what a contract can do, what a transaction did, and whether the address you're about to pay is a fake. You pay per call in USDC, with no account and no API key.</p>
 
-  <p><a href="/twins/">Evil Twins</a>: address poisoning on Ethereum, live.</p>
+  <div id="console">
+    <div class="tabs" role="tablist" aria-label="Questions you can ask">
+      <button role="tab" data-t="recipient" aria-selected="true">Is this address a fake?</button>
+      <button role="tab" data-t="contract" aria-selected="false">What is this contract?</button>
+      <button role="tab" data-t="transaction" aria-selected="false">What did this transaction do?</button>
+    </div>
+    <div class="pane" role="tabpanel">
+      <div class="ask"><div id="req"></div><button class="btn" id="run">Run it live</button></div>
+      <div id="out" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
 
-  <h2>Operations</h2>
-  <table>
-    <tr><td><code>GET /v1/contracts/{chain}/{address}</code><br>What a contract is and can do, from its bytecode. Works for unverified contracts.</td><td>$0.01</td></tr>
-    <tr><td><code>GET /v1/transactions/{chain}/{hash}</code><br>What a transaction did: movements, steps, intent and fees, from the full call trace.</td><td>$0.02</td></tr>
-    <tr><td><code>POST /v1/contracts/batch</code><br>Up to 25 contracts in one call.</td><td>$0.008 / address</td></tr>
-  </table>
-  <p style="color:var(--mute);font-size:14px">Chains: Ethereum (1) and Base (8453). You pay in USDC on Base. You are charged only for successful responses.</p>
+<section class="band dark" id="prices"><div class="in">
+  <h2>Four APIs, priced per call</h2>
+  <p class="sub">You're charged only when a call succeeds. Payment is <a href="https://www.x402.org/">x402</a>: your code gets the price, signs a USDC transfer on Base, and gets the answer.</p>
+  <div class="ops">
+    <div class="op"><div><h3>Check a recipient</h3><code>GET /v1/recipients/1/{wallet}/{recipient}</code></div><p>Is this address a lookalike that a bot planted in the wallet's history? Ethereum, USDT and USDC, last 24 hours.</p><b>Free</b></div>
+    <div class="op"><div><h3>Explain a contract</h3><code>GET /v1/contracts/{chain}/{address}</code></div><p>What it is and what its code can do, such as upgrade, mint or pause. Works on unverified contracts, because it reads the bytecode.</p><b>$0.01</b></div>
+    <div class="op"><div><h3>Analyze a transaction</h3><code>GET /v1/transactions/{chain}/{hash}</code></div><p>Every step, who gained and lost what, fees, and the likely intent, read from the full call trace.</p><b>$0.02</b></div>
+    <div class="op"><div><h3>Explain many contracts</h3><code>POST /v1/contracts/batch</code></div><p>Up to 25 contracts in one call.</p><b>$0.008 <small>each</small></b></div>
+  </div>
+</div></section>
 
-  <h2>For agents</h2>
-  <ul>
-    <li><a href="https://api.paralens.ai/AGENTS.md">AGENTS.md</a>: discover, pay, call, read results</li>
-    <li><a href="https://api.paralens.ai/v1/capabilities">Capabilities</a> and <a href="https://api.paralens.ai/v1/pricing">pricing</a> (JSON)</li>
-    <li><a href="https://api.paralens.ai/openapi.json">OpenAPI 3.1</a>, plus MCP at <code>https://api.paralens.ai/mcp</code></li>
-  </ul>
+<section class="band" id="install"><div class="in">
+  <h2>Use it from anywhere</h2>
+  <div class="tabs" role="tablist" aria-label="Ways to use the API">
+    <button role="tab" data-i="mcp" aria-selected="true">AI apps (MCP)</button>
+    <button role="tab" data-i="js" aria-selected="false">JavaScript</button>
+    <button role="tab" data-i="py" aria-selected="false">Python</button>
+    <button role="tab" data-i="cli" aria-selected="false">Terminal</button>
+    <button role="tab" data-i="http" aria-selected="false">Any language</button>
+  </div>
+  <div class="code"><button class="copy" id="copy">Copy</button><pre id="snip" tabindex="0"></pre></div>
+  <p class="note" id="snipnote"></p>
+</div></section>
 
-  <h2>Try it</h2>
-<pre>curl -i https://api.paralens.ai/v1/contracts/8453/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
-# 402 Payment Required: the body lists what to pay, then any x402 client retries with PAYMENT-SIGNATURE</pre>
+<section class="band" id="twins"><div class="in">
+  <h2>Watch it work: Evil Twins</h2>
+  <p class="sub">Pay someone in crypto and a bot forges an address with the same first and last characters, hoping you copy the wrong one. We detect it on Ethereum, block by block. The free check above runs on this data.</p>
+  <div class="nums"><div><b id="n-traps">–</b>forged transfers in the last 24 hours</div><div><b id="n-wallets">–</b>wallets they were aimed at</div><div><b id="n-value">–</b>in real payments that got a twin</div></div>
+  <a class="btn" href="/twins/">See it live</a>
+</div></section>
 
-  <footer>Findings state their basis and never name people. <a href="https://github.com/hpmszk/paralens">Source</a></footer>
-</main>
+<section class="band" id="proof"><div class="in">
+  <h2>Don't take our word for it</h2>
+  <div class="cols">
+    <div><h3>Read the code</h3><p>The API, the detector, the clients and this page are open source: <a href="https://github.com/hpmszk/paralens">github.com/hpmszk/paralens</a>.</p></div>
+    <div><h3>Check the evidence</h3><p>Answers name the bytecode, block and transactions behind them, and say whether each claim was observed or inferred. Look any of them up yourself.</p></div>
+    <div><h3>See where payments go</h3><p>The API publishes its <a href="https://api.paralens.ai/v1/pricing">prices and receiving address</a>. Every payment is a public transfer to <a href="https://basescan.org/address/0x65051460826932BF712A804f04254e4b5032A2d7#tokentxns"><code>0x65051460826932BF712A804f04254e4b5032A2d7</code></a>.</p></div>
+    <div><h3>Read a full answer first</h3><p>Saved, unedited answers: <a href="/examples/contract.json">a contract</a> and <a href="/examples/transaction.json">a transaction</a>. Every field is what a paid call returns.</p></div>
+    <div><h3>What it doesn't do</h3><p>It covers Ethereum and Base only. It has no wallet history or profit tracking, and it never names the people behind addresses. "Not flagged" doesn't prove an address is safe.</p></div>
+    <div><h3>For agents</h3><p><a href="https://api.paralens.ai/AGENTS.md">AGENTS.md</a>, <a href="https://api.paralens.ai/llms.txt">llms.txt</a>, <a href="https://api.paralens.ai/openapi.json">OpenAPI</a>, <a href="https://api.paralens.ai/v1/capabilities">capabilities</a> and the <a href="https://api.paralens.ai/.well-known/x402">x402 resource list</a> are all free to read.</p></div>
+  </div>
+  <footer><a href="https://github.com/hpmszk/paralens">Source code</a><a href="https://api.paralens.ai/AGENTS.md">Agent docs</a><a href="https://x.com/0xhpms">@0xhpms</a></footer>
+</div></section>
+
+<script>
+"use strict";
+const API = location.hostname === "localhost" ? "http://127.0.0.1:8099" : "https://api.paralens.ai";
+const $ = (id) => document.getElementById(id), fmt = (n) => n.toLocaleString("en-US");
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", TX = "0x782479bf5fdf18b4fb66f1d388a4f814130a054764b40658387e9247a42ca4db";
+let live = null, tab = "recipient", turn = 0;
+
+const PATH = {
+  recipient: () => { const r = live?.recent?.[0]; return r && `/v1/recipients/1/${r.wallet}/${r.twin}`; },
+  contract: () => `/v1/contracts/8453/${USDC}`,
+  transaction: () => `/v1/transactions/1/${TX}`,
+};
+const HINT = {
+  recipient: "A wallet that paid someone minutes ago, and an address that has just turned up in its history. The check is free, so this is the real answer.",
+  contract: "USDC on Base. This call costs $0.01, so running it shows the live price request, then a saved answer.",
+  transaction: "A transaction on Ethereum. This call costs $0.02, so running it shows the live price request, then a saved answer.",
+};
+function show(t) {
+  tab = t; turn++;
+  document.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === t));
+  const path = PATH[t]();
+  $("req").replaceChildren(el("b", "GET "), API.replace("http://127.0.0.1:8099", "https://api.paralens.ai") + (path ?? "/v1/recipients/1/…"));
+  $("run").disabled = !path; $("run").textContent = "Run it live";
+  $("out").replaceChildren(el("p", HINT[t], "say"));
+}
+function status(code, ms, words) { const p = el("p", null, "st"); p.append(el("b", "HTTP " + code), ` in ${ms} ms. ${words}`); return p; }
+function facts(rows) { const dl = el("dl"); for (const [k, v, cls] of rows) { const dd = el("dd", null, cls); dd.append(v); dl.append(el("dt", k), dd); } return dl; }
+function ends(a) { const f = document.createDocumentFragment(); f.append(el("mark", a.slice(0, 5)), a.slice(5, 38), el("mark", a.slice(38))); return f; }
+function link(text, href) { const a = el("a", text); a.href = href; return a; }
+
+async function run() {
+  const mine = ++turn, t = tab, btn = $("run"), t0 = performance.now();
+  btn.disabled = true; btn.textContent = "Running";
+  try {
+    const res = await fetch(API + PATH[t](), { signal: AbortSignal.timeout(20000) }), body = await res.json(), ms = Math.round(performance.now() - t0);
+    const saved = res.status === 402 ? await (await fetch(`/examples/${t}.json`)).json() : null;
+    if (mine !== turn) return;
+    if (t === "recipient") {
+      if (!res.ok) throw new Error(body.error?.message);
+      const e = body.evidence[0], rows = [["Verdict", body.verdict]];
+      if (e) rows.push(["Real address", ends(e.imitates)], ["The fake", ends(e.twin), "fake"], ["Real payment", link(`$${fmt(+e.real_payment.usd)}`, "https://etherscan.io/tx/" + e.real_payment.tx)], ["Forged transfer", link(new Date(e.forged_transfer.time * 1000).toLocaleTimeString() + " today", "https://etherscan.io/tx/" + e.forged_transfer.tx)]);
+      rows.push(["Checked at", "block " + fmt(body.coverage.as_of_block)]);
+      const say = { planted_twin: "Do not pay this address. A bot planted it to imitate one this wallet really paid." }[body.verdict] ?? body.summary;
+      $("out").replaceChildren(status(res.status, ms, "Live answer."), el("p", say, "say"), facts(rows));
+    } else {
+      if (!saved) throw new Error(body.error?.message);
+      const a = body.accepts[0], price = `$${a.amount / 1e6}`;
+      const kids = [status(402, ms, `Live price request: pay ${price} in USDC on Base to ${short(a.payTo)}.`)];
+      if (t === "contract") {
+        const f = saved.findings[0];
+        kids.push(el("p", "An upgradeable proxy: its code can be replaced after deployment.", "say"), facts([["Can do", f.capabilities.join(", ")], ["Basis", f.basis + " in the bytecode"], ["Evidence", f.evidence[0].detail], ["As of block", fmt(saved.as_of_block)]]));
+      } else {
+        const r = saved.report, s = r.steps.find((x) => x.kind === "ProtocolSwap");
+        kids.push(el("p", `A swap on ${s.protocol}, worth ${"$" + (+s.value_usd.text.slice(1)).toFixed(2)}.`, "say"), facts([["Sold", `${s.inputs[0].quantity} ${s.inputs[0].asset_label}`], ["Received", `${s.outputs[0].quantity} ${s.outputs[0].asset_label}`], ["Fee", "$" + (+r.economics.fee_usd.text.slice(1)).toFixed(3)], ["Intent", `${r.classification.intent_label}, ${r.classification.confidence.toLowerCase()} confidence`], ["Transaction", link(short(r.tx.hash), r.tx.etherscan_url)]]));
+      }
+      const more = el("p", "That answer was saved on 27 December 2026. ", "more"); more.append(link("See all of it", `/examples/${t}.json`)); kids.push(more);
+      $("out").replaceChildren(...kids);
+    }
+  } catch (err) {
+    if (mine === turn) $("out").replaceChildren(el("p", "The API didn't answer this one.", "say"), el("p", (err.name === "TimeoutError" ? "It took longer than 20 seconds." : err.message || "Check your connection.") + " Try again in a minute.", "more"));
+  }
+  if (mine === turn) { btn.disabled = false; btn.textContent = "Run again"; }
+}
+
+const SDK = "https://paralens.ai/sdk/paralens-0.1.0";
+const SNIPS = {
+  mcp: [`# Claude Code
+claude mcp add --transport http paralens https://api.paralens.ai/mcp
+
+# Claude Desktop, Cursor and others: add this to the MCP settings.
+# The local bridge can also pay for the paid tools.
+{
+  "mcpServers": {
+    "paralens": {
+      "command": "npx",
+      "args": ["-y", "${SDK}.tgz", "mcp"],
+      "env": { "PAYER_PRIVATE_KEY": "0x…", "PARALENS_MAX_USD": "1" }
+    }
+  }
+}`, "The recipient check works without a wallet: leave the env line out. To pay, use a wallet that holds only what you're ready to spend."],
+  js: [`npm install ${SDK}.tgz
+
+import { ParaLens, signerFromPrivateKey } from "paralens";
+
+const free = new ParaLens();
+const check = await free.checkRecipient(wallet, recipient);
+if (check.verdict !== "not_flagged") console.log(check.summary);
+
+const paralens = new ParaLens({
+  signer: await signerFromPrivateKey(process.env.PAYER_PRIVATE_KEY),
+  maxTotalUsd: 1,
+});
+const contract = await paralens.explainContract(8453, "${USDC}");`, "Runs in Node 20+, Deno, Bun, workers and browsers. It signs only USDC on Base, inside the cap you set."],
+  py: [`pip install "paralens[pay] @ ${SDK}-py3-none-any.whl"
+
+import os
+from paralens import ParaLens
+
+check = ParaLens().check_recipient(wallet, recipient)
+if check["verdict"] != "not_flagged":
+    print(check["summary"])
+
+paralens = ParaLens(os.environ["PAYER_PRIVATE_KEY"], max_total_usd="1")
+contract = paralens.explain_contract(8453, "${USDC}")`, "Python 3.10 or newer. It signs only USDC on Base, inside the cap you set."],
+  cli: [`npx -y ${SDK}.tgz check <wallet> <recipient>
+
+export PAYER_PRIVATE_KEY=0x…
+npx -y ${SDK}.tgz contract 8453 ${USDC}
+npx -y ${SDK}.tgz tx 1 ${TX}`, "Needs Node 20 or newer. The check is free and needs no key."],
+  http: [`# Free
+curl https://api.paralens.ai/v1/recipients/1/<wallet>/<recipient>
+
+# Paid: the first call returns 402 with the price. Any x402 v2 client signs it
+# and repeats the call with a PAYMENT-SIGNATURE header.
+curl -i https://api.paralens.ai/v1/contracts/8453/${USDC}
+
+# Generate a client in your language
+curl https://api.paralens.ai/openapi.json`, "Web pages can call it too: the API allows requests from any site."],
+};
+function snip(k) {
+  document.querySelectorAll("[data-i]").forEach((b) => b.setAttribute("aria-selected", b.dataset.i === k));
+  $("snip").textContent = SNIPS[k][0]; $("snipnote").textContent = SNIPS[k][1]; $("copy").textContent = "Copy";
+}
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText($("snip").textContent); $("copy").textContent = "Copied"; } catch { getSelection().selectAllChildren($("snip")); $("copy").textContent = "Press ⌘C or Ctrl+C"; } };
+document.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
+document.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => snip(b.dataset.i)));
+$("run").onclick = run;
+snip("mcp"); show("recipient");
+
+fetch(API + "/readyz", { signal: AbortSignal.timeout(10000) }).then((r) => r.json()).then((d) => {
+  $("live").classList.add(d.ready ? "on" : "bad"); $("live").lastElementChild.textContent = d.ready ? "API is up" : "API is down";
+}).catch(() => { $("live").classList.add("bad"); $("live").lastElementChild.textContent = "API not reachable"; });
+
+async function twins() {
+  try {
+    live = await (await fetch("/twins/data/live.json", { cache: "no-cache" })).json();
+    const w = live.window, m = w.copied_micros / 1e12;
+    $("n-traps").textContent = fmt(w.traps); $("n-wallets").textContent = fmt(w.wallets); $("n-value").textContent = m >= 1000 ? `$${(m / 1000).toFixed(2)}B` : `$${Math.round(m)}M`;
+    if (tab === "recipient" && $("run").textContent === "Run it live") show("recipient");
+  } catch {}
+}
+twins(); setInterval(twins, 30000);
+</script>
 </body>
 </html>
