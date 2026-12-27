@@ -11,7 +11,7 @@
 | Facilitator outage | `502 facilitator_unavailable`, nothing served or charged | |
 | Key exposure | The server holds no private keys: `payTo` is an address only. RPC URLs (which embed keys) are removed from errors and logs (`without_url`, `scrub`) and live only in `/opt/paralens/.env` (root, 600) | `apps/cli/src/txn.rs` |
 | Wrong-chain data (I10) | Every RPC, trace and HyperSync source must report the expected chain id at startup | `tx_analyzers`, `RpcLive::connect` |
-| Resource exhaustion | Per-client limit (default 20/min on the VM), at most 2 concurrent traces, a 45 s analysis timeout, a 64 KB body limit (Caddy and middleware), at most 25 addresses per batch, a 400 MB container memory limit, and a fresh provider per request (no unbounded caches) | `lib.rs`, `transactions.rs`, `compose.yaml` |
+| Resource exhaustion | Per-client limit (60/min on the VM), at most 2 concurrent traces, a 45 s analysis timeout, a 64 KB body limit (Caddy and middleware), at most 25 addresses per batch, a 400 MB container memory limit, and a fresh provider per request (no unbounded caches) | `lib.rs`, `transactions.rs`, `compose.yaml` |
 | Spoofed client IP | `X-Forwarded-For` is honoured only when the TCP peer is loopback or private (the local Caddy), and Caddy overwrites it with the real peer | `client_ip`, `paralens.caddy` |
 | Malicious input | Addresses and hashes are parsed into fixed-size types before use. Nothing reaches a shell or SQL. Unknown routes get a typed 404 | |
 | Operational data leak | `/metrics` (revenue) is blocked at Caddy | `paralens.caddy` |
