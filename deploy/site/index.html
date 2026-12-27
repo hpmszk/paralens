@@ -14,91 +14,144 @@
 <link rel="alternate" type="text/markdown" href="https://api.paralens.ai/AGENTS.md" title="Instructions for agents">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Averia+Serif+Libre:wght@700&family=Shantell+Sans:wght@500;600&display=swap">
+<link rel="preload" as="image" href="/art/chain-closed.svg">
 <style>
-:root{color-scheme:light;--paper:#f4f1ea;--card:#fff;--ink:#141414;--soft:#5b574e;--line:#d8d3c7;--deep:#121214;--pale:#f2efe8;--dim:#a19d94;--twin:#ff4d5e;--real:#00ffc8;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+:root{color-scheme:light;--paper:#fbfcfd;--ink:#18233f;--soft:#46516b;--sky:#cfe3f0;--sun:#ffbf3f;--leaf:#4fae87;--leaf-dark:#22694f;--leaf-pale:#cdeadd;--red-dark:#b32b27;--red-pale:#ffd6d0;--rule:url(/art/rule.svg);
+--display:"Averia Serif Libre",Georgia,serif;--text:"Atkinson Hyperlegible Next",system-ui,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,monospace;--hand:"Shantell Sans","Comic Sans MS",cursive}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0;text-wrap:balance}
-h1{font-size:clamp(42px,7.2vw,92px);max-width:13ch}h2{font-size:clamp(32px,4.6vw,54px)}
-h3{font-size:19px;line-height:1.3;margin:0 0 6px}
-p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}
-.band{padding:clamp(52px,7vw,100px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
-.dark{background:var(--deep);color:var(--pale)}.dark .sub{color:var(--dim)}
-.sub{color:var(--soft);margin-top:14px;font-size:clamp(17px,1.8vw,20px)}
-header{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:15px;flex-wrap:wrap}
-header>a{text-decoration:none;font-weight:600;font-size:17px}
-nav{display:flex;gap:22px;align-items:center}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
-.live{font-family:var(--mono);font-size:14px;display:flex;align-items:center;gap:8px;text-decoration:none}
-.live i{width:9px;height:9px;border-radius:50%;background:#b9b3a6}.live.on i{background:#00b88f}.live.bad i{background:var(--twin)}
-.top h1{margin-top:clamp(40px,6vw,76px)}
-:focus-visible{outline:3px solid #00a385;outline-offset:3px}
-#console{background:var(--deep);color:var(--pale);border-radius:14px;margin-top:clamp(32px,4vw,52px);overflow:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 var(--text);overflow-x:clip}
+img{display:block;height:auto}
+h1,h2,.price,.nums b{font-family:var(--display);font-weight:700;letter-spacing:-.015em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,6vw,86px)}h2{font-size:clamp(34px,4.4vw,58px)}
+h3{font:700 21px/1.3 var(--text);margin:0 0 6px}
+p{margin:0;max-width:60ch}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.band{padding:clamp(64px,8vw,120px) max(5vw,18px)}.in{max-width:1200px;margin:auto}
+.sub{color:var(--soft);margin-top:18px;font-size:clamp(18px,1.6vw,21px)}
+:focus-visible{outline:3px solid #3d5fa8;outline-offset:3px;border-radius:4px}
+.btn{font:700 18px/1.2 var(--text);color:var(--ink);border:0;background:url(/art/button.svg) center/100% 100% no-repeat;padding:17px 28px;min-height:56px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s}
+.btn:hover{transform:rotate(-1.2deg) scale(1.03)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.6;cursor:wait;transform:none}
+
+#top{background:var(--sky);overflow:clip}
+#top .in{padding:26px max(5vw,18px) 0;max-width:calc(1200px + 10vw)}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px}
+header>a{font:700 25px/1 var(--display);text-decoration:none}
+nav{display:flex;gap:28px;align-items:center;font-size:17px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.live{display:flex;align-items:center;gap:9px}
+.live i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#fff}.live.on i{background:var(--leaf)}.live.bad i{background:#ee5a52}
+.lead{display:grid;grid-template-columns:1.65fr 1fr;gap:24px 40px;align-items:start;margin-top:clamp(40px,5vw,72px);position:relative;z-index:2}
+.lead h1 span{display:block}.lead em{font-style:normal;background:url(/art/underline.svg) center bottom/100% .24em no-repeat;padding-bottom:.12em}
+.lead>div{padding-top:.5em}.lead p{font-size:clamp(18px,1.55vw,21px)}
+.acts{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:22px}.acts a:not(.btn){font-weight:600}
+
+#chain{--x:16;--y:20;container-type:inline-size;position:relative;width:100%;aspect-ratio:1600/520;margin-top:clamp(-40px,-2vw,0px);touch-action:pan-y;cursor:none}
+#chain>div,#chain img{position:absolute;inset:0;width:100%;height:100%}
+#chain .in-side{clip-path:circle(10.35cqw at calc(var(--x)*1cqw) calc(var(--y)*1cqw));will-change:clip-path}
+#chain #lens{inset:auto;left:0;top:0;width:32.94cqw;height:auto;transform:translate(calc(var(--x)*1cqw - 12.94cqw),calc(var(--y)*1cqw - 12.94cqw));pointer-events:none;will-change:transform}
+#chain span{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;line-height:1.15}
+#chain .out-side span{font:600 1.14cqw var(--mono)}
+#chain .in-side span{font:600 1.3cqw var(--hand)}
+#chain #hint{font:600 clamp(16px,1.35cqw,22px) var(--hand);left:50%;top:92.5%;background:#b7d4e6;padding:2px 14px;transition:opacity .3s}#chain.used #hint{opacity:0}
+#chain input{position:absolute;inset:auto 0 0;opacity:0;pointer-events:none}#chain:has(input:focus-visible){outline:3px solid #3d5fa8;outline-offset:-5px}
+
+.sheet{border:20px solid transparent;border-image:url(/art/frame.svg) 20 stretch;margin-top:clamp(30px,4vw,48px)}
 .tabs{display:flex;flex-wrap:wrap}
-.tabs button{font:600 16px/1.3 Inter,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);padding:18px 22px;min-height:48px;cursor:pointer;text-align:left}
-.tabs button:hover{color:var(--pale)}.tabs [aria-selected=true]{color:var(--pale);border-color:var(--real)}
-#console .tabs{background:#1d1d21}
-.pane{padding:clamp(20px,3vw,34px)}
-.ask{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#req{font:500 clamp(12px,1.35vw,15px)/1.6 var(--mono);overflow-wrap:anywhere;flex:1 1 420px;color:var(--dim)}#req b{color:var(--pale);font-weight:600}
-.btn{font:600 16px Inter,sans-serif;border:0;border-radius:8px;padding:12px 22px;min-height:48px;background:var(--real);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
-.btn:hover{background:#7dffe2}.btn:disabled{opacity:.6;cursor:wait}
-#out{border-top:1px solid #34343a;margin-top:24px;padding-top:24px;min-height:300px}
-#out .st{font:500 14px/1.6 var(--mono);color:var(--dim)}#out .st b{color:var(--real);font-weight:600}
-#out .say{font:600 clamp(19px,2.1vw,26px)/1.35 "Inter Tight",Inter,sans-serif;margin:14px 0 18px;max-width:44ch}
-#out dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 24px;margin:0;font-size:15px}
-#out dt{color:var(--dim)}#out dd{margin:0;font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
-#out dd.fake{user-select:none;-webkit-user-select:none}#out mark{background:var(--real);color:var(--ink)}#out .fake mark{background:var(--twin)}
-#out .more{margin-top:20px;font-size:15px;color:var(--dim)}
-.ops{margin-top:36px;border-top:1px solid #34343a}
-.op{display:grid;grid-template-columns:1.25fr 1.5fr auto;gap:8px 36px;padding:24px 0;border-bottom:1px solid #34343a;align-items:baseline}
-.op p{color:var(--dim);font-size:16px}.op code{font:500 13px/1.5 var(--mono);color:var(--dim);overflow-wrap:anywhere}
-.op b{font:800 26px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}.op b small{font:500 14px Inter,sans-serif;letter-spacing:0;color:var(--dim)}
-#install .tabs{margin-top:28px;border-bottom:1px solid var(--line)}
-#install .tabs button{color:var(--soft);padding:14px 18px 12px}#install .tabs button:first-child{padding-left:0}#install .tabs [aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.tabs button{font:600 18px/1.3 var(--text);color:var(--soft);background:none;border:0;cursor:pointer;text-align:left;min-height:48px;padding:12px 0}
+.tabs button:hover{color:var(--ink)}.tabs [aria-selected=true]{color:var(--ink);background:url(/art/underline.svg) left bottom/100% 11px no-repeat}
+#console .tabs{gap:8px 44px;padding:4px clamp(4px,1.6vw,22px) 0}#console .tabs button{font-size:clamp(18px,1.6vw,21px)}
+.pane{display:grid;grid-template-columns:1.5fr 1fr;gap:20px 48px;padding:clamp(20px,2.4vw,32px) clamp(4px,1.6vw,22px) 12px;align-items:center}
+#plate{width:100%;max-width:440px;margin:auto}
+#req{font:400 15px/1.6 var(--mono);word-break:break-all;color:var(--soft);margin-bottom:18px}#req b{color:var(--ink)}
+#out{margin-top:26px;min-height:330px}
+#out .st{font:400 15px/1.6 var(--mono);color:var(--soft)}#out .st b{color:var(--leaf-dark);font-weight:600}
+#out .say{font:700 clamp(21px,2vw,27px)/1.3 var(--text);margin:10px 0 18px;max-width:36ch;text-wrap:pretty}#out .say.hint{font-weight:400;font-size:20px;line-height:1.5;max-width:46ch}
+#out dl{display:grid;grid-template-columns:max-content 1fr;gap:9px 24px;margin:0;font-size:17px}
+#out dt{color:var(--soft)}#out dd{margin:0;font-family:var(--mono);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.fake{user-select:none;-webkit-user-select:none}
+mark{background:var(--leaf-pale);color:inherit;border-radius:3px;padding:1px 0}s{text-decoration:none;color:var(--red-dark);font-weight:600}
+#out .more{margin-top:18px;font-size:17px;color:var(--soft)}
+
+#prices{padding-top:0}
+.ops{margin-top:34px}
+.op{display:grid;grid-template-columns:130px 1.1fr 1.35fr auto;gap:8px 38px;padding:28px 0;align-items:center;background:var(--rule) left top/100% 8px no-repeat}
+.op img{width:130px}.op p{color:var(--soft)}.op code{font:400 15px/1.5 var(--mono);color:var(--soft);overflow-wrap:anywhere}
+.price{font-size:36px;white-space:nowrap;min-width:3.4em;text-align:right}.price small{display:block;font:400 16px var(--text);letter-spacing:0;color:var(--soft)}
+
+#install{background:var(--leaf-pale)}
+#install .tabs{margin-top:26px;gap:4px 34px}#install .tabs button{color:#2f4a4a}#install .tabs [aria-selected=true]{color:var(--ink)}
 .code{position:relative;margin-top:22px}
-pre{margin:0;background:var(--deep);color:var(--pale);border-radius:12px;padding:26px;overflow-x:auto;font:500 14px/1.7 var(--mono)}
-.copy{position:absolute;top:12px;right:12px;font:600 14px Inter,sans-serif;background:#2b2b30;color:var(--pale);border:0;border-radius:6px;padding:8px 14px;min-height:36px;cursor:pointer}.copy:hover{background:#3a3a41}
-.note{font-size:15px;color:var(--soft);margin-top:14px}
-#twins{background:var(--twin);color:#1b0508}#twins .sub{color:#3d0a12}
-#twins .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:36px 0}
-#twins .nums b{display:block;font:800 clamp(34px,4.8vw,62px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:8px}
-#twins .btn{background:var(--ink);color:var(--paper)}#twins .btn:hover{background:#333}
-.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:36px 48px;margin-top:36px}.cols p{color:var(--soft);font-size:16px}
-.cols code{font:500 14px/1.6 var(--mono);overflow-wrap:anywhere}
-footer{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:64px;padding-top:22px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
-@media(max-width:760px){nav a:not(.live){display:none}.op{grid-template-columns:1fr auto}.op p{grid-column:1/-1;grid-row:2}.cols{grid-template-columns:1fr}#twins .nums{grid-template-columns:1fr;gap:22px}#console .tabs button{flex:1 1 100%;padding:14px 20px;border-bottom:0;border-left:3px solid transparent}#console .tabs [aria-selected=true]{border-color:var(--real)}#out dl{grid-template-columns:1fr;gap:2px}#out dd{margin-bottom:10px}pre{padding:58px 18px 22px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+pre{margin:0;background:var(--ink);color:#eef3fa;border-radius:18px 14px 20px 13px/14px 20px 13px 18px;padding:30px;overflow-x:auto;font:400 15.5px/1.7 var(--mono)}
+.copy{position:absolute;top:14px;right:14px;font:600 16px var(--text);background:#fff;color:var(--ink);border:0;border-radius:10px 8px 11px 8px;padding:8px 16px;min-height:44px;cursor:pointer}.copy:hover{background:var(--sun)}
+.note{margin-top:16px}
+
+#twins{background:var(--red-pale)}#twins .sub{color:#5d2a2c}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px 56px;margin:36px 0 44px}
+.pair figure{margin:0;text-align:center}.pair img{width:min(100%,430px);margin:auto}
+.pair figcaption{font:600 clamp(19px,1.7vw,23px)/1.3 var(--hand);margin:4px 0 8px}
+.pair code{font:400 clamp(12px,1.42vw,18px)/1.6 var(--mono);overflow-wrap:anywhere}.pair mark{background:#fff}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-bottom:36px;padding-top:32px;background:var(--rule) left top/100% 8px no-repeat}
+.nums b{display:block;font-size:clamp(38px,4.8vw,64px);font-variant-numeric:tabular-nums;margin-bottom:8px}
+
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:40px 64px;margin-top:40px}.cols p{color:var(--soft)}
+.cols code{font:400 15px/1.6 var(--mono);overflow-wrap:anywhere}
+footer{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:72px;padding-top:28px;background:var(--rule) left top/100% 8px no-repeat}
+
+@media(max-width:1179px){#view{overflow:clip}#chain{width:1180px;transform:translateX(clamp(calc(100vw - 1180px),calc(50vw - var(--x)*11.8px),0px))}}
+@media(max-width:860px){
+nav a:not(.live){display:none}.lead{grid-template-columns:1fr}
+#chain #hint{display:none}#chain{margin-top:-26px}
+#console .tabs{flex-direction:column;gap:2px}#console .tabs [aria-selected=true]{align-self:flex-start}
+.pane{grid-template-columns:1fr}#plate{max-width:240px;grid-row:1}
+#out dl{grid-template-columns:1fr;gap:0}#out dd{margin-bottom:12px}
+.op{grid-template-columns:84px 1fr;gap:8px 20px}.op img{grid-row:1/3}.op img{width:84px}.op>p{grid-column:1/-1;grid-row:3}.price{font-size:28px;min-width:0;grid-column:2;grid-row:2;text-align:left}.price small{display:inline}
+.op code{font-size:14px}
+.cols,.nums{grid-template-columns:1fr;gap:30px}.pair{gap:14px}.pair figcaption{font-size:17px}
+pre{padding:70px 20px 24px;font-size:14.5px}}
+@media(max-width:560px){.pair{grid-template-columns:1fr;gap:30px}.pair img{width:78%}.pair code{font-size:3.2vw;letter-spacing:-.01em}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
 <body>
-<section class="band top"><div class="in">
+<section id="top"><div class="in">
   <header><a href="/">ParaLens</a><nav><a href="#prices">APIs and prices</a><a href="#install">Install</a><a href="#proof">Check us</a><a class="live" id="live" href="https://api.paralens.ai/readyz"><i></i><span>Checking the API</span></a></nav></header>
-  <h1>Ask the chain. Get the evidence.</h1>
-  <p class="sub">An API for Ethereum and Base. It explains what a contract can do, what a transaction did, and whether the address you're about to pay is a fake. You pay per call in USDC, with no account and no API key.</p>
+  <div class="lead">
+    <h1><span>Ask the chain.</span> <span>Get the <em>evidence.</em></span></h1>
+    <div><p>An API for Ethereum and Base. It explains what a contract can do, what a transaction did, and whether the address you're about to pay is a fake. You pay per call in USDC, with no account and no API key.</p>
+    <div class="acts"><a class="btn" href="#try">Try it live</a><a href="#install">Install it</a></div></div>
+  </div></div>
+  <div id="view"><div id="chain">
+    <div class="out-side" aria-hidden="true"><img src="/art/chain-closed.svg" alt=""><span style="left:11.44%;top:62.88%">0x8335…2913</span><span style="left:30.62%;top:65.58%">0x6B17…1d0F</span><span style="left:49.94%;top:60.58%">0x7824…a4db</span><span style="left:69.69%;top:64.62%">0xdAC1…1ec7</span><span style="left:89.06%;top:62.50%">0x253…b18a</span></div>
+    <div class="in-side" role="img" aria-label="A drawing of five sealed crates on a chain. A magnifying lens shows what is inside each one: a contract whose code can be replaced, one that can mint tokens, a token swap, a contract that can pause transfers, and a real address beside its fake."><img src="/art/chain-inside.svg" alt=""><span style="left:11.44%;top:75.96%">Its code can<br>be replaced</span><span style="left:30.62%;top:75.96%">It can mint<br>new tokens</span><span style="left:49.94%;top:75.96%">It swapped ETH<br>for a token</span><span style="left:69.69%;top:75.96%">It can pause<br>transfers</span><span style="left:89.06%;top:75.96%">One of these<br>is a fake</span></div>
+    <img id="lens" src="/art/lens.svg" alt="">
+    <span id="hint" aria-hidden="true">Move the lens to look inside</span>
+    <input id="slide" type="range" min="0" max="4" value="0" aria-label="Move the lens between crates">
+  </div></div>
+</section>
 
-  <div id="console">
+<section class="band" id="try"><div class="in">
+  <h2>What do you want to know?</h2>
+  <div class="sheet" id="console">
     <div class="tabs" role="tablist" aria-label="Questions you can ask">
       <button role="tab" data-t="recipient" aria-selected="true">Is this address a fake?</button>
       <button role="tab" data-t="contract" aria-selected="false">What is this contract?</button>
       <button role="tab" data-t="transaction" aria-selected="false">What did this transaction do?</button>
     </div>
     <div class="pane" role="tabpanel">
-      <div class="ask"><div id="req"></div><button class="btn" id="run">Run it live</button></div>
-      <div id="out" aria-live="polite"></div>
+      <div><div id="req"></div><button class="btn" id="run">Run it live</button><div id="out" aria-live="polite"></div></div>
+      <img id="plate" src="/art/plate-recipient.svg" alt="" width="480" height="400">
     </div>
   </div>
 </div></section>
 
-<section class="band dark" id="prices"><div class="in">
+<section class="band" id="prices"><div class="in">
   <h2>Four APIs, priced per call</h2>
   <p class="sub">You're charged only when a call succeeds. Payment is <a href="https://www.x402.org/">x402</a>: your code gets the price, signs a USDC transfer on Base, and gets the answer.</p>
   <div class="ops">
-    <div class="op"><div><h3>Check a recipient</h3><code>GET /v1/recipients/1/{wallet}/{recipient}</code></div><p>Is this address a lookalike that a bot planted in the wallet's history? Ethereum, USDT and USDC, last 24 hours.</p><b>Free</b></div>
-    <div class="op"><div><h3>Explain a contract</h3><code>GET /v1/contracts/{chain}/{address}</code></div><p>What it is and what its code can do, such as upgrade, mint or pause. Works on unverified contracts, because it reads the bytecode.</p><b>$0.01</b></div>
-    <div class="op"><div><h3>Analyze a transaction</h3><code>GET /v1/transactions/{chain}/{hash}</code></div><p>Every step, who gained and lost what, fees, and the likely intent, read from the full call trace.</p><b>$0.02</b></div>
-    <div class="op"><div><h3>Explain many contracts</h3><code>POST /v1/contracts/batch</code></div><p>Up to 25 contracts in one call.</p><b>$0.008 <small>each</small></b></div>
+    <div class="op"><img src="/art/icon-recipient.svg" alt="" width="150" height="120"><div><h3>Check a recipient</h3><code>GET /v1/<wbr>recipients/<wbr>1/<wbr>{wallet}/<wbr>{recipient}</code></div><p>Is this address a lookalike that a bot planted in the wallet's history? Ethereum, USDT and USDC, last 24 hours.</p><b class="price">Free</b></div>
+    <div class="op"><img src="/art/icon-contract.svg" alt="" width="150" height="120"><div><h3>Explain a contract</h3><code>GET /v1/<wbr>contracts/<wbr>{chain}/<wbr>{address}</code></div><p>What it is and what its code can do, such as upgrade, mint or pause. Works on unverified contracts, because it reads the bytecode.</p><b class="price">$0.01</b></div>
+    <div class="op"><img src="/art/icon-transaction.svg" alt="" width="150" height="120"><div><h3>Analyze a transaction</h3><code>GET /v1/<wbr>transactions/<wbr>{chain}/<wbr>{hash}</code></div><p>Every step, who gained and lost what, fees, and the likely intent, read from the full call trace.</p><b class="price">$0.02</b></div>
+    <div class="op"><img src="/art/icon-batch.svg" alt="" width="150" height="120"><div><h3>Explain many contracts</h3><code>POST /v1/<wbr>contracts/<wbr>batch</code></div><p>Up to 25 contracts in one call.</p><b class="price">$0.008<small>each</small></b></div>
   </div>
 </div></section>
 
@@ -116,8 +169,12 @@ footer{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:64px;padding-top:22p
 </div></section>
 
 <section class="band" id="twins"><div class="in">
-  <h2>Watch it work: Evil Twins</h2>
-  <p class="sub">Pay someone in crypto and a bot forges an address with the same first and last characters, hoping you copy the wrong one. We detect it on Ethereum, block by block. The free check above runs on this data.</p>
+  <h2>Evil Twins: fake addresses, caught live</h2>
+  <p class="sub">Pay someone in crypto and a bot forges an address with the same first and last characters, hoping you copy the wrong one. We detect it on Ethereum, block by block. The free check runs on this data.</p>
+  <div class="pair">
+    <figure><img src="/art/moth-real.svg" alt="A moth with green wing tips and round eye spots" width="520" height="400" loading="lazy"><figcaption id="p-real">The address someone paid</figcaption><code id="a-real"></code></figure>
+    <figure><img src="/art/moth-fake.svg" alt="A copy with the same green wing tips but a red middle" width="520" height="400" loading="lazy"><figcaption id="p-fake">The fake a bot planted</figcaption><code id="a-fake" class="fake"></code></figure>
+  </div>
   <div class="nums"><div><b id="n-traps">–</b>forged transfers in the last 24 hours</div><div><b id="n-wallets">–</b>wallets they were aimed at</div><div><b id="n-value">–</b>in real payments that got a twin</div></div>
   <a class="btn" href="/twins/">See it live</a>
 </div></section>
@@ -137,7 +194,7 @@ footer{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:64px;padding-top:22p
 
 <script>
 "use strict";
-const API = location.hostname === "localhost" ? "http://127.0.0.1:8099" : "https://api.paralens.ai";
+const API = "https://api.paralens.ai";
 const $ = (id) => document.getElementById(id), fmt = (n) => n.toLocaleString("en-US");
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
@@ -158,13 +215,13 @@ function show(t) {
   tab = t; turn++;
   document.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === t));
   const path = PATH[t]();
-  $("req").replaceChildren(el("b", "GET "), API.replace("http://127.0.0.1:8099", "https://api.paralens.ai") + (path ?? "/v1/recipients/1/…"));
+  $("req").replaceChildren(el("b", "GET "), API + (path ?? "/v1/recipients/1/…"));
   $("run").disabled = !path; $("run").textContent = "Run it live";
-  $("out").replaceChildren(el("p", HINT[t], "say"));
+  $("out").replaceChildren(el("p", HINT[t], "say hint")); $("plate").src = `/art/plate-${t}.svg`;
 }
 function status(code, ms, words) { const p = el("p", null, "st"); p.append(el("b", "HTTP " + code), ` in ${ms} ms. ${words}`); return p; }
 function facts(rows) { const dl = el("dl"); for (const [k, v, cls] of rows) { const dd = el("dd", null, cls); dd.append(v); dl.append(el("dt", k), dd); } return dl; }
-function ends(a) { const f = document.createDocumentFragment(); f.append(el("mark", a.slice(0, 5)), a.slice(5, 38), el("mark", a.slice(38))); return f; }
+function ends(a, fake) { const f = document.createDocumentFragment(); f.append(el("mark", a.slice(0, 5)), el(fake ? "s" : "span", a.slice(5, 38)), el("mark", a.slice(38))); return f; }
 function link(text, href) { const a = el("a", text); a.href = href; return a; }
 
 async function run() {
@@ -177,7 +234,7 @@ async function run() {
     if (t === "recipient") {
       if (!res.ok) throw new Error(body.error?.message);
       const e = body.evidence[0], rows = [["Verdict", body.verdict]];
-      if (e) rows.push(["Real address", ends(e.imitates)], ["The fake", ends(e.twin), "fake"], ["Real payment", link(`$${fmt(+e.real_payment.usd)}`, "https://etherscan.io/tx/" + e.real_payment.tx)], ["Forged transfer", link(new Date(e.forged_transfer.time * 1000).toLocaleTimeString() + " today", "https://etherscan.io/tx/" + e.forged_transfer.tx)]);
+      if (e) rows.push(["Real address", ends(e.imitates)], ["The fake", ends(e.twin, true), "fake"], ["Real payment", link(`$${fmt(+e.real_payment.usd)}`, "https://etherscan.io/tx/" + e.real_payment.tx)], ["Forged transfer", link(new Date(e.forged_transfer.time * 1000).toLocaleTimeString() + " today", "https://etherscan.io/tx/" + e.forged_transfer.tx)]);
       rows.push(["Checked at", "block " + fmt(body.coverage.as_of_block)]);
       const say = { planted_twin: "Do not pay this address. A bot planted it to imitate one this wallet really paid." }[body.verdict] ?? body.summary;
       $("out").replaceChildren(status(res.status, ms, "Live answer."), el("p", say, "say"), facts(rows));
@@ -275,10 +332,48 @@ async function twins() {
     live = await (await fetch("/twins/data/live.json", { cache: "no-cache" })).json();
     const w = live.window, m = w.copied_micros / 1e12;
     $("n-traps").textContent = fmt(w.traps); $("n-wallets").textContent = fmt(w.wallets); $("n-value").textContent = m >= 1000 ? `$${(m / 1000).toFixed(2)}B` : `$${Math.round(m)}M`;
+    const r = live.recent[0], usd = Math.round(r.paid.micros / 1e6);
+    $("p-real").textContent = usd ? `The address someone paid $${fmt(usd)}` : "The address someone paid";
+    $("a-real").replaceChildren(ends(r.paid.to)); $("a-fake").replaceChildren(ends(r.twin, true));
     if (tab === "recipient" && $("run").textContent === "Run it live") show("recipient");
   } catch {}
 }
 twins(); setInterval(twins, 30000);
+
+// The lens: one pass along the chain on load, then it follows the pointer, a drag or the arrow keys.
+{
+  const box = $("chain"), slide = $("slide"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STOPS = [[12.6, 20.4], [32.1, 21.4], [51.4, 19.6], [71.1, 21], [90.5, 20.2]];
+  let at = [...STOPS[0]], to = at, frame = 0, tour = 0;
+  const put = () => { box.style.setProperty("--x", at[0].toFixed(3)); box.style.setProperty("--y", at[1].toFixed(3)); };
+  const step = () => {
+    const dx = to[0] - at[0], dy = to[1] - at[1];
+    if (still || Math.hypot(dx, dy) < 0.02) { at = [...to]; frame = 0; return put(); }
+    at = [at[0] + dx * 0.11, at[1] + dy * 0.11]; put(); frame = requestAnimationFrame(step);
+  };
+  const go = (p) => { to = p; if (!frame) frame = requestAnimationFrame(step); };
+  const visit = (i) => { slide.value = i; slide.setAttribute("aria-valuetext", document.querySelectorAll(".in-side span")[i].innerText.replace(/\s+/g, " ")); go(STOPS[i]); };
+  const move = (e) => {
+    clearInterval(tour); box.classList.add("used");
+    const r = box.getBoundingClientRect(), k = 100 / r.width;
+    go([Math.min(97, Math.max(3, (e.clientX - r.left) * k)), Math.min(26, Math.max(9, (e.clientY - r.top) * k))]);
+  };
+  box.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") move(e); });
+  // On a phone the drawing is wider than the screen, so a tap or swipe steps from crate to crate.
+  let from = null;
+  box.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") from = e.clientX; });
+  box.addEventListener("pointerup", (e) => {
+    if (from === null) return;
+    clearInterval(tour);
+    const d = e.clientX - from, i = +slide.value; from = null;
+    if (Math.abs(d) > 24) return visit(Math.min(4, Math.max(0, i - Math.sign(d))));
+    const x = (e.clientX - box.getBoundingClientRect().left) / box.offsetWidth * 100;
+    visit(STOPS.reduce((b, s, j) => (Math.abs(s[0] - x) < Math.abs(STOPS[b][0] - x) ? j : b), 0));
+  });
+  slide.oninput = () => { clearInterval(tour); visit(+slide.value); };
+  visit(0); at = [...STOPS[0]]; put();
+  if (!still) tour = setInterval(() => { const i = +slide.value + 1; visit(i); if (i === 4) clearInterval(tour); }, 2200);
+}
 </script>
 </body>
 </html>
