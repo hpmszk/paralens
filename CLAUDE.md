@@ -18,8 +18,9 @@ versions live in `[workspace.dependencies]`; every crate inherits
 
 | Crate | Lib | Role |
 | --- | --- | --- |
-| `apps/cli` | bin `paralens` | `inspect`, `fetch-code`, `eval`, and the pipeline: `extract`, `decode`, `features`, `jobs`, `feed`, `warehouse`, `serve`, `x402` |
+| `apps/cli` | bin `paralens` | `inspect`, `fetch-code`, `eval`, and the pipeline: `extract`, `decode`, `features`, `jobs`, `feed`, `warehouse`, `serve`, `twins`, `x402` |
 | `crates/txn` | `paralens_txn` | Transaction intelligence: the L0–L6 engine (from `archive/paralens-txn-engine`) |
+| `crates/twins` | `paralens_twins` | Address poisoning: lookalike addresses planted after a payment; `paralens twins follow` publishes it live |
 | `crates/wallet` | `paralens_wallet` | Wallet intelligence: positions, PnL, reconciliation, reports |
 | `crates/incentives` | `paralens_incentives` | Incentive intelligence: Merkl ingestion and program economics |
 | `crates/platform/api` | `paralens_api` | One explanation object behind REST, MCP (2026-07-28) and x402 v2 |

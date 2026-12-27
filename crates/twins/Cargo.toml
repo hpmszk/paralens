@@ -1,0 +1,22 @@
+[package]
+name = "paralens-twins"
+description = "Address-poisoning detection: lookalike addresses planted after a real payment"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "paralens_twins"
+
+[dependencies]
+alloy-primitives.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

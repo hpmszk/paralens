@@ -54,6 +54,7 @@ is a library that other projects can depend on by path or by git.
 | **Transaction intelligence** | | |
 | `crates/txn` | `paralens-txn` | The L0 to L6 engine: what moved in a transaction and what it means ([README](crates/txn/README.md)) |
 | **Wallet intelligence** | | |
+| `crates/twins` | `paralens-twins` | Address poisoning: lookalike addresses planted after a payment; `paralens twins follow` publishes it live |
 | `crates/wallet` | `paralens-wallet` | Position accounting and PnL, reconciliation, wallet reports ([README](crates/wallet/README.md)) |
 | **Smart contract intelligence** | | |
 | `crates/contract/bytecode` | `paralens-bytecode` | Runtime bytecode analysis: selectors, interfaces, proxies, fingerprints |

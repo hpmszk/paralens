@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://paralens.ai/</loc></url>
+  <url><loc>https://paralens.ai/twins/</loc></url>
   <url><loc>https://api.paralens.ai/</loc></url>
   <url><loc>https://api.paralens.ai/AGENTS.md</loc></url>
   <url><loc>https://api.paralens.ai/llms.txt</loc></url>
