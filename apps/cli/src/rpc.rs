@@ -16,7 +16,11 @@ pub struct Client {
 impl Client {
     pub fn new(url: String) -> Self {
         Self {
-            http: reqwest::Client::new(),
+            // A hung connection must fail, so callers can retry elsewhere.
+            http: reqwest::Client::builder()
+                .timeout(std::time::Duration::from_secs(60))
+                .build()
+                .unwrap_or_default(),
             url,
         }
     }

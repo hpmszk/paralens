@@ -42,7 +42,7 @@ services:
       PARALENS_TWINS_OUT: /out
       TWINS_RPC_URLS: https://eth.drpc.org,https://rpc.mevblocker.io
       MALLOC_ARENA_MAX: "2"
-    command: ["twins", "follow", "--step", "5", "--concurrency", "2"]
+    command: ["twins", "follow", "--step", "5", "--concurrency", "4"]
     volumes:
       - /opt/infra/proxy/sites/paralens-twins:/out
     mem_limit: 320m

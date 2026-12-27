@@ -39,6 +39,18 @@ const MAX_LOSSES: usize = 500;
 const MAX_WALLET_CODE: u64 = 300;
 /// Addresses per code-size call.
 const CODE_BATCH: usize = 500;
+/// Blocks screened together during backfill: about one code-size batch, so
+/// slow round trips to a public endpoint don't set the pace.
+const SCREEN_BLOCKS: usize = 60;
+/// Public endpoints now and then accept a request and never answer it. Reads
+/// normally take under a second, so give up early and ask the next endpoint.
+const PATIENCE: Duration = Duration::from_secs(6);
+
+async fn in_time<T>(read: impl std::future::Future<Output = Result<T>>) -> Result<T> {
+    tokio::time::timeout(PATIENCE, read)
+        .await
+        .unwrap_or_else(|_| Err(anyhow!("no answer in {} s", PATIENCE.as_secs())))
+}
 
 #[derive(Subcommand)]
 pub enum TwinsCommand {
@@ -112,7 +124,7 @@ impl Source {
     async fn head(&self) -> Result<u64> {
         let mut last = anyhow!("no endpoint");
         for client in &self.clients {
-            match client.block_number().await {
+            match in_time(client.block_number()).await {
                 Ok(n) => return Ok(n),
                 Err(e) => last = e,
             }
@@ -126,10 +138,11 @@ impl Source {
     {
         let mut last = anyhow!("no attempt");
         for attempt in 0..6 {
-            match call(&self.clients[attempt % self.clients.len()]).await {
+            match in_time(call(&self.clients[attempt % self.clients.len()])).await {
                 Ok(value) => return Ok(value),
                 Err(e) => last = e,
             }
+            tracing::debug!(attempt, error = %format!("{last:#}"), "retrying a call");
             tokio::time::sleep(Duration::from_millis(400 << attempt)).await;
         }
         Err(last)
@@ -141,10 +154,11 @@ impl Source {
         let mut last = anyhow!("no attempt");
         for attempt in 0..ATTEMPTS {
             let client = &self.clients[(from as usize + attempt) % self.clients.len()];
-            match read_blocks(client, from, to, attempt + 2 >= ATTEMPTS).await {
+            match in_time(read_blocks(client, from, to, attempt + 2 >= ATTEMPTS)).await {
                 Ok(blocks) => return Ok(blocks),
                 Err(e) => last = e,
             }
+            tracing::debug!(attempt, from, to, error = %format!("{last:#}"), "retrying a read");
             tokio::time::sleep(Duration::from_millis(500 << attempt.min(4))).await;
         }
         Err(last.context(format!("blocks {from}..={to}")))
@@ -258,6 +272,7 @@ async fn follow(args: FollowArgs) -> Result<()> {
     let mut in_flight = VecDeque::new();
     let mut cursor = next;
     let mut done = 0u64;
+    let mut unscreened = Vec::new();
     while cursor <= head || !in_flight.is_empty() {
         while cursor <= head && in_flight.len() < args.concurrency.max(1) {
             let to = (cursor + args.step.max(1) - 1).min(head);
@@ -266,14 +281,16 @@ async fn follow(args: FollowArgs) -> Result<()> {
             cursor = to + 1;
         }
         if let Some(read) = in_flight.pop_front() {
-            let mut reports = Vec::new();
             for (block, (time, mut transfers)) in read.await?? {
-                reports.push(detector.apply(block, time, &mut transfers));
+                unscreened.push(detector.apply(block, time, &mut transfers));
                 next = block + 1;
                 done += 1;
             }
-            screen.apply(&source, &mut reports).await?;
-            reports.into_iter().for_each(|r| board.add(r));
+            let finished = cursor > head && in_flight.is_empty();
+            if unscreened.len() >= SCREEN_BLOCKS || finished {
+                screen.apply(&source, &mut unscreened).await?;
+                unscreened.drain(..).for_each(|r| board.add(r));
+            }
             if done % 300 < args.step {
                 tracing::info!(done, of = args.window, "twins backfill");
             }
@@ -586,6 +603,14 @@ fn write(path: &Path, value: &impl Serialize) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[tokio::test(start_paused = true)]
+    async fn a_silent_endpoint_is_given_up_on() {
+        assert!(super::in_time(std::future::pending::<anyhow::Result<()>>())
+            .await
+            .is_err());
+        assert_eq!(super::in_time(async { Ok(7) }).await.unwrap(), 7);
+    }
+
     use super::*;
     use alloy_primitives::address;
     use paralens_twins::USDT;

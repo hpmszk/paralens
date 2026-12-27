@@ -893,7 +893,9 @@ fn x402_report(ledger: &Path) -> Result<()> {
 
 /// Transaction analysis per chain. Traces come from `TRACE_RPC_URL` (1) /
 /// `TRACE_RPC_URL_BASE` (8453) when set, else from HyperSync with
-/// `ENVIO_API_TOKEN`. Every source is checked to report its chain id (I10).
+/// `ENVIO_API_TOKEN`. Every source is checked to report its chain id (I10): one
+/// that reports another chain stops the server, one that does not answer (an
+/// outage, an expired token) only leaves its chain without transaction analysis.
 async fn tx_analyzers() -> Result<Vec<(u64, Arc<dyn paralens_api::TxAnalyzer>)>> {
     use crate::txn::{EngineTx, TraceSource};
     let registry = crate::txn::registry()?;
@@ -907,10 +909,10 @@ async fn tx_analyzers() -> Result<Vec<(u64, Arc<dyn paralens_api::TxAnalyzer>)>>
         ),
     ] {
         let source = if let Some(url) = std::env::var(var).ok().filter(|u| !u.trim().is_empty()) {
-            let reported = JsonRpc::new(url.clone())
-                .chain_id()
-                .await
-                .with_context(|| format!("{var}: eth_chainId"))?;
+            let client = JsonRpc::new(url.clone());
+            let Some(reported) = answered(chain, var, client.chain_id()).await else {
+                continue;
+            };
             if reported != chain {
                 bail!("{var} reports chain {reported}, expected {chain}");
             }
@@ -923,7 +925,10 @@ async fn tx_analyzers() -> Result<Vec<(u64, Arc<dyn paralens_api::TxAnalyzer>)>>
                 hypersync,
                 token.clone(),
             )?;
-            let reported = probe.endpoint_chain_id().await?;
+            let Some(reported) = answered(chain, "HyperSync", probe.endpoint_chain_id()).await
+            else {
+                continue;
+            };
             if reported != chain {
                 bail!("HyperSync reports chain {reported}, expected {chain}");
             }
@@ -950,6 +955,28 @@ async fn tx_analyzers() -> Result<Vec<(u64, Arc<dyn paralens_api::TxAnalyzer>)>>
         ));
     }
     Ok(out)
+}
+
+/// How long a trace source has to report its chain id at startup.
+const SOURCE_PROBE: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The chain id a trace source reports, or `None` (logged, without the error
+/// text, which can carry a URL) when it fails or stays silent.
+async fn answered<E>(
+    chain: u64,
+    source: &str,
+    probe: impl std::future::Future<Output = std::result::Result<u64, E>>,
+) -> Option<u64> {
+    let reported = tokio::time::timeout(SOURCE_PROBE, probe).await;
+    if let Ok(Ok(id)) = reported {
+        return Some(id);
+    }
+    tracing::error!(
+        chain,
+        source,
+        "trace source did not answer; transaction analysis is off for this chain"
+    );
+    None
 }
 
 pub fn serve(args: ServeArgs) -> Result<()> {
@@ -1009,4 +1036,19 @@ pub fn serve(args: ServeArgs) -> Result<()> {
         paralens_api::serve(args.addr, Arc::new(state), shutdown).await?;
         Ok(())
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::answered;
+
+    #[tokio::test(start_paused = true)]
+    async fn a_dead_trace_source_never_blocks_startup() {
+        assert_eq!(answered(1, "t", async { Ok::<_, ()>(1) }).await, Some(1));
+        assert_eq!(answered(1, "t", async { Err::<u64, _>(()) }).await, None);
+        let silent = std::future::pending::<Result<u64, ()>>();
+        assert_eq!(answered(1, "t", silent).await, None);
+        // Another chain's id comes back as is: the caller must refuse it.
+        assert_eq!(answered(1, "t", async { Ok::<_, ()>(5) }).await, Some(5));
+    }
 }

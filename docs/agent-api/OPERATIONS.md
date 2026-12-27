@@ -105,7 +105,7 @@ Findings are rebuilt by the pipeline and re-shipped by the deploy script.
 | Symptom | Likely cause | Action |
 | --- | --- | --- |
 | Startup: `... reports chain X, expected Y` | Wrong RPC URL for a chain | Fix `.env`; never bypass |
-| `/readyz` `transaction_chains: []` | No trace source | Set `ENVIO_API_TOKEN` (and chain RPC) or `TRACE_RPC_URL*` |
+| `/readyz` `transaction_chains: []` | No trace source, or it did not answer within 10 s at startup (expired `ENVIO_API_TOKEN`, outage) | Set `ENVIO_API_TOKEN` (and chain RPC) or `TRACE_RPC_URL*`, then restart. The rest of the API keeps serving |
 | Many `chain_unavailable` | Provider outage or quota | Check the provider; requests are not charged |
 | Many `busy` | More concurrent analyses than `PARALENS_TX_CONCURRENCY` | Raise the limit only if memory allows (`docker stats`) |
 | `facilitator_unavailable` | Facilitator down | Not charged; check `paralens x402 check` |
