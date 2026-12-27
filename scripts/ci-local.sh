@@ -16,6 +16,14 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 step test
 cargo test --workspace --locked
 
+step clients
+(cd integrations/js && { [[ -d node_modules ]] || npm ci --ignore-scripts; } && npm test)
+if python3 -c "import eth_account" 2>/dev/null; then
+  (cd integrations/python && python3 -m unittest discover -s tests)
+else
+  echo "eth-account not installed; CI runs the Python client tests"
+fi
+
 step docs
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
 

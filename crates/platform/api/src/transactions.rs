@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 use crate::{api_error, ApiError, AppState};
 
 /// Longest a single analysis may run; under the 180 s the payment allows.
-pub const ANALYSIS_TIMEOUT: Duration = Duration::from_secs(120);
+pub const ANALYSIS_TIMEOUT: Duration = Duration::from_secs(45);
 
 /// Why an analysis produced nothing.
 #[derive(Debug, Clone)]
@@ -120,7 +120,7 @@ pub async fn analyze_for(state: &AppState, chain: u64, hash: &str) -> Result<Val
             return Err(api_error(
                 StatusCode::GATEWAY_TIMEOUT,
                 "analysis_timeout",
-                "the analysis took longer than 120 s; nothing was charged",
+                "the analysis took longer than 45 s, usually because the trace source is at its rate limit; nothing was charged, retry in 30 s",
             ))
         }
         Ok(Err(TxError::NotFound)) => {

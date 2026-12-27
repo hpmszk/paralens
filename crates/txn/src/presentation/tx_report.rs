@@ -10,9 +10,9 @@
 //! extra RPC. It reuses the presentation/valuation helpers that already back the
 //! wallet report path.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use alloy_primitives::{Address, U256};
+use alloy_primitives::{keccak256, Address, U256};
 use paralens_verify::Sealed;
 use serde::{Deserialize, Serialize};
 
@@ -29,7 +29,9 @@ use crate::presentation::economic::{
 };
 use crate::presentation::labels::{intent_label, motif_label, protocol_label};
 use crate::reconstruction::ExecutionOutcome;
-use crate::registry::{flagged_label, infra_label, RegistryResolver, RegistryResolverImpl};
+use crate::registry::{
+    flagged_label, infra_label, EventSemantic, RegistryResolver, RegistryResolverImpl,
+};
 
 /// Current `TxReport` schema version. Bump on any breaking field change.
 ///
@@ -276,7 +278,8 @@ pub struct ExecutionStepRow {
     pub kind: String,
     /// Customer-facing label, e.g. "Swap".
     pub label: String,
-    /// One-line plain-English description of the step.
+    /// One-line plain-English description of the step. A swap reads sold → bought
+    /// from the trader's side, even when `actor` is the pool.
     pub narrative: String,
     pub status: String,
     pub confidence: String,
@@ -611,6 +614,8 @@ fn execution_steps(
         .map(|edge| (edge.id, edge))
         .collect();
 
+    let venues = swap_venues(analysis, registry);
+
     // (min execution index, motif id, row) — sorted to produce the timeline.
     let mut ordered: Vec<(u32, u32, ExecutionStepRow)> = Vec::new();
 
@@ -656,7 +661,14 @@ fn execution_steps(
 
         let value_usd = dominant_usd(&inputs, &outputs);
         let label = motif_label(motif.kind);
-        let narrative = step_narrative(label, &inputs, &outputs, protocol.as_deref());
+        // A swap whose actor is the pool itself is told from the trader's side:
+        // what the pool received is what the trader sold.
+        let actor_is_venue = motif.actor.is_some_and(|actor| venues.contains(&actor));
+        let narrative = if actor_is_venue && !inputs.is_empty() && !outputs.is_empty() {
+            step_narrative(label, &outputs, &inputs, protocol.as_deref())
+        } else {
+            step_narrative(label, &inputs, &outputs, protocol.as_deref())
+        };
 
         ordered.push((
             min_exec,
@@ -687,6 +699,38 @@ fn execution_steps(
             row.index = (i as u32) + 1;
             row
         })
+        .collect()
+}
+
+/// `Swap` events that only a pool emits: Uniswap v2, v3 and v4 and their forks,
+/// and PancakeSwap v3.
+const POOL_SWAP_EVENTS: [&str; 4] = [
+    "Swap(address,uint256,uint256,uint256,uint256,address)",
+    "Swap(address,address,int256,int256,uint160,uint128,int24)",
+    "Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)",
+    "Swap(address,address,int256,int256,uint160,uint128,int24,uint128,uint128)",
+];
+
+/// Contracts that acted as a pool in this transaction: they emitted a pool's
+/// `Swap` event, or one the registry knows as a swap.
+fn swap_venues(
+    analysis: &TransactionAnalysis,
+    registry: &RegistryResolverImpl,
+) -> BTreeSet<Address> {
+    let pool_events = POOL_SWAP_EVENTS.map(keccak256);
+    let events = &analysis.l4.annotations.events;
+    analysis
+        .evidence
+        .logs
+        .iter()
+        .filter(|log| {
+            log.topics.first().is_some_and(|t| pool_events.contains(t))
+                || events.get(&log.log_index).is_some_and(|refs| {
+                    refs.iter()
+                        .any(|e| registry.event_semantic(e) == Some(EventSemantic::Swap))
+                })
+        })
+        .map(|log| log.address)
         .collect()
 }
 
@@ -848,6 +892,15 @@ mod tests {
         let s = step_narrative("Swap", &received, &given, Some("Uniswap v3"));
         // inputs = received (got), outputs = given (gave)
         assert_eq!(s, "Swap: 1,000 USDC → 0.25 WETH on Uniswap v3");
+    }
+
+    #[test]
+    fn pool_swap_event_hashes_are_the_ones_on_chain() {
+        let hashes = POOL_SWAP_EVENTS.map(|e| format!("{:x}", keccak256(e)));
+        let known = ["d78ad95f", "c42079f9", "40e9cecb", "19b47279"];
+        for (hash, prefix) in hashes.iter().zip(known) {
+            assert!(hash.starts_with(prefix), "{hash} is not {prefix}…");
+        }
     }
 
     #[test]

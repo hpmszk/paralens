@@ -7,5 +7,8 @@
 - [API guide (llms.txt)](https://api.paralens.ai/llms.txt): routes, prices, payment flow
 - [AGENTS.md](https://api.paralens.ai/AGENTS.md): how to call the API and the MCP server
 - [OpenAPI 3.1](https://api.paralens.ai/openapi.json)
-- [MCP server](https://api.paralens.ai/mcp): streamable HTTP, tools explain_contract, analyze_transaction, get_feed
+- [MCP server](https://api.paralens.ai/mcp): streamable HTTP, tools explain_contract, analyze_transaction, check_recipient (free), get_feed (free)
+- [JavaScript client and MCP bridge](https://paralens.ai/sdk/paralens-0.1.0.tgz), [Python client](https://paralens.ai/sdk/paralens-0.1.0-py3-none-any.whl)
+- [Example contract answer](https://paralens.ai/examples/contract.json), [example transaction answer](https://paralens.ai/examples/transaction.json)
+- [Evil Twins](https://paralens.ai/twins/): address poisoning on Ethereum, live
 - [Pricing](https://api.paralens.ai/v1/pricing) and [capabilities](https://api.paralens.ai/v1/capabilities)

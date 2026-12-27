@@ -299,7 +299,7 @@ fn output_doc(p: &Product) -> Value {
         }),
         "analyze_transaction" => json!({
             "report.classification": "intent_kind, intent_label, confidence, matched_rule",
-            "report.steps": "ordered execution steps with inputs, outputs and counterparties",
+            "report.steps": "ordered execution steps; inputs entered and outputs left the step's actor, which can be the pool; a swap's narrative reads sold → bought from the trader's side",
             "report.inventory_deltas": "per-address, per-asset balance changes",
             "report.economics": "fees and USD values where priced",
             "report.seal": "content hash binding the report to its inputs",
@@ -312,7 +312,7 @@ fn output_doc(p: &Product) -> Value {
 fn processing(p: &Product) -> Value {
     match p.id {
         "analyze_transaction" => {
-            json!({"mode": "synchronous", "typical_seconds": "2-20", "timeout_seconds": 120})
+            json!({"mode": "synchronous", "typical_seconds": "2-20", "timeout_seconds": 45})
         }
         "explain_contracts_batch" => {
             json!({"mode": "synchronous", "typical_seconds": "1-15", "timeout_seconds": 120})

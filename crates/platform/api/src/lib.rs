@@ -127,11 +127,21 @@ impl IntoResponse for ApiError {
 /// A JSON error response.
 #[must_use]
 pub fn error(status: StatusCode, code: &str, message: &str) -> Response {
-    (
+    let mut res = (
         status,
         Json(json!({"error": {"code": code, "message": message}})),
     )
-        .into_response()
+        .into_response();
+    if matches!(
+        status,
+        StatusCode::SERVICE_UNAVAILABLE | StatusCode::GATEWAY_TIMEOUT
+    ) {
+        res.headers_mut().insert(
+            axum::http::header::RETRY_AFTER,
+            axum::http::HeaderValue::from_static("30"),
+        );
+    }
+    res
 }
 
 fn api_error(status: StatusCode, code: &'static str, message: impl Into<String>) -> ApiError {

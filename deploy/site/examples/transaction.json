@@ -1,0 +1,384 @@
+{
+  "block_number": 26651389,
+  "chain_id": 1,
+  "meta": {
+    "analyzed_at": "2026-12-27T06:00:43Z",
+    "api_version": "v1",
+    "basis": {
+      "derived": "economics in USD uses on-chain pool or oracle prices at the transaction's block when available; missing prices are left empty, never guessed.",
+      "deterministic": "motifs and steps are rule-based interpretations of the observed movements; matched_rule and rule_version name the rule.",
+      "heuristic": "classification.intent_kind and the confidence fields are heuristic; read confidence before acting on them.",
+      "observed": "tx, execution, inventory_deltas and steps[].inputs/outputs are read from the receipt and the full call trace (debug_traceTransaction); they are on-chain facts.",
+      "seal": "seal.output_hash binds the report to its inputs; the same inputs and engine version reproduce it."
+    },
+    "engine": "paralens-txn 0.1.0 (hypersync)",
+    "limitations": [
+      "Prices and USD values are estimates from on-chain sources at the transaction's block; assets without a price are left unvalued.",
+      "Arbitrage, MEV and liquidation labels are heuristic and transaction-local: they say nothing about the actor's other transactions.",
+      "No prestate balance diff on this deployment: fee-on-transfer and rebasing tokens are not cross-checked against balances."
+    ],
+    "source": "full call trace and receipt from an archive RPC that reports this chain id"
+  },
+  "report": {
+    "attribution": {
+      "authority_subject": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0",
+      "tx_signer": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0"
+    },
+    "chain": {
+      "id": 1,
+      "name": "ethereum"
+    },
+    "classification": {
+      "actor": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0",
+      "actor_matches_signer": true,
+      "confidence": "High",
+      "fragments": [
+        {
+          "confidence": "High",
+          "kind": "Swap",
+          "status": "Proven"
+        }
+      ],
+      "intent_kind": "Swap",
+      "intent_label": "Swap",
+      "matched_rule": "swap_with_transfers",
+      "rule_version": 1,
+      "status": "Proven",
+      "structural_proof": true
+    },
+    "economics": {
+      "fee_usd": {
+        "available": true,
+        "text": "$0.06578756"
+      },
+      "inflow_usd": {
+        "available": true,
+        "text": "$43.49211141"
+      },
+      "net_usd_after_gas": {
+        "available": true,
+        "text": "$-0.0657884"
+      },
+      "net_usd_before_gas": {
+        "available": true,
+        "text": "$-0.00000084"
+      },
+      "realized_pnl": {
+        "entries": [],
+        "reason": "requires_multi_transaction_state",
+        "supported": false
+      },
+      "structural_profit_usd": {
+        "available": true,
+        "text": "$0"
+      },
+      "subject": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0",
+      "token_in": "222015640873953543982 ERC20(0xc8Fb80...888888)",
+      "token_out": "0.029385 ETH",
+      "valuation": {
+        "priced_assets": 2,
+        "refusals": [],
+        "snapshot_id": "9551d1d2eb9705ef9f411d32443b9114481badb07fecf38c61a280419a33301f",
+        "total_assets": 2,
+        "unpriced_assets": []
+      },
+      "warnings": []
+    },
+    "execution": {
+      "base_fee_per_gas": "366817892",
+      "gas_cost_native": "44449815358212",
+      "gas_cost_usd": {
+        "available": true,
+        "text": "$0.06578756"
+      },
+      "gas_used": "117961",
+      "outcome": "Success",
+      "priority_fee_per_gas": "10000000",
+      "reverted": false
+    },
+    "inventory_deltas": [
+      {
+        "asset_label": "WETH",
+        "asset_lane": "0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec",
+        "direction": "Outflow",
+        "price_confidence": "High",
+        "price_source": "weth:eth-parity+chainlink:eth-usd",
+        "quantity": "0.02938574",
+        "signed_quantity": "-29385740329905296",
+        "subject": "0x000000000004444c5dc75cb358380d2e3de08a90",
+        "usd": {
+          "available": true,
+          "text": "$-43.49211225"
+        }
+      },
+      {
+        "asset_label": "ETH",
+        "asset_lane": "0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2",
+        "direction": "Inflow",
+        "price_confidence": "High",
+        "price_source": "chainlink:eth-usd:latestRoundData",
+        "quantity": "0.02938574",
+        "signed_quantity": "29385740329905296",
+        "subject": "0x000000000004444c5dc75cb358380d2e3de08a90",
+        "usd": {
+          "available": true,
+          "text": "$43.49211225"
+        }
+      },
+      {
+        "asset_label": "ETH",
+        "asset_lane": "0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2",
+        "direction": "Outflow",
+        "price_confidence": "High",
+        "price_source": "chainlink:eth-usd:latestRoundData",
+        "quantity": "0.02938574",
+        "signed_quantity": "-29385740329905296",
+        "subject": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0",
+        "usd": {
+          "available": true,
+          "text": "$-43.49211225"
+        }
+      },
+      {
+        "asset_label": "ERC20(0xc8Fb80...888888)",
+        "asset_lane": "0xd1621807e1eb1746c5d264136f151936339f8e9f49e6c94f16c6a4e7d6ba2f1f",
+        "direction": "Inflow",
+        "price_confidence": "Medium",
+        "price_source": "tx-implied:value-conservation:0xc8fb80fcc03f699c70ff0cc08c09106288888888",
+        "quantity": "222.01564087",
+        "signed_quantity": "222015640873953543982",
+        "subject": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0",
+        "usd": {
+          "available": true,
+          "text": "$43.49211141"
+        }
+      },
+      {
+        "asset_label": "WETH",
+        "asset_lane": "0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec",
+        "direction": "Inflow",
+        "price_confidence": "High",
+        "price_source": "weth:eth-parity+chainlink:eth-usd",
+        "quantity": "0.02938574",
+        "signed_quantity": "29385740329905296",
+        "subject": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+        "usd": {
+          "available": true,
+          "text": "$43.49211225"
+        }
+      },
+      {
+        "asset_label": "ERC20(0xc8Fb80...888888)",
+        "asset_lane": "0xd1621807e1eb1746c5d264136f151936339f8e9f49e6c94f16c6a4e7d6ba2f1f",
+        "direction": "Outflow",
+        "price_confidence": "Medium",
+        "price_source": "tx-implied:value-conservation:0xc8fb80fcc03f699c70ff0cc08c09106288888888",
+        "quantity": "222.01564087",
+        "signed_quantity": "-222015640873953543982",
+        "subject": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+        "usd": {
+          "available": true,
+          "text": "$-43.49211141"
+        }
+      }
+    ],
+    "motifs": [
+      {
+        "actor": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0",
+        "confidence": "High",
+        "id": 0,
+        "kind": "LinearTransfer",
+        "scope_id": 1,
+        "status": "StructurallyClosed"
+      },
+      {
+        "actor": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+        "confidence": "High",
+        "id": 1,
+        "kind": "LinearTransfer",
+        "scope_id": 5,
+        "status": "StructurallyClosed"
+      },
+      {
+        "actor": "0x000000000004444c5dc75cb358380d2e3de08a90",
+        "confidence": "High",
+        "id": 2,
+        "kind": "ProtocolSwap",
+        "scope_id": 6,
+        "status": "Proven"
+      },
+      {
+        "actor": "0x000000000004444c5dc75cb358380d2e3de08a90",
+        "confidence": "High",
+        "id": 3,
+        "kind": "LinearTransfer",
+        "scope_id": 6,
+        "status": "StructurallyClosed"
+      }
+    ],
+    "pipeline_stats": {
+      "economic_movements": 5,
+      "frames": 10,
+      "logs": 2,
+      "non_economic_movements": 0,
+      "primitives": 4,
+      "scopes": 7,
+      "tvfg_edges": 5,
+      "tvfg_nodes": 5
+    },
+    "position_effects": [],
+    "schema_version": 2,
+    "seal": {
+      "engine": "0.1.0",
+      "input_id": "blake3:2775cae3749fe75200c846e6decc58129565758f3ea3d7a7a34e75ebb89b75aa",
+      "output_hash": "blake3:065070da71b65e80c37fa3102b2973f8ea898ac10e9461c43d45de9bf6b5854e",
+      "price_snapshot": "9551d1d2eb9705ef9f411d32443b9114481badb07fecf38c61a280419a33301f",
+      "registry_snapshot": "blake3:3a0153ab45f7386b7281f5a17bf14410821b991634ab07f33629cdf00f98b343"
+    },
+    "steps": [
+      {
+        "actor": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0",
+        "confidence": "High",
+        "counterparties": [
+          {
+            "address": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af"
+          }
+        ],
+        "index": 1,
+        "inputs": [
+          {
+            "asset_label": "ETH",
+            "asset_lane": "0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2",
+            "quantity": "0.02938574",
+            "usd": {
+              "available": true,
+              "text": "$43.49211225"
+            }
+          }
+        ],
+        "kind": "LinearTransfer",
+        "label": "Transfer",
+        "mechanism": false,
+        "narrative": "Transfer: received 0.02938574 ETH",
+        "outputs": [],
+        "status": "StructurallyClosed",
+        "value_usd": {
+          "available": true,
+          "text": "$43.49211225"
+        }
+      },
+      {
+        "actor": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+        "confidence": "High",
+        "counterparties": [
+          {
+            "address": "0x000000000004444c5dc75cb358380d2e3de08a90"
+          }
+        ],
+        "index": 2,
+        "inputs": [
+          {
+            "asset_label": "ETH",
+            "asset_lane": "0x5a9890fc5717c6870a0b98d389199434214f601dc1189f34b082a5dfca027da2",
+            "quantity": "0.02938574",
+            "usd": {
+              "available": true,
+              "text": "$43.49211225"
+            }
+          }
+        ],
+        "kind": "LinearTransfer",
+        "label": "Transfer",
+        "mechanism": false,
+        "narrative": "Transfer: received 0.02938574 ETH",
+        "outputs": [],
+        "status": "StructurallyClosed",
+        "value_usd": {
+          "available": true,
+          "text": "$43.49211225"
+        }
+      },
+      {
+        "actor": "0x000000000004444c5dc75cb358380d2e3de08a90",
+        "confidence": "High",
+        "counterparties": [
+          {
+            "address": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0"
+          }
+        ],
+        "index": 3,
+        "inputs": [
+          {
+            "asset_label": "ERC20(0xc8Fb80...888888)",
+            "asset_lane": "0xd1621807e1eb1746c5d264136f151936339f8e9f49e6c94f16c6a4e7d6ba2f1f",
+            "quantity": "222.01564087",
+            "usd": {
+              "available": true,
+              "text": "$43.49211141"
+            }
+          }
+        ],
+        "kind": "LinearTransfer",
+        "label": "Transfer",
+        "mechanism": false,
+        "narrative": "Transfer: received 222.01564087 ERC20(0xc8Fb80...888888)",
+        "outputs": [],
+        "status": "StructurallyClosed",
+        "value_usd": {
+          "available": true,
+          "text": "$43.49211141"
+        }
+      },
+      {
+        "actor": "0x000000000004444c5dc75cb358380d2e3de08a90",
+        "confidence": "High",
+        "counterparties": [
+          {
+            "address": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af"
+          }
+        ],
+        "index": 4,
+        "inputs": [
+          {
+            "asset_label": "WETH",
+            "asset_lane": "0x3387b868a29a814a23cde0f9b7899d37165b16ad8d7552ba4e005bd7074c7fec",
+            "quantity": "0.02938574",
+            "usd": {
+              "available": true,
+              "text": "$43.49211225"
+            }
+          }
+        ],
+        "kind": "ProtocolSwap",
+        "label": "Swap",
+        "mechanism": false,
+        "narrative": "Swap: 0.02938574 WETH \u2192 222.01564087 ERC20(0xc8Fb80...888888) on Uniswap v4",
+        "outputs": [
+          {
+            "asset_label": "ERC20(0xc8Fb80...888888)",
+            "asset_lane": "0xd1621807e1eb1746c5d264136f151936339f8e9f49e6c94f16c6a4e7d6ba2f1f",
+            "quantity": "222.01564087",
+            "usd": {
+              "available": true,
+              "text": "$43.49211141"
+            }
+          }
+        ],
+        "protocol": "Uniswap v4",
+        "status": "Proven",
+        "value_usd": {
+          "available": true,
+          "text": "$43.49211225"
+        }
+      }
+    ],
+    "tx": {
+      "block_number": 26651389,
+      "etherscan_url": "https://etherscan.io/tx/0x782479bf5fdf18b4fb66f1d388a4f814130a054764b40658387e9247a42ca4db",
+      "hash": "0x782479bf5fdf18b4fb66f1d388a4f814130a054764b40658387e9247a42ca4db",
+      "signer": "0x38b11fa994a521f8cbc4b8411c4ac444f72e98f0",
+      "to": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af"
+    }
+  },
+  "tx_hash": "0x782479bf5fdf18b4fb66f1d388a4f814130a054764b40658387e9247a42ca4db"
+}

@@ -85,7 +85,7 @@ Every response carries `x-request-id`; quote it when reporting a problem.
 | 429 | `rate_limited` | Wait 60 seconds. |
 | 502 | `chain_unavailable`, `facilitator_unavailable`, `batch_failed` | Retry later. Nothing was charged. |
 | 503 | `busy`, `no_source`, `stale_data` | Retry after a few seconds (`stale_data`: a few minutes). Nothing was charged. |
-| 504 | `analysis_timeout` | Retry once later. Nothing was charged. |
+| 504 | `analysis_timeout` | The trace source is at its rate limit or the transaction is very large. Retry once after 30 seconds. Nothing was charged. |
 
 ## 5. Reading results
 

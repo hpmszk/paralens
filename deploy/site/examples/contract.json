@@ -1,0 +1,82 @@
+{
+  "subject": {
+    "chain_id": 8453,
+    "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+  },
+  "as_of_block": 75796955,
+  "code": {
+    "code_hash": "0xa6705a10bb756b5dea144591118be77d7af0c3eee3bf2dfe2583dcb0364fefab",
+    "size": 1852,
+    "metadata_bytes": 53,
+    "proxy": {
+      "kind": "storage_slot",
+      "slot": "zeppelin_os"
+    },
+    "interfaces": [],
+    "functions": [
+      {
+        "selector": "0x00000000",
+        "signature": null
+      },
+      {
+        "selector": "0x3659cfe6",
+        "signature": "upgradeTo(address)"
+      },
+      {
+        "selector": "0x4f1ef286",
+        "signature": "upgradeToAndCall(address,bytes)"
+      },
+      {
+        "selector": "0x5c60da1b",
+        "signature": "implementation()"
+      },
+      {
+        "selector": "0x8f283970",
+        "signature": "changeAdmin(address)"
+      },
+      {
+        "selector": "0xf851a440",
+        "signature": "admin()"
+      }
+    ],
+    "skeleton": "blake3:32b78fbce7be2829cfc44cf005f55c90e2aff011aef58bab3d4ef5900b58688b"
+  },
+  "findings": [
+    {
+      "subject": {
+        "chain_id": 8453,
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+      },
+      "family": "upgradeable_proxy",
+      "capabilities": [
+        "upgrade"
+      ],
+      "basis": "observed",
+      "evidence": [
+        {
+          "kind": "bytecode",
+          "code_hash": "0xa6705a10bb756b5dea144591118be77d7af0c3eee3bf2dfe2583dcb0364fefab",
+          "detail": "runtime code reads the ZeppelinOS implementation slot (0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3) and uses DELEGATECALL"
+        },
+        {
+          "kind": "bytecode",
+          "code_hash": "0xa6705a10bb756b5dea144591118be77d7af0c3eee3bf2dfe2583dcb0364fefab",
+          "detail": "the code has upgradeTo(address) and upgradeToAndCall(address,bytes) (upgrade); these are entry points and instructions in the bytes, and who may use them is not checked"
+        }
+      ],
+      "producer": {
+        "job": "classify.rules",
+        "version": "0.5.0"
+      },
+      "as_of_block": 75796955
+    }
+  ],
+  "summary": "Upgradeable proxy (observed in the bytecode; classify.rules@0.5.0, as of block 75796955). Its code can replace its code (entry points in the code; who may call them is not checked).",
+  "producers": [
+    {
+      "job": "classify.rules",
+      "version": "0.5.0",
+      "source": "live"
+    }
+  ]
+}

@@ -113,3 +113,21 @@ Findings are rebuilt by the pipeline and re-shipped by the deploy script.
 ## DNS
 
 `paralens.ai` is registered at Namecheap with Vercel nameservers (2026-12-17). `api.paralens.ai` must have an A record pointing at `129.225.114.72` before Caddy can obtain its certificate. Until then, the API is served at `https://api.129-225-114-72.sslip.io`.
+
+## Transaction capacity
+
+Traces come from HyperSync. The free token allows 15 requests per minute, and one
+analysis uses several, so the API can analyze only a few transactions per minute.
+Past that it returns `504 analysis_timeout` after 45 s with `Retry-After: 30` and
+charges nothing. Before promoting the transaction API, upgrade the HyperSync plan
+or set `TRACE_RPC_URL` and `TRACE_RPC_URL_BASE` to a node with `debug_traceTransaction`.
+
+## Prove a real payment
+
+`scripts/pay-test.sh` makes one $0.01 mainnet call with the operator's own wallet.
+It asks before signing, never prints the key, and needs USDC on Base but no ETH.
+
+## Client packages
+
+`scripts/build-sdk.sh` writes `deploy/site/sdk/`, served at `paralens.ai/sdk/`.
+A published version never changes: bump both package versions for every release.
