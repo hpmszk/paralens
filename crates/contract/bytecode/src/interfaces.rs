@@ -366,6 +366,25 @@ const EXTRA_SIGNATURES: &[&str] = &[
     "setMaxTxAmount(uint256)",
     "excludeFromFee(address)",
     "openTrading()",
+    // Callbacks: an exchange or lender calls these on the contract that is
+    // trading or borrowing, so they name the venues its code was built for.
+    "uniswapV2Call(address,uint256,uint256,bytes)",
+    "uniswapV3SwapCallback(int256,int256,bytes)",
+    "uniswapV3FlashCallback(uint256,uint256,bytes)",
+    "unlockCallback(bytes)",
+    "pancakeCall(address,uint256,uint256,bytes)",
+    "pancakeV3SwapCallback(int256,int256,bytes)",
+    "algebraSwapCallback(int256,int256,bytes)",
+    "maverickV2SwapCallback(address,uint256,uint256,bytes)",
+    "swapCall(address,uint256,uint256,bytes)",
+    "swapV2Call(address,uint256,uint256,bytes)",
+    "nineMMCall(address,uint256,uint256,bytes)",
+    "nineMMV3SwapCallback(int256,int256,bytes)",
+    "KingSwapCall(address,uint256,uint256,bytes)",
+    "SaitaSwapCall(address,uint256,uint256,bytes)",
+    "bambaswapV3SwapCallback(int256,int256,bytes)",
+    "onMorphoFlashLoan(uint256,bytes)",
+    "onFlashLoan(address,address,uint256,uint256,bytes)",
 ];
 
 #[cfg(test)]
@@ -420,5 +439,20 @@ mod tests {
             Some("transfer(address,uint256)")
         );
         assert_eq!(known_signature(Selector([0xde, 0xad, 0xbe, 0xef])), None);
+        // Selectors as they appear in deployed trading contracts.
+        for (selector, signature) in [
+            (
+                [0x10, 0xd1, 0xe8, 0x5c],
+                "uniswapV2Call(address,uint256,uint256,bytes)",
+            ),
+            (
+                [0xfa, 0x46, 0x1e, 0x33],
+                "uniswapV3SwapCallback(int256,int256,bytes)",
+            ),
+            ([0x91, 0xdd, 0x73, 0x46], "unlockCallback(bytes)"),
+            ([0x31, 0xf5, 0x70, 0x72], "onMorphoFlashLoan(uint256,bytes)"),
+        ] {
+            assert_eq!(known_signature(Selector(selector)), Some(signature));
+        }
     }
 }

@@ -3,159 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ParaLens: what a contract does, what a transaction did, who is faking an address</title>
-<meta name="description" content="An API for Ethereum and Base that explains contracts and transactions and catches fake recipient addresses, with the evidence for every answer. Pay per call in USDC. No account, no API key.">
-<meta property="og:title" content="ParaLens: ask the chain, get the evidence">
-<meta property="og:description" content="Explain any contract or transaction on Ethereum and Base, and check an address before you pay it. Pay per call, no account.">
+<title>ParaLens: read contracts that have no source code</title>
+<meta name="description" content="ParaLens works straight from bytecode and execution traces on Ethereum and Base. What a contract can do, what a transaction did, and whether an address is a fake, with the evidence for each answer.">
+<meta property="og:title" content="Read contracts that have no source code">
+<meta property="og:description" content="What a contract can do, what a transaction did, and whether an address is a fake. Straight from the bytecode, with the evidence.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://paralens.ai/">
 <meta property="og:image" content="https://paralens.ai/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="text/markdown" href="https://api.paralens.ai/AGENTS.md" title="Instructions for agents">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Averia+Serif+Libre:wght@700&family=Shantell+Sans:wght@500;600&display=swap">
-<link rel="preload" as="image" href="/art/chain-closed.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light;--paper:#fbfcfd;--ink:#18233f;--soft:#46516b;--sky:#cfe3f0;--sun:#ffbf3f;--leaf:#4fae87;--leaf-dark:#22694f;--leaf-pale:#cdeadd;--red-dark:#b32b27;--red-pale:#ffd6d0;--rule:url(/art/rule.svg);
---display:"Averia Serif Libre",Georgia,serif;--text:"Atkinson Hyperlegible Next",system-ui,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,monospace;--hand:"Shantell Sans","Comic Sans MS",cursive}
+:root{color-scheme:light;--side:max(4vw,18px,calc(50vw - 680px));--cream:#fff0dc;--orange:#ff8f2b;--red:#e8382c;--blue:#1f4bff;--ink:#07080f;--soft:#4d463f;--dim:#b3aba0;--mono:"Fragment Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 var(--text);overflow-x:clip}
-img{display:block;height:auto}
-h1,h2,.price,.nums b{font-family:var(--display);font-weight:700;letter-spacing:-.015em;line-height:1.04;margin:0;text-wrap:balance}
-h1{font-size:clamp(42px,6vw,86px)}h2{font-size:clamp(34px,4.4vw,58px)}
-h3{font:700 21px/1.3 var(--text);margin:0 0 6px}
-p{margin:0;max-width:60ch}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}
-.band{padding:clamp(64px,8vw,120px) max(5vw,18px)}.in{max-width:1200px;margin:auto}
-.sub{color:var(--soft);margin-top:18px;font-size:clamp(18px,1.6vw,21px)}
-:focus-visible{outline:3px solid #3d5fa8;outline-offset:3px;border-radius:4px}
-.btn{font:700 18px/1.2 var(--text);color:var(--ink);border:0;background:url(/art/button.svg) center/100% 100% no-repeat;padding:17px 28px;min-height:56px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s}
-.btn:hover{transform:rotate(-1.2deg) scale(1.03)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.6;cursor:wait;transform:none}
+html{scroll-behavior:smooth;background:var(--ink)}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 18px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,.price,.nums b{font-weight:500;letter-spacing:-.047em;word-spacing:.04em;line-height:.98;margin:0;text-wrap:balance}
+h1{font-size:clamp(50px,8vw,128px);max-width:9.6ch}h2{font-size:clamp(38px,5.4vw,80px);max-width:15ch}
+h3{font-size:22px;font-weight:500;letter-spacing:-.025em;line-height:1.2;margin:0 0 8px}
+p{margin:0;max-width:56ch}a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+code,.m{font-family:var(--mono);font-weight:400;letter-spacing:-.01em}
+canvas{display:block;width:100%;height:100%}
+.band{padding:clamp(72px,9vw,144px) max(4vw,18px)}.in{max-width:1360px;margin:auto}
+.dark{background:var(--ink);color:var(--cream)}
+.sub{color:var(--soft);margin-top:24px;font-size:clamp(18px,1.55vw,22px);line-height:1.45}.dark .sub{color:var(--dim)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.dark :focus-visible{outline-color:var(--orange)}
+.btn{font:500 18px/1 "Instrument Sans",sans-serif;letter-spacing:-.01em;border:0;border-radius:6px;padding:19px 26px;min-height:56px;background:var(--orange);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block;transition:background .2s}
+.btn:hover{background:#ffb06a}.btn:disabled{opacity:.6;cursor:wait}
 
-#top{background:var(--sky);overflow:clip}
-#top .in{padding:26px max(5vw,18px) 0;max-width:calc(1200px + 10vw)}
-header{display:flex;justify-content:space-between;align-items:center;gap:20px}
-header>a{font:700 25px/1 var(--display);text-decoration:none}
-nav{display:flex;gap:28px;align-items:center;font-size:17px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
-.live{display:flex;align-items:center;gap:9px}
-.live i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#fff}.live.on i{background:var(--leaf)}.live.bad i{background:#ee5a52}
-.lead{display:grid;grid-template-columns:1.65fr 1fr;gap:24px 40px;align-items:start;margin-top:clamp(40px,5vw,72px);position:relative;z-index:2}
-.lead h1 span{display:block}.lead em{font-style:normal;background:url(/art/underline.svg) center bottom/100% .24em no-repeat;padding-bottom:.12em}
-.lead>div{padding-top:.5em}.lead p{font-size:clamp(18px,1.55vw,21px)}
-.acts{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:22px}.acts a:not(.btn){font-weight:600}
+#top{position:relative;min-height:min(100svh,1000px);display:flex;flex-direction:column;overflow:clip}
+#top>canvas{position:absolute;inset:0}
+#top>:not(canvas){position:relative;pointer-events:none}#top a{pointer-events:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px var(--side)}
+header>a{display:flex;align-items:center;gap:11px;font-size:23px;font-weight:600;letter-spacing:-.045em;text-decoration:none}
+header svg{height:28px;width:auto;display:block}footer .mark svg{height:44px;width:auto;display:block}
+nav{display:flex;gap:30px;align-items:center;font-size:16px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.live{display:flex;align-items:center;gap:9px}.live i{width:8px;height:8px;border-radius:50%;background:var(--dim)}.live.on i{background:#fff}.live.bad i{background:var(--red)}
+.lead{padding:clamp(26px,4.4vw,64px) var(--side) 0}
+.lead p{font-size:clamp(18px,1.5vw,22px);line-height:1.42;max-width:35ch;margin-top:30px}
+.acts{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:32px}
+.terms{max-width:none;margin-top:auto;padding:28px var(--side) 24px;font-size:14px}
 
-#chain{--x:16;--y:20;container-type:inline-size;position:relative;width:100%;aspect-ratio:1600/520;margin-top:clamp(-40px,-2vw,0px);touch-action:pan-y;cursor:none}
-#chain>div,#chain img{position:absolute;inset:0;width:100%;height:100%}
-#chain .in-side{clip-path:circle(10.35cqw at calc(var(--x)*1cqw) calc(var(--y)*1cqw));will-change:clip-path}
-#chain #lens{inset:auto;left:0;top:0;width:32.94cqw;height:auto;transform:translate(calc(var(--x)*1cqw - 12.94cqw),calc(var(--y)*1cqw - 12.94cqw));pointer-events:none;will-change:transform}
-#chain span{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;line-height:1.15}
-#chain .out-side span{font:600 1.14cqw var(--mono)}
-#chain .in-side span{font:600 1.3cqw var(--hand)}
-#chain #hint{font:600 clamp(16px,1.35cqw,22px) var(--hand);left:50%;top:92.5%;background:#b7d4e6;padding:2px 14px;transition:opacity .3s}#chain.used #hint{opacity:0}
-#chain input{position:absolute;inset:auto 0 0;opacity:0;pointer-events:none}#chain:has(input:focus-visible){outline:3px solid #3d5fa8;outline-offset:-5px}
+.bytes{display:grid;grid-template-columns:1.25fr 1fr;gap:32px 72px;align-items:center}img{display:block;max-width:100%;height:auto}figure{margin:0}
+#how{overflow-x:clip}#code{position:relative;margin-top:clamp(40px,5vw,72px)}#sheet{position:relative;padding-top:var(--rise)}#grid{height:auto}
+#code figcaption{font-size:14px;color:var(--soft);margin-top:18px}
+#glass{--g:clamp(300px,34vw,470px);position:absolute;left:50%;top:0;width:var(--g);height:var(--g);transition:left .5s cubic-bezier(.3,.8,.3,1),top .5s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+#code{--rise:calc(clamp(300px,34vw,470px)*.36)}
+#glass canvas{position:absolute;left:7.4%;top:7.4%;width:63.8%;height:63.8%;border-radius:50%}#glass img{position:absolute;inset:0;width:100%}
+.read{position:absolute;left:0;top:0;width:36%;min-height:110px;font-size:17px;color:var(--soft)}.read code{display:block;font-size:clamp(26px,3vw,44px);letter-spacing:-.03em;line-height:1.15;margin-bottom:8px}.read span{font:400 15px/1.5 var(--mono);overflow-wrap:anywhere}
+.find{list-style:none;margin:clamp(32px,4vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px}
+.find button{display:grid;grid-template-columns:18px 1fr;gap:4px 14px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid #d9c9b2;padding:18px 0;cursor:pointer}
+.find i{width:14px;height:14px;border-radius:50%;margin-top:6px;background:var(--c)}.find b{font-weight:500;font-size:20px;letter-spacing:-.02em;line-height:1.3}
+.find .m{grid-column:2;font-size:14px;color:var(--soft)}
+.find button:hover b,.find [aria-pressed=true] b{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:5px}
+#loop{background:var(--orange)}#loop h2{max-width:17ch}#loop .sub{color:#2b1a08}
+.ring{position:relative;margin-top:clamp(28px,4vw,56px)}.ring img{width:100%}.ring span,.ring strong{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+.ring span{font:400 clamp(12px,1.25vw,17px)/1 var(--mono);letter-spacing:-.02em}.ring strong{left:54.2%;top:50.5%;font-weight:400;font-size:clamp(15px,1.4vw,19px)}.ring strong b{display:block;font-weight:500;font-size:clamp(28px,3.7vw,54px);letter-spacing:-.05em;line-height:1.1;margin-bottom:4px}
+.route{display:none}
+.split{display:grid;grid-template-columns:minmax(200px,.8fr) 1.1fr 1.1fr;gap:28px clamp(32px,5vw,80px);align-items:center;margin-top:clamp(40px,5vw,72px)}
+.split dl{margin:0}.split dl div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;border-top:1px solid var(--ink);padding:16px 0}.split dt i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:12px;border:1.5px solid var(--ink)}.split dd{margin:0;font-weight:500;font-size:clamp(26px,2.5vw,36px);letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
+.split h3{font-size:clamp(24px,2.2vw,32px);letter-spacing:-.04em}.split p{color:#2b1a08}.split .go{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:18px;color:var(--ink)}
 
-.sheet{border:20px solid transparent;border-image:url(/art/frame.svg) 20 stretch;margin-top:clamp(30px,4vw,48px)}
-.tabs{display:flex;flex-wrap:wrap}
-.tabs button{font:600 18px/1.3 var(--text);color:var(--soft);background:none;border:0;cursor:pointer;text-align:left;min-height:48px;padding:12px 0}
-.tabs button:hover{color:var(--ink)}.tabs [aria-selected=true]{color:var(--ink);background:url(/art/underline.svg) left bottom/100% 11px no-repeat}
-#console .tabs{gap:8px 44px;padding:4px clamp(4px,1.6vw,22px) 0}#console .tabs button{font-size:clamp(18px,1.6vw,21px)}
-.pane{display:grid;grid-template-columns:1.5fr 1fr;gap:20px 48px;padding:clamp(20px,2.4vw,32px) clamp(4px,1.6vw,22px) 12px;align-items:center}
-#plate{width:100%;max-width:440px;margin:auto}
-#req{font:400 15px/1.6 var(--mono);word-break:break-all;color:var(--soft);margin-bottom:18px}#req b{color:var(--ink)}
-#out{margin-top:26px;min-height:330px}
-#out .st{font:400 15px/1.6 var(--mono);color:var(--soft)}#out .st b{color:var(--leaf-dark);font-weight:600}
-#out .say{font:700 clamp(21px,2vw,27px)/1.3 var(--text);margin:10px 0 18px;max-width:36ch;text-wrap:pretty}#out .say.hint{font-weight:400;font-size:20px;line-height:1.5;max-width:46ch}
-#out dl{display:grid;grid-template-columns:max-content 1fr;gap:9px 24px;margin:0;font-size:17px}
-#out dt{color:var(--soft)}#out dd{margin:0;font-family:var(--mono);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:clamp(36px,5vw,64px) 0 0;padding:0;list-style:none}
+.stages li{border:1px solid #2b2c36;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.stages .pic{position:relative;height:clamp(300px,31vw,470px)}.stages .pic canvas{position:absolute;inset:0}
+.stages .pic img{position:absolute;left:50%;top:56%;width:min(74%,300px);transform:translate(-50%,-50%)}
+.stages h3{position:absolute;left:18px;top:16px;font-size:clamp(28px,2.7vw,40px);letter-spacing:-.05em;line-height:1;margin:0;z-index:1}
+.stages .lt h3{color:var(--ink)}.stages p{padding:20px 18px 26px;font-size:17px;line-height:1.45;color:#d8cfc2}
+
+.tabs{display:flex;flex-wrap:wrap;gap:4px 34px}
+.tabs button{font:500 19px/1.3 "Instrument Sans",sans-serif;letter-spacing:-.02em;color:var(--dim);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;text-align:left;min-height:48px;padding:12px 0}
+.tabs button:hover{color:var(--cream)}.tabs [aria-selected=true]{color:var(--cream);border-color:var(--orange)}
+#console{background:var(--ink);color:var(--cream);border-radius:14px;margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:1fr minmax(220px,27%);overflow:hidden}
+.pane{padding:clamp(20px,2.8vw,42px)}#mood{position:relative}#mood canvas{position:absolute;inset:0}
+#req{font:400 15px/1.65 var(--mono);word-break:break-all;color:var(--dim);margin:28px 0 22px}#req b{color:var(--cream);font-weight:400}
+#out{margin-top:34px;min-height:350px}
+#out .st{font:400 15px/1.6 var(--mono);color:var(--dim)}#out .st b{color:var(--orange);font-weight:400}
+#out .say{font-weight:500;font-size:clamp(25px,2.6vw,38px);line-height:1.1;letter-spacing:-.04em;margin:14px 0 26px;max-width:26ch;text-wrap:balance}
+#out .say.hint{font-weight:400;font-size:20px;line-height:1.45;letter-spacing:-.01em;max-width:46ch;color:#d8cfc2}
+#out dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 28px;margin:0;font-size:17px}
+#out dt{color:var(--dim)}#out dd{margin:0;font:400 15px/1.7 var(--mono);overflow-wrap:anywhere}#out .more{margin-top:20px;font-size:16px;color:var(--dim)}
 .fake{user-select:none;-webkit-user-select:none}
-mark{background:var(--leaf-pale);color:inherit;border-radius:3px;padding:1px 0}s{text-decoration:none;color:var(--red-dark);font-weight:600}
-#out .more{margin-top:18px;font-size:17px;color:var(--soft)}
+mark{background:var(--cream);color:var(--ink)}s{text-decoration:none;color:#ff7a5c}
 
-#prices{padding-top:0}
-.ops{margin-top:34px}
-.op{display:grid;grid-template-columns:130px 1.1fr 1.35fr auto;gap:8px 38px;padding:28px 0;align-items:center;background:var(--rule) left top/100% 8px no-repeat}
-.op img{width:130px}.op p{color:var(--soft)}.op code{font:400 15px/1.5 var(--mono);color:var(--soft);overflow-wrap:anywhere}
-.price{font-size:36px;white-space:nowrap;min-width:3.4em;text-align:right}.price small{display:block;font:400 16px var(--text);letter-spacing:0;color:var(--soft)}
+#hour{height:clamp(240px,30vw,430px);margin-top:clamp(30px,4vw,56px)}
+.key{display:flex;flex-wrap:wrap;gap:8px 30px;font-size:15px;color:var(--dim);margin-top:16px}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px}
+.pair{margin:56px 0;display:grid;grid-template-columns:clamp(110px,14vw,200px) 1fr;gap:26px clamp(18px,3vw,44px);align-items:center}.pair div>span{display:block;color:var(--dim);font-size:17px;margin-bottom:6px}
+.pair code{font-size:clamp(11.5px,2.5vw,35px);line-height:1.25;white-space:nowrap;letter-spacing:-.03em}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-bottom:44px;color:var(--dim)}
+.nums b{display:block;color:var(--cream);font-size:clamp(46px,6.2vw,92px);font-variant-numeric:tabular-nums;margin-bottom:12px}
 
-#install{background:var(--leaf-pale)}
-#install .tabs{margin-top:26px;gap:4px 34px}#install .tabs button{color:#2f4a4a}#install .tabs [aria-selected=true]{color:var(--ink)}
-.code{position:relative;margin-top:22px}
-pre{margin:0;background:var(--ink);color:#eef3fa;border-radius:18px 14px 20px 13px/14px 20px 13px 18px;padding:30px;overflow-x:auto;font:400 15.5px/1.7 var(--mono)}
-.copy{position:absolute;top:14px;right:14px;font:600 16px var(--text);background:#fff;color:var(--ink);border:0;border-radius:10px 8px 11px 8px;padding:8px 16px;min-height:44px;cursor:pointer}.copy:hover{background:var(--sun)}
-.note{margin-top:16px}
+.ops{margin-top:clamp(32px,4vw,56px);border-bottom:1px solid var(--ink)}
+.op{display:grid;grid-template-columns:118px 1.1fr 1.2fr auto;gap:8px 44px;padding:26px 0;align-items:center;border-top:1px solid var(--ink)}
+.op h3{font-size:clamp(24px,2.2vw,32px);letter-spacing:-.04em}.op p{color:var(--soft)}.op code{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.price{font-size:clamp(34px,3.6vw,54px);white-space:nowrap;text-align:right;min-width:3.6em}.price small{display:block;font:400 16px/1.4 "Instrument Sans",sans-serif;letter-spacing:0;color:var(--soft)}
 
-#twins{background:var(--red-pale)}#twins .sub{color:#5d2a2c}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px 56px;margin:36px 0 44px}
-.pair figure{margin:0;text-align:center}.pair img{width:min(100%,430px);margin:auto}
-.pair figcaption{font:600 clamp(19px,1.7vw,23px)/1.3 var(--hand);margin:4px 0 8px}
-.pair code{font:400 clamp(12px,1.42vw,18px)/1.6 var(--mono);overflow-wrap:anywhere}.pair mark{background:#fff}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-bottom:36px;padding-top:32px;background:var(--rule) left top/100% 8px no-repeat}
-.nums b{display:block;font-size:clamp(38px,4.8vw,64px);font-variant-numeric:tabular-nums;margin-bottom:8px}
+#install .tabs{margin-top:32px}.code{position:relative;margin-top:24px}
+pre{margin:0;background:#12131c;border:1px solid #2b2c36;border-radius:12px;padding:30px;overflow-x:auto;font:400 15px/1.7 var(--mono);color:#efe3d1}
+.copy{position:absolute;top:14px;right:14px;font:500 16px "Instrument Sans",sans-serif;background:var(--cream);color:var(--ink);border:0;border-radius:6px;padding:8px 16px;min-height:44px;cursor:pointer}.copy:hover{background:#fff}
+.note{margin-top:18px;color:var(--dim)}
 
-.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:40px 64px;margin-top:40px}.cols p{color:var(--soft)}
-.cols code{font:400 15px/1.6 var(--mono);overflow-wrap:anywhere}
-footer{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:72px;padding-top:28px;background:var(--rule) left top/100% 8px no-repeat}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:44px 48px;margin-top:clamp(36px,5vw,64px)}.cols p{color:var(--soft);font-size:17px}
+.cols .wide{grid-column:1/-1}.cols .wide p{max-width:none}.cols code{font-size:14px;overflow-wrap:anywhere}
+#end{position:relative;height:clamp(240px,34vw,480px)}#end canvas{position:absolute;inset:0}
+footer{position:absolute;left:var(--side);right:var(--side);top:26px;display:flex;flex-wrap:wrap;gap:10px 30px;font-size:17px}
 
-@media(max-width:1179px){#view{overflow:clip}#chain{width:1180px;transform:translateX(clamp(calc(100vw - 1180px),calc(50vw - var(--x)*11.8px),0px))}}
-@media(max-width:860px){
-nav a:not(.live){display:none}.lead{grid-template-columns:1fr}
-#chain #hint{display:none}#chain{margin-top:-26px}
-#console .tabs{flex-direction:column;gap:2px}#console .tabs [aria-selected=true]{align-self:flex-start}
-.pane{grid-template-columns:1fr}#plate{max-width:240px;grid-row:1}
-#out dl{grid-template-columns:1fr;gap:0}#out dd{margin-bottom:12px}
-.op{grid-template-columns:84px 1fr;gap:8px 20px}.op img{grid-row:1/3}.op img{width:84px}.op>p{grid-column:1/-1;grid-row:3}.price{font-size:28px;min-width:0;grid-column:2;grid-row:2;text-align:left}.price small{display:inline}
-.op code{font-size:14px}
-.cols,.nums{grid-template-columns:1fr;gap:30px}.pair{gap:14px}.pair figcaption{font-size:17px}
-pre{padding:70px 20px 24px;font-size:14.5px}}
-@media(max-width:560px){.pair{grid-template-columns:1fr;gap:30px}.pair img{width:78%}.pair code{font-size:3.2vw;letter-spacing:-.01em}}
+@media(max-width:1000px){#top{min-height:0}.terms{margin:0;padding-top:26px;padding-bottom:270px}.bytes{grid-template-columns:1fr}.bytes img{max-width:440px}.find{grid-template-columns:1fr 1fr}.split{grid-template-columns:minmax(180px,.7fr) 1fr}.split>div{grid-column:1/-1}.stages{grid-template-columns:1fr 1fr}.stages .pic{height:46vw}.cols{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+nav a:not(.live){display:none}
+#console{grid-template-columns:1fr}#mood{height:130px;order:-1}#console .tabs{flex-direction:column;gap:0}#console .tabs button{align-self:flex-start}
+#out dl{grid-template-columns:1fr;gap:0}#out dd{margin-bottom:14px}
+.op{grid-template-columns:76px 1fr auto;gap:8px 16px}.op p{grid-column:1/-1;grid-row:2}
+.find{grid-template-columns:1fr}.read{position:static;width:auto;min-height:0;margin-bottom:26px}.ring span,.ring strong{display:none}.split{grid-template-columns:1fr}.split img{max-width:260px}
+.route{display:block;list-style:none;margin:26px 0 0;padding:0;font:400 16px/1 var(--mono)}.route li{padding:13px 0;border-top:1px solid var(--ink)}.route li+li:before{content:"→ "}
+.pair{grid-template-columns:1fr;gap:10px}.pair img{width:150px}.pair div+img{margin-top:22px}.price{min-width:0}
+.nums,.cols{grid-template-columns:1fr;gap:32px}pre{padding:72px 18px 22px;font-size:14px}}
+@media(max-width:520px){.stages{grid-template-columns:1fr}.stages .pic{height:240px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
 <body>
-<section id="top"><div class="in">
-  <header><a href="/">ParaLens</a><nav><a href="#prices">APIs and prices</a><a href="#install">Install</a><a href="#proof">Check us</a><a class="live" id="live" href="https://api.paralens.ai/readyz"><i></i><span>Checking the API</span></a></nav></header>
+<section id="top" class="dark">
+  <canvas id="hero" aria-hidden="true"></canvas>
+  <header><a href="/"><svg viewBox="121 86 576 668" aria-hidden="true"><path fill="currentColor" d="M121 754V322A236 236 0 0 1 357 86H456A241 241 0 0 1 456 568H304V482A32 32 0 0 1 336 450H456A124 124 0 0 0 456 202H357A120 120 0 0 0 237 322V754Z"/></svg>ParaLens</a><nav><a href="#how">How it works</a><a href="#prices">APIs and prices</a><a href="#install">Install</a><a href="#proof">Check us</a><a class="live" id="live" href="https://api.paralens.ai/readyz"><i></i><span>Checking the API</span></a></nav></header>
   <div class="lead">
-    <h1><span>Ask the chain.</span> <span>Get the <em>evidence.</em></span></h1>
-    <div><p>An API for Ethereum and Base. It explains what a contract can do, what a transaction did, and whether the address you're about to pay is a fake. You pay per call in USDC, with no account and no API key.</p>
-    <div class="acts"><a class="btn" href="#try">Try it live</a><a href="#install">Install it</a></div></div>
-  </div></div>
-  <div id="view"><div id="chain">
-    <div class="out-side" aria-hidden="true"><img src="/art/chain-closed.svg" alt=""><span style="left:11.44%;top:62.88%">0x8335…2913</span><span style="left:30.62%;top:65.58%">0x6B17…1d0F</span><span style="left:49.94%;top:60.58%">0x7824…a4db</span><span style="left:69.69%;top:64.62%">0xdAC1…1ec7</span><span style="left:89.06%;top:62.50%">0x253…b18a</span></div>
-    <div class="in-side" role="img" aria-label="A drawing of five sealed crates on a chain. A magnifying lens shows what is inside each one: a contract whose code can be replaced, one that can mint tokens, a token swap, a contract that can pause transfers, and a real address beside its fake."><img src="/art/chain-inside.svg" alt=""><span style="left:11.44%;top:75.96%">Its code can<br>be replaced</span><span style="left:30.62%;top:75.96%">It can mint<br>new tokens</span><span style="left:49.94%;top:75.96%">It swapped ETH<br>for a token</span><span style="left:69.69%;top:75.96%">It can pause<br>transfers</span><span style="left:89.06%;top:75.96%">One of these<br>is a fake</span></div>
-    <img id="lens" src="/art/lens.svg" alt="">
-    <span id="hint" aria-hidden="true">Move the lens to look inside</span>
-    <input id="slide" type="range" min="0" max="4" value="0" aria-label="Move the lens between crates">
-  </div></div>
+    <h1>Read contracts that have no source code</h1>
+    <p>ParaLens works straight from bytecode and execution traces on Ethereum and Base. It finds what a contract can do, what a transaction really did, and which addresses are fakes. Every answer shows its evidence.</p>
+    <div class="acts"><a class="btn" href="#try">Try it live</a><a href="#how">See how it works</a></div>
+  </div>
+  <p class="terms">No account, no API key.<br>From $0.008 a call, paid in USDC.</p>
 </section>
 
-<section class="band" id="try"><div class="in">
-  <h2>What do you want to know?</h2>
-  <div class="sheet" id="console">
-    <div class="tabs" role="tablist" aria-label="Questions you can ask">
-      <button role="tab" data-t="recipient" aria-selected="true">Is this address a fake?</button>
-      <button role="tab" data-t="contract" aria-selected="false">What is this contract?</button>
-      <button role="tab" data-t="transaction" aria-selected="false">What did this transaction do?</button>
+<section class="band" id="how"><div class="in">
+  <div class="bytes">
+    <div>
+      <h2>Nobody published this code. We read it anyway.</h2>
+      <p class="sub">A trading bot runs this contract on Ethereum. Its source was never published, so a block explorer can only show you 16,722 bytes. But exchanges call a trading contract back in the middle of a trade, and most use a function name of their own. The bot has to answer each one, so those names are in its bytes, like sockets on a locked box.</p>
     </div>
-    <div class="pane" role="tabpanel">
-      <div><div id="req"></div><button class="btn" id="run">Run it live</button><div id="out" aria-live="polite"></div></div>
-      <img id="plate" src="/art/plate-recipient.svg" alt="" width="480" height="400">
-    </div>
+    <img src="/art/sealed.svg" width="690" height="530" alt="A locked box with eight differently shaped sockets on the front, one of them unlabelled">
   </div>
+  <ul class="find" id="find">
+    <li><button data-e="0" aria-pressed="false" style="--c:var(--blue)"><i></i><b>Built to trade on Uniswap v2, v3 and v4</b><span class="m">3 callbacks</span></button></li>
+    <li><button data-e="1" aria-pressed="false" style="--c:var(--orange)"><i></i><b>And on 11 other exchange designs, PancakeSwap included</b><span class="m">11 callbacks</span></button></li>
+    <li><button data-e="2" aria-pressed="false" style="--c:var(--red)"><i></i><b>Built to borrow with Morpho flash loans</b><span class="m">1 callback</span></button></li>
+    <li><button data-e="3" aria-pressed="false" style="--c:var(--ink)"><i></i><b>21 codes we can't put a name to</b><span class="m">listed as unknown, not guessed</span></button></li>
+  </ul>
+  <figure id="code">
+    <p class="read"><code id="hex"></code><span id="sig"></span></p>
+    <div id="sheet"><canvas id="grid" role="img" aria-label="All 16,722 bytes of the contract drawn as dots, with the bytes that name its trading venues in colour"></canvas><div id="glass" aria-hidden="true"><canvas></canvas><img src="/art/lens.svg" alt="" width="560" height="560"></div></div>
+    <figcaption>All 16,722 bytes of <a href="https://etherscan.io/address/0xca4083dd1a4668775aa06c680bd12d55b5f3390c#code">0xca40…390c</a>, read left to right. A bigger dot is a higher value. Etherscan and Sourcify had no source for it on 28 December 2026.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="loop"><div class="in">
+  <h2>It moved $520 through four pools and kept less than a third of a cent</h2>
+  <p class="sub">This is the same bot at work. Nothing on chain says "arbitrage": there are nine log entries and 85 calls. ParaLens rebuilt the route, saw that it ended where it began, and took off every cost.</p>
+  <figure class="ring"><img src="/art/loop.svg" width="1200" height="620" alt="A wind-up robot sends a coin through four pools. It changes at each one and comes back as the coin it started with">
+    <span style="left:17.7%;top:14.5%">520.403018 USDC</span><span style="left:54.2%;top:5.6%">520.798237 USDT</span><span style="left:80.5%;top:50%">0.01075930 WBTC</span><span style="left:54.2%;top:97%">0.01076344 cirBTC</span><span style="left:16.6%;top:89%">520.482107 USDC</span>
+    <strong><b>One arbitrage</b>0.079089 USDC more than it started with</strong></figure>
+  <ol class="route"><li>520.403018 USDC</li><li>520.798237 USDT</li><li>0.01075930 WBTC</li><li>0.01076344 cirBTC</li><li>520.482107 USDC</li></ol>
+  <div class="split">
+    <img src="/art/slices.svg" width="440" height="440" loading="lazy" alt="A coin cut to scale: more than half went on gas, most of the rest to the block's fee recipient, and a thin sliver was kept">
+    <dl><div><dt><i style="background:var(--blue)"></i>Gas</dt><dd>$0.0450</dd></div><div><dt><i style="background:#fffaf1"></i>Paid to the block's fee recipient</dt><dd>$0.0312</dd></div><div><dt><i style="background:var(--red)"></i>Kept</dt><dd>$0.0029</dd></div></dl>
+    <div><h3>The log can't show you this</h3><p>The $0.0312 moved as plain ETH in the middle of the transaction, and event logs don't record that. Work from the logs and the gas fee alone, and the bot's profit looks more than ten times too big. We read the full call trace.</p><p class="go"><a href="/examples/transaction.json">Read our full answer</a><a href="https://etherscan.io/tx/0xfaf585d69b85fa01d225a10750167b500759e781dc10269d4c823fd9693bc2d3">Check it on Etherscan</a></p></div>
+  </div>
+</div></section>
+
+<section class="band dark" id="stages"><div class="in">
+  <h2>From raw chain data to an answer you can check</h2>
+  <ol class="stages">
+    <li><div class="pic"><h3>Raw</h3><canvas data-view="1"></canvas><img src="/art/step-raw.svg" width="340" height="320" loading="lazy" alt="A spool of punched tape"></div><p>Bytecode and the full call trace. That includes ETH passed between contracts, which event logs never show.</p></li>
+    <li class="lt"><div class="pic"><h3>Structure</h3><canvas data-view="2"></canvas><img src="/art/step-structure.svg" width="340" height="320" loading="lazy" alt="Four linked boxes"></div><p>Functions, proxies and storage slots. Who called whom, and who ended up with what.</p></li>
+    <li class="lt"><div class="pic"><h3>Meaning</h3><canvas data-view="3"></canvas><img src="/art/step-meaning.svg" width="340" height="320" loading="lazy" alt="Two coins changing places, with a name tag tied on"></div><p>Swaps, loans, liquidations, tokens, vaults, wallets. Fixed rules recognise them, with no language model guessing.</p></li>
+    <li><div class="pic"><h3>Answer</h3><canvas data-view="0"></canvas><img src="/art/step-answer.svg" width="340" height="320" loading="lazy" alt="A page with its evidence marked and checked"></div><p>Each claim is marked observed or inferred and points to its evidence. The transaction engine has 35 set reasons to say "can't tell" instead of guessing.</p></li>
+  </ol>
+</div></section>
+
+<section class="band" id="try"><div class="in">
+  <h2>Ask it something real</h2>
+  <div id="console" class="dark">
+    <div class="pane">
+      <div class="tabs" role="tablist" aria-label="Questions you can ask">
+        <button role="tab" data-t="recipient" aria-selected="true">Is this address a fake?</button>
+        <button role="tab" data-t="contract" aria-selected="false">What is this contract?</button>
+        <button role="tab" data-t="transaction" aria-selected="false">What did this transaction do?</button>
+      </div>
+      <div role="tabpanel"><div id="req"></div><button class="btn" id="run">Run it live</button><div id="out" aria-live="polite"></div></div>
+    </div>
+    <div id="mood" aria-hidden="true"><canvas></canvas></div>
+  </div>
+</div></section>
+
+<section class="band dark" id="twins"><div class="in">
+  <h2>Bots forge addresses all day. We catch them block by block.</h2>
+  <p class="sub">Pay someone in crypto and a bot makes an address with the same first and last characters, hoping you copy the wrong one. We watch USDT and USDC payments of $1 or more on Ethereum. This is the last hour, and the free check runs on the same data.</p>
+  <div id="hour"><canvas role="img" aria-label="Real stablecoin payments above the line and forged transfers below it, for the last 300 blocks"></canvas></div>
+  <div class="key"><span><i style="background:var(--cream)"></i>Real USDT and USDC payments</span><span><i style="background:var(--red)"></i>Forged transfers</span><span id="scale"></span></div>
+  <div class="pair"><img src="/art/moth-real.svg" width="520" height="400" loading="lazy" alt="A butterfly with blue wing tips"><div><span id="p-real">The address someone paid</span><code id="a-real"></code></div><img src="/art/moth-fake.svg" width="520" height="400" loading="lazy" alt="The same outline and wing tips, with a different pattern in the middle"><div><span>The fake a bot planted</span><code id="a-fake" class="fake"></code></div></div>
+  <div class="nums"><div><b id="n-traps">–</b>forged transfers in the last 24 hours</div><div><b id="n-wallets">–</b>wallets they were aimed at</div><div><b id="n-value">–</b>in real payments that got a fake</div></div>
+  <a class="btn" href="/twins/">Watch it live</a>
 </div></section>
 
 <section class="band" id="prices"><div class="in">
   <h2>Four APIs, priced per call</h2>
   <p class="sub">You're charged only when a call succeeds. Payment is <a href="https://www.x402.org/">x402</a>: your code gets the price, signs a USDC transfer on Base, and gets the answer.</p>
   <div class="ops">
-    <div class="op"><img src="/art/icon-recipient.svg" alt="" width="150" height="120"><div><h3>Check a recipient</h3><code>GET /v1/<wbr>recipients/<wbr>1/<wbr>{wallet}/<wbr>{recipient}</code></div><p>Is this address a lookalike that a bot planted in the wallet's history? Ethereum, USDT and USDC, last 24 hours.</p><b class="price">Free</b></div>
-    <div class="op"><img src="/art/icon-contract.svg" alt="" width="150" height="120"><div><h3>Explain a contract</h3><code>GET /v1/<wbr>contracts/<wbr>{chain}/<wbr>{address}</code></div><p>What it is and what its code can do, such as upgrade, mint or pause. Works on unverified contracts, because it reads the bytecode.</p><b class="price">$0.01</b></div>
-    <div class="op"><img src="/art/icon-transaction.svg" alt="" width="150" height="120"><div><h3>Analyze a transaction</h3><code>GET /v1/<wbr>transactions/<wbr>{chain}/<wbr>{hash}</code></div><p>Every step, who gained and lost what, fees, and the likely intent, read from the full call trace.</p><b class="price">$0.02</b></div>
-    <div class="op"><img src="/art/icon-batch.svg" alt="" width="150" height="120"><div><h3>Explain many contracts</h3><code>POST /v1/<wbr>contracts/<wbr>batch</code></div><p>Up to 25 contracts in one call.</p><b class="price">$0.008<small>each</small></b></div>
+    <div class="op"><img src="/art/icon-recipient.svg" width="150" height="120" loading="lazy" alt=""><div><h3>Check a recipient</h3><code>GET /v1/<wbr>recipients/<wbr>1/<wbr>{wallet}/<wbr>{recipient}</code></div><p>Is this address a lookalike that a bot planted in the wallet's history? Ethereum, USDT and USDC, last 24 hours.</p><b class="price">Free</b></div>
+    <div class="op"><img src="/art/icon-contract.svg" width="150" height="120" loading="lazy" alt=""><div><h3>Explain a contract</h3><code>GET /v1/<wbr>contracts/<wbr>{chain}/<wbr>{address}</code></div><p>What it is and what its code can do, such as upgrade, mint or pause. Works on unverified contracts, because it reads the bytecode.</p><b class="price">$0.01</b></div>
+    <div class="op"><img src="/art/icon-transaction.svg" width="150" height="120" loading="lazy" alt=""><div><h3>Analyze a transaction</h3><code>GET /v1/<wbr>transactions/<wbr>{chain}/<wbr>{hash}</code></div><p>Every step, who gained and lost what, fees, and the likely intent, read from the full call trace.</p><b class="price">$0.02</b></div>
+    <div class="op"><img src="/art/icon-batch.svg" width="150" height="120" loading="lazy" alt=""><div><h3>Explain many contracts</h3><code>POST /v1/<wbr>contracts/<wbr>batch</code></div><p>Up to 25 contracts in one call.</p><b class="price">$0.008<small>each</small></b></div>
   </div>
 </div></section>
 
-<section class="band" id="install"><div class="in">
+<section class="band dark" id="install"><div class="in">
   <h2>Use it from anywhere</h2>
   <div class="tabs" role="tablist" aria-label="Ways to use the API">
     <button role="tab" data-i="mcp" aria-selected="true">AI apps (MCP)</button>
@@ -168,29 +232,19 @@ pre{padding:70px 20px 24px;font-size:14.5px}}
   <p class="note" id="snipnote"></p>
 </div></section>
 
-<section class="band" id="twins"><div class="in">
-  <h2>Evil Twins: fake addresses, caught live</h2>
-  <p class="sub">Pay someone in crypto and a bot forges an address with the same first and last characters, hoping you copy the wrong one. We detect it on Ethereum, block by block. The free check runs on this data.</p>
-  <div class="pair">
-    <figure><img src="/art/moth-real.svg" alt="A moth with green wing tips and round eye spots" width="520" height="400" loading="lazy"><figcaption id="p-real">The address someone paid</figcaption><code id="a-real"></code></figure>
-    <figure><img src="/art/moth-fake.svg" alt="A copy with the same green wing tips but a red middle" width="520" height="400" loading="lazy"><figcaption id="p-fake">The fake a bot planted</figcaption><code id="a-fake" class="fake"></code></figure>
-  </div>
-  <div class="nums"><div><b id="n-traps">–</b>forged transfers in the last 24 hours</div><div><b id="n-wallets">–</b>wallets they were aimed at</div><div><b id="n-value">–</b>in real payments that got a twin</div></div>
-  <a class="btn" href="/twins/">See it live</a>
-</div></section>
-
 <section class="band" id="proof"><div class="in">
   <h2>Don't take our word for it</h2>
   <div class="cols">
     <div><h3>Read the code</h3><p>The API, the detector, the clients and this page are open source: <a href="https://github.com/hpmszk/paralens">github.com/hpmszk/paralens</a>.</p></div>
     <div><h3>Check the evidence</h3><p>Answers name the bytecode, block and transactions behind them, and say whether each claim was observed or inferred. Look any of them up yourself.</p></div>
     <div><h3>See where payments go</h3><p>The API publishes its <a href="https://api.paralens.ai/v1/pricing">prices and receiving address</a>. Every payment is a public transfer to <a href="https://basescan.org/address/0x65051460826932BF712A804f04254e4b5032A2d7#tokentxns"><code>0x65051460826932BF712A804f04254e4b5032A2d7</code></a>.</p></div>
+    <div><h3>Run it again</h3><p>Every transaction answer carries a hash of what went in and what came out. The same inputs and engine version give the same answer, so a second run can be checked against the first.</p></div>
     <div><h3>Read a full answer first</h3><p>Saved, unedited answers: <a href="/examples/contract.json">a contract</a> and <a href="/examples/transaction.json">a transaction</a>. Every field is what a paid call returns.</p></div>
     <div><h3>What it doesn't do</h3><p>It covers Ethereum and Base only. It has no wallet history or profit tracking, and it never names the people behind addresses. "Not flagged" doesn't prove an address is safe.</p></div>
-    <div><h3>For agents</h3><p><a href="https://api.paralens.ai/AGENTS.md">AGENTS.md</a>, <a href="https://api.paralens.ai/llms.txt">llms.txt</a>, <a href="https://api.paralens.ai/openapi.json">OpenAPI</a>, <a href="https://api.paralens.ai/v1/capabilities">capabilities</a> and the <a href="https://api.paralens.ai/.well-known/x402">x402 resource list</a> are all free to read.</p></div>
+    <div class="wide"><h3>For agents</h3><p><a href="https://api.paralens.ai/AGENTS.md">AGENTS.md</a>, <a href="https://api.paralens.ai/llms.txt">llms.txt</a>, <a href="https://api.paralens.ai/openapi.json">OpenAPI</a>, <a href="https://api.paralens.ai/v1/capabilities">capabilities</a> and the <a href="https://api.paralens.ai/.well-known/x402">x402 resource list</a> are all free to read.</p></div>
   </div>
-  <footer><a href="https://github.com/hpmszk/paralens">Source code</a><a href="https://api.paralens.ai/AGENTS.md">Agent docs</a><a href="https://x.com/0xhpms">@0xhpms</a></footer>
 </div></section>
+<section id="end" class="dark"><canvas aria-hidden="true"></canvas><footer><a class="mark" href="/" aria-label="ParaLens"><svg viewBox="121 86 576 668" aria-hidden="true"><path fill="currentColor" d="M121 754V322A236 236 0 0 1 357 86H456A241 241 0 0 1 456 568H304V482A32 32 0 0 1 336 450H456A124 124 0 0 0 456 202H357A120 120 0 0 0 237 322V754Z"/></svg></a><a href="https://github.com/hpmszk/paralens">Source code</a><a href="https://api.paralens.ai/AGENTS.md">Agent docs</a><a href="https://x.com/0xhpms">@0xhpms</a></footer></section>
 
 <script>
 "use strict";
@@ -198,18 +252,18 @@ const API = "https://api.paralens.ai";
 const $ = (id) => document.getElementById(id), fmt = (n) => n.toLocaleString("en-US");
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
-const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", TX = "0x782479bf5fdf18b4fb66f1d388a4f814130a054764b40658387e9247a42ca4db";
+const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", BOT = "0xca4083dd1a4668775aa06c680bd12d55b5f3390c", TX = "0xfaf585d69b85fa01d225a10750167b500759e781dc10269d4c823fd9693bc2d3";
 let live = null, tab = "recipient", turn = 0;
 
 const PATH = {
   recipient: () => { const r = live?.recent?.[0]; return r && `/v1/recipients/1/${r.wallet}/${r.twin}`; },
-  contract: () => `/v1/contracts/8453/${USDC}`,
+  contract: () => `/v1/contracts/1/${BOT}`,
   transaction: () => `/v1/transactions/1/${TX}`,
 };
 const HINT = {
   recipient: "A wallet that paid someone minutes ago, and an address that has just turned up in its history. The check is free, so this is the real answer.",
-  contract: "USDC on Base. This call costs $0.01, so running it shows the live price request, then a saved answer.",
-  transaction: "A transaction on Ethereum. This call costs $0.02, so running it shows the live price request, then a saved answer.",
+  contract: "The trading bot from above, whose source was never published. This call costs $0.01, so running it shows the live price request, then a saved answer.",
+  transaction: "The four-pool trade from above. This call costs $0.02, so running it shows the live price request, then a saved answer.",
 };
 function show(t) {
   tab = t; turn++;
@@ -217,7 +271,7 @@ function show(t) {
   const path = PATH[t]();
   $("req").replaceChildren(el("b", "GET "), API + (path ?? "/v1/recipients/1/…"));
   $("run").disabled = !path; $("run").textContent = "Run it live";
-  $("out").replaceChildren(el("p", HINT[t], "say hint")); $("plate").src = `/art/plate-${t}.svg`;
+  $("out").replaceChildren(el("p", HINT[t], "say hint")); mood(1);
 }
 function status(code, ms, words) { const p = el("p", null, "st"); p.append(el("b", "HTTP " + code), ` in ${ms} ms. ${words}`); return p; }
 function facts(rows) { const dl = el("dl"); for (const [k, v, cls] of rows) { const dd = el("dd", null, cls); dd.append(v); dl.append(el("dt", k), dd); } return dl; }
@@ -226,7 +280,7 @@ function link(text, href) { const a = el("a", text); a.href = href; return a; }
 
 async function run() {
   const mine = ++turn, t = tab, btn = $("run"), t0 = performance.now();
-  btn.disabled = true; btn.textContent = "Running";
+  btn.disabled = true; btn.textContent = "Running"; mood(2);
   try {
     const res = await fetch(API + PATH[t](), { signal: AbortSignal.timeout(20000) }), body = await res.json(), ms = Math.round(performance.now() - t0);
     const saved = res.status === 402 ? await (await fetch(`/examples/${t}.json`)).json() : null;
@@ -243,20 +297,176 @@ async function run() {
       const a = body.accepts[0], price = `$${a.amount / 1e6}`;
       const kids = [status(402, ms, `Live price request: pay ${price} in USDC on Base to ${short(a.payTo)}.`)];
       if (t === "contract") {
-        const f = saved.findings[0];
-        kids.push(el("p", "An upgradeable proxy: its code can be replaced after deployment.", "say"), facts([["Can do", f.capabilities.join(", ")], ["Basis", f.basis + " in the bytecode"], ["Evidence", f.evidence[0].detail], ["As of block", fmt(saved.as_of_block)]]));
+        const all = saved.code.functions, named = all.filter((f) => f.signature).map((f) => f.signature.split("(")[0]);
+        kids.push(el("p", `No published source, and ${named.length} of its ${all.length} function codes still have a name.`, "say"), facts([["Built for", named.filter((n) => !/FlashLoan/.test(n)).join(", ")], ["Borrows with", named.filter((n) => /FlashLoan/.test(n)).join(", ")], ["Not known", `${all.length - named.length} codes, listed as unknown`], ["Family", saved.findings.length ? saved.findings[0].family : "none of our rules match, so it isn't labelled"], ["Size", fmt(saved.code.size) + " bytes"], ["As of block", fmt(saved.as_of_block)]]));
       } else {
-        const r = saved.report, s = r.steps.find((x) => x.kind === "ProtocolSwap");
-        kids.push(el("p", `A swap on ${s.protocol}, worth ${"$" + (+s.value_usd.text.slice(1)).toFixed(2)}.`, "say"), facts([["Sold", `${s.inputs[0].quantity} ${s.inputs[0].asset_label}`], ["Received", `${s.outputs[0].quantity} ${s.outputs[0].asset_label}`], ["Fee", "$" + (+r.economics.fee_usd.text.slice(1)).toFixed(3)], ["Intent", `${r.classification.intent_label}, ${r.classification.confidence.toLowerCase()} confidence`], ["Transaction", link(short(r.tx.hash), r.tx.etherscan_url)]]));
+        const r = saved.report, s = r.steps.find((x) => x.kind === "CyclicArbitrage"), e = r.economics, tip = r.steps.find((x) => x.kind === "LinearTransfer"), usd = (x, n) => "$" + (+x.text.slice(1)).toFixed(n);
+        kids.push(el("p", `An arbitrage. It made ${usd(e.structural_profit_usd, 3)} and kept ${usd(e.net_usd_after_gas, 4)}.`, "say"), facts([["Went in", `${s.inputs[0].quantity} ${s.inputs[0].asset_label}`], ["Came back", `${s.outputs[0].quantity} ${s.outputs[0].asset_label}`], ["Through", `${s.counterparties.length} pools`], ["Gas", usd(e.fee_usd, 4)], ["Paid inside the trace", usd(tip.value_usd, 4) + " to " + short(tip.counterparties[0].address)], ["Intent", `${r.classification.intent_label}, ${r.classification.confidence.toLowerCase()} confidence`], ["Transaction", link(short(r.tx.hash), r.tx.etherscan_url)]]));
       }
-      const more = el("p", "That answer was saved on 27 December 2026. ", "more"); more.append(link("See all of it", `/examples/${t}.json`)); kids.push(more);
+      const more = el("p", "That answer was saved on 28 December 2026. ", "more"); more.append(link("See all of it", `/examples/${t}.json`)); kids.push(more);
       $("out").replaceChildren(...kids);
     }
   } catch (err) {
     if (mine === turn) $("out").replaceChildren(el("p", "The API didn't answer this one.", "say"), el("p", (err.name === "TimeoutError" ? "It took longer than 20 seconds." : err.message || "Check your connection.") + " Try again in a minute.", "more"));
   }
-  if (mine === turn) { btn.disabled = false; btn.textContent = "Run again"; }
+  if (mine === turn) { mood($("out").querySelector(".st") ? 0 : 1); btn.disabled = false; btn.textContent = "Run again"; }
 }
+
+// One WebGL context draws every ribbon; each canvas gets a copy. Modes: 0 clean, 1 dither, 2 halftone, 3 grain.
+const VIEWS = [], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FRAG = `precision highp float;
+uniform vec2 size; uniform float px, time, light, mode, width, x0; uniform vec4 wave; uniform vec3 lens;
+vec3 stop(float i) {
+  vec3 K = vec3(.027,.031,.059), C = vec3(1.,.941,.863), O = vec3(1.,.561,.169), R = vec3(.91,.22,.173), B = vec3(.122,.294,1.);
+  if (light > .5) return i < .5 ? C : i < 1.5 ? B : i < 2.5 ? K : i < 3.5 ? R : i < 4.5 ? O : C;
+  return i < .5 ? K : i < 1.5 ? B : i < 2.5 ? C : i < 3.5 ? O : i < 4.5 ? R : K;
+}
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float bayer(vec2 c) {
+  float v = 0., s = .5; c = mod(c, 8.);
+  for (int i = 0; i < 3; i++) { vec2 b = mod(floor(c), 2.); v += s * (abs(b.x - b.y) * .5 + b.y * .25) * 1.3333; c /= 2.; s *= .25; }
+  return v * 1.5 + .008;
+}
+float place(vec2 p) {
+  vec2 q = p / size.y; q.x += x0;
+  float a = q.x * wave.z + wave.w + .13 * sin(time * .37), b = q.x * wave.z * 1.9 + 1.2 * sin(time * .23);
+  float y = wave.x + wave.y * (sin(a) + .1 * sin(b));
+  float k = wave.y * wave.z * (cos(a) + .19 * cos(b));
+  return clamp(((q.y - y) / sqrt(1. + k * k) / width + .5) * 5., 0., 5.);
+}
+vec3 smoothed(float v) { float i = min(floor(v), 4.); return mix(stop(i), stop(i + 1.), smoothstep(0., 1., v - i)); }
+vec3 cut(float v, float t) { float i = min(floor(v), 4.); return smoothstep(.12, .98, v - i) > t ? stop(i + 1.) : stop(i); }
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y); float m = mode;
+  float r = length(p - lens.xy), edge = 0.;
+  if (lens.z > 0.) { if (r < lens.z) { m = 0.; p = lens.xy + (p - lens.xy) * .82; } edge = 1. - smoothstep(px * .9, px * 1.9, abs(r - lens.z)); }
+  vec3 c;
+  if (m < .5) c = smoothed(place(p)) + (hash(p) - .5) * .012;
+  else if (m < 1.5) { float s = 5. * px; vec2 g = floor(p / s); c = cut(place((g + .5) * s), bayer(g)); }
+  else if (m < 2.5) {
+    float s = 9. * px; mat2 R = mat2(.906, .423, -.423, .906); vec2 g = R * p / s, i = floor(g) + .5;
+    float v = place(i * R * s), k = min(floor(v), 4.), f = smoothstep(.05, 1., v - k), a = 1.4 * px / s;
+    c = mix(stop(k), stop(k + 1.), f > .985 ? 1. : step(.004, f) * (1. - smoothstep(-a, a, length(g - i) - .74 * sqrt(f))));
+  } else { vec2 g = floor(p / px); float n = hash(g + 7.); c = mix(cut(place(p), n), smoothed(place(p) + (n - .5) * .8), .45); }
+  gl_FragColor = vec4(mix(c, stop(2.), edge), 1.);
+}`;
+const gpu = (() => {
+  const cv = document.createElement("canvas"), gl = cv.getContext("webgl", { antialias: false, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  const pr = gl.createProgram();
+  for (const [k, src] of [[gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"], [gl.FRAGMENT_SHADER, FRAG]]) {
+    const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
+    gl.attachShader(pr, s);
+  }
+  gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
+  const u = {}; for (const n of ["size", "px", "time", "light", "mode", "width", "x0", "wave", "lens"]) u[n] = gl.getUniformLocation(pr, n);
+  return { cv, gl, u };
+})();
+const seen = new IntersectionObserver((es) => es.forEach((e) => { const v = VIEWS.find((w) => w.cv === e.target); v.on = e.isIntersecting; if (v.on) paint(v, now()); }), { rootMargin: "80px" });
+const now = () => (still ? 0 : performance.now() / 1000);
+function ribbon(cv, opt) { const v = { cv, ctx: cv.getContext("2d", { alpha: false }), mode: 0, light: 0, width: 0.5, x0: 0, wave: () => [0.6, 0.2, 1.5, 0], ...opt }; VIEWS.push(v); seen.observe(cv); return v; }
+function paint(v, t) {
+  const w = v.cv.clientWidth, h = v.cv.clientHeight; if (!w || !h) return;
+  const d = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(w * d), H = Math.round(h * d);
+  if (v.cv.width !== W || v.cv.height !== H) { v.cv.width = W; v.cv.height = H; }
+  if (!gpu) { const g = v !== hero ? v.ctx.createLinearGradient(0, H * 0.35, 0, H) : w > 1000 ? v.ctx.createLinearGradient(W * 0.5, H * 0.5, W, H) : v.ctx.createLinearGradient(0, H - 230 * d, 0, H); [v.light ? "#fff0dc" : "#07080f", "#1f4bff", "#fff0dc", "#ff8f2b", "#e8382c"].forEach((c, i) => g.addColorStop(i / 4, c)); v.ctx.fillStyle = g; v.ctx.fillRect(0, 0, W, H); return; }
+  const { cv, gl, u } = gpu;
+  if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }
+  gl.viewport(0, 0, W, H);
+  gl.uniform2f(u.size, W, H); gl.uniform1f(u.px, d); gl.uniform1f(u.time, t); gl.uniform1f(u.light, v.light); gl.uniform1f(u.mode, v.mode);
+  gl.uniform1f(u.width, typeof v.width === "function" ? v.width(w, h) : v.width); gl.uniform1f(u.x0, typeof v.x0 === "function" ? v.x0(w, h) : v.x0); gl.uniform4f(u.wave, ...v.wave(w, h));
+  const l = v.lens?.(w, h, t) ?? [0, 0, 0]; gl.uniform3f(u.lens, l[0] * d, l[1] * d, l[2] * d);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  v.ctx.drawImage(cv, 0, cv.height - H, W, H, 0, 0, W, H);
+}
+// The hero: dithered outside the lens, resolved inside it. The lens follows the pointer, or drifts along the ribbon.
+let ptr = null, at = null;
+const hero = ribbon($("hero"), {
+  mode: 1, width: (w, h) => (w > 1000 ? 0.58 : 215 / h),
+  wave: (w, h) => (w > 1000 ? [0.9, 0.5, 3 / (w / h), 1.2] : [1 - 105 / h, 26 / h, 4 / (w / h), 2.2]),
+  lens: (w, h, t) => {
+    const r = w > 1000 ? Math.min(w * 0.2, h * 0.19) : 74, x = w * (w > 1000 ? 0.76 : 0.72) + Math.sin(t * 0.23) * w * 0.1;
+    const goal = ptr ?? [x, (w > 1000 ? h * 0.66 : h - 112) + Math.cos(t * 0.31) * (w > 1000 ? h * 0.05 : 14)];
+    at = at && !still ? [at[0] + (goal[0] - at[0]) * 0.12, at[1] + (goal[1] - at[1]) * 0.12] : goal;
+    return [...at, r];
+  },
+});
+$("top").addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const r = hero.cv.getBoundingClientRect(); ptr = [e.clientX - r.left, e.clientY - r.top]; if (still) paint(hero, 0); });
+$("top").addEventListener("pointerleave", () => { ptr = null; });
+// Four stages, one ribbon running through all of them.
+document.querySelectorAll("[data-view]").forEach((cv, i) => ribbon(cv, { mode: +cv.dataset.view, light: i === 1 || i === 2 ? 1 : 0, width: 0.62, x0: (w, h) => i * (w / h), wave: (w, h) => [0.62, 0.17, 4.4 / ((w / h) * 4), 2.6] }));
+const calm = ribbon($("mood").firstElementChild, { mode: 1, width: 0.55, wave: () => [0.55, 0.12, 2.2, 0.6] });
+let moodTimer = 0;
+function mood(m) { clearTimeout(moodTimer); if (m === 0 && calm.mode === 2 && !still) { calm.mode = 3; moodTimer = setTimeout(() => { calm.mode = 0; paint(calm, now()); }, 260); } else calm.mode = m; paint(calm, now()); }
+ribbon($("end").firstElementChild, { mode: 3, width: 0.75, wave: (w, h) => [0.8, 0.2, 4 / (w / h), 0.4] });
+let last = 0;
+function tick(ms) { requestAnimationFrame(tick); if (ms - last < 32) return; last = ms; for (const v of VIEWS) if (v.on) paint(v, ms / 1000); }
+if (still) addEventListener("resize", () => VIEWS.forEach((v) => v.on && paint(v, 0))); else requestAnimationFrame(tick);
+
+// The bot's runtime bytecode, one dot per byte. Each entry is the byte offset of a 4-byte function code and its public name.
+const CODE = Uint8Array.from(atob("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"), (c) => c.charCodeAt(0));
+const VENUES = [
+  [[1359, "uniswapV3SwapCallback"], [1348, "uniswapV2Call"], [1370, "unlockCallback, for Uniswap v4"]],
+  [[1392, "pancakeV3SwapCallback"], [1458, "pancakeCall"], [1381, "algebraSwapCallback"], [1645, "maverickV2SwapCallback"], [1480, "swapCall"], [1557, "swapV2Call"], [1568, "nineMMCall"], [1436, "nineMMV3SwapCallback"], [1546, "KingSwapCall"], [1590, "SaitaSwapCall"], [1425, "bambaswapV3SwapCallback"]],
+  [[1447, "onMorphoFlashLoan"]],
+  [[31, "no public name. The trade below starts by calling it"]],
+], HUE = ["#1f4bff", "#ff8f2b", "#e8382c", "#07080f"];
+const HOT = new Map(VENUES.flatMap((v, e) => v.flatMap(([at]) => [0, 1, 2, 3].map((k) => [at + k, e]))));
+let picked = -1, shown = 0;
+const hex = (at) => [0, 1, 2, 3].map((k) => CODE[at + k].toString(16).padStart(2, "0")).join(" ");
+function drawGrid() {
+  const cv = $("grid"), w = cv.clientWidth, d = Math.min(devicePixelRatio || 1, 2); let cols = Math.round(w / (w > 900 ? 6.5 : w > 600 ? 5 : 3.4)); while (Math.abs((1361 % cols) / cols - 0.52) > 0.1) cols++; // start the glass near the middle
+  const s = w / cols, rows = Math.ceil(CODE.length / cols);
+  cv.width = w * d; cv.height = rows * s * d; const g = cv.getContext("2d"); g.scale(d, d);
+  const e = Math.max(picked, 0), list = VENUES[e], [at, name] = list[shown % list.length];
+  CODE.forEach((b, i) => {
+    const h = HOT.get(i), hot = h != null && h < 3 && (picked < 0 || picked === h);
+    g.fillStyle = hot ? HUE[h] : "#07080f";
+    g.beginPath(); g.arc((i % cols + 0.5) * s, (Math.floor(i / cols) + 0.5) * s, hot ? s * 0.62 : s * (0.06 + 0.38 * Math.sqrt(b / 255)), 0, 7); g.fill();
+  });
+  // The glass sits over the real position and shows the same bytes as hex.
+  const glass = $("glass"), G = glass.clientWidth, z = glass.firstElementChild, D = z.clientWidth, c0 = at % cols + 2, r0 = Math.floor(at / cols) + 0.5, p = D / 11;
+  const rise = parseFloat(getComputedStyle($("sheet")).paddingTop);
+  glass.style.left = c0 * s - G * 220 / 560 + "px"; glass.style.top = rise + r0 * s - G * 220 / 560 + "px";
+  z.width = z.height = D * d; const q = z.getContext("2d"); q.scale(d, d); q.fillStyle = "#fffaf1"; q.fillRect(0, 0, D, D);
+  q.font = `${p * 0.62}px "Fragment Mono",monospace`; q.textAlign = "center"; q.textBaseline = "middle";
+  for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) {
+    const col = Math.floor(c0) + x, row = Math.floor(r0) + y, i = row * cols + col, X = D / 2 + (x + 0.5) * p, Y = D / 2 + y * p * 1.15; if (col < 0 || col >= cols || row < 0 || i >= CODE.length) continue;
+    const h = HOT.get(i), on = h != null && (h < 3 || e === 3);
+    if (on) { q.fillStyle = HUE[h]; q.fillRect(X - p / 2 - 0.5, Y - p * 0.52, p + 1, p * 1.04); }
+    q.fillStyle = on ? (h === 1 ? "#07080f" : "#fff") : "#a3978a"; q.fillText(CODE[i].toString(16).padStart(2, "0"), X, Y + 1);
+  }
+  $("hex").textContent = hex(at); $("sig").textContent = name;
+}
+function pick(i) { if (i !== picked) shown = 0; picked = i; document.querySelectorAll("[data-e]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.e === i)); drawGrid(); }
+document.querySelectorAll("[data-e]").forEach((b) => {
+  b.onclick = () => pick(+b.dataset.e);
+  b.onpointerenter = (e) => { if (e.pointerType === "mouse") pick(+b.dataset.e); }; b.onpointerleave = (e) => { if (e.pointerType === "mouse") pick(-1); };
+});
+
+// The last 300 blocks: payments above the line, forgeries below it, same scale.
+if (!still) setInterval(() => { if (document.hidden || $("code").getBoundingClientRect().top > innerHeight) return; shown++; drawGrid(); }, 2600);
+document.fonts?.load('14px "Fragment Mono"').then(drawGrid).catch(() => {});
+let bars = null;
+function drawHour(b) {
+  bars = b ?? bars; if (!bars) return;
+  const cv = $("hour").firstElementChild, w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+  const s = w > 700 ? 9 : 7, cols = Math.floor(w / s), per = bars.length / cols, sum = [];
+  for (let c = 0; c < cols; c++) { let p = 0, f = 0, n = 0; for (let i = Math.floor(c * per); i < Math.max(Math.floor((c + 1) * per), Math.floor(c * per) + 1); i++) { p += bars[i][2]; f += bars[i][3]; n++; } sum.push([p / n, f / n]); }
+  const up = Math.max(...sum.map((x) => x[0])), dn = Math.max(...sum.map((x) => x[1])), rows = Math.floor(h / s) - 1, each = (up + dn) / rows, mid = Math.ceil(up / each);
+  cv.width = w * d; cv.height = h * d; const g = cv.getContext("2d"); g.scale(d, d);
+  const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`;
+  sum.forEach(([p, f], c) => {
+    const x = (c + 0.5) * s, dot = (y, r, col) => { if (r < 0.4) return; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    for (let k = 0; k < p / each; k++) dot((mid - k - 0.5) * s, s * 0.46 * Math.min(1, p / each - k) * (1 - 0.35 * k / mid), mix([255, 240, 220], [31, 75, 255], Math.min(1, (k / mid) * 1.3)));
+    for (let k = 0; k < f / each; k++) dot((mid + k + 0.5) * s + 3, s * 0.46 * Math.min(1, f / each - k), mix([232, 56, 44], [255, 143, 43], Math.min(1, k / (rows - mid))));
+  });
+  $("scale").textContent = `Each full dot is about ${Math.max(1, Math.round(each))} per block`;
+}
+let sized = 0; new ResizeObserver(() => { cancelAnimationFrame(sized); sized = requestAnimationFrame(() => { drawGrid(); drawHour(); }); }).observe(document.body);
 
 const SDK = "https://paralens.ai/sdk/paralens-0.1.0";
 const SNIPS = {
@@ -334,46 +544,12 @@ async function twins() {
     $("n-traps").textContent = fmt(w.traps); $("n-wallets").textContent = fmt(w.wallets); $("n-value").textContent = m >= 1000 ? `$${(m / 1000).toFixed(2)}B` : `$${Math.round(m)}M`;
     const r = live.recent[0], usd = Math.round(r.paid.micros / 1e6);
     $("p-real").textContent = usd ? `The address someone paid $${fmt(usd)}` : "The address someone paid";
+    drawHour(live.bars);
     $("a-real").replaceChildren(ends(r.paid.to)); $("a-fake").replaceChildren(ends(r.twin, true));
     if (tab === "recipient" && $("run").textContent === "Run it live") show("recipient");
   } catch {}
 }
 twins(); setInterval(twins, 30000);
-
-// The lens: one pass along the chain on load, then it follows the pointer, a drag or the arrow keys.
-{
-  const box = $("chain"), slide = $("slide"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STOPS = [[12.6, 20.4], [32.1, 21.4], [51.4, 19.6], [71.1, 21], [90.5, 20.2]];
-  let at = [...STOPS[0]], to = at, frame = 0, tour = 0;
-  const put = () => { box.style.setProperty("--x", at[0].toFixed(3)); box.style.setProperty("--y", at[1].toFixed(3)); };
-  const step = () => {
-    const dx = to[0] - at[0], dy = to[1] - at[1];
-    if (still || Math.hypot(dx, dy) < 0.02) { at = [...to]; frame = 0; return put(); }
-    at = [at[0] + dx * 0.11, at[1] + dy * 0.11]; put(); frame = requestAnimationFrame(step);
-  };
-  const go = (p) => { to = p; if (!frame) frame = requestAnimationFrame(step); };
-  const visit = (i) => { slide.value = i; slide.setAttribute("aria-valuetext", document.querySelectorAll(".in-side span")[i].innerText.replace(/\s+/g, " ")); go(STOPS[i]); };
-  const move = (e) => {
-    clearInterval(tour); box.classList.add("used");
-    const r = box.getBoundingClientRect(), k = 100 / r.width;
-    go([Math.min(97, Math.max(3, (e.clientX - r.left) * k)), Math.min(26, Math.max(9, (e.clientY - r.top) * k))]);
-  };
-  box.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") move(e); });
-  // On a phone the drawing is wider than the screen, so a tap or swipe steps from crate to crate.
-  let from = null;
-  box.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") from = e.clientX; });
-  box.addEventListener("pointerup", (e) => {
-    if (from === null) return;
-    clearInterval(tour);
-    const d = e.clientX - from, i = +slide.value; from = null;
-    if (Math.abs(d) > 24) return visit(Math.min(4, Math.max(0, i - Math.sign(d))));
-    const x = (e.clientX - box.getBoundingClientRect().left) / box.offsetWidth * 100;
-    visit(STOPS.reduce((b, s, j) => (Math.abs(s[0] - x) < Math.abs(STOPS[b][0] - x) ? j : b), 0));
-  });
-  slide.oninput = () => { clearInterval(tour); visit(+slide.value); };
-  visit(0); at = [...STOPS[0]]; put();
-  if (!still) tour = setInterval(() => { const i = +slide.value + 1; visit(i); if (i === 4) clearInterval(tour); }, 2200);
-}
 </script>
 </body>
 </html>
