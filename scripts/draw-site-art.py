@@ -12,10 +12,10 @@ import random
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "deploy/site/art"
-INK, WHITE, SKY, SKY2 = "#18233f", "#ffffff", "#cfe3f0", "#a9cbe0"
-SUN, SUN2, SUNPALE = "#ffbf3f", "#e89a1c", "#ffe9b8"
-LEAF, LEAF2, LEAFPALE = "#4fae87", "#2b7d5f", "#cdeadd"
-RED, RED2, REDPALE = "#ee5a52", "#c2342f", "#ffd6d0"
+INK, WHITE, SKY, SKY2 = "#07080f", "#fffaf1", "#dbe2ff", "#93a9ff"
+SUN, SUN2, SUNPALE = "#ff8f2b", "#c85f0c", "#ffdcb3"
+LEAF, LEAF2, LEAFPALE = "#1f4bff", "#1231b5", "#cdd7ff"
+RED, RED2, REDPALE = "#e8382c", "#a51d14", "#ffcabd"
 
 
 # --- geometry -------------------------------------------------------------
@@ -281,198 +281,26 @@ def moth(s, fake=False, w=3.0, detail=True):
     s.hatch(ellipse(0, -14, 6.5, 11), 80, 3.4, 1.1, wob=0.3)
 
 
-def pin(s, x, y):
-    s.ink([(x, y), (x + 1, y + 30)], 2.2)
-    s.shape(ellipse(x, y - 5, 7), SUN, SUN2, 2.2, 1, 1)
-
-
-def links(s, x0, y0, x1, y1, n=5):
-    """A sagging chain."""
-    mid = ((x0 + x1) / 2, max(y0, y1) + 24)
-    p = resample(curve([(x0, y0), mid, (x1, y1)]), 1)
-    for i in range(n):
-        a, b = p[int(len(p) * i / n)], p[min(len(p) - 1, int(len(p) * (i + 1) / n))]
-        ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-        cx, cy, L = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, math.dist(a, b)
-        ring = ellipse(cx, cy, L * 0.66, 9.5 if i % 2 == 0 else 3.6, 0, 360, ang)
-        s.solid(ring, WHITE)
-        s.wash(ring, SKY2, 0, 0)
-        if i % 2 == 0:
-            s.shape(ellipse(cx, cy, L * 0.38, 3.8, 0, 360, ang), SKY, None, 2, 0, 0)
-        s.ink(ring, 2.8, closed=True)
-
-
-GROUND, CD = 434, 46
-CRATES = [(70, 226, 214), (390, 200, 186), (676, 246, 238), (1012, 206, 196), (1312, 226, 218)]  # x, width, height
-
-
-def crate(s, x, w, h, side, top, inside):
-    y = GROUND - h
-    r = [(x + w, y), (x + w + CD, y - CD * 0.62), (x + w + CD, y + h - CD * 0.62), (x + w, y + h), (x + w, y)]
-    t = [(x, y), (x + CD, y - CD * 0.62), (x + w + CD, y - CD * 0.62), (x + w, y), (x, y)]
-    s.shape(r, side[0], side[1])
-    s.hatch(r[:-1], 62, 8.5, 1.5)
-    s.shape(t, top[0], top[1])
-    s.shape(rect(x, y, w, h), None, None, 3.8)
-    if inside:
-        s.ink(rect(x + 11, y + 11, w - 22, h - 22), 2, closed=True)
-        return
-    for k in (1 / 3, 2 / 3):
-        s.ink([(x + 3, y + h * k), (x + w - 3, y + h * k + s.rng.uniform(-2, 2))], 2.4)
-    for k in range(3):  # grain
-        for _ in range(5):
-            gx, gy = x + s.rng.uniform(36, w - 100), y + h * k / 3 + s.rng.uniform(12, h / 3 - 10)
-            L = s.rng.uniform(20, 58)
-            s.ink(curve([(gx, gy), (gx + L / 2, gy + s.rng.uniform(-3, 3)), (gx + L, gy)]), 1.3, op=0.6)
-    for bx in (x + 3, x + w - 29):  # corner boards
-        s.shape(rect(bx, y + 3, 26, h - 6), top[0], None, 2.4, 0, 0)
-        s.dots([(bx + 13, y + h * k) for k in (0.08, 0.27, 0.40, 0.60, 0.73, 0.92)], 3)
-    s.shape(rounded(x + 33, y + h / 2 - 25, w - 66, 50, 7), None, None, 2.8)
-
-
-def chain_scene(inside):
-    W, H = 1600, 520
-    s = Sheet(W, H, 7)
-    s.body.append(f'<path fill="{SUNPALE if inside else SKY}" d="M0 0H{W}V{H}H0Z"/>')
-    s.wash([(-20, GROUND), (W + 20, GROUND), (W + 20, H + 20), (-20, H + 20)], "#f8d68a" if inside else "#b7d4e6", 0, 0)
-    s.ink([(-20, GROUND), (W * 0.3, GROUND + 3), (W * 0.62, GROUND - 2), (W + 20, GROUND + 2)], 3.4)
-    for _ in range(46):
-        x, y = s.rng.uniform(0, W), GROUND + s.rng.uniform(26, 72)
-        s.ink([(x, y), (x + s.rng.uniform(16, 70), y + s.rng.uniform(-2, 2))], 1.4, op=0.55)
-    for x, w, h in CRATES:
-        s.wash([(x + 6, GROUND), (x + w + CD, GROUND - CD * 0.6), (x + w + CD + 58, GROUND + 3), (x + w + 24, GROUND + 20), (x + 14, GROUND + 15)], "#eec063" if inside else "#93b9d1", 0, 0)
-    hang = [(x, w, GROUND - h * 0.52) for x, w, h in CRATES]
-    links(s, -60, 300, hang[0][0] + 4, hang[0][2])
-    for (x0, w0, y0), (x1, _, y1) in zip(hang, hang[1:]):
-        links(s, x0 + w0 + CD - 4, y0 - 16, x1 + 4, y1)
-    links(s, hang[-1][0] + hang[-1][1] + CD - 4, hang[-1][2] - 16, W + 60, 300)
-    for (x, w, h), draw in zip(CRATES, INSIDES):
-        crate(s, x, w, h, (SUN, SUN2) if inside else (SKY2, None), (SUNPALE, SUN2) if inside else ("#e6f1f8", None), inside)
-        if inside:
-            with s.at(x + w / 2, GROUND - h / 2 - 25, h / 262):
-                draw(s)
-    s.save("chain-inside.svg" if inside else "chain-closed.svg")
-
-
-def in_upgrade(s):
-    # one module slides out of its slot, a new one waits
-    s.shape(rect(-82, -46, 78, 92), SKY, SKY2, 3)
-    s.shape(rect(-70, -32, 54, 64), "#8fa9bd", None, 2.4, 0, 0)
-    s.hatch(rect(-70, -32, 54, 64)[:-1], 45, 7, 1.3)
-    with s.at(48, -26, 1, 7):
-        s.shape(rounded(-28, -28, 56, 56, 6), LEAF, LEAF2, 3)
-        prompt(s)
-    s.arrow(curve([(34, 26), (16, 42), (-8, 34)]), 3.2, RED2)
-
-
-def in_mint(s):
-    s.shape(rounded(-74, -76, 98, 40, 6), SKY, SKY2, 3)
-    s.shape(rect(-38, -38, 26, 30), SKY2, None, 2.8, 0, 0)
-    s.shape(rect(-54, -10, 58, 13), INK, None, 2.4, 0, 0)
-    s.ink(curve([(24, -58), (50, -66), (62, -84)]), 5)
-    s.shape(ellipse(64, -84, 9), RED, RED2, 2.6, 1, 1)
-    s.shape(rect(-82, 48, 164, 16), SKY2, None, 2.8, 0, 0)
-    for k in range(3):
-        coin(s, -25, 40 - k * 9, 19)
-    for x, y in ((30, 34), (58, 38), (48, 14), (74, 20)):
-        coin(s, x, y, 13)
-
-
-def in_swap(s):
-    coin(s, -50, -24, 32)
-    ether(s, 50, 14, 32)
-    s.arrow(curve([(-12, -48), (18, -60), (44, -34)]), 3.6)
-    s.arrow(curve([(12, 42), (-22, 54), (-48, 22)]), 3.6)
-
-
-def in_pause(s):
-    s.shape(rounded(-62, -72, 124, 130, 10), SKY, SKY2, 3)
-    s.shape(rounded(-22, -54, 44, 92, 20), WHITE, None, 2.8, 0, 0)
-    s.ink([(0, -8), (22, -62)], 8)
-    s.shape(ellipse(24, -68, 14), RED, RED2, 3, 1, 1)
-    s.shape(ellipse(0, -8, 11), SKY2, None, 2.6, 0, 0)
-    for x, y in ((-48, -58), (48, 44), (-48, 44)):
-        s.shape(ellipse(x, y, 5), None, None, 2)
-    s.shape(rect(38, -20, 6, 22), INK, None, 1.5, 0, 0)
-    s.shape(rect(50, -20, 6, 22), INK, None, 1.5, 0, 0)
-
-
-def in_moths(s):
-    with s.at(-40, -34, 0.52, -12):
-        moth(s, False, 3, False)
-    with s.at(40, 30, 0.52, 10):
-        moth(s, True, 3, False)
-
-
-INSIDES = [in_upgrade, in_mint, in_swap, in_pause, in_moths]
-
-
 def lens():
     s = Sheet(560, 560, 3)
     c, r = 220, 176
     with s.at(c, c, 1, 45):  # handle, to the lower right
         s.shape(rect(r + 14, -14, 34, 28), SUN, SUN2, 3.4)
         h = curve([(r + 46, -20), (r + 90, -25), (r + 190, -21), (r + 214, 0), (r + 190, 21), (r + 90, 25), (r + 46, 20)], True)
-        s.shape(h, "#3d5fa8", "#27427c", 4)
+        s.shape(h, LEAF, LEAF2, 4)
         for k in range(4):
             s.ink(curve([(r + 66 + k * 14, -21), (r + 71 + k * 14, 0), (r + 66 + k * 14, 21)]), 2)
-        s.ink(curve([(r + 128, -11), (r + 160, -13), (r + 188, -8)]), 4, "#a9c0ee")
+        s.ink(curve([(r + 128, -11), (r + 160, -13), (r + 188, -8)]), 4, "#a9bcff")
     outer, inner = ellipse(c, c, r + 18), ellipse(c, c, r)
     ring = "".join(Sheet._smooth(resample(p, 12)) for p in (outer, inner))
     s.body.append(f'<path fill="{SUN}" fill-rule="evenodd" d="{ring}"/>')
     s.ink(ellipse(c, c, r + 9, None, 25, 165), 6, SUN2, op=0.7)
-    s.ink(ellipse(c, c, r + 9, None, 190, 285), 4, "#fff0c9")
+    s.ink(ellipse(c, c, r + 9, None, 190, 285), 4, "#ffd9ad")
     s.ink(outer, 4.6, closed=True)
     s.ink(inner, 3.6, closed=True)
     s.ink(ellipse(c, c, r - 20, None, 196, 248), 7, WHITE, op=0.9)
     s.ink(ellipse(c, c, r - 20, None, 256, 266), 7, WHITE, op=0.9)
     s.save("lens.svg")
-
-
-def moths():
-    for fake in (False, True):
-        s = Sheet(520, 400, 11)
-        with s.at(260, 210, 2.35):
-            moth(s, fake, 3.4)
-        pin(s, 260, 170)
-        s.save("moth-fake.svg" if fake else "moth-real.svg")
-
-
-def plate_recipient():
-    s = Sheet(480, 400, 21)
-    s.wash(ellipse(240, 206, 214, 168), SKY, 0, 0, SKY2)
-    with s.at(150, 140, 1.12, -9):
-        moth(s, False, 3)
-    with s.at(322, 268, 1.12, 8):
-        moth(s, True, 3)
-    s.save("plate-recipient.svg")
-
-
-def plate_contract():
-    s = Sheet(480, 400, 22)
-    s.wash(ellipse(240, 220, 214, 158), SUNPALE, 0, 0, SUN)
-    x, y = 96, 184
-    back = [(x + 60, y - 38), (x + 286, y - 38), (x + 226, y), (x, y), (x + 60, y - 38)]
-    s.shape(back, "#5a6d8f", None, 3, 0, 0)
-    s.hatch(back[:-1], 20, 7, 1.4)
-    with s.at(190, 146, 1.05):
-        gear(s, 0, 0, 38, 10, SKY, SKY2)
-    gear(s, 268, 160, 25, 8, LEAF, LEAF2, 0.3)
-    with s.at(330, 126, 1, 12):
-        s.shape(rounded(-26, -26, 52, 52, 6), RED, RED2, 3)
-        prompt(s)
-    side = [(x + 226, y), (x + 286, y - 38), (x + 286, y + 112), (x + 226, y + 150), (x + 226, y)]
-    s.shape(side, SKY2, None, 3.4)
-    s.hatch(side[:-1], 62, 8, 1.4)
-    s.shape(rect(x, y, 226, 150), WHITE, None, 3.8, 0, 0)
-    for k in (50, 100):
-        s.ink([(x + 3, y + k), (x + 223, y + k + 1)], 2.4)
-    s.dots([(x + 12, y + k) for k in (14, 38, 63, 88, 113, 137)] + [(x + 214, y + k) for k in (14, 38, 63, 88, 113, 137)], 2.5)
-    with s.at(150, 62, 1, -14):  # the lid, thrown off
-        lid = [(-104, 6), (-56, -24), (120, -24), (76, 6), (-104, 6)]
-        s.shape(lid, SKY, SKY2, 3.4)
-        s.shape([(-104, 6), (76, 6), (76, 18), (-104, 18), (-104, 6)], WHITE, None, 2.8, 0, 0)
-    s.save("plate-contract.svg")
 
 
 def wallet(s, color=SKY2, clasp=SUN):
@@ -489,30 +317,227 @@ def pool(s):
             a = math.radians(a0 + (a1 - a0) * k / (n - 1))
             rx, ry = s.rng.uniform(15, 23), s.rng.uniform(10, 14)
             e = ellipse(98 * math.cos(a), 44 * math.sin(a), rx, ry, 0, 360, s.rng.uniform(-14, 14))
-            s.shape(e, s.rng.choice(["#e6f1f8", SKY, SKY2]), None, 2.8, 1, 1)
+            s.shape(e, s.rng.choice([WHITE, SKY, SUNPALE]), None, 2.8, 1, 1)
     stones(188, 352, 8)
-    s.shape(ellipse(0, 4, 94, 42), "#8fd0b4", LEAF2, 3)
+    s.shape(ellipse(0, 4, 94, 42), LEAF, LEAF2, 3)
     for x, y, L in ((-50, -10, 40), (8, -16, 40), (-22, 8, 48), (36, 8, 30)):
         s.ink(curve([(x, y), (x + L * 0.25, y - 5), (x + L * 0.5, y), (x + L * 0.75, y + 5), (x + L, y)]), 2.6, WHITE)
     stones(172, 8, 9)
 
 
-def plate_transaction():
-    s = Sheet(480, 400, 23)
-    s.wash(ellipse(240, 210, 214, 160), LEAFPALE, 0, 0, LEAF)
-    out = curve([(96, 238), (84, 170), (120, 104), (182, 80), (238, 84), (272, 104)])
-    back = curve([(334, 236), (324, 266), (262, 318), (196, 322), (150, 300)])
-    s.dashes(out, 17, 12, 4)
-    s.arrow([(262, 96), (270, 102), (277, 109)], 4, head=16)
-    s.dashes(back, 17, 12, 4, LEAF2)
-    s.arrow([(166, 308), (157, 304), (149, 299)], 4, LEAF2, 16)
-    with s.at(336, 168, 1.0):
-        pool(s)
-    with s.at(100, 276, 1.05):
-        wallet(s)
-    ether(s, 160, 90, 25)
-    coin(s, 268, 314, 25)
-    s.save("plate-transaction.svg")
+TOKENS = {"usdc": (LEAF, LEAF2), "usdt": (WHITE, None), "wbtc": (SKY2, None), "cirbtc": (RED, RED2)}
+
+
+def token(s, x, y, kind, r=30):
+    """Each token keeps one colour and one mark all the way round the loop."""
+    color, edge = TOKENS[kind]
+    line = INK if kind in ("usdt", "wbtc") else WHITE
+    s.shape(ellipse(x, y, r), color, edge, 3, 0, 0)
+    s.ink(ellipse(x, y, r * 0.76, None, 195, 330), 1.8, line)
+    if kind == "usdc":
+        s.ink([(x - r * 0.3, y), (x + r * 0.3, y)], 3.4, line, 0.3)
+        s.ink([(x, y - r * 0.3), (x, y + r * 0.3)], 3.4, line, 0.3)
+    elif kind == "usdt":
+        s.ink(ellipse(x, y, r * 0.3), 3.2, line, 0.3)
+    elif kind == "wbtc":
+        for k in (-0.18, 0.18):
+            s.ink([(x + k * r, y - r * 0.34), (x + k * r, y + r * 0.34)], 3.4, line, 0.3)
+    else:
+        for k in (-0.26, 0, 0.26):
+            s.ink([(x + k * r, y - r * 0.3), (x + k * r, y + r * 0.3)], 3, line, 0.3)
+
+
+def robot(s):
+    """A wind-up trader: one lens for an eye, a key in its back."""
+    s.ink([(-58, 14), (-84, 14)], 6)
+    for dy in (-15, 15):
+        s.shape(ellipse(-98, 14 + dy, 14, 13), RED, RED2, 3, 0, 0)
+    for x in (-26, 26):
+        s.shape(rounded(x - 12, 72, 24, 34, 4), SKY2, None, 3, 0, 0)
+        s.shape(rounded(x - 20, 100, 46, 18, 8), WHITE, None, 3, 0, 0)
+    s.shape(rounded(-58, -30, 116, 106, 12), WHITE, None, 3.6, 0, 0)
+    s.hatch(rect(30, -20, 24, 88)[:-1], 62, 8, 1.4)
+    s.shape(rounded(-40, -8, 56, 42, 6), SKY, None, 2.6, 0, 0)
+    for k in range(3):
+        s.ink([(-32, 2 + k * 11), (-32 + (38, 26, 32)[k], 2 + k * 11)], 2.4, LEAF, 0.4)
+    s.dots([(-34, 52), (-14, 52), (6, 52)], 4.4, RED)
+    s.shape(rect(-14, -46, 28, 16), SKY2, None, 2.8, 0, 0)
+    s.shape(rounded(-46, -108, 92, 64, 20), SKY2, None, 3.6, 0, 0)
+    s.shape(ellipse(12, -76, 23), WHITE, None, 3.2, 0, 0)
+    s.shape(ellipse(14, -76, 12), INK, None, 1, 0, 0)
+    s.solid(ellipse(18, -81, 4), WHITE)
+    s.ink(curve([(-18, -108), (-24, -128), (-14, -144)]), 3.4)
+    s.shape(ellipse(-13, -148, 7.5), RED, RED2, 2.4, 0, 0)
+    s.shape(curve([(56, 0), (84, 4), (104, -14)]) + curve([(98, -26), (78, -10), (56, -14)]), SKY2, None, 3, 0, 0)
+
+
+def loop():
+    s = Sheet(1200, 620, 51)
+    pools = [(420, 150), (880, 150), (880, 480), (420, 480)]
+    runs = [
+        ([(176, 214), (212, 146), (300, 128)], "usdc"),
+        ([(534, 124), (650, 84), (766, 120)], "usdt"),
+        ([(1000, 176), (1096, 310), (1006, 446)], "wbtc"),
+        ([(766, 508), (650, 548), (536, 512)], "cirbtc"),
+        ([(300, 500), (196, 494), (152, 448)], "usdc"),
+    ]
+    for pts, _ in runs:
+        c = curve(pts)
+        s.dashes(c[:-1], 17, 12, 4.4, INK)
+        s.arrow(c[-4:], 4.4, INK, 20)
+    for x, y in pools:
+        with s.at(x, y, 1.02):
+            pool(s)
+    for pts, kind in runs:
+        c = curve(pts)
+        x, y = c[len(c) // 2]
+        token(s, x, y, kind, 29)
+    with s.at(128, 322, 0.98):
+        robot(s)
+    s.save("loop.svg")
+
+
+def slices():
+    """7.9 cents, cut to scale: gas 56.8%, block fee recipient 39.4%, kept 3.7%."""
+    s = Sheet(440, 440, 52)
+    cx, cy, r, a = 214, 226, 172, -60.0
+    parts = [(0.0449548, LEAF, LEAF2, 0), (0.03118825, WHITE, None, 0), (0.00294595, RED, RED2, 34)]
+    total = sum(p[0] for p in parts)
+    for part, color, edge, out in parts:
+        b = a + 360 * part / total
+        m = math.radians((a + b) / 2)
+        x, y = cx + out * math.cos(m), cy + out * math.sin(m)
+        wedge = [(x, y)] + ellipse(x, y, r, None, a + (0 if out else 1.4), b - (0 if out else 1.4)) + [(x, y)]
+        s.solid([(px + 7, py + 11) for px, py in wedge], "#d8700f")
+        s.shape(wedge, color, edge, 4, 0, 0)
+        if not out:
+            s.ink(ellipse(x, y, r * 0.86, None, a + 7, b - 7), 2, WHITE if color == LEAF else INK)
+            if color == WHITE:
+                s.hatch([(x, y)] + ellipse(x, y, r * 0.8, None, a + 8, b - 8), 58, 13, 1.7)
+        a = b
+    s.save("slices.svg")
+
+
+def sealed():
+    """A locked box: nobody published what is inside, but the sockets are on the outside."""
+    s = Sheet(690, 530, 53)
+    x, y, w, h, d = 40, 126, 500, 340, 92
+    top = [(x, y), (x + d, y - d * 0.62), (x + w + d, y - d * 0.62), (x + w, y), (x, y)]
+    side = [(x + w, y), (x + w + d, y - d * 0.62), (x + w + d, y + h - d * 0.62), (x + w, y + h), (x + w, y)]
+    s.wash([(x + 20, y + h - 4), (x + w + d, y + h - 60), (x + w + d + 66, y + h + 2), (x + w + 30, y + h + 28), (x + 30, y + h + 20)], "#ecd7b8", 0, 0)
+    s.shape(side, SKY2, None, 4, 0, 0)
+    s.hatch(side[:-1], 62, 10, 1.7)
+    s.shape(top, SUNPALE, None, 4, 0, 0)
+    s.shape(rounded(x, y, w, h, 8), WHITE, None, 4.6, 0, 0)
+    s.ink(rounded(x + 13, y + 13, w - 26, h - 26, 6), 1.7)
+    s.dots([(x + a, y + b) for a in (25, w - 25) for b in (26, h - 26)], 4.6)
+    # padlock across the lid
+    s.ink(ellipse(x + 240, y - 8, 34, 42, 180, 360), 11)
+    s.ink(ellipse(x + 240, y - 8, 34, 42, 184, 356), 4.5, SKY)
+    s.shape(rounded(x + 192, y - 10, 96, 74, 12), SUN, SUN2, 4, 0, 0)
+    s.solid(ellipse(x + 240, y + 21, 9), INK)
+    s.ink([(x + 240, y + 23), (x + 240, y + 43)], 7)
+    # sockets, one shape per venue; the last has nothing written on it
+    gx, gy = x + 88, y + 132
+    cells = [(LEAF, "two"), (LEAF, "three"), (LEAF, "four"), (SUN, "slot"), (SUN, "tri"), (SUN, "bars"), (RED, "ring"), (WHITE, "blank")]
+    for i, (color, kind) in enumerate(cells):
+        cx, cy = gx + (i % 4) * 108, gy + (i // 4) * 116
+        s.shape(ellipse(cx, cy, 41), color, None, 3.6, 0, 0)
+        s.ink(ellipse(cx, cy, 33, None, 200, 300), 2.2, WHITE if color != WHITE else INK)
+        ink = INK if color in (SUN, WHITE) else WHITE
+        holes = {"two": [(-11, 0), (11, 0)], "three": [(-12, 8), (12, 8), (0, -12)], "four": [(-10, -10), (10, -10), (-10, 10), (10, 10)]}.get(kind, [])
+        for hx, hy in holes:
+            s.solid(ellipse(cx + hx, cy + hy, 6), ink)
+        if kind == "slot":
+            s.ink([(cx - 14, cy), (cx + 14, cy)], 9, ink, 0.2)
+        elif kind == "tri":
+            s.ink([(cx, cy - 13), (cx + 13, cy + 10), (cx - 13, cy + 10), (cx, cy - 13)], 4.4, ink, 0.3)
+        elif kind == "bars":
+            for k in (-9, 0, 9):
+                s.ink([(cx + k, cy - 11), (cx + k, cy + 11)], 4.6, ink, 0.2)
+        elif kind == "ring":
+            s.ink(ellipse(cx, cy, 13), 5, ink, 0.4)
+        elif kind == "blank":
+            s.hatch(ellipse(cx, cy, 24), 50, 8, 1.6)
+    s.save("sealed.svg")
+
+
+def tape(s):
+    """Raw: a spool of punched tape."""
+    strip = curve([(-10, 96), (70, 100), (122, 74), (112, 26), (150, -14), (132, -78)])
+    s.ink(strip, 46)
+    s.ink(strip, 38, WHITE)
+    for i, (px, py) in enumerate(resample(strip, 17)[1:-1]):
+        for k in (-1, 0, 1):
+            if (i * 5 + k * 3 + i * k) % 4:
+                s.solid(ellipse(px + k * 3, py + k * 10, 3.5), INK)
+    s.shape(ellipse(-24, 6, 92, 94), WHITE, None, 4.4, 0, 0)
+    for r in (78, 65, 53):
+        s.ink(ellipse(-24, 6, r, None, 10, 350), 1.9)
+    s.shape(ellipse(-24, 6, 39), RED, RED2, 3.6, 0, 0)
+    s.shape(ellipse(-24, 6, 11), WHITE, None, 3, 0, 0)
+    for t in range(3):
+        a = math.radians(30 + t * 120)
+        s.solid(ellipse(-24 + 25 * math.cos(a), 6 + 25 * math.sin(a), 5.5), WHITE)
+
+
+def frame(s):
+    """Structure: who called whom."""
+    joins = [((0, -74), (-84, 30)), ((0, -74), (88, 24)), ((88, 24), (24, 98)), ((-84, 30), (24, 98))]
+    for a, b in joins:
+        s.ink([a, b], 11)
+        s.ink([a, b], 5, WHITE)
+    for x, y, w, color, edge in ((0, -80, 92, LEAF, LEAF2), (-88, 28, 74, WHITE, None), (92, 22, 74, SUN, SUN2), (24, 100, 66, RED, RED2)):
+        s.shape(rounded(x - w / 2, y - w * 0.36, w, w * 0.72, 9), color, edge, 4, 0, 0)
+        c = INK if color in (WHITE, SUN) else WHITE
+        for k in (-0.12, 0.1):
+            s.ink([(x - w * 0.3, y + w * k), (x + w * (0.28 if k < 0 else 0.08), y + w * k)], 3.4, c, 0.4)
+
+
+def swap_tag(s):
+    """Meaning: a movement with its name tied to it."""
+    token(s, -58, -58, "usdc", 48)
+    token(s, 66, 0, "wbtc", 48)
+    s.ink(curve([(-4, -92), (44, -96), (74, -60)]), 17, WHITE, 0.5)
+    s.arrow(curve([(-4, -92), (44, -96), (74, -60)]), 6, head=19)
+    s.ink(curve([(18, 38), (-24, 40), (-56, 4)]), 17, WHITE, 0.5)
+    s.arrow(curve([(18, 38), (-24, 40), (-56, 4)]), 6, head=19)
+    s.ink(curve([(-52, 40), (-36, 62), (-58, 82)]), 3)
+    with s.at(16, 98, 1, -5):
+        s.shape([(-78, 0), (-52, -29), (92, -29), (92, 29), (-52, 29), (-78, 0)], WHITE, None, 4, 0, 0)
+        s.shape(ellipse(-52, 0, 7), INK, None, 2, 0, 0)
+        s.ink([(-28, -8), (74, -8)], 4.4)
+        s.ink([(-28, 9), (36, 9)], 4.4, RED)
+
+
+def dossier(s):
+    """Answer: a page with its evidence pinned on."""
+    with s.at(0, 6, 1, -4):
+        s.shape(rect(-82, -108, 168, 214), SUN, SUN2, 4, 0, 0)
+    s.shape(rect(-78, -106, 156, 206), WHITE, None, 4.4, 0, 0)
+    for k, w in enumerate((104, 84, 112)):
+        s.shape(ellipse(-56, -74 + k * 31, 6.5), (LEAF, RED, SUN)[k], None, 2, 0, 0)
+        s.ink([(-38, -74 + k * 31), (-38 + w * 0.88, -74 + k * 31)], 4)
+    s.shape(ellipse(24, 52, 41), LEAF, LEAF2, 4, 0, 0)
+    s.ink([(4, 53), (19, 68), (46, 36)], 8, WHITE, 0.4)
+    s.ink(ellipse(-46, 58, 13), 2.4)
+    s.shape(ellipse(0, -110, 11), RED, RED2, 3, 0, 0)
+
+
+def stages():
+    for name, draw, seed in (("raw", tape, 61), ("structure", frame, 62), ("meaning", swap_tag, 63), ("answer", dossier, 64)):
+        s = Sheet(340, 320, seed)
+        with s.at(150 if name == "raw" else 170, 162, 1.04 if name == "raw" else 1.18):
+            draw(s)
+        s.save(f"step-{name}.svg")
+
+
+def moths():
+    for fake in (False, True):
+        s = Sheet(520, 400, 11)
+        with s.at(260, 204, 2.35):
+            moth(s, fake, 3)
+        s.save("moth-fake.svg" if fake else "moth-real.svg")
 
 
 def icons():
@@ -522,7 +547,7 @@ def icons():
     s.ink(ellipse(62, 54, 47), 6.5, SUN)
     s.ink(ellipse(62, 54, 51), 2.6, closed=True)
     s.ink(ellipse(62, 54, 43), 2.2, closed=True)
-    s.ink([(98, 90), (128, 114)], 11, "#3d5fa8")
+    s.ink([(98, 90), (128, 114)], 11, LEAF)
     s.save("icon-recipient.svg")
 
     def box(s, x, y, w, h, d, c=SKY2):
@@ -553,32 +578,12 @@ def icons():
     s.save("icon-batch.svg")
 
 
-def ui():
-    s = Sheet(600, 400, 41, True)
-    s.ink(rect(5, 5, 590, 390), 3.4, wob=1.3, closed=True)
-    s.save("frame.svg")
-    s = Sheet(240, 60, 42, True)
-    b = curve([(6, 9), (60, 5), (180, 6), (234, 8), (236, 30), (233, 53), (180, 55), (60, 54), (7, 53), (4, 30)], True)
-    s.wash(b, SUN, 0, 0)
-    s.ink(b, 3, closed=True)
-    s.save("button.svg")
-    s = Sheet(400, 28, 43, True)
-    s.ink(curve([(4, 15), (90, 8), (210, 10), (330, 7), (396, 12)]), 7, SUN2)
-    s.ink(curve([(60, 22), (180, 17), (350, 19)]), 4, SUN2)
-    s.save("underline.svg")
-    s = Sheet(1000, 10, 44, True)
-    s.ink([(0, 5), (330, 4), (660, 6), (1000, 5)], 2.4)
-    s.save("rule.svg")
-
-
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    chain_scene(False)
-    chain_scene(True)
     lens()
+    loop()
+    slices()
+    sealed()
+    stages()
     moths()
-    plate_recipient()
-    plate_contract()
-    plate_transaction()
     icons()
-    ui()
